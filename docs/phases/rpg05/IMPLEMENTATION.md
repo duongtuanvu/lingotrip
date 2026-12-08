@@ -46,3 +46,7 @@ Khi khởi tạo cảnh đến đúng khu, chỉ phát lại biên nhận từ k
 ## B10 – Thu gom từ hai điểm ở chợ
 
 Tôn Mỹ giao nhiệm vụ lấy một phiếu thử trái cây và một phiếu đóng gói đã dành sẵn. Compiler nhận danh sách điểm tương tác và kiểm tra đường đi, vật phẩm hợp lệ và định danh không trùng. Mỗi điểm chỉ có nút lấy khi đúng bước; kho lưu từng phiếu riêng và ngăn cấp trùng.
+
+## B11 – Sửa món phục vụ nhầm
+
+Nhiệm vụ dùng quầy nhận món thật trong bản đồ quán ăn. Sau khi nói chuyện với Cao Giai, người chơi xem món trên khay rồi quay lại để dùng cuộc hội thoại đổi món riêng, không ghi nhận cuộc hội thoại gọi món thường. Lưu tiến độ bằng nhật ký nhiệm vụ hiện có, dùng kho đồ để cấp thưởng đúng một lần.

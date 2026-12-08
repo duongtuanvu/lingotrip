@@ -115,5 +115,16 @@
     "kind": "collect-items",
     "props": ["fruit-sample", "packing-station"],
     "hint": "Bạn hãy lấy một phiếu thử trái cây ở bàn thử vị trái cây, rồi lấy một phiếu đóng gói ở bàn đóng gói. Hai phiếu này được dành sẵn cho bạn."
+  },
+  {
+    "id": "restaurant-fix-wrong-order",
+    "version": 1,
+    "world": "restaurant",
+    "npc": "gao",
+    "skill": "correct-order",
+    "kind": "correct-order",
+    "tray": "pickup-tray",
+    "scenario": "restaurant-correct-order-v1",
+    "hint": "Bạn đã gọi một bát mì bò. Bạn hãy xem món đang được đặt ở quầy nhận món rồi quay lại báo cho tôi nếu có nhầm lẫn."
   }
 ]

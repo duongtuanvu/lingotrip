@@ -368,3 +368,32 @@ test("collecting vouchers only accepts the expected source and keeps one copy in
   ])
     assert.equal(items.filter((id) => id === item).length, 1);
 });
+
+test("wrong-order quest needs the exact tray and distinct successful correction", () => {
+  const journey = createJourneySignals("beijing", "wrong-order");
+  let rewards = 0;
+  const quest = createMarketQuest(
+    undefined,
+    () => "wrong-order",
+    () => {
+      rewards++;
+      return true;
+    },
+    () => {},
+  );
+  journey.subscribe(quest.observe);
+  journey.visit("restaurant", fresh("restaurant").position);
+  assert.ok(quest.accept("restaurant", "correct-order"));
+  journey.interact("pickup-tray");
+  assert.equal(quest.correctionAt("restaurant", "pickup-tray"), undefined);
+  journey.interact("gao");
+  journey.interact("menu");
+  assert.equal(quest.correctionAt("restaurant", "gao"), undefined);
+  journey.interact("pickup-tray");
+  assert.equal(quest.correctionAt("restaurant", "gao"), "conversation");
+  journey.completeConversation("gao", "restaurant-order-v1");
+  assert.equal(rewards, 0);
+  journey.completeConversation("gao", "restaurant-correct-order-v1");
+  journey.completeConversation("gao", "restaurant-correct-order-v1");
+  assert.equal(rewards, 1);
+});

@@ -39,3 +39,7 @@ Playwright khôi phục đúng bản localStorage ở giữa hai lần ghi: chuy
 ## B10
 
 Unit kiểm tra đúng điểm, sai khu, không nhận bằng chứng cùng phiếu lần hai; Playwright desktop/375 px kiểm tra loại bỏ điểm sai, lấy phiếu đúng, tải lại và lấy phiếu tiếp theo trước khi thưởng.
+
+## B11
+
+Unit kiểm tra nhầm điểm và nhầm cuộc hội thoại không tính, cấp thưởng đúng một lần. Playwright desktop/375 px chạy qua nghe yêu cầu, xem món, tải lại, thử câu chỉ yêu cầu thanh toán, sau đó nói đúng và kiểm tra kho đồ. Không kiểm thử điện thoại thật.

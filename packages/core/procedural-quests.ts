@@ -30,6 +30,7 @@ export type QuestCandidate = CandidateBase &
     | { kind: "directions"; portal: string }
     | { kind: "challenge"; exercise: string }
     | { kind: "conversation"; scenario: string }
+    | { kind: "correct-order"; tray: string; scenario: string }
     | { kind: "find-person"; portal: string; targetNpc: string }
     | {
         kind: "deliver";
@@ -353,6 +354,26 @@ export function buildQuestCatalog(
         exerciseId: raw.exercise,
       });
       instruction = `Bạn hãy nói chuyện với ${npc.label} và hoàn thành bài luyện được giao.`;
+    } else if (
+      raw.kind === "correct-order" &&
+      actorId(raw.tray) &&
+      isKey(raw.scenario) &&
+      resources.conversations?.[ownerKey(world.id, npc.id)]?.includes(
+        raw.scenario,
+      )
+    ) {
+      const tray = targets.find(
+        (entity) => entity.kind === "object" && entity.id === raw.tray,
+      );
+      if (!tray?.label || !reachable(world, tray)) continue;
+      objectives.push({ kind: "interact", world: world.id, entityId: tray.id });
+      objectives.push({
+        kind: "conversation",
+        world: world.id,
+        npcId: npc.id,
+        scenarioId: raw.scenario,
+      });
+      instruction = `Bạn hãy hỏi ${npc.label}, kiểm tra món tại ${tray.label.toLocaleLowerCase("vi-VN")}, rồi quay lại nhờ nhân viên đổi món.`;
     } else if (
       raw.kind === "conversation" &&
       isKey(raw.scenario) &&

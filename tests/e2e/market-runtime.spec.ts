@@ -15,8 +15,8 @@ const stage = (page: Page) =>
   page.getByRole("region", { name: "Thế giới trò chơi" });
 const nearby = (page: Page) =>
   page.getByRole("button", { name: "Tương tác quanh đây" });
-async function boot(page: Page) {
-  const p = fresh(world.id);
+async function boot(page: Page, initialWorld = world.id) {
+  const p = fresh(initialWorld);
   p.settings.reducedMotion = true;
   await page.addInitScript((p) => {
     if (!localStorage.getItem("lingotrip:profile:v1")) {
@@ -615,4 +615,57 @@ test("collects two different vouchers from the matching market stalls", async ({
     "Bưu thiếp khu phố",
   ])
     await expect(items.getByText(name, { exact: true })).toHaveCount(1);
+});
+
+test("corrects the wrong meal only after inspecting the pickup tray", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page, "restaurant");
+  async function openPoint(name: string) {
+    await nearby(page).click();
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.getByRole("dialog", { name, exact: true })).toBeVisible();
+  }
+  const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
+  const card = page.getByRole("region", { name: "Nhờ đổi món phục vụ nhầm" });
+  const clue = page.getByRole("region", { name: "Chỉ dẫn nhiệm vụ" });
+  await quests.click();
+  await page
+    .getByRole("button", { name: "Nhận nhiệm vụ sửa món nhầm" })
+    .click();
+  await close(page);
+  await openPoint("Cao Giai");
+  await expect(card).toHaveCount(0);
+  await expect(clue).toContainText("một bát mì bò");
+  await close(page);
+  await openPoint("Thực đơn");
+  await expect(clue).toHaveCount(0);
+  await close(page);
+  await openPoint("Quầy nhận món");
+  await expect(clue).toContainText("một đĩa sủi cảo");
+  await close(page);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toBeVisible();
+  await openPoint("Cao Giai");
+  const start = card.getByRole("button", { name: "Bắt đầu hội thoại" });
+  await start.click();
+  await card.getByRole("button", { name: /muốn thanh toán hóa đơn/ }).click();
+  await expect(card).toContainText("Bạn chưa nói rõ món bị nhầm");
+  await close(page);
+  await openPoint("Cao Giai");
+  await start.click();
+  await card
+    .getByRole("button", { name: /gọi một bát mì bò, không phải sủi cảo/ })
+    .click();
+  await expect(card).toContainText("Nhân viên đã xác nhận đổi món");
+  await expect(card).toContainText("nhận một bưu thiếp khu phố");
+  await close(page);
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  await expect(
+    page
+      .getByRole("list", { name: "Vật phẩm mang theo" })
+      .getByText("Bưu thiếp khu phố", { exact: true }),
+  ).toHaveCount(1);
 });

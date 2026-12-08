@@ -28,6 +28,10 @@ import {
   questPath,
   type QuestProgress,
 } from "../../../packages/language/quests.ts";
+import {
+  orderCorrection,
+  orderCorrectionConversation,
+} from "../../../packages/language/restaurant-order-correction.ts";
 import { ConversationCard } from "./ConversationCard.tsx";
 import { findConversation } from "../../../packages/language/conversation-registry.ts";
 import { NearbyPanel } from "./NearbyPanel.tsx";
@@ -246,6 +250,7 @@ function App({
   const shop = useRef<ReturnType<typeof openAdventureInventory>>(undefined);
   const [shopQuantity, setShopQuantity] = useState(1);
   const [shopFeedback, setShopFeedback] = useState("");
+  const [correctingOrder, setCorrectingOrder] = useState(false);
   const [runtime, setRuntime] = useState<{
     world: string;
     targets: Entity[];
@@ -435,8 +440,16 @@ function App({
           },
           open: (entity) => {
             const p = current.current;
-            const hint = marketQuest.current?.hint(p.world, entity.id);
-            setRouteHint(hint);
+            const correction = marketQuest.current?.correctionAt(
+              p.world,
+              entity.id,
+            );
+            setCorrectingOrder(correction === "conversation");
+            setRouteHint(
+              correction === "tray"
+                ? orderCorrection.clue
+                : marketQuest.current?.hint(p.world, entity.id),
+            );
             journey.interact(entity.id);
             if (!entity.id.startsWith("dyn:"))
               update(
@@ -510,13 +523,22 @@ function App({
   const releasedDialogue = dialog
     ? learning.messages.get(dialog.id)
     : undefined;
-  const conversation = findConversation(w.id, dialog, releasedDialogue?.id);
+  const conversation =
+    correctingOrder &&
+    dialog?.id === orderCorrection.npc &&
+    w.id === orderCorrection.world
+      ? orderCorrectionConversation
+      : findConversation(w.id, dialog, releasedDialogue?.id);
   const entityExercises = dialog
     ? (learning.exercises.get(dialog.id) ?? [])
     : [];
   function creditQuest() {
     if (!dialog || !conversation) return;
     signals.current?.completeConversation(dialog.id, conversation.id);
+    if (conversation.id === orderCorrectionConversation.id)
+      return marketQuest.current?.view(w.id).postcard
+        ? "Bạn đã sửa đơn gọi nhầm và nhận một bưu thiếp khu phố."
+        : undefined;
     const done = finishQuestGoal(questRef.current, {
       world: w.id,
       npc: dialog.id,
@@ -1502,6 +1524,7 @@ function App({
                     localQuest.canFind ||
                     localQuest.canDeliver ||
                     localQuest.canCollectItems ||
+                    localQuest.canCorrectOrder ||
                     localQuest.status === "active" ||
                     localQuest.status === "completed") && (
                     <section
@@ -1529,6 +1552,20 @@ function App({
                           }
                         >
                           Nhận nhiệm vụ quanh đây
+                        </button>
+                      )}
+                      {localQuest.canCorrectOrder && (
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() =>
+                            marketQuest.current?.accept(
+                              profile.world,
+                              "correct-order",
+                            )
+                          }
+                        >
+                          Nhận nhiệm vụ sửa món nhầm
                         </button>
                       )}
                       {localQuest.canCollectItems && (
