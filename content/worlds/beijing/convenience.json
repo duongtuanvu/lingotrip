@@ -339,6 +339,54 @@
               "value": "counter"
             }
           ]
+        },
+        {
+          "id": 14,
+          "name": "toiletry-shelf",
+          "type": "object",
+          "x": 32.0,
+          "y": 320.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Kệ đồ vệ sinh cá nhân"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "price-example",
+          "type": "object",
+          "x": 352.0,
+          "y": 320.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng cách đọc đơn vị tiền"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
         }
       ]
     }
@@ -350,5 +398,5 @@
     }
   ],
   "nextlayerid": 3,
-  "nextobjectid": 14
+  "nextobjectid": 16
 }

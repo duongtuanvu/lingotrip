@@ -397,6 +397,246 @@
               "value": "Sơ đồ ghế trên máy bay"
             }
           ]
+        },
+        {
+          "id": 17,
+          "name": "cabin-guide",
+          "type": "object",
+          "x": 224.0,
+          "y": 328.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng hạng ghế"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "carry-on-stand",
+          "type": "object",
+          "x": 142.4,
+          "y": 281.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Giá hành lý xách tay"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "luggage"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "document-holder",
+          "type": "object",
+          "x": 227.2,
+          "y": 236.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Khay giấy tờ chuyến bay"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "waiting-area",
+          "type": "object",
+          "x": 392.0,
+          "y": 224.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển khu chờ"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "airline-help",
+          "type": "object",
+          "x": 195.2,
+          "y": 264.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Quầy thông tin nhà ga"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "announcement-speaker",
+          "type": "object",
+          "x": 350.4,
+          "y": 310.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Loa thông báo nhà ga"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "route-screen",
+          "type": "object",
+          "x": 68.8,
+          "y": 292.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Màn hình đường bay"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "weather-screen",
+          "type": "object",
+          "x": 428.8,
+          "y": 195.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng thời tiết sân bay"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "contact-console",
+          "type": "object",
+          "x": 112.0,
+          "y": 352.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Máy liên hệ hỗ trợ"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "water-station",
+          "type": "object",
+          "x": 272.0,
+          "y": 352.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Điểm lấy nước uống"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            }
+          ]
         }
       ]
     }
@@ -408,5 +648,5 @@
     }
   ],
   "nextlayerid": 3,
-  "nextobjectid": 17
+  "nextobjectid": 27
 }

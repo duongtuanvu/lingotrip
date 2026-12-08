@@ -10,9 +10,21 @@
   "height": 10,
   "infinite": false,
   "properties": [
-    { "name": "id", "type": "string", "value": "station" },
-    { "name": "title", "type": "string", "value": "Nhà ga Hoa Giấy" },
-    { "name": "subtitle", "type": "string", "value": "PHÒNG ĐỢI" }
+    {
+      "name": "id",
+      "type": "string",
+      "value": "station"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Nhà ga Hoa Giấy"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "value": "PHÒNG ĐỢI"
+    }
   ],
   "layers": [
     {
@@ -64,7 +76,11 @@
           "height": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Anh Minh" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Anh Minh"
+            }
           ],
           "point": true
         },
@@ -78,7 +94,11 @@
           "height": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Bản đồ hành trình" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bản đồ hành trình"
+            }
           ],
           "point": true
         },
@@ -92,8 +112,16 @@
           "height": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Về sân ga" },
-            { "name": "target", "type": "string", "value": "courtyard" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Về sân ga"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "courtyard"
+            }
           ],
           "point": true
         },
@@ -161,13 +189,214 @@
               "type": "string",
               "value": "Khởi hành đến Bắc Kinh"
             },
-            { "name": "target", "type": "string", "value": "pek-arrivals" }
+            {
+              "name": "target",
+              "type": "string",
+              "value": "pek-arrivals"
+            }
+          ]
+        },
+        {
+          "id": 201,
+          "name": "rail-ticket-window",
+          "type": "object",
+          "x": 179.2,
+          "y": 152.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Quầy vé tàu hỏa"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            }
+          ]
+        },
+        {
+          "id": 202,
+          "name": "departure-clock",
+          "type": "object",
+          "x": 115.2,
+          "y": 273.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng giờ tàu rời ga"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 203,
+          "name": "wait-room",
+          "type": "object",
+          "x": 240.0,
+          "y": 168.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển phòng chờ nhà ga"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 204,
+          "name": "time-notice",
+          "type": "object",
+          "x": 227.2,
+          "y": 264.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng nhắc đến ga đúng giờ"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 205,
+          "name": "carriage-card",
+          "type": "object",
+          "x": 292.8,
+          "y": 209.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Thẻ số toa và nhân viên tàu"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 206,
+          "name": "train-facts",
+          "type": "object",
+          "x": 32.0,
+          "y": 272.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng thông tin chuyến tàu"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 207,
+          "name": "high-speed-panel",
+          "type": "object",
+          "x": 48.0,
+          "y": 192.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng tàu cao tốc"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 208,
+          "name": "sleeper-card",
+          "type": "object",
+          "x": 320.0,
+          "y": 272.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Thẻ giường nằm trên tàu"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
           ]
         }
       ]
     }
   ],
-  "tilesets": [{ "firstgid": 1, "source": "terrain.tsj" }],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "terrain.tsj"
+    }
+  ],
   "nextlayerid": 3,
-  "nextobjectid": 201
+  "nextobjectid": 209
 }

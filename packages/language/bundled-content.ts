@@ -1,10 +1,14 @@
 import cedictSnapshot from "../../content/language/sources/cedict-pilot-readings.json" with { type: "json" };
 import pilot from "../../content/language/pilots/airport-baggage.learner-copy.json" with { type: "json" };
-import { chinaWorlds } from "../core/content.ts";
+import { worlds } from "../core/content.ts";
 import {
   diningPhrases,
   dailyPhrases,
   hotelPhrases,
+  facilitiesPhrases,
+  finalTravelPhrases,
+  publicPhrases,
+  journeyPhrases,
   scenicPhrases,
   transitPhrases,
   travelServicePhrases,
@@ -17,6 +21,34 @@ import { packsById } from "./packs.ts";
 
 // Repository-authored content. Preserve IDs and do not invent exam levels.
 const contexts = new Map([
+  ...finalTravelPhrases.map(
+    (word) =>
+      [
+        word.id,
+        "Vận dụng từ vựng trong lớp học, nhà ga, trên phố và khi tham quan.",
+      ] as const,
+  ),
+  ...facilitiesPhrases.map(
+    (word) =>
+      [
+        word.id,
+        "Hiểu biển thông báo, gọi hỗ trợ hoặc diễn đạt về cảnh vật, gia đình và đồ vật.",
+      ] as const,
+  ),
+  ...publicPhrases.map(
+    (word) =>
+      [
+        word.id,
+        "Làm quen từ cơ bản, đọc biển nhà ga và tham quan công viên hoặc bảo tàng.",
+      ] as const,
+  ),
+  ...journeyPhrases.map(
+    (word) =>
+      [
+        word.id,
+        "Hỏi đường, đi lại và giao tiếp trên hành trình qua sân bay, ga và khu phố.",
+      ] as const,
+  ),
   ...dailyPhrases.map(
     (word) =>
       [
@@ -68,13 +100,18 @@ const contexts = new Map([
 
 const pinnedHeadwords = new Set(cedictSnapshot.rows.map((row) => row.hanzi));
 function pinyinSource(hanzi: string): Revision["sourceRefs"] {
-  if (!pinnedHeadwords.has(hanzi)) return [];
+  const composition = cedictSnapshot.compoundComponents.find(
+    (row) => row.hanzi === hanzi,
+  );
+  if (!pinnedHeadwords.has(hanzi) && !composition) return [];
   return [
     {
       sourceId: cedictSnapshot.sourceId,
       sourceVersion: cedictSnapshot.version,
       field: "payload.details.pinyin",
-      locator: "Headword " + hanzi,
+      locator: composition
+        ? "Components " + composition.components.map((p) => p.hanzi).join("+")
+        : "Headword " + hanzi,
     },
   ];
 }
@@ -119,7 +156,7 @@ export function bundledContent(): Revision[] {
   // The airport pilot has newer revisions of three existing words.
   for (const r of pilot as Revision[]) add(r);
 
-  for (const world of chinaWorlds) {
+  for (const world of worlds) {
     const interactions: Revision<"lesson">["payload"]["interactions"] = [];
     for (const entity of world.entities) {
       if (entity.kind !== "npc" && entity.kind !== "object") continue;

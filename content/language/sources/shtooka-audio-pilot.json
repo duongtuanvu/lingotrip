@@ -46,5 +46,165 @@
     "assetPath": "/audio/zh-cn/fruit.mp3",
     "digest": "36290fad7f6f27f7526408649c13b885c52656d36d1c6a16631e6bbe07a227b2",
     "source": "https://commons.wikimedia.org/wiki/File:Zh-shu%C7%90gu%C7%92.ogg"
+  },
+  {
+    "id": "journey-station",
+    "hanzi": "车站",
+    "pinyin": "chēzhàn",
+    "assetPath": "/audio/zh-cn/station.mp3",
+    "digest": "12b61f4b057e125464748c72a05d2597aa947c0eb45be7c635adfbef6f03d390",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-ch%C4%93zh%C3%A0n.ogg"
+  },
+  {
+    "id": "journey-thank-you",
+    "hanzi": "谢谢",
+    "pinyin": "xièxie",
+    "assetPath": "/audio/zh-cn/thanks.mp3",
+    "digest": "4eb8509aa146c4148e2a56249369771be06ee1098e045a0541cfd7aa07bb1fb4",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-xi%C3%A8xie.ogg"
+  },
+  {
+    "id": "daily-fish",
+    "hanzi": "鱼",
+    "pinyin": "yú",
+    "assetPath": "/audio/zh-cn/fish.mp3",
+    "digest": "578c1efb5af944af55f0bdc5c2bc78b56f2254997589092a024ced033ae27cb4",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-y%C3%BA.ogg"
+  },
+  {
+    "id": "journey-evening",
+    "hanzi": "晚上",
+    "pinyin": "wǎnshang",
+    "assetPath": "/audio/zh-cn/evening.mp3",
+    "digest": "5412fa630a890b648d58b0f841d188af960c6f03d71109a2b08aa2ebbaa5028f",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-w%C7%8Enshang.ogg"
+  },
+  {
+    "id": "public-i",
+    "hanzi": "我",
+    "pinyin": "wǒ",
+    "assetPath": "/audio/zh-cn/i.mp3",
+    "digest": "7cd816762d259278a001ebeb6a2ba7e5d40aa24b19e5e4aee9cc9912266dc58a",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-w%C7%92.ogg"
+  },
+  {
+    "id": "public-you",
+    "hanzi": "你",
+    "pinyin": "nǐ",
+    "assetPath": "/audio/zh-cn/you.mp3",
+    "digest": "a483413cff0c8308cf936d323a0261b3a1b1f8fa8ccb9f75253079e1ed61b1a2",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-n%C7%90.ogg"
+  },
+  {
+    "id": "public-store",
+    "hanzi": "商店",
+    "pinyin": "shāngdiàn",
+    "assetPath": "/audio/zh-cn/store.mp3",
+    "digest": "2facf82bf90d3eb6694b63cf79f71814cd1c170972c91911e4369b1b6634c1da",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-sh%C4%81ngdi%C3%A0n.ogg"
+  },
+  {
+    "id": "public-school",
+    "hanzi": "学校",
+    "pinyin": "xuéxiào",
+    "assetPath": "/audio/zh-cn/school.mp3",
+    "digest": "e485f2aca72850a2d39ab5b1eb0d95883e3cc226e34340e438c83e63f51ebe79",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-xu%C3%A9xi%C3%A0o.ogg"
+  },
+  {
+    "id": "public-today",
+    "hanzi": "今天",
+    "pinyin": "jīntiān",
+    "assetPath": "/audio/zh-cn/today.mp3",
+    "digest": "975c3b0e63d68a64dfd69a7addb5ceb695837ccc74cf093a3567a76644c21599",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-j%C4%ABnti%C4%81n.ogg"
+  },
+  {
+    "id": "public-tomorrow",
+    "hanzi": "明天",
+    "pinyin": "míngtiān",
+    "assetPath": "/audio/zh-cn/tomorrow.mp3",
+    "digest": "a0f4e09f97380ec220417f61e62eedab0f44af666ce15ee2339076de00a018e8",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-m%C3%ADngti%C4%81n.ogg"
+  },
+  {
+    "id": "public-train-rail",
+    "hanzi": "火车",
+    "pinyin": "huǒchē",
+    "assetPath": "/audio/zh-cn/train-rail.mp3",
+    "digest": "3d6c0d83852284df2f6e4ff189f649c7e375f16f0d6754f118a39b5ab5b0507f",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-hu%C7%92ch%C4%93.ogg"
+  },
+  {
+    "id": "public-time",
+    "hanzi": "时间",
+    "pinyin": "shíjiān",
+    "assetPath": "/audio/zh-cn/time.mp3",
+    "digest": "7f0d690adae037a89d3ee99cf43bb01467503f786d4d4df20ae402b18436bafd",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-sh%C3%ADji%C4%81n.ogg"
+  },
+  {
+    "id": "public-teacher",
+    "hanzi": "老师",
+    "pinyin": "lǎoshī",
+    "assetPath": "/audio/zh-cn/teacher.mp3",
+    "digest": "b61be49812feb625da72582ee5922288d7c1e1107f3348a57289ab1b923ae070",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-l%C7%8Eosh%C4%AB.ogg"
+  },
+  {
+    "id": "public-student",
+    "hanzi": "学生",
+    "pinyin": "xuésheng",
+    "assetPath": "/audio/zh-cn/student.mp3",
+    "digest": "ecb6cd69be1c05fbc6e7372aeb55eb51c73bc4f555b63713ad47a4fe23454ff6",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-xu%C3%A9sheng.ogg"
+  },
+  {
+    "id": "public-given-name",
+    "hanzi": "名字",
+    "pinyin": "míngzi",
+    "assetPath": "/audio/zh-cn/given-name.mp3",
+    "digest": "0ccc7c57fb2bcb793ee41b4704da2d397c443881f58563b974a396c3d7c29f02",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-m%C3%ADngzi.ogg"
+  },
+  {
+    "id": "public-goodbye",
+    "hanzi": "再见",
+    "pinyin": "zàijiàn",
+    "assetPath": "/audio/zh-cn/goodbye.mp3",
+    "digest": "d45cb87061dc2c8ba084e4ccb817423be7359542bde978335429983e619e881f",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-z%C3%A0iji%C3%A0n.ogg"
+  },
+  {
+    "id": "facilities-dad",
+    "hanzi": "爸爸",
+    "pinyin": "bàba",
+    "assetPath": "/audio/zh-cn/dad.mp3",
+    "digest": "38d592dabfbe6fbff8ace477fa7f438a37b0cc4b36c3dffd11178c393a1c561f",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-b%C3%A0ba.ogg"
+  },
+  {
+    "id": "facilities-mom",
+    "hanzi": "妈妈",
+    "pinyin": "māma",
+    "assetPath": "/audio/zh-cn/mom.mp3",
+    "digest": "398cbe32cd8c51226761a5f54f7236da76311f94657cd35fb86e7f3e5b507a2e",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-m%C4%81ma.ogg"
+  },
+  {
+    "id": "facilities-younger-sister",
+    "hanzi": "妹妹",
+    "pinyin": "mèimei",
+    "assetPath": "/audio/zh-cn/younger-sister.mp3",
+    "digest": "c47340e4174256610c1ce50787937936ba13de3ecbc5b12364bde2ccc483f28c",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-m%C3%A8imei.ogg"
+  },
+  {
+    "id": "public-friend",
+    "hanzi": "朋友",
+    "pinyin": "péngyou",
+    "assetPath": "/audio/zh-cn/friend.mp3",
+    "digest": "f8cfeea6e6271b8caca2f466ebf06a3675543bcb39272a04a0e43cf8a53e3ee8",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-p%C3%A9ngyou.ogg"
   }
 ]
