@@ -1,0 +1,195 @@
+import data from "../../../content/quests/beijing/market-directions.json" with { type: "json" };
+import {
+  buildQuestCatalog,
+  chooseProceduralQuest,
+  playProceduralQuest,
+  restoreProceduralQuest,
+  type ProceduralQuest,
+} from "../../../packages/core/procedural-quests.ts";
+import type { GameEvent } from "../../../packages/core/game-events.ts";
+
+const catalog = buildQuestCatalog("beijing", data, {
+  merchantOffers: {},
+  recoverables: {},
+  exercises: {},
+});
+const id = "lingotrip:rpg:market-route:beijing:v1";
+const durableSession = "beijing-market-route";
+type Run = ReturnType<typeof playProceduralQuest>;
+type StoragePort = Pick<Storage, "getItem" | "setItem">;
+const dataById = new Map(data.map((row) => [row.id, row]));
+export const marketQuestRewardIds: ReadonlySet<string> = new Set(
+  catalog.map((q) => q.rewardId),
+);
+
+export type MarketQuestView = {
+  instruction?: string;
+  next?: string;
+  status: "idle" | "active" | "completed" | "cancelled";
+  canAccept: boolean;
+  postcard: boolean;
+};
+export function createMarketQuest(
+  storage: StoragePort | undefined,
+  activeSession: () => string | undefined,
+  grantPostcard: (rewardId: string) => boolean,
+  notify: () => void,
+) {
+  let quest: ProceduralQuest | undefined;
+  let run: Run | undefined;
+  let issued: string[] = [];
+  let nonce = 0;
+  let claimed = false;
+  let durable = !!storage;
+  let onDisk: string | null = null;
+  try {
+    onDisk = storage?.getItem(id) ?? null;
+    if (onDisk !== null) {
+      const raw = JSON.parse(onDisk) as Record<string, unknown>;
+      if (
+        !raw ||
+        raw.version !== 1 ||
+        !Number.isInteger(raw.nonce) ||
+        Number(raw.nonce) < 0 ||
+        Number(raw.nonce) > 10000 ||
+        !Array.isArray(raw.issued) ||
+        raw.issued.length > catalog.length ||
+        raw.issued.some(
+          (v) => typeof v !== "string" || !marketQuestRewardIds.has(v),
+        ) ||
+        new Set(raw.issued).size !== raw.issued.length
+      )
+        throw new Error("Invalid market quest save");
+      const selected = catalog.find((q) => q.id === raw.quest);
+      const restored =
+        selected && restoreProceduralQuest(selected, durableSession, raw.run);
+      if (raw.quest !== null && !restored)
+        throw new Error("Invalid active market quest");
+      nonce = Number(raw.nonce);
+      issued = [...raw.issued];
+      quest = selected;
+      run = restored;
+    }
+  } catch {
+    durable = false;
+  }
+
+  function persist() {
+    if (!durable || !storage) return;
+    try {
+      if (storage.getItem(id) !== onDisk) {
+        durable = false;
+        return;
+      }
+      const prepared = JSON.stringify({
+        version: 1,
+        nonce,
+        issued,
+        quest: quest?.id ?? null,
+        run: run?.snapshot() ?? null,
+      });
+      storage.setItem(id, prepared);
+      onDisk = prepared;
+    } catch {
+      durable = false;
+    }
+  }
+
+  function reward() {
+    const receipt = run?.view().rewardId;
+    if (!receipt) return false;
+    claimed = grantPostcard(receipt);
+    if (claimed && !issued.includes(receipt)) issued.push(receipt);
+    persist();
+    notify();
+    return claimed;
+  }
+  if (run?.view().status === "completed") reward();
+  const select = (world: string) =>
+    chooseProceduralQuest(catalog, "market-route-" + nonce, {
+      experience: "beijing",
+      world,
+      skills: ["directions"],
+      claimed: issued,
+    });
+  return {
+    view(world: string): MarketQuestView {
+      const status = run?.view();
+      return {
+        ...(quest ? { instruction: quest.instruction } : {}),
+        status: status?.status ?? "idle",
+        ...(status?.status === "active"
+          ? {
+              next:
+                status.next?.kind === "interact"
+                  ? "Bạn hãy nói chuyện với người chỉ đường."
+                  : "Bạn hãy đi qua cổng được chỉ.",
+            }
+          : {}),
+        canAccept:
+          status?.status !== "active" &&
+          (status?.status !== "completed" || claimed) &&
+          !!select(world),
+        postcard: claimed,
+      };
+    },
+    accept(world: string) {
+      if (
+        run?.view().status === "active" ||
+        (run?.view().status === "completed" && !claimed) ||
+        nonce >= 10000
+      )
+        return false;
+      const chosen = select(world);
+      if (!chosen) return false;
+      quest = chosen;
+      nonce++;
+      claimed = false;
+      run = playProceduralQuest(chosen, durableSession);
+      persist();
+      notify();
+      return true;
+    },
+    cancel() {
+      if (!run?.cancel()) return false;
+      persist();
+      notify();
+      return true;
+    },
+    reward,
+    hint(world: string, npc: string) {
+      const next = run?.view().next;
+      if (
+        quest &&
+        next?.kind === "interact" &&
+        next.world === world &&
+        next.entityId === npc
+      )
+        return dataById.get(quest.id)?.hint;
+    },
+    observe(event: GameEvent) {
+      if (
+        !run ||
+        run.view().status !== "active" ||
+        event.experience !== "beijing" ||
+        event.session !== activeSession()
+      )
+        return;
+      // Keep scope and precedence from the real bus; resequence accepted
+      // evidence for this durable quest run across page reloads.
+      const sequence = run.view().completed + 1;
+      if (
+        !run.accept({
+          ...event,
+          id: "evidence-" + sequence,
+          session: durableSession,
+          sequence,
+        })
+      )
+        return;
+      persist();
+      if (run.view().status === "completed") reward();
+      else notify();
+    },
+  };
+}
