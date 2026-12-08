@@ -9,10 +9,26 @@
   "height": 11,
   "infinite": false,
   "properties": [
-    { "name": "id", "type": "string", "value": "restaurant" },
-    { "name": "title", "type": "string", "value": "Quán ăn đầu ngõ" },
-    { "name": "subtitle", "type": "string", "value": "NHÀ HÀNG · HUTONG" },
-    { "name": "theme", "type": "string", "value": "food" }
+    {
+      "name": "id",
+      "type": "string",
+      "value": "restaurant"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Quán ăn đầu ngõ"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "value": "NHÀ HÀNG · HUTONG"
+    },
+    {
+      "name": "theme",
+      "type": "string",
+      "value": "food"
+    }
   ],
   "layers": [
     {
@@ -68,7 +84,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "look", "type": "string", "value": "dining" }
+            {
+              "name": "look",
+              "type": "string",
+              "value": "dining"
+            }
           ]
         },
         {
@@ -83,7 +103,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "look", "type": "string", "value": "dining" }
+            {
+              "name": "look",
+              "type": "string",
+              "value": "dining"
+            }
           ]
         },
         {
@@ -98,10 +122,21 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Cao Giai" },
-            { "name": "role", "type": "string", "value": "Nhân viên nhà hàng" },
-
-            { "name": "look", "type": "string", "value": "npc" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Cao Giai"
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "value": "Nhân viên nhà hàng"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "npc"
+            }
           ]
         },
         {
@@ -116,7 +151,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Thực đơn" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Thực đơn"
+            }
           ]
         },
         {
@@ -131,15 +170,84 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Về ngõ Hutong" },
-
-            { "name": "target", "type": "string", "value": "hutong" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Về ngõ Hutong"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "hutong"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "rice-board",
+          "type": "object",
+          "x": 108.8,
+          "y": 310.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng món cơm"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "flavor-board",
+          "type": "object",
+          "x": 233.6,
+          "y": 289.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng chọn khẩu vị"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "table-service",
+          "type": "object",
+          "x": 336.0,
+          "y": 300.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bàn đũa và khăn giấy"
+            }
           ]
         }
       ]
     }
   ],
-  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "../terrain.tsj"
+    }
+  ],
   "nextlayerid": 3,
-  "nextobjectid": 7
+  "nextobjectid": 10
 }

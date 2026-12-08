@@ -3,7 +3,13 @@ import beijing from "../../content/learning/beijing-vocabulary.json" with { type
 
 import hotel from "../../content/learning/hotel-phrases.json" with { type: "json" };
 export const hotelPhrases = hotel;
-const worldWords = [...beijing, ...hotel];
+import transit from "../../content/learning/transit-phrases.json" with { type: "json" };
+export const transitPhrases = transit;
+import dining from "../../content/learning/dining-phrases.json" with { type: "json" };
+export const diningPhrases = dining;
+import scenic from "../../content/learning/scenic-phrases.json" with { type: "json" };
+export const scenicPhrases = scenic;
+const worldWords = [...beijing, ...hotel, ...transit, ...dining, ...scenic];
 
 export type Word = {
   id: string;

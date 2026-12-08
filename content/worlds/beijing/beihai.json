@@ -9,10 +9,26 @@
   "height": 14,
   "infinite": false,
   "properties": [
-    { "name": "id", "type": "string", "value": "beihai" },
-    { "name": "title", "type": "string", "value": "Công viên Bắc Hải" },
-    { "name": "subtitle", "type": "string", "value": "HỒ VÀ VƯỜN · BEIHAI" },
-    { "name": "theme", "type": "string", "value": "park" },
+    {
+      "name": "id",
+      "type": "string",
+      "value": "beihai"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Công viên Bắc Hải"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "value": "HỒ VÀ VƯỜN · BEIHAI"
+    },
+    {
+      "name": "theme",
+      "type": "string",
+      "value": "park"
+    },
     {
       "name": "source",
       "type": "string",
@@ -76,7 +92,13 @@
           "point": true,
           "rotation": 0,
           "visible": true,
-          "properties": [{ "name": "look", "type": "string", "value": "lake" }]
+          "properties": [
+            {
+              "name": "look",
+              "type": "string",
+              "value": "lake"
+            }
+          ]
         },
         {
           "id": 3,
@@ -90,7 +112,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "look", "type": "string", "value": "pagoda" }
+            {
+              "name": "look",
+              "type": "string",
+              "value": "pagoda"
+            }
           ]
         },
         {
@@ -131,10 +157,21 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Marta" },
-            { "name": "role", "type": "string", "value": "Khách du lịch" },
-
-            { "name": "look", "type": "string", "value": "player-moss" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Marta"
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "value": "Khách du lịch"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "player-moss"
+            }
           ]
         },
         {
@@ -149,7 +186,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Bảng cảnh quan" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng cảnh quan"
+            }
           ]
         },
         {
@@ -164,9 +205,16 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Về phố Đông Thành" },
-
-            { "name": "target", "type": "string", "value": "dongcheng" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Về phố Đông Thành"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "dongcheng"
+            }
           ]
         },
         {
@@ -181,15 +229,65 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Đến khu Cố Cung" },
-
-            { "name": "target", "type": "string", "value": "palace" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Đến khu Cố Cung"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "palace"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "park-trail",
+          "type": "object",
+          "x": 180.8,
+          "y": 272.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển lối đi ven hồ"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "park-facilities",
+          "type": "object",
+          "x": 345.6,
+          "y": 328.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng tiện ích công viên"
+            }
           ]
         }
       ]
     }
   ],
-  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "../terrain.tsj"
+    }
+  ],
   "nextlayerid": 3,
-  "nextobjectid": 10
+  "nextobjectid": 12
 }

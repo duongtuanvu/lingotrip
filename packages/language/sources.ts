@@ -20,6 +20,26 @@ export type Source = {
 };
 export const sources: readonly Source[] = [
   {
+    id: "shtooka-cmn-balm",
+    name: "Base Audio Libre de Mots Chinois",
+    publisher: "The Shtooka Project / Wikimedia Commons",
+    url: "https://commons.wikimedia.org/wiki/File:Zh-p%C3%ADnggu%C7%92.ogg",
+    languages: ["zh"],
+    version: "2006-10-29",
+    license: "CC-BY-2.0-FR",
+    attribution: "Wei Gao and Vion Nicolas, The Shtooka Project",
+    shareAlike: false,
+    commercial: "verified",
+    redistribute: "verified",
+    modify: "verified",
+    allowedFields: ["payload.assetPath"],
+    limitations:
+      "Only verified files listed in the audio credits; the Ogg originals are converted to MP3.",
+    access: "file",
+    cost: "0",
+    audio: "verified",
+  },
+  {
     id: "lt-test",
     name: "LingoTrip fixture",
     publisher: "LingoTrip",

@@ -9,14 +9,26 @@
   "height": 13,
   "infinite": false,
   "properties": [
-    { "name": "id", "type": "string", "value": "hutong" },
-    { "name": "title", "type": "string", "value": "Ngõ Hutong" },
+    {
+      "name": "id",
+      "type": "string",
+      "value": "hutong"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Ngõ Hutong"
+    },
     {
       "name": "subtitle",
       "type": "string",
       "value": "KHU PHỐ CŨ · ĐÔNG THÀNH"
     },
-    { "name": "theme", "type": "string", "value": "hutong" },
+    {
+      "name": "theme",
+      "type": "string",
+      "value": "hutong"
+    },
     {
       "name": "source",
       "type": "string",
@@ -79,7 +91,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "look", "type": "string", "value": "siheyuan" }
+            {
+              "name": "look",
+              "type": "string",
+              "value": "siheyuan"
+            }
           ]
         },
         {
@@ -120,10 +136,21 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Trần Tú" },
-            { "name": "role", "type": "string", "value": "Cư dân Hutong" },
-
-            { "name": "look", "type": "string", "value": "npc" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Trần Tú"
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "value": "Cư dân Hutong"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "npc"
+            }
           ]
         },
         {
@@ -138,7 +165,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Biển ngõ" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển ngõ"
+            }
           ]
         },
         {
@@ -153,9 +184,16 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Về phố Đông Thành" },
-
-            { "name": "target", "type": "string", "value": "dongcheng" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Về phố Đông Thành"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "dongcheng"
+            }
           ]
         },
         {
@@ -170,9 +208,16 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Ghé nhà hàng" },
-
-            { "name": "target", "type": "string", "value": "restaurant" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Ghé nhà hàng"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "restaurant"
+            }
           ]
         },
         {
@@ -187,15 +232,65 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Đi chợ địa phương" },
-
-            { "name": "target", "type": "string", "value": "market" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Đi chợ địa phương"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "market"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "courtyard-sign",
+          "type": "object",
+          "x": 137.6,
+          "y": 188.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng kiến trúc sân nhà"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "neighborhood-board",
+          "type": "object",
+          "x": 249.6,
+          "y": 288.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng chào hỏi hàng xóm"
+            }
           ]
         }
       ]
     }
   ],
-  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "../terrain.tsj"
+    }
+  ],
   "nextlayerid": 3,
-  "nextobjectid": 10
+  "nextobjectid": 12
 }

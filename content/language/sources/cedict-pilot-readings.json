@@ -38,6 +38,294 @@
     {
       "hanzi": "寄存",
       "numbered": "ji4 cun2"
+    },
+    {
+      "hanzi": "方向",
+      "numbered": "fang1 xiang4"
+    },
+    {
+      "hanzi": "终点站",
+      "numbered": "zhong1 dian3 zhan4"
+    },
+    {
+      "hanzi": "末班车",
+      "numbered": "mo4 ban1 che1"
+    },
+    {
+      "hanzi": "列车",
+      "numbered": "lie4 che1"
+    },
+    {
+      "hanzi": "充值",
+      "numbered": "chong1 zhi2"
+    },
+    {
+      "hanzi": "余额",
+      "numbered": "yu2 e2"
+    },
+    {
+      "hanzi": "刷卡",
+      "numbered": "shua1 ka3"
+    },
+    {
+      "hanzi": "闸机",
+      "numbered": "zha2 ji1"
+    },
+    {
+      "hanzi": "进站",
+      "numbered": "jin4 zhan4"
+    },
+    {
+      "hanzi": "排队",
+      "numbered": "pai2 dui4"
+    },
+    {
+      "hanzi": "车厢",
+      "numbered": "che1 xiang1"
+    },
+    {
+      "hanzi": "出站",
+      "numbered": "chu1 zhan4"
+    },
+    {
+      "hanzi": "斑马线",
+      "numbered": "ban1 ma3 xian4"
+    },
+    {
+      "hanzi": "十字路口",
+      "numbered": "shi2 zi4 lu4 kou3"
+    },
+    {
+      "hanzi": "行人",
+      "numbered": "xing2 ren2"
+    },
+    {
+      "hanzi": "过马路",
+      "numbered": "guo4 ma3 lu4"
+    },
+    {
+      "hanzi": "司机",
+      "numbered": "si1 ji1"
+    },
+    {
+      "hanzi": "打车",
+      "numbered": "da3 che1"
+    },
+    {
+      "hanzi": "上车",
+      "numbered": "shang4 che1"
+    },
+    {
+      "hanzi": "下车",
+      "numbered": "xia4 che1"
+    },
+    {
+      "hanzi": "左转",
+      "numbered": "zuo3 zhuan3"
+    },
+    {
+      "hanzi": "右转",
+      "numbered": "you4 zhuan3"
+    },
+    {
+      "hanzi": "对面",
+      "numbered": "dui4 mian4"
+    },
+    {
+      "hanzi": "拐角",
+      "numbered": "guai3 jiao3"
+    },
+    {
+      "hanzi": "米饭",
+      "numbered": "mi3 fan4"
+    },
+    {
+      "hanzi": "牛肉",
+      "numbered": "niu2 rou4"
+    },
+    {
+      "hanzi": "鸡肉",
+      "numbered": "ji1 rou4"
+    },
+    {
+      "hanzi": "青菜",
+      "numbered": "qing1 cai4"
+    },
+    {
+      "hanzi": "口味",
+      "numbered": "kou3 wei4"
+    },
+    {
+      "hanzi": "味道",
+      "numbered": "wei4 dao5"
+    },
+    {
+      "hanzi": "清淡",
+      "numbered": "qing1 dan4"
+    },
+    {
+      "hanzi": "油腻",
+      "numbered": "you2 ni4"
+    },
+    {
+      "hanzi": "筷子",
+      "numbered": "kuai4 zi5"
+    },
+    {
+      "hanzi": "勺子",
+      "numbered": "shao2 zi5"
+    },
+    {
+      "hanzi": "纸巾",
+      "numbered": "zhi3 jin1"
+    },
+    {
+      "hanzi": "打包",
+      "numbered": "da3 bao1"
+    },
+    {
+      "hanzi": "香蕉",
+      "numbered": "xiang1 jiao1"
+    },
+    {
+      "hanzi": "葡萄",
+      "numbered": "pu2 tao5"
+    },
+    {
+      "hanzi": "西瓜",
+      "numbered": "xi1 gua1"
+    },
+    {
+      "hanzi": "橙子",
+      "numbered": "cheng2 zi5"
+    },
+    {
+      "hanzi": "西红柿",
+      "numbered": "xi1 hong2 shi4"
+    },
+    {
+      "hanzi": "土豆",
+      "numbered": "tu3 dou4"
+    },
+    {
+      "hanzi": "胡萝卜",
+      "numbered": "hu2 luo2 bo5"
+    },
+    {
+      "hanzi": "黄瓜",
+      "numbered": "huang2 gua1"
+    },
+    {
+      "hanzi": "一共",
+      "numbered": "yi1 gong4"
+    },
+    {
+      "hanzi": "找零",
+      "numbered": "zhao3 ling2"
+    },
+    {
+      "hanzi": "总价",
+      "numbered": "zong3 jia4"
+    },
+    {
+      "hanzi": "公斤",
+      "numbered": "gong1 jin1"
+    },
+    {
+      "hanzi": "院子",
+      "numbered": "yuan4 zi5"
+    },
+    {
+      "hanzi": "门口",
+      "numbered": "men2 kou3"
+    },
+    {
+      "hanzi": "屋顶",
+      "numbered": "wu1 ding3"
+    },
+    {
+      "hanzi": "墙",
+      "numbered": "qiang2"
+    },
+    {
+      "hanzi": "邻居",
+      "numbered": "lin2 ju1"
+    },
+    {
+      "hanzi": "打招呼",
+      "numbered": "da3 zhao1 hu5"
+    },
+    {
+      "hanzi": "欢迎",
+      "numbered": "huan1 ying2"
+    },
+    {
+      "hanzi": "礼貌",
+      "numbered": "li3 mao4"
+    },
+    {
+      "hanzi": "门票",
+      "numbered": "men2 piao4"
+    },
+    {
+      "hanzi": "预约",
+      "numbered": "yu4 yue1"
+    },
+    {
+      "hanzi": "入口",
+      "numbered": "ru4 kou3"
+    },
+    {
+      "hanzi": "安检",
+      "numbered": "an1 jian3"
+    },
+    {
+      "hanzi": "展馆",
+      "numbered": "zhan3 guan3"
+    },
+    {
+      "hanzi": "禁止",
+      "numbered": "jin4 zhi3"
+    },
+    {
+      "hanzi": "讲解",
+      "numbered": "jiang3 jie3"
+    },
+    {
+      "hanzi": "地图",
+      "numbered": "di4 tu2"
+    },
+    {
+      "hanzi": "长椅",
+      "numbered": "chang2 yi3"
+    },
+    {
+      "hanzi": "树荫",
+      "numbered": "shu4 yin1"
+    },
+    {
+      "hanzi": "湖边",
+      "numbered": "hu2 bian1"
+    },
+    {
+      "hanzi": "小路",
+      "numbered": "xiao3 lu4"
+    },
+    {
+      "hanzi": "洗手间",
+      "numbered": "xi3 shou3 jian1"
+    },
+    {
+      "hanzi": "垃圾桶",
+      "numbered": "la1 ji1 tong3"
+    },
+    {
+      "hanzi": "休息",
+      "numbered": "xiu1 xi5"
+    },
+    {
+      "hanzi": "散步",
+      "numbered": "san4 bu4"
     }
   ]
 }

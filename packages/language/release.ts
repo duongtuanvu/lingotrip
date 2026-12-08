@@ -1,4 +1,5 @@
 import candidates from "../../content/language/release-candidates.json" with { type: "json" };
+import { attachRecordedPilot } from "./audio-pilot.ts";
 import { bundledContent } from "./bundled-content.ts";
 import { packsById } from "./packs.ts";
 import { referencedRevisions, revisionDigest, revisionKey } from "./quality.ts";
@@ -10,7 +11,7 @@ export type ReleaseInput = {
 };
 export const releaseInput: ReleaseInput = {
   version: candidates.version,
-  records: [...bundledContent(), ...candidates.records],
+  records: [...attachRecordedPilot(bundledContent()), ...candidates.records],
 };
 export async function buildRelease(input: ReleaseInput, at: string) {
   if (!Number.isFinite(Date.parse(at))) throw new Error("INVALID_RELEASE_TIME");
