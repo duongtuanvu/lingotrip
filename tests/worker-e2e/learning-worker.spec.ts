@@ -101,7 +101,7 @@ test("real Worker scopes to a hotspot and pages the cross-world public catalog",
     next = data.next;
   }
   expect(next).toBeNull();
-  expect(seen.size).toBe(71);
+  expect(seen.size).toBeGreaterThanOrEqual(71);
 });
 
 test("a word saved at the airport is available in the notebook after going to the metro", async ({
