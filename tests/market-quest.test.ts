@@ -210,3 +210,45 @@ test("buying apples uses the authored price, finite stock and exact quest quanti
   assert.ok(i.buyMarketApples(5));
   assert.equal(i.buyMarketApples(1), false);
 });
+
+test("the airport writing quest is actually linked to a published exercise and accepts only verified evidence", async () => {
+  const { buildRelease, locatePointRelease, releaseInput } = await import(
+    "../packages/language/release.ts"
+  );
+  const published = await buildRelease(releaseInput, "2026-12-08T00:00:00Z");
+  const records = locatePointRelease(
+    published,
+    "zh-Hans-CN",
+    "pek-arrivals",
+    "mei",
+  );
+  assert.ok(
+    records.some(
+      (r) =>
+        r.kind === "exercise" &&
+        r.id === "airport-baggage-check" &&
+        r.status === "PUBLISHED",
+    ),
+  );
+  const bus = createJourneySignals("beijing", "writing");
+  let rewards = 0;
+  const p = createMarketQuest(
+    undefined,
+    () => "writing",
+    () => {
+      rewards++;
+      return true;
+    },
+    () => {},
+  );
+  bus.subscribe(p.observe);
+  bus.visit("pek-arrivals", { x: 8, y: 10 });
+  assert.ok(p.accept("pek-arrivals", "write"));
+  bus.interact("mei");
+  bus.answer("unverified", "airport-baggage-check", "find-baggage");
+  bus.answer("correct", "unrelated-exercise", "find-baggage");
+  assert.equal(p.view("pek-arrivals").status, "active");
+  bus.answer("correct", "airport-baggage-check", "find-baggage");
+  assert.equal(p.view("pek-arrivals").status, "completed");
+  assert.equal(rewards, 1);
+});

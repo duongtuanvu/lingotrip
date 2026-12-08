@@ -60,5 +60,15 @@
     "item": "apple",
     "quantity": 2,
     "hint": "Bạn hãy mở quầy trái cây và mua đúng hai quả táo bằng tiền trong ví trò chơi."
+  },
+  {
+    "id": "airport-baggage-writing",
+    "version": 1,
+    "world": "pek-arrivals",
+    "npc": "mei",
+    "skill": "find-baggage",
+    "kind": "challenge",
+    "exercise": "airport-baggage-check",
+    "hint": "Bạn hãy mở bài luyện ở điểm hỗ trợ và viết một câu tiếng Trung hỏi nơi lấy hành lý."
   }
 ]

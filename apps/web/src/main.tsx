@@ -1440,6 +1440,7 @@ function App({
                   (localQuest.canAccept ||
                     localQuest.canPractice ||
                     localQuest.canShop ||
+                    localQuest.canWrite ||
                     localQuest.status === "active" ||
                     localQuest.status === "completed") && (
                     <section
@@ -1467,6 +1468,17 @@ function App({
                           }
                         >
                           Nhận nhiệm vụ quanh đây
+                        </button>
+                      )}
+                      {localQuest.canWrite && (
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() =>
+                            marketQuest.current?.accept(profile.world, "write")
+                          }
+                        >
+                          Nhận nhiệm vụ luyện câu
                         </button>
                       )}
                       {localQuest.canShop && (

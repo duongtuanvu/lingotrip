@@ -19,3 +19,7 @@ Unit từ chối nhầm kịch bản và chặn thưởng lặp. Playwright desk
 ## B05
 
 Unit từ chối số lẻ, kiểm tra hàng hữu hạn, số dư chỉ trừ theo giá định nghĩa, mua 1 quả không đủ mục tiêu, mua đúng 2 quả mới hoàn thành. Playwright desktop/mobile: làm nhiệm vụ, mua 1 rồi 2, thấy 3 quả táo, 1 bưu thiếp và 294 CNY trong ví mô phỏng. Không có thanh toán thật.
+
+## B06
+
+Unit tra release thật theo đúng sân bay/Lý Mai và kiểm loại bằng chứng không xác định; Worker Playwright desktop và 375 px thử câu chưa chấm được sau đó phương án thay thế hợp lệ, kiểm nhận đúng một bưu thiếp. Không tuyên bố hỗ trợ thiết bị thật từ giả lập.

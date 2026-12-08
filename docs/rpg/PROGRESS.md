@@ -15,9 +15,10 @@
 | RPG05 / B02 | MERGED | RPG05-B01 đã merge | `feature/rpg05-b02-market-quest-content` | [PR #48](https://github.com/duongtuanvu/lingotrip/pull/48), merge `1385c86`, local PASS; Actions không chạy do giới hạn billing theo xác nhận của người dùng. |
 | RPG05 / B03 | MERGED | RPG05-B02 đã merge | `feature/rpg05-b03-market-quest-mechanisms` | [PR #49](https://github.com/duongtuanvu/lingotrip/pull/49), merge `bc0153a`, local PASS. |
 | RPG05 / B04 | MERGED | RPG05-B03 đã merge | `feature/rpg05-b04-market-conversation-quest` | [PR #50](https://github.com/duongtuanvu/lingotrip/pull/50), merge `e478f97`, local PASS. |
-| RPG05 / B05 | PR_OPEN | RPG05-B04 đã merge | `feature/rpg05-b05-market-purchase-quest` | Quầy và nhiệm vụ mua đúng số lượng. |
+| RPG05 / B05 | MERGED | RPG05-B04 đã merge | `feature/rpg05-b05-market-purchase-quest` | [PR #51](https://github.com/duongtuanvu/lingotrip/pull/51), merge `8f4296c`, local PASS. |
+| RPG05 / B06 | PR_OPEN | RPG05-B05 đã merge | `feature/rpg05-b06-verified-exercise-quest` | Nối bài luyện đã phát hành; chưa đủ 100 biến thể. |
 | RPG05 / các batch sau đến RPG16 | NOT_STARTED | Theo [lộ trình](ROADMAP.md) | Tách từ main ở từng batch | Chưa triển khai. |
 
 Các trạng thái: NOT_STARTED → PLANNED → IN_PROGRESS → TESTING → PR_OPEN → MERGED → COMPLETED; BLOCKED khi thiếu điều kiện. Links/commit sau khi PR tạo được cập nhật ở phần mô tả PR hoặc batch tiếp theo; không dùng SHA tự tham chiếu trong chính commit. Không coi 63 bài unit hay tài liệu là bằng chứng RPG01 đã hoạt động.
 
-Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: kiểm thử local và merge quầy táo, sau đó mở rộng nội dung có cách chơi khác. Xem [điểm nối phiên](NEXT_ACTION.md).
+Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: kiểm thử local và merge bài luyện, sau đó chuẩn hóa catalog biến thể có evidence. Xem [điểm nối phiên](NEXT_ACTION.md).

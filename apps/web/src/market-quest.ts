@@ -26,7 +26,7 @@ const catalog = buildQuestCatalog("beijing", data, {
     },
   },
   authoredActors: { market: Object.values(marketBagActors) },
-  exercises: {},
+  exercises: { "pek-arrivals/mei": ["airport-baggage-check"] },
 });
 const id = "lingotrip:rpg:market-route:beijing:v1";
 const durableSession = "beijing-market-route";
@@ -44,6 +44,7 @@ export type MarketQuestView = {
   canAccept: boolean;
   canPractice: boolean;
   canShop: boolean;
+  canWrite: boolean;
   postcard: boolean;
 };
 export function createMarketQuest(
@@ -124,16 +125,19 @@ export function createMarketQuest(
     return claimed;
   }
   if (run?.view().status === "completed") reward();
-  const select = (world: string, mode: boolean | "buy" = false) =>
+  const select = (world: string, mode: boolean | "buy" | "write" = false) =>
     chooseProceduralQuest(
       catalog.filter((q) =>
-        mode === "buy"
-          ? q.kind === "buy" && canShop()
-          : mode
-            ? q.kind === "conversation"
-            : q.kind !== "conversation" &&
-              q.kind !== "buy" &&
-              (q.kind !== "recover" || marketStep() === "search"),
+        mode === "write"
+          ? q.kind === "challenge"
+          : mode === "buy"
+            ? q.kind === "buy" && canShop()
+            : mode
+              ? q.kind === "conversation"
+              : q.kind !== "conversation" &&
+                q.kind !== "buy" &&
+                q.kind !== "challenge" &&
+                (q.kind !== "recover" || marketStep() === "search"),
       ),
       "market-route-" + nonce,
       {
@@ -152,19 +156,21 @@ export function createMarketQuest(
         ...(status?.status === "active"
           ? {
               next:
-                status.next?.kind === "buy"
-                  ? "Bạn hãy mua đúng hai quả táo ở quầy của Tôn Mỹ."
-                  : status.next?.kind === "conversation"
-                    ? "Bạn hãy hoàn thành cuộc hội thoại với nhân vật."
-                    : status.next?.kind === "collect"
-                      ? "Bạn hãy nhặt chiếc túi giấy cạnh lối đi."
-                      : status.next?.kind === "give"
-                        ? "Bạn hãy mang chiếc túi giấy về cho Tiểu Hà."
-                        : status.next?.kind === "interact"
-                          ? quest?.kind === "recover"
-                            ? "Bạn hãy nói chuyện với Tiểu Hà."
-                            : "Bạn hãy nói chuyện với người chỉ đường."
-                          : "Bạn hãy đi qua cổng được chỉ.",
+                status.next?.kind === "answer"
+                  ? "Bạn hãy hoàn thành câu hỏi nhập câu tại điểm hỗ trợ."
+                  : status.next?.kind === "buy"
+                    ? "Bạn hãy mua đúng hai quả táo ở quầy của Tôn Mỹ."
+                    : status.next?.kind === "conversation"
+                      ? "Bạn hãy hoàn thành cuộc hội thoại với nhân vật."
+                      : status.next?.kind === "collect"
+                        ? "Bạn hãy nhặt chiếc túi giấy cạnh lối đi."
+                        : status.next?.kind === "give"
+                          ? "Bạn hãy mang chiếc túi giấy về cho Tiểu Hà."
+                          : status.next?.kind === "interact"
+                            ? quest?.kind === "recover"
+                              ? "Bạn hãy nói chuyện với Tiểu Hà."
+                              : "Bạn hãy nói chuyện với người chỉ đường."
+                            : "Bạn hãy đi qua cổng được chỉ.",
             }
           : {}),
         canAccept:
@@ -179,10 +185,14 @@ export function createMarketQuest(
           status?.status !== "active" &&
           (status?.status !== "completed" || claimed) &&
           !!select(world, "buy"),
+        canWrite:
+          status?.status !== "active" &&
+          (status?.status !== "completed" || claimed) &&
+          !!select(world, "write"),
         postcard: claimed,
       };
     },
-    accept(world: string, mode: boolean | "buy" = false) {
+    accept(world: string, mode: boolean | "buy" | "write" = false) {
       if (
         run?.view().status === "active" ||
         (run?.view().status === "completed" && !claimed) ||
