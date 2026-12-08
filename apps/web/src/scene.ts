@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { worldHit, type WorldHit } from "./world-hit.ts";
 import {
   modernTheme,
   paintedShadow,
@@ -227,6 +228,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         if (!paintGround(this, this.world)) this.drawFloor();
         this.addScenery();
       }
+      const hitTargets: WorldHit[] = [];
       for (const entity of this.world.entities) {
         const p = this.project(entity);
         const look =
@@ -294,41 +296,36 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   ? 68
                   : 83
                 : 61;
-          const mark = this.add
-            .circle(
-              p.x,
-              p.y - (this.surface ? sprite.displayHeight + 5 : bob),
-              5.5,
-              0x78d8fc,
-            )
+          const top = p.y - (this.surface ? sprite.displayHeight + 6 : bob);
+          const npc = entity.kind === "npc";
+          this.add
+            .circle(p.x, top, npc ? 9 : 5.5, npc ? 0xffcf78 : 0x78d8fc)
             .setStrokeStyle(2, 0xf1f9ff)
             .setDepth(3000);
-          mark.setInteractive({ useHandCursor: true });
-          mark.on(
-            "pointerdown",
-            (
-              _p: unknown,
-              _x: unknown,
-              _y: unknown,
-              event: Phaser.Types.Input.EventData,
-            ) => {
-              event.stopPropagation();
-              this.interact(entity.id);
+          if (npc) {
+            const speech = this.add.graphics().setDepth(3001);
+            speech.fillStyle(0x25344d, 1);
+            speech.fillRoundedRect(p.x - 4.5, top - 3.5, 9, 6, 1.4);
+            speech.fillTriangle(
+              p.x - 2,
+              top + 2,
+              p.x - 3,
+              top + 5,
+              p.x + 1,
+              top + 2,
+            );
+          }
+          const bounds = sprite.getBounds();
+          hitTargets.push({
+            id: entity.id,
+            badge: { x: p.x, y: top },
+            body: {
+              x: bounds.x,
+              y: bounds.y,
+              width: bounds.width,
+              height: bounds.height,
             },
-          );
-          sprite.setInteractive({ useHandCursor: true });
-          sprite.on(
-            "pointerdown",
-            (
-              _p: unknown,
-              _x: unknown,
-              _y: unknown,
-              event: Phaser.Types.Input.EventData,
-            ) => {
-              event.stopPropagation();
-              this.interact(entity.id);
-            },
-          );
+          });
         }
       }
       const p = this.project(this.point);
@@ -356,35 +353,26 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
         this.scale.off("resize", this.fit, this),
       );
-      this.input.on(
-        "pointerdown",
-        (
-          pointer: Phaser.Input.Pointer,
-          _over: Phaser.GameObjects.GameObject[],
-        ) => {
-          if (_over.length || hooks.paused()) return;
-          const screen = cam.getWorldPoint(pointer.x, pointer.y);
-          const goal = this.ground(screen);
-          if (!goal) return;
-          const nearby = this.world.entities
-            .filter(actionable)
-            .find((e) => distance(e, goal) < 0.55);
-          if (nearby) {
-            this.interact(nearby.id);
-            return;
-          }
-          this.target = undefined;
-          this.path = route(this.world, this.point, goal);
-          this.marker.clear();
-          const end = this.path.at(-1);
-          if (end) {
-            const t = this.project(end);
-            this.marker
-              .lineStyle(2, 0xfff3b7, 0.84)
-              .strokeEllipse(t.x, t.y, 25, 13);
-          }
-        },
-      );
+      this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+        if (hooks.paused()) return;
+        const screen = cam.getWorldPoint(pointer.x, pointer.y);
+        const target = worldHit(screen, hitTargets, cam.zoom, pointer.wasTouch);
+        if (target) {
+          this.interact(target);
+          return;
+        }
+        const goal = this.ground(screen);
+        this.cancelNavigation();
+        if (!goal) return;
+        this.path = route(this.world, this.point, goal);
+        const end = this.path.at(-1);
+        if (end) {
+          const t = this.project(end);
+          this.marker
+            .lineStyle(2, 0xfff3b7, 0.84)
+            .strokeEllipse(t.x, t.y, 25, 13);
+        }
+      });
       this.controls = this.input.keyboard?.addKeys(
         "W,A,S,D,UP,LEFT,DOWN,RIGHT",
         false,

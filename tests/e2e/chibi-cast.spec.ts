@@ -36,12 +36,12 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
   await stage.screenshot({ path: info.outputPath("palace-nu.png") });
   const before = await stage.getAttribute("data-position");
   if (isMobile) {
-    // Tap paving closer to the camera through the actual touchscreen input.
+    // Tap clear paving, outside the object badges and the on-screen controls.
     const box = await canvas.boundingBox();
     if (!box) throw new Error("Courtyard canvas missing");
     await page.touchscreen.tap(
       box.x + box.width * 0.45,
-      box.y + box.height * 0.906,
+      box.y + box.height * 0.86,
     );
   } else {
     await page.keyboard.down("ArrowDown");
