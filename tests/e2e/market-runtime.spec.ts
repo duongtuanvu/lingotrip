@@ -669,3 +669,44 @@ test("corrects the wrong meal only after inspecting the pickup tray", async ({
       .getByText("Bưu thiếp khu phố", { exact: true }),
   ).toHaveCount(1);
 });
+
+test("decodes the Hutong note and follows it to the correct meeting point", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page, "hutong");
+  async function openPoint(name: string) {
+    await nearby(page).click();
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.getByRole("dialog", { name, exact: true })).toBeVisible();
+  }
+  const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
+  const clue = page.getByRole("region", { name: "Lời nhắn tiếng Trung" });
+  const local = page.getByRole("region", { name: "Nhiệm vụ quanh đây" });
+  await quests.click();
+  await page
+    .getByRole("button", { name: "Nhận nhiệm vụ giải lời nhắn" })
+    .click();
+  await close(page);
+  await openPoint("Trần Tú");
+  await close(page);
+  await openPoint("Bảng lời mời và cảm ơn");
+  await expect(clue).toContainText("请在有门铃的门口等我。");
+  await clue.getByRole("button", { name: /cạnh chậu cây/ }).click();
+  await expect(clue).toContainText("không nhắc đến chậu cây");
+  await clue.getByRole("button", { name: /trước cửa có chuông/ }).click();
+  await expect(clue).toContainText("Bạn hãy tìm bảng số nhà có chuông cửa.");
+  await close(page);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toBeVisible();
+  await openPoint("Chậu cây sân nhà");
+  await close(page);
+  await quests.click();
+  await expect(local).not.toContainText("nhận một bưu thiếp khu phố");
+  await close(page);
+  await openPoint("Bảng số nhà và chuông cửa");
+  await close(page);
+  await quests.click();
+  await expect(local).toContainText("nhận một bưu thiếp khu phố");
+});

@@ -126,5 +126,17 @@
     "tray": "pickup-tray",
     "scenario": "restaurant-correct-order-v1",
     "hint": "Bạn đã gọi một bát mì bò. Bạn hãy xem món đang được đặt ở quầy nhận món rồi quay lại báo cho tôi nếu có nhầm lẫn."
+  },
+  {
+    "id": "hutong-decode-doorbell-note",
+    "version": 1,
+    "world": "hutong",
+    "npc": "chen",
+    "skill": "read-directions",
+    "kind": "decode",
+    "note": "welcome-card",
+    "target": "house-number",
+    "puzzle": "hutong-doorbell-message",
+    "hint": "Có một lời nhắn tiếng Trung ở bảng lời mời và cảm ơn. Bạn hãy đọc lời nhắn để biết người viết muốn gặp bạn ở đâu."
   }
 ]

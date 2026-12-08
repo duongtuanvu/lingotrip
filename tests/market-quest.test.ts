@@ -397,3 +397,35 @@ test("wrong-order quest needs the exact tray and distinct successful correction"
   journey.completeConversation("gao", "restaurant-correct-order-v1");
   assert.equal(rewards, 1);
 });
+
+test("decoding a clue requires the note, its correct interpretation, and the right meeting point", () => {
+  const journey = createJourneySignals("beijing", "decode-clue");
+  let rewards = 0;
+  const quest = createMarketQuest(
+    undefined,
+    () => "decode-clue",
+    () => {
+      rewards++;
+      return true;
+    },
+    () => {},
+  );
+  journey.subscribe(quest.observe);
+  journey.visit("hutong", fresh("hutong").position);
+  assert.ok(quest.accept("hutong", "decode"));
+  journey.interact("chen");
+  journey.interact("house-number");
+  assert.equal(quest.decodeAt("hutong", "welcome-card"), false);
+  journey.interact("welcome-card");
+  assert.equal(quest.decodeAt("hutong", "welcome-card"), true);
+  journey.answer("wrong", "hutong-doorbell-message", "read-directions");
+  journey.answer("correct", "irrelevant-clue", "read-directions");
+  journey.interact("house-number");
+  assert.equal(rewards, 0);
+  journey.answer("correct", "hutong-doorbell-message", "read-directions");
+  journey.interact("garden-pot");
+  assert.equal(rewards, 0);
+  journey.interact("house-number");
+  journey.interact("house-number");
+  assert.equal(rewards, 1);
+});
