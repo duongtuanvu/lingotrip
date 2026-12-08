@@ -25,3 +25,6 @@
 
 - B12 vào `2384da8` qua PR #58: giải lời nhắn và tìm đúng điểm hẹn.
 - B13 kiểm tra nhận dạng túi và chuyển đúng định danh trong kho.
+
+- B13 vào `ba95380` qua PR #59: nhận dạng đúng túi của Tôn Mỹ.
+- B14 kiểm thử chỉ đường ở Đông Thành rồi tới ga Đông Trực Môn.

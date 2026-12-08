@@ -476,3 +476,36 @@ test("matching the owner moves only the right bag instance and grants a single r
     1,
   );
 });
+
+test("guiding to a station needs the correct utterance, portal and station agent", () => {
+  const journey = createJourneySignals("beijing", "guide-to-station");
+  let rewards = 0;
+  const quest = createMarketQuest(
+    undefined,
+    () => "guide-to-station",
+    () => {
+      rewards++;
+      return true;
+    },
+    () => {},
+  );
+  journey.subscribe(quest.observe);
+  journey.visit("dongcheng", fresh("dongcheng").position);
+  assert.ok(quest.accept("dongcheng", "guide"));
+  journey.interact("li");
+  assert.ok(quest.guideAt("dongcheng", "li"));
+  journey.answer("wrong", "guide-dongzhimen-station", "guide-to-station");
+  journey.visit("dongzhimen", fresh("dongzhimen").position);
+  journey.interact("he");
+  assert.equal(rewards, 0);
+  journey.visit("dongcheng", fresh("dongcheng").position);
+  journey.answer("correct", "guide-dongzhimen-station", "guide-to-station");
+  journey.visit("beihai", fresh("beihai").position);
+  journey.interact("he");
+  assert.equal(rewards, 0);
+  journey.visit("dongcheng", fresh("dongcheng").position);
+  journey.visit("dongzhimen", fresh("dongzhimen").position);
+  assert.equal(rewards, 0);
+  journey.interact("he");
+  assert.equal(rewards, 1);
+});

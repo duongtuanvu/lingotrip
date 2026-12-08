@@ -752,3 +752,48 @@ test("returns the bag with the correct ribbon, not the lookalike", async ({
       .getByText("Bưu thiếp khu phố", { exact: true }),
   ).toHaveCount(1);
 });
+
+test("gives the correct directions and takes the real exit to Dongzhimen station", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page, "dongcheng");
+  const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
+  const local = page.getByRole("region", { name: "Nhiệm vụ quanh đây" });
+  const guide = page.getByRole("region", {
+    name: "Chỉ đường đến ga Đông Trực Môn",
+  });
+  await quests.click();
+  await page
+    .getByRole("button", { name: "Nhận nhiệm vụ chỉ đường đến ga" })
+    .click();
+  await close(page);
+  await nearby(page).click();
+  await page.getByRole("button", { name: "Lý Văn", exact: true }).click();
+  await expect(guide).toContainText("请问，去东直门地铁站怎么走？");
+  await guide.getByRole("button", { name: /đi taxi đến sân bay/ }).click();
+  await expect(guide).toContainText("không phải sân bay");
+  await guide.getByRole("button", { name: /Chúng ta sẽ qua lối này/ }).click();
+  await expect(guide).toContainText("Bạn đã chỉ đúng điểm đến.");
+  await close(page);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toBeVisible();
+  await nearby(page).click();
+  await page
+    .getByRole("button", { name: "Về ga Đông Trực Môn", exact: true })
+    .click();
+  await expect(stage(page)).toHaveAttribute("data-world", "dongzhimen");
+  await quests.click();
+  await expect(local).toContainText("Bạn hãy gặp Hà Bình tại ga.");
+  await expect(local).not.toContainText("nhận một bưu thiếp khu phố");
+  await close(page);
+  await nearby(page).click();
+  await page.getByRole("button", { name: "Hà Bình", exact: true }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Hà Bình", exact: true }),
+  ).toBeVisible();
+  await close(page);
+  await quests.click();
+  await expect(local).toContainText("nhận một bưu thiếp khu phố");
+});

@@ -149,5 +149,17 @@
     "station": "packing-station",
     "item": "paperBag",
     "hint": "Tôi để quên túi giấy ở bàn đóng gói. Có hai túi giống nhau, nhưng tôi có buộc dây ruy băng để nhận ra túi của mình."
+  },
+  {
+    "id": "dongcheng-guide-to-station",
+    "version": 1,
+    "world": "dongcheng",
+    "npc": "li",
+    "skill": "guide-to-station",
+    "kind": "guide",
+    "portal": "back-metro",
+    "targetNpc": "he",
+    "puzzle": "guide-dongzhimen-station",
+    "hint": "Tôi muốn đến ga Đông Trực Môn. Bạn hãy nói cho tôi biết nên đi lối nào nhé."
   }
 ]

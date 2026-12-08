@@ -32,6 +32,7 @@ export type QuestCandidate = CandidateBase &
     | { kind: "conversation"; scenario: string }
     | { kind: "correct-order"; tray: string; scenario: string }
     | { kind: "decode"; note: string; puzzle: string; target: string }
+    | { kind: "guide"; portal: string; puzzle: string; targetNpc: string }
     | {
         kind: "return-owner";
         station: string;
@@ -305,6 +306,42 @@ export function buildQuestCatalog(
         count: raw.quantity,
       });
       instruction = `Bạn hãy mua ${raw.quantity} ${shoppingUnits[item]} từ ${npc.label}, rồi mang sang ${target.title} giao cho ${person.label}.`;
+    } else if (
+      raw.kind === "guide" &&
+      isKey(raw.portal) &&
+      isKey(raw.targetNpc) &&
+      isKey(raw.puzzle) &&
+      resources.puzzles?.[ownerKey(world.id, npc.id)]?.includes(raw.puzzle)
+    ) {
+      const portal = world.entities.find(
+        (entity) => entity.kind === "portal" && entity.id === raw.portal,
+      );
+      const target = portal?.target ? worldById.get(portal.target) : undefined;
+      const person = target?.entities.find(
+        (entity) => entity.kind === "npc" && entity.id === raw.targetNpc,
+      );
+      if (
+        !portal ||
+        !target ||
+        world.id === target.id ||
+        !person?.label ||
+        !experienceOwnsWorld(experience, target.id) ||
+        !reachable(world, portal) ||
+        !reachable(target, person)
+      )
+        continue;
+      objectives.push({
+        kind: "answer",
+        world: world.id,
+        exerciseId: raw.puzzle,
+      });
+      objectives.push({ kind: "enter", world: target.id, from: world.id });
+      objectives.push({
+        kind: "interact",
+        world: target.id,
+        entityId: person.id,
+      });
+      instruction = `Bạn hãy nói cho ${npc.label} biết đường đến ${target.title}, đi đúng lối rồi gặp ${person.label} tại đó.`;
     } else if (
       raw.kind === "find-person" &&
       isKey(raw.portal) &&

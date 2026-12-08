@@ -58,3 +58,7 @@ Trần Tú chỉ người chơi đến bảng lời mời và cảm ơn, nơi c�
 ## B13 – Trả đúng túi giấy
 
 Hai túi ở bàn đóng gói có định danh riêng. Người chơi hỏi Tôn Mỹ, xem hai túi và báo lại đúng màu dây bà mô tả. Chọn sai không thay đổi kho. Chọn đúng chuyển túi từ bàn qua người chơi tới Tôn Mỹ trong một lần ghi, còn túi kia ở lại bàn. Có thể thử ghi nhận lại biên nhận mà không chuyển túi hai lần.
+
+## B14 – Chỉ đường tới ga
+
+Nhiệm vụ dùng lời hỏi tiếng Trung của Lý Văn ở Đông Thành. Chọn câu chỉ đúng ga là điều kiện để ghi nhận lần qua cổng có thật; tại ga, người chơi còn phải gặp đúng Hà Bình. Chọn sai điểm đến hoặc vào ga trước khi trả lời không cấp thưởng.

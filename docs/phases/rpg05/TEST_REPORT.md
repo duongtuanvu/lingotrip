@@ -51,3 +51,7 @@ Unit phân biệt điểm, lời nhắn và câu trả lời đúng. Playwright 
 ## B13
 
 Unit kiểm chứng hai định danh, chỉ chuyển đúng túi và không thưởng lặp. E2E desktop/375 px xem hai túi, tải lại, chọn sai rồi chọn đúng và kiểm bưu thiếp. Không kiểm thử máy thật.
+
+## B14
+
+Unit kiểm tra câu sai, sai điểm đến và đích là Hà Bình. Playwright desktop/375 px thử chọn sai, chọn đúng, tải lại, đi đúng cổng, gặp nhân viên và nhận thưởng. Không kiểm thử máy thật.
