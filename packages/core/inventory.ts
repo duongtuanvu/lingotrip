@@ -20,6 +20,14 @@ export const itemCatalog = Object.freeze({
     trade: false,
     usable: false,
   },
+  postcard: {
+    kind: "instance",
+    category: "collectible",
+    label: "Bưu thiếp khu phố",
+    asset: "object",
+    trade: false,
+    usable: false,
+  },
   paperBag: {
     kind: "instance",
     category: "quest",

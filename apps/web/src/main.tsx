@@ -1,3 +1,4 @@
+import { createMarketQuest } from "./market-quest.ts";
 import { createJourneySignals } from "./journey-signals.ts";
 import {
   inspectInventory,
@@ -217,6 +218,9 @@ function App({
   const [questStorage, setQuestStorage] = useState(true);
   const questRef = useRef(quests);
   const signals = useRef<ReturnType<typeof createJourneySignals> | null>(null);
+  const marketQuest = useRef<ReturnType<typeof createMarketQuest> | null>(null);
+  const [, updateMarketQuest] = useState(0);
+  const [routeHint, setRouteHint] = useState<string>();
   function keepQuests(progress: QuestProgress, completed?: string) {
     const before = questRef.current;
     questRef.current = progress;
@@ -322,15 +326,14 @@ function App({
   useEffect(() => {
     if (!loaded || !host.current) return;
     let disposed = false;
-    const journey = createJourneySignals(
-      experience.id,
-      "session-" + ++sessionSerial,
-    );
+    const localSession = "session-" + ++sessionSerial;
+    const journey = createJourneySignals(experience.id, localSession);
     signals.current = journey;
     const stopSignals = journey.subscribe((entry) => {
       // Non-sensitive readiness/ordering marker for integration tests and diagnostics.
       if (stage.current)
         stage.current.dataset.gameSequence = String(entry.sequence);
+      marketQuest.current?.observe(entry);
     });
     void import("./scene.ts")
       .then(({ createGame }) => {
@@ -351,6 +354,15 @@ function App({
           },
           journey.marketAction,
         );
+        if (beijing && adventureInventory) {
+          marketQuest.current = createMarketQuest(
+            storage,
+            () => localSession,
+            adventureInventory.claimMarketPostcard,
+            () => updateMarketQuest((x) => x + 1),
+          );
+          updateMarketQuest((x) => x + 1);
+        }
         game.current = createGame(host.current, {
           experience: experience.id,
           inventory: adventureInventory,
@@ -400,6 +412,8 @@ function App({
           },
           open: (entity) => {
             const p = current.current;
+            const hint = marketQuest.current?.hint(p.world, entity.id);
+            setRouteHint(hint);
             journey.interact(entity.id);
             if (!entity.id.startsWith("dyn:"))
               update(
@@ -438,6 +452,7 @@ function App({
       stopSignals();
       journey.dispose();
       signals.current = null;
+      marketQuest.current = null;
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", hidden);
       clearTimeout(timer.current);
@@ -532,6 +547,7 @@ function App({
           .sort((a, b) => b.lastSeen - a.lastSeen)
       : [];
   const close = () => {
+    setRouteHint(undefined);
     if (panel === "nearby") game.current?.cancelNavigation();
     setSceneWord(null);
     setReviewWord(null);
@@ -584,7 +600,9 @@ function App({
   useEffect(() => {
     if (ready) signals.current?.reviews(dueCount);
   }, [ready, dueCount]);
+  const localQuest = marketQuest.current?.view(profile.world);
   const hasTalkSection = !!(
+    routeHint ||
     note ||
     conversation ||
     releasedDialogue ||
@@ -920,6 +938,11 @@ function App({
                 <Icon name="close" />
               </button>
             </div>
+            {routeHint && (
+              <section className="word-card" aria-label="Chỉ dẫn nhiệm vụ">
+                <p>{routeHint}</p>
+              </section>
+            )}
             {sectionCount > 1 && (
               <div
                 className="dialog-tabs"
@@ -1361,14 +1384,70 @@ function App({
               </>
             )}
             {panel === "quests" && (
-              <QuestPanel
-                progress={quests}
-                world={w.id}
-                ready={ready}
-                storageOk={questStorage}
-                onGuide={interact}
-                onSelect={(id) => keepQuests(selectQuest(questRef.current, id))}
-              />
+              <>
+                {localQuest &&
+                  (localQuest.canAccept ||
+                    localQuest.status === "active" ||
+                    localQuest.status === "completed") && (
+                    <section
+                      className="word-card"
+                      aria-label="Nhiệm vụ quanh đây"
+                    >
+                      <h3>Nhiệm vụ quanh đây</h3>
+                      {localQuest.instruction && (
+                        <p>{localQuest.instruction}</p>
+                      )}
+                      {localQuest.next && <p>{localQuest.next}</p>}
+                      {localQuest.status === "completed" && (
+                        <p role="status">
+                          {localQuest.postcard
+                            ? "Bạn đã hoàn thành nhiệm vụ và nhận một bưu thiếp khu phố."
+                            : "Bạn đã hoàn thành nhiệm vụ. Hành lý chưa nhận được bưu thiếp."}
+                        </p>
+                      )}
+                      {localQuest.canAccept && (
+                        <button
+                          className="primary"
+                          type="button"
+                          onClick={() =>
+                            marketQuest.current?.accept(profile.world)
+                          }
+                        >
+                          Nhận nhiệm vụ quanh đây
+                        </button>
+                      )}
+                      {localQuest.status === "active" && (
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() => marketQuest.current?.cancel()}
+                        >
+                          Bỏ nhiệm vụ quanh đây
+                        </button>
+                      )}
+                      {localQuest.status === "completed" &&
+                        !localQuest.postcard && (
+                          <button
+                            className="primary"
+                            type="button"
+                            onClick={() => marketQuest.current?.reward()}
+                          >
+                            Nhận bưu thiếp
+                          </button>
+                        )}
+                    </section>
+                  )}
+                <QuestPanel
+                  progress={quests}
+                  world={w.id}
+                  ready={ready}
+                  storageOk={questStorage}
+                  onGuide={interact}
+                  onSelect={(id) =>
+                    keepQuests(selectQuest(questRef.current, id))
+                  }
+                />
+              </>
             )}
             {panel === "map" && (
               <>

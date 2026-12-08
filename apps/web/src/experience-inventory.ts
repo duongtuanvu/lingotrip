@@ -1,3 +1,4 @@
+import { marketQuestRewardIds } from "./market-quest.ts";
 import type { ExperienceId } from "../../../packages/core/experiences.ts";
 import {
   inventoryFromProfile,
@@ -155,6 +156,33 @@ export function openAdventureInventory(
   persist();
 
   return {
+    claimMarketPostcard: (rewardId: string) => {
+      if (experience !== "beijing" || !marketQuestRewardIds.has(rewardId))
+        return false;
+      const result = transactInventory(state.stock, {
+        id: rewardId,
+        type: "grant",
+        line: {
+          kind: "instance",
+          item: "postcard",
+          instanceId: rewardId,
+          owner: "player",
+        },
+      });
+      if (!result.ok)
+        return (
+          result.reason === "duplicate" &&
+          state.stock.lines.some(
+            (line) =>
+              line.kind === "instance" &&
+              line.instanceId === rewardId &&
+              line.item === "postcard",
+          )
+        );
+      state = { ...state, stock: result.state };
+      persist();
+      return true;
+    },
     loadMarket: () => ({
       version: 1,
       experience,

@@ -234,3 +234,54 @@ test("an authored rule reveals a card in the current market, survives reload and
     page.getByRole("button", { name: "Về ngõ Hutong", exact: true }),
   ).toBeVisible();
 });
+
+test("a market quest resumes after asking directions and grants one postcard only after the real portal", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
+  await quests.click();
+  const local = page.getByRole("region", { name: "Nhiệm vụ quanh đây" });
+  await local.getByRole("button", { name: "Nhận nhiệm vụ quanh đây" }).click();
+  await expect(local).toContainText("Tôn Mỹ đường đến");
+  await close(page);
+  await nearby(page).click();
+  await page.getByRole("button", { name: "Tôn Mỹ", exact: true }).click();
+  await expect(
+    page.getByRole("region", { name: "Chỉ dẫn nhiệm vụ" }),
+  ).toContainText("Về ngõ Hutong");
+  await close(page);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  await quests.click();
+  await expect(local).toContainText("Bạn hãy đi qua cổng được chỉ.");
+  await close(page);
+  await nearby(page).click();
+  await page
+    .getByRole("button", { name: "Về ngõ Hutong", exact: true })
+    .click();
+  await expect(stage(page)).toHaveAttribute("data-world", "hutong");
+  await quests.click();
+  await expect(local).toContainText("nhận một bưu thiếp khu phố");
+  await close(page);
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  await expect(
+    page.getByText("Bưu thiếp khu phố", { exact: true }),
+  ).toHaveCount(1);
+  await close(page);
+  await page.reload();
+  await expect(stage(page)).toHaveAttribute("data-world", "hutong");
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  await expect(
+    page.getByText("Bưu thiếp khu phố", { exact: true }),
+  ).toHaveCount(1);
+});

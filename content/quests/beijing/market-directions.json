@@ -1,0 +1,22 @@
+[
+  {
+    "id": "market-to-hutong",
+    "version": 1,
+    "world": "market",
+    "npc": "sun",
+    "skill": "directions",
+    "kind": "directions",
+    "portal": "back-hutong",
+    "hint": "Bạn muốn đến ngõ Hutong à? Bạn hãy đi qua lối có biển «Về ngõ Hutong» ngay trong chợ nhé."
+  },
+  {
+    "id": "hutong-to-market",
+    "version": 1,
+    "world": "hutong",
+    "npc": "chen",
+    "skill": "directions",
+    "kind": "directions",
+    "portal": "marketside",
+    "hint": "Bạn muốn tới chợ địa phương à? Bạn hãy đi qua lối có biển «Đi chợ địa phương» ở ngõ này nhé."
+  }
+]

@@ -1,3 +1,3 @@
 # Giới hạn
 
-Chỉ có bốn cơ chế trong B01; fixture và event không đồng nghĩa nội dung phát hành. Điều kiện sống ở chợ (quầy có hàng, item được spawn qua rule, exercise thực tế) sẽ do adapter khai báo và kiểm thử trên game. Chưa có UI chọn nhiệm vụ thủ tục hoặc 100 biến thể nghiệm thu.
+B02 đưa hai tuyến chỉ đường vào game; mỗi khu chỉ có một lựa chọn phù hợp tại thời điểm này. Mua, tìm/trả và thử thách hiện là chức năng core có test, chưa phải nhiệm vụ thủ tục đã triển khai trong UI. Chưa có 100 biến thể nghiệm thu. Học liệu tiếng Trung cho tuyến này không được tạo thêm.

@@ -8,3 +8,9 @@
 Compiler kiểm tra entity/cổng từ bản đồ, tìm đường tới điểm cần thao tác, scope hành trình, tài nguyên và trùng đồ thị mục tiêu. Mẫu tiếng Việt đầy đủ chủ ngữ, hành động, danh từ và đơn vị khi đếm. Seed chọn từ pool có scope, ưu tiên kỹ năng, lọc nhiệm vụ đã nhận thưởng; cùng input không đổi vì thứ tự nguồn. Tracker nhận sự kiện đúng thứ tự, không nhận event từ phiên khác hoặc snapshot sai điều kiện. Chỉ trả khóa xác nhận thưởng; không ghi ví nếu chưa đi qua giao dịch inventory.
 
 Tài nguyên trong unit là fixture kiểm thử, không tuyên bố có thêm học liệu hoặc quest tự sinh trên game ở B01.
+
+## B02 — Hai tuyến hỏi đường có thể chơi
+
+Chợ → Hutong và Hutong → chợ dùng NPC/cổng thực đã có. Nhận nhiệm vụ trong **Nhiệm vụ quanh đây**, gặp đúng người để thấy chỉ dẫn rồi đi qua đúng cổng. Bộ chọn dùng seed; pilot hiện chỉ có một tuyến đủ điều kiện tại mỗi điểm xuất phát, không gọi đó là đa dạng ngẫu nhiên. Trạng thái chạy được lưu versioned, xác thực evidence đúng scope và giữ thứ tự qua reload. Từng tuyến tặng một bưu thiếp vào Hành lý; ledger từ chối nhận lặp khi lưu lại, refresh hoặc đổi map.
+
+B02 dùng hai chỉ dẫn tiếng Việt do dự án biên soạn cho bản đồ hư cấu, không thêm bài đánh giá tiếng Trung, không đồng bộ và không chặn khám phá thông thường.
