@@ -62,3 +62,7 @@ Hai túi ở bàn đóng gói có định danh riêng. Người chơi hỏi Tôn
 ## B14 – Chỉ đường tới ga
 
 Nhiệm vụ dùng lời hỏi tiếng Trung của Lý Văn ở Đông Thành. Chọn câu chỉ đúng ga là điều kiện để ghi nhận lần qua cổng có thật; tại ga, người chơi còn phải gặp đúng Hà Bình. Chọn sai điểm đến hoặc vào ga trước khi trả lời không cấp thưởng.
+
+## B15 – Kiểm kê và kiểm thử danh mục
+
+Bảng ánh xạ chế độ thay điều kiện lồng dài trong hàm chọn nhiệm vụ, giữ nguyên điều kiện kho và nhiệm vụ tìm túi. Test sử dụng đúng danh mục khi game nạp, không dùng bộ dữ liệu giả riêng để đếm tuyến.

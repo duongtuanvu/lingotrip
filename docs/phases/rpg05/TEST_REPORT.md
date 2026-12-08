@@ -55,3 +55,7 @@ Unit kiểm chứng hai định danh, chỉ chuyển đúng túi và không thư
 ## B14
 
 Unit kiểm tra câu sai, sai điểm đến và đích là Hà Bình. Playwright desktop/375 px thử chọn sai, chọn đúng, tải lại, đi đúng cổng, gặp nhân viên và nhận thưởng. Không kiểm thử máy thật.
+
+## B15 – Kiểm kê kho nhiệm vụ thật
+
+15 định nghĩa trên 5 khu và 12 cơ chế; 8 định nghĩa bắt đầu tại chợ. Unit dùng chính danh mục game: mỗi tuyến được đối chiếu ID và thưởng, thử bằng chứng sai khu hoặc lặp, khôi phục sau từng bước, và chọn theo 256 seed mỗi khu. Seed không tạo thêm tuyến; phép kiểm tra mô hình không thay cho Playwright. Mốc 100 biến thể hợp lệ tại chợ còn thiếu.
