@@ -5,3 +5,4 @@
 - B03 nối cơ chế tìm–trả với túi giấy và NPC động thực tế; không nhân đôi vật phẩm, bước chơi hoặc thưởng.
 - B04 thêm nhiệm vụ theo kết quả hội thoại có sẵn ở chợ và Hutong.
 - B05 thêm quầy táo hữu hạn, giao dịch kho đồ/ví và nhiệm vụ mua đúng số quả.
+- B06 nối nhiệm vụ luyện câu với bài đã phát hành ở điểm hỗ trợ hành lý.

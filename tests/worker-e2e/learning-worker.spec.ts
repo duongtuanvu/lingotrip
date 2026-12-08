@@ -136,3 +136,36 @@ test("a word saved at the airport is available in the notebook after going to th
     page.getByRole("region", { name: "Thẻ từ đã xuất bản" }),
   ).toContainText("xíngli");
 });
+
+test("the airport quest accepts a verified alternate answer, never an ungraded one", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("canvas")).toBeVisible();
+  const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
+  const close = () =>
+    page.getByRole("button", { name: "Đóng", exact: true }).click();
+  await quests.click();
+  const local = page.getByRole("region", { name: "Nhiệm vụ quanh đây" });
+  await local.getByRole("button", { name: "Nhận nhiệm vụ luyện câu" }).click();
+  await close();
+  await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
+  await page.getByRole("button", { name: "Lý Mai", exact: true }).click();
+  const exercise = page.getByRole("region", { name: "Bài tập đã xuất bản" });
+  const answer = exercise.getByRole("textbox", { name: "Câu trả lời" });
+  const submit = exercise.getByRole("button", { name: "Kiểm tra câu trả lời" });
+  await answer.fill("unrecognised");
+  await submit.click();
+  await expect(exercise).toContainText("Chưa chấm được");
+  await answer.fill("请问，我在哪里可以取行李？");
+  await submit.click();
+  await expect(exercise).toContainText("cách diễn đạt khác");
+  await close();
+  await quests.click();
+  await expect(local).toContainText("nhận một bưu thiếp khu phố");
+  await close();
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  await expect(
+    page.getByText("Bưu thiếp khu phố", { exact: true }),
+  ).toHaveCount(1);
+});

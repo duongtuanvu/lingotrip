@@ -9,3 +9,5 @@
 - B04 nối hai nhiệm vụ hội thoại có tài nguyên xác minh từ registry, vẫn chưa đạt mốc 100 biến thể.
 - B04 đã merge qua [PR #50](https://github.com/duongtuanvu/lingotrip/pull/50) tại `e478f97` sau test local.
 - B05: quầy và nhiệm vụ mua thật vào UI. Chưa xác nhận merge; mục tiêu 100 biến thể vẫn mở.
+- B05 đã merge [PR #51](https://github.com/duongtuanvu/lingotrip/pull/51) tại `8f4296c` sau test local.
+- B06 nối nhiệm vụ luyện câu sân bay để dùng đúng bài có sẵn. Vẫn chưa đạt mốc 100 biến thể ở chợ.

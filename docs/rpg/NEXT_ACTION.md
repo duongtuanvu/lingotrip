@@ -1,5 +1,5 @@
 # Điểm nối phiên
 
-1. Kiểm tra latest main và PR mở. RPG05-B04 (#50) đã merge tại `e478f97`; với LingoTrip chỉ cần test local đạt, không chờ Actions do giới hạn billing. Không sửa workflow/protection.
-2. Xác minh và merge `feature/rpg05-b05-market-purchase-quest` sau test local. Pilot có giao dịch mô phỏng với số dư/hàng thật trong game, chưa đủ 100 biến thể.
-3. Tách batch sau từ main: thử thách từ bài học đã xác minh, archetype mới khác cách chơi, tập hợp tài nguyên thật đủ đa dạng, test nhiều seed và nghiệm thu từng biến thể. Chỉ chuyển RPG06 khi đủ điều kiện RPG05.
+1. Kiểm tra latest main và PR mở. RPG05-B05 (#51) đã merge tại `8f4296c`. Chỉ cần test local đạt, không chờ Actions theo chỉ định ngày 08/12/2026; giữ workflow và bảo vệ nhánh.
+2. Merge `feature/rpg05-b06-verified-exercise-quest` khi bản chính xác qua kiểm thử local. B06 dùng bài sân bay đã phát hành, không tính bài ngoài chợ là một biến thể chợ.
+3. Tách batch tiếp từ latest main: xây catalog/pool đa dạng có mục tiêu học thật, đo coverage theo archetype, loại trùng có nghĩa, author các tình huống tại chợ với bằng chứng và đường thắng. Chưa đạt 100 biến thể, không sang RPG06 trước nghiệm thu RPG05.

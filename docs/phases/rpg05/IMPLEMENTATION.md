@@ -26,3 +26,7 @@ Hai nhiệm vụ tùy chọn tại chợ/Hutong tham chiếu đúng kịch bản
 ## B05 — Quầy táo trong game
 
 Bên cạnh hội thoại mẫu của Tôn Mỹ có một quầy thật dùng ví mô phỏng. Giá được định nghĩa bằng fen nguyên; số lượng giới hạn, hàng hữu hạn và không tự nhập lại khi đã hết. Mua sai số lượng vẫn là giao dịch hợp lệ trong game nhưng không hoàn thành nhiệm vụ yêu cầu đúng hai quả. Evidence từ giao dịch thành công cho đúng NPC, item và count; không dùng kết quả hội thoại để suy ra đã mua. Một bưu thiếp qua ledger sau khi bài yêu cầu đạt.
+
+## B06 — Nhiệm vụ luyện câu có bài đã phát hành
+
+Ở sân bay có thể nhận nhiệm vụ luyện câu, gặp Lý Mai và làm đúng bài `airport-baggage-check` đang phát hành tại điểm này. Câu chưa đối chiếu được không bị chấm sai và không hoàn thành nhiệm vụ; phương án diễn đạt thay thế được bài công nhận vẫn đạt. Chỉ phát evidence về ID bài và kết quả, không đưa câu nhập vào nhật ký. Không tạo bản dịch, câu hỏi hay chuẩn trình độ mới.
