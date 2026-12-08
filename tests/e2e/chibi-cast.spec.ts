@@ -49,7 +49,8 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
     const surface = worldSurface(world.id)!;
     const [x, y] = before!.split(",").map(Number);
     const anchor = surfaceProject({ x, y }, world, surface);
-    const tile = surfaceProject({ x: 8.6, y: 10.25 }, world, surface);
+    const destination = { x: 9.75, y: 13.5 };
+    const tile = surfaceProject(destination, world, surface);
     const box = await canvas.boundingBox();
     if (!box) throw new Error("Courtyard canvas missing");
     const view = surfaceCamera(box.width, box.height, surface, anchor.x);
@@ -57,6 +58,14 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
       box.x + box.width / 2 + (tile.x - view.x) * view.zoom,
       box.y + box.height / 2 + (tile.y - view.y) * view.zoom,
     );
+    await expect
+      .poll(async () => {
+        const [actualX, actualY] = (await stage.getAttribute("data-position"))!
+          .split(",")
+          .map(Number);
+        return Math.hypot(actualX - destination.x, actualY - destination.y);
+      })
+      .toBeLessThan(0.4);
   } else {
     await page.keyboard.down("ArrowDown");
     try {
