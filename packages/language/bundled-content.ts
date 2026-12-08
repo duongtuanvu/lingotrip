@@ -3,6 +3,7 @@ import { chinaWorlds } from "../core/content.ts";
 import {
   diningPhrases,
   hotelPhrases,
+  scenicPhrases,
   transitPhrases,
   vocabulary,
   wordsByPoint,
@@ -13,6 +14,13 @@ import { packsById } from "./packs.ts";
 
 // Repository-authored content. Preserve IDs and do not invent exam levels.
 const contexts = new Map([
+  ...scenicPhrases.map(
+    (word) =>
+      [
+        word.id,
+        "Hỏi thông tin và khám phá khu phố cổ, bảo tàng hoặc công viên.",
+      ] as const,
+  ),
   ...diningPhrases.map(
     (word) =>
       [

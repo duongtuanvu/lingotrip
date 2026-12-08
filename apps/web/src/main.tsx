@@ -724,6 +724,14 @@ function App() {
               AI: {featureFlags.ai ? "Bật" : "Tắt"}. Không yêu cầu microphone
               hoặc tài khoản.
             </p>
+            <a
+              className="source-link"
+              href="/audio/credits.html"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Tác giả bản thu
+            </a>
           </>
         )}
         {panel === "journal" && (

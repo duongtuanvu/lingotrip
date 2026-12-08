@@ -9,10 +9,26 @@
   "height": 14,
   "infinite": false,
   "properties": [
-    { "name": "id", "type": "string", "value": "palace" },
-    { "name": "title", "type": "string", "value": "Khu Cố Cung" },
-    { "name": "subtitle", "type": "string", "value": "DI SẢN · PALACE MUSEUM" },
-    { "name": "theme", "type": "string", "value": "palace" },
+    {
+      "name": "id",
+      "type": "string",
+      "value": "palace"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Khu Cố Cung"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "value": "DI SẢN · PALACE MUSEUM"
+    },
+    {
+      "name": "theme",
+      "type": "string",
+      "value": "palace"
+    },
     {
       "name": "source",
       "type": "string",
@@ -77,7 +93,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "look", "type": "string", "value": "redgate" }
+            {
+              "name": "look",
+              "type": "string",
+              "value": "redgate"
+            }
           ]
         },
         {
@@ -118,10 +138,21 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Hứa Lan" },
-            { "name": "role", "type": "string", "value": "Hướng dẫn viên" },
-
-            { "name": "look", "type": "string", "value": "npc" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Hứa Lan"
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "value": "Hướng dẫn viên"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "npc"
+            }
           ]
         },
         {
@@ -136,7 +167,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Bảng giới thiệu" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng giới thiệu"
+            }
           ]
         },
         {
@@ -156,14 +191,60 @@
               "type": "string",
               "value": "Về công viên Bắc Hải"
             },
-
-            { "name": "target", "type": "string", "value": "beihai" }
+            {
+              "name": "target",
+              "type": "string",
+              "value": "beihai"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "museum-tickets",
+          "type": "object",
+          "x": 374.4,
+          "y": 302.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển quầy vé"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "gallery-board",
+          "type": "object",
+          "x": 243.2,
+          "y": 363.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng phòng trưng bày"
+            }
           ]
         }
       ]
     }
   ],
-  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "../terrain.tsj"
+    }
+  ],
   "nextlayerid": 3,
-  "nextobjectid": 8
+  "nextobjectid": 10
 }

@@ -14,3 +14,7 @@ Thêm 24 từ và 6 điểm học. Tổng 101 từ / 29 điểm học. Xem [ngu�
 ## P2 · Quán ăn và chợ
 
 Thêm 24 từ và 6 vật thể học. Tổng 125 từ / 23 vật thể / 12 NPC / 20 chủ đề. Thêm công cụ kiểm kê học liệu theo khu để ưu tiên đúng chỗ thiếu. Xem [kiểm thử](../phases/p2-dining/TEST_REPORT.md).
+
+## P2 · Hutong, Bắc Hải, Cố Cung và pilot audio
+
+Thêm 24 từ và 6 vật thể học; hai bản thu tiếng Phổ thông có giấy phép, kèm nguồn và checksum. Tổng 149 từ / 29 vật thể / 12 NPC / 20 chủ đề. Xem [nguồn và kết quả kiểm thử](../phases/p2-scenic/TEST_REPORT.md).

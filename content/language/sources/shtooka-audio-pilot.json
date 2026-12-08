@@ -1,0 +1,18 @@
+[
+  {
+    "id": "apple",
+    "hanzi": "苹果",
+    "pinyin": "píngguǒ",
+    "assetPath": "/audio/zh-cn/apple.mp3",
+    "digest": "c3cb847c690fd582c01cee2e5f557005627f1bb14e5317e873600025c59c3e18",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-p%C3%ADnggu%C7%92.ogg"
+  },
+  {
+    "id": "excuse-me",
+    "hanzi": "请问",
+    "pinyin": "qǐngwèn",
+    "assetPath": "/audio/zh-cn/excuse-me.mp3",
+    "digest": "5c09cb81399634f040ecf341f0ff7b3f02313ff9ed4207c55d2032df88a88292",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-q%C7%90ngw%C3%A8n.ogg"
+  }
+]
