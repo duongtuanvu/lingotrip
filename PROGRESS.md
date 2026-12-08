@@ -43,4 +43,4 @@ Dùng mặt sân/phố trong tranh chibi làm thế giới chơi ở 12/12 khu, 
 
 ## P3 · Hội thoại phân nhánh
 
-Mở đầu P3 với 2/10 tình huống: hỏi nơi nhận hành lý ở sân bay và nhận phòng tại khách sạn. Mỗi tình huống có hai hướng xử lý đúng và có gợi ý khi chọn nhầm. Không dùng AI. Xem [tiến độ và kiểm thử P3](docs/phases/p3/PROGRESS.md).
+Đã xây dựng 5/10 tình huống P3: hỏi nơi nhận hành lý, nhận phòng khách sạn, mua vé tàu điện, hỏi đường và gọi món. Mỗi tình huống có hai hướng xử lý đúng và có gợi ý khi chọn nhầm. Không dùng AI. Xem [tiến độ và kiểm thử P3](docs/phases/p3/PROGRESS.md).
