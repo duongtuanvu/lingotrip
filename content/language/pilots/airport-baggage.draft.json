@@ -1,0 +1,417 @@
+[
+  {
+    "version": 1,
+    "language": "zh",
+    "locale": "zh-Hans-CN",
+    "curriculumId": "gf0025",
+    "curriculumVersion": "2021",
+    "levelId": null,
+    "topicIds": ["airport"],
+    "objectiveIds": ["find-baggage"],
+    "register": "polite",
+    "contextVi": "Tình huống giả lập ở sảnh đến sân bay; không phải chỉ dẫn của sân bay thật.",
+    "status": "DRAFT",
+    "provenance": "editorial",
+    "sourceRefs": [],
+    "id": "pilot-airport-baggage",
+    "kind": "lesson",
+    "payload": {
+      "locationId": "pek-arrivals",
+      "units": [
+        {
+          "id": "luggage",
+          "version": 2
+        },
+        {
+          "id": "suitcase",
+          "version": 2
+        },
+        {
+          "id": "carousel",
+          "version": 2
+        },
+        {
+          "id": "airport-find-baggage-dialogue",
+          "version": 1
+        },
+        {
+          "id": "airport-baggage-check",
+          "version": 1
+        }
+      ],
+      "interactions": [
+        {
+          "kind": "object",
+          "sceneId": "pek-arrivals",
+          "entityId": "bags-info",
+          "units": [
+            {
+              "id": "luggage",
+              "version": 2
+            },
+            {
+              "id": "suitcase",
+              "version": 2
+            },
+            {
+              "id": "carousel",
+              "version": 2
+            }
+          ]
+        },
+        {
+          "kind": "npc",
+          "sceneId": "pek-arrivals",
+          "entityId": "mei",
+          "units": [
+            {
+              "id": "airport-find-baggage-dialogue",
+              "version": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": 1,
+    "language": "zh",
+    "locale": "zh-Hans-CN",
+    "curriculumId": "gf0025",
+    "curriculumVersion": "2021",
+    "levelId": null,
+    "topicIds": ["airport"],
+    "objectiveIds": ["find-baggage"],
+    "register": "polite",
+    "contextVi": "Tình huống giả lập ở sảnh đến sân bay; không phải chỉ dẫn của sân bay thật.",
+    "status": "DRAFT",
+    "provenance": "editorial",
+    "sourceRefs": [],
+    "id": "airport-find-baggage-dialogue",
+    "kind": "dialogue",
+    "payload": {
+      "npcRole": "Nhân viên sân bay",
+      "locationId": "pek-arrivals",
+      "relationship": "Khách mới đến hỏi nhân viên",
+      "goal": "Hỏi chỗ lấy hành lý và xác nhận đã hiểu chỉ dẫn",
+      "turns": [
+        {
+          "speaker": "Khách",
+          "text": "请问，在哪里取行李？",
+          "translationVi": "Xin hỏi, lấy hành lý ở đâu ạ?",
+          "responses": []
+        },
+        {
+          "speaker": "Nhân viên",
+          "text": "请先看屏幕，找到您航班的行李转盘。",
+          "translationVi": "Mời quý khách xem màn hình trước để tìm băng chuyền hành lý của chuyến bay mình.",
+          "responses": []
+        },
+        {
+          "speaker": "Khách",
+          "text": "明白了，谢谢。",
+          "translationVi": "Tôi hiểu rồi, cảm ơn ạ.",
+          "responses": []
+        }
+      ],
+      "contextVi": "Hỏi lịch sự bằng 请问; không nêu số băng chuyền hoặc terminal cố định.",
+      "vocabulary": [
+        {
+          "id": "luggage",
+          "version": 2
+        },
+        {
+          "id": "suitcase",
+          "version": 2
+        },
+        {
+          "id": "carousel",
+          "version": 2
+        }
+      ],
+      "grammar": [],
+      "culture": []
+    }
+  },
+  {
+    "version": 1,
+    "language": "zh",
+    "locale": "zh-Hans-CN",
+    "curriculumId": "gf0025",
+    "curriculumVersion": "2021",
+    "levelId": null,
+    "topicIds": ["airport"],
+    "objectiveIds": ["find-baggage"],
+    "register": "polite",
+    "contextVi": "Tình huống giả lập ở sảnh đến sân bay; không phải chỉ dẫn của sân bay thật.",
+    "status": "DRAFT",
+    "provenance": "editorial",
+    "sourceRefs": [],
+    "id": "airport-baggage-check",
+    "kind": "exercise",
+    "payload": {
+      "prompt": "Bạn vừa đến sân bay và muốn hỏi chỗ lấy hành lý. Hãy hỏi nhân viên bằng một câu tiếng Trung.",
+      "answers": [
+        {
+          "text": "请问，在哪里取行李？",
+          "locale": "zh-Hans-CN",
+          "classification": "correct",
+          "rationaleVi": "Hỏi đúng vị trí lấy hành lý và có lời mở đầu lịch sự."
+        },
+        {
+          "text": "请问，行李在哪里取？",
+          "locale": "zh-Hans-CN",
+          "classification": "alternative",
+          "rationaleVi": "Cách đặt trọng tâm vào hành lý nhưng giữ đúng mục tiêu hỏi."
+        },
+        {
+          "text": "请问，地铁站在哪里？",
+          "locale": "zh-Hans-CN",
+          "classification": "out-of-context",
+          "rationaleVi": "Câu hỏi đúng ngữ pháp nhưng hỏi ga tàu điện, không hỏi lấy hành lý."
+        }
+      ],
+      "explanationVi": "Dùng 请问 để mở lời lịch sự, và 取行李 để nói đến việc lấy hành lý.",
+      "prerequisites": [
+        {
+          "id": "airport-find-baggage-dialogue",
+          "version": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "luggage",
+    "version": 2,
+    "kind": "vocabulary",
+    "language": "zh",
+    "locale": "zh-Hans-CN",
+    "curriculumId": "gf0025",
+    "curriculumVersion": "2021",
+    "levelId": null,
+    "status": "DRAFT",
+    "topicIds": ["airport"],
+    "objectiveIds": ["find-baggage"],
+    "register": "polite",
+    "contextVi": "Tình huống giả lập ở sảnh đến sân bay; không phải chỉ dẫn của sân bay thật.",
+    "provenance": "editorial",
+    "sourceRefs": [
+      {
+        "sourceId": "cc-cedict",
+        "sourceVersion": "2026-12-07T06:04:36Z",
+        "field": "payload.details.pinyin",
+        "locator": "Headword 行李"
+      }
+    ],
+    "payload": {
+      "lemma": "行李",
+      "variants": [],
+      "partOfSpeech": "Danh từ",
+      "senses": [
+        {
+          "id": "legacy-sense",
+          "meaningVi": "hành lý",
+          "contextVi": "Chờ đối chiếu với ngữ cảnh gốc."
+        }
+      ],
+      "pronunciations": [],
+      "synonyms": [],
+      "antonyms": [],
+      "collocations": [],
+      "examples": [
+        {
+          "id": "luggage-example",
+          "version": 1
+        }
+      ],
+      "details": {
+        "language": "zh",
+        "simplified": "行李",
+        "pinyin": "xíngli"
+      }
+    }
+  },
+  {
+    "id": "suitcase",
+    "version": 2,
+    "kind": "vocabulary",
+    "language": "zh",
+    "locale": "zh-Hans-CN",
+    "curriculumId": "gf0025",
+    "curriculumVersion": "2021",
+    "levelId": null,
+    "status": "DRAFT",
+    "topicIds": ["airport"],
+    "objectiveIds": ["find-baggage"],
+    "register": "polite",
+    "contextVi": "Tình huống giả lập ở sảnh đến sân bay; không phải chỉ dẫn của sân bay thật.",
+    "provenance": "editorial",
+    "sourceRefs": [
+      {
+        "sourceId": "cc-cedict",
+        "sourceVersion": "2026-12-07T06:04:36Z",
+        "field": "payload.details.pinyin",
+        "locator": "Headword 行李箱"
+      }
+    ],
+    "payload": {
+      "lemma": "行李箱",
+      "variants": [],
+      "partOfSpeech": "Danh từ",
+      "senses": [
+        {
+          "id": "legacy-sense",
+          "meaningVi": "va li",
+          "contextVi": "Chờ đối chiếu với ngữ cảnh gốc."
+        }
+      ],
+      "pronunciations": [],
+      "synonyms": [],
+      "antonyms": [],
+      "collocations": [],
+      "examples": [
+        {
+          "id": "suitcase-example",
+          "version": 1
+        }
+      ],
+      "details": {
+        "language": "zh",
+        "simplified": "行李箱",
+        "pinyin": "xínglixiāng"
+      }
+    }
+  },
+  {
+    "id": "carousel",
+    "version": 2,
+    "kind": "vocabulary",
+    "language": "zh",
+    "locale": "zh-Hans-CN",
+    "curriculumId": "gf0025",
+    "curriculumVersion": "2021",
+    "levelId": null,
+    "status": "DRAFT",
+    "topicIds": ["airport"],
+    "objectiveIds": ["find-baggage"],
+    "register": "polite",
+    "contextVi": "Tình huống giả lập ở sảnh đến sân bay; không phải chỉ dẫn của sân bay thật.",
+    "provenance": "editorial",
+    "sourceRefs": [
+      {
+        "sourceId": "cc-cedict",
+        "sourceVersion": "2026-12-07T06:04:36Z",
+        "field": "payload.details.pinyin",
+        "locator": "Headword 转盘"
+      }
+    ],
+    "payload": {
+      "lemma": "转盘",
+      "variants": [],
+      "partOfSpeech": "Danh từ",
+      "senses": [
+        {
+          "id": "legacy-sense",
+          "meaningVi": "băng chuyền tròn",
+          "contextVi": "Chờ đối chiếu với ngữ cảnh gốc."
+        }
+      ],
+      "pronunciations": [],
+      "synonyms": [],
+      "antonyms": [],
+      "collocations": [],
+      "examples": [
+        {
+          "id": "carousel-example",
+          "version": 1
+        }
+      ],
+      "details": {
+        "language": "zh",
+        "simplified": "转盘",
+        "pinyin": "zhuànpán"
+      }
+    }
+  },
+  {
+    "id": "luggage-example",
+    "version": 1,
+    "kind": "example",
+    "language": "zh",
+    "locale": "zh-Hans-CN",
+    "curriculumId": "gf0025",
+    "curriculumVersion": "2021",
+    "levelId": null,
+    "status": "DRAFT",
+    "topicIds": ["airport"],
+    "objectiveIds": ["find-baggage"],
+    "register": "polite",
+    "contextVi": "Tình huống giả lập ở sảnh đến sân bay; không phải chỉ dẫn của sân bay thật.",
+    "provenance": "editorial",
+    "sourceRefs": [],
+    "payload": {
+      "text": "我的行李在这里。",
+      "translationVi": "Hành lý của tôi ở đây.",
+      "vocabulary": [
+        {
+          "id": "luggage",
+          "version": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "suitcase-example",
+    "version": 1,
+    "kind": "example",
+    "language": "zh",
+    "locale": "zh-Hans-CN",
+    "curriculumId": "gf0025",
+    "curriculumVersion": "2021",
+    "levelId": null,
+    "status": "DRAFT",
+    "topicIds": ["airport"],
+    "objectiveIds": ["find-baggage"],
+    "register": "polite",
+    "contextVi": "Tình huống giả lập ở sảnh đến sân bay; không phải chỉ dẫn của sân bay thật.",
+    "provenance": "editorial",
+    "sourceRefs": [],
+    "payload": {
+      "text": "这个行李箱是我的。",
+      "translationVi": "Chiếc va li này là của tôi.",
+      "vocabulary": [
+        {
+          "id": "suitcase",
+          "version": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "carousel-example",
+    "version": 1,
+    "kind": "example",
+    "language": "zh",
+    "locale": "zh-Hans-CN",
+    "curriculumId": "gf0025",
+    "curriculumVersion": "2021",
+    "levelId": null,
+    "status": "DRAFT",
+    "topicIds": ["airport"],
+    "objectiveIds": ["find-baggage"],
+    "register": "polite",
+    "contextVi": "Tình huống giả lập ở sảnh đến sân bay; không phải chỉ dẫn của sân bay thật.",
+    "provenance": "editorial",
+    "sourceRefs": [],
+    "payload": {
+      "text": "我的行李在三号转盘。",
+      "translationVi": "Hành lý của tôi ở băng chuyền số ba.",
+      "vocabulary": [
+        {
+          "id": "carousel",
+          "version": 2
+        }
+      ]
+    }
+  }
+]
