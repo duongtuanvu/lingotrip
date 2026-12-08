@@ -1,0 +1,45 @@
+# scene|npc|object|objective|title vi|goal / prompt vi|word ids|alternate zh|out-of-context zh
+dongzhimen|he|metro-sign|ask-route|Ga Đông Trực Môn|Hỏi lối ra ở đâu.|exit,right,platform,transfer|请问，出口在哪儿？|请问，票价是多少？
+Khách|请问，出口在哪里？|Xin hỏi, lối ra ở đâu ạ?
+Nhân viên|出口在右边。|Lối ra ở bên phải.
+Khách|好的，谢谢。|Vâng, cảm ơn ạ.
+
+dongcheng|li|placard|ask-route|Phố Đông Thành|Hỏi gần đây có ga tàu điện ngầm không.|nearby,straight,intersection,sidewalk|请问，这附近有地铁站吗？|请问，附近有酒店吗？
+Khách|请问，附近有地铁站吗？|Xin hỏi, gần đây có ga tàu điện ngầm không ạ?
+Người qua đường|有。先直走，到路口再左转。|Có. Cứ đi thẳng, đến giao lộ thì rẽ trái.
+Khách|明白了，谢谢。|Tôi hiểu rồi, cảm ơn ạ.
+
+hutong|chen|yard-sign|ask-route|Ngõ Hutong|Hỏi trong ngõ có quán cà phê không.|alley,hutong,courtyard,quiet|请问，这条小巷里有咖啡店吗？|请问，这里可以拍照吗？
+Khách|请问，这条胡同里有咖啡店吗？|Xin hỏi, trong ngõ này có quán cà phê không ạ?
+Cư dân|有，就在前面。|Có, ở ngay phía trước.
+Khách|好的，谢谢。|Vâng, cảm ơn ạ.
+
+hotel|wang|front-desk|check-in|Sảnh khách sạn|Hỏi có thể nhận phòng ngay bây giờ không.|reservation,check-in,reception,room-card|请问，现在可以入住了吗？|请问，电梯在哪里？
+Khách|请问，我现在可以入住吗？|Xin hỏi, tôi có thể nhận phòng bây giờ không ạ?
+Lễ tân|可以。请出示您的护照。|Được ạ. Quý khách vui lòng xuất trình hộ chiếu.
+Khách|好的，这是我的护照。|Vâng, đây là hộ chiếu của tôi.
+
+restaurant|gao|menu|order-food|Quán ăn|Gọi một phần sủi cảo một cách lịch sự.|menu,dumplings,spicy,order-food|麻烦给我一份饺子。|请给我一杯水。
+Khách|请给我一份饺子。|Cho tôi một phần sủi cảo ạ.
+Nhân viên|好的。您还需要别的吗？|Vâng. Quý khách có cần thêm gì không ạ?
+Khách|不用了，谢谢。|Không cần thêm đâu, cảm ơn ạ.
+
+market|sun|produce-sign|ask-price|Chợ khu phố|Hỏi giá một túi táo được chỉ vào.|apple,fresh,how-much,half-kilo|请问，这袋苹果怎么卖？|请问，这是什么水果？
+Khách|请问，这袋苹果多少钱？|Xin hỏi, túi táo này bao nhiêu tiền ạ?
+Người bán|这一袋十块。|Túi này mười tệ.
+Khách|好，我要这一袋。|Vâng, tôi lấy túi này.
+
+convenience|qiao|labels|ask-price|Cửa hàng tiện lợi|Hỏi có thể thanh toán bằng cách quét mã không.|mineral-water,bottle,scan-code,receipt|请问，能扫码付款吗？|请问，这瓶水多少钱？
+Khách|请问，我可以扫码付款吗？|Xin hỏi, tôi có thể quét mã để thanh toán không ạ?
+Thu ngân|可以，扫这里的二维码就行。|Được ạ, quý khách quét mã QR ở đây là được.
+Khách|好的，谢谢。|Vâng, cảm ơn ạ.
+
+beihai|marta|lake-info|ask-route|Công viên Bắc Hải|Hỏi cầu ở đâu.|park,lake,bridge,photo|请问，那座桥在哪里？|请问，博物馆在哪里？
+Khách|请问，桥在哪里？|Xin hỏi, cây cầu ở đâu ạ?
+Người đi dạo|在湖的另一边。|Ở phía bên kia hồ.
+Khách|谢谢，我过去看看。|Cảm ơn, tôi qua đó xem một chút.
+
+palace|xu|museum-guide|ask-route|Khu Cố Cung|Hỏi giờ mở cửa của bảo tàng trong bối cảnh giả lập.|museum,exhibition,visit-attraction,opening-hours|请问，博物馆几点开门？|请问，地铁站几点关门？
+Khách|请问，博物馆几点开放？|Xin hỏi, bảo tàng mở cửa lúc mấy giờ ạ?
+Hướng dẫn viên|请看入口的公告，上面有开放时间。|Mời bạn xem thông báo ở lối vào, trên đó có ghi giờ mở cửa.
+Khách|好的，我去看看。|Vâng, tôi ra xem.

@@ -13,6 +13,7 @@ const empty = {
   words: new Map<string, LessonWord>(),
   byPoint: new Map<string, string[]>(),
   messages: new Map<string, Revision<"dialogue">>(),
+  exercises: new Map<string, Revision<"exercise">[]>(),
   state: "empty" as "empty" | "loading" | "loaded" | "unavailable",
 };
 const refKey = (r: Link) => r.id + "@" + r.version;
@@ -41,12 +42,28 @@ function project(raw: unknown, locale: string, scene: string): typeof empty {
     return empty;
   const words = new Map<string, LessonWord>(),
     byPoint = new Map<string, string[]>(),
-    messages = new Map<string, Revision<"dialogue">>();
+    messages = new Map<string, Revision<"dialogue">>(),
+    exercises = new Map<string, Revision<"exercise">[]>();
   for (const lesson of records) {
     if (lesson.kind !== "lesson") continue;
     for (const point of lesson.payload.interactions) {
       if (point.sceneId !== scene) continue;
       const ids = byPoint.get(point.entityId) ?? [];
+      const pointIds = new Set(point.units.map(refKey));
+      const cards = exercises.get(point.entityId) ?? [];
+      for (const link of lesson.payload.units) {
+        const unit = all.get(refKey(link));
+        if (
+          unit?.kind === "exercise" &&
+          unit.payload.prerequisites.length &&
+          unit.payload.prerequisites.every((p) => all.has(refKey(p))) &&
+          unit.payload.prerequisites.some((p) => pointIds.has(refKey(p))) &&
+          !cards.some((x) => refKey(x) === refKey(unit))
+        )
+          cards.push(unit);
+      }
+      exercises.set(point.entityId, cards);
+
       for (const ref of point.units) {
         const r = all.get(refKey(ref));
         if (r?.kind === "dialogue" && !messages.has(point.entityId))
@@ -100,7 +117,7 @@ function project(raw: unknown, locale: string, scene: string): typeof empty {
       byPoint.set(point.entityId, ids);
     }
   }
-  return { words, byPoint, messages, state: "loaded" };
+  return { words, byPoint, messages, exercises, state: "loaded" };
 }
 export function useReleasedLanguage(
   locale: string,
