@@ -19,6 +19,7 @@ const fields = new Set([
   "contextVi",
   "sourceRefs",
   "payload",
+  "learnerSentences",
 ]);
 const jsonFields = new Set([
   "version",
@@ -26,6 +27,7 @@ const jsonFields = new Set([
   "objectiveIds",
   "sourceRefs",
   "payload",
+  "learnerSentences",
 ]);
 const maxBytes = 2_000_000;
 function decodeRow(row: Record<string, string>) {

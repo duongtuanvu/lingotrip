@@ -1,4 +1,4 @@
-import pilot from "../../content/language/pilots/airport-baggage.draft.json" with { type: "json" };
+import pilot from "../../content/language/pilots/airport-baggage.learner-copy.json" with { type: "json" };
 import { chinaWorlds } from "../core/content.ts";
 import { vocabulary, wordsByPoint } from "../core/vocabulary.ts";
 import { draftLegacyExample, draftLegacyWord } from "./legacy.ts";
@@ -12,7 +12,9 @@ export function bundledContent(): Revision[] {
     records.set(r.id, { ...r, status: "PUBLISHED" });
   };
   for (const word of vocabulary) {
-    const topic = packsById.get("zh")?.topics.find((t) => t.labelVi === word.topic);
+    const topic = packsById
+      .get("zh")
+      ?.topics.find((t) => t.labelVi === word.topic);
     const meta = {
       topicIds: topic ? [topic.id] : [],
       contextVi: "Từ vựng trong hành trình Bắc Kinh.",
