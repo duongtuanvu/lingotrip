@@ -21,7 +21,7 @@ import {
 } from "../../../packages/core/procedural-quests.ts";
 import type { GameEvent } from "../../../packages/core/game-events.ts";
 
-const catalog = buildQuestCatalog("beijing", data, {
+export const beijingQuestCatalog = buildQuestCatalog("beijing", data, {
   merchantOffers: { "market/sun": ["apple"] },
   conversations: Object.fromEntries(
     conversationStops.map((entry) => [
@@ -61,8 +61,36 @@ type Run = ReturnType<typeof playProceduralQuest>;
 type StoragePort = Pick<Storage, "getItem" | "setItem">;
 const dataById = new Map(data.map((row) => [row.id, row]));
 export const marketQuestRewardIds: ReadonlySet<string> = new Set(
-  catalog.map((q) => q.rewardId),
+  beijingQuestCatalog.map((q) => q.rewardId),
 );
+
+const explicitModeKinds = {
+  buy: "buy",
+  write: "challenge",
+  find: "find-person",
+  deliver: "deliver",
+  collect: "collect-items",
+  "correct-order": "correct-order",
+  decode: "decode",
+  "return-owner": "return-owner",
+  guide: "guide",
+} as const satisfies Record<string, ProceduralQuest["kind"]>;
+type Mode = boolean | keyof typeof explicitModeKinds;
+
+function modeOffers(
+  kind: ProceduralQuest["kind"],
+  mode: Mode,
+  market: MarketStep,
+  stock: boolean,
+) {
+  if (typeof mode === "string")
+    return (
+      kind === explicitModeKinds[mode] &&
+      ((mode !== "buy" && mode !== "deliver") || stock)
+    );
+  if (mode) return kind === "conversation";
+  return kind === "directions" || (kind === "recover" && market === "search");
+}
 
 export type MarketQuestView = {
   instruction?: string;
@@ -107,14 +135,14 @@ export function createMarketQuest(
         Number(raw.nonce) < 0 ||
         Number(raw.nonce) > 10000 ||
         !Array.isArray(raw.issued) ||
-        raw.issued.length > catalog.length ||
+        raw.issued.length > beijingQuestCatalog.length ||
         raw.issued.some(
           (v) => typeof v !== "string" || !marketQuestRewardIds.has(v),
         ) ||
         new Set(raw.issued).size !== raw.issued.length
       )
         throw new Error("Invalid market quest save");
-      const selected = catalog.find((q) => q.id === raw.quest);
+      const selected = beijingQuestCatalog.find((q) => q.id === raw.quest);
       const restored =
         selected && restoreProceduralQuest(selected, durableSession, raw.run);
       if (raw.quest !== null && !restored)
@@ -159,63 +187,22 @@ export function createMarketQuest(
     return claimed;
   }
   if (run?.view().status === "completed") reward();
-  const select = (
-    world: string,
-    mode:
-      | boolean
-      | "buy"
-      | "write"
-      | "find"
-      | "deliver"
-      | "collect"
-      | "correct-order"
-      | "decode"
-      | "return-owner"
-      | "guide" = false,
-  ) =>
-    chooseProceduralQuest(
-      catalog.filter((q) =>
-        mode === "guide"
-          ? q.kind === "guide"
-          : mode === "return-owner"
-            ? q.kind === "return-owner"
-            : mode === "decode"
-              ? q.kind === "decode"
-              : mode === "correct-order"
-                ? q.kind === "correct-order"
-                : mode === "collect"
-                  ? q.kind === "collect-items"
-                  : mode === "deliver"
-                    ? q.kind === "deliver" && canShop()
-                    : mode === "find"
-                      ? q.kind === "find-person"
-                      : mode === "write"
-                        ? q.kind === "challenge"
-                        : mode === "buy"
-                          ? q.kind === "buy" && canShop()
-                          : mode
-                            ? q.kind === "conversation"
-                            : q.kind !== "conversation" &&
-                              q.kind !== "buy" &&
-                              q.kind !== "challenge" &&
-                              q.kind !== "find-person" &&
-                              q.kind !== "deliver" &&
-                              q.kind !== "collect-items" &&
-                              q.kind !== "correct-order" &&
-                              q.kind !== "decode" &&
-                              q.kind !== "return-owner" &&
-                              q.kind !== "guide" &&
-                              (q.kind !== "recover" ||
-                                marketStep() === "search"),
+  const select = (world: string, mode: Mode = false) => {
+    const market = marketStep();
+    const stock = (mode === "buy" || mode === "deliver") && canShop();
+    return chooseProceduralQuest(
+      beijingQuestCatalog.filter((q) =>
+        modeOffers(q.kind, mode, market, stock),
       ),
       "market-route-" + nonce,
       {
         experience: "beijing",
         world,
-        skills: marketStep() === "search" ? ["recover"] : ["directions"],
+        skills: market === "search" ? ["recover"] : ["directions"],
         claimed: issued,
       },
     );
+  };
   return {
     view(world: string): MarketQuestView {
       const status = run?.view();
@@ -324,20 +311,7 @@ export function createMarketQuest(
         postcard: claimed,
       };
     },
-    accept(
-      world: string,
-      mode:
-        | boolean
-        | "buy"
-        | "write"
-        | "find"
-        | "deliver"
-        | "collect"
-        | "correct-order"
-        | "decode"
-        | "return-owner"
-        | "guide" = false,
-    ) {
+    accept(world: string, mode: Mode = false) {
       if (
         run?.view().status === "active" ||
         (run?.view().status === "completed" && !claimed) ||

@@ -24,9 +24,10 @@
 | RPG05 / B11 | MERGED | RPG05-B10 đã merge | `feature/rpg05-b11-order-correction` | [PR #57](https://github.com/duongtuanvu/lingotrip/pull/57), merge `bfb6e96`, 108 unit / 64 Playwright / 124 Worker Playwright và D1 local đạt. |
 | RPG05 / B12 | MERGED | RPG05-B11 đã merge | `feature/rpg05-b12-decode-clue` | [PR #58](https://github.com/duongtuanvu/lingotrip/pull/58), merge `2384da8`, 109 unit / 66 Playwright / 124 Worker Playwright và D1 local đạt. |
 | RPG05 / B13 | MERGED | RPG05-B12 đã merge | `feature/rpg05-b13-mistaken-ownership` | [PR #59](https://github.com/duongtuanvu/lingotrip/pull/59), merge `ba95380`, 110 unit / 68 Playwright / 124 Worker Playwright và D1 local đạt. |
-| RPG05 / B14 | TESTING | RPG05-B13 đã merge | `feature/rpg05-b14-guide-to-station` | Chỉ đường bằng tiếng Trung, qua đúng cổng và gặp nhân viên ở ga Đông Trực Môn. |
+| RPG05 / B14 | MERGED | RPG05-B13 đã merge | `feature/rpg05-b14-guide-to-station` | [PR #60](https://github.com/duongtuanvu/lingotrip/pull/60), merge `b271327`, 111 unit / 70 Playwright / 124 Worker Playwright và D1 local đạt. |
+| RPG05 / B15 | TESTING | RPG05-B14 đã merge | `feature/rpg05-b15-quest-catalog-coverage` | Kiểm kê danh mục thật, đối chiếu bằng chứng, lưu và phát lại từng tuyến. |
 | RPG05 / các batch sau đến RPG16 | NOT_STARTED | Theo [lộ trình](ROADMAP.md) | Tách từ main ở từng batch | Chưa triển khai. |
 
 Các trạng thái: NOT_STARTED → PLANNED → IN_PROGRESS → TESTING → PR_OPEN → MERGED → COMPLETED; BLOCKED khi thiếu điều kiện. Links/commit sau khi PR tạo được cập nhật ở phần mô tả PR hoặc batch tiếp theo; không dùng SHA tự tham chiếu trong chính commit. Không coi 63 bài unit hay tài liệu là bằng chứng RPG01 đã hoạt động.
 
-Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: xác minh nhiệm vụ chỉ đường và đánh giá các cơ chế chưa có trong RPG05. Xem [điểm nối phiên](NEXT_ACTION.md).
+Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: bổ sung nội dung chơi khác nhau dựa trên kiểm kê B15, không tính số seed thành số nhiệm vụ. Xem [điểm nối phiên](NEXT_ACTION.md).

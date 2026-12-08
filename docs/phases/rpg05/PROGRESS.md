@@ -28,3 +28,6 @@
 
 - B13 vào `ba95380` qua PR #59: nhận dạng đúng túi của Tôn Mỹ.
 - B14 kiểm thử chỉ đường ở Đông Thành rồi tới ga Đông Trực Môn.
+
+- B14 vào `b271327` qua PR #60: chỉ đường tới ga Đông Trực Môn.
+- B15 kiểm kê 15 tuyến, 5 khu, 12 cơ chế; chỉ 8 tuyến bắt đầu ở chợ. Chưa đạt mốc 100.
