@@ -1,0 +1,68 @@
+[
+  {
+    "point": "hotel/wang",
+    "id": "hotel-single-room",
+    "zh": "单人间",
+    "pinyin": "dānrénjiān",
+    "vi": "phòng dành cho một người",
+    "type": "Danh từ",
+    "topic": "Lưu trú",
+    "example": "我想预订一间单人间，住两晚。",
+    "translation": "Tôi muốn đặt một phòng dành cho một người và ở hai đêm."
+  },
+  {
+    "point": "hotel/wang",
+    "id": "hotel-double-room",
+    "zh": "双人间",
+    "pinyin": "shuāngrénjiān",
+    "vi": "phòng dành cho hai người",
+    "type": "Danh từ",
+    "topic": "Lưu trú",
+    "example": "我们想订一间双人间。",
+    "translation": "Chúng tôi muốn đặt một phòng dành cho hai người."
+  },
+  {
+    "point": "hotel/guest-services",
+    "id": "hotel-check-out",
+    "zh": "退房",
+    "pinyin": "tuìfáng",
+    "vi": "trả phòng",
+    "type": "Động từ",
+    "topic": "Lưu trú",
+    "example": "我们明天上午十点退房。",
+    "translation": "Chúng tôi sẽ trả phòng lúc 10 giờ sáng mai."
+  },
+  {
+    "point": "hotel/guest-services",
+    "id": "hotel-deposit",
+    "zh": "押金",
+    "pinyin": "yājīn",
+    "vi": "tiền đặt cọc",
+    "type": "Danh từ",
+    "topic": "Lưu trú",
+    "example": "我需要交多少押金？",
+    "translation": "Tôi cần đặt cọc bao nhiêu tiền?"
+  },
+  {
+    "point": "hotel/guest-services",
+    "id": "hotel-breakfast",
+    "zh": "早餐",
+    "pinyin": "zǎocān",
+    "vi": "bữa sáng",
+    "type": "Danh từ",
+    "topic": "Lưu trú",
+    "example": "请问，房费包含早餐吗？",
+    "translation": "Xin hỏi, tiền phòng có bao gồm bữa sáng không ạ?"
+  },
+  {
+    "point": "hotel/guest-services",
+    "id": "hotel-store-luggage",
+    "zh": "寄存",
+    "pinyin": "jìcún",
+    "vi": "gửi tạm đồ",
+    "type": "Động từ",
+    "topic": "Lưu trú",
+    "example": "我可以在前台寄存两个行李箱吗？",
+    "translation": "Tôi có thể gửi tạm hai chiếc va li ở quầy lễ tân không ạ?"
+  }
+]

@@ -2,3 +2,7 @@
 
 - L0–L3: pack Anh/Trung/Hàn, mô hình version/lifecycle, schema, migration D1, registry nguồn, import và validator; giao diện học qua API.
 - Bỏ Language Quality Gate; phát hành trực tiếp kho P2 và bài sân bay. Các công cụ kiểm tra ngôn ngữ giữ cho audit, không chặn build/API. Không có bước duyệt hoặc ký. P2 vẫn đang triển khai.
+
+## P2 · Dịch vụ khách sạn
+
+Thêm 6 từ và Bảng dịch vụ khách sạn. Tổng 77 từ / 23 điểm học, chưa hoàn thành chỉ tiêu P2 hoặc audio. Xem [nguồn và kiểm thử](../phases/p2-hotel/TEST_REPORT.md).

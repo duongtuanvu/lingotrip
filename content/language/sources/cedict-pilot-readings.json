@@ -3,8 +3,41 @@
   "version": "2026-12-07T06:04:36Z",
   "archiveSha256": "83327a1bdaab1e5a797cf849144d8ffb9bd348ffcce327de564e9aa3cca9a27a",
   "rows": [
-    { "hanzi": "行李", "numbered": "xing2 li5" },
-    { "hanzi": "行李箱", "numbered": "xing2 li5 xiang1" },
-    { "hanzi": "转盘", "numbered": "zhuan4 pan2" }
+    {
+      "hanzi": "行李",
+      "numbered": "xing2 li5"
+    },
+    {
+      "hanzi": "行李箱",
+      "numbered": "xing2 li5 xiang1"
+    },
+    {
+      "hanzi": "转盘",
+      "numbered": "zhuan4 pan2"
+    },
+    {
+      "hanzi": "单人间",
+      "numbered": "dan1 ren2 jian1"
+    },
+    {
+      "hanzi": "双人间",
+      "numbered": "shuang1 ren2 jian1"
+    },
+    {
+      "hanzi": "退房",
+      "numbered": "tui4 fang2"
+    },
+    {
+      "hanzi": "押金",
+      "numbered": "ya1 jin1"
+    },
+    {
+      "hanzi": "早餐",
+      "numbered": "zao3 can1"
+    },
+    {
+      "hanzi": "寄存",
+      "numbered": "ji4 cun2"
+    }
   ]
 }

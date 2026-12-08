@@ -9,10 +9,26 @@
   "height": 11,
   "infinite": false,
   "properties": [
-    { "name": "id", "type": "string", "value": "hotel" },
-    { "name": "title", "type": "string", "value": "Khách sạn sân trong" },
-    { "name": "subtitle", "type": "string", "value": "SẢNH KHÁCH SẠN" },
-    { "name": "theme", "type": "string", "value": "hotel" }
+    {
+      "name": "id",
+      "type": "string",
+      "value": "hotel"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Khách sạn sân trong"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "value": "SẢNH KHÁCH SẠN"
+    },
+    {
+      "name": "theme",
+      "type": "string",
+      "value": "hotel"
+    }
   ],
   "layers": [
     {
@@ -68,7 +84,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "look", "type": "string", "value": "counter" }
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            }
           ]
         },
         {
@@ -96,10 +116,21 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Vương Lệ" },
-            { "name": "role", "type": "string", "value": "Lễ tân" },
-
-            { "name": "look", "type": "string", "value": "player-dusk" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Vương Lệ"
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "value": "Lễ tân"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "player-dusk"
+            }
           ]
         },
         {
@@ -114,7 +145,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Quầy lễ tân" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Quầy lễ tân"
+            }
           ]
         },
         {
@@ -129,15 +164,46 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Về phố Đông Thành" },
-
-            { "name": "target", "type": "string", "value": "dongcheng" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Về phố Đông Thành"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "dongcheng"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "guest-services",
+          "type": "object",
+          "x": 284.8,
+          "y": 281.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng dịch vụ khách sạn"
+            }
           ]
         }
       ]
     }
   ],
-  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "../terrain.tsj"
+    }
+  ],
   "nextlayerid": 3,
-  "nextobjectid": 7
+  "nextobjectid": 8
 }
