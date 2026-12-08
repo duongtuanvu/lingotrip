@@ -54,3 +54,7 @@ Nhiệm vụ dùng quầy nhận món thật trong bản đồ quán ăn. Sau kh
 ## B12 – Giải lời nhắn ở ngõ Hutong
 
 Trần Tú chỉ người chơi đến bảng lời mời và cảm ơn, nơi có lời nhắn nói về một cửa có chuông. Sau khi hiểu đúng lời nhắn, người chơi cần tương tác với bảng số nhà và chuông cửa thật trong bản đồ. Sai câu trả lời hoặc tới nhầm điểm không hoàn thành; dùng nhật ký và kho thưởng có sẵn.
+
+## B13 – Trả đúng túi giấy
+
+Hai túi ở bàn đóng gói có định danh riêng. Người chơi hỏi Tôn Mỹ, xem hai túi và báo lại đúng màu dây bà mô tả. Chọn sai không thay đổi kho. Chọn đúng chuyển túi từ bàn qua người chơi tới Tôn Mỹ trong một lần ghi, còn túi kia ở lại bàn. Có thể thử ghi nhận lại biên nhận mà không chuyển túi hai lần.

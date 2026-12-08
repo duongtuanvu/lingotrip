@@ -47,3 +47,7 @@ Unit kiểm tra nhầm điểm và nhầm cuộc hội thoại không tính, c�
 ## B12
 
 Unit phân biệt điểm, lời nhắn và câu trả lời đúng. Playwright desktop/375 px kiểm tra đọc lời nhắn, sửa đáp án, tải lại và tìm đúng điểm hẹn. Không kiểm thử điện thoại thật.
+
+## B13
+
+Unit kiểm chứng hai định danh, chỉ chuyển đúng túi và không thưởng lặp. E2E desktop/375 px xem hai túi, tải lại, chọn sai rồi chọn đúng và kiểm bưu thiếp. Không kiểm thử máy thật.

@@ -3,6 +3,7 @@ import {
   marketAppleOffer,
   marketAppleStock,
 } from "./market-shop.ts";
+import { marketBagOwnership } from "./market-bag-ownership.ts";
 import { marketCollectable } from "./market-collectables.ts";
 import { marketQuestRewardIds } from "./market-quest.ts";
 import type { ExperienceId } from "../../../packages/core/experiences.ts";
@@ -214,6 +215,79 @@ export function openAdventureInventory(
       persist();
       onMarketPurchase?.(actionId, quantity);
       return true;
+    },
+    prepareMarketBags: () => {
+      const bags = marketBagOwnership;
+      if (experience !== "beijing" || currentWorld() !== bags.world)
+        return false;
+      let staged = state.stock;
+      for (const option of bags.options) {
+        const id = "set-out-" + option.id;
+        if (staged.applied.includes(id)) continue;
+        const granted = transactInventory(staged, {
+          id,
+          type: "grant",
+          line: {
+            kind: "instance",
+            item: bags.item,
+            instanceId: option.id,
+            owner: bags.ground,
+          },
+        });
+        if (!granted.ok) return false;
+        staged = granted.state;
+      }
+      if (staged !== state.stock) {
+        state = { ...state, stock: staged };
+        persist();
+      }
+      return true;
+    },
+    returnMarkedMarketBag: (instanceId: string) => {
+      const bags = marketBagOwnership;
+      if (
+        experience !== "beijing" ||
+        currentWorld() !== bags.world ||
+        instanceId !== bags.correct
+      )
+        return;
+      const actionId = "handoff-" + instanceId;
+      const receipt = {
+        actionId,
+        instanceId,
+        npcId: bags.npc,
+        itemId: bags.item,
+        count: 1,
+      };
+      if (state.stock.applied.includes(actionId))
+        return state.stock.lines.some(
+          (line) =>
+            line.kind === "instance" &&
+            line.instanceId === instanceId &&
+            line.item === bags.item &&
+            line.owner === bags.owner,
+        )
+          ? receipt
+          : undefined;
+      const taken = transactInventory(state.stock, {
+        id: "pick-up-" + instanceId,
+        type: "move",
+        from: bags.ground,
+        to: "player",
+        item: { kind: "instance", instanceId },
+      });
+      if (!taken.ok) return;
+      const given = transactInventory(taken.state, {
+        id: actionId,
+        type: "move",
+        from: "player",
+        to: bags.owner,
+        item: { kind: "instance", instanceId },
+      });
+      if (!given.ok) return;
+      state = { ...state, stock: given.state };
+      persist();
+      return receipt;
     },
     collectMarketVoucher: (point: string) => {
       if (experience !== "beijing" || currentWorld() !== "market") return;

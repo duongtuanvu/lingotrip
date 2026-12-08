@@ -22,9 +22,10 @@
 | RPG05 / B09 | MERGED | RPG05-B08 đã merge | `feature/rpg05-b09-delivery-resume` | [PR #55](https://github.com/duongtuanvu/lingotrip/pull/55), merge `1ca620c`, 106 unit / 60 Playwright / 124 Worker Playwright và D1 local đạt. |
 | RPG05 / B10 | MERGED | RPG05-B09 đã merge | `feature/rpg05-b10-collect-items` | [PR #56](https://github.com/duongtuanvu/lingotrip/pull/56), merge `745ec92`, 107 unit / 62 Playwright / 124 Worker Playwright và D1 local đạt. |
 | RPG05 / B11 | MERGED | RPG05-B10 đã merge | `feature/rpg05-b11-order-correction` | [PR #57](https://github.com/duongtuanvu/lingotrip/pull/57), merge `bfb6e96`, 108 unit / 64 Playwright / 124 Worker Playwright và D1 local đạt. |
-| RPG05 / B12 | TESTING | RPG05-B11 đã merge | `feature/rpg05-b12-decode-clue` | Đọc lời nhắn tiếng Trung và tìm đúng điểm hẹn tại ngõ Hutong. |
+| RPG05 / B12 | MERGED | RPG05-B11 đã merge | `feature/rpg05-b12-decode-clue` | [PR #58](https://github.com/duongtuanvu/lingotrip/pull/58), merge `2384da8`, 109 unit / 66 Playwright / 124 Worker Playwright và D1 local đạt. |
+| RPG05 / B13 | TESTING | RPG05-B12 đã merge | `feature/rpg05-b13-mistaken-ownership` | Phân biệt hai vật giống nhau bằng dấu hiệu nhận dạng và trả đúng chủ. |
 | RPG05 / các batch sau đến RPG16 | NOT_STARTED | Theo [lộ trình](ROADMAP.md) | Tách từ main ở từng batch | Chưa triển khai. |
 
 Các trạng thái: NOT_STARTED → PLANNED → IN_PROGRESS → TESTING → PR_OPEN → MERGED → COMPLETED; BLOCKED khi thiếu điều kiện. Links/commit sau khi PR tạo được cập nhật ở phần mô tả PR hoặc batch tiếp theo; không dùng SHA tự tham chiếu trong chính commit. Không coi 63 bài unit hay tài liệu là bằng chứng RPG01 đã hoạt động.
 
-Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: xác minh nhiệm vụ giải lời nhắn, rồi mở cơ chế tiếp theo. Xem [điểm nối phiên](NEXT_ACTION.md).
+Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: thiết kế tình huống hai vật giống nhau, tái sử dụng kho theo định danh từng vật và bằng chứng giao đúng người. Xem [điểm nối phiên](NEXT_ACTION.md).

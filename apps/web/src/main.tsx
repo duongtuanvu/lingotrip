@@ -1,3 +1,4 @@
+import { marketBagOwnership } from "./market-bag-ownership.ts";
 import { marketAppleOffer, marketAppleStock } from "./market-shop.ts";
 import { createMarketQuest } from "./market-quest.ts";
 import { createJourneySignals } from "./journey-signals.ts";
@@ -256,6 +257,8 @@ function App({
   const [shopFeedback, setShopFeedback] = useState("");
   const [correctingOrder, setCorrectingOrder] = useState(false);
   const [clueFeedback, setClueFeedback] = useState("");
+  const [bagMark, setBagMark] = useState<"ask" | "inspect" | "return">();
+  const [bagFeedback, setBagFeedback] = useState("");
   const [runtime, setRuntime] = useState<{
     world: string;
     targets: Entity[];
@@ -445,7 +448,17 @@ function App({
           },
           open: (entity) => {
             setClueFeedback("");
+            setBagFeedback("");
             const p = current.current;
+            const mark = marketQuest.current?.bagAt(p.world, entity.id);
+            setBagMark(mark);
+            if (
+              mark === "inspect" &&
+              !adventureInventory?.prepareMarketBags()
+            ) {
+              setNotice("Chưa thể kiểm tra túi giấy. Bạn hãy thử lại.");
+              return;
+            }
             const correction = marketQuest.current?.correctionAt(
               p.world,
               entity.id,
@@ -1037,6 +1050,60 @@ function App({
                   {shopFeedback && <p role="status">{shopFeedback}</p>}
                 </details>
               )}
+            {bagMark && (
+              <section className="word-card" aria-label="Hai túi giấy">
+                {bagMark !== "inspect" && (
+                  <>
+                    <p lang="zh-Hans">{marketBagOwnership.clue}</p>
+                    {bagMark === "ask" && (
+                      <p>{marketBagOwnership.translation}</p>
+                    )}
+                  </>
+                )}
+                {bagMark === "inspect" && (
+                  <ul>
+                    {marketBagOwnership.options.map((bag) => (
+                      <li key={bag.id}>{bag.label}</li>
+                    ))}
+                  </ul>
+                )}
+                {bagMark === "return" &&
+                  marketQuest.current?.bagAt(w.id, dialog.id) === "return" &&
+                  marketBagOwnership.options.map((bag) => (
+                    <button
+                      type="button"
+                      className="secondary"
+                      key={bag.id}
+                      onClick={() => {
+                        if (
+                          marketQuest.current?.bagAt(w.id, dialog.id) !==
+                          "return"
+                        )
+                          return;
+                        const receipt = shop.current?.returnMarkedMarketBag(
+                          bag.id,
+                        );
+                        if (receipt) {
+                          signals.current?.marketBagHandoff(receipt);
+                          setBagFeedback(
+                            "Bạn đã trả đúng túi giấy cho Tôn Mỹ.",
+                          );
+                        } else if (bag.id !== marketBagOwnership.correct)
+                          setBagFeedback(
+                            "Túi dây xanh không phải túi của Tôn Mỹ. Bạn hãy xem lại màu dây bà mô tả.",
+                          );
+                        else
+                          setBagFeedback(
+                            "Bạn chưa thể trả túi này. Hãy kiểm tra lại bàn đóng gói.",
+                          );
+                      }}
+                    >
+                      {bag.label}
+                    </button>
+                  ))}
+                {bagFeedback && <p role="status">{bagFeedback}</p>}
+              </section>
+            )}
             {(marketQuest.current?.decodeAt(w.id, dialog.id) ||
               clueFeedback) && (
               <section className="word-card" aria-label="Lời nhắn tiếng Trung">
@@ -1566,6 +1633,7 @@ function App({
                     localQuest.canCollectItems ||
                     localQuest.canCorrectOrder ||
                     localQuest.canDecode ||
+                    localQuest.canReturnOwner ||
                     localQuest.status === "active" ||
                     localQuest.status === "completed") && (
                     <section
@@ -1593,6 +1661,20 @@ function App({
                           }
                         >
                           Nhận nhiệm vụ quanh đây
+                        </button>
+                      )}
+                      {localQuest.canReturnOwner && (
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() =>
+                            marketQuest.current?.accept(
+                              profile.world,
+                              "return-owner",
+                            )
+                          }
+                        >
+                          Nhận nhiệm vụ trả túi đúng chủ
                         </button>
                       )}
                       {localQuest.canDecode && (

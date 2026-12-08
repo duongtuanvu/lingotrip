@@ -22,3 +22,6 @@
 
 - B11 vào `bfb6e96` qua PR #57: xem món và nói câu đổi món phù hợp.
 - B12 thử cơ chế giải lời nhắn và đi đến đúng điểm hẹn ở ngõ Hutong.
+
+- B12 vào `2384da8` qua PR #58: giải lời nhắn và tìm đúng điểm hẹn.
+- B13 kiểm tra nhận dạng túi và chuyển đúng định danh trong kho.

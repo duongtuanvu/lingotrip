@@ -138,5 +138,16 @@
     "target": "house-number",
     "puzzle": "hutong-doorbell-message",
     "hint": "Có một lời nhắn tiếng Trung ở bảng lời mời và cảm ơn. Bạn hãy đọc lời nhắn để biết người viết muốn gặp bạn ở đâu."
+  },
+  {
+    "id": "market-verify-bag-owner",
+    "version": 1,
+    "world": "market",
+    "npc": "sun",
+    "skill": "describe-objects",
+    "kind": "return-owner",
+    "station": "packing-station",
+    "item": "paperBag",
+    "hint": "Tôi để quên túi giấy ở bàn đóng gói. Có hai túi giống nhau, nhưng tôi có buộc dây ruy băng để nhận ra túi của mình."
   }
 ]
