@@ -360,6 +360,7 @@ function App({
             () => localSession,
             adventureInventory.claimMarketPostcard,
             () => updateMarketQuest((x) => x + 1),
+            () => adventureInventory.loadMarket().step,
           );
           updateMarketQuest((x) => x + 1);
         }

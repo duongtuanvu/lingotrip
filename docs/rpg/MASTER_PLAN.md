@@ -8,7 +8,7 @@ LingoTrip là RPG du lịch, nơi ngoại ngữ giúp người chơi kết bạn
 - Giữ React, TypeScript, Phaser, Workers, D1 và PWA. Gameplay local-first; không bật đồng bộ, AI, xã hội, R2 hay hạ tầng mới mặc định. Chơi được ngoại tuyến sau khi đã tải đủ dữ liệu và tài sản. Không làm mất save cũ.
 - Nhịp chơi cân bằng giữa tò mò, thử thách và nghỉ. Không ngắt bài đánh giá, đối thoại quan trọng, chuyển cảnh hay thao tác cần trợ năng. Biến cố nên có phản hồi nhìn thấy trong cảnh; cách xử lý sai cần có đường sửa, không làm người học xấu hổ.
 - Học bằng mục tiêu rõ ràng, có ngữ pháp, từ vựng, luyện tập, áp dụng, đánh giá và ôn lại. Không đoán trình độ chuẩn HSK/CEFR hoặc chấm phát âm/câu tự do nếu không có công cụ đáng tin cậy.
-- Từ main mới nhất → nhánh mới → test → PR vào main → CI xanh và quyền merge hợp lệ → xác minh merge → bắt đầu batch sau. Không force push, bỏ qua bảo vệ nhánh, tự xóa nhánh hoặc tự deploy. Không cần hỏi duyệt mỗi batch thông thường. Ghi checkpoint nếu bị gián đoạn.
+- Từ main mới nhất → nhánh mới → test local đạt → PR vào main → merge nếu không bị bảo vệ nhánh chặn → xác minh merge → bắt đầu batch sau. Không force push, bỏ qua bảo vệ nhánh, tự xóa nhánh hoặc tự deploy. Không cần hỏi duyệt mỗi batch thông thường. Ghi checkpoint nếu bị gián đoạn. Theo chỉ định ngày 08/12/2026, GitHub Actions không còn là điều kiện merge LingoTrip vì giới hạn billing; không tắt workflow và không vượt bảo vệ nhánh.
 
 ## Lát cắt tại chợ Bắc Kinh
 

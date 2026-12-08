@@ -1,3 +1,4 @@
+import { marketBagActors, type MarketStep } from "./market-pilot.ts";
 import data from "../../../content/quests/beijing/market-directions.json" with { type: "json" };
 import {
   buildQuestCatalog,
@@ -10,7 +11,14 @@ import type { GameEvent } from "../../../packages/core/game-events.ts";
 
 const catalog = buildQuestCatalog("beijing", data, {
   merchantOffers: {},
-  recoverables: {},
+  recoverables: {
+    ["market/" + marketBagActors.bag.id]: {
+      item: "paperBag",
+      instanceId: "market-paper-bag",
+      directPickup: true,
+    },
+  },
+  authoredActors: { market: Object.values(marketBagActors) },
   exercises: {},
 });
 const id = "lingotrip:rpg:market-route:beijing:v1";
@@ -34,6 +42,7 @@ export function createMarketQuest(
   activeSession: () => string | undefined,
   grantPostcard: (rewardId: string) => boolean,
   notify: () => void,
+  marketStep: () => MarketStep = () => "idle",
 ) {
   let quest: ProceduralQuest | undefined;
   let run: Run | undefined;
@@ -106,12 +115,16 @@ export function createMarketQuest(
   }
   if (run?.view().status === "completed") reward();
   const select = (world: string) =>
-    chooseProceduralQuest(catalog, "market-route-" + nonce, {
-      experience: "beijing",
-      world,
-      skills: ["directions"],
-      claimed: issued,
-    });
+    chooseProceduralQuest(
+      catalog.filter((q) => q.kind !== "recover" || marketStep() === "search"),
+      "market-route-" + nonce,
+      {
+        experience: "beijing",
+        world,
+        skills: marketStep() === "search" ? ["recover"] : ["directions"],
+        claimed: issued,
+      },
+    );
   return {
     view(world: string): MarketQuestView {
       const status = run?.view();
@@ -121,9 +134,15 @@ export function createMarketQuest(
         ...(status?.status === "active"
           ? {
               next:
-                status.next?.kind === "interact"
-                  ? "Bạn hãy nói chuyện với người chỉ đường."
-                  : "Bạn hãy đi qua cổng được chỉ.",
+                status.next?.kind === "collect"
+                  ? "Bạn hãy nhặt chiếc túi giấy cạnh lối đi."
+                  : status.next?.kind === "give"
+                    ? "Bạn hãy mang chiếc túi giấy về cho Tiểu Hà."
+                    : status.next?.kind === "interact"
+                      ? quest?.kind === "recover"
+                        ? "Bạn hãy nói chuyện với Tiểu Hà."
+                        : "Bạn hãy nói chuyện với người chỉ đường."
+                      : "Bạn hãy đi qua cổng được chỉ.",
             }
           : {}),
         canAccept:

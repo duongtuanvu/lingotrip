@@ -7,3 +7,7 @@ Local: lint, format, validate, typecheck/build và 98 unit tests PASS (5 ca mớ
 ## B02
 
 Unit kiểm thử actual game bus và ledger, qua đúng khu trước khi hỏi không được tính, cancel, reload, một bưu thiếp trên khóa thưởng. Playwright desktop và 375 px nhận nhiệm vụ, hỏi đúng NPC, tải lại, đi qua cổng thật, kiểm tra bưu thiếp còn đúng một chiếc sau tải lại. Thiết bị thật: chưa kiểm chứng.
+
+## B03
+
+Kiểm thử có giao dịch nhặt và giao túi thật, kiểm sai instance/người nhận ở core, reload trước khi trả và khóa thưởng một lần. Playwright chạy desktop và 375 px: nói với Tiểu Hà, nhận nhiệm vụ, nhặt, tải lại, trả túi và kiểm tra hành lý. GitHub Actions không là điều kiện merge theo chỉ định người dùng; kiểm thử local vẫn là điều kiện.

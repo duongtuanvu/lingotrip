@@ -61,14 +61,21 @@ export type ProceduralQuest = Readonly<{
 export type QuestResources = {
   merchantOffers: Readonly<Record<string, readonly string[]>>;
   recoverables: Readonly<
-    Record<string, Readonly<{ item: string; instanceId: string }>>
+    Record<
+      string,
+      Readonly<{ item: string; instanceId: string; directPickup?: true }>
+    >
   >;
   exercises: Readonly<Record<string, readonly string[]>>;
+  authoredActors?: Readonly<Record<string, readonly Readonly<Entity>[]>>;
 };
 const verified = new WeakSet<object>();
 const key = /^[a-z][a-z0-9-]{0,35}$/;
 const isKey = (input: unknown): input is string =>
   typeof input === "string" && key.test(input);
+const actorId = (input: unknown): input is string =>
+  isKey(input) ||
+  (typeof input === "string" && /^dyn:[a-z][a-z0-9-]{0,35}$/.test(input));
 const number = (
   input: unknown,
   min: number,
@@ -105,15 +112,18 @@ export function buildQuestCatalog(
       !number(raw.version, 1, 65535) ||
       typeof raw.world !== "string" ||
       !experienceOwnsWorld(experience, raw.world) ||
-      !isKey(raw.npc) ||
+      !actorId(raw.npc) ||
       !isKey(raw.skill) ||
       ids.has(raw.id)
     )
       continue;
     const world = worldById.get(raw.world)!;
-    const npc = world.entities.find(
-      (e) => e.id === raw.npc && e.kind === "npc",
+    const targets = world.entities.concat(
+      (resources.authoredActors?.[world.id] ?? []).filter(
+        (e) => e.id.startsWith("dyn:") && actorId(e.id),
+      ),
     );
+    const npc = targets.find((e) => e.id === raw.npc && e.kind === "npc");
     if (!npc?.label || !reachable(world, npc)) continue;
     const prefix: Objective = {
       kind: "interact",
@@ -124,12 +134,12 @@ export function buildQuestCatalog(
     let instruction: string;
     if (
       raw.kind === "recover" &&
-      isKey(raw.prop) &&
+      actorId(raw.prop) &&
       typeof raw.item === "string" &&
       Object.hasOwn(recoveryNames, raw.item)
     ) {
       const item = raw.item as keyof typeof recoveryNames;
-      const found = world.entities.find(
+      const found = targets.find(
         (e) => e.id === raw.prop && e.kind === "object" && e.label,
       );
       const provision =
@@ -141,11 +151,13 @@ export function buildQuestCatalog(
         !isKey(provision.instanceId)
       )
         continue;
-      objectives.push({
-        kind: "interact",
-        world: world.id,
-        entityId: found.id,
-      });
+      // The market pickup transaction itself is the physical interaction proof.
+      if (!provision.directPickup)
+        objectives.push({
+          kind: "interact",
+          world: world.id,
+          entityId: found.id,
+        });
       objectives.push({
         kind: "collect",
         world: world.id,
@@ -159,7 +171,9 @@ export function buildQuestCatalog(
         instanceId: provision.instanceId,
         npcId: npc.id,
       });
-      instruction = `Bạn hãy tìm ${recoveryNames[item]} gần ${found.label.toLocaleLowerCase("vi-VN")} rồi mang món đồ ấy đến cho ${npc.label}.`;
+      instruction = provision.directPickup
+        ? `Bạn hãy tìm ${recoveryNames[item]} cạnh lối đi và mang món đồ ấy đến cho ${npc.label}.`
+        : `Bạn hãy tìm ${recoveryNames[item]} gần ${found.label.toLocaleLowerCase("vi-VN")} rồi mang món đồ ấy đến cho ${npc.label}.`;
     } else if (
       raw.kind === "buy" &&
       typeof raw.item === "string" &&
