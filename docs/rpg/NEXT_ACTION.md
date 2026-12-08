@@ -1,7 +1,6 @@
 # Điểm nối phiên
 
-1. Kiểm tra main, PR đang mở, check và `docs/rpg/PROGRESS.md`. Reference khởi đầu: `1d6952687672d1f60d931745f557abd504a48ddd`; không dùng SHA này như điểm tách cố định.
-2. Gộp RPG00 chỉ khi CI xanh và quyền checkout/merge cho phép. PR #37 là hồi quy Cố Cung phạm vi riêng; kiểm tra phiên bản sửa có vào main và tất cả suite chạy.
-3. Khi đủ tiền đề, tách `feature/rpg01-b01-entity-registry` từ main mới. Xây lớp phủ động không sửa map Tiled; ID stable, validation, snapshots, unit tests cho spawn/update/move/despawn và state tách journey.
-4. Tiếp theo: adapter Phaser phối cảnh/isometric và vòng đời UI/collision/navigation. Chưa đánh dấu RPG01 hoàn thành cho tới khi màn chơi có spawn → đi tới → tương tác → xóa cả desktop/mobile, reload và reduced motion.
-5. Không tạo nhánh sau từ nhánh trước. Nếu CI lỗi, cập nhật PR hiện tại; nếu merge bị chặn, ghi lý do và chỉ xử lý phần độc lập.
+1. Kiểm tra main, PR đang mở và `docs/rpg/PROGRESS.md`. RPG00 (#38) đã vào main tại `d206e24`; hồi quy 375 px (#37) ở commit merge `4e1fcb7`, CI PR #37 xanh.
+2. Xác minh CI của `feature/rpg01-b01-entity-registry`, merge nếu được phép và tất cả check đạt. Test B01 là model; chưa đóng RPG01.
+3. Sau merge tách `feature/rpg01-b02-phaser-entities` từ main mới: thêm adapter Phaser phối cảnh/isometric, registry là cùng mối cho sprite/bóng/hitbox/collision/Nearby. Đừng giữ tham chiếu path cũ khi NPC dời/xóa; kiểm tra vị trí người chơi và cổng khi spawn vật cản.
+4. Test trong cảnh không chuyển map: spawn → move → tap → despawn; kiểm tra cleanup scene, reload snapshot, keyboard, giảm chuyển động và 375 px. Cập nhật mốc rồi tiếp tục sau khi đã merge.
