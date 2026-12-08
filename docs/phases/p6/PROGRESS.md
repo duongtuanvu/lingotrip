@@ -1,6 +1,6 @@
 # P6: Âm thanh và phát âm
 
-- **Từ vựng:** Dùng lại 26 bản thu Phổ thông đã có giấy phép, checksum và ghi công. Các bản thu được nạp khi cần, ở cùng nguồn với ứng dụng. Người học chọn tốc độ chuẩn hoặc phát chậm 0,75× từ cùng một tệp; không tính phát chậm là một bản thu mới. Nếu không có tệp hoặc tải lỗi, có thể thử giọng đọc cục bộ.
+- **Từ vựng:** Dùng lại 26 bản thu Phổ thông đã có giấy phép, checksum và ghi công. Các bản thu được phục vụ cùng nguồn với ứng dụng. Trình phát dùng `preload="none"`; bộ nhớ đệm của service worker vẫn giữ cơ chế có sẵn. Người học chọn tốc độ chuẩn hoặc phát chậm 0,75× từ cùng một tệp; không tính phát chậm là một bản thu mới. Nếu không có tệp hoặc tải lỗi, có thể thử giọng đọc cục bộ.
 - **Câu ví dụ:** Mở “Nghe câu ví dụ” trên thẻ từ để nghe tốc độ chuẩn hoặc chậm. Phần này là lời đọc từ thiết bị, không phải thu âm người thật.
 - **Hội thoại:** Có nút nghe toàn bộ hội thoại mẫu và nghe riêng lời nhân vật hoặc câu vừa chọn trong hội thoại phân nhánh. Người học vẫn nhìn được cả câu tiếng Trung và nghĩa tiếng Việt.
 - **Ôn nghe P5:** Tiếp tục chỉ mở đáp án sau khi phát được âm thanh. Giữ nguyên lịch ôn và nhiệm vụ P4.
