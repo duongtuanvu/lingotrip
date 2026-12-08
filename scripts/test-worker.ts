@@ -1,19 +1,21 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { Miniflare } from "miniflare";
+import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { fresh } from "../packages/core/profile.ts";
 const base = "https://lingotrip-test.invalid";
 const scriptPath = process.argv[2];
 if (!scriptPath) throw new Error("Missing bundled worker");
-const mf = new Miniflare({
-  modules: true,
-  script: (await readFile(scriptPath, "utf8")).split(
-    "//# sourceMappingURL=",
-  )[0],
-  compatibilityDate: "2025-11-18",
-  d1Databases: ["DB"],
-  bindings: { ALLOW_EXPERIMENTAL_SYNC: "true" },
-});
+const mf = new Miniflare(
+  convertV4MiniflareOptions({
+    modules: true,
+    script: (await readFile(scriptPath, "utf8")).split(
+      "//# sourceMappingURL=",
+    )[0],
+    compatibilityDate: "2025-11-18",
+    d1Databases: ["DB"],
+    bindings: { ALLOW_EXPERIMENTAL_SYNC: "true" },
+  }),
+);
 try {
   const db = await mf.getD1Database("DB");
   const migration = await readFile("migrations/0001_foundation.sql", "utf8");
