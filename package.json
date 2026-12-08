@@ -21,7 +21,7 @@
     "test:e2e": "playwright test",
     "test:e2e:worker": "playwright test --config playwright.worker.config.ts --output test-results/worker",
     "validate": "node scripts/validate-content.ts",
-    "db:local": "wrangler d1 migrations apply lingotrip-local --local",
+    "db:local": "wrangler d1 migrations apply DB --local",
     "worker:local": "wrangler dev --local --port 8787",
     "test:integration": "bash scripts/test-worker-local.sh"
   },

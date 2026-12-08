@@ -1,11 +1,22 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name":"lingotrip-local",
-  "main":"apps/worker/src/index.ts",
-  "compatibility_date":"2025-11-18",
-  "workers_dev":false,
-  "preview_urls":false,
-  "assets":{"directory":"./dist","binding":"ASSETS","run_worker_first":["/api/*"]},
-  "d1_databases":[{"binding":"DB","database_name":"lingotrip-local","database_id":"00000000-0000-0000-0000-000000000000","migrations_dir":"migrations"}],
-  "vars":{"ALLOW_EXPERIMENTAL_SYNC":"false"}
+  "name": "lingotrip",
+  "main": "apps/worker/src/index.ts",
+  "compatibility_date": "2025-11-18",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lingotrip",
+      "database_id": "8fcc676d-b4b0-481c-ab4b-d37eedae2e4d",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "vars": { "ALLOW_EXPERIMENTAL_SYNC": "false" },
 }
