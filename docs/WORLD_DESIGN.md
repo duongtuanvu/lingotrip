@@ -1,0 +1,3 @@
+# Thiết kế thế giới
+
+P0 gồm sân ga hướng dẫn và phòng đợi hư cấu. Tọa độ logical tách camera, asset được neo chân để xếp lớp. Cổng giữ kết nối hai chiều. Bắc Kinh chỉ thêm ở P1, không sửa thông tin địa danh thực trong P0. Nguồn khảo sát P1: [PEK đến thành phố](https://english.beijing.gov.cn/specials/beijingservice/pek/trafficsix/), [tuyến đi bộ trung tâm](https://english.beijing.gov.cn/travellinginbeijing/routes/202609/t20260901_4844980.html), [Beihai](https://english.beijing.gov.cn/specials/parktours/guidevisitors/beihaipark/), [Palace Museum](https://intl.dpm.org.cn/explore). Dùng nguồn để mô tả, không sao chép ảnh.

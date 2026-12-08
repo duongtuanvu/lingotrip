@@ -1,0 +1,165 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.0",
+  "orientation": "isometric",
+  "renderorder": "right-down",
+  "tilewidth": 64,
+  "tileheight": 32,
+  "width": 11,
+  "height": 10,
+  "infinite": false,
+  "properties": [
+    { "name": "id", "type": "string", "value": "station" },
+    { "name": "title", "type": "string", "value": "Nhà ga Hoa Giấy" },
+    { "name": "subtitle", "type": "string", "value": "PHÒNG ĐỢI" }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "Ground",
+      "type": "tilelayer",
+      "width": 11,
+      "height": 10,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2,
+        2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2,
+        2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2,
+        2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2,
+        2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Objects",
+      "type": "objectgroup",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 200,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 179.2,
+          "y": 246.4,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "visible": true
+        },
+        {
+          "id": 1,
+          "name": "host",
+          "type": "npc",
+          "x": 208.0,
+          "y": 108.8,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Anh Minh" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Bạn có thể nghỉ ở đây trước khi lên đường. Cửa cạnh lối vào dẫn về sân ga."
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 2,
+          "name": "map-board",
+          "type": "object",
+          "x": 112.0,
+          "y": 153.6,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Bản đồ hành trình" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Nhật ký sẽ lưu những nơi bạn đã ghé. Bắc Kinh là chặng tiếp theo đang được chuẩn bị."
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 3,
+          "name": "exit",
+          "type": "portal",
+          "x": 160.0,
+          "y": 273.6,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Về sân ga" },
+            { "name": "target", "type": "string", "value": "courtyard" },
+            { "name": "message", "type": "string", "value": "Quay lại sân ga" }
+          ],
+          "point": true
+        },
+        {
+          "id": 4,
+          "name": "tree-station",
+          "type": "tree",
+          "x": 259.2,
+          "y": 208.0,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        },
+        {
+          "id": 5,
+          "name": "lamp-station",
+          "type": "lamp",
+          "x": 121.6,
+          "y": 214.4,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        },
+        {
+          "id": 6,
+          "name": "platform",
+          "type": "building",
+          "x": 96.0,
+          "y": 64.0,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        },
+        {
+          "id": 7,
+          "name": "fence-st",
+          "type": "fence",
+          "x": 249.6,
+          "y": 115.2,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        }
+      ]
+    }
+  ],
+  "tilesets": [{ "firstgid": 1, "source": "terrain.tsj" }],
+  "nextlayerid": 3,
+  "nextobjectid": 201
+}

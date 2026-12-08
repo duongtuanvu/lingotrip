@@ -1,0 +1,264 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.0",
+  "orientation": "isometric",
+  "renderorder": "right-down",
+  "tilewidth": 64,
+  "tileheight": 32,
+  "width": 14,
+  "height": 13,
+  "infinite": false,
+  "properties": [
+    { "name": "id", "type": "string", "value": "courtyard" },
+    { "name": "title", "type": "string", "value": "Sân ga mùa hạ" },
+    { "name": "subtitle", "type": "string", "value": "TRẠM KHỞI HÀNH" }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "Ground",
+      "type": "tilelayer",
+      "width": 14,
+      "height": 13,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2,
+        2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1,
+        1, 1, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 1,
+        1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2,
+        2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1,
+        2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Objects",
+      "type": "objectgroup",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 200,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 208.0,
+          "y": 272.0,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "visible": true
+        },
+        {
+          "id": 1,
+          "name": "lan",
+          "type": "npc",
+          "x": 227.2,
+          "y": 185.6,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Chị Lan" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Chào mừng bạn! Đây là trạm khởi hành. Hãy xem bảng chỉ dẫn rồi ghé nhà ga."
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 2,
+          "name": "sign",
+          "type": "object",
+          "x": 272.0,
+          "y": 264.0,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Bảng chỉ dẫn" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Nhà ga nằm phía trước. Chạm vào cổng để chuyển cảnh."
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 3,
+          "name": "station-door",
+          "type": "portal",
+          "x": 144.0,
+          "y": 131.2,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Vào nhà ga" },
+            { "name": "target", "type": "string", "value": "station" },
+            { "name": "message", "type": "string", "value": "Bước vào nhà ga" }
+          ],
+          "point": true
+        },
+        {
+          "id": 4,
+          "name": "pavilion",
+          "type": "building",
+          "x": 99.2,
+          "y": 96.0,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        },
+        {
+          "id": 5,
+          "name": "tree-a",
+          "type": "tree",
+          "x": 70.4,
+          "y": 284.8,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        },
+        {
+          "id": 6,
+          "name": "tree-b",
+          "type": "tree",
+          "x": 339.2,
+          "y": 153.6,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        },
+        {
+          "id": 7,
+          "name": "tree-c",
+          "type": "tree",
+          "x": 377.6,
+          "y": 304.0,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        },
+        {
+          "id": 8,
+          "name": "tree-d",
+          "type": "tree",
+          "x": 99.2,
+          "y": 345.6,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        },
+        {
+          "id": 9,
+          "name": "tree-e",
+          "type": "tree",
+          "x": 310.4,
+          "y": 60.8,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        },
+        {
+          "id": 10,
+          "name": "tree-f",
+          "type": "tree",
+          "x": 54.4,
+          "y": 83.2,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        },
+        {
+          "id": 11,
+          "name": "pond",
+          "type": "pond",
+          "x": 332.8,
+          "y": 342.4,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        },
+        {
+          "id": 12,
+          "name": "rail-a",
+          "type": "fence",
+          "x": 134.4,
+          "y": 361.6,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        },
+        {
+          "id": 13,
+          "name": "rail-b",
+          "type": "fence",
+          "x": 163.2,
+          "y": 361.6,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        },
+        {
+          "id": 14,
+          "name": "lamp",
+          "type": "lamp",
+          "x": 160.0,
+          "y": 240.0,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        },
+        {
+          "id": 15,
+          "name": "lamp-b",
+          "type": "lamp",
+          "x": 291.2,
+          "y": 172.8,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "properties": [],
+          "point": true
+        }
+      ]
+    }
+  ],
+  "tilesets": [{ "firstgid": 1, "source": "terrain.tsj" }],
+  "nextlayerid": 3,
+  "nextobjectid": 201
+}

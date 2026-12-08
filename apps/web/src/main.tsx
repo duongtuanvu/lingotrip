@@ -1,0 +1,572 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointer,
+} from "react";
+import { createRoot } from "react-dom/client";
+import { worldById } from "../../../packages/core/content.ts";
+import {
+  avatars,
+  featureFlags,
+  fresh,
+  readProfile,
+  type Profile,
+} from "../../../packages/core/profile.ts";
+import {
+  project,
+  type Entity,
+  type Point,
+} from "../../../packages/core/world.ts";
+import { restore, persist } from "./save.ts";
+import type { createGame } from "./scene.ts";
+import "./styles.css";
+const names = ["Gạch nung", "Rêu non", "Chạng vạng"];
+type Panel = "profile" | "journal" | "settings" | "nearby";
+function Icon({ name, size = 20 }: { name: string; size?: number }) {
+  const paths: Record<string, string> = {
+    compass: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20Zm4 6-2 6-6 2 2-6 6-2Z",
+    profile:
+      "M20 21H4v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2ZM12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8Z",
+    journal: "M4 19V5a2 2 0 0 1 2-2h13v17H7a3 3 0 0 0-3 1m3-5h12M8 7h7m-7 4h5",
+    settings: "M5 6h14M5 12h14M5 18h14M9 4v4m6 2v4M9 16v4",
+    full: "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5",
+    close: "m6 6 12 12M18 6 6 18",
+    pin: "M19 9c0 5-7 10-7 10S5 14 5 9a7 7 0 0 1 14 0Zm-7-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z",
+    arrow: "M4 12h15m-5-5 5 5-5 5",
+    check: "m4 12 5 5L20 6",
+    sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-6v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2",
+  };
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={paths[name] || paths.compass} />
+    </svg>
+  );
+}
+function MiniMap({ profile }: { profile: Profile }) {
+  const w = worldById.get(profile.world)!;
+  const max = (w.width + w.height) * 16;
+  const p = project(profile.position),
+    bounds = [
+      project({ x: 0, y: 0 }),
+      project({ x: w.width, y: 0 }),
+      project({ x: w.width, y: w.height }),
+      project({ x: 0, y: w.height }),
+    ];
+  return (
+    <svg
+      className="mini"
+      viewBox={`${-w.height * 32 - 42} -25 ${max * 2 + 84} ${max + 50}`}
+      aria-hidden="true"
+    >
+      <polygon
+        points={bounds.map((v) => v.x + "," + v.y).join(" ")}
+        fill="#527768"
+        stroke="#8eb394"
+        strokeWidth="8"
+      />
+      <path
+        d={`M ${bounds[3].x * 0.65},${max * 0.48} L ${bounds[1].x * 0.72},${max * 0.54} M 0,${max * 0.17} L 0,${max * 0.82}`}
+        stroke="#b7c7a8"
+        strokeWidth="13"
+        opacity=".61"
+      />
+      {w.entities
+        .filter((e) => e.label)
+        .map((e) => {
+          const t = project(e);
+          return <circle key={e.id} cx={t.x} cy={t.y} r="12" fill="#e4c792" />;
+        })}
+      <circle cx={p.x} cy={p.y} r="25" fill="#e9b383" opacity=".22" />
+      <circle
+        cx={p.x}
+        cy={p.y}
+        r="14"
+        fill="#ffe7ad"
+        stroke="#304e42"
+        strokeWidth="5"
+      />
+    </svg>
+  );
+}
+function App() {
+  const [profile, setProfile] = useState<Profile>(fresh),
+    [loaded, setLoaded] = useState(false),
+    [ready, setReady] = useState(false),
+    [error, setError] = useState(""),
+    [panel, setPanel] = useState<Panel | null>(null),
+    [dialog, setDialog] = useState<Entity | null>(null),
+    [notice, setNotice] = useState(""),
+    [storageOk, setStorageOk] = useState(true),
+    [stick, setStick] = useState<Point>({ x: 0, y: 0 });
+  const current = useRef(profile),
+    host = useRef<HTMLDivElement>(null),
+    stage = useRef<HTMLElement>(null),
+    game = useRef<ReturnType<typeof createGame> | null>(null),
+    paused = useRef(false),
+    timer = useRef<number | undefined>(undefined);
+  const section = useRef<HTMLDialogElement>(null),
+    previous = useRef<HTMLElement | null>(null);
+  paused.current = !!(dialog || panel);
+  useEffect(() => {
+    let valid = true;
+    void restore().then((p) => {
+      if (valid) {
+        current.current = p;
+        setProfile(p);
+        setLoaded(true);
+      }
+    });
+    return () => {
+      valid = false;
+    };
+  }, []);
+  function update(p: Profile, immediate = false) {
+    current.current = p;
+    setProfile(p);
+    clearTimeout(timer.current);
+    if (immediate) void persist(p).then(setStorageOk);
+    else
+      timer.current = window.setTimeout(
+        () => void persist(p).then(setStorageOk),
+        250,
+      );
+  }
+  useEffect(() => {
+    if (!loaded || !host.current) return;
+    let disposed = false;
+    void import("./scene.ts")
+      .then(({ createGame }) => {
+        if (disposed || !host.current) return;
+        game.current = createGame(host.current, {
+          get: () => current.current,
+          paused: () => paused.current,
+          ready: () => setReady(true),
+          move: (position) => update({ ...current.current, position }),
+          visit: (world, position) => {
+            const p = current.current;
+            update(
+              {
+                ...p,
+                world,
+                position,
+                visited: [...new Set([...p.visited, world])],
+              },
+              true,
+            );
+            setNotice("");
+          },
+          open: (entity) => {
+            const p = current.current;
+            update(
+              {
+                ...p,
+                interactions: [
+                  ...new Set([...p.interactions, p.world + "-" + entity.id]),
+                ],
+              },
+              true,
+            );
+            setDialog(entity);
+          },
+          blocked: () =>
+            setNotice("Chưa tới được điểm này. Thử chọn lối khác."),
+        });
+      })
+      .catch(() => {
+        if (!disposed)
+          setError("Không mở được game. Tải lại trang để thử lại.");
+      });
+    const flush = () => {
+      clearTimeout(timer.current);
+      void persist(current.current);
+    };
+    const hidden = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      disposed = true;
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", hidden);
+      clearTimeout(timer.current);
+      game.current?.destroy();
+      game.current = null;
+    };
+  }, [loaded]);
+  useEffect(() => {
+    const el = section.current;
+    if ((panel || dialog) && el && !el.open) {
+      previous.current = document.activeElement as HTMLElement;
+      el.showModal();
+    }
+    if (!panel && !dialog && el?.open) {
+      el.close();
+      previous.current?.focus();
+    }
+  }, [panel, dialog]);
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(""), 4200);
+    return () => clearTimeout(t);
+  }, [notice]);
+  const w = worldById.get(profile.world)!;
+  const close = () => {
+    setDialog(null);
+    setPanel(null);
+  };
+  function interact(e: Entity) {
+    close();
+    requestAnimationFrame(() => game.current?.interact(e.id));
+  }
+  const resetStick = () => {
+    setStick({ x: 0, y: 0 });
+    game.current?.joystick({ x: 0, y: 0 });
+  };
+  function moveStick(e: ReactPointer<HTMLButtonElement>) {
+    const box = e.currentTarget.getBoundingClientRect(),
+      x = (e.clientX - box.left - box.width / 2) / 29,
+      y = (e.clientY - box.top - box.height / 2) / 29,
+      l = Math.max(1, Math.hypot(x, y));
+    const p = { x: x / l, y: y / l };
+    setStick(p);
+    game.current?.joystick(p);
+  }
+  const full = () => {
+    const el = stage.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    } else if (el.requestFullscreen) {
+      void el
+        .requestFullscreen()
+        .catch(() => setNotice("Trình duyệt không hỗ trợ toàn màn hình."));
+    } else setNotice("Trình duyệt không hỗ trợ toàn màn hình.");
+  };
+  return (
+    <main className={profile.settings.largeText ? "app large" : "app"}>
+      <header className="top">
+        <div className="brand">
+          <img src="/icon.svg" alt="" width="45" height="45" />
+          <div>
+            <strong>
+              Lingo<span>Trip</span>
+            </strong>
+            <small>NHẬT KÝ VIỄN DU</small>
+          </div>
+        </div>
+        <div className="triptag">
+          <i /> CHẶNG 01 <b>·</b> TRẠM KHỞI HÀNH
+        </div>
+        <button
+          className="player"
+          aria-label="Hồ sơ lữ khách"
+          type="button"
+          disabled={!loaded}
+          onClick={() => setPanel("profile")}
+        >
+          <span className="avatar">
+            <img src={"/art/" + profile.avatar + ".svg"} alt="" />
+          </span>
+          <span>
+            <b>{profile.name}</b>
+            <small>Chế độ khách</small>
+          </span>
+          <Icon name="profile" size={16} />
+        </button>
+      </header>
+      <div className="intro">
+        <div>
+          <div className="eyebrow">
+            <span>01</span> / NHẬT KÝ HÀNH TRÌNH
+          </div>
+          <h1>
+            Chào,{" "}
+            <em>{profile.name === "Lữ khách" ? "lữ khách" : profile.name}.</em>
+          </h1>
+          <p>Một chuyến đi mới bắt đầu ở sân ga nhỏ.</p>
+        </div>
+        <div className="progress" aria-label="Số điểm đã ghé">
+          <Icon name="pin" />
+          <div>
+            <strong>{profile.visited.length} / 2</strong>
+            <small>ĐIỂM ĐÃ GHÉ</small>
+          </div>
+        </div>
+      </div>
+      <section
+        className="stage"
+        ref={stage}
+        aria-label="Thế giới trò chơi"
+        data-world={w.id}
+        data-position={`${profile.position.x.toFixed(2)},${profile.position.y.toFixed(2)}`}
+      >
+        <div className="world" ref={host} />
+        {!ready && (
+          <div className="loading" role="status">
+            {error || "Đang mở sân ga…"}
+          </div>
+        )}
+        <div className="location">
+          <Icon name="pin" size={19} />
+          <div>
+            <strong>{w.title}</strong>
+            <small>{w.subtitle}</small>
+          </div>
+        </div>
+        <aside className="map-box">
+          <MiniMap profile={profile} />
+          <small>BẢN ĐỒ KHU VỰC</small>
+        </aside>
+        <div className="game-controls">
+          <button
+            type="button"
+            title="Toàn màn hình"
+            aria-label="Toàn màn hình"
+            onClick={full}
+          >
+            <Icon name="full" />
+          </button>
+          <button
+            type="button"
+            title="Tương tác gần đây"
+            aria-label="Tương tác quanh đây"
+            disabled={!ready}
+            onClick={() => setPanel("nearby")}
+          >
+            <Icon name="compass" />
+            <span>Khám phá</span>
+          </button>
+        </div>
+        {profile.settings.joystick && (
+          <button
+            className="joystick"
+            type="button"
+            aria-label="Cần điều khiển cảm ứng"
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              moveStick(e);
+            }}
+            onPointerMove={(e) => {
+              if (e.currentTarget.hasPointerCapture(e.pointerId)) moveStick(e);
+            }}
+            onPointerUp={resetStick}
+            onPointerCancel={resetStick}
+            onLostPointerCapture={resetStick}
+          >
+            <span
+              style={{
+                transform: `translate(${stick.x * 19}px,${stick.y * 19}px)`,
+              }}
+            />
+          </button>
+        )}
+        {notice && (
+          <div className="notice" role="status">
+            {notice}
+          </div>
+        )}
+      </section>
+      <footer className="hud">
+        <div className="hints">
+          <kbd>WASD</kbd> <span>Di chuyển</span>
+          <kbd>E</kbd>
+          <span>Tương tác</span>
+          <span className="touch-tip">Chạm bản đồ để di chuyển</span>
+        </div>
+        <div className="tools">
+          <button type="button" onClick={() => setPanel("journal")}>
+            <Icon name="journal" /> <span>Nhật ký</span>
+          </button>
+          <button type="button" onClick={() => setPanel("settings")}>
+            <Icon name="settings" /> <span>Cài đặt</span>
+          </button>
+        </div>
+      </footer>
+      <div className="footnote">
+        <span>
+          <Icon name={storageOk ? "check" : "sun"} size={15} />{" "}
+          {storageOk
+            ? "Tiến độ lưu trên thiết bị"
+            : "Không thể lưu trên thiết bị này"}
+        </span>
+        <span>LingoTrip · Bản phát triển</span>
+      </div>
+      <dialog
+        ref={section}
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
+        aria-labelledby="panel-title"
+      >
+        <button
+          className="close"
+          type="button"
+          aria-label="Đóng"
+          onClick={close}
+        >
+          <Icon name="close" />
+        </button>
+        {dialog && (
+          <>
+            <img
+              className="dialog-avatar"
+              src={dialog.kind === "npc" ? "/art/npc.svg" : "/art/object.svg"}
+              alt=""
+            />
+            <div className="eyebrow">
+              {dialog.kind === "npc" ? "GẶP GỠ" : "KHÁM PHÁ"}
+            </div>
+            <h2 id="panel-title">{dialog.label}</h2>
+            <p>{dialog.message}</p>
+            <button className="primary" type="button" onClick={close}>
+              Tiếp tục chuyến đi <Icon name="arrow" />
+            </button>
+          </>
+        )}
+        {panel === "profile" && (
+          <>
+            <div className="eyebrow">HỒ SƠ KHÁCH</div>
+            <h2 id="panel-title">Lữ khách của bạn</h2>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const name = String(
+                  new FormData(e.currentTarget).get("name") || "",
+                );
+                const p = readProfile({ ...current.current, name });
+                if (!p) {
+                  setNotice("Dùng tên 2–28 ký tự, chữ hoặc số.");
+                  return;
+                }
+                update(p, true);
+                close();
+              }}
+            >
+              <label>
+                Tên hiển thị
+                <input
+                  name="name"
+                  defaultValue={profile.name}
+                  minLength={2}
+                  maxLength={28}
+                  required
+                />
+              </label>
+              <p className="label">Trang phục</p>
+              <div className="avatar-options">
+                {avatars.map((a, i) => (
+                  <button
+                    type="button"
+                    key={a}
+                    aria-pressed={profile.avatar === a}
+                    onClick={() =>
+                      update({ ...current.current, avatar: a }, true)
+                    }
+                  >
+                    <img src={"/art/" + a + ".svg"} alt="" />
+                    <span>{names[i]}</span>
+                  </button>
+                ))}
+              </div>
+              <button className="primary" type="submit">
+                Lưu hồ sơ <Icon name="check" />
+              </button>
+              {notice && <small role="alert">{notice}</small>}
+            </form>
+          </>
+        )}
+        {panel === "settings" && (
+          <>
+            <div className="eyebrow">TRẢI NGHIỆM</div>
+            <h2 id="panel-title">Cài đặt chuyến đi</h2>
+            {(
+              [
+                ["largeText", "Hiển thị chữ lớn"],
+                ["reducedMotion", "Giảm chuyển động"],
+                ["joystick", "Hiện cần điều khiển trên thiết bị cảm ứng"],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key} className="toggle">
+                <span>{label}</span>
+                <input
+                  type="checkbox"
+                  checked={profile.settings[key]}
+                  onChange={(e) =>
+                    update(
+                      {
+                        ...current.current,
+                        settings: {
+                          ...current.current.settings,
+                          [key]: e.target.checked,
+                        },
+                      },
+                      true,
+                    )
+                  }
+                />
+              </label>
+            ))}
+            <p className="small">
+              AI: {featureFlags.ai ? "Bật" : "Tắt"}. Không yêu cầu microphone
+              hoặc tài khoản.
+            </p>
+          </>
+        )}
+        {panel === "journal" && (
+          <>
+            <div className="eyebrow">CẨM NANG</div>
+            <h2 id="panel-title">Nhật ký hành trình</h2>
+            <p>Những nơi bạn đã ghé sẽ xuất hiện ở đây.</p>
+            <ul className="visited">
+              {profile.visited.map((id) => (
+                <li key={id}>
+                  <Icon name="pin" />
+                  {worldById.get(id)?.title}
+                </li>
+              ))}
+            </ul>
+            <p className="small">
+              {profile.interactions.length} cuộc gặp hoặc vật thể đã khám phá.
+            </p>
+          </>
+        )}
+        {panel === "nearby" && (
+          <>
+            <div className="eyebrow">{w.title}</div>
+            <h2 id="panel-title">Tương tác quanh đây</h2>
+            <ul className="nearby">
+              {w.entities
+                .filter((e) => e.label)
+                .map((e) => (
+                  <li key={e.id}>
+                    <button type="button" onClick={() => interact(e)}>
+                      {e.label}
+                      <Icon name="arrow" />
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          </>
+        )}
+      </dialog>
+    </main>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });

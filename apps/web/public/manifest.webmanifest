@@ -1,0 +1,17 @@
+{
+  "name": "LingoTrip · Nhật ký viễn du",
+  "short_name": "LingoTrip",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#142e2c",
+  "theme_color": "#142e2c",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
