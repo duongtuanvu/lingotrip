@@ -1,3 +1,4 @@
+import { ExerciseCard } from "./ExerciseCard.tsx";
 import { VocabularyCard } from "./VocabularyCard.tsx";
 import { loadStudy, persistStudy, updateStudy, type Study } from "./study.ts";
 import { normalizeWordSearch } from "../../../packages/language/search.ts";
@@ -632,6 +633,9 @@ function App() {
                 }
               />
             )}
+            {learning.exercises.get(dialog.id)?.map((ex) => (
+              <ExerciseCard key={ex.id + "@" + ex.version} exercise={ex} />
+            ))}
             <button className="primary" type="button" onClick={close}>
               Tiếp tục chuyến đi <Icon name="arrow" />
             </button>

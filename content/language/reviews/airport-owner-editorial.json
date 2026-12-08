@@ -1,0 +1,78 @@
+{
+  "formatVersion": 1,
+  "kind": "EDITORIAL_FEEDBACK",
+  "decision": "APPROVE_LANGUAGE_CONTENT",
+  "reviewer": "duongtuanvu",
+  "recordedOn": "2026-12-08",
+  "sourceCommit": "48e6795a55efef502fcea9e476efcde7c1800041",
+  "sourcePull": 7,
+  "scope": [
+    "A: từ vựng và phiên âm",
+    "B: câu ví dụ và bản dịch",
+    "C: hội thoại và bản dịch",
+    "D: bài tập và độ khó dự kiến"
+  ],
+  "excludes": [
+    "Bản sửa chưa trình lại",
+    "Gán cấp HSK/GF cụ thể",
+    "Quyền sử dụng",
+    "Audio",
+    "Chữ ký và cho phép xuất bản"
+  ],
+  "records": [
+    {
+      "id": "pilot-airport-baggage",
+      "version": 1,
+      "digest": "5116c529bde9876dd300f7c458362e6fa4e3f2b61fde9fc20361bca830495cf2",
+      "validatorVersion": "1.0.0"
+    },
+    {
+      "id": "airport-find-baggage-dialogue",
+      "version": 1,
+      "digest": "8ad6fbc15faf4d501919b5765cdbfe8294ed0c4d9d31b5709e101b3f3bd593de",
+      "validatorVersion": "1.0.0"
+    },
+    {
+      "id": "airport-baggage-check",
+      "version": 1,
+      "digest": "c8c2062c68217fb07d32a97ffb6881e4536a56316d3752df65c4fa5cd46dc6de",
+      "validatorVersion": "1.0.0"
+    },
+    {
+      "id": "luggage",
+      "version": 2,
+      "digest": "1bb2afb803c0db3618e7de140c5267fbbaae30ae57661dcaea14690a349edf1f",
+      "validatorVersion": "1.0.0"
+    },
+    {
+      "id": "suitcase",
+      "version": 2,
+      "digest": "5d2c5b2d3df466aed4a23fbdd8de319a89a282bcf1bef3d200de6e56da096fbb",
+      "validatorVersion": "1.0.0"
+    },
+    {
+      "id": "carousel",
+      "version": 2,
+      "digest": "8e2bf8eb823838268030f853a44227f26c1fc0ee172eaeee3e3e7f3ed713261f",
+      "validatorVersion": "1.0.0"
+    },
+    {
+      "id": "luggage-example",
+      "version": 1,
+      "digest": "91ee33102d0bcde7a0b0d3d059ef01177387d21368b900b557350ce58987ce40",
+      "validatorVersion": "1.0.0"
+    },
+    {
+      "id": "suitcase-example",
+      "version": 1,
+      "digest": "b01e833d63bc362d9c2c9da7ec14646de7e5f02cac326c54eac5191901d3a7e9",
+      "validatorVersion": "1.0.0"
+    },
+    {
+      "id": "carousel-example",
+      "version": 1,
+      "digest": "54ca378780ac09cdfac231db52493a96dccde68e07243f9793dba6fc47fa0074",
+      "validatorVersion": "1.0.0"
+    }
+  ]
+}

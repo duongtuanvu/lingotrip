@@ -216,3 +216,62 @@ test("revalidates on reopen after revocation and never serves stale content offl
     page.getByRole("region", { name: "Thẻ từ đã xuất bản" }),
   ).toHaveCount(0);
 });
+
+test("published practice distinguishes alternate answers from unknown and wrong-context answers", async ({
+  page,
+}) => {
+  const exercise = {
+    ...common,
+    id: "fixture-exercise",
+    kind: "exercise",
+    payload: {
+      prompt: "Hỏi nơi lấy hành lý.",
+      explanationVi: "Hỏi vị trí lấy hành lý, không hỏi đường tới ga.",
+      prerequisites: [{ id: "luggage", version: 1 }],
+      answers: [
+        {
+          text: "请问，在哪里取行李？",
+          locale: common.locale,
+          classification: "correct",
+          rationaleVi: "Đúng mục tiêu.",
+        },
+        {
+          text: "请问，行李在哪里取？",
+          locale: common.locale,
+          classification: "alternative",
+          rationaleVi: "Một cách hỏi tương đương.",
+        },
+        {
+          text: "请问，地铁站在哪里？",
+          locale: common.locale,
+          classification: "out-of-context",
+          rationaleVi: "Bạn đang hỏi ga tàu điện.",
+        },
+      ],
+    },
+  };
+  await mockRelease(page, () => [
+    {
+      ...fixture[0],
+      payload: {
+        ...fixture[0].payload,
+        units: [...refs, { id: exercise.id, version: 1 }],
+      },
+    },
+    ...fixture.slice(1),
+    exercise,
+  ]);
+  await page.goto("/");
+  await expect(page.locator("canvas")).toBeVisible();
+  await openBaggage(page);
+  const card = page.getByRole("region", { name: "Bài tập đã xuất bản" });
+  for (const [value, result] of [
+    ["请问，行李在哪里取？", "cách diễn đạt khác"],
+    ["请问，地铁站在哪里？", "Không đúng ngữ cảnh"],
+    ["行李去哪儿拿", "Chưa chấm được"],
+  ] as const) {
+    await card.getByRole("textbox", { name: "Câu trả lời" }).fill(value);
+    await card.getByRole("button", { name: "Kiểm tra câu trả lời" }).click();
+    await expect(card.getByRole("status")).toContainText(result);
+  }
+});
