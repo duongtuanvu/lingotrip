@@ -1,5 +1,25 @@
-# Điểm nối phiên
+# Tiến độ RPG
 
-1. Kiểm tra latest main và PR mở. RPG05-B05 (#51) đã merge tại `8f4296c`. Chỉ cần test local đạt, không chờ Actions theo chỉ định ngày 08/12/2026; giữ workflow và bảo vệ nhánh.
-2. Merge `feature/rpg05-b06-verified-exercise-quest` khi bản chính xác qua kiểm thử local. B06 dùng bài sân bay đã phát hành, không tính bài ngoài chợ là một biến thể chợ.
-3. Tách batch tiếp từ latest main: xây catalog/pool đa dạng có mục tiêu học thật, đo coverage theo archetype, loại trùng có nghĩa, author các tình huống tại chợ với bằng chứng và đường thắng. Chưa đạt 100 biến thể, không sang RPG06 trước nghiệm thu RPG05.
+| Phase / batch | Trạng thái | Phụ thuộc | Nhánh | Kiểm thử / merge |
+| --- | --- | --- | --- | --- |
+| RPG00 / baseline | MERGED | Main mới nhất, hồi quy Cố Cung [PR #37](https://github.com/duongtuanvu/lingotrip/pull/37) cần CI xanh trước khi coi baseline sạch | `feature/rpg00-baseline-audit` | [PR #38](https://github.com/duongtuanvu/lingotrip/pull/38) · commit audit `e9e6c3d`; xem [test](../phases/rpg00/TEST_REPORT.md), [CI baseline](https://github.com/duongtuanvu/lingotrip/actions/runs/48047331605) và trạng thái thực tế trên GitHub. Đã vào main tại `d206e24`; xem [bản merge](https://github.com/duongtuanvu/lingotrip/commit/d206e243f755a6787625cbf6c7876f661adf7f3f). |
+| RPG01 / B01 | MERGED | RPG00 đã merge, baseline xanh | `feature/rpg01-b01-entity-registry` | [PR #39](https://github.com/duongtuanvu/lingotrip/pull/39), head `1ca8037`, merge `2059c22`; xem [batch](../phases/rpg01/PROGRESS.md). |
+| RPG01 / B02 | MERGED | RPG01-B01 đã vào main | `feature/rpg01-b02-phaser-entities` | [PR #40](https://github.com/duongtuanvu/lingotrip/pull/40), merge `fe2b2e6`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48075950379). |
+| RPG02 / B01 | MERGED | RPG01 đã merge | `feature/rpg02-b01-inventory-core` | [PR #41](https://github.com/duongtuanvu/lingotrip/pull/41), merge `dae135f`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48078803000). |
+| RPG02 / B02 | MERGED | RPG02-B01 đã merge | `feature/rpg02-b02-inventory-pickup-ui` | [PR #42](https://github.com/duongtuanvu/lingotrip/pull/42), merge `9ecdd0a`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48081750757). |
+| RPG03 / B01 | MERGED | RPG02 pilot đã merge | `feature/rpg03-b01-typed-event-bus` | [PR #43](https://github.com/duongtuanvu/lingotrip/pull/43), merge `8c1b55a`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48084642377). |
+| RPG03 / B02 | MERGED | RPG03-B01 đã merge | `feature/rpg03-b02-gameplay-event-bridges` | [PR #44](https://github.com/duongtuanvu/lingotrip/pull/44), merge `ad71ace`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48089339930). |
+| RPG04 / B01 | MERGED | RPG03 đã merge | `feature/rpg04-b01-event-runtime` | [PR #45](https://github.com/duongtuanvu/lingotrip/pull/45), merge `e0d498d`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48092855762). |
+| RPG04 / B02 | MERGED | RPG04-B01 đã merge | `feature/rpg04-b02-market-event-adapter` | [PR #46](https://github.com/duongtuanvu/lingotrip/pull/46), merge `8b59a9d`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48096838941). |
+| RPG05 / B01 | MERGED | RPG04 pilot đã merge | `feature/rpg05-b01-quest-archetypes` | [PR #47](https://github.com/duongtuanvu/lingotrip/pull/47), merge `3855a8f`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48100201066). |
+| RPG05 / B02 | MERGED | RPG05-B01 đã merge | `feature/rpg05-b02-market-quest-content` | [PR #48](https://github.com/duongtuanvu/lingotrip/pull/48), merge `1385c86`, local PASS; Actions không chạy do giới hạn billing theo xác nhận của người dùng. |
+| RPG05 / B03 | MERGED | RPG05-B02 đã merge | `feature/rpg05-b03-market-quest-mechanisms` | [PR #49](https://github.com/duongtuanvu/lingotrip/pull/49), merge `bc0153a`, local PASS. |
+| RPG05 / B04 | MERGED | RPG05-B03 đã merge | `feature/rpg05-b04-market-conversation-quest` | [PR #50](https://github.com/duongtuanvu/lingotrip/pull/50), merge `e478f97`, local PASS. |
+| RPG05 / B05 | MERGED | RPG05-B04 đã merge | `feature/rpg05-b05-market-purchase-quest` | [PR #51](https://github.com/duongtuanvu/lingotrip/pull/51), merge `8f4296c`, local PASS. |
+| RPG05 / B06 | MERGED | RPG05-B05 đã merge | `feature/rpg05-b06-verified-exercise-quest` | [PR #52](https://github.com/duongtuanvu/lingotrip/pull/52), merge `56ac81f`, local PASS. |
+| RPG05 / B07 | PR_OPEN | RPG05-B06 đã merge | `feature/rpg05-b07-find-person-quests` | Hai tuyến cần gặp đúng NPC, không tính đến khu là đạt. |
+| RPG05 / các batch sau đến RPG16 | NOT_STARTED | Theo [lộ trình](ROADMAP.md) | Tách từ main ở từng batch | Chưa triển khai. |
+
+Các trạng thái: NOT_STARTED → PLANNED → IN_PROGRESS → TESTING → PR_OPEN → MERGED → COMPLETED; BLOCKED khi thiếu điều kiện. Links/commit sau khi PR tạo được cập nhật ở phần mô tả PR hoặc batch tiếp theo; không dùng SHA tự tham chiếu trong chính commit. Không coi 63 bài unit hay tài liệu là bằng chứng RPG01 đã hoạt động.
+
+Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: kiểm thử local và merge tìm người, sau đó kiểm kê và mở rộng cơ chế ở chợ. Xem [điểm nối phiên](NEXT_ACTION.md).

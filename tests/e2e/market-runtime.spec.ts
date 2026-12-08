@@ -429,3 +429,46 @@ test("a purchase quest requires the correct quantity in a real inventory transac
   ).toHaveCount(1);
   await expect(page.getByRole("dialog")).toContainText("294 CNY");
 });
+
+test("finding a resident requires the portal and meeting the right person", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
+  const local = page.getByRole("region", { name: "Nhiệm vụ quanh đây" });
+  await quests.click();
+  await local.getByRole("button", { name: "Nhận nhiệm vụ tìm người" }).click();
+  await expect(local).toContainText("Cư dân Hutong");
+  await close(page);
+  await nearby(page).click();
+  await page.getByRole("button", { name: "Tôn Mỹ", exact: true }).click();
+  await expect(
+    page.getByRole("region", { name: "Chỉ dẫn nhiệm vụ" }),
+  ).toContainText("Cư dân Hutong");
+  await close(page);
+  await nearby(page).click();
+  await page
+    .getByRole("button", { name: "Về ngõ Hutong", exact: true })
+    .click();
+  await expect(stage(page)).toHaveAttribute("data-world", "hutong");
+  await quests.click();
+  await expect(local).toContainText(
+    "Bạn hãy gặp người có vai trò được nêu trong chỉ dẫn.",
+  );
+  await expect(local).not.toContainText("nhận một bưu thiếp khu phố");
+  await close(page);
+  await nearby(page).click();
+  await page.getByRole("button", { name: "Trần Tú", exact: true }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Trần Tú", exact: true }),
+  ).toBeVisible();
+  await close(page);
+  await quests.click();
+  await expect(local).toContainText("nhận một bưu thiếp khu phố");
+});

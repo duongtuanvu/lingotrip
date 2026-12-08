@@ -252,3 +252,29 @@ test("the airport writing quest is actually linked to a published exercise and a
   assert.equal(p.view("pek-arrivals").status, "completed");
   assert.equal(rewards, 1);
 });
+
+test("finding a person requires reaching the destination and speaking to the right NPC", () => {
+  const bus = createJourneySignals("beijing", "find-person");
+  let rewards = 0;
+  const q = createMarketQuest(
+    undefined,
+    () => "find-person",
+    () => {
+      rewards++;
+      return true;
+    },
+    () => {},
+  );
+  bus.subscribe(q.observe);
+  bus.visit("market", { x: 7, y: 8 });
+  assert.ok(q.accept("market", "find"));
+  bus.interact("sun");
+  bus.visit("hutong", { x: 7, y: 8 });
+  assert.equal(q.view("hutong").status, "active");
+  assert.equal(rewards, 0);
+  bus.interact("someone-else");
+  assert.equal(q.view("hutong").status, "active");
+  bus.interact("chen");
+  assert.ok(q.view("hutong").postcard);
+  assert.equal(rewards, 1);
+});

@@ -1441,6 +1441,7 @@ function App({
                     localQuest.canPractice ||
                     localQuest.canShop ||
                     localQuest.canWrite ||
+                    localQuest.canFind ||
                     localQuest.status === "active" ||
                     localQuest.status === "completed") && (
                     <section
@@ -1468,6 +1469,17 @@ function App({
                           }
                         >
                           Nhận nhiệm vụ quanh đây
+                        </button>
+                      )}
+                      {localQuest.canFind && (
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() =>
+                            marketQuest.current?.accept(profile.world, "find")
+                          }
+                        >
+                          Nhận nhiệm vụ tìm người
                         </button>
                       )}
                       {localQuest.canWrite && (
