@@ -28,3 +28,7 @@ Thêm nhân vật Nam/Nữ và cảnh Cố Cung theo ảnh mẫu đã chốt. H�
 ## Đồ họa · Phối cảnh Cố Cung trong game
 
 Thay nền sa bàn ở Cố Cung bằng mặt sân chibi có thể đi và tương tác, giữ nguyên hồ sơ, Hứa Lan, điểm học và lối về Bắc Hải. Đây là bản thử cho một khu; các khu khác và FIX-02 giữ nguyên. Xem [kiểm thử desktop/mobile](docs/phases/palace-perspective/TEST_REPORT.md).
+
+## Đồ họa · Phối cảnh thống nhất cho toàn hành trình
+
+Dùng mặt sân/phố trong tranh chibi làm thế giới chơi ở 12/12 khu, giữ các điểm học và kết nối cũ. Không sử dụng lớp nền ghép của PR #17. Xem [kết quả kiểm thử desktop/mobile](docs/phases/world-perspective/TEST_REPORT.md).

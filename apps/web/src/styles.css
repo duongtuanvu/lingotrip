@@ -1015,9 +1015,9 @@ form input,
   height: 53px;
 }
 
-/* Preserve the courtyard roof line in the standard desktop play window. */
+/* Frame the illustrated scenes without changing the mobile controls. */
 @media (min-width: 721px) {
-  .stage[data-world="palace"]:not(:fullscreen) {
+  .stage:not(:fullscreen) {
     height: auto;
     aspect-ratio: 16 / 9;
     max-height: 680px;

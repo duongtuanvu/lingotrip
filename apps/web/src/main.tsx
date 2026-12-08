@@ -21,11 +21,7 @@ import {
   readProfile,
   type Profile,
 } from "../../../packages/core/profile.ts";
-import {
-  project,
-  type Entity,
-  type Point,
-} from "../../../packages/core/world.ts";
+import { type Entity, type Point } from "../../../packages/core/world.ts";
 import { restore, persist } from "./save.ts";
 import type { createGame } from "./scene.ts";
 import "./styles.css";
@@ -96,50 +92,42 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
 }
 function MiniMap({ profile }: { profile: Profile }) {
   const w = worldById.get(profile.world)!;
-  const max = (w.width + w.height) * 16;
-  const p = project(profile.position),
-    bounds = [
-      project({ x: 0, y: 0 }),
-      project({ x: w.width, y: 0 }),
-      project({ x: w.width, y: w.height }),
-      project({ x: 0, y: w.height }),
-    ];
+  const dot = (p: Point) => ({
+    x: (p.x / w.width) * 100,
+    y: (p.y / w.height) * 62,
+  });
+  const here = dot(profile.position);
   return (
-    <svg
-      className="mini"
-      viewBox={`${-w.height * 32 - 42} -25 ${max * 2 + 84} ${max + 50}`}
-      aria-hidden="true"
-    >
-      <polygon
-        points={bounds.map((v) => v.x + "," + v.y).join(" ")}
+    <svg className="mini" viewBox="-4 -4 108 70" aria-hidden="true">
+      <rect
+        x="0"
+        y="0"
+        width="100"
+        height="62"
+        rx="8"
         fill="#355a83"
         stroke="#80a9d2"
-        strokeWidth="8"
-      />
-      <path
-        d={`M ${bounds[3].x * 0.65},${max * 0.48} L ${bounds[1].x * 0.72},${max * 0.54} M 0,${max * 0.17} L 0,${max * 0.82}`}
-        stroke="#abcaf0"
-        strokeWidth="13"
-        opacity=".61"
+        strokeWidth="1.5"
       />
       {w.entities
         .filter((e) => e.label)
         .map((e) => {
-          const t = project(e);
-          return <circle key={e.id} cx={t.x} cy={t.y} r="12" fill="#8ccafa" />;
+          const p = dot(e);
+          return <circle key={e.id} cx={p.x} cy={p.y} r="2.5" fill="#8ccafa" />;
         })}
-      <circle cx={p.x} cy={p.y} r="25" fill="#9be8fa" opacity=".22" />
+      <circle cx={here.x} cy={here.y} r="6" fill="#9be8fa" opacity=".22" />
       <circle
-        cx={p.x}
-        cy={p.y}
-        r="14"
+        cx={here.x}
+        cy={here.y}
+        r="3.5"
         fill="#c5efff"
         stroke="#284d7c"
-        strokeWidth="5"
+        strokeWidth="1"
       />
     </svg>
   );
 }
+
 function App() {
   const [profile, setProfile] = useState<Profile>(fresh),
     [loaded, setLoaded] = useState(false),

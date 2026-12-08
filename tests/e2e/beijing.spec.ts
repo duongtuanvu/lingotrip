@@ -4,6 +4,11 @@ async function travel(page: Page, name: string, to: string) {
   await page.getByRole("button", { name: "Bản đồ hành trình" }).click();
   await page.getByRole("button", { name, exact: true }).click();
   await expect(game(page)).toHaveAttribute("data-world", to, { timeout: 6000 });
+  await expect(game(page).locator("canvas")).toHaveAttribute("data-scene", to);
+  await expect(game(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
 }
 test("new explorer visits all ten Beijing areas, reads NPC role and keeps the kit on reload", async ({
   page,
