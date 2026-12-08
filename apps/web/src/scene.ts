@@ -5,7 +5,13 @@ import {
   paintGround,
   paintVista,
 } from "./art-direction.ts";
-import { chibiArt, getChibi } from "./chibi-art.ts";
+import { chibiArt, getChibi, palaceArt } from "./chibi-art.ts";
+import {
+  palaceFrame,
+  palaceProject,
+  palaceScale,
+  palaceUnproject,
+} from "./palace-projection.ts";
 import { applyClay, loadDioramaSprites, sceneFrames } from "./scene-sprites.ts";
 import { worldById } from "../../../packages/core/content.ts";
 import {
@@ -76,6 +82,7 @@ const art = [
   "npc",
   ...avatars.filter((key) => !getChibi(key)),
 ];
+const palaceTexture = "palace-courtyard";
 const actionable = (e: Entity) => !!e.label;
 const modernProps: Record<string, string> = {
   portal: "city-wayfinding",
@@ -96,6 +103,46 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private marker!: Phaser.GameObjects.Graphics;
     private floor!: Phaser.GameObjects.Graphics;
     private point!: Point;
+    private courtyard = false;
+
+    private project(point: Point) {
+      return this.courtyard ? palaceProject(point, this.world) : project(point);
+    }
+
+    private ground(point: Point) {
+      return this.courtyard
+        ? palaceUnproject(point, this.world)
+        : unproject(point);
+    }
+
+    private follow(screen: Point, factor = 1) {
+      const cam = this.cameras.main;
+      const mid = cam.midPoint;
+      if (this.courtyard) {
+        const halfWidth = Math.min(
+          palaceFrame.center,
+          cam.width / cam.zoom / 2,
+        );
+        const halfHeight = Math.min(
+          palaceFrame.height / 2,
+          cam.height / cam.zoom / 2,
+        );
+        const centerX = Phaser.Math.Clamp(
+          screen.x,
+          halfWidth,
+          palaceFrame.width - halfWidth,
+        );
+        cam.centerOn(
+          mid.x + (centerX - mid.x) * factor,
+          palaceFrame.height - halfHeight,
+        );
+      } else {
+        cam.centerOn(
+          mid.x + (screen.x - mid.x) * factor,
+          mid.y + (screen.y - this.cameraLift() - mid.y) * factor,
+        );
+      }
+    }
     private path: Point[] = [];
     private target: Entity | undefined;
     private elapsed = 0;
@@ -105,6 +152,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       super("trip");
     }
     preload() {
+      if (
+        hooks.get().world === "palace" &&
+        !this.textures.exists(palaceTexture)
+      )
+        this.load.image(palaceTexture, palaceArt);
       for (const k of art)
         if (!this.textures.exists(k)) this.load.svg(k, "/art/" + k + ".svg");
       loadDioramaSprites(this);
@@ -112,6 +164,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         if (!this.textures.exists(key)) this.load.image(key, asset.front);
         if (!this.textures.exists(key + "-back"))
           this.load.image(key + "-back", asset.back);
+      }
+    }
+    private playerHeight() {
+      const frame = this.player.frame;
+      if (this.courtyard) {
+        this.player.setScale(
+          (93 * palaceScale(this.player.y)) / frame.realHeight,
+        );
       }
     }
     private applyPlayer() {
@@ -127,19 +187,41 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.frameSet,
         );
       }
+      this.playerHeight();
+      this.game.canvas.dataset.facing = this.playerBack ? "back" : "front";
     }
     create() {
       // eslint-disable-next-line @typescript-eslint/no-this-alias -- Phaser constructs the scene instance.
       scene = this;
-      this.world = worldById.get(hooks.get().world)!;
+      const map = worldById.get(hooks.get().world)!;
+      this.courtyard =
+        map.id === "palace" && this.textures.exists(palaceTexture);
+      // The painted facade and landscaping sit outside the playable paving.
+      // Only the NPC and object occupy space within the courtyard.
+      this.world = this.courtyard
+        ? { ...map, entities: map.entities.filter(actionable) }
+        : map;
       this.point = hooks.get().position;
-      this.floor = this.add.graphics().setDepth(-20);
+      this.path = [];
+      this.target = undefined;
+      this.game.canvas.dataset.renderer = this.courtyard
+        ? "courtyard"
+        : "isometric";
       this.frameSet = sceneFrames(this);
-      paintVista(this, this.world);
-      if (!paintGround(this, this.world)) this.drawFloor();
-      this.addScenery();
+      if (this.courtyard) {
+        this.add
+          .image(0, 0, palaceTexture)
+          .setOrigin(0)
+          .setDisplaySize(palaceFrame.width, palaceFrame.height)
+          .setDepth(-21);
+      } else {
+        this.floor = this.add.graphics().setDepth(-20);
+        paintVista(this, this.world);
+        if (!paintGround(this, this.world)) this.drawFloor();
+        this.addScenery();
+      }
       for (const entity of this.world.entities) {
-        const p = project(entity);
+        const p = this.project(entity);
         const look =
           entity.look && this.textures.exists(entity.look)
             ? entity.look
@@ -160,6 +242,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.frameSet,
           entity.kind === "building" ? 1.03 : entity.kind === "npc" ? 0.91 : 1,
         );
+        if (this.courtyard) {
+          const height = entity.kind === "npc" ? 84 : 61;
+          sprite.setScale(
+            (height * palaceScale(p.y)) / sprite.frame.realHeight,
+          );
+        }
         if (
           entity.kind === "pond" &&
           (!entity.look || ["lake", "luggage"].includes(entity.look))
@@ -170,10 +258,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         }
         paintedShadow(
           this,
-          p.x + 6,
+          p.x + (this.courtyard ? 2 : 6),
           p.y + 1,
-          Math.max(32, sprite.displayWidth * 0.88),
-          entity.kind === "building" ? 39 : entity.kind === "tree" ? 29 : 19,
+          this.courtyard
+            ? Math.max(15, sprite.displayWidth * 0.9)
+            : Math.max(32, sprite.displayWidth * 0.88),
+          this.courtyard
+            ? 8
+            : entity.kind === "building"
+              ? 39
+              : entity.kind === "tree"
+                ? 29
+                : 19,
           -12,
         );
         if (actionable(entity)) {
@@ -186,7 +282,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   : 83
                 : 61;
           const mark = this.add
-            .circle(p.x, p.y - bob, 5.5, 0x78d8fc)
+            .circle(
+              p.x,
+              p.y - (this.courtyard ? sprite.displayHeight + 5 : bob),
+              5.5,
+              0x78d8fc,
+            )
             .setStrokeStyle(2, 0xf1f9ff)
             .setDepth(3000);
           mark.setInteractive({ useHandCursor: true });
@@ -217,20 +318,27 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           );
         }
       }
-      const p = project(this.point);
+      const p = this.project(this.point);
       this.marker = this.add.graphics().setDepth(1);
       this.player = this.add
         .image(p.x, p.y, hooks.get().avatar)
         .setOrigin(0.5, 0.91)
         .setDepth(p.y);
       this.playerKey = hooks.get().avatar;
-      this.playerBack = false;
+      this.playerBack = this.courtyard;
       this.applyPlayer();
-      this.playerShadow = paintedShadow(this, p.x + 4, p.y, 38, 19, -9);
+      this.playerShadow = paintedShadow(
+        this,
+        p.x + 4,
+        p.y,
+        38,
+        this.courtyard ? 10 : 19,
+        -9,
+      );
       const cam = this.cameras.main;
       cam.setBackgroundColor(themes[this.world.theme || ""]?.[0] ?? "#aac6a6");
       this.fit();
-      cam.centerOn(p.x, p.y - this.cameraLift());
+      this.follow(p);
       this.scale.on("resize", this.fit, this);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
         this.scale.off("resize", this.fit, this),
@@ -242,7 +350,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           _over: Phaser.GameObjects.GameObject[],
         ) => {
           if (_over.length || hooks.paused()) return;
-          const goal = unproject(cam.getWorldPoint(pointer.x, pointer.y));
+          const screen = cam.getWorldPoint(pointer.x, pointer.y);
+          if (this.courtyard && screen.y < this.project({ x: 0, y: 0 }).y)
+            return;
+          const goal = this.ground(screen);
           const nearby = this.world.entities
             .filter(actionable)
             .find((e) => distance(e, goal) < 0.55);
@@ -255,7 +366,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.marker.clear();
           const end = this.path.at(-1);
           if (end) {
-            const t = project(end);
+            const t = this.project(end);
             this.marker
               .lineStyle(2, 0xfff3b7, 0.84)
               .strokeEllipse(t.x, t.y, 25, 13);
@@ -363,6 +474,17 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     private fit() {
       const width = this.scale.width;
+      if (this.courtyard) {
+        const cam = this.cameras.main;
+        cam.setZoom(
+          Math.max(
+            width / palaceFrame.width,
+            this.scale.height / palaceFrame.height,
+          ),
+        );
+        this.follow(this.project(this.point));
+        return;
+      }
       this.cameras.main.setZoom(
         Math.max(
           this.cameraLift() && width < 600 ? 0.7 : 0.64,
@@ -500,10 +622,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     update(_time: number, delta: number) {
       const current = hooks.get();
-      const cam = this.cameras.main;
       if (this.playerKey !== current.avatar) {
         this.playerKey = current.avatar;
-        this.playerBack = false;
         this.applyPlayer();
       }
       if (hooks.paused()) {
@@ -525,7 +645,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.target = undefined;
         this.path = [];
         this.marker.clear();
-        const d = unproject({ x: ax * 32, y: ay * 23 });
+        const d = this.courtyard
+          ? { x: ax, y: ay * 1.38 }
+          : unproject({ x: ax * 32, y: ay * 23 });
         const l = Math.max(1, Math.hypot(d.x, d.y));
         this.point = move(this.world, this.point, {
           x: (d.x * step) / l,
@@ -559,7 +681,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         }
       }
       const moving = distance(past, this.point) > 0.0001,
-        p = project(this.point);
+        p = this.project(this.point);
       if (moving) {
         this.travelAt += delta;
         this.elapsed += delta;
@@ -571,7 +693,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.elapsed = 0;
         hooks.move(this.point);
       }
-      const old = project(past),
+      const old = this.project(past),
         dx = p.x - old.x,
         dy = p.y - old.y;
       if (moving && getChibi(this.playerKey) && Math.abs(dy) > 0.16) {
@@ -581,24 +703,33 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.applyPlayer();
         }
       }
-      if (moving && Math.abs(dx) > 0.25) this.player.setFlipX(dx < 0);
+      if (
+        moving &&
+        Math.abs(dx) > 0.25 &&
+        (!this.courtyard || Math.abs(dx) > Math.abs(dy) * 2)
+      )
+        this.player.setFlipX(dx < 0);
       const bob =
         moving && !current.settings.reducedMotion
           ? Math.sin(this.travelAt * 0.022) * 1.7
           : 0;
       this.player.setPosition(p.x, p.y + bob).setDepth(p.y + 0.2);
+      this.playerHeight();
       this.playerShadow?.setPosition(p.x + 4, p.y + 1);
+      if (this.courtyard)
+        this.playerShadow?.setDisplaySize(
+          42 * palaceScale(p.y),
+          11 * palaceScale(p.y),
+        );
       this.player.setAngle(
         moving && !current.settings.reducedMotion
           ? Math.sin(this.travelAt * 0.016) * 2.4
           : 0,
       );
-      const center = cam.midPoint,
-        factor = current.settings.reducedMotion ? 1 : Math.min(1, delta / 76);
-      cam.centerOn(
-        center.x + (p.x - center.x) * factor,
-        center.y + (p.y - this.cameraLift() - center.y) * factor,
-      );
+      const factor = current.settings.reducedMotion
+        ? 1
+        : Math.min(1, delta / 76);
+      this.follow(p, factor);
     }
   }
   const game = new Phaser.Game({
