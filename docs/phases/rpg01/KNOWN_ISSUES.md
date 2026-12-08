@@ -1,3 +1,3 @@
 # Giới hạn
 
-B01 chỉ tạo model dùng lại, chưa có thay đổi người chơi nhìn thấy. Không tự spawn nội dung kinh doanh, mở hội thoại, phát animation, lưu dữ liệu hay thực hiện draw call. B02 sẽ xác minh cả phối cảnh và isometric; cần chống pending interaction vào ID đã xóa và không để vật cản động cô lập portal.
+B02 có pilot thật ở chợ. NPC đổi vị trí khi người chơi nhặt túi; chưa đi lại bằng lịch trình hoặc event engine. Túi chưa đi qua Inventory, và tiến trình chỉ lưu trạng thái tình huống, không phải snapshot tổng của thế giới sống. Chưa có kiểm thử điện thoại thật. Khi bổ sung vật cản động tổng quát, cần giữ tuyến tới cổng thiết yếu và không đặt dưới người chơi.

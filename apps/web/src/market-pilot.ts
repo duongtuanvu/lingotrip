@@ -1,0 +1,116 @@
+import {
+  RuntimeEntities,
+  type RuntimeEntity,
+} from "../../../packages/core/runtime-entities.ts";
+import {
+  distance,
+  type Point,
+  type Entity,
+  type World,
+} from "../../../packages/core/world.ts";
+
+type Step = "idle" | "search" | "return" | "done";
+const helper = "dyn:market-helper";
+const bag = "dyn:market-paper-bag";
+const key = "lingotrip:rpg:market:beijing:v1";
+
+export function readMarketStep(value: unknown): Step {
+  if (typeof value !== "object" || value === null) return "idle";
+  const data = value as Record<string, unknown>;
+  return data.version === 1 &&
+    data.experience === "beijing" &&
+    data.world === "market" &&
+    (data.step === "search" || data.step === "return" || data.step === "done")
+    ? data.step
+    : "idle";
+}
+
+export function createMarketPilot(
+  world: World,
+  initial: unknown,
+  save: (step: Step) => void,
+  actor: Point = world.spawn,
+) {
+  const registry = new RuntimeEntities("beijing", world, ["npc", "paper-bag"]);
+  let step = readMarketStep(initial);
+  const base = { visible: true, solid: false, interactive: true };
+  function npc(stage: Step): RuntimeEntity {
+    return {
+      ...base,
+      id: helper,
+      kind: "npc",
+      asset: "npc",
+      label: "Tiểu Hà",
+      ...(stage === "return" ? { x: 8.6, y: 11.3 } : { x: 8.65, y: 8.8 }),
+      emotion: stage === "return" ? "happy" : "concerned",
+      speech:
+        stage === "return"
+          ? "Bạn đã tìm thấy túi giấy của quầy rồi!"
+          : "Bạn có thấy một chiếc túi giấy gần lối đi không?",
+    };
+  }
+  if (step !== "done") registry.spawn(npc(step));
+  function revealBag(player: Point) {
+    return registry.spawn({
+      ...base,
+      id: bag,
+      kind: "object",
+      asset: "paper-bag",
+      label: "Túi giấy của quầy",
+      x: 6.7,
+      y: 9.9,
+      // Don't put a new collider under a player restored from an older save.
+      solid: distance(player, { x: 6.7, y: 9.9 }) >= 0.6,
+    });
+  }
+  if (step === "search") revealBag(actor);
+
+  function interact(entity: Entity, player = actor) {
+    const row = registry.get(entity.id);
+    if (!row) return;
+    let message = row.speech;
+    if (entity.id === helper && step === "idle" && revealBag(player)) {
+      step = "search";
+      save(step);
+      message =
+        "Bạn hãy tìm chiếc túi giấy gần lối đi và mang nó về quầy giúp tôi nhé.";
+    } else if (entity.id === bag && step === "search") {
+      step = "return";
+      registry.despawn(bag);
+      registry.update(helper, npc(step));
+      message =
+        "Bạn đã nhặt được một chiếc túi giấy. Bạn hãy mang chiếc túi này đến cho Tiểu Hà.";
+      save(step);
+    } else if (entity.id === helper && step === "return") {
+      message =
+        "Cảm ơn bạn đã mang chiếc túi giấy về quầy. Tôi có thể đóng gói trái cây cho khách rồi!";
+      step = "done";
+      registry.despawn(helper);
+      save(step);
+    }
+    return { ...entity, message };
+  }
+  return { registry, interact };
+}
+
+export function marketPilotStorage(
+  storage: Pick<Storage, "getItem" | "setItem"> | undefined,
+) {
+  let state: unknown;
+  try {
+    state = JSON.parse(storage?.getItem(key) ?? "null");
+  } catch {
+    /* use initial state */
+  }
+  return {
+    load: () => state,
+    save: (step: Step) => {
+      state = { version: 1, experience: "beijing", world: "market", step };
+      try {
+        storage?.setItem(key, JSON.stringify(state));
+      } catch {
+        /* the active session still works */
+      }
+    },
+  };
+}

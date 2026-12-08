@@ -1,0 +1,151 @@
+import { expect, test, type Page } from "@playwright/test";
+import { fresh } from "../../packages/core/profile.ts";
+import { worldById } from "../../packages/core/content.ts";
+import {
+  surfaceCamera,
+  surfaceProject,
+  surfaceScale,
+  worldSurface,
+} from "../../apps/web/src/world-perspective.ts";
+import type { Point } from "../../packages/core/world.ts";
+
+const world = worldById.get("market")!;
+const surface = worldSurface(world.id)!;
+const stage = (page: Page) =>
+  page.getByRole("region", { name: "Thế giới trò chơi" });
+const nearby = (page: Page) =>
+  page.getByRole("button", { name: "Tương tác quanh đây" });
+async function boot(page: Page) {
+  const p = fresh(world.id);
+  p.settings.reducedMotion = true;
+  await page.addInitScript((p) => {
+    if (!localStorage.getItem("lingotrip:profile:v1")) {
+      localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
+    }
+  }, p);
+  await page.goto("/");
+}
+async function tapBadge(page: Page, touch: boolean, at: Point, height: number) {
+  const canvas = stage(page).locator("canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  const box = (await canvas.boundingBox())!;
+  const [x, y] = (await stage(page).getAttribute("data-position"))!
+    .split(",")
+    .map(Number);
+  const view = surfaceCamera(
+    box.width,
+    box.height,
+    surface,
+    surfaceProject({ x, y }, world, surface).x,
+  );
+  const p = surfaceProject(at, world, surface);
+  const px = box.x + box.width / 2 + (p.x - view.x) * view.zoom;
+  const py =
+    box.y +
+    box.height / 2 +
+    (p.y - height * surfaceScale(p.y, surface) - 6 - view.y) * view.zoom;
+  if (touch) await page.touchscreen.tap(px, py);
+  else await page.mouse.click(px, py);
+}
+const close = (page: Page) =>
+  page.getByRole("button", { name: "Đóng", exact: true }).click();
+
+test("market entities can be tapped on canvas, move, persist and disappear in one world", async ({
+  page,
+  isMobile,
+}, info) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  await nearby(page).click();
+  await expect(
+    page.getByRole("button", { name: "Tiểu Hà", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Túi giấy của quầy", exact: true }),
+  ).toHaveCount(0);
+  await close(page);
+  await tapBadge(page, isMobile, { x: 8.65, y: 8.8 }, 84);
+  await expect(page.getByRole("dialog")).toContainText(
+    "tìm chiếc túi giấy gần lối đi",
+  );
+  await close(page);
+  await stage(page).screenshot({
+    path: info.outputPath("market-pilot-active.png"),
+  });
+  const noOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth <= innerWidth,
+  );
+  expect(noOverflow).toBe(true);
+  await tapBadge(page, isMobile, { x: 6.7, y: 9.9 }, 43);
+  await expect(page.getByRole("dialog")).toContainText(
+    "mang chiếc túi này đến cho Tiểu Hà",
+  );
+  await close(page);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  await nearby(page).click();
+  await expect(
+    page.getByRole("button", { name: "Túi giấy của quầy", exact: true }),
+  ).toHaveCount(0);
+  await close(page);
+  await tapBadge(page, isMobile, { x: 8.6, y: 11.3 }, 84);
+  await expect(page.getByRole("dialog")).toContainText(
+    "Cảm ơn bạn đã mang chiếc túi giấy về quầy",
+  );
+  await page.screenshot({ path: info.outputPath("market-pilot-return.png") });
+  await close(page);
+  await expect(stage(page)).toHaveAttribute("data-world", "market");
+  await nearby(page).click();
+  await expect(
+    page.getByRole("button", { name: "Tiểu Hà", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Về ngõ Hutong", exact: true }),
+  ).toBeVisible();
+});
+
+test("market fallback isometric navigation uses the live targets and keeps portal travel", async ({
+  page,
+}) => {
+  await page.route("**/art/chibi/world/market.webp", (route) => route.abort());
+  await boot(page);
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "isometric",
+  );
+  await nearby(page).click();
+  await page.getByRole("button", { name: "Tiểu Hà", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "tìm chiếc túi giấy gần lối đi",
+  );
+  await close(page);
+  await nearby(page).click();
+  await page
+    .getByRole("button", { name: "Túi giấy của quầy", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Bạn đã nhặt được một chiếc túi giấy",
+  );
+  await close(page);
+  await nearby(page).click();
+  await page
+    .getByRole("button", { name: "Về ngõ Hutong", exact: true })
+    .click();
+  await expect(stage(page)).toHaveAttribute("data-world", "hutong");
+  await nearby(page).click();
+  await expect(
+    page.getByRole("button", { name: "Tiểu Hà", exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: /chợ/i }).click();
+  await expect(stage(page)).toHaveAttribute("data-world", "market");
+  await nearby(page).click();
+  await page.getByRole("button", { name: "Tiểu Hà", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("Cảm ơn bạn");
+});

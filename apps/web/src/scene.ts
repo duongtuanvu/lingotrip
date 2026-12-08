@@ -1,4 +1,7 @@
 import Phaser from "phaser";
+import type { ExperienceId } from "../../../packages/core/experiences.ts";
+import { createMarketPilot, marketPilotStorage } from "./market-pilot.ts";
+import { renderRuntimeEntity } from "./runtime-entity-art.ts";
 import { worldHit, type WorldHit } from "./world-hit.ts";
 import {
   modernTheme,
@@ -30,6 +33,8 @@ import {
 import { avatars, type Profile } from "../../../packages/core/profile.ts";
 
 type Hooks = {
+  experience: ExperienceId;
+  dynamicTargets?: (world: string, targets: Entity[]) => void;
   get: () => Profile;
   move: (p: Point) => void;
   visit: (world: string, p: Point) => void;
@@ -75,6 +80,7 @@ const art = [
   "marketstall",
   "shelf",
   "luggage",
+  "paper-bag",
   "lake",
   "pagoda",
   "tree",
@@ -97,6 +103,14 @@ const modernProps: Record<string, string> = {
 };
 export function createGame(parent: HTMLElement, hooks: Hooks) {
   let scene!: SceneWithHooks;
+  function pilotStorage() {
+    try {
+      return marketPilotStorage(window.localStorage);
+    } catch {
+      return marketPilotStorage(undefined);
+    }
+  }
+  const pilot = pilotStorage();
   class Trip extends Phaser.Scene {
     private world!: World;
     private player!: Phaser.GameObjects.Image;
@@ -151,7 +165,59 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
 
     private path: Point[] = [];
-    private target: Entity | undefined;
+    private target: string | undefined;
+    private runtime?: ReturnType<typeof createMarketPilot>;
+    private collision!: World;
+    private dynamicTargets: Entity[] = [];
+    private dynamicViews: ReturnType<typeof renderRuntimeEntity>[] = [];
+    private dynamicHits: WorldHit[] = [];
+
+    private refreshDynamic() {
+      for (const view of this.dynamicViews) view.destroy();
+      for (const hit of this.dynamicHits) this.badgeAnchors.delete(hit.id);
+      this.dynamicViews = [];
+      this.dynamicHits = [];
+      const registry = this.runtime?.registry;
+      this.collision = registry
+        ? { ...this.world, ...registry.collisionSurface() }
+        : this.world;
+      this.dynamicTargets = registry?.interactionTargets() ?? [];
+      for (const item of registry?.visible() ?? []) {
+        const p = this.project(item);
+        const view = renderRuntimeEntity(
+          this,
+          item,
+          p,
+          this.surface ? surfaceScale(p.y, this.surface) : undefined,
+          this.frameSet,
+          hooks.get().settings.reducedMotion,
+        );
+        this.dynamicViews.push(view);
+        if (view.hit) {
+          this.dynamicHits.push(view.hit);
+          this.badgeAnchors.set(item.id, view.hit.badge);
+        }
+      }
+      if (this.hoveredId?.startsWith("dyn:") && !this.entity(this.hoveredId)) {
+        this.hoveredId = undefined;
+        this.game.canvas.style.cursor = "";
+      }
+      this.refreshLabel();
+      hooks.dynamicTargets?.(this.world.id, [...this.dynamicTargets]);
+    }
+
+    private entity(id: string) {
+      return (
+        this.world.entities.find((e) => e.id === id) ??
+        this.dynamicTargets.find((e) => e.id === id)
+      );
+    }
+
+    private inputTargets(staticHits: WorldHit[]) {
+      return this.dynamicHits.length
+        ? staticHits.concat(this.dynamicHits)
+        : staticHits;
+    }
     private elapsed = 0;
     private travelAt = 0;
     private controls?: Record<string, Phaser.Input.Keyboard.Key>;
@@ -215,6 +281,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.world = this.surface
         ? { ...map, entities: map.entities.filter(actionable) }
         : map;
+      this.runtime =
+        hooks.experience === "beijing" && map.id === "market"
+          ? createMarketPilot(
+              this.world,
+              pilot.load(),
+              pilot.save,
+              hooks.get().position,
+            )
+          : undefined;
       this.point = hooks.get().position;
       this.path = [];
       this.target = undefined;
@@ -388,6 +463,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.surface ? 10 : 19,
         -9,
       );
+      this.refreshDynamic();
       const cam = this.cameras.main;
       cam.setBackgroundColor(themes[this.world.theme || ""]?.[0] ?? "#aac6a6");
       this.fit();
@@ -395,12 +471,23 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.scale.on("resize", this.fit, this);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         this.scale.off("resize", this.fit, this);
+        for (const view of this.dynamicViews) view.destroy();
+        this.dynamicViews = [];
+        this.dynamicHits = [];
+        this.dynamicTargets = [];
+        this.runtime = undefined;
+        this.game.canvas.style.cursor = "";
         hooks.nearby?.(undefined);
       });
       this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
         if (hooks.paused() || pointer.wasTouch) return;
         const screen = cam.getWorldPoint(pointer.x, pointer.y);
-        const hovered = worldHit(screen, hitTargets, cam.zoom, false);
+        const hovered = worldHit(
+          screen,
+          this.inputTargets(hitTargets),
+          cam.zoom,
+          false,
+        );
         if (hovered !== this.hoveredId) {
           this.hoveredId = hovered;
           this.game.canvas.style.cursor = hovered ? "pointer" : "";
@@ -410,7 +497,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
         if (hooks.paused()) return;
         const screen = cam.getWorldPoint(pointer.x, pointer.y);
-        const target = worldHit(screen, hitTargets, cam.zoom, pointer.wasTouch);
+        const target = worldHit(
+          screen,
+          this.inputTargets(hitTargets),
+          cam.zoom,
+          pointer.wasTouch,
+        );
         if (target) {
           this.interact(target);
           return;
@@ -418,7 +510,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const goal = this.ground(screen);
         this.cancelNavigation();
         if (!goal) return;
-        this.path = route(this.world, this.point, goal);
+        this.path = route(this.collision, this.point, goal);
         for (const step of this.path.slice(0, -1)) {
           const wp = this.project(step);
           this.marker.fillStyle(0xf8f5ee, 0.52).fillCircle(wp.x, wp.y, 2.5);
@@ -665,9 +757,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     private refreshLabel() {
       const activeId = this.hoveredId ?? this.nearEntityId;
-      const entity = activeId
-        ? this.world.entities.find((e) => e.id === activeId)
-        : undefined;
+      const entity = activeId ? this.entity(activeId) : undefined;
       const anchor = activeId ? this.badgeAnchors.get(activeId) : undefined;
       if (!entity?.label || !anchor) {
         this.labelBox.setVisible(false);
@@ -677,7 +767,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const zoom = Math.max(0.7, this.cameras.main.zoom);
       const scale = 1 / zoom;
       const labelY = anchor.y - 22 * scale;
-      this.labelText.setText(entity.label).setScale(scale);
+      const speech = this.runtime?.registry.get(entity.id)?.speech;
+      this.labelText
+        .setWordWrapWidth(speech ? 150 : 0)
+        .setText(speech ? entity.label + "\n" + speech : entity.label)
+        .setScale(scale);
       const padX = 8 * scale;
       const padY = 4 * scale;
       const boxW = this.labelText.displayWidth + padX * 2;
@@ -710,6 +804,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     nearest() {
       return this.world.entities
+        .concat(this.dynamicTargets)
         .filter(actionable)
         .sort((a, b) => distance(a, this.point) - distance(b, this.point))[0];
     }
@@ -720,15 +815,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     interact(id: string) {
       if (hooks.paused()) return;
-      const e = this.world.entities.find((a) => a.id === id && actionable(a));
-      if (!e) return;
-      this.target = e;
+      const e = this.entity(id);
+      if (!e || !actionable(e)) return;
+      this.target = id;
       this.marker.clear();
       if (distance(e, this.point) <= 1.12) {
         this.finish(e);
         return;
       }
-      this.path = route(this.world, this.point, e, 1.02);
+      this.path = route(this.collision, this.point, e, 1.02);
       if (!this.path.length) {
         this.target = undefined;
         hooks.blocked();
@@ -742,6 +837,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const next = worldById.get(e.target)!;
         hooks.visit(next.id, { ...next.spawn });
         this.scene.restart();
+      } else if (e.id.startsWith("dyn:")) {
+        const result = this.runtime?.interact(e, this.point);
+        if (result) {
+          this.refreshDynamic();
+          hooks.open(result);
+        }
       } else hooks.open(e);
     }
     update(_time: number, delta: number) {
@@ -781,7 +882,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           ? { x: ax, y: ay * 1.38 }
           : unproject({ x: ax * 32, y: ay * 23 });
         const l = Math.max(1, Math.hypot(d.x, d.y));
-        this.point = move(this.world, this.point, {
+        this.point = move(this.collision, this.point, {
           x: (d.x * step) / l,
           y: (d.y * step) / l,
         });
@@ -789,13 +890,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const next = this.path[0],
           l = distance(next, this.point);
         if (l <= Math.max(0.007, step)) {
-          this.point = move(this.world, this.point, {
+          this.point = move(this.collision, this.point, {
             x: next.x - this.point.x,
             y: next.y - this.point.y,
           });
           this.path.shift();
         } else
-          this.point = move(this.world, this.point, {
+          this.point = move(this.collision, this.point, {
             x: ((next.x - this.point.x) * step) / l,
             y: ((next.y - this.point.y) * step) / l,
           });
@@ -803,8 +904,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         if (!this.path.length) {
           this.marker.clear();
           if (this.target) {
-            if (distance(this.target, this.point) < 1.28) {
-              this.finish(this.target);
+            const target = this.entity(this.target);
+            if (target && distance(target, this.point) < 1.28) {
+              this.finish(target);
               return;
             }
             this.target = undefined;

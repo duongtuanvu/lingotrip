@@ -1,6 +1,6 @@
 # Điểm nối phiên
 
-1. Kiểm tra main, PR đang mở và `docs/rpg/PROGRESS.md`. RPG00 (#38) đã vào main tại `d206e24`; hồi quy 375 px (#37) ở commit merge `4e1fcb7`, CI PR #37 xanh.
-2. Xác minh CI của `feature/rpg01-b01-entity-registry`, merge nếu được phép và tất cả check đạt. Test B01 là model; chưa đóng RPG01.
-3. Sau merge tách `feature/rpg01-b02-phaser-entities` từ main mới: thêm adapter Phaser phối cảnh/isometric, registry là cùng mối cho sprite/bóng/hitbox/collision/Nearby. Đừng giữ tham chiếu path cũ khi NPC dời/xóa; kiểm tra vị trí người chơi và cổng khi spawn vật cản.
-4. Test trong cảnh không chuyển map: spawn → move → tap → despawn; kiểm tra cleanup scene, reload snapshot, keyboard, giảm chuyển động và 375 px. Cập nhật mốc rồi tiếp tục sau khi đã merge.
+1. Kiểm tra main và các PR mở. RPG00 (#38) đã vào main tại `d206e24`, RPG01-B01 (#39) tại `2059c22`.
+2. Xác minh CI/merge của `feature/rpg01-b02-phaser-entities`. B02 có pilot nhặt túi giấy và trả NPC ngay trong chợ; không tuyên bố đã có inventory, director hay thế giới sống.
+3. Khi B02 vào main và đạt kiểm thử, tách `feature/rpg02-b01-inventory-core` trực tiếp từ main. Bắt đầu định nghĩa item, stack/instance có version, ID và sổ giao dịch tiền/vật bảo toàn và chống trùng. Chuẩn bị migration cho profile v1 mà không sửa kinh nghiệm cũ/D1.
+4. B02 của RPG02 sau đó nối pilot vào luồng nhặt–giao qua inventory và kiểm thử mobile/đổi hành trình/reload. Không triển khai nhánh feature phụ thuộc trước khi batch trước merge.
