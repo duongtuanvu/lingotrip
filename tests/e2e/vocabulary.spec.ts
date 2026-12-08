@@ -269,3 +269,86 @@ test("published practice distinguishes alternate answers from unknown and wrong-
     await expect(card.getByRole("status")).toContainText(result);
   }
 });
+
+test("device listening uses an installed Mandarin voice, supports a slow rate and cancels on closing the card", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const log: string[] = [];
+    Object.defineProperty(window, "speechSynthesis", {
+      value: {
+        getVoices: () => [
+          {
+            lang: "zh-Hans-CN",
+            localService: false,
+            default: true,
+            name: "Remote",
+          },
+          { lang: "zh-CN", localService: true, default: true, name: "Local" },
+        ],
+        speak: (u: SpeechSynthesisUtterance) => {
+          log.push([u.text, u.voice?.name, u.rate.toFixed(2)].join(":"));
+          document.body.dataset.voiceLog = log.join("|");
+        },
+        cancel: () => {
+          log.push("cancel");
+          document.body.dataset.voiceLog = log.join("|");
+        },
+      },
+    });
+    // Make the browser test independent of the host's actual OS voice handler.
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      value: class {
+        constructor(public text: string) {}
+      },
+    });
+  });
+  await mockRelease(page);
+  await page.goto("/");
+  await expect(page.locator("canvas")).toBeVisible();
+  await openBaggage(page);
+  await page.getByRole("button", { name: "Nghe từ", exact: true }).click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-voice-log",
+    "行李:Local:1.00",
+  );
+  await page.getByRole("button", { name: "Nghe chậm", exact: true }).click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-voice-log",
+    "行李:Local:1.00|cancel|行李:Local:0.72",
+  );
+  await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-voice-log",
+    "行李:Local:1.00|cancel|行李:Local:0.72|cancel",
+  );
+});
+
+test("device listening explains when the only voice is remote", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "speechSynthesis", {
+      value: {
+        getVoices: () => [
+          { lang: "zh-Hans-CN", localService: false, default: true },
+        ],
+        speak: () => {
+          document.body.dataset.remoteSpeech = "called";
+        },
+      },
+    }),
+  );
+  await mockRelease(page);
+  await page.goto("/");
+  await expect(page.locator("canvas")).toBeVisible();
+  await openBaggage(page);
+  const card = page.getByRole("region", { name: "Thẻ từ đã xuất bản" });
+  await card.getByRole("button", { name: "Nghe từ", exact: true }).click();
+  await expect(card.getByRole("status")).toContainText(
+    "chưa tìm thấy giọng đọc phù hợp",
+  );
+  expect(
+    await page.locator("body").getAttribute("data-remote-speech"),
+  ).toBeNull();
+});

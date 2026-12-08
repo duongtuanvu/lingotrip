@@ -1,3 +1,4 @@
+import { LocalListening } from "./LocalListening.tsx";
 import type { LessonWord } from "./released-language.ts";
 import { useState } from "react";
 import type { Entry } from "../../../packages/core/vocabulary.ts";
@@ -50,6 +51,9 @@ export function VocabularyCard({
           Hiện nghĩa
         </label>
       </div>
+      {word.audio.length === 0 && (
+        <LocalListening key={word.id} text={word.zh} locale={word.locale} />
+      )}
       <div className="word-actions">
         {word.audio.map((a) => (
           <audio
