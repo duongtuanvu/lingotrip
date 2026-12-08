@@ -15,3 +15,7 @@ Kiểm thử có giao dịch nhặt và giao túi thật, kiểm sai instance/ng
 ## B04
 
 Unit từ chối nhầm kịch bản và chặn thưởng lặp. Playwright desktop/mobile: chọn nhầm quả lê, thử lại, mua đúng hai quả táo và hỏi tổng giá, kiểm đúng một bưu thiếp. Luồng không dùng kết quả bài nhập câu để đánh giá thay cho hội thoại.
+
+## B05
+
+Unit từ chối số lẻ, kiểm tra hàng hữu hạn, số dư chỉ trừ theo giá định nghĩa, mua 1 quả không đủ mục tiêu, mua đúng 2 quả mới hoàn thành. Playwright desktop/mobile: làm nhiệm vụ, mua 1 rồi 2, thấy 3 quả táo, 1 bưu thiếp và 294 CNY trong ví mô phỏng. Không có thanh toán thật.

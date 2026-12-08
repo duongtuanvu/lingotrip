@@ -49,5 +49,16 @@
     "kind": "conversation",
     "scenario": "hutong-photo-v1",
     "hint": "Bạn hãy xin phép Trần Tú trước khi chụp một tấm ảnh cánh cửa nhà."
+  },
+  {
+    "id": "market-buy-two-apples",
+    "version": 1,
+    "world": "market",
+    "npc": "sun",
+    "skill": "shopping",
+    "kind": "buy",
+    "item": "apple",
+    "quantity": 2,
+    "hint": "Bạn hãy mở quầy trái cây và mua đúng hai quả táo bằng tiền trong ví trò chơi."
   }
 ]

@@ -1,3 +1,4 @@
+import { marketAppleOffer, marketAppleStock } from "./market-shop.ts";
 import { createMarketQuest } from "./market-quest.ts";
 import { createJourneySignals } from "./journey-signals.ts";
 import {
@@ -241,6 +242,9 @@ function App({
   const [attempt, setAttempt] = useState(0);
   const [inventory, setInventory] = useState<InventoryState>();
   const [inventoryDurable, setInventoryDurable] = useState(true);
+  const shop = useRef<ReturnType<typeof openAdventureInventory>>(undefined);
+  const [shopQuantity, setShopQuantity] = useState(1);
+  const [shopFeedback, setShopFeedback] = useState("");
   const [runtime, setRuntime] = useState<{
     world: string;
     targets: Entity[];
@@ -353,7 +357,9 @@ function App({
             setInventoryDurable(durable);
           },
           journey.marketAction,
+          journey.marketPurchase,
         );
+        shop.current = adventureInventory;
         if (beijing && adventureInventory) {
           marketQuest.current = createMarketQuest(
             storage,
@@ -361,6 +367,7 @@ function App({
             adventureInventory.claimMarketPostcard,
             () => updateMarketQuest((x) => x + 1),
             () => adventureInventory.loadMarket().step,
+            () => adventureInventory.canBuyMarketApples(2),
           );
           updateMarketQuest((x) => x + 1);
         }
@@ -454,6 +461,7 @@ function App({
       journey.dispose();
       signals.current = null;
       marketQuest.current = null;
+      shop.current = undefined;
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", hidden);
       clearTimeout(timer.current);
@@ -550,6 +558,8 @@ function App({
       : [];
   const close = () => {
     setRouteHint(undefined);
+    setShopQuantity(1);
+    setShopFeedback("");
     if (panel === "nearby") game.current?.cancelNavigation();
     setSceneWord(null);
     setReviewWord(null);
@@ -945,6 +955,45 @@ function App({
                 <p>{routeHint}</p>
               </section>
             )}
+            {beijing &&
+              w.id === "market" &&
+              dialog.id === marketAppleOffer.npc &&
+              inventory && (
+                <details className="word-card market-shop">
+                  <summary>Mở quầy trái cây</summary>
+                  <p>
+                    Còn {marketAppleStock(inventory)} quả táo. Giá 2 CNY mỗi
+                    quả, dùng tiền trong trò chơi.
+                  </p>
+                  <label>
+                    Số quả táo
+                    <select
+                      value={shopQuantity}
+                      onChange={(e) => setShopQuantity(Number(e.target.value))}
+                    >
+                      {[1, 2, 3, 4, 5].map((count) => (
+                        <option value={count} key={count}>
+                          {count} quả táo
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    className="primary"
+                    disabled={!shop.current?.canBuyMarketApples(shopQuantity)}
+                    onClick={() => {
+                      if (shop.current?.buyMarketApples(shopQuantity))
+                        setShopFeedback(
+                          `Bạn đã mua ${shopQuantity} quả táo và cất vào hành lý.`,
+                        );
+                    }}
+                  >
+                    Mua táo
+                  </button>
+                  {shopFeedback && <p role="status">{shopFeedback}</p>}
+                </details>
+              )}
             {sectionCount > 1 && (
               <div
                 className="dialog-tabs"
@@ -1390,6 +1439,7 @@ function App({
                 {localQuest &&
                   (localQuest.canAccept ||
                     localQuest.canPractice ||
+                    localQuest.canShop ||
                     localQuest.status === "active" ||
                     localQuest.status === "completed") && (
                     <section
@@ -1417,6 +1467,17 @@ function App({
                           }
                         >
                           Nhận nhiệm vụ quanh đây
+                        </button>
+                      )}
+                      {localQuest.canShop && (
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() =>
+                            marketQuest.current?.accept(profile.world, "buy")
+                          }
+                        >
+                          Nhận nhiệm vụ mua táo
                         </button>
                       )}
                       {localQuest.canPractice && (

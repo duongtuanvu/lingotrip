@@ -22,3 +22,7 @@ Khi Tiểu Hà đã nhờ tìm túi và túi còn trên bản đồ, bộ chọn
 ## B04 — Nhiệm vụ hội thoại dùng bài có sẵn
 
 Hai nhiệm vụ tùy chọn tại chợ/Hutong tham chiếu đúng kịch bản và NPC trong registry phát hành đang dùng. Mở hội thoại chưa được tính là hoàn thành; chỉ nút dẫn đến một kết thúc thành công mới phát sự kiện `NPC_CONVERSATION_COMPLETED`. Nhánh cần thử lại không trả thưởng. Khóa bưu thiếp giữ đúng một phần thưởng mỗi nhiệm vụ. Không thêm bài dịch hoặc cấp độ mới, không bật AI.
+
+## B05 — Quầy táo trong game
+
+Bên cạnh hội thoại mẫu của Tôn Mỹ có một quầy thật dùng ví mô phỏng. Giá được định nghĩa bằng fen nguyên; số lượng giới hạn, hàng hữu hạn và không tự nhập lại khi đã hết. Mua sai số lượng vẫn là giao dịch hợp lệ trong game nhưng không hoàn thành nhiệm vụ yêu cầu đúng hai quả. Evidence từ giao dịch thành công cho đúng NPC, item và count; không dùng kết quả hội thoại để suy ra đã mua. Một bưu thiếp qua ledger sau khi bài yêu cầu đạt.
