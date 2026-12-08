@@ -1,3 +1,4 @@
+import { NearbyPanel } from "./NearbyPanel.tsx";
 import { ExerciseCard } from "./ExerciseCard.tsx";
 import { VocabularyCard } from "./VocabularyCard.tsx";
 import { loadStudy, persistStudy, updateStudy, type Study } from "./study.ts";
@@ -911,18 +912,13 @@ function App() {
           <>
             <div className="eyebrow">{w.title}</div>
             <h2 id="panel-title">Tương tác quanh đây</h2>
-            <ul className="nearby">
-              {w.entities
-                .filter((e) => e.label)
-                .map((e) => (
-                  <li key={e.id}>
-                    <button type="button" onClick={() => interact(e)}>
-                      {e.label}
-                      <Icon name="arrow" />
-                    </button>
-                  </li>
-                ))}
-            </ul>
+            <NearbyPanel
+              key={w.id}
+              entities={w.entities}
+              position={profile.position}
+              onChoose={interact}
+              arrow={<Icon name="arrow" />}
+            />
           </>
         )}
       </dialog>
