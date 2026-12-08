@@ -39,10 +39,22 @@ function fields(record: Revision): [string, string][] {
       return [
         ["payload.prompt", record.payload.prompt],
         ["payload.explanationVi", record.payload.explanationVi],
-        ...record.payload.answers.map((a, i): [string, string] => [
-          `payload.answers.${i}.rationaleVi`,
-          a.rationaleVi,
-        ]),
+        ...record.payload.answers.flatMap((a, i): [string, string][] => {
+          const rationale: [string, string] = [
+            `payload.answers.${i}.rationaleVi`,
+            a.rationaleVi,
+          ];
+          const answer = `payload.answers.${i}.text`;
+          // A lexical choice (e.g. a stand-alone word) need not be a sentence.
+          // Authors may also explicitly mark an answer as a teaching sentence.
+          const sentence =
+            punctuation.test(a.text.trim()) ||
+            (Array.isArray(record.learnerSentences) &&
+              record.learnerSentences.some(
+                (annotation) => annotation?.field === answer,
+              ));
+          return sentence ? [[answer, a.text], rationale] : [rationale];
+        }),
       ];
     default:
       return [];

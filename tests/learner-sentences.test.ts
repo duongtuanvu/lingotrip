@@ -127,6 +127,10 @@ test("requires all dialogue turns, question, explanation and answer explanations
   );
   assert.deepEqual(
     checkLearnerSentences(exercise).map((x) => x.field),
-    ["payload.explanationVi", "payload.answers.0.rationaleVi"],
+    [
+      "payload.explanationVi",
+      "payload.answers.0.text",
+      "payload.answers.0.rationaleVi",
+    ],
   );
 });
