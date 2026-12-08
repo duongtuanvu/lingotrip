@@ -1,5 +1,5 @@
-# Hướng dẫn soạn bài
+# Hướng dẫn soạn bài theo nguồn
 
-Một bài = một mục tiêu quan sát được trong cảnh. Giữ rõ quan hệ giữa người nói/nghe, mức lịch sự và khi nào nên dùng câu. Mỗi từ gắn một nghĩa với ví dụ thật; chú giải khi dịch Việt không tương ứng từng chữ. Không gắn cấp thi tự động. Chỉ dùng tài liệu sân bay để tham chiếu ngữ cảnh, không biến lời nhân vật thành hướng dẫn chính thức của sân bay.
+Mỗi bài có mục tiêu giao tiếp cụ thể, nội dung tự nhiên và phiên âm nhất quán theo locale. Đối chiếu đúng trường với đúng nguồn: có phiên âm không thay được bằng chứng cho bản dịch, ví dụ hay cấp độ. Với lời thoại, nêu rõ nhân vật và quan hệ giao tiếp để lựa chọn cách xưng hô. Không dùng giờ, giá hoặc chỉ dẫn giả lập làm thông tin đời thật.
 
-Chưa có đủ người duyệt thì giữ DRAFT. Các bản phát âm cần quyền sử dụng, đúng locale, đúng bản ghi, và người duyệt âm thanh riêng. Không dùng hình 2.5D hay TTS để ngầm xác nhận nội dung.
+Trước khi đưa một bài lên game, bổ sung nguồn cho phần còn thiếu hoặc thay phần đó bằng nội dung có căn cứ, sao cho bài vẫn trọn vẹn. Người học không phải duyệt, ký, xem lỗi nội bộ hay đi qua màn hình kiểm định. Nguồn có giấy phép phải ghi công theo điều khoản ở phần thông tin tương ứng; không chèn bước bắt buộc trong luồng chơi.

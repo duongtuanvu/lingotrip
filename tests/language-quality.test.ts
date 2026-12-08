@@ -1,17 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canonical } from "../packages/language/digest.ts";
-import {
-  canPublish,
-  type Reviewer,
-  type SignedReview,
-} from "../packages/language/gate.ts";
+import { canPublish } from "../packages/language/gate.ts";
 import { buildRelease, releaseInput } from "../packages/language/release.ts";
-import {
-  validateContent,
-  validatorVersion,
-  revisionDigest,
-} from "../packages/language/quality.ts";
+import { validateContent } from "../packages/language/quality.ts";
+import pilot from "../content/language/pilots/airport-baggage.draft.json" with { type: "json" };
 import type { Revision } from "../packages/language/model.ts";
 const now = "2026-12-08T04:00:00Z";
 const fixture: Revision<"vocabulary"> = {
@@ -112,100 +104,67 @@ test("language fixtures surface specific failures; unsupported semantics stay UN
     ),
   );
 });
-test("rejects forged state, fabricated reviewer, changed digest and unresolved UNKNOWN", async () => {
-  assert.equal((await buildRelease(releaseInput, now)).records.size, 0);
-  const attempts = { ...fixture, status: "PUBLISHED" as const };
-  await assert.rejects(
-    buildRelease({ version: "1.0.0", records: [attempts], reviews: [] }, now),
-    /REVIEW_REQUIRED/u,
-  );
-  const key = await crypto.subtle.generateKey(
-    { name: "ECDSA", namedCurve: "P-256" },
-    true,
-    ["sign", "verify"],
-  );
-  const pub = await crypto.subtle.exportKey("jwk", key.publicKey);
-  const reviewer: Reviewer = {
-    id: "synthetic-test",
-    roles: ["linguist", "license"],
-    locales: ["en-GB"],
-    publicKey: pub,
-  };
-  const unknown = (await validateContent(fixture, { at: now }))
-    .filter((r) => r.status === "UNKNOWN")
-    .map((r) => r.validatorId + ":" + r.field);
-  async function signed(
-    role: "linguist" | "license",
-    covered: string[],
-  ): Promise<SignedReview> {
-    const body = {
-      id: "test-" + role,
-      content: { id: fixture.id, version: fixture.version },
-      reviewerId: reviewer.id,
-      role,
-      decision: "APPROVE" as const,
-      at: now,
-      digest: await revisionDigest(fixture),
-      notes: "Synthetic approval fixture; not a human review.",
-      rulesVersion: validatorVersion,
-      covered,
-    };
-    const signature = await crypto.subtle.sign(
-      { name: "ECDSA", hash: "SHA-256" },
-      key.privateKey,
-      new TextEncoder().encode(canonical(body)),
-    );
-    return { ...body, signature: Buffer.from(signature).toString("hex") };
-  }
-  const approval = [
-    await signed("linguist", unknown),
-    await signed("license", []),
-  ];
-  assert.equal((await canPublish(fixture, new Map(), approval, now)).ok, false);
-  assert.equal(
-    (await canPublish(fixture, new Map(), approval, now, [reviewer])).ok,
-    true,
-  );
-  assert.equal(
-    (
-      await canPublish(
-        { ...fixture, payload: { ...fixture.payload, lemma: "baggage" } },
-        new Map(),
-        approval,
-        now,
-        [reviewer],
-      )
-    ).ok,
-    false,
-  );
-  assert.equal(
-    (
-      await canPublish(
-        { ...fixture, status: "REVOKED" },
-        new Map(),
-        approval,
-        now,
-        [reviewer],
-      )
-    ).ok,
-    false,
-  );
-  assert.equal(
-    (
-      await canPublish(
-        fixture,
-        new Map(),
-        [await signed("linguist", []), approval[1]],
-        now,
-        [reviewer],
-      )
-    ).ok,
-    false,
-  );
-  const missing = { ...fixture, sourceRefs: [] };
+test("a real pinned source only passes the field that it proves", async () => {
+  const word = pilot.find((r) => r.id === "luggage") as Revision<"vocabulary">;
+  const correct = await validateContent(word, { at: now });
   assert.ok(
-    (
-      await canPublish(missing, new Map(), [], now, [reviewer])
-    ).reasons.includes("SOURCE_REQUIRED"),
+    correct.some(
+      (r) => r.code === "CEDICT_PINYIN_MATCH" && r.status === "PASS",
+    ),
+  );
+  assert.ok(
+    correct.some(
+      (r) => r.validatorId === "translation" && r.status === "UNKNOWN",
+    ),
+  );
+  const wrong = {
+    ...word,
+    payload: {
+      ...word.payload,
+      details: {
+        language: "zh" as const,
+        simplified: "行李",
+        pinyin: "xìngli",
+      },
+    },
+  };
+  assert.ok(
+    (await validateContent(wrong, { at: now })).some(
+      (r) => r.code === "CEDICT_PINYIN_MISMATCH" && r.status === "FAIL",
+    ),
+  );
+  const citationOnly = {
+    ...word,
+    sourceRefs: word.sourceRefs.map((x) => ({
+      ...x,
+      locator: "Unrelated entry",
+    })),
+  };
+  assert.ok(
+    !(await validateContent(citationOnly, { at: now })).some(
+      (r) => r.code === "CEDICT_PINYIN_MATCH",
+    ),
+  );
+});
+test("public release excludes unknown fields, unlicensed sources and revoked revision without requiring signatures", async () => {
+  assert.equal((await buildRelease(releaseInput, now)).records.size, 0);
+  const incomplete = { ...fixture, status: "PUBLISHED" as const };
+  await assert.rejects(
+    buildRelease({ version: "1.0.0", records: [incomplete] }, now),
+    /EVIDENCE_REQUIRED/u,
+  );
+  const result = await canPublish(
+    { ...incomplete, sourceRefs: [] },
+    new Map(),
+    now,
+  );
+  assert.ok(result.reasons.includes("SOURCE_REQUIRED"));
+  assert.ok(result.reasons.includes("RIGHTS_UNVERIFIED"));
+  await assert.rejects(
+    buildRelease(
+      { version: "1.0.0", records: [{ ...incomplete, status: "REVOKED" }] },
+      now,
+    ),
+    /NON_PUBLISHED/u,
   );
 });

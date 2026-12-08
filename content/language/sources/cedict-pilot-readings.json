@@ -1,0 +1,10 @@
+{
+  "sourceId": "cc-cedict",
+  "version": "2026-12-07T06:04:36Z",
+  "archiveSha256": "83327a1bdaab1e5a797cf849144d8ffb9bd348ffcce327de564e9aa3cca9a27a",
+  "rows": [
+    { "hanzi": "行李", "numbered": "xing2 li5" },
+    { "hanzi": "行李箱", "numbered": "xing2 li5 xiang1" },
+    { "hanzi": "转盘", "numbered": "zhuan4 pan2" }
+  ]
+}
