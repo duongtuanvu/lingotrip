@@ -1,0 +1,218 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "orientation": "isometric",
+  "renderorder": "right-down",
+  "tilewidth": 64,
+  "tileheight": 32,
+  "width": 14,
+  "height": 13,
+  "infinite": false,
+  "properties": [
+    { "name": "id", "type": "string", "value": "hutong" },
+    { "name": "title", "type": "string", "value": "Ngõ Hutong" },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "value": "KHU PHỐ CŨ · ĐÔNG THÀNH"
+    },
+    { "name": "theme", "type": "string", "value": "hutong" },
+    {
+      "name": "source",
+      "type": "string",
+      "value": "https://english.beijing.gov.cn/travellinginbeijing/routes/202609/t20260901_4844980.html"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "type": "tilelayer",
+      "name": "Ground",
+      "width": 14,
+      "height": 13,
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2,
+        2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 1, 1, 1,
+        1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2,
+        2, 2, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "id": 2,
+      "type": "objectgroup",
+      "name": "Objects",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 166.4,
+          "y": 259.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 2,
+          "name": "court",
+          "type": "building",
+          "x": 128.0,
+          "y": 108.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "look", "type": "string", "value": "siheyuan" }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "tree-yard",
+          "type": "tree",
+          "x": 291.2,
+          "y": 134.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 4,
+          "name": "wood-rail",
+          "type": "fence",
+          "x": 102.4,
+          "y": 243.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 5,
+          "name": "chen",
+          "type": "npc",
+          "x": 224.0,
+          "y": 201.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Trần Tú" },
+            { "name": "role", "type": "string", "value": "Cư dân Hutong" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Đây là đoạn phố hư cấu lấy cảm hứng từ ngõ cổ. Xin giữ yên tĩnh và tôn trọng nhà ở."
+            },
+            { "name": "look", "type": "string", "value": "npc" }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "yard-sign",
+          "type": "object",
+          "x": 275.2,
+          "y": 185.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Biển ngõ" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Hình khối cửa và sân lấy cảm hứng từ nhà sân trong, không mô phỏng một tư gia cụ thể."
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "return-street",
+          "type": "portal",
+          "x": 118.4,
+          "y": 304.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Về phố Đông Thành" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Về phố Đông Thành"
+            },
+            { "name": "target", "type": "string", "value": "dongcheng" }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "dine",
+          "type": "portal",
+          "x": 310.4,
+          "y": 236.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Ghé nhà hàng" },
+            { "name": "message", "type": "string", "value": "Ghé nhà hàng" },
+            { "name": "target", "type": "string", "value": "restaurant" }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "marketside",
+          "type": "portal",
+          "x": 342.4,
+          "y": 320.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Đi chợ địa phương" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Đi chợ địa phương"
+            },
+            { "name": "target", "type": "string", "value": "market" }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "nextlayerid": 3,
+  "nextobjectid": 10
+}

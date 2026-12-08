@@ -1,0 +1,154 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "orientation": "isometric",
+  "renderorder": "right-down",
+  "tilewidth": 64,
+  "tileheight": 32,
+  "width": 12,
+  "height": 11,
+  "infinite": false,
+  "properties": [
+    { "name": "id", "type": "string", "value": "convenience" },
+    { "name": "title", "type": "string", "value": "Cửa hàng tiện lợi" },
+    { "name": "subtitle", "type": "string", "value": "CỬA HÀNG · ĐÔNG THÀNH" },
+    { "name": "theme", "type": "string", "value": "shop" }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "type": "tilelayer",
+      "name": "Ground",
+      "width": 12,
+      "height": 11,
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+        1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+        1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+        1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "id": 2,
+      "type": "objectgroup",
+      "name": "Objects",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 201.6,
+          "y": 262.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 2,
+          "name": "shelves",
+          "type": "building",
+          "x": 150.4,
+          "y": 150.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [{ "name": "look", "type": "string", "value": "shelf" }]
+        },
+        {
+          "id": 3,
+          "name": "shelves2",
+          "type": "pond",
+          "x": 275.2,
+          "y": 179.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [{ "name": "look", "type": "string", "value": "shelf" }]
+        },
+        {
+          "id": 4,
+          "name": "qiao",
+          "type": "npc",
+          "x": 246.4,
+          "y": 195.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Kiều Tân" },
+            { "name": "role", "type": "string", "value": "Chủ cửa hàng" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Quầy nằm phía lối ra. Ở đây bạn có thể xem cách sắp xếp sản phẩm."
+            },
+            { "name": "look", "type": "string", "value": "player-dusk" }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "labels",
+          "type": "object",
+          "x": 169.6,
+          "y": 220.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Kệ đồ uống" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Đọc nhãn để phân biệt nước lọc và đồ uống khác."
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "back-shop",
+          "type": "portal",
+          "x": 131.2,
+          "y": 268.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Về phố Đông Thành" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Về phố Đông Thành"
+            },
+            { "name": "target", "type": "string", "value": "dongcheng" }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "nextlayerid": 3,
+  "nextobjectid": 7
+}

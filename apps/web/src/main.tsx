@@ -1,3 +1,4 @@
+import { TripMap } from "./TripMap.tsx";
 import {
   useEffect,
   useRef,
@@ -5,11 +6,12 @@ import {
   type PointerEvent as ReactPointer,
 } from "react";
 import { createRoot } from "react-dom/client";
-import { worldById } from "../../../packages/core/content.ts";
+import { chinaWorlds, worldById } from "../../../packages/core/content.ts";
 import {
   avatars,
   featureFlags,
   fresh,
+  starterKit,
   readProfile,
   type Profile,
 } from "../../../packages/core/profile.ts";
@@ -22,7 +24,7 @@ import { restore, persist } from "./save.ts";
 import type { createGame } from "./scene.ts";
 import "./styles.css";
 const names = ["Gạch nung", "Rêu non", "Chạng vạng"];
-type Panel = "profile" | "journal" | "settings" | "nearby";
+type Panel = "profile" | "journal" | "settings" | "nearby" | "map" | "bag";
 function Icon({ name, size = 20 }: { name: string; size?: number }) {
   const paths: Record<string, string> = {
     compass: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20Zm4 6-2 6-6 2 2-6 6-2Z",
@@ -161,6 +163,9 @@ function App() {
                 world,
                 position,
                 visited: [...new Set([...p.visited, world])],
+                ...(worldById.get(world)?.theme
+                  ? { journey: p.journey ?? starterKit() }
+                  : {}),
               },
               true,
             );
@@ -267,7 +272,8 @@ function App() {
           </div>
         </div>
         <div className="triptag">
-          <i /> CHẶNG 01 <b>·</b> TRẠM KHỞI HÀNH
+          <i /> CHẶNG 01 <b>·</b>{" "}
+          {profile.journey ? "BẮC KINH" : "TRẠM KHỞI HÀNH"}
         </div>
         <button
           className="player"
@@ -295,15 +301,28 @@ function App() {
             Chào,{" "}
             <em>{profile.name === "Lữ khách" ? "lữ khách" : profile.name}.</em>
           </h1>
-          <p>Một chuyến đi mới bắt đầu ở sân ga nhỏ.</p>
+          <p>
+            {profile.journey
+              ? "Khám phá Bắc Kinh, từ sân bay đến những con ngõ cổ."
+              : "Một chuyến đi mới bắt đầu ở sân ga nhỏ."}
+          </p>
         </div>
-        <div className="progress" aria-label="Số điểm đã ghé">
+        <button
+          className="progress"
+          aria-label={profile.journey ? "Túi đồ và hộ chiếu" : "Số điểm đã ghé"}
+          type="button"
+          onClick={() => setPanel(profile.journey ? "bag" : "journal")}
+        >
           <Icon name="pin" />
           <div>
-            <strong>{profile.visited.length} / 2</strong>
-            <small>ĐIỂM ĐÃ GHÉ</small>
+            <strong>
+              {profile.journey
+                ? profile.journey.wallet + " CNY"
+                : profile.visited.length + " / 2"}
+            </strong>
+            <small>{profile.journey ? "VÍ TRONG GAME" : "ĐIỂM ĐÃ GHÉ"}</small>
           </div>
-        </div>
+        </button>
       </div>
       <section
         className="stage"
@@ -325,10 +344,15 @@ function App() {
             <small>{w.subtitle}</small>
           </div>
         </div>
-        <aside className="map-box">
+        <button
+          className="map-box map-button"
+          type="button"
+          aria-label="Bản đồ hành trình"
+          onClick={() => setPanel("map")}
+        >
           <MiniMap profile={profile} />
           <small>BẢN ĐỒ KHU VỰC</small>
-        </aside>
+        </button>
         <div className="game-controls">
           <button
             type="button"
@@ -423,11 +447,15 @@ function App() {
           <>
             <img
               className="dialog-avatar"
-              src={dialog.kind === "npc" ? "/art/npc.svg" : "/art/object.svg"}
+              src={
+                dialog.kind === "npc"
+                  ? "/art/" + (dialog.look || "npc") + ".svg"
+                  : "/art/object.svg"
+              }
               alt=""
             />
             <div className="eyebrow">
-              {dialog.kind === "npc" ? "GẶP GỠ" : "KHÁM PHÁ"}
+              {dialog.role || (dialog.kind === "npc" ? "GẶP GỠ" : "KHÁM PHÁ")}
             </div>
             <h2 id="panel-title">{dialog.label}</h2>
             <p>{dialog.message}</p>
@@ -541,6 +569,85 @@ function App() {
             <p className="small">
               {profile.interactions.length} cuộc gặp hoặc vật thể đã khám phá.
             </p>
+          </>
+        )}
+        {panel === "bag" && profile.journey && (
+          <>
+            <div className="eyebrow">ĐỒ DÙNG KHỞI HÀNH</div>
+            <h2 id="panel-title">Hành lý của bạn</h2>
+            <ul className="visited">
+              <li>
+                <Icon name="journal" /> Hộ chiếu trong game
+              </li>
+              <li>
+                <Icon name="profile" /> Một kiện hành lý
+              </li>
+              <li>
+                <Icon name="check" /> {profile.journey.wallet} CNY trong game
+              </li>
+            </ul>
+            <p className="small">
+              Không dùng giấy tờ thật. Số dư là vật phẩm trong trò chơi, không
+              phải giá hoặc tiền thật.
+            </p>
+          </>
+        )}
+        {panel === "map" && (
+          <>
+            <div className="eyebrow">TỪ SÂN BAY ĐẾN PHỐ CỔ</div>
+            <h2 id="panel-title">Bản đồ hành trình</h2>
+            <TripMap profile={profile} />
+            <p className="small">
+              Bạn đang ở <b>{w.title}</b>. Chọn một cổng ở khu vực hiện tại để
+              đi tiếp.
+            </p>
+            <ul className="nearby">
+              {w.entities
+                .filter((e) => e.kind === "portal")
+                .map((e) => (
+                  <li key={e.id}>
+                    <button type="button" onClick={() => interact(e)}>
+                      {e.label}
+                      <Icon name="arrow" />
+                    </button>
+                  </li>
+                ))}
+            </ul>
+            <details>
+              <summary>
+                Các khu ở Bắc Kinh (
+                {
+                  profile.visited.filter((id) =>
+                    chinaWorlds.some((q) => q.id === id),
+                  ).length
+                }
+                /10)
+              </summary>
+              <ul className="world-list">
+                {chinaWorlds.map((q) => (
+                  <li key={q.id}>
+                    <span>{q.title}</span>
+                    <small>
+                      {w.id === q.id
+                        ? "Đang ở đây"
+                        : profile.visited.includes(q.id)
+                          ? "Đã ghé"
+                          : "Chưa ghé"}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            </details>
+            {w.source && (
+              <a
+                className="source-link"
+                href={w.source}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Nguồn tham khảo địa danh
+              </a>
+            )}
           </>
         )}
         {panel === "nearby" && (

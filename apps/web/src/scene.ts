@@ -27,7 +27,31 @@ type SceneWithHooks = Phaser.Scene & {
   nearest: () => Entity | undefined;
 };
 const view = (x: number, y: number) => project({ x, y });
+const themes: Record<string, [string, number, number]> = {
+  airport: ["#a7bfc2", 0xb5c9c5, 0xe6dfbf],
+  metro: ["#92acb1", 0x99b2ac, 0xc1c8aa],
+  street: ["#b4c1aa", 0xa9b990, 0xddc9a5],
+  hutong: ["#b8b6ad", 0xa3b28b, 0xd4bca4],
+  hotel: ["#b8aa93", 0xb5ad85, 0xdfcaa4],
+  food: ["#c0a891", 0xc1a887, 0xe6c9a1],
+  market: ["#b8bf9e", 0xb1c58f, 0xe3cd93],
+  shop: ["#aec9b5", 0xa8c4af, 0xdedbc0],
+  park: ["#a5c4a8", 0xa3c793, 0xe3d2aa],
+  palace: ["#c0aaa5", 0xc2ae8c, 0xe1c5a5],
+};
 const art = [
+  "terminal",
+  "train",
+  "streetfront",
+  "siheyuan",
+  "redgate",
+  "counter",
+  "dining",
+  "marketstall",
+  "shelf",
+  "luggage",
+  "lake",
+  "pagoda",
   "tree",
   "building",
   "pond",
@@ -69,12 +93,22 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       for (const entity of this.world.entities) {
         const p = project(entity),
           sprite = this.add
-            .image(p.x, p.y, entity.kind)
+            .image(
+              p.x,
+              p.y,
+              entity.look && this.textures.exists(entity.look)
+                ? entity.look
+                : entity.kind,
+            )
             .setOrigin(0.5, 0.91)
             .setDepth(p.y);
         if (entity.kind === "building") sprite.setScale(1.03);
         if (entity.kind === "npc") sprite.setScale(0.91);
-        if (entity.kind === "pond") sprite.setOrigin(0.5, 0.5).setDepth(0);
+        if (
+          entity.kind === "pond" &&
+          (!entity.look || ["lake", "luggage"].includes(entity.look))
+        )
+          sprite.setOrigin(0.5, 0.5).setDepth(0);
         if (actionable(entity)) {
           const bob =
             entity.kind === "npc" ? 66 : entity.kind === "portal" ? 83 : 61;
@@ -117,7 +151,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         .setOrigin(0.5, 0.91)
         .setDepth(p.y);
       const cam = this.cameras.main;
-      cam.setBackgroundColor("#aac6a6");
+      cam.setBackgroundColor(themes[this.world.theme || ""]?.[0] ?? "#aac6a6");
       this.fit();
       cam.centerOn(p.x, p.y);
       this.scale.on("resize", this.fit, this);
@@ -227,7 +261,28 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           const shade = (x * 19 + y * 23 + x * y) % 5;
           const grass = [0xa6cb91, 0xa2c88b, 0xa8ca91, 0x9dc38a, 0xa6c78b],
             path = [0xe5d6ad, 0xe7d8b0, 0xe0d0a4, 0xe3d5ae, 0xe9dcb7];
-          this.shape(q, (ground === 1 ? grass : path)[shade]);
+          const theme = themes[w.theme || ""];
+          const tone = (ground === 1 ? grass : path)[shade];
+          const tileColor = theme
+            ? Phaser.Display.Color.Interpolate.ColorWithColor(
+                Phaser.Display.Color.IntegerToColor(tone),
+                Phaser.Display.Color.IntegerToColor(
+                  theme[ground === 1 ? 1 : 2],
+                ),
+                4,
+                3,
+              )
+            : null;
+          this.shape(
+            q,
+            tileColor
+              ? Phaser.Display.Color.GetColor(
+                  tileColor.r,
+                  tileColor.g,
+                  tileColor.b,
+                )
+              : tone,
+          );
           if (ground === 2) {
             this.floor.lineStyle(0.6, 0xa98e69, 0.28).strokePoints(q, true);
           }

@@ -1,0 +1,156 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "orientation": "isometric",
+  "renderorder": "right-down",
+  "tilewidth": 64,
+  "tileheight": 32,
+  "width": 12,
+  "height": 11,
+  "infinite": false,
+  "properties": [
+    { "name": "id", "type": "string", "value": "hotel" },
+    { "name": "title", "type": "string", "value": "Khách sạn sân trong" },
+    { "name": "subtitle", "type": "string", "value": "SẢNH KHÁCH SẠN" },
+    { "name": "theme", "type": "string", "value": "hotel" }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "type": "tilelayer",
+      "name": "Ground",
+      "width": 12,
+      "height": 11,
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+        1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+        1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+        1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "id": 2,
+      "type": "objectgroup",
+      "name": "Objects",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 204.8,
+          "y": 259.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 2,
+          "name": "counter",
+          "type": "building",
+          "x": 172.8,
+          "y": 115.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "look", "type": "string", "value": "counter" }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "leaf",
+          "type": "tree",
+          "x": 313.6,
+          "y": 195.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 4,
+          "name": "wang",
+          "type": "npc",
+          "x": 211.2,
+          "y": 172.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Vương Lệ" },
+            { "name": "role", "type": "string", "value": "Lễ tân" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Bạn đang ở sảnh. Ở phase này bạn có thể xem nơi nhận phòng, chưa cần đặt phòng hay thanh toán."
+            },
+            { "name": "look", "type": "string", "value": "player-dusk" }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "front-desk",
+          "type": "object",
+          "x": 160.0,
+          "y": 217.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Quầy lễ tân" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Chuẩn bị thông tin đặt phòng và giấy tờ theo từng khách sạn."
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "leave-lobby",
+          "type": "portal",
+          "x": 118.4,
+          "y": 256.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Về phố Đông Thành" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Về phố Đông Thành"
+            },
+            { "name": "target", "type": "string", "value": "dongcheng" }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "nextlayerid": 3,
+  "nextobjectid": 7
+}

@@ -1,0 +1,255 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "orientation": "isometric",
+  "renderorder": "right-down",
+  "tilewidth": 64,
+  "tileheight": 32,
+  "width": 16,
+  "height": 12,
+  "infinite": false,
+  "properties": [
+    { "name": "id", "type": "string", "value": "pek-arrivals" },
+    { "name": "title", "type": "string", "value": "Sân bay Thủ đô Bắc Kinh" },
+    { "name": "subtitle", "type": "string", "value": "SẢNH ĐẾN · PEK" },
+    { "name": "theme", "type": "string", "value": "airport" },
+    {
+      "name": "source",
+      "type": "string",
+      "value": "https://english.beijing.gov.cn/specials/beijingservice/pek/trafficsix/"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "type": "tilelayer",
+      "name": "Ground",
+      "width": 16,
+      "height": 12,
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1,
+        1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2,
+        2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1,
+        1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2,
+        2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1,
+        1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "id": 2,
+      "type": "objectgroup",
+      "name": "Objects",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 256,
+          "y": 256,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 2,
+          "name": "terminal",
+          "type": "building",
+          "x": 105.6,
+          "y": 128.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "look", "type": "string", "value": "terminal" }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "carousel",
+          "type": "pond",
+          "x": 323.2,
+          "y": 163.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "look", "type": "string", "value": "luggage" }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "planter",
+          "type": "tree",
+          "x": 416,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 5,
+          "name": "mei",
+          "type": "npc",
+          "x": 200.0,
+          "y": 182.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Lý Mai" },
+            { "name": "role", "type": "string", "value": "Nhân viên sân bay" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Chào bạn đến Bắc Kinh. Xem khu hướng dẫn hành lý rồi đi theo biển Airport Express."
+            },
+            { "name": "look", "type": "string", "value": "npc" }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "zhang",
+          "type": "npc",
+          "x": 361.6,
+          "y": 243.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Trương Ninh" },
+            {
+              "name": "role",
+              "type": "string",
+              "value": "Nhân viên nhập cảnh"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Hãy chuẩn bị hộ chiếu trong trò chơi. Khu nhập cảnh thực tế có quy trình riêng."
+            },
+            { "name": "look", "type": "string", "value": "player-dusk" }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "liu",
+          "type": "npc",
+          "x": 390.4,
+          "y": 300.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Lưu Dương" },
+            { "name": "role", "type": "string", "value": "Tài xế taxi" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Ga Airport Express là một lựa chọn để vào thành phố. Trên bản đồ này bạn có thể vào ga qua cổng xanh."
+            },
+            { "name": "look", "type": "string", "value": "player-moss" }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "bags-info",
+          "type": "object",
+          "x": 313.6,
+          "y": 214.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Biển nhận hành lý" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Kiểm tra hành lý trong Túi đồ. Tại sân bay thật, hãy xem màn hình chuyến bay."
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "express-gate",
+          "type": "portal",
+          "x": 153.6,
+          "y": 220.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Xuống Airport Express"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Xuống Airport Express"
+            },
+            { "name": "target", "type": "string", "value": "dongzhimen" }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "taxi",
+          "type": "portal",
+          "x": 441.6,
+          "y": 259.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Đi taxi đến Đông Thành"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Đi taxi đến Đông Thành"
+            },
+            { "name": "target", "type": "string", "value": "dongcheng" }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "nextlayerid": 3,
+  "nextobjectid": 11
+}

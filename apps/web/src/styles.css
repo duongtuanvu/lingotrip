@@ -634,3 +634,47 @@ form input {
 .app.large .hints {
   font-size: 1.05rem;
 }
+
+.map-button {
+  pointer-events: auto;
+  color: inherit;
+}
+.progress {
+  background: transparent;
+  border-right: 0;
+  border-top: 0;
+  border-bottom: 0;
+  text-align: left;
+  border-radius: 0;
+}
+.progress:hover {
+  background: #2c4d4040;
+}
+.world-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.world-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--edge);
+  padding: 5px 0;
+}
+.world-list small {
+  color: var(--faint);
+}
+.source-link {
+  color: var(--gold);
+  display: block;
+  padding: 12px 0 2px;
+}
+
+.trip-map {
+  width: 100%;
+  display: block;
+  max-height: 245px;
+  margin: 7px 0;
+}
