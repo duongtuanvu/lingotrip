@@ -5,6 +5,13 @@ import {
   restaurantConversation,
   streetConversation,
 } from "./city-conversations.ts";
+import {
+  beihaiConversation,
+  convenienceConversation,
+  hutongConversation,
+  marketConversation,
+  palaceConversation,
+} from "./visit-conversations.ts";
 import type { Conversation } from "./conversation.ts";
 
 export const conversationStops: readonly {
@@ -23,6 +30,11 @@ export const conversationStops: readonly {
   { world: "dongzhimen", npc: "he", scenario: metroConversation },
   { world: "dongcheng", npc: "li", scenario: streetConversation },
   { world: "restaurant", npc: "gao", scenario: restaurantConversation },
+  { world: "convenience", npc: "qiao", scenario: convenienceConversation },
+  { world: "market", npc: "sun", scenario: marketConversation },
+  { world: "beihai", npc: "marta", scenario: beihaiConversation },
+  { world: "palace", npc: "xu", scenario: palaceConversation },
+  { world: "hutong", npc: "chen", scenario: hutongConversation },
 ];
 
 export function findConversation(

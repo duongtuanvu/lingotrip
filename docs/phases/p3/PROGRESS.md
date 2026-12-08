@@ -18,22 +18,32 @@ Mỗi tình huống có bước nhận ra câu chưa đúng, giải thích và t
 
 Đối chiếu nghĩa của 便利店, 换乘, 路口, 面包店, 牛肉面, 买单, 热茶 và 饮料 bằng cùng bản CC-CEDICT. Xác minh tên [Đông Trực Môn](https://www.bjsubway.com/station/xltcx/line13/2019-12-26/561.html) và [Tây Đơn](https://www.bjsubway.com/station/xltcx/line1/2013-08-20/35.html) trên trang chính thức Beijing Subway. Không dùng đoạn hội thoại để cung cấp giá vé, đường đi hoặc tuyến tàu thực tế.
 
+## Batch 4: Mua sắm và tham quan
+
+- **Cửa hàng tiện lợi, Kiều Tân:** trình bày mình muốn trả lại một chai nước, rồi hỏi cách đổi sang một chai trà không đường hoặc cách nhận lại tiền. Cửa hàng chưa cam kết cho đổi, trả.
+- **Chợ, Tôn Mỹ:** mua hai quả táo, rồi hỏi tổng giá hoặc nhờ người bán cho cả hai quả vào túi.
+- **Bắc Hải, Marta:** nói mình muốn đi thuyền, rồi nhờ chỉ bến trên bản đồ hoặc đề nghị hỏi nhân viên về áo phao.
+- **Cố Cung, Hứa Lan:** nói mình đã đặt lịch, rồi hỏi nơi kiểm vé hoặc nơi thuê thiết bị thuyết minh.
+- **Hutong, Trần Tú:** xin phép chụp một tấm ảnh cánh cửa từ bên ngoài, sau đó chụp trong phạm vi đã thỏa thuận hoặc quyết định không chụp.
+
+Đối chiếu các từ 退款, 退货, 小票, 苹果, 梨, 码头, 救生衣, 检票, 预约, 院子, 照片 với bản CC-CEDICT dùng ở các batch trước. Tham chiếu bối cảnh từ [thông tin đi thuyền do thành phố Bắc Kinh công bố](https://english.beijing.gov.cn/latest/news/202506/t20250622_4118777.html), [thông tin tham quan của Bảo tàng Cố Cung](https://intl.dpm.org.cn/visit) và [hướng dẫn tôn trọng riêng tư trong Hutong](https://english.beijing.gov.cn/travellinginbeijing/routes/202609/t20260921_4873144.html). Hội thoại không cung cấp giá, giờ mở cửa, chính sách cửa hàng hay chỉ đường thực tế.
+
 ## Kiến trúc và phạm vi
 
 Mỗi hội thoại gồm các nút có câu nói của nhân vật, lựa chọn kèm giải thích, đích đến và kết quả rõ ràng. Engine không gọi AI, máy chủ hoặc mic. Tiến độ hội thoại chỉ ở trong cửa sổ hiện tại, không thay đổi hồ sơ, D1, điểm số hay lịch ôn. Bản tiếng Trung và tiếng Việt là ví dụ biên soạn cho game, không phải chỉ dẫn du lịch trực tiếp.
 
 Đối chiếu nghĩa của từ khóa với [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict), bản 2026-12-07, SHA-256 `83327a1bdaab1e5a797cf849144d8ff9bd348ffcce327de564e9aa3cca9a27a`: 行李, 机票, 屏幕, 航班, 号码, 预订, 入住, 退房, 姓名, 确认, 邮件. Đối chiếu không phải chứng thực toàn bộ câu dịch hoặc dữ liệu thực địa.
 
-Đã triển khai 5 trong 10 tình huống theo mốc P3. Chưa triển khai các tình huống còn lại. Không merge hay deploy.
+Đã triển khai đủ 10 tình huống theo mốc P3, với hai hướng xử lý thành công và một hướng thử lại cho mỗi tình huống. Không merge hay deploy.
 
 ## Kiểm thử
 
 - Lint, format check, validate nội dung, 47 unit test và build: đạt.
 - Wrangler dry-run và Worker/D1 local: đạt. Không chạy trên D1 production.
-- Hai bài chạy từ bản đồ thật trên Chromium desktop và mobile giả lập. Test đi qua cả hai kết quả thành công, tình huống chọn nhầm và thử lại. Bài sân bay kiểm tra cả mở lại từ NPC và chiều ngang ở 320 px.
-- Nhánh P3 tách từ main sau khi PR #27 được merge. Phạm vi P2 vẫn giữ nguyên.
+- Playwright mở từng tình huống từ NPC trên bản đồ thật, thử cả hai kết quả thành công và luồng chọn nhầm/thử lại. Với bài sân bay và tám bài dùng bộ test chung, test thêm bố cục ở 320 px và mở lại từ NPC.
+- Phạm vi P2 vẫn giữ nguyên.
 - Chưa thử trên điện thoại thật hoặc Safari. Chưa thêm giọng đọc cho hội thoại P3.
 
-## Các tình huống tiếp theo
+## Sau P3
 
-Các điểm để xây dựng tiếp: cửa hàng tiện lợi, chợ, Bắc Hải, Cố Cung và Hutong. Mỗi tình huống cần gắn với một NPC trên bản đồ, có lựa chọn xử lý đúng ngữ cảnh và dẫn tới kết quả khác nhau. Kiểm thử đường đi tới NPC, chọn nhầm, thử lại và bố cục mobile trước khi tính vào mốc P3.
+P4 sẽ nối các đoạn hội thoại thành nhiệm vụ theo tuyến, có mục tiêu và trạng thái riêng. P3 chưa lưu tiến độ hội thoại hoặc chấm câu nhập tự do; không tính là đã hoàn thành P4.

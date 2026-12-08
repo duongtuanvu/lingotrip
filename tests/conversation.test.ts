@@ -57,7 +57,7 @@ test("hotel check-in distinguishes a booking from a checkout and lets the learne
   assert.equal(next("confirm-reservation", "by-email"), "email");
 });
 
-test("all five scenarios are reachable, scoped to NPCs, and have two success paths plus a retry", () => {
+test("all ten scenarios are reachable, scoped to NPCs, and have two success paths plus a retry", () => {
   const ids = new Set<string>();
   const locations = new Set<string>();
   for (const stop of conversationStops) {
@@ -101,5 +101,5 @@ test("all five scenarios are reachable, scoped to NPCs, and have two success pat
       scenario.id,
     );
   }
-  assert.equal(ids.size, 5);
+  assert.equal(ids.size, 10);
 });
