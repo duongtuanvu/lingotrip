@@ -15,3 +15,7 @@
 - B07 thử hai tuyến tìm đúng NPC, tách biệt với yêu cầu chỉ đi tới đúng khu.
 - B07 đã merge qua [PR #53](https://github.com/duongtuanvu/lingotrip/pull/53) ở `5f81886` sau test local.
 - B08 nối giao táo qua chợ và Hutong; chưa đủ 100 biến thể kiểm chứng ở chợ.
+
+- B09 vào `1ca620c` qua PR #55: khôi phục giao táo.
+- B10 vào `745ec92` qua PR #56: thu gom hai phiếu từ hai quầy.
+- B11 thử nhiệm vụ xem món bị nhầm rồi nhờ đổi món; chưa đạt 100 biến thể.
