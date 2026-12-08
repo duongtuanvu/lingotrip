@@ -1009,6 +1009,31 @@ function App({
                   {shopFeedback && <p role="status">{shopFeedback}</p>}
                 </details>
               )}
+            {marketQuest.current?.collectAt(w.id, dialog.id) && (
+              <button
+                type="button"
+                className="primary"
+                onClick={() => {
+                  const provision = marketQuest.current?.collectAt(
+                    w.id,
+                    dialog.id,
+                  );
+                  const receipt =
+                    provision && shop.current?.collectMarketVoucher(dialog.id);
+                  if (receipt) {
+                    signals.current?.marketCollect(receipt);
+                    setShopFeedback(
+                      `Bạn đã cất ${provision.label} vào hành lý.`,
+                    );
+                  }
+                }}
+              >
+                Lấy phiếu dành sẵn
+              </button>
+            )}
+            {w.id === "market" && dialog.kind === "object" && shopFeedback && (
+              <p role="status">{shopFeedback}</p>
+            )}
             {dialog.id === "chen" &&
               w.id === "hutong" &&
               marketQuest.current?.canHandoff(w.id, dialog.id) && (
@@ -1476,6 +1501,7 @@ function App({
                     localQuest.canWrite ||
                     localQuest.canFind ||
                     localQuest.canDeliver ||
+                    localQuest.canCollectItems ||
                     localQuest.status === "active" ||
                     localQuest.status === "completed") && (
                     <section
@@ -1503,6 +1529,20 @@ function App({
                           }
                         >
                           Nhận nhiệm vụ quanh đây
+                        </button>
+                      )}
+                      {localQuest.canCollectItems && (
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() =>
+                            marketQuest.current?.accept(
+                              profile.world,
+                              "collect",
+                            )
+                          }
+                        >
+                          Nhận nhiệm vụ thu gom phiếu
                         </button>
                       )}
                       {localQuest.canDeliver && (

@@ -36,6 +36,22 @@ export const itemCatalog = Object.freeze({
     trade: false,
     usable: false,
   },
+  marketSampleVoucher: {
+    kind: "instance",
+    category: "quest",
+    label: "Phiếu thử trái cây",
+    asset: "object",
+    trade: false,
+    usable: false,
+  },
+  marketPackingVoucher: {
+    kind: "instance",
+    category: "quest",
+    label: "Phiếu đóng gói",
+    asset: "object",
+    trade: false,
+    usable: false,
+  },
   roomCard: {
     kind: "instance",
     category: "quest",

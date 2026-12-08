@@ -326,3 +326,45 @@ test("a delivery only transfers real stock and finishes after reaching the other
     "apple",
   );
 });
+
+test("collecting vouchers only accepts the expected source and keeps one copy in inventory", () => {
+  const journey = createJourneySignals("beijing", "collect-vouchers");
+  const profile = fresh("market");
+  let stock: InventoryState | undefined;
+  const inventory = openAdventureInventory(
+    profile,
+    "beijing",
+    undefined,
+    (value) => {
+      stock = value;
+    },
+  )!;
+  const quest = createMarketQuest(
+    undefined,
+    () => "collect-vouchers",
+    inventory.claimMarketPostcard,
+    () => {},
+  );
+  journey.subscribe(quest.observe);
+  journey.visit("market", profile.position);
+  assert.ok(quest.accept("market", "collect"));
+  assert.equal(quest.collectAt("market", "fruit-sample"), undefined);
+  journey.interact("sun");
+  assert.equal(quest.collectAt("market", "packing-station"), undefined);
+  assert.equal(quest.collectAt("hutong", "fruit-sample"), undefined);
+  assert.ok(quest.collectAt("market", "fruit-sample"));
+  const first = inventory.collectMarketVoucher("fruit-sample")!;
+  journey.marketCollect(first);
+  assert.ok(quest.collectAt("market", "packing-station"));
+  journey.marketCollect(inventory.collectMarketVoucher("fruit-sample")!);
+  assert.equal(quest.view("market").status, "active");
+  journey.marketCollect(inventory.collectMarketVoucher("packing-station")!);
+  assert.equal(quest.view("market").status, "completed");
+  const items = inspectInventory(stock!).map(({ line }) => line.item);
+  for (const item of [
+    "marketSampleVoucher",
+    "marketPackingVoucher",
+    "postcard",
+  ])
+    assert.equal(items.filter((id) => id === item).length, 1);
+});

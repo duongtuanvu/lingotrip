@@ -562,3 +562,57 @@ test("delivery transfers two apples only to the recipient after crossing the mar
   ).toHaveCount(1);
   await expect(items.getByText("Quả táo", { exact: true })).toHaveCount(0);
 });
+
+test("collects two different vouchers from the matching market stalls", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
+  const local = page.getByRole("region", { name: "Nhiệm vụ quanh đây" });
+  const collect = page.getByRole("button", { name: "Lấy phiếu dành sẵn" });
+  async function openPoint(name: string) {
+    await nearby(page).click();
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.getByRole("dialog", { name, exact: true })).toBeVisible();
+  }
+  await quests.click();
+  await local
+    .getByRole("button", { name: "Nhận nhiệm vụ thu gom phiếu" })
+    .click();
+  await close(page);
+  await openPoint("Tôn Mỹ");
+  await expect(
+    page.getByRole("region", { name: "Chỉ dẫn nhiệm vụ" }),
+  ).toContainText("phiếu thử trái cây");
+  await close(page);
+  await openPoint("Bàn đóng gói");
+  await expect(collect).toHaveCount(0);
+  await close(page);
+  await openPoint("Bàn thử vị trái cây");
+  await collect.click();
+  await expect(
+    page.getByText("Bạn đã cất một phiếu thử trái cây vào hành lý."),
+  ).toBeVisible();
+  await close(page);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toBeVisible();
+  await openPoint("Bàn đóng gói");
+  await collect.click();
+  await expect(
+    page.getByText("Bạn đã cất một phiếu đóng gói vào hành lý."),
+  ).toBeVisible();
+  await close(page);
+  await quests.click();
+  await expect(local).toContainText("nhận một bưu thiếp khu phố");
+  await close(page);
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  const items = page.getByRole("list", { name: "Vật phẩm mang theo" });
+  for (const name of [
+    "Phiếu thử trái cây",
+    "Phiếu đóng gói",
+    "Bưu thiếp khu phố",
+  ])
+    await expect(items.getByText(name, { exact: true })).toHaveCount(1);
+});
