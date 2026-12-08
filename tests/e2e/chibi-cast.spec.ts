@@ -134,6 +134,8 @@ test("a second nearby-menu selection replaces an in-flight interaction", async (
   await page
     .getByRole("button", { name: "Bàn mẫu gỗ, đá và kim loại", exact: true })
     .evaluate((button) => {
+      if (!(button instanceof HTMLButtonElement))
+        throw new Error("Expected a nearby-menu button");
       button.click();
       // The first frame starts the walk; the next opens the menu before arrival.
       requestAnimationFrame(() =>
