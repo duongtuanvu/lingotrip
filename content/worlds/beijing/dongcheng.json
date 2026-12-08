@@ -387,6 +387,294 @@
               "value": "Sơ đồ chỉ đường"
             }
           ]
+        },
+        {
+          "id": 17,
+          "name": "bus-stop-sign",
+          "type": "object",
+          "x": 236.8,
+          "y": 188.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển điểm đón xe buýt"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "health-sign",
+          "type": "object",
+          "x": 337.6,
+          "y": 241.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển nhà thuốc và bệnh viện"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "post-box",
+          "type": "object",
+          "x": 384.0,
+          "y": 368.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Hộp thư trên phố"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "walkway-guide",
+          "type": "object",
+          "x": 182.4,
+          "y": 356.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Sơ đồ lối đi bộ"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "lane-marker",
+          "type": "object",
+          "x": 483.2,
+          "y": 316.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển phân làn trên đường"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-signal"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "newsstand",
+          "type": "object",
+          "x": 72.0,
+          "y": 342.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Sạp báo và đồ gửi thư"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "marketstall"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "traffic-info",
+          "type": "object",
+          "x": 224.0,
+          "y": 227.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng an toàn giao thông"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-signal"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "help-point",
+          "type": "object",
+          "x": 473.6,
+          "y": 374.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển điểm hỗ trợ"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "clinic-board",
+          "type": "object",
+          "x": 502.4,
+          "y": 259.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng cơ sở y tế"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "entry-model",
+          "type": "object",
+          "x": 240.0,
+          "y": 416.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Mô hình cổng và sảnh"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "building"
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "signal-model",
+          "type": "object",
+          "x": 48.0,
+          "y": 400.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Mô hình đèn đỏ và đèn xanh"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-signal"
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "name": "temperature-kiosk",
+          "type": "object",
+          "x": 144.0,
+          "y": 416.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng đọc nhiệt độ"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
         }
       ]
     }
@@ -398,5 +686,5 @@
     }
   ],
   "nextlayerid": 3,
-  "nextobjectid": 17
+  "nextobjectid": 29
 }

@@ -16,3 +16,17 @@ test("the product inventory distinguishes reachable props from NPCs and captured
     Math.max(0, 500 - report.linkedTerms),
   );
 });
+
+test("P2 release has 500 terms, 150 in-world objects and 20 topics, excluding NPCs and TTS from those counts", async () => {
+  const report = await inventory();
+  assert.equal(report.linkedTerms, 500);
+  assert.equal(report.clickableObjects, 150);
+  assert.equal(report.topics, 20);
+  assert.equal(report.pinnedPinyin + report.composedPinyin, report.linkedTerms);
+  assert.deepEqual(report.remainingToTarget, {
+    terms: 0,
+    objects: 0,
+    topics: 0,
+  });
+  assert.ok(report.termsWithRecordingReferences >= 26);
+});

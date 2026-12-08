@@ -57,3 +57,54 @@ export function verifyCedictPinyin(
     ? "MATCH"
     : "MISMATCH";
 }
+
+/** Composition is attributed separately: it is never a full dictionary entry. */
+export function verifyCedictComponents(
+  r: Revision,
+): "MATCH" | "MISMATCH" | "NO_EVIDENCE" {
+  if (r.kind !== "vocabulary" || r.locale !== "zh-Hans-CN")
+    return "NO_EVIDENCE";
+  const d = r.payload.details;
+  if (d?.language !== "zh" || d.simplified !== r.payload.lemma)
+    return "NO_EVIDENCE";
+  const phrase = snapshot.compoundComponents.find(
+    (p) => p.hanzi === d.simplified,
+  );
+  if (
+    !phrase ||
+    phrase.components.map((p) => p.hanzi).join("") !== d.simplified
+  )
+    return "NO_EVIDENCE";
+  const locator =
+    "Components " + phrase.components.map((p) => p.hanzi).join("+");
+  const ref = r.sourceRefs.find(
+    (p) =>
+      p.sourceId === snapshot.sourceId &&
+      p.sourceVersion === snapshot.version &&
+      p.field === field &&
+      p.locator === locator,
+  );
+  if (
+    !ref ||
+    !sourceAllows(
+      sourcesById.get(ref.sourceId),
+      r.language,
+      ref.sourceVersion,
+      field,
+    )
+  )
+    return "NO_EVIDENCE";
+  if (
+    phrase.components.some(
+      (p) =>
+        !snapshot.rows.some(
+          (x) => x.hanzi === p.hanzi && x.numbered === p.numbered,
+        ),
+    )
+  )
+    return "NO_EVIDENCE";
+  return phrase.components.map((p) => numbered(p.numbered)).join("") ===
+    key(d.pinyin)
+    ? "MATCH"
+    : "MISMATCH";
+}

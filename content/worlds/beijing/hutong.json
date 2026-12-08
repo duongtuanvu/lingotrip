@@ -281,6 +281,246 @@
               "value": "Bảng chào hỏi hàng xóm"
             }
           ]
+        },
+        {
+          "id": 12,
+          "name": "house-number",
+          "type": "object",
+          "x": 84.8,
+          "y": 209.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng số nhà và chuông cửa"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "architecture-sample",
+          "type": "object",
+          "x": 219.2,
+          "y": 276.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Kệ mẫu gạch, ngói và cửa sổ"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "welcome-card",
+          "type": "object",
+          "x": 302.4,
+          "y": 270.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng lời mời và cảm ơn"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "garden-pot",
+          "type": "object",
+          "x": 172.8,
+          "y": 320.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Chậu cây sân nhà"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "marketstall"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "daily-clock",
+          "type": "object",
+          "x": 366.4,
+          "y": 310.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng giờ sinh hoạt trong ngõ"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "house-plan",
+          "type": "object",
+          "x": 88.0,
+          "y": 291.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Mô hình căn nhà"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "room-model",
+          "type": "object",
+          "x": 230.4,
+          "y": 345.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Mô hình các phòng"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "furniture-table",
+          "type": "object",
+          "x": 326.4,
+          "y": 368.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bàn giới thiệu đồ gỗ"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "dining"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "bedroom-model",
+          "type": "object",
+          "x": 32.0,
+          "y": 384.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Mô hình giường và rèm"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "light-display",
+          "type": "object",
+          "x": 416.0,
+          "y": 384.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Kệ đèn trong nhà"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-lamp"
+            }
+          ]
         }
       ]
     }
@@ -292,5 +532,5 @@
     }
   ],
   "nextlayerid": 3,
-  "nextobjectid": 12
+  "nextobjectid": 22
 }

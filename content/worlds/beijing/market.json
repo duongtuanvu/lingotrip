@@ -365,6 +365,54 @@
               "value": "counter"
             }
           ]
+        },
+        {
+          "id": 15,
+          "name": "greens-shelf",
+          "type": "object",
+          "x": 32.0,
+          "y": 352.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Sạp cà tím, cải bó xôi và cải thảo"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "marketstall"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "flour-and-corn",
+          "type": "object",
+          "x": 240.0,
+          "y": 352.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Sạp bột mì và ngô"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "marketstall"
+            }
+          ]
         }
       ]
     }
@@ -376,5 +424,5 @@
     }
   ],
   "nextlayerid": 3,
-  "nextobjectid": 15
+  "nextobjectid": 17
 }

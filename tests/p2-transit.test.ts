@@ -3,8 +3,12 @@ import test from "node:test";
 import { worldById } from "../packages/core/content.ts";
 import {
   diningPhrases,
+  facilitiesPhrases,
+  finalTravelPhrases,
   dailyPhrases,
   scenicPhrases,
+  publicPhrases,
+  journeyPhrases,
   transitPhrases,
   travelServicePhrases,
   vocabulary,
@@ -23,7 +27,11 @@ test("new P2 terms have pinned Pinyin and are linked to reachable props", async 
   for (const word of [
     ...transitPhrases,
     ...diningPhrases,
+    ...facilitiesPhrases,
+    ...finalTravelPhrases,
     ...dailyPhrases,
+    ...publicPhrases,
+    ...journeyPhrases,
     ...scenicPhrases,
     ...travelServicePhrases,
   ]) {
@@ -36,10 +44,14 @@ test("new P2 terms have pinned Pinyin and are linked to reachable props", async 
     ids.push(word.id);
     anchors.set(word.point, ids);
   }
-  assert.equal(anchors.size, 48);
+  assert.equal(anchors.size, 139);
   assert.equal(transitPhrases.length, 24);
   assert.equal(diningPhrases.length, 24);
+  assert.equal(facilitiesPhrases.length, 63);
+  assert.equal(finalTravelPhrases.length, 68);
   assert.equal(dailyPhrases.length, 60);
+  assert.equal(publicPhrases.length, 60);
+  assert.equal(journeyPhrases.length, 60);
   assert.equal(scenicPhrases.length, 24);
   assert.equal(travelServicePhrases.length, 40);
   for (const [point, ids] of anchors) {

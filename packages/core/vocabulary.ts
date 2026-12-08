@@ -13,6 +13,14 @@ import service from "../../content/learning/travel-service-phrases.json" with { 
 export const travelServicePhrases = service;
 import daily from "../../content/learning/daily-phrases.json" with { type: "json" };
 export const dailyPhrases = daily;
+import journey from "../../content/learning/journey-phrases.json" with { type: "json" };
+export const journeyPhrases = journey;
+import publicWords from "../../content/learning/public-phrases.json" with { type: "json" };
+export const publicPhrases = publicWords;
+import facilities from "../../content/learning/facilities-phrases.json" with { type: "json" };
+export const facilitiesPhrases = facilities;
+import finalTravel from "../../content/learning/final-travel-phrases.json" with { type: "json" };
+export const finalTravelPhrases = finalTravel;
 const worldWords = [
   ...beijing,
   ...hotel,
@@ -21,6 +29,10 @@ const worldWords = [
   ...scenic,
   ...service,
   ...daily,
+  ...journey,
+  ...publicWords,
+  ...facilities,
+  ...finalTravel,
 ];
 
 export type Word = {

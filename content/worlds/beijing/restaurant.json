@@ -358,6 +358,54 @@
               "value": "counter"
             }
           ]
+        },
+        {
+          "id": 15,
+          "name": "tea-cart",
+          "type": "object",
+          "x": 32.0,
+          "y": 320.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Xe trà nóng và đá"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "marketstall"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "place-setting",
+          "type": "object",
+          "x": 32.0,
+          "y": 208.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bộ dao nĩa và đồ ăn"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "dining"
+            }
+          ]
         }
       ]
     }
@@ -369,5 +417,5 @@
     }
   ],
   "nextlayerid": 3,
-  "nextobjectid": 15
+  "nextobjectid": 17
 }

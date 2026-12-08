@@ -10,9 +10,21 @@
   "height": 13,
   "infinite": false,
   "properties": [
-    { "name": "id", "type": "string", "value": "courtyard" },
-    { "name": "title", "type": "string", "value": "Sân ga mùa hạ" },
-    { "name": "subtitle", "type": "string", "value": "TRẠM KHỞI HÀNH" }
+    {
+      "name": "id",
+      "type": "string",
+      "value": "courtyard"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Sân ga mùa hạ"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "value": "TRẠM KHỞI HÀNH"
+    }
   ],
   "layers": [
     {
@@ -67,7 +79,11 @@
           "height": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Chị Lan" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Chị Lan"
+            }
           ],
           "point": true
         },
@@ -81,7 +97,11 @@
           "height": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Bảng chỉ dẫn" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng chỉ dẫn"
+            }
           ],
           "point": true
         },
@@ -95,8 +115,16 @@
           "height": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Vào nhà ga" },
-            { "name": "target", "type": "string", "value": "station" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Vào nhà ga"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "station"
+            }
           ],
           "point": true
         },
@@ -243,11 +271,280 @@
           "visible": true,
           "properties": [],
           "point": true
+        },
+        {
+          "id": 201,
+          "name": "intro-sign",
+          "type": "object",
+          "x": 163.2,
+          "y": 198.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng giới thiệu tên"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 202,
+          "name": "people-board",
+          "type": "object",
+          "x": 310.4,
+          "y": 227.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng người quanh em"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 203,
+          "name": "day-calendar",
+          "type": "object",
+          "x": 206.4,
+          "y": 332.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Lịch ngày ở sân ga"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 204,
+          "name": "greeting-bench",
+          "type": "object",
+          "x": 128.0,
+          "y": 299.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Ghế gặp gỡ"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "dining"
+            }
+          ]
+        },
+        {
+          "id": 205,
+          "name": "story-shelf",
+          "type": "object",
+          "x": 262.4,
+          "y": 332.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Kệ tranh nghe nói"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
+        },
+        {
+          "id": 206,
+          "name": "family-picture",
+          "type": "object",
+          "x": 128.0,
+          "y": 240.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng ảnh gia đình"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 207,
+          "name": "primary-colors",
+          "type": "object",
+          "x": 348.8,
+          "y": 252.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Kệ bảng màu đỏ và xanh dương"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
+        },
+        {
+          "id": 208,
+          "name": "paint-cards",
+          "type": "object",
+          "x": 336.0,
+          "y": 332.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Khay thẻ màu xanh, trắng và đen"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            }
+          ]
+        },
+        {
+          "id": 209,
+          "name": "meeting-notice",
+          "type": "object",
+          "x": 48.0,
+          "y": 384.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển tập trung và điểm danh"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 210,
+          "name": "class-materials",
+          "type": "object",
+          "x": 400.0,
+          "y": 384.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Kệ tài liệu học"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
+        },
+        {
+          "id": 211,
+          "name": "travel-wear",
+          "type": "object",
+          "x": 48.0,
+          "y": 256.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Giá quần áo đi đường"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "marketstall"
+            }
+          ]
         }
       ]
     }
   ],
-  "tilesets": [{ "firstgid": 1, "source": "terrain.tsj" }],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "terrain.tsj"
+    }
+  ],
   "nextlayerid": 3,
-  "nextobjectid": 201
+  "nextobjectid": 212
 }

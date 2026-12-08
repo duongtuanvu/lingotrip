@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { releaseInput, buildRelease } from "../packages/language/release.ts";
-import { verifyCedictPinyin } from "../packages/language/source-validation.ts";
+import {
+  verifyCedictComponents,
+  verifyCedictPinyin,
+} from "../packages/language/source-validation.ts";
 
-test("every published pinned reading matches CC-CEDICT and uncited compounds are not treated as verified", async () => {
+test("every published reading is pinned as an exact entry or verified from attributed components", async () => {
   const manifest = await buildRelease(releaseInput, "2026-12-08T00:00:00Z");
   const exceptions = new Set(["straight", "how-much", "opening-hours"]);
   let proof = 0;
@@ -12,12 +15,13 @@ test("every published pinned reading matches CC-CEDICT and uncited compounds are
     const result = verifyCedictPinyin(term);
     if (exceptions.has(term.id)) {
       assert.equal(result, "NO_EVIDENCE", term.id);
+      assert.equal(verifyCedictComponents(term), "MATCH", term.id);
       exceptions.delete(term.id);
     } else {
       assert.equal(result, "MATCH", term.id);
       proof++;
     }
   }
-  assert.ok(proof >= 186);
+  assert.equal(proof, 497);
   assert.equal(exceptions.size, 0);
 });

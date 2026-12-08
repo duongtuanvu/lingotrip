@@ -7,6 +7,10 @@
 - Tiếp theo: tiếp tục P2 từ vựng với nội dung có kiểm tra. Không tính bản đồ hư cấu là tài liệu du lịch thực. Không deploy, AI OFF.
 - Cập nhật: 08/12/2026.
 
+## P2 · Đạt chỉ tiêu bản kiểm thử
+
+Bản 0.2.10 đạt 500 từ / 150 vật thể tương tác / 20 chủ đề, thêm 12 NPC và 26 bản thu có giấy phép. Đối chiếu 497 mục từ nguyên dạng và 3 cụm theo thành phần. Xem [báo cáo nghiệm thu P2](docs/phases/p2-completion/TEST_REPORT.md). Chưa xác minh điện thoại thật; chưa merge hoặc deploy.
+
 ## P2 · IN_PROGRESS
 
 Nhánh kế thừa P1: `feature/p2-vocabulary`. Checkpoint A có thẻ từ theo vật thể, Pinyin/dịch, lưu từ, tự luyện không mic và bộ lọc. 12 thẻ, 12 điểm (10 vật thể + 2 NPC), 11 chủ đề. Không đánh dấu hoàn thành trước khi đủ 500 từ được kiểm tra, 150 vật thể, 20 chủ đề và audio có căn cứ. Xem [kế hoạch](docs/phases/p2/PLAN.md) và [kiểm thử](docs/phases/p2/TEST_REPORT.md).

@@ -276,6 +276,270 @@
               "value": "Bảng hướng dẫn sân ga"
             }
           ]
+        },
+        {
+          "id": 12,
+          "name": "rail-network",
+          "type": "object",
+          "x": 308.8,
+          "y": 172.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Sơ đồ tuyến metro"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "carriage-guide",
+          "type": "object",
+          "x": 398.4,
+          "y": 188.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng cửa và ghế trên tàu"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "ticket-machine",
+          "type": "object",
+          "x": 137.6,
+          "y": 208.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Máy bán vé"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "priority-seats",
+          "type": "object",
+          "x": 280.0,
+          "y": 308.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Ghế ưu tiên trên sân ga"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "stair-sign",
+          "type": "object",
+          "x": 430.4,
+          "y": 307.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển lối cầu thang"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "ticket-control",
+          "type": "object",
+          "x": 105.6,
+          "y": 308.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Nút và màn hình máy vé"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "staff-counter",
+          "type": "object",
+          "x": 318.4,
+          "y": 257.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bàn nhân viên nhà ga"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "escalator-way",
+          "type": "object",
+          "x": 320.0,
+          "y": 328.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển chỉ hướng lên xuống"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "square-exit",
+          "type": "object",
+          "x": 32.0,
+          "y": 320.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển đường ra quảng trường"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "connectivity-info",
+          "type": "object",
+          "x": 32.0,
+          "y": 208.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng tín hiệu và mạng"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "assistance-alarm",
+          "type": "object",
+          "x": 480.0,
+          "y": 208.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng hỗ trợ khẩn"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
         }
       ]
     }
@@ -287,5 +551,5 @@
     }
   ],
   "nextlayerid": 3,
-  "nextobjectid": 12
+  "nextobjectid": 23
 }

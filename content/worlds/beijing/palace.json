@@ -235,6 +235,270 @@
               "value": "Bảng phòng trưng bày"
             }
           ]
+        },
+        {
+          "id": 10,
+          "name": "timeline-plaque",
+          "type": "object",
+          "x": 195.2,
+          "y": 294.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng dòng thời gian"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "art-table",
+          "type": "object",
+          "x": 392.0,
+          "y": 240.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bàn giới thiệu nghệ thuật"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "dining"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "display-cabinet",
+          "type": "object",
+          "x": 260.8,
+          "y": 204.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Tủ kính trưng bày"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "group-meeting",
+          "type": "object",
+          "x": 328.0,
+          "y": 363.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển tập trung đoàn"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "photo-rules",
+          "type": "object",
+          "x": 425.6,
+          "y": 344.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng lưu ý chụp ảnh"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "ceramics-case",
+          "type": "object",
+          "x": 168.0,
+          "y": 204.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Tủ đồ gốm sứ và đồng"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "materials-table",
+          "type": "object",
+          "x": 272.0,
+          "y": 403.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bàn mẫu gỗ, đá và kim loại"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "dining"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "palace-model",
+          "type": "object",
+          "x": 380.8,
+          "y": 395.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Mô hình cung điện"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "redgate"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "museum-shop",
+          "type": "object",
+          "x": 48.0,
+          "y": 400.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Quầy lưu niệm bảo tàng"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "pattern-plinth",
+          "type": "object",
+          "x": 48.0,
+          "y": 272.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bệ mẫu hoa văn hiện vật"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "craft-demo",
+          "type": "object",
+          "x": 128.0,
+          "y": 416.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bàn minh họa nghề thủ công"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "dining"
+            }
+          ]
         }
       ]
     }
@@ -246,5 +510,5 @@
     }
   ],
   "nextlayerid": 3,
-  "nextobjectid": 10
+  "nextobjectid": 21
 }

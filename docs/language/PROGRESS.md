@@ -22,3 +22,7 @@ Thêm 24 từ và 6 vật thể học; hai bản thu tiếng Phổ thông có gi
 ## P2 · Dịch vụ du lịch và nâng sức chứa
 
 Thêm 40 từ, 10 điểm học và 4 bản thu. Tổng 189 từ / 39 vật thể / 12 NPC / 20 chủ đề / 6 bản thu, trong đó 186 từ đã đối chiếu Pinyin theo mục từ. Khu sân bay tải đầy đủ qua phân trang. Xem [kiểm thử](../phases/p2-travel-services/TEST_REPORT.md).
+
+## P2 · Đủ chỉ tiêu học liệu
+
+Kiểm kê 0.2.10: 500 từ / 150 vật thể (không gồm 12 NPC) / 20 chủ đề / 26 clip thu thật có giấy phép. Đủ 12 cảnh; xem [báo cáo P2](../phases/p2-completion/TEST_REPORT.md).

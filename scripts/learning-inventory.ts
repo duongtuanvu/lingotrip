@@ -2,7 +2,10 @@ import { worldById } from "../packages/core/content.ts";
 import { vocabulary } from "../packages/core/vocabulary.ts";
 import { revisionKey } from "../packages/language/quality.ts";
 import { buildRelease, releaseInput } from "../packages/language/release.ts";
-import { verifyCedictPinyin } from "../packages/language/source-validation.ts";
+import {
+  verifyCedictComponents,
+  verifyCedictPinyin,
+} from "../packages/language/source-validation.ts";
 import type { Revision } from "../packages/language/model.ts";
 
 export async function inventory() {
@@ -77,6 +80,9 @@ export async function inventory() {
     topics: topics.size,
     pinnedPinyin: [...linkedWords.values()].filter(
       (term) => verifyCedictPinyin(term) === "MATCH",
+    ).length,
+    composedPinyin: [...linkedWords.values()].filter(
+      (term) => verifyCedictComponents(term) === "MATCH",
     ).length,
     termsWithRecordingReferences: recorded,
     remainingToTarget: {
