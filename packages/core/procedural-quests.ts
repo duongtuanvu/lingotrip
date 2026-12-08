@@ -1,0 +1,376 @@
+import { worldById } from "./content.ts";
+import { experienceOwnsWorld, type ExperienceId } from "./experiences.ts";
+import { gameRandom } from "./game-random.ts";
+import { distance, route, type Entity, type World } from "./world.ts";
+import type { GameEvent } from "./game-events.ts";
+
+const recoveryNames = {
+  paperBag: "chiếc túi giấy của quầy",
+  letter: "lá thư",
+  roomCard: "tấm thẻ phòng",
+} as const;
+const shoppingUnits = {
+  apple: "quả táo",
+  water: "chai nước",
+  umbrella: "chiếc ô",
+} as const;
+
+type CandidateBase = {
+  id: string;
+  version: number;
+  world: string;
+  npc: string;
+  skill: string;
+};
+export type QuestCandidate = CandidateBase &
+  (
+    | { kind: "recover"; prop: string; item: keyof typeof recoveryNames }
+    | { kind: "buy"; item: keyof typeof shoppingUnits; quantity: number }
+    | { kind: "directions"; portal: string }
+    | { kind: "challenge"; exercise: string }
+  );
+type Objective =
+  | { kind: "interact"; world: string; entityId: string }
+  | {
+      kind: "collect" | "give";
+      world: string;
+      itemId: string;
+      instanceId: string;
+      npcId?: string;
+    }
+  | {
+      kind: "buy";
+      world: string;
+      itemId: string;
+      vendorId: string;
+      min: number;
+    }
+  | { kind: "enter"; world: string; from: string }
+  | { kind: "answer"; world: string; exerciseId: string };
+
+export type ProceduralQuest = Readonly<{
+  id: string;
+  version: number;
+  experience: ExperienceId;
+  kind: QuestCandidate["kind"];
+  skill: string;
+  instruction: string;
+  rewardId: string;
+  objectives: readonly Readonly<Objective>[];
+}>;
+export type QuestResources = {
+  merchantOffers: Readonly<Record<string, readonly string[]>>;
+  recoverables: Readonly<
+    Record<string, Readonly<{ item: string; instanceId: string }>>
+  >;
+  exercises: Readonly<Record<string, readonly string[]>>;
+};
+const verified = new WeakSet<object>();
+const key = /^[a-z][a-z0-9-]{0,35}$/;
+const isKey = (input: unknown): input is string =>
+  typeof input === "string" && key.test(input);
+const number = (
+  input: unknown,
+  min: number,
+  max = Number.MAX_SAFE_INTEGER,
+): input is number =>
+  typeof input === "number" &&
+  Number.isSafeInteger(input) &&
+  input >= min &&
+  input <= max;
+const record = (input: unknown): input is Record<string, unknown> =>
+  !!input && typeof input === "object" && !Array.isArray(input);
+const ownerKey = (world: string, entity: string) => world + "/" + entity;
+
+function reachable(world: World, entity: Entity) {
+  // A solid prop is a target you approach, not a tile you stand on.
+  const end = route(world, world.spawn, entity, 0.95).at(-1) ?? world.spawn;
+  return distance(end, entity) <= 1.15;
+}
+
+export function buildQuestCatalog(
+  experience: ExperienceId,
+  candidates: readonly unknown[],
+  resources: QuestResources,
+): readonly ProceduralQuest[] {
+  if (!["beijing", "london"].includes(experience) || candidates.length > 1024)
+    return [];
+  const results: ProceduralQuest[] = [];
+  const ids = new Set<string>();
+  const mechanisms = new Set<string>();
+  for (const raw of candidates) {
+    if (
+      !record(raw) ||
+      !isKey(raw.id) ||
+      !number(raw.version, 1, 65535) ||
+      typeof raw.world !== "string" ||
+      !experienceOwnsWorld(experience, raw.world) ||
+      !isKey(raw.npc) ||
+      !isKey(raw.skill) ||
+      ids.has(raw.id)
+    )
+      continue;
+    const world = worldById.get(raw.world)!;
+    const npc = world.entities.find(
+      (e) => e.id === raw.npc && e.kind === "npc",
+    );
+    if (!npc?.label || !reachable(world, npc)) continue;
+    const prefix: Objective = {
+      kind: "interact",
+      world: world.id,
+      entityId: npc.id,
+    };
+    const objectives: Objective[] = [prefix];
+    let instruction: string;
+    if (
+      raw.kind === "recover" &&
+      isKey(raw.prop) &&
+      typeof raw.item === "string" &&
+      Object.hasOwn(recoveryNames, raw.item)
+    ) {
+      const item = raw.item as keyof typeof recoveryNames;
+      const found = world.entities.find(
+        (e) => e.id === raw.prop && e.kind === "object" && e.label,
+      );
+      const provision =
+        found && resources.recoverables[ownerKey(world.id, found.id)];
+      if (
+        !found?.label ||
+        !reachable(world, found) ||
+        provision?.item !== item ||
+        !isKey(provision.instanceId)
+      )
+        continue;
+      objectives.push({
+        kind: "interact",
+        world: world.id,
+        entityId: found.id,
+      });
+      objectives.push({
+        kind: "collect",
+        world: world.id,
+        itemId: item,
+        instanceId: provision.instanceId,
+      });
+      objectives.push({
+        kind: "give",
+        world: world.id,
+        itemId: item,
+        instanceId: provision.instanceId,
+        npcId: npc.id,
+      });
+      instruction = `Bạn hãy tìm ${recoveryNames[item]} gần ${found.label.toLocaleLowerCase("vi-VN")} rồi mang món đồ ấy đến cho ${npc.label}.`;
+    } else if (
+      raw.kind === "buy" &&
+      typeof raw.item === "string" &&
+      Object.hasOwn(shoppingUnits, raw.item) &&
+      number(raw.quantity, 1, 5)
+    ) {
+      const item = raw.item as keyof typeof shoppingUnits;
+      if (!resources.merchantOffers[ownerKey(world.id, npc.id)]?.includes(item))
+        continue;
+      objectives.push({
+        kind: "buy",
+        world: world.id,
+        itemId: item,
+        vendorId: npc.id,
+        min: raw.quantity,
+      });
+      instruction = `Bạn hãy mua đúng ${raw.quantity} ${shoppingUnits[item]} tại quầy của ${npc.label}.`;
+    } else if (raw.kind === "directions" && isKey(raw.portal)) {
+      const portal = world.entities.find(
+        (e) => e.kind === "portal" && e.id === raw.portal,
+      );
+      const target = portal?.target && worldById.get(portal.target);
+      if (
+        !portal ||
+        !target ||
+        target.id === world.id ||
+        !experienceOwnsWorld(experience, target.id) ||
+        !reachable(world, portal)
+      )
+        continue;
+      objectives.push({ kind: "enter", world: target.id, from: world.id });
+      instruction = `Bạn hãy hỏi ${npc.label} đường đến ${target.title}, rồi đi qua cổng dẫn tới đó.`;
+    } else if (
+      raw.kind === "challenge" &&
+      typeof raw.exercise === "string" &&
+      /^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,95}$/.test(raw.exercise) &&
+      resources.exercises[ownerKey(world.id, npc.id)]?.includes(raw.exercise)
+    ) {
+      objectives.push({
+        kind: "answer",
+        world: world.id,
+        exerciseId: raw.exercise,
+      });
+      instruction = `Bạn hãy nói chuyện với ${npc.label} và hoàn thành bài luyện được giao.`;
+    } else continue;
+    const signature = JSON.stringify(objectives);
+    if (mechanisms.has(signature)) continue;
+    mechanisms.add(signature);
+    ids.add(raw.id);
+    const quest: ProceduralQuest = Object.freeze({
+      id: raw.id,
+      kind: raw.kind,
+      experience,
+      version: raw.version,
+      skill: raw.skill,
+      instruction,
+      rewardId: "quest-" + raw.id + "-v" + raw.version,
+      objectives: Object.freeze(objectives.map((step) => Object.freeze(step))),
+    });
+    verified.add(quest);
+    results.push(quest);
+  }
+  return Object.freeze(
+    results.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+  );
+}
+
+export function chooseProceduralQuest(
+  catalog: readonly ProceduralQuest[],
+  seed: string,
+  options: {
+    experience: ExperienceId;
+    world: string;
+    skills?: readonly string[];
+    claimed?: readonly string[];
+  },
+): ProceduralQuest | undefined {
+  const available = catalog.filter(
+    (q) =>
+      verified.has(q) &&
+      q.experience === options.experience &&
+      q.objectives[0]?.world === options.world &&
+      !options.claimed?.includes(q.rewardId),
+  );
+  const relevant = options.skills?.length
+    ? available.filter((q) => options.skills?.includes(q.skill))
+    : [];
+  const pool = (relevant.length ? relevant : available).sort((a, b) =>
+    a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+  );
+  return pool.length ? pool[gameRandom(seed).integer(pool.length)] : undefined;
+}
+
+function matches(step: Objective, event: GameEvent) {
+  if (event.world !== step.world) return false;
+  switch (step.kind) {
+    case "interact":
+      return (
+        event.type === "PLAYER_INTERACT" &&
+        event.payload.entityId === step.entityId
+      );
+    case "collect":
+      return (
+        event.type === "PLAYER_COLLECT_ITEM" &&
+        event.payload.itemId === step.itemId &&
+        event.payload.instanceId === step.instanceId &&
+        event.payload.count === 1
+      );
+    case "give":
+      return (
+        event.type === "PLAYER_GIVE_ITEM" &&
+        event.payload.itemId === step.itemId &&
+        event.payload.npcId === step.npcId &&
+        event.payload.instanceId === step.instanceId &&
+        event.payload.count === 1
+      );
+    case "buy":
+      return (
+        event.type === "PLAYER_BUY_ITEM" &&
+        event.payload.itemId === step.itemId &&
+        event.payload.vendorId === step.vendorId &&
+        event.payload.count === step.min
+      );
+    case "enter":
+      return (
+        event.type === "PLAYER_ENTER_ZONE" &&
+        event.payload.previousWorld === step.from
+      );
+    case "answer":
+      return (
+        event.type === "PLAYER_CORRECT_ANSWER" &&
+        event.payload.exerciseId === step.exerciseId &&
+        !event.payload.assisted
+      );
+  }
+}
+
+export function playProceduralQuest(quest: ProceduralQuest, session: string) {
+  if (!verified.has(quest) || !/^[a-z0-9][a-zA-Z0-9-]{0,63}$/.test(session))
+    throw new TypeError("Invalid quest session");
+  const evidence: GameEvent[] = [];
+  let status: "active" | "completed" | "cancelled" = "active";
+  function accept(event: GameEvent) {
+    if (
+      status !== "active" ||
+      event?.session !== session ||
+      event.experience !== quest.experience ||
+      typeof event.id !== "string" ||
+      !number(event.sequence, (evidence.at(-1)?.sequence ?? 0) + 1) ||
+      evidence.some((item) => item.id === event.id) ||
+      !matches(quest.objectives[evidence.length], event)
+    )
+      return false;
+    evidence.push(structuredClone(event));
+    if (evidence.length === quest.objectives.length) status = "completed";
+    return true;
+  }
+  return {
+    accept,
+    cancel: () => {
+      if (status !== "active") return false;
+      status = "cancelled";
+      return true;
+    },
+    view: () => ({
+      status,
+      completed: evidence.length,
+      total: quest.objectives.length,
+      next: quest.objectives[evidence.length],
+      // This is a claim key, not a grant. The inventory ledger executes it once.
+      rewardId: status === "completed" ? quest.rewardId : undefined,
+    }),
+    snapshot: () => ({
+      version: 1,
+      quest: quest.id,
+      definitionVersion: quest.version,
+      session,
+      experience: quest.experience,
+      objectiveKey: JSON.stringify(quest.objectives),
+      cancelled: status === "cancelled",
+      evidence: structuredClone(evidence),
+    }),
+  };
+}
+
+export function restoreProceduralQuest(
+  quest: ProceduralQuest,
+  session: string,
+  input: unknown,
+) {
+  if (
+    !verified.has(quest) ||
+    !record(input) ||
+    input.version !== 1 ||
+    input.quest !== quest.id ||
+    input.definitionVersion !== quest.version ||
+    input.experience !== quest.experience ||
+    input.session !== session ||
+    input.objectiveKey !== JSON.stringify(quest.objectives) ||
+    typeof input.cancelled !== "boolean" ||
+    !Array.isArray(input.evidence) ||
+    input.evidence.length > quest.objectives.length
+  )
+    return;
+  const run = playProceduralQuest(quest, session);
+  try {
+    for (const event of input.evidence)
+      if (!run.accept(event as GameEvent)) return;
+  } catch {
+    return;
+  }
+  if (input.cancelled && !run.cancel()) return;
+  return run;
+}

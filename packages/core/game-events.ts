@@ -6,12 +6,24 @@ export type GameEventPayloads = {
   PLAYER_NEAR_NPC: { npcId: string };
   PLAYER_INTERACT: { entityId: string };
   PLAYER_IDLE: { durationTicks: number };
-  PLAYER_COLLECT_ITEM: { itemId: string; actionId: string; count: number };
+  PLAYER_COLLECT_ITEM: {
+    itemId: string;
+    actionId: string;
+    count: number;
+    instanceId?: string;
+  };
+  PLAYER_BUY_ITEM: {
+    itemId: string;
+    actionId: string;
+    vendorId: string;
+    count: number;
+  };
   PLAYER_GIVE_ITEM: {
     itemId: string;
     actionId: string;
     npcId: string;
     count: number;
+    instanceId?: string;
   };
   PLAYER_WRONG_ANSWER: {
     exerciseId: string;
@@ -72,7 +84,14 @@ type Options = {
   onListenerError?: (error: unknown) => void;
 };
 const validId = /^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,95}$/;
-type Field = "id" | "count" | "boolean" | "minute" | "world" | "optional-world";
+type Field =
+  | "id"
+  | "optional-id"
+  | "count"
+  | "boolean"
+  | "minute"
+  | "world"
+  | "optional-world";
 const answers = {
   exerciseId: "id",
   skillId: "id",
@@ -86,12 +105,24 @@ const shapes: {
   PLAYER_NEAR_NPC: { npcId: "id" },
   PLAYER_INTERACT: { entityId: "id" },
   PLAYER_IDLE: { durationTicks: "count" },
-  PLAYER_COLLECT_ITEM: { itemId: "id", actionId: "id", count: "count" },
+  PLAYER_COLLECT_ITEM: {
+    itemId: "id",
+    actionId: "id",
+    count: "count",
+    instanceId: "optional-id",
+  },
+  PLAYER_BUY_ITEM: {
+    itemId: "id",
+    actionId: "id",
+    vendorId: "id",
+    count: "count",
+  },
   PLAYER_GIVE_ITEM: {
     itemId: "id",
     actionId: "id",
     npcId: "id",
     count: "count",
+    instanceId: "optional-id",
   },
   PLAYER_WRONG_ANSWER: answers,
   PLAYER_CORRECT_ANSWER: answers,
@@ -128,7 +159,11 @@ function validPayload(
   if (Object.keys(data).some((key) => !Object.hasOwn(shape, key))) return false;
   return Object.entries(shape).every(([key, rule]) => {
     const value = data[key];
-    if (rule === "id") return typeof value === "string" && validId.test(value);
+    if (rule === "id" || rule === "optional-id")
+      return (
+        (rule === "optional-id" && value === undefined) ||
+        (typeof value === "string" && validId.test(value))
+      );
     if (rule === "boolean") return typeof value === "boolean";
     if (rule === "world" || rule === "optional-world")
       return (

@@ -87,7 +87,12 @@ export function createJourneySignals(experience: ExperienceId, serial: string) {
         emit(
           {
             type: "PLAYER_COLLECT_ITEM",
-            payload: { itemId: item, actionId, count: 1 },
+            payload: {
+              itemId: item,
+              actionId,
+              count: 1,
+              instanceId: "market-paper-bag",
+            },
           },
           actionId,
         );
@@ -95,7 +100,13 @@ export function createJourneySignals(experience: ExperienceId, serial: string) {
         emit(
           {
             type: "PLAYER_GIVE_ITEM",
-            payload: { itemId: item, actionId, npcId: helper, count: 1 },
+            payload: {
+              itemId: item,
+              actionId,
+              npcId: helper,
+              count: 1,
+              instanceId: "market-paper-bag",
+            },
           },
           actionId,
         );
