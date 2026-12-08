@@ -1,3 +1,4 @@
+import { marketAppleOffer, marketAppleStock } from "./market-shop.ts";
 import { marketQuestRewardIds } from "./market-quest.ts";
 import type { ExperienceId } from "../../../packages/core/experiences.ts";
 import {
@@ -97,6 +98,7 @@ export function openAdventureInventory(
     step: Exclude<MarketStep, "idle">,
     actionId: string,
   ) => void,
+  onMarketPurchase?: (actionId: string, quantity: number) => void,
 ) {
   const key = `lingotrip:rpg:inventory:${experience}:v1`;
   let durable = !!storage;
@@ -156,6 +158,56 @@ export function openAdventureInventory(
   persist();
 
   return {
+    canBuyMarketApples: (quantity: number) =>
+      experience === "beijing" &&
+      Number.isSafeInteger(quantity) &&
+      quantity >= 1 &&
+      quantity <= 5 &&
+      marketAppleStock(state.stock) >= quantity &&
+      state.stock.fen >= quantity * marketAppleOffer.unitFen,
+    buyMarketApples: (quantity: number) => {
+      const offer = marketAppleOffer;
+      if (
+        experience !== "beijing" ||
+        !Number.isSafeInteger(quantity) ||
+        quantity < 1 ||
+        quantity > 5 ||
+        marketAppleStock(state.stock) < quantity ||
+        state.stock.fen < quantity * offer.unitFen
+      )
+        return false;
+      let staged = state.stock;
+      if (!staged.applied.includes(offer.stockAction)) {
+        const seed = transactInventory(staged, {
+          id: offer.stockAction,
+          type: "grant",
+          line: {
+            kind: "stack",
+            item: offer.item,
+            owner: offer.owner,
+            count: offer.startingStock,
+          },
+        });
+        if (!seed.ok) return false;
+        staged = seed.state;
+      }
+      const actionId =
+        "market-apple-buy-" +
+        staged.applied.filter((key) => key.startsWith("market-apple-buy-"))
+          .length;
+      const result = transactInventory(staged, {
+        id: actionId,
+        type: "buy",
+        merchant: offer.owner,
+        priceFen: quantity * offer.unitFen,
+        item: { kind: "stack", item: offer.item, count: quantity },
+      });
+      if (!result.ok) return false;
+      state = { ...state, stock: result.state };
+      persist();
+      onMarketPurchase?.(actionId, quantity);
+      return true;
+    },
     claimMarketPostcard: (rewardId: string) => {
       if (experience !== "beijing" || !marketQuestRewardIds.has(rewardId))
         return false;

@@ -169,3 +169,44 @@ test("the market conversation quest requires its real scenario and pays once", (
     1,
   );
 });
+
+test("buying apples uses the authored price, finite stock and exact quest quantity", () => {
+  const b = createJourneySignals("beijing", "visit");
+  const profile = fresh("market");
+  let stock: InventoryState | undefined;
+  const i = openAdventureInventory(
+    profile,
+    "beijing",
+    undefined,
+    (state) => {
+      stock = state;
+    },
+    undefined,
+    b.marketPurchase,
+  )!;
+  const p = createMarketQuest(
+    undefined,
+    () => "visit",
+    i.claimMarketPostcard,
+    () => {},
+    undefined,
+    () => i.canBuyMarketApples(2),
+  );
+  b.subscribe(p.observe);
+  b.visit("market", profile.position);
+  assert.ok(p.accept("market", "buy"));
+  b.interact("sun");
+  assert.equal(i.buyMarketApples(1.5), false);
+  assert.ok(i.buyMarketApples(1));
+  assert.equal(p.view("market").status, "active");
+  assert.ok(i.buyMarketApples(2));
+  assert.equal(p.view("market").status, "completed");
+  assert.equal(stock?.fen, 29400);
+  assert.equal(
+    inspectInventory(stock!).filter(({ line }) => line.item === "postcard")
+      .length,
+    1,
+  );
+  assert.ok(i.buyMarketApples(5));
+  assert.equal(i.buyMarketApples(1), false);
+});

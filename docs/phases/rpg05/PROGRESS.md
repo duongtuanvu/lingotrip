@@ -7,3 +7,5 @@
 - B03: tìm và trả túi giấy được nối với kho đồ và NPC Tiểu Hà; mở tiếp thử thách/bán hàng và pool lớn hơn ở các batch sau.
 - B03 đã merge bằng kiểm thử local qua [PR #49](https://github.com/duongtuanvu/lingotrip/pull/49) ở `bc0153a`.
 - B04 nối hai nhiệm vụ hội thoại có tài nguyên xác minh từ registry, vẫn chưa đạt mốc 100 biến thể.
+- B04 đã merge qua [PR #50](https://github.com/duongtuanvu/lingotrip/pull/50) tại `e478f97` sau test local.
+- B05: quầy và nhiệm vụ mua thật vào UI. Chưa xác nhận merge; mục tiêu 100 biến thể vẫn mở.

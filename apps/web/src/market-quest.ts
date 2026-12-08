@@ -11,7 +11,7 @@ import {
 import type { GameEvent } from "../../../packages/core/game-events.ts";
 
 const catalog = buildQuestCatalog("beijing", data, {
-  merchantOffers: {},
+  merchantOffers: { "market/sun": ["apple"] },
   conversations: Object.fromEntries(
     conversationStops.map((entry) => [
       entry.world + "/" + entry.npc,
@@ -43,6 +43,7 @@ export type MarketQuestView = {
   status: "idle" | "active" | "completed" | "cancelled";
   canAccept: boolean;
   canPractice: boolean;
+  canShop: boolean;
   postcard: boolean;
 };
 export function createMarketQuest(
@@ -51,6 +52,7 @@ export function createMarketQuest(
   grantPostcard: (rewardId: string) => boolean,
   notify: () => void,
   marketStep: () => MarketStep = () => "idle",
+  canShop: () => boolean = () => false,
 ) {
   let quest: ProceduralQuest | undefined;
   let run: Run | undefined;
@@ -122,13 +124,16 @@ export function createMarketQuest(
     return claimed;
   }
   if (run?.view().status === "completed") reward();
-  const select = (world: string, conversation = false) =>
+  const select = (world: string, mode: boolean | "buy" = false) =>
     chooseProceduralQuest(
       catalog.filter((q) =>
-        conversation
-          ? q.kind === "conversation"
-          : q.kind !== "conversation" &&
-            (q.kind !== "recover" || marketStep() === "search"),
+        mode === "buy"
+          ? q.kind === "buy" && canShop()
+          : mode
+            ? q.kind === "conversation"
+            : q.kind !== "conversation" &&
+              q.kind !== "buy" &&
+              (q.kind !== "recover" || marketStep() === "search"),
       ),
       "market-route-" + nonce,
       {
@@ -147,17 +152,19 @@ export function createMarketQuest(
         ...(status?.status === "active"
           ? {
               next:
-                status.next?.kind === "conversation"
-                  ? "Bạn hãy hoàn thành cuộc hội thoại với nhân vật."
-                  : status.next?.kind === "collect"
-                    ? "Bạn hãy nhặt chiếc túi giấy cạnh lối đi."
-                    : status.next?.kind === "give"
-                      ? "Bạn hãy mang chiếc túi giấy về cho Tiểu Hà."
-                      : status.next?.kind === "interact"
-                        ? quest?.kind === "recover"
-                          ? "Bạn hãy nói chuyện với Tiểu Hà."
-                          : "Bạn hãy nói chuyện với người chỉ đường."
-                        : "Bạn hãy đi qua cổng được chỉ.",
+                status.next?.kind === "buy"
+                  ? "Bạn hãy mua đúng hai quả táo ở quầy của Tôn Mỹ."
+                  : status.next?.kind === "conversation"
+                    ? "Bạn hãy hoàn thành cuộc hội thoại với nhân vật."
+                    : status.next?.kind === "collect"
+                      ? "Bạn hãy nhặt chiếc túi giấy cạnh lối đi."
+                      : status.next?.kind === "give"
+                        ? "Bạn hãy mang chiếc túi giấy về cho Tiểu Hà."
+                        : status.next?.kind === "interact"
+                          ? quest?.kind === "recover"
+                            ? "Bạn hãy nói chuyện với Tiểu Hà."
+                            : "Bạn hãy nói chuyện với người chỉ đường."
+                          : "Bạn hãy đi qua cổng được chỉ.",
             }
           : {}),
         canAccept:
@@ -168,17 +175,21 @@ export function createMarketQuest(
           status?.status !== "active" &&
           (status?.status !== "completed" || claimed) &&
           !!select(world, true),
+        canShop:
+          status?.status !== "active" &&
+          (status?.status !== "completed" || claimed) &&
+          !!select(world, "buy"),
         postcard: claimed,
       };
     },
-    accept(world: string, conversation = false) {
+    accept(world: string, mode: boolean | "buy" = false) {
       if (
         run?.view().status === "active" ||
         (run?.view().status === "completed" && !claimed) ||
         nonce >= 10000
       )
         return false;
-      const chosen = select(world, conversation);
+      const chosen = select(world, mode);
       if (!chosen) return false;
       quest = chosen;
       nonce++;

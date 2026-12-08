@@ -387,3 +387,45 @@ test("conversation quest rewards only an existing successful dialogue branch", a
     page.getByText("Bưu thiếp khu phố", { exact: true }),
   ).toHaveCount(1);
 });
+
+test("a purchase quest requires the correct quantity in a real inventory transaction", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
+  await quests.click();
+  const local = page.getByRole("region", { name: "Nhiệm vụ quanh đây" });
+  await local.getByRole("button", { name: "Nhận nhiệm vụ mua táo" }).click();
+  await expect(local).toContainText("2 quả táo");
+  await close(page);
+  await nearby(page).click();
+  await page.getByRole("button", { name: "Tôn Mỹ", exact: true }).click();
+  await page.getByText("Mở quầy trái cây", { exact: true }).click();
+  const buy = page.getByRole("button", { name: "Mua táo", exact: true });
+  await buy.click();
+  await expect(
+    page.getByText("Bạn đã mua 1 quả táo và cất vào hành lý."),
+  ).toBeVisible();
+  await page.getByRole("combobox", { name: "Số quả táo" }).selectOption("2");
+  await buy.click();
+  await expect(
+    page.getByText("Bạn đã mua 2 quả táo và cất vào hành lý."),
+  ).toBeVisible();
+  await close(page);
+  await quests.click();
+  await expect(local).toContainText("nhận một bưu thiếp khu phố");
+  await close(page);
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  const items = page.getByRole("list", { name: "Vật phẩm mang theo" });
+  await expect(items.filter({ hasText: "Quả táo" })).toContainText("3");
+  await expect(
+    items.getByText("Bưu thiếp khu phố", { exact: true }),
+  ).toHaveCount(1);
+  await expect(page.getByRole("dialog")).toContainText("294 CNY");
+});

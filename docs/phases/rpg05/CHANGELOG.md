@@ -4,3 +4,4 @@
 - B02 mở hai tuyến chỉ đường ở chợ/Hutong, có nhận nhiệm vụ, hint đúng NPC, qua cổng, tải lại và bưu thiếp không nhận lặp.
 - B03 nối cơ chế tìm–trả với túi giấy và NPC động thực tế; không nhân đôi vật phẩm, bước chơi hoặc thưởng.
 - B04 thêm nhiệm vụ theo kết quả hội thoại có sẵn ở chợ và Hutong.
+- B05 thêm quầy táo hữu hạn, giao dịch kho đồ/ví và nhiệm vụ mua đúng số quả.
