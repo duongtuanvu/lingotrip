@@ -2,10 +2,10 @@ import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 const items = (await readdir("dist", { recursive: true, withFileTypes: true }))
   .filter((e) => e.isFile())
-  .map(
-    (e) =>
-      `/${e.parentPath.replace(/^.*?dist\/?/, "")}${e.parentPath.endsWith("dist") ? "" : "/"}${e.name}`,
-  )
+  .map((e) => {
+    const parent = e.parentPath.replaceAll("\\", "/");
+    return `/${parent.replace(/^.*?dist\/?/, "")}${parent.endsWith("dist") ? "" : "/"}${e.name}`;
+  })
   .filter((p) => !p.endsWith("/sw.js"))
   .sort();
 const build = createHash("sha256");

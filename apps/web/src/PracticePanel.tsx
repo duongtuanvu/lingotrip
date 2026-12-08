@@ -1,5 +1,5 @@
 import type { Experience } from "../../../packages/core/experiences.ts";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { worldById } from "../../../packages/core/content.ts";
 import { conversationStops } from "../../../packages/language/conversation-registry.ts";
 import {
@@ -32,6 +32,23 @@ const dateLabel = new Intl.DateTimeFormat("vi-VN", {
   timeStyle: "short",
 });
 
+function scrambleIndices(count: number, seedKey: string) {
+  const order = Array.from({ length: count }, (_, i) => i);
+  if (count <= 1) return order;
+  let hash = 2166136261;
+  for (let i = 0; i < seedKey.length; i++) {
+    hash ^= seedKey.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  for (let i = count - 1; i > 0; i--) {
+    hash = (Math.imul(hash, 1664525) + 1013904223) >>> 0;
+    const j = hash % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  if (order.every((v, i) => v === i)) order.reverse();
+  return order;
+}
+
 function WordRound({
   word,
   mode,
@@ -57,6 +74,10 @@ function WordRound({
   }>();
   const graded = useRef(false);
   const pieces = mode === "assemble" ? assemblyFor(word) : undefined;
+  const pieceOrder = useMemo(
+    () => (pieces ? scrambleIndices(pieces.length, word.id) : []),
+    [pieces, word.id],
+  );
   const kind = mode === "listen" || mode === "translate" ? mode : "read";
   const options =
     mode !== "assemble" && mode !== "flash"
@@ -77,19 +98,31 @@ function WordRound({
       {flash ? (
         <>
           <p>Bạn hãy nhớ nghĩa tiếng Việt của từ {language} dưới đây.</p>
-          <strong className="hanzi" lang={word.locale}>
-            {word.zh}
-          </strong>
+          <div className="flash-card">
+            <strong
+              className={
+                word.locale.startsWith("en-") ? "hanzi english-lemma" : "hanzi"
+              }
+              lang={word.locale}
+            >
+              {word.zh}
+            </strong>
+          </div>
           {!revealed && (
-            <button type="button" onClick={() => setRevealed(true)}>
+            <button
+              type="button"
+              className="primary"
+              onClick={() => setRevealed(true)}
+            >
               Lật thẻ xem nghĩa
             </button>
           )}
           {revealed && !result && (
             <>
-              <p>
-                <strong>{word.vi}</strong> · {word.pinyin}
-              </p>
+              <div className="flash-card">
+                <p className="word-meaning">{word.vi}</p>
+                {word.pinyin && <p className="pinyin">{word.pinyin}</p>}
+              </div>
               <p>Bạn có nhớ đúng nghĩa trước khi lật thẻ không?</p>
               <div className="practice-actions">
                 <button type="button" onClick={() => grade(false)}>
@@ -114,17 +147,29 @@ function WordRound({
           </p>
           {!result && (
             <>
-              <p
+              <div
                 className="practice-selection"
                 lang={word.locale}
                 aria-live="polite"
               >
                 {selected.length
-                  ? selected.map((i) => pieces[i]).join(" ")
+                  ? selected.map((idx, pos) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        className="piece-chip"
+                        aria-label={`Bỏ ${pieces[idx]}`}
+                        onClick={() =>
+                          setSelected(selected.filter((_, p) => p !== pos))
+                        }
+                      >
+                        {pieces[idx]} ×
+                      </button>
+                    ))
                   : "Bạn chưa chọn phần câu nào."}
-              </p>
+              </div>
               <div className="practice-actions">
-                {[...pieces.keys()].reverse().map((i) => (
+                {pieceOrder.map((i) => (
                   <button
                     type="button"
                     key={i}
@@ -179,11 +224,22 @@ function WordRound({
               onStarted={() => setHeard(true)}
             />
           ) : mode === "translate" ? (
-            <strong>{word.vi}</strong>
+            <div className="flash-card">
+              <strong className="word-meaning">{word.vi}</strong>
+            </div>
           ) : (
-            <strong className="hanzi" lang={word.locale}>
-              {word.zh}
-            </strong>
+            <div className="flash-card">
+              <strong
+                className={
+                  word.locale.startsWith("en-")
+                    ? "hanzi english-lemma"
+                    : "hanzi"
+                }
+                lang={word.locale}
+              >
+                {word.zh}
+              </strong>
+            </div>
           )}
           {!result && (
             <div className="practice-choices">
@@ -204,7 +260,11 @@ function WordRound({
       )}
       {result && (
         <>
-          <div className="conversation-feedback" role="status">
+          <div
+            className="conversation-feedback"
+            data-pass={result.pass ? "true" : "false"}
+            role="status"
+          >
             <p>
               <strong>
                 {result.pass ? "Bạn đã nhớ đúng." : "Bạn cần xem lại mục này."}
@@ -294,36 +354,50 @@ export function PracticePanel({
       : queue;
   const stop = scenarios.find((s) => s.scenario.id === story);
   const activeWord = active ? words.get(active) : undefined;
+  const visibleModes = modes.filter(
+    ([id]) =>
+      experience.id === "beijing" || (id !== "assemble" && id !== "story"),
+  );
+  function chooseMode(next: Mode) {
+    setMode(next);
+    setActive(undefined);
+    setClock(Date.now());
+  }
+  const totalSession = reviewed + deck.length;
   return (
     <>
-      <div className="eyebrow">LUYỆN TẬP VÀ GHI NHỚ</div>
-      <h2 id="panel-title">Ôn tập</h2>
-      <button type="button" onClick={onBack}>
-        Về sổ từ
-      </button>
+      <div className="word-actions">
+        <button type="button" onClick={onBack}>
+          Về sổ từ
+        </button>
+      </div>
+      <div
+        className="practice-mode-chips"
+        role="group"
+        aria-label="Chọn nhanh chế độ ôn"
+      >
+        {visibleModes.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={mode === id}
+            onClick={() => chooseMode(id)}
+          >
+            {id === "translate" ? "Dịch sang " + experience.language : label}
+          </button>
+        ))}
+      </div>
       <label className="filter-word">
         Cách ôn
         <select
           value={mode}
-          onChange={(e) => {
-            setMode(e.target.value as Mode);
-            setActive(undefined);
-            setClock(Date.now());
-          }}
+          onChange={(e) => chooseMode(e.target.value as Mode)}
         >
-          {modes
-            .filter(
-              ([id]) =>
-                experience.id === "beijing" ||
-                (id !== "assemble" && id !== "story"),
-            )
-            .map(([id, label]) => (
-              <option key={id} value={id}>
-                {id === "translate"
-                  ? "Dịch sang " + experience.language
-                  : label}
-              </option>
-            ))}
+          {visibleModes.map(([id, label]) => (
+            <option key={id} value={id}>
+              {id === "translate" ? "Dịch sang " + experience.language : label}
+            </option>
+          ))}
         </select>
       </label>
       {mode === "story" ? (
@@ -347,6 +421,7 @@ export function PracticePanel({
             <ConversationCard
               key={story}
               scenario={stop.scenario}
+              locale={experience.locale}
               npcLabel={
                 worldById
                   .get(stop.world)
@@ -374,6 +449,14 @@ export function PracticePanel({
               <strong>{reviewed}</strong> lượt ôn trong phiên
             </span>
           </p>
+          {totalSession > 0 && (
+            <div className="practice-progress">
+              <span>
+                Tiến độ phiên ôn: {reviewed}/{totalSession}
+              </span>
+              <progress value={reviewed} max={totalSession} />
+            </div>
+          )}
           {!storageOk && (
             <p role="status">
               Không lưu được lịch ôn trên thiết bị. Kết quả chỉ có trong phiên
@@ -433,7 +516,7 @@ export function PracticePanel({
               ) : (
                 <button
                   type="button"
-                  className="primary"
+                  className="primary dialog-footer-cta"
                   onClick={() => setActive(deck[0])}
                 >
                   Ôn từ tới hạn

@@ -7,14 +7,23 @@ import {
   type ConversationChoice,
 } from "../../../packages/language/conversation.ts";
 
+type HistoryItem = {
+  npcZh: string;
+  npcVi: string;
+  choiceZh: string;
+  choiceVi: string;
+};
+
 export function ConversationCard({
   scenario,
   npcLabel,
+  locale = "zh-Hans-CN",
   onComplete,
   onQuest,
 }: {
   scenario: Conversation;
   npcLabel: string;
+  locale?: string;
   onComplete?: () => string | undefined;
   onQuest?: () => void;
 }) {
@@ -22,6 +31,7 @@ export function ConversationCard({
     nodeId: string;
     last?: ConversationChoice;
     questFeedback?: string;
+    history: HistoryItem[];
   }>();
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
@@ -45,7 +55,7 @@ export function ConversationCard({
         <button
           type="button"
           className="primary"
-          onClick={() => setTurn({ nodeId: scenario.start })}
+          onClick={() => setTurn({ nodeId: scenario.start, history: [] })}
         >
           Bắt đầu hội thoại
         </button>
@@ -53,17 +63,14 @@ export function ConversationCard({
     );
 
   const node = scenario.nodes[turn.nodeId];
+  const langTag = locale === "zh-Hans-CN" ? "zh-Hans" : locale;
   const replay = (
     <ListeningDisclosure title="Nghe lại lượt nói" key={turn.nodeId}>
-      <LocalListening
-        text={node.npc.zh}
-        locale="zh-Hans-CN"
-        label="lời nhân vật"
-      />
+      <LocalListening text={node.npc.zh} locale={locale} label="lời nhân vật" />
       {turn.last && (
         <LocalListening
           text={turn.last.zh}
-          locale="zh-Hans-CN"
+          locale={locale}
           label="câu bạn đã chọn"
         />
       )}
@@ -71,13 +78,34 @@ export function ConversationCard({
   );
   return (
     <section className="word-card conversation" aria-label={scenario.title}>
+      {turn.history.length > 0 && (
+        <div
+          className="conversation-transcript"
+          aria-label="Lịch sử lượt nói trước"
+        >
+          {turn.history.map((item, idx) => (
+            <div key={idx} className="dialog-stack">
+              <div className="chat-bubble npc">
+                <b lang={langTag}>{item.npcZh}</b>
+                <small>{item.npcVi}</small>
+              </div>
+              <div className="chat-bubble user">
+                <b lang={langTag}>{item.choiceZh}</b>
+                <small>{item.choiceVi}</small>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       <h3 ref={heading} tabIndex={-1}>
         {"choices" in node ? "Đến lượt bạn trả lời" : node.titleVi}
       </h3>
-      <p>
-        <b>{npcLabel}:</b> <span lang="zh-Hans">{node.npc.zh}</span>
-      </p>
-      <p>{node.npc.vi}</p>
+      <div className="conversation-active-line">
+        <p>
+          <b>{npcLabel}:</b> <span lang={langTag}>{node.npc.zh}</span>
+        </p>
+        <p>{node.npc.vi}</p>
+      </div>
       {"choices" in node ? (
         <>
           <p>{node.promptVi}</p>
@@ -103,17 +131,26 @@ export function ConversationCard({
                     nodeId: selected.next,
                     last: selected,
                     questFeedback,
+                    history: [
+                      ...turn.history,
+                      {
+                        npcZh: node.npc.zh,
+                        npcVi: node.npc.vi,
+                        choiceZh: selected.zh,
+                        choiceVi: selected.vi,
+                      },
+                    ],
                   });
                 }}
               >
-                <span lang="zh-Hans">{choice.zh}</span>
+                <span lang={langTag}>{choice.zh}</span>
                 <small>{choice.vi}</small>
               </button>
             ))}
           </div>
           {replay}
           {turn.last && (
-            <details className="conversation-feedback">
+            <details className="conversation-feedback" data-pass="true">
               <summary>Vì sao câu vừa rồi phù hợp?</summary>
               <p>{turn.last.feedbackVi}</p>
             </details>
@@ -122,7 +159,12 @@ export function ConversationCard({
       ) : (
         <>
           {turn.last && (
-            <p className="conversation-feedback">{turn.last.feedbackVi}</p>
+            <p
+              className="conversation-feedback"
+              data-pass={node.outcome === "complete" ? "true" : "false"}
+            >
+              {turn.last.feedbackVi}
+            </p>
           )}
           <p>{node.summaryVi}</p>
           {replay}
@@ -141,7 +183,7 @@ export function ConversationCard({
           <button
             className="primary"
             type="button"
-            onClick={() => setTurn({ nodeId: scenario.start })}
+            onClick={() => setTurn({ nodeId: scenario.start, history: [] })}
           >
             {node.outcome === "retry" ? "Thử lại" : "Chơi lại hội thoại"}
           </button>

@@ -11,10 +11,12 @@ import { LocalListening } from "./LocalListening.tsx";
 import { PracticePanel } from "./PracticePanel.tsx";
 import { QuestPanel } from "./QuestPanel.tsx";
 import { loadQuests, saveQuests } from "./quest-save.ts";
+import { loadReviews } from "./review-save.ts";
 import {
   finishQuestGoal,
   selectQuest,
   nextGoal,
+  questPath,
   type QuestProgress,
 } from "../../../packages/language/quests.ts";
 import { ConversationCard } from "./ConversationCard.tsx";
@@ -26,16 +28,10 @@ import { loadStudy, persistStudy, updateStudy, type Study } from "./study.ts";
 import { normalizeWordSearch } from "../../../packages/language/search.ts";
 import { useReleasedLanguage } from "./released-language.ts";
 import { TripMap } from "./TripMap.tsx";
-import { stickVector } from "./mobile-controls.ts";
 import { WorldAmbience } from "./WorldAmbience.tsx";
 import { atmosphereFor, worldNote } from "./world-atmosphere.ts";
 import { getChibi } from "./chibi-art.ts";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent as ReactPointer,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { isBeijingWorld, worldById } from "../../../packages/core/content.ts";
 import {
@@ -50,7 +46,18 @@ import { type Entity, type Point } from "../../../packages/core/world.ts";
 import { restore, persist } from "./save.ts";
 import type { createGame } from "./scene.ts";
 import "./styles.css";
-const names = ["Gạch nung", "Rêu non", "Chạng vạng", "Nam", "Nữ"];
+
+const avatarNames: Record<(typeof avatars)[number], string> = {
+  player: "Gạch nung",
+  "player-moss": "Rêu non",
+  "player-dusk": "Chạng vạng",
+  "traveler-male": "Nam",
+  "traveler-female": "Nữ",
+};
+
+const chibiAvatars = ["traveler-female", "traveler-male"] as const;
+const classicAvatars = ["player", "player-moss", "player-dusk"] as const;
+
 type Panel =
   | "profile"
   | "journal"
@@ -61,6 +68,17 @@ type Panel =
   | "quests"
   | "map"
   | "bag";
+
+type DialogTab = "all" | "talk" | "vocab" | "exercise";
+
+const widePanels = new Set<Panel>([
+  "nearby",
+  "quests",
+  "map",
+  "vocabulary",
+  "practice",
+]);
+
 function ClayPortrait({
   look,
   className = "",
@@ -87,12 +105,16 @@ function ClayPortrait({
     />
   );
 }
-function Icon({ name, size = 20 }: { name: string; size?: number }) {
+
+function Icon({ name, size = 19 }: { name: string; size?: number }) {
   const paths: Record<string, string> = {
     compass: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20Zm4 6-2 6-6 2 2-6 6-2Z",
     profile:
       "M20 21H4v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2ZM12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8Z",
     journal: "M4 19V5a2 2 0 0 1 2-2h13v17H7a3 3 0 0 0-3 1m3-5h12M8 7h7m-7 4h5",
+    stamp:
+      "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 5a4 4 0 1 0 8 0 4 4 0 1 0-8 0Zm1 7h6",
+    bag: "M6 8h12l1 12H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2",
     quest: "M7 3h10v18l-5-3-5 3V3Zm3 6h4m-4 4h4",
     settings: "M5 6h14M5 12h14M5 18h14M9 4v4m6 2v4M9 16v4",
     full: "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5",
@@ -109,7 +131,7 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.65"
+      strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -118,6 +140,7 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
     </svg>
   );
 }
+
 function MiniMap({ profile }: { profile: Profile }) {
   const w = worldById.get(profile.world)!;
   const dot = (p: Point) => ({
@@ -133,24 +156,30 @@ function MiniMap({ profile }: { profile: Profile }) {
         width="100"
         height="62"
         rx="8"
-        fill="#355a83"
-        stroke="#80a9d2"
+        fill="#223846"
+        stroke="#7fb5ac"
         strokeWidth="1.5"
       />
       {w.entities
         .filter((e) => e.label)
         .map((e) => {
           const p = dot(e);
-          return <circle key={e.id} cx={p.x} cy={p.y} r="2.5" fill="#8ccafa" />;
+          const fill =
+            e.kind === "npc"
+              ? "#ffcf78"
+              : e.kind === "portal"
+                ? "#7cc4ff"
+                : "#5eead4";
+          return <circle key={e.id} cx={p.x} cy={p.y} r="2.5" fill={fill} />;
         })}
-      <circle cx={here.x} cy={here.y} r="6" fill="#9be8fa" opacity=".22" />
+      <circle cx={here.x} cy={here.y} r="6" fill="#f6c478" opacity=".28" />
       <circle
         cx={here.x}
         cy={here.y}
         r="3.5"
-        fill="#c5efff"
-        stroke="#284d7c"
-        strokeWidth="1"
+        fill="#fff8e8"
+        stroke="#1c6e63"
+        strokeWidth="1.2"
       />
     </svg>
   );
@@ -172,9 +201,10 @@ function App({
     [error, setError] = useState(""),
     [panel, setPanel] = useState<Panel | null>(null),
     [dialog, setDialog] = useState<Entity | null>(null),
+    [dialogTab, setDialogTab] = useState<DialogTab>("all"),
+    [nearbyEntity, setNearbyEntity] = useState<Entity | undefined>(undefined),
     [notice, setNotice] = useState(""),
-    [storageOk, setStorageOk] = useState(true),
-    [stick, setStick] = useState<Point>({ x: 0, y: 0 });
+    [storageOk, setStorageOk] = useState(true);
   const [quests, setQuests] = useState(loadQuests);
   const [questStorage, setQuestStorage] = useState(true);
   const questRef = useRef(quests);
@@ -255,6 +285,17 @@ function App({
         250,
       );
   }
+  const goal = beijing ? nextGoal(quests) : undefined;
+  const questTargetRef = useRef<string | undefined>(undefined);
+  const currentQuestPath = goal
+    ? questPath(profile.world, goal.goal.world)
+    : [];
+  questTargetRef.current = goal
+    ? goal.goal.world === profile.world
+      ? goal.goal.npc
+      : currentQuestPath[0]?.id
+    : undefined;
+
   useEffect(() => {
     if (!loaded || !host.current) return;
     let disposed = false;
@@ -264,10 +305,13 @@ function App({
         game.current = createGame(host.current, {
           get: () => current.current,
           paused: () => paused.current,
+          questTarget: () => questTargetRef.current,
+          nearby: (entity) => setNearbyEntity(entity),
           ready: () => setReady(true),
           move: (position) => update({ ...current.current, position }),
           visit: (world, position) => {
             const p = current.current;
+            const firstVisit = !p.visited.includes(world);
             update(
               {
                 ...p,
@@ -280,7 +324,11 @@ function App({
               },
               true,
             );
-            setNotice("");
+            setNearbyEntity(undefined);
+            const title = worldById.get(world)?.title;
+            setNotice(
+              firstVisit && title ? `Đã khám phá khu mới: ${title}` : "",
+            );
           },
           open: (entity) => {
             const p = current.current;
@@ -294,6 +342,7 @@ function App({
               true,
             );
             setSceneWord(null);
+            setDialogTab("all");
             setAttempt((n) => n + 1);
             setDialog(entity);
           },
@@ -350,7 +399,9 @@ function App({
     ? learning.messages.get(dialog.id)
     : undefined;
   const conversation = findConversation(w.id, dialog, releasedDialogue?.id);
-  const goal = nextGoal(quests);
+  const entityExercises = dialog
+    ? (learning.exercises.get(dialog.id) ?? [])
+    : [];
   function creditQuest() {
     if (!dialog || !conversation) return;
     const done = finishQuestGoal(questRef.current, {
@@ -411,6 +462,7 @@ function App({
     if (panel === "nearby") game.current?.cancelNavigation();
     setSceneWord(null);
     setReviewWord(null);
+    setDialogTab("all");
     setDialog(null);
     setPanel(null);
   };
@@ -420,20 +472,6 @@ function App({
     game.current?.cancelNavigation();
     close();
     requestAnimationFrame(() => game.current?.interact(e.id));
-  }
-  const resetStick = () => {
-    setStick({ x: 0, y: 0 });
-    game.current?.joystick({ x: 0, y: 0 });
-  };
-  function moveStick(e: ReactPointer<HTMLButtonElement>) {
-    const box = e.currentTarget.getBoundingClientRect();
-    const p = stickVector(
-      e.clientX - box.left - box.width / 2,
-      e.clientY - box.top - box.height / 2,
-      Math.min(box.width, box.height) / 2.55,
-    );
-    setStick(p);
-    game.current?.joystick(p);
   }
   const full = () => {
     const el = stage.current;
@@ -446,11 +484,42 @@ function App({
         .catch(() => setNotice("Trình duyệt không hỗ trợ toàn màn hình."));
     } else setNotice("Trình duyệt không hỗ trợ toàn màn hình.");
   };
+  const visitedWorlds = profile.visited.filter((id) =>
+    experience.worlds.some((q) => q.id === id),
+  );
+  const switchExperience = (target: string) => {
+    const next = experienceId(target);
+    if (next === experience.id) return;
+    void persist(current.current, experience.id);
+    onChangeExperience(next);
+  };
+  const reviews = loadReviews(experience.id);
+  const nowClock = Date.now();
+  const dueCount = Object.keys(study).filter(
+    (id) => !reviews[id] || reviews[id].due <= nowClock,
+  ).length;
+  const hasTalkSection = !!(note || conversation || releasedDialogue);
+  const hasVocabSection = sceneWords.length > 0 || !!word;
+  const hasExerciseSection = entityExercises.length > 0;
+  const sectionCount =
+    Number(hasTalkSection) +
+    Number(hasVocabSection) +
+    Number(hasExerciseSection);
+  const activeDialogTab =
+    dialogTab === "talk" && !hasTalkSection
+      ? "all"
+      : dialogTab === "vocab" && !hasVocabSection
+        ? "all"
+        : dialogTab === "exercise" && !hasExerciseSection
+          ? "all"
+          : dialogTab;
+  const isWideDialog = !!dialog || (panel !== null && widePanels.has(panel));
+
   return (
     <main className={profile.settings.largeText ? "app large" : "app"}>
       <header className="top">
         <div className="brand">
-          <img src="/icon.svg" alt="" width="45" height="45" />
+          <img src="/icon.svg" alt="" width="40" height="40" />
           <div>
             <strong>
               Lingo<span>Trip</span>
@@ -458,34 +527,45 @@ function App({
             <small>NHẬT KÝ VIỄN DU</small>
           </div>
         </div>
-        <div className="triptag">
-          <i /> CHẶNG 01 <b>·</b>{" "}
-          {beijing && !profile.journey
-            ? "TRẠM KHỞI HÀNH"
-            : experience.region.toUpperCase()}
+        <div className="top-actions">
+          <label className="trip-switcher">
+            <span className="dot" aria-hidden="true" />
+            <select
+              aria-label="Chuyển hành trình nhanh"
+              value={experience.id}
+              disabled={!loaded}
+              onChange={(event) => switchExperience(event.target.value)}
+            >
+              {experienceList.map((destination) => (
+                <option key={destination.id} value={destination.id}>
+                  {destination.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            className="player"
+            aria-label="Hồ sơ lữ khách"
+            type="button"
+            disabled={!loaded}
+            onClick={() => setPanel("profile")}
+          >
+            <span className="avatar">
+              <ClayPortrait look={profile.avatar} />
+            </span>
+            <span>
+              <b>{profile.name}</b>
+              <small>Chế độ khách</small>
+            </span>
+            <Icon name="profile" size={16} />
+          </button>
         </div>
-        <button
-          className="player"
-          aria-label="Hồ sơ lữ khách"
-          type="button"
-          disabled={!loaded}
-          onClick={() => setPanel("profile")}
-        >
-          <span className="avatar">
-            <ClayPortrait look={profile.avatar} />
-          </span>
-          <span>
-            <b>{profile.name}</b>
-            <small>Chế độ khách</small>
-          </span>
-          <Icon name="profile" size={16} />
-        </button>
       </header>
       <div className="intro">
-        <div>
-          <div className="eyebrow">
-            <span>01</span> / NHẬT KÝ HÀNH TRÌNH
-          </div>
+        <div className="intro-copy">
+          <span className="eyebrow">
+            <span>01</span> / {experience.region.toUpperCase()}
+          </span>
           <h1>
             Chào,{" "}
             <em>{profile.name === "Lữ khách" ? "lữ khách" : profile.name}.</em>
@@ -502,14 +582,18 @@ function App({
           type="button"
           onClick={() => setPanel(profile.journey ? "bag" : "journal")}
         >
-          <Icon name="pin" />
+          <Icon name={profile.journey ? "bag" : "pin"} />
           <div>
             <strong>
               {profile.journey
                 ? profile.journey.wallet + " CNY"
-                : profile.visited.length + " / 2"}
+                : visitedWorlds.length + " / " + experience.worlds.length}
             </strong>
-            <small>{profile.journey ? "VÍ TRONG GAME" : "ĐIỂM ĐÃ GHÉ"}</small>
+            <small>
+              {profile.journey
+                ? `VÍ · ${visitedWorlds.length}/${experience.worlds.length} KHU`
+                : "ĐIỂM ĐÃ GHÉ"}
+            </small>
           </div>
         </button>
       </div>
@@ -526,11 +610,11 @@ function App({
         {atmosphere && <div className="scene-light" aria-hidden="true" />}
         {!ready && (
           <div className="loading" role="status">
-            {error || "Đang mở sân ga…"}
+            {error || `Đang mở ${w.title}…`}
           </div>
         )}
         <div className="location">
-          <Icon name="pin" size={19} />
+          <Icon name="pin" size={18} />
           <div>
             <strong>{w.title}</strong>
             <small>{atmosphere?.caption || w.subtitle}</small>
@@ -543,8 +627,25 @@ function App({
           onClick={() => setPanel("map")}
         >
           <MiniMap profile={profile} />
-          <small>BẢN ĐỒ KHU VỰC</small>
+          <small>
+            BẢN ĐỒ · {visitedWorlds.length}/{experience.worlds.length}
+          </small>
         </button>
+        {nearbyEntity && ready && !dialog && !panel && (
+          <button
+            type="button"
+            className="proximity-chip"
+            aria-label={"Mở nhanh: " + nearbyEntity.label}
+            onClick={() => interact(nearbyEntity)}
+          >
+            <Icon
+              name={nearbyEntity.kind === "portal" ? "arrow" : "compass"}
+              size={16}
+            />
+            <span>{nearbyEntity.label}</span>
+            <kbd>E</kbd>
+          </button>
+        )}
         <div className="game-controls">
           <WorldAmbience
             theme={w.theme}
@@ -560,6 +661,7 @@ function App({
           </button>
           <button
             type="button"
+            className="explore-btn"
             title="Tương tác gần đây"
             aria-label="Tương tác quanh đây"
             disabled={!ready}
@@ -572,29 +674,6 @@ function App({
             <span>Khám phá</span>
           </button>
         </div>
-        {profile.settings.joystick && (
-          <button
-            className="joystick"
-            type="button"
-            aria-label="Cần điều khiển cảm ứng"
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              moveStick(e);
-            }}
-            onPointerMove={(e) => {
-              if (e.currentTarget.hasPointerCapture(e.pointerId)) moveStick(e);
-            }}
-            onPointerUp={resetStick}
-            onPointerCancel={resetStick}
-            onLostPointerCapture={resetStick}
-          >
-            <span
-              style={{
-                transform: `translate(${stick.x * 19}px,${stick.y * 19}px)`,
-              }}
-            />
-          </button>
-        )}
         {notice && (
           <div className="notice" role="status">
             {notice}
@@ -603,11 +682,33 @@ function App({
       </section>
       <footer className="hud">
         <div className="hints">
-          <span className="touch-tip">
-            Chạm sàn để đi. Chạm người hoặc đồ vật để mở.
-          </span>
+          {nearbyEntity && ready && !dialog && !panel ? (
+            <button
+              type="button"
+              className="proximity-chip-inline"
+              aria-label={"Mở nhanh: " + nearbyEntity.label}
+              onClick={() => interact(nearbyEntity)}
+            >
+              <Icon
+                name={nearbyEntity.kind === "portal" ? "arrow" : "compass"}
+                size={15}
+              />
+              <span>Gần bạn: {nearbyEntity.label}</span>
+            </button>
+          ) : (
+            <>
+              <span className="touch-tip">
+                Chạm sàn để đi · Chạm người hoặc đồ vật để mở
+              </span>
+              <span className="mouse-tip">
+                <kbd>WASD</kbd> / bấm sàn để đi · <kbd>E</kbd> mở điểm gần nhất
+              </span>
+            </>
+          )}
           <span className="mouse-tip">
-            Bấm sàn để đi. Bấm người hoặc đồ vật để mở.
+            {nearbyEntity && ready && !dialog && !panel
+              ? `Đứng cạnh: ${nearbyEntity.label} · bấm E để mở`
+              : null}
           </span>
         </div>
         <div className="tools">
@@ -616,24 +717,55 @@ function App({
               type="button"
               disabled={!loaded}
               className="quests-tool"
+              aria-label="Nhiệm vụ"
+              aria-pressed={panel === "quests"}
               onClick={() => setPanel("quests")}
             >
               <Icon name="quest" /> <span>Nhiệm vụ</span>
+              {goal && (
+                <span className="tool-badge" aria-hidden="true">
+                  {goal.index}/{goal.route.goals.length}
+                </span>
+              )}
             </button>
           )}
-          <button type="button" onClick={() => setPanel("journal")}>
-            <Icon name="journal" /> <span>Nhật ký</span>
+          <button
+            type="button"
+            aria-pressed={panel === "journal"}
+            onClick={() => setPanel("journal")}
+          >
+            <Icon name="stamp" /> <span>Nhật ký</span>
           </button>
           <button
             type="button"
+            aria-label="Sổ từ"
+            aria-pressed={panel === "vocabulary" || panel === "practice"}
             onClick={() => {
               setAttempt((n) => n + 1);
               setPanel("vocabulary");
             }}
           >
             <Icon name="journal" /> <span>Sổ từ</span>
+            {dueCount > 0 && (
+              <span className="tool-badge" aria-hidden="true">
+                {dueCount}
+              </span>
+            )}
           </button>
-          <button type="button" onClick={() => setPanel("settings")}>
+          {profile.journey && (
+            <button
+              type="button"
+              aria-pressed={panel === "bag"}
+              onClick={() => setPanel("bag")}
+            >
+              <Icon name="bag" /> <span>Túi đồ</span>
+            </button>
+          )}
+          <button
+            type="button"
+            aria-pressed={panel === "settings"}
+            onClick={() => setPanel("settings")}
+          >
             <Icon name="settings" /> <span>Cài đặt</span>
           </button>
         </div>
@@ -644,11 +776,11 @@ function App({
           className="quest-tracker"
           onClick={() => setPanel("quests")}
         >
-          <Icon name="quest" size={17} />
+          <Icon name="quest" size={18} />
           <span>
             <strong>
               {goal.route.title} ({goal.index}/{goal.route.goals.length})
-            </strong>{" "}
+            </strong>
             {goal.goal.text}
           </span>
           <Icon name="arrow" size={16} />
@@ -661,475 +793,632 @@ function App({
             ? "Tiến độ lưu trên thiết bị"
             : "Không thể lưu trên thiết bị này"}
         </span>
-        <span>LingoTrip · Bản phát triển</span>
+        <span>LingoTrip · Ngoại tuyến sẵn sàng</span>
       </div>
       <dialog
         ref={section}
+        className={isWideDialog ? "dialog-wide" : undefined}
         onCancel={(e) => {
           e.preventDefault();
           close();
         }}
         aria-labelledby="panel-title"
       >
-        <button
-          className="close"
-          type="button"
-          aria-label="Đóng"
-          onClick={close}
-        >
-          <Icon name="close" />
-        </button>
-        {dialog && (
+        {dialog ? (
           <>
-            <ClayPortrait
-              className="dialog-avatar"
-              look={dialog.kind === "npc" ? dialog.look || "npc" : "object"}
-            />
-            <div className="eyebrow">
-              {dialog.role || (dialog.kind === "npc" ? "GẶP GỠ" : "KHÁM PHÁ")}
+            <div className="dialog-top">
+              <div className="dialog-hero">
+                <ClayPortrait
+                  className="dialog-avatar"
+                  look={dialog.kind === "npc" ? dialog.look || "npc" : "object"}
+                />
+                <div className="dialog-hero-text">
+                  <div className="eyebrow">
+                    {dialog.role ||
+                      (dialog.kind === "npc" ? "GẶP GỠ" : "KHÁM PHÁ")}
+                  </div>
+                  <h2 id="panel-title">{dialog.label}</h2>
+                </div>
+              </div>
+              <button
+                className="close"
+                type="button"
+                aria-label="Đóng"
+                onClick={close}
+              >
+                <Icon name="close" />
+              </button>
             </div>
-            <h2 id="panel-title">{dialog.label}</h2>
-            {note && <p className="world-clue">{note}</p>}
-            {conversation && (
-              <ConversationCard
-                key={conversation.id + ":" + attempt}
-                scenario={conversation}
-                npcLabel={dialog.role || "Nhân viên"}
-                onComplete={creditQuest}
-                onQuest={() => {
-                  close();
-                  setPanel("quests");
-                }}
-              />
-            )}
-            {releasedDialogue ? (
-              <>
-                <ol>
-                  {releasedDialogue.payload.turns.map((turn, i) => (
-                    <li key={i}>
-                      <b>{turn.speaker}</b>{" "}
-                      <span lang={releasedDialogue.locale}>{turn.text}</span>
-                      <br />
-                      <small>{turn.translationVi}</small>
-                    </li>
-                  ))}
-                </ol>
-                <ListeningDisclosure title="Nghe đoạn hội thoại mẫu">
-                  <LocalListening
-                    key={releasedDialogue.id + "@" + releasedDialogue.version}
-                    text={releasedDialogue.payload.turns
-                      .map((turn) => turn.text)
-                      .join(" ")}
-                    locale={releasedDialogue.locale}
-                    label="hội thoại mẫu"
-                  />
-                </ListeningDisclosure>
-              </>
-            ) : (
-              !word &&
-              !conversation &&
-              !note && (
-                <p>
-                  {learning.state === "loading"
-                    ? "Đang kiểm tra học liệu…"
-                    : "Điểm này hiện chỉ để khám phá."}
-                </p>
-              )
-            )}
-            {sceneWords.length > 1 && (
-              <label className="filter-word point-words">
-                Từ tại điểm này ({sceneWords.length})
-                <select
-                  value={selectedSceneWord}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    if (!sceneWords.includes(id)) return;
-                    setSceneWord(id);
-                  }}
+            {sectionCount > 1 && (
+              <div
+                className="dialog-tabs"
+                role="group"
+                aria-label="Phần học tại điểm này"
+              >
+                <button
+                  type="button"
+                  aria-pressed={activeDialogTab === "all"}
+                  onClick={() => setDialogTab("all")}
                 >
-                  {sceneWords.map((id) => {
-                    const item = wordsById.get(id);
-                    return (
-                      item && (
-                        <option key={id} value={id}>
-                          {item.zh} · {item.vi}
-                        </option>
-                      )
-                    );
-                  })}
-                </select>
-              </label>
+                  Tất cả
+                </button>
+                {hasTalkSection && (
+                  <button
+                    type="button"
+                    aria-pressed={activeDialogTab === "talk"}
+                    onClick={() => setDialogTab("talk")}
+                  >
+                    Hội thoại
+                  </button>
+                )}
+                {hasVocabSection && (
+                  <button
+                    type="button"
+                    aria-pressed={activeDialogTab === "vocab"}
+                    onClick={() => setDialogTab("vocab")}
+                  >
+                    Từ vựng ({sceneWords.length || 1})
+                  </button>
+                )}
+                {hasExerciseSection && (
+                  <button
+                    type="button"
+                    aria-pressed={activeDialogTab === "exercise"}
+                    onClick={() => setDialogTab("exercise")}
+                  >
+                    Bài tập ({entityExercises.length})
+                  </button>
+                )}
+              </div>
             )}
-            {word && (
-              <VocabularyCard
-                key={word.id}
-                word={word}
-                entry={study[word.id]}
-                onSave={() => studyChange(word.id, "save")}
-                onReview={(known) =>
-                  studyChange(word.id, known ? "known" : "review")
-                }
-              />
-            )}
-            {learning.exercises.get(dialog.id)?.map((ex) => (
-              <ExerciseCard key={ex.id + "@" + ex.version} exercise={ex} />
-            ))}
-            <button className="primary" type="button" onClick={close}>
+            <div className="dialog-stack">
+              {(activeDialogTab === "all" || activeDialogTab === "talk") && (
+                <>
+                  {note && <p className="world-clue">{note}</p>}
+                  {conversation && (
+                    <ConversationCard
+                      key={conversation.id + ":" + attempt}
+                      scenario={conversation}
+                      npcLabel={dialog.role || "Nhân viên"}
+                      locale={experience.locale}
+                      onComplete={creditQuest}
+                      onQuest={() => {
+                        close();
+                        setPanel("quests");
+                      }}
+                    />
+                  )}
+                  {releasedDialogue ? (
+                    <div className="word-card">
+                      <header>
+                        <span className="eyebrow">HỘI THOẠI MẪU</span>
+                      </header>
+                      <ol className="dialogue-sample-list">
+                        {releasedDialogue.payload.turns.map((turn, i) => (
+                          <li key={i}>
+                            <b>{turn.speaker}:</b>{" "}
+                            <span lang={releasedDialogue.locale}>
+                              {turn.text}
+                            </span>
+                            <br />
+                            <small>{turn.translationVi}</small>
+                          </li>
+                        ))}
+                      </ol>
+                      <ListeningDisclosure title="Nghe đoạn hội thoại mẫu">
+                        <LocalListening
+                          key={
+                            releasedDialogue.id + "@" + releasedDialogue.version
+                          }
+                          text={releasedDialogue.payload.turns
+                            .map((turn) => turn.text)
+                            .join(" ")}
+                          locale={releasedDialogue.locale}
+                          label="hội thoại mẫu"
+                        />
+                      </ListeningDisclosure>
+                    </div>
+                  ) : (
+                    !word &&
+                    !conversation &&
+                    !note && (
+                      <p>
+                        {learning.state === "loading"
+                          ? "Đang kiểm tra học liệu…"
+                          : "Điểm này hiện chỉ để khám phá."}
+                      </p>
+                    )
+                  )}
+                </>
+              )}
+              {(activeDialogTab === "all" || activeDialogTab === "vocab") && (
+                <>
+                  {sceneWords.length > 1 && (
+                    <label className="filter-word point-words">
+                      Từ tại điểm này ({sceneWords.length})
+                      <select
+                        value={selectedSceneWord}
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          if (!sceneWords.includes(id)) return;
+                          setSceneWord(id);
+                        }}
+                      >
+                        {sceneWords.map((id) => {
+                          const item = wordsById.get(id);
+                          return (
+                            item && (
+                              <option key={id} value={id}>
+                                {item.zh} · {item.vi}
+                              </option>
+                            )
+                          );
+                        })}
+                      </select>
+                    </label>
+                  )}
+                  {word && (
+                    <VocabularyCard
+                      key={word.id}
+                      word={word}
+                      entry={study[word.id]}
+                      onSave={() => studyChange(word.id, "save")}
+                      onReview={(known) =>
+                        studyChange(word.id, known ? "known" : "review")
+                      }
+                    />
+                  )}
+                </>
+              )}
+              {(activeDialogTab === "all" || activeDialogTab === "exercise") &&
+                entityExercises.map((ex) => (
+                  <ExerciseCard key={ex.id + "@" + ex.version} exercise={ex} />
+                ))}
+            </div>
+            <button
+              className="primary dialog-footer-cta"
+              type="button"
+              onClick={close}
+            >
               Tiếp tục chuyến đi <Icon name="arrow" />
             </button>
           </>
-        )}
-        {panel === "profile" && (
+        ) : (
           <>
-            <div className="eyebrow">HỒ SƠ KHÁCH</div>
-            <h2 id="panel-title">Lữ khách của bạn</h2>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const name = String(
-                  new FormData(e.currentTarget).get("name") || "",
-                );
-                const p = readProfile({ ...current.current, name });
-                if (!p) {
-                  setNotice("Dùng tên 2–28 ký tự, chữ hoặc số.");
-                  return;
-                }
-                update(p, true);
-                close();
-              }}
-            >
-              <label>
-                Tên hiển thị
-                <input
-                  name="name"
-                  defaultValue={profile.name}
-                  minLength={2}
-                  maxLength={28}
-                  required
-                />
-              </label>
-              <p className="label">Nhân vật và trang phục</p>
-              <div className="avatar-options">
-                {avatars.map((a, i) => (
-                  <button
-                    type="button"
-                    key={a}
-                    aria-pressed={profile.avatar === a}
-                    onClick={() =>
-                      update({ ...current.current, avatar: a }, true)
-                    }
-                  >
-                    <ClayPortrait look={a} />
-                    <span>{names[i]}</span>
-                  </button>
-                ))}
+            <div className="dialog-top">
+              <div className="dialog-hero-text">
+                {panel === "profile" && (
+                  <>
+                    <div className="eyebrow">HỒ SƠ KHÁCH</div>
+                    <h2 id="panel-title">Lữ khách của bạn</h2>
+                  </>
+                )}
+                {panel === "settings" && (
+                  <>
+                    <div className="eyebrow">TRẢI NGHIỆM</div>
+                    <h2 id="panel-title">Cài đặt chuyến đi</h2>
+                  </>
+                )}
+                {panel === "journal" && (
+                  <>
+                    <div className="eyebrow">CẨM NANG</div>
+                    <h2 id="panel-title">Nhật ký hành trình</h2>
+                  </>
+                )}
+                {panel === "bag" && (
+                  <>
+                    <div className="eyebrow">ĐỒ DÙNG KHỞI HÀNH</div>
+                    <h2 id="panel-title">Hành lý của bạn</h2>
+                  </>
+                )}
+                {panel === "map" && (
+                  <>
+                    <div className="eyebrow">
+                      {beijing
+                        ? "TỪ SÂN BAY ĐẾN PHỐ CỔ"
+                        : "TỪ NHÀ GA ĐẾN QUÁN CÀ PHÊ"}
+                    </div>
+                    <h2 id="panel-title">Bản đồ hành trình</h2>
+                  </>
+                )}
+                {panel === "vocabulary" && (
+                  <>
+                    <div className="eyebrow">TỪ GẶP TRÊN HÀNH TRÌNH</div>
+                    <h2 id="panel-title">Sổ từ vựng</h2>
+                  </>
+                )}
+                {panel === "nearby" && (
+                  <>
+                    <div className="eyebrow">{w.title}</div>
+                    <h2 id="panel-title">Tương tác quanh đây</h2>
+                  </>
+                )}
+                {panel === "quests" && (
+                  <>
+                    <div className="eyebrow">HÀNH TRÌNH BẮC KINH</div>
+                    <h2 id="panel-title">Nhiệm vụ</h2>
+                  </>
+                )}
+                {panel === "practice" && (
+                  <>
+                    <div className="eyebrow">LUYỆN TẬP VÀ GHI NHỚ</div>
+                    <h2 id="panel-title">Ôn tập</h2>
+                  </>
+                )}
               </div>
-              <button className="primary" type="submit">
-                Lưu hồ sơ <Icon name="check" />
+              <button
+                className="close"
+                type="button"
+                aria-label="Đóng"
+                onClick={close}
+              >
+                <Icon name="close" />
               </button>
-              {notice && <small role="alert">{notice}</small>}
-            </form>
-          </>
-        )}
-        {panel === "settings" && (
-          <>
-            <div className="eyebrow">TRẢI NGHIỆM</div>
-            <h2 id="panel-title">Cài đặt chuyến đi</h2>
-            <label className="filter-word experience-choice">
-              Ngôn ngữ và hành trình
-              <select
-                value={experience.id}
-                disabled={!loaded}
-                onChange={(event) => {
-                  const next = experienceId(event.target.value);
-                  if (next === experience.id) return;
-                  void persist(current.current, experience.id);
-                  onChangeExperience(next);
+            </div>
+            {panel === "profile" && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const name = String(
+                    new FormData(e.currentTarget).get("name") || "",
+                  );
+                  const p = readProfile({ ...current.current, name });
+                  if (!p) {
+                    setNotice("Dùng tên 2–28 ký tự, chữ hoặc số.");
+                    return;
+                  }
+                  update(p, true);
+                  close();
                 }}
               >
-                {experienceList.map((destination) => (
-                  <option key={destination.id} value={destination.id}>
-                    {destination.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p className="small">
-              Mỗi hành trình có sổ từ và tiến độ riêng trên thiết bị.
-            </p>
-
-            {(
-              [
-                ["largeText", "Hiển thị chữ lớn"],
-                ["reducedMotion", "Giảm chuyển động"],
-                ["joystick", "Hiện cần điều khiển trên thiết bị cảm ứng"],
-              ] as const
-            ).map(([key, label]) => (
-              <label key={key} className="toggle">
-                <span>{label}</span>
-                <input
-                  type="checkbox"
-                  checked={profile.settings[key]}
-                  onChange={(e) =>
-                    update(
-                      {
-                        ...current.current,
-                        settings: {
-                          ...current.current.settings,
-                          [key]: e.target.checked,
-                        },
-                      },
-                      true,
-                    )
-                  }
-                />
-              </label>
-            ))}
-            <p className="small">
-              AI: {featureFlags.ai ? "Bật" : "Tắt"}. Không yêu cầu microphone
-              hoặc tài khoản.
-            </p>
-            <a
-              className="source-link"
-              href="/audio/credits.html"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Tác giả bản thu
-            </a>
-          </>
-        )}
-        {panel === "journal" && (
-          <>
-            <div className="eyebrow">CẨM NANG</div>
-            <h2 id="panel-title">Nhật ký hành trình</h2>
-            <p>Những nơi bạn đã ghé sẽ xuất hiện ở đây.</p>
-            <ul className="visited">
-              {profile.visited.map((id) => (
-                <li key={id}>
-                  <Icon name="pin" />
-                  {worldById.get(id)?.title}
-                </li>
-              ))}
-            </ul>
-            <p className="small">
-              {profile.interactions.length} cuộc gặp hoặc vật thể đã khám phá.
-            </p>
-          </>
-        )}
-        {panel === "bag" && profile.journey && (
-          <>
-            <div className="eyebrow">ĐỒ DÙNG KHỞI HÀNH</div>
-            <h2 id="panel-title">Hành lý của bạn</h2>
-            <ul className="visited">
-              <li>
-                <Icon name="journal" /> Hộ chiếu trong game
-              </li>
-              <li>
-                <Icon name="profile" /> Một kiện hành lý
-              </li>
-              <li>
-                <Icon name="check" /> {profile.journey.wallet} CNY trong game
-              </li>
-            </ul>
-            <p className="small">
-              Không dùng giấy tờ thật. Số dư là vật phẩm trong trò chơi, không
-              phải giá hoặc tiền thật.
-            </p>
-          </>
-        )}
-        {panel === "quests" && (
-          <QuestPanel
-            progress={quests}
-            world={w.id}
-            ready={ready}
-            storageOk={questStorage}
-            onGuide={interact}
-            onSelect={(id) => keepQuests(selectQuest(questRef.current, id))}
-          />
-        )}
-        {panel === "map" && (
-          <>
-            <div className="eyebrow">
-              {beijing ? "TỪ SÂN BAY ĐẾN PHỐ CỔ" : "TỪ NHÀ GA ĐẾN QUÁN CÀ PHÊ"}
-            </div>
-            <h2 id="panel-title">Bản đồ hành trình</h2>
-            <TripMap profile={profile} experience={experience} />
-            <p className="small">
-              Bạn đang ở <b>{w.title}</b>. Chọn một cổng ở khu vực hiện tại để
-              đi tiếp.
-            </p>
-            <ul className="nearby">
-              {w.entities
-                .filter((e) => e.kind === "portal")
-                .map((e) => (
-                  <li key={e.id}>
-                    <button type="button" onClick={() => interact(e)}>
-                      {e.label}
-                      <Icon name="arrow" />
-                    </button>
-                  </li>
-                ))}
-            </ul>
-            <details>
-              <summary>
-                Các khu ở {experience.region} (
-                {
-                  profile.visited.filter((id) =>
-                    experience.worlds.some((q) => q.id === id),
-                  ).length
-                }
-                /{experience.worlds.length})
-              </summary>
-              <ul className="world-list">
-                {experience.worlds.map((q) => (
-                  <li key={q.id}>
-                    <span>{q.title}</span>
-                    <small>
-                      {w.id === q.id
-                        ? "Đang ở đây"
-                        : profile.visited.includes(q.id)
-                          ? "Đã ghé"
-                          : "Chưa ghé"}
-                    </small>
-                  </li>
-                ))}
-              </ul>
-            </details>
-            {w.source && (
-              <a
-                className="source-link"
-                href={w.source}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Nguồn tham khảo địa danh
-              </a>
-            )}
-          </>
-        )}
-        {panel === "practice" && (
-          <PracticePanel
-            experience={experience}
-            study={study}
-            words={wordsById}
-            state={learning.state}
-            onBack={() => setPanel("vocabulary")}
-          />
-        )}
-        {panel === "vocabulary" && (
-          <>
-            <div className="eyebrow">TỪ GẶP TRÊN HÀNH TRÌNH</div>
-            <h2 id="panel-title">Sổ từ vựng</h2>
-            {word ? (
-              <>
-                <button
-                  className="back-word"
-                  type="button"
-                  onClick={() => setReviewWord(null)}
-                >
-                  Về danh sách
-                </button>
-                <VocabularyCard
-                  key={word.id}
-                  word={word}
-                  entry={study[word.id]}
-                  onSave={() => studyChange(word.id, "save")}
-                  onReview={(known) =>
-                    studyChange(word.id, known ? "known" : "review")
-                  }
-                />
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className="primary"
-                  onClick={() => setPanel("practice")}
-                >
-                  Mở buổi ôn
-                </button>
-                <label className="filter-word">
-                  Lọc từ đã gặp
-                  <select
-                    value={studyFilter}
-                    onChange={(e) =>
-                      setStudyFilter(e.target.value as typeof studyFilter)
-                    }
-                  >
-                    <option value="all">Tất cả</option>
-                    <option value="saved">Đã lưu</option>
-                    <option value="review">Cần ôn</option>
-                    <option value="mastered">Tự đánh dấu đã nhớ</option>
-                  </select>
-                </label>
-                <label className="filter-word study-search">
-                  Tìm từ đã gặp
+                <label>
+                  Tên hiển thị
                   <input
-                    type="search"
-                    value={studyQuery}
-                    placeholder={
-                      beijing
-                        ? "Chữ Hán, Pinyin, nghĩa hoặc chủ đề"
-                        : "Từ tiếng Anh, nghĩa hoặc chủ đề"
-                    }
-                    onChange={(e) => setStudyQuery(e.target.value)}
+                    name="name"
+                    defaultValue={profile.name}
+                    minLength={2}
+                    maxLength={28}
+                    required
                   />
                 </label>
-                {!Object.keys(study).length && (
-                  <p>Từ bạn gặp trong chuyến đi sẽ xuất hiện ở đây.</p>
-                )}
-                {!!Object.keys(study).length && !notebookEntries.length && (
-                  <p role="status">
-                    {learning.state === "loading"
-                      ? "Đang kiểm tra học liệu…"
-                      : !wordsById.size
-                        ? "Chưa mở được từ đã gặp. Tiến độ cũ vẫn được lưu."
-                        : "Không có từ khớp với tìm kiếm hoặc bộ lọc."}
-                  </p>
-                )}
-                <ul className="nearby">
-                  {notebookEntries.map((e) => {
-                    const entry = wordsById.get(e.id);
-                    return (
-                      entry && (
-                        <li key={e.id}>
-                          <button
-                            type="button"
-                            onClick={() => setReviewWord(e.id)}
-                          >
-                            <span>
-                              <b lang={experience.locale}>{entry.zh}</b> ·{" "}
-                              {entry.vi}
-                            </span>
-                            <Icon name="arrow" />
-                          </button>
-                        </li>
-                      )
-                    );
-                  })}
-                </ul>
+                <div className="avatar-group">
+                  <p className="avatar-group-title">Nhân vật Chibi</p>
+                  <div className="avatar-options">
+                    {chibiAvatars.map((a) => (
+                      <button
+                        type="button"
+                        key={a}
+                        aria-pressed={profile.avatar === a}
+                        onClick={() =>
+                          update({ ...current.current, avatar: a }, true)
+                        }
+                      >
+                        <ClayPortrait look={a} />
+                        <span>{avatarNames[a]}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="avatar-group-title">Trang phục cổ điển</p>
+                  <div className="avatar-options">
+                    {classicAvatars.map((a) => (
+                      <button
+                        type="button"
+                        key={a}
+                        aria-pressed={profile.avatar === a}
+                        onClick={() =>
+                          update({ ...current.current, avatar: a }, true)
+                        }
+                      >
+                        <ClayPortrait look={a} />
+                        <span>{avatarNames[a]}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <button className="primary dialog-footer-cta" type="submit">
+                  Lưu hồ sơ <Icon name="check" />
+                </button>
+                {notice && <small role="alert">{notice}</small>}
+              </form>
+            )}
+            {panel === "settings" && (
+              <>
+                <label className="filter-word experience-choice">
+                  Ngôn ngữ và hành trình
+                  <select
+                    value={experience.id}
+                    disabled={!loaded}
+                    onChange={(event) => switchExperience(event.target.value)}
+                  >
+                    {experienceList.map((destination) => (
+                      <option key={destination.id} value={destination.id}>
+                        {destination.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p className="small">
+                  Mỗi hành trình có sổ từ và tiến độ riêng trên thiết bị.
+                </p>
+                {(
+                  [
+                    ["largeText", "Hiển thị chữ lớn"],
+                    ["reducedMotion", "Giảm chuyển động"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <label key={key} className="toggle">
+                    <span>{label}</span>
+                    <input
+                      type="checkbox"
+                      checked={profile.settings[key]}
+                      onChange={(e) =>
+                        update(
+                          {
+                            ...current.current,
+                            settings: {
+                              ...current.current.settings,
+                              [key]: e.target.checked,
+                            },
+                          },
+                          true,
+                        )
+                      }
+                    />
+                  </label>
+                ))}
+                <div className="settings-note">
+                  Chế độ ngoại tuyến: AI {featureFlags.ai ? "Bật" : "Tắt"}.
+                  Không yêu cầu microphone hoặc tài khoản. Chạm trực tiếp sàn
+                  hoặc dùng WASD để di chuyển.
+                </div>
+                <a
+                  className="source-link"
+                  href="/audio/credits.html"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Tác giả bản thu
+                </a>
               </>
             )}
-          </>
-        )}
-        {panel === "nearby" && (
-          <>
-            <div className="eyebrow">{w.title}</div>
-            <h2 id="panel-title">Tương tác quanh đây</h2>
-            <NearbyPanel
-              key={w.id}
-              entities={w.entities}
-              position={profile.position}
-              onChoose={interact}
-              arrow={<Icon name="arrow" />}
-            />
+            {panel === "journal" && (
+              <>
+                <p>
+                  Những địa danh bạn đã đặt chân tới trong{" "}
+                  <strong>{experience.region}</strong>:
+                </p>
+                <ul className="stamp-grid visited">
+                  {profile.visited.map((id) => (
+                    <li key={id} className="stamp-card">
+                      <Icon name="stamp" />
+                      <span>{worldById.get(id)?.title}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="small">
+                  {profile.interactions.length} cuộc gặp hoặc vật thể đã khám
+                  phá.
+                </p>
+              </>
+            )}
+            {panel === "bag" && profile.journey && (
+              <>
+                <ul className="visited">
+                  <li>
+                    <Icon name="stamp" /> Hộ chiếu trong game
+                  </li>
+                  <li>
+                    <Icon name="bag" /> Một kiện hành lý
+                  </li>
+                  <li>
+                    <Icon name="check" /> {profile.journey.wallet} CNY trong
+                    game
+                  </li>
+                </ul>
+                <p className="small">
+                  Không dùng giấy tờ thật. Số dư là vật phẩm trong trò chơi,
+                  không phải giá hoặc tiền thật.
+                </p>
+              </>
+            )}
+            {panel === "quests" && (
+              <QuestPanel
+                progress={quests}
+                world={w.id}
+                ready={ready}
+                storageOk={questStorage}
+                onGuide={interact}
+                onSelect={(id) => keepQuests(selectQuest(questRef.current, id))}
+              />
+            )}
+            {panel === "map" && (
+              <>
+                <TripMap
+                  profile={profile}
+                  experience={experience}
+                  questWorldId={goal?.goal.world}
+                  onPortal={interact}
+                />
+                <p className="small">
+                  Bạn đang ở <b>{w.title}</b>. Chọn một cổng ở khu vực hiện tại
+                  để đi tiếp.
+                </p>
+                <ul className="nearby">
+                  {w.entities
+                    .filter((e) => e.kind === "portal")
+                    .map((e) => (
+                      <li key={e.id}>
+                        <button type="button" onClick={() => interact(e)}>
+                          <span>{e.label}</span>
+                          <Icon name="arrow" />
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+                <details>
+                  <summary>
+                    Các khu ở {experience.region} ({visitedWorlds.length}/
+                    {experience.worlds.length})
+                  </summary>
+                  <ul className="world-list">
+                    {experience.worlds.map((q) => (
+                      <li key={q.id}>
+                        <span>{q.title}</span>
+                        <small>
+                          {w.id === q.id
+                            ? "Đang ở đây"
+                            : profile.visited.includes(q.id)
+                              ? "Đã ghé"
+                              : "Chưa ghé"}
+                        </small>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+                {w.source && (
+                  <a
+                    className="source-link"
+                    href={w.source}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Nguồn tham khảo địa danh
+                  </a>
+                )}
+              </>
+            )}
+            {panel === "practice" && (
+              <PracticePanel
+                experience={experience}
+                study={study}
+                words={wordsById}
+                state={learning.state}
+                onBack={() => setPanel("vocabulary")}
+              />
+            )}
+            {panel === "vocabulary" && (
+              <>
+                {word ? (
+                  <>
+                    <button
+                      className="back-word"
+                      type="button"
+                      onClick={() => setReviewWord(null)}
+                    >
+                      Về danh sách
+                    </button>
+                    <VocabularyCard
+                      key={word.id}
+                      word={word}
+                      entry={study[word.id]}
+                      onSave={() => studyChange(word.id, "save")}
+                      onReview={(known) =>
+                        studyChange(word.id, known ? "known" : "review")
+                      }
+                    />
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="primary dialog-footer-cta"
+                      onClick={() => setPanel("practice")}
+                    >
+                      Mở buổi ôn{" "}
+                      {dueCount > 0 ? `(${dueCount} từ tới hạn)` : ""}
+                    </button>
+                    <label className="filter-word">
+                      Lọc từ đã gặp
+                      <select
+                        value={studyFilter}
+                        onChange={(e) =>
+                          setStudyFilter(e.target.value as typeof studyFilter)
+                        }
+                      >
+                        <option value="all">Tất cả</option>
+                        <option value="saved">Đã lưu</option>
+                        <option value="review">Cần ôn</option>
+                        <option value="mastered">Tự đánh dấu đã nhớ</option>
+                      </select>
+                    </label>
+                    <label className="filter-word study-search">
+                      Tìm từ đã gặp
+                      <input
+                        type="search"
+                        value={studyQuery}
+                        placeholder={
+                          beijing
+                            ? "Chữ Hán, Pinyin, nghĩa hoặc chủ đề"
+                            : "Từ tiếng Anh, nghĩa hoặc chủ đề"
+                        }
+                        onChange={(e) => setStudyQuery(e.target.value)}
+                      />
+                    </label>
+                    {!Object.keys(study).length && (
+                      <p>Từ bạn gặp trong chuyến đi sẽ xuất hiện ở đây.</p>
+                    )}
+                    {!!Object.keys(study).length && !notebookEntries.length && (
+                      <p role="status">
+                        {learning.state === "loading"
+                          ? "Đang kiểm tra học liệu…"
+                          : !wordsById.size
+                            ? "Chưa mở được từ đã gặp. Tiến độ cũ vẫn được lưu."
+                            : "Không có từ khớp với tìm kiếm hoặc bộ lọc."}
+                      </p>
+                    )}
+                    <ul className="nearby">
+                      {notebookEntries.map((e) => {
+                        const entry = wordsById.get(e.id);
+                        return (
+                          entry && (
+                            <li key={e.id}>
+                              <button
+                                type="button"
+                                onClick={() => setReviewWord(e.id)}
+                              >
+                                <span className="nearby-row-text">
+                                  <span className="nearby-row-title">
+                                    <b lang={experience.locale}>{entry.zh}</b> ·{" "}
+                                    {entry.vi}
+                                  </span>
+                                  {entry.pinyin && (
+                                    <span className="nearby-row-meta">
+                                      <span>{entry.pinyin}</span>
+                                    </span>
+                                  )}
+                                </span>
+                                <Icon name="arrow" />
+                              </button>
+                            </li>
+                          )
+                        );
+                      })}
+                    </ul>
+                  </>
+                )}
+              </>
+            )}
+            {panel === "nearby" && (
+              <NearbyPanel
+                key={w.id}
+                entities={w.entities}
+                position={profile.position}
+                worldId={w.id}
+                interactions={profile.interactions}
+                questNpcId={
+                  goal?.goal.world === w.id ? goal.goal.npc : undefined
+                }
+                onChoose={interact}
+                arrow={<Icon name="arrow" />}
+              />
+            )}
           </>
         )}
       </dialog>
     </main>
   );
 }
+
 function DestinationApp() {
   const [id, setId] = useState(loadExperience);
   return (
@@ -1143,6 +1432,7 @@ function DestinationApp() {
     />
   );
 }
+
 createRoot(document.getElementById("root")!).render(<DestinationApp />);
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   window.addEventListener("load", () => {

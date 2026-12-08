@@ -4,6 +4,7 @@ import { LocalListening } from "./LocalListening.tsx";
 import type { LessonWord } from "./released-language.ts";
 import { useState } from "react";
 import type { Entry } from "../../../packages/core/vocabulary.ts";
+
 export function VocabularyCard({
   word,
   entry,
@@ -24,7 +25,7 @@ export function VocabularyCard({
         <span className="eyebrow">
           {word.topic} · {word.level}
         </span>
-        <span>{word.type}</span>
+        <span className="word-pos">{word.type}</span>
       </header>
       <strong
         className={
@@ -34,30 +35,34 @@ export function VocabularyCard({
       >
         {word.zh}
       </strong>
-      {pinyin && <p className="pinyin">{word.pinyin}</p>}
-      {translation && !practice && <p>{word.vi}</p>}
-      <p className="example" lang={word.locale}>
-        {word.example}
-      </p>
-      {translation && !practice && <small>{word.translation}</small>}
+      {pinyin && word.pinyin && <p className="pinyin">{word.pinyin}</p>}
+      {translation && !practice && <p className="word-meaning">{word.vi}</p>}
+      {word.example && (
+        <div className="vocab-example">
+          <p className="example" lang={word.locale}>
+            {word.example}
+          </p>
+          {translation && !practice && <small>{word.translation}</small>}
+        </div>
+      )}
       <div className="word-options">
         {word.pinyin && (
-          <label>
+          <label className="pill-check">
             <input
               type="checkbox"
               checked={pinyin}
               onChange={(e) => setPinyin(e.target.checked)}
-            />{" "}
-            Phiên âm
+            />
+            <span>Phiên âm</span>
           </label>
         )}
-        <label>
+        <label className="pill-check">
           <input
             type="checkbox"
             checked={translation}
             onChange={(e) => setTranslation(e.target.checked)}
-          />{" "}
-          Hiện nghĩa
+          />
+          <span>Hiện nghĩa</span>
         </label>
       </div>
       <RecordedListening
@@ -78,10 +83,14 @@ export function VocabularyCard({
         </ListeningDisclosure>
       )}
       <div className="word-actions">
-        <button type="button" onClick={onSave}>
+        <button type="button" aria-pressed={!!entry?.saved} onClick={onSave}>
           {entry?.saved ? "Bỏ lưu" : "Lưu từ"}
         </button>
-        <button type="button" onClick={() => setPractice(!practice)}>
+        <button
+          type="button"
+          aria-pressed={practice}
+          onClick={() => setPractice(!practice)}
+        >
           {practice ? "Xem lại nghĩa" : "Luyện tự đọc"}
         </button>
       </div>
@@ -103,6 +112,7 @@ export function VocabularyCard({
             </button>
             <button
               type="button"
+              className="primary"
               onClick={() => {
                 onReview(true);
                 setPractice(false);

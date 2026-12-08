@@ -17,7 +17,7 @@ export type Profile = {
   position: Point;
   visited: string[];
   interactions: string[];
-  settings: { reducedMotion: boolean; largeText: boolean; joystick: boolean };
+  settings: { reducedMotion: boolean; largeText: boolean };
 };
 export function fresh(start = journeyStart.id): Profile {
   const w = worldById.get(start) ?? journeyStart;
@@ -30,7 +30,7 @@ export function fresh(start = journeyStart.id): Profile {
     position: { ...w.spawn },
     visited: [w.id],
     interactions: [],
-    settings: { reducedMotion: false, largeText: false, joystick: true },
+    settings: { reducedMotion: false, largeText: false },
   };
 }
 export function starterKit(): NonNullable<Profile["journey"]> {
@@ -73,7 +73,7 @@ export function readProfile(input: unknown): Profile | null {
     p.interactions.some(
       (v) => typeof v !== "string" || !/^[a-z0-9-]{1,75}$/.test(v),
     ) ||
-    !["reducedMotion", "largeText", "joystick"].every(
+    !["reducedMotion", "largeText"].every(
       (k) => typeof p.settings?.[k as keyof Profile["settings"]] === "boolean",
     )
   )
@@ -94,7 +94,6 @@ export function readProfile(input: unknown): Profile | null {
     settings: {
       reducedMotion: p.settings.reducedMotion,
       largeText: p.settings.largeText,
-      joystick: p.settings.joystick,
     },
   };
 }

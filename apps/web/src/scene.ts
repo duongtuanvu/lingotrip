@@ -37,11 +37,12 @@ type Hooks = {
   ready: () => void;
   blocked: () => void;
   paused: () => boolean;
+  questTarget?: () => string | undefined;
+  nearby?: (entity: Entity | undefined) => void;
 };
 type SceneWithHooks = Phaser.Scene & {
   interact: (id: string) => void;
   cancelNavigation: () => void;
-  joystick: (p: Point) => void;
   nearest: () => Entity | undefined;
 };
 const view = (x: number, y: number) => project({ x, y });
@@ -95,7 +96,6 @@ const modernProps: Record<string, string> = {
   lamp: "city-lamp",
 };
 export function createGame(parent: HTMLElement, hooks: Hooks) {
-  const joystick = { x: 0, y: 0 };
   let scene!: SceneWithHooks;
   class Trip extends Phaser.Scene {
     private world!: World;
@@ -105,6 +105,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private playerBack = false;
     private playerShadow?: Phaser.GameObjects.Image;
     private marker!: Phaser.GameObjects.Graphics;
+    private questHalo!: Phaser.GameObjects.Graphics;
+    private badgeAnchors = new Map<string, Point>();
+    private hoveredId?: string;
+    private nearEntityId?: string;
+    private lastQuestTarget?: string;
+    private labelBox!: Phaser.GameObjects.Graphics;
+    private labelText!: Phaser.GameObjects.Text;
     private floor!: Phaser.GameObjects.Graphics;
     private point!: Point;
     private surface: ReturnType<typeof worldSurface>;
@@ -229,6 +236,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.addScenery();
       }
       const hitTargets: WorldHit[] = [];
+      this.badgeAnchors.clear();
+      this.hoveredId = undefined;
+      this.nearEntityId = undefined;
+      this.lastQuestTarget = undefined;
+      const seenInteractions = new Set(hooks.get().interactions);
       for (const entity of this.world.entities) {
         const p = this.project(entity);
         const look =
@@ -298,13 +310,23 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 : 61;
           const top = p.y - (this.surface ? sprite.displayHeight + 6 : bob);
           const npc = entity.kind === "npc";
+          const portal = entity.kind === "portal";
+          const seen = seenInteractions.has(this.world.id + "-" + entity.id);
+          const badgeColor = npc
+            ? 0xffcf78
+            : portal
+              ? 0x7cc4ff
+              : seen
+                ? 0x86efac
+                : 0x5eead4;
+          const badgeRadius = npc ? 9 : portal ? 7.5 : 6;
           this.add
-            .circle(p.x, top, npc ? 9 : 5.5, npc ? 0xffcf78 : 0x78d8fc)
-            .setStrokeStyle(2, 0xf1f9ff)
+            .circle(p.x, top, badgeRadius, badgeColor)
+            .setStrokeStyle(2, 0xf8f5ee)
             .setDepth(3000);
           if (npc) {
             const speech = this.add.graphics().setDepth(3001);
-            speech.fillStyle(0x25344d, 1);
+            speech.fillStyle(0x1c2a36, 1);
             speech.fillRoundedRect(p.x - 4.5, top - 3.5, 9, 6, 1.4);
             speech.fillTriangle(
               p.x - 2,
@@ -314,7 +336,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               p.x + 1,
               top + 2,
             );
+          } else if (portal) {
+            const arrow = this.add.graphics().setDepth(3001);
+            arrow.lineStyle(1.8, 0x132745, 1);
+            arrow.beginPath();
+            arrow.moveTo(p.x - 2, top - 3);
+            arrow.lineTo(p.x + 2.2, top);
+            arrow.lineTo(p.x - 2, top + 3);
+            arrow.strokePath();
           }
+          this.badgeAnchors.set(entity.id, { x: p.x, y: top });
           const bounds = sprite.getBounds();
           hitTargets.push({
             id: entity.id,
@@ -330,6 +361,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
       const p = this.project(this.point);
       this.marker = this.add.graphics().setDepth(1);
+      this.questHalo = this.add.graphics().setDepth(3002);
+      this.labelBox = this.add.graphics().setDepth(3020).setVisible(false);
+      this.labelText = this.add
+        .text(0, 0, "", {
+          fontFamily: "system-ui, -apple-system, sans-serif",
+          fontSize: "11px",
+          fontStyle: "bold",
+          color: "#f8f5ee",
+        })
+        .setOrigin(0.5, 0.5)
+        .setDepth(3021)
+        .setVisible(false);
       this.player = this.add
         .image(p.x, p.y, hooks.get().avatar)
         .setOrigin(0.5, 0.91)
@@ -350,9 +393,20 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.fit();
       this.follow(p);
       this.scale.on("resize", this.fit, this);
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
-        this.scale.off("resize", this.fit, this),
-      );
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        this.scale.off("resize", this.fit, this);
+        hooks.nearby?.(undefined);
+      });
+      this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
+        if (hooks.paused() || pointer.wasTouch) return;
+        const screen = cam.getWorldPoint(pointer.x, pointer.y);
+        const hovered = worldHit(screen, hitTargets, cam.zoom, false);
+        if (hovered !== this.hoveredId) {
+          this.hoveredId = hovered;
+          this.game.canvas.style.cursor = hovered ? "pointer" : "";
+          this.refreshLabel();
+        }
+      });
       this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
         if (hooks.paused()) return;
         const screen = cam.getWorldPoint(pointer.x, pointer.y);
@@ -365,12 +419,19 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.cancelNavigation();
         if (!goal) return;
         this.path = route(this.world, this.point, goal);
+        for (const step of this.path.slice(0, -1)) {
+          const wp = this.project(step);
+          this.marker.fillStyle(0xf8f5ee, 0.52).fillCircle(wp.x, wp.y, 2.5);
+        }
         const end = this.path.at(-1);
         if (end) {
           const t = this.project(end);
           this.marker
-            .lineStyle(2, 0xfff3b7, 0.84)
-            .strokeEllipse(t.x, t.y, 25, 13);
+            .lineStyle(2, 0xf6c453, 0.9)
+            .strokeEllipse(t.x, t.y, 26, 13);
+          this.marker
+            .lineStyle(1.5, 0xfff8e8, 0.6)
+            .strokeEllipse(t.x, t.y, 34, 17);
         }
       });
       this.controls = this.input.keyboard?.addKeys(
@@ -587,14 +648,70 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           }
         }
     }
+    private refreshQuestHalo() {
+      const targetId = hooks.questTarget?.();
+      this.lastQuestTarget = targetId;
+      this.questHalo.clear();
+      if (!targetId) return;
+      const anchor = this.badgeAnchors.get(targetId);
+      if (!anchor) return;
+      this.questHalo.lineStyle(2.2, 0xd46b3e, 0.95);
+      this.questHalo.strokeCircle(anchor.x, anchor.y, 13);
+      this.questHalo.fillStyle(0xd46b3e, 1);
+      this.questHalo.fillCircle(anchor.x + 9, anchor.y - 9, 5.5);
+      this.questHalo.fillStyle(0xffffff, 1);
+      this.questHalo.fillRect(anchor.x + 8.1, anchor.y - 12.2, 1.8, 4.2);
+      this.questHalo.fillRect(anchor.x + 8.1, anchor.y - 7.1, 1.8, 1.5);
+    }
+    private refreshLabel() {
+      const activeId = this.hoveredId ?? this.nearEntityId;
+      const entity = activeId
+        ? this.world.entities.find((e) => e.id === activeId)
+        : undefined;
+      const anchor = activeId ? this.badgeAnchors.get(activeId) : undefined;
+      if (!entity?.label || !anchor) {
+        this.labelBox.setVisible(false);
+        this.labelText.setVisible(false);
+        return;
+      }
+      const zoom = Math.max(0.7, this.cameras.main.zoom);
+      const scale = 1 / zoom;
+      const labelY = anchor.y - 22 * scale;
+      this.labelText.setText(entity.label).setScale(scale);
+      const padX = 8 * scale;
+      const padY = 4 * scale;
+      const boxW = this.labelText.displayWidth + padX * 2;
+      const boxH = this.labelText.displayHeight + padY * 2;
+      const clampedX = this.surface
+        ? Math.max(
+            boxW / 2 + 6,
+            Math.min(this.surface.width - boxW / 2 - 6, anchor.x),
+          )
+        : anchor.x;
+      this.labelBox.clear();
+      this.labelBox.fillStyle(0x142230, 0.9);
+      this.labelBox.lineStyle(1.2 * scale, 0xf6f2e9, 0.32);
+      this.labelBox.fillRoundedRect(
+        clampedX - boxW / 2,
+        labelY - boxH / 2,
+        boxW,
+        boxH,
+        7 * scale,
+      );
+      this.labelBox.strokeRoundedRect(
+        clampedX - boxW / 2,
+        labelY - boxH / 2,
+        boxW,
+        boxH,
+        7 * scale,
+      );
+      this.labelBox.setVisible(true);
+      this.labelText.setPosition(clampedX, labelY).setVisible(true);
+    }
     nearest() {
       return this.world.entities
         .filter(actionable)
         .sort((a, b) => distance(a, this.point) - distance(b, this.point))[0];
-    }
-    joystick(p: Point) {
-      joystick.x = p.x;
-      joystick.y = p.y;
     }
     cancelNavigation() {
       this.path = [];
@@ -633,8 +750,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.playerKey = current.avatar;
         this.applyPlayer();
       }
+      if (hooks.questTarget?.() !== this.lastQuestTarget) {
+        this.refreshQuestHalo();
+      }
+      const closest = this.nearest();
+      const activeNear =
+        closest && distance(closest, this.point) <= 1.35 ? closest : undefined;
+      if ((activeNear?.id ?? undefined) !== this.nearEntityId) {
+        this.nearEntityId = activeNear?.id;
+        hooks.nearby?.(activeNear);
+        this.refreshLabel();
+      }
       if (hooks.paused()) {
-        joystick.x = joystick.y = 0;
         return;
       }
       const blockedTarget =
@@ -642,10 +769,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         document.activeElement instanceof HTMLSelectElement;
       const k = (key: string) =>
         !blockedTarget && !!this.controls?.[key]?.isDown;
-      const ax =
-        Number(k("RIGHT") || k("D")) - Number(k("LEFT") || k("A")) + joystick.x;
-      const ay =
-        Number(k("DOWN") || k("S")) - Number(k("UP") || k("W")) + joystick.y;
+      const ax = Number(k("RIGHT") || k("D")) - Number(k("LEFT") || k("A"));
+      const ay = Number(k("DOWN") || k("S")) - Number(k("UP") || k("W"));
       const step = Math.min(delta, 40) * 0.0052;
       const past = this.point;
       if (ax || ay) {
@@ -755,7 +880,6 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     interact: (id: string) => scene?.interact(id),
     cancelNavigation: () => scene?.cancelNavigation(),
     nearest: () => scene?.nearest(),
-    joystick: (p: Point) => scene?.joystick(p),
     destroy: () => game.destroy(true),
   };
 }

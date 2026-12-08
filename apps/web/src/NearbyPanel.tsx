@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { worldById } from "../../../packages/core/content.ts";
 import {
   distance,
   type Entity,
@@ -15,16 +16,23 @@ const groups = [
 export function NearbyPanel({
   entities,
   position,
+  worldId,
+  interactions = [],
+  questNpcId,
   onChoose,
   arrow,
 }: {
   entities: readonly Entity[];
   position: Point;
+  worldId?: string;
+  interactions?: readonly string[];
+  questNpcId?: string;
   onChoose: (entity: Entity) => void;
   arrow: ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const normalized = normalizeWordSearch(query);
+  const visited = new Set(interactions);
   const targets = entities
     .filter(
       (entity) => entity.label && groups.some(([kind]) => kind === entity.kind),
@@ -66,14 +74,42 @@ export function NearbyPanel({
           >
             <h3 id={"nearby-" + kind}>{title}</h3>
             <ul className="nearby">
-              {entries.map((entity) => (
-                <li key={entity.id}>
-                  <button type="button" onClick={() => onChoose(entity)}>
-                    <span>{entity.label}</span>
-                    {arrow}
-                  </button>
-                </li>
-              ))}
+              {entries.map((entity) => {
+                const isQuest = entity.id === questNpcId;
+                const seen =
+                  worldId !== undefined &&
+                  visited.has(worldId + "-" + entity.id);
+                const destination =
+                  entity.kind === "portal" && entity.target
+                    ? worldById.get(entity.target)?.title
+                    : undefined;
+                const subtitle = entity.role || destination;
+                return (
+                  <li key={entity.id}>
+                    <button
+                      type="button"
+                      aria-label={entity.label}
+                      onClick={() => onChoose(entity)}
+                    >
+                      <span className="nearby-row-text">
+                        <span className="nearby-row-title">{entity.label}</span>
+                        {(subtitle || isQuest || seen) && (
+                          <span className="nearby-row-meta">
+                            {subtitle && <span>{subtitle}</span>}
+                            {isQuest && (
+                              <span className="nearby-tag quest">Mục tiêu</span>
+                            )}
+                            {seen && !isQuest && (
+                              <span className="nearby-tag done">Đã gặp</span>
+                            )}
+                          </span>
+                        )}
+                      </span>
+                      {arrow}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         );

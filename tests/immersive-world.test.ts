@@ -4,7 +4,6 @@ import { existsSync } from "node:fs";
 import { worldById, chinaWorlds } from "../packages/core/content.ts";
 import { route } from "../packages/core/world.ts";
 import { atmosphereFor, worldNote } from "../apps/web/src/world-atmosphere.ts";
-import { stickVector } from "../apps/web/src/mobile-controls.ts";
 import { horizontalFollow } from "../apps/web/src/world-perspective.ts";
 
 test("six interior learning props remain reachable and include complete interaction notes", () => {
@@ -38,13 +37,9 @@ test("every Beijing theme selects an existing original ambience but unknown them
   assert.equal(atmosphereFor(), undefined);
 });
 
-test("portrait camera filters tiny changes and thumb stick has a neutral center", () => {
+test("portrait camera filters tiny horizontal movements on narrow viewports", () => {
   assert.equal(horizontalFollow(140, 149, 0.25, 320), 140);
   assert.equal(horizontalFollow(140, 180, 0.25, 320), 150);
   assert.equal(horizontalFollow(140, 149, 1, 320), 149);
   assert.equal(horizontalFollow(140, 149, 0.25, 900), 142.25);
-  assert.deepEqual(stickVector(3, -3, 28), { x: 0, y: 0 });
-  assert.deepEqual(stickVector(80, 0, 28), { x: 1, y: 0 });
-  const v = stickVector(-12, 0, 28);
-  assert.ok(v.x < 0 && v.x > -1);
 });

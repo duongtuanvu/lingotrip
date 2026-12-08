@@ -30,8 +30,6 @@ export function QuestPanel({
   const target = world === destination?.id ? contact : path[0];
   return (
     <>
-      <div className="eyebrow">HÀNH TRÌNH BẮC KINH</div>
-      <h2 id="panel-title">Nhiệm vụ</h2>
       <p>
         Chọn một tuyến và hoàn thành từng cuộc hội thoại để nhận huy hiệu. Bạn
         có thể đổi tuyến mà không mất tiến độ đã có.
@@ -52,10 +50,14 @@ export function QuestPanel({
             Gặp <strong>{contact.label}</strong> tại {destination.title}.
           </p>
           {path.length > 0 && (
-            <p className="small">
-              Đường đi:{" "}
-              {path.map((e) => worldById.get(e.target!)?.title).join(" → ")}.
-            </p>
+            <div className="quest-steps" aria-label="Lộ trình gợi ý">
+              {path.map((e, i) => (
+                <span key={e.id} className="quest-step-chip">
+                  {i > 0 ? "→ " : ""}
+                  {worldById.get(e.target!)?.title}
+                </span>
+              ))}
+            </div>
           )}
           {target && (
             <button

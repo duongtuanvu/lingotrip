@@ -12,13 +12,32 @@ const feedback = {
   unknown: "Chưa chấm được",
 } as const;
 
+function resultTone(classification: keyof typeof feedback) {
+  if (
+    classification === "correct" ||
+    classification === "variant" ||
+    classification === "alternative"
+  )
+    return "ok";
+  if (classification === "unnatural" || classification === "unknown")
+    return "warn";
+  return "bad";
+}
+
 export function ExerciseCard({ exercise }: { exercise: Revision<"exercise"> }) {
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<ReturnType<typeof gradeAnswer>>(null);
   return (
-    <section className="word-card" aria-label="Bài tập đã xuất bản">
+    <section
+      className="word-card exercise-card"
+      aria-label="Bài tập đã xuất bản"
+    >
+      <header>
+        <span className="eyebrow">THỰC HÀNH NHẬP CÂU</span>
+      </header>
       <p>{exercise.payload.prompt}</p>
       <form
+        className="dialog-stack"
         onSubmit={(e) => {
           e.preventDefault();
           setResult(gradeAnswer(exercise, answer));
@@ -37,16 +56,22 @@ export function ExerciseCard({ exercise }: { exercise: Revision<"exercise"> }) {
             }}
           />
         </label>
-        <button type="submit">Kiểm tra câu trả lời</button>
+        <button type="submit" className="primary">
+          Kiểm tra câu trả lời
+        </button>
       </form>
       {result && (
-        <p role="status">
+        <p
+          className="exercise-result"
+          data-tone={resultTone(result.classification)}
+          role="status"
+        >
           <strong>{feedback[result.classification]}.</strong>{" "}
           {result.rationaleVi}
         </p>
       )}
       {result && result.classification !== "unknown" && (
-        <details>
+        <details className="sentence-listening">
           <summary>Xem giải thích</summary>
           <p>{exercise.payload.explanationVi}</p>
         </details>
