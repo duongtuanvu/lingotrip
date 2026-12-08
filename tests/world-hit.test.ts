@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { worldHit } from "../apps/web/src/world-hit.ts";
+
+const targets = [
+  {
+    id: "npc",
+    badge: { x: 60, y: 50 },
+    body: { x: 35, y: 57, width: 50, height: 60 },
+  },
+  {
+    id: "sign",
+    badge: { x: 85, y: 81 },
+    body: { x: 67, y: 88, width: 36, height: 30 },
+  },
+];
+test("screen hits select visible markers or bodies, while empty floor has no target", () => {
+  assert.equal(worldHit({ x: 58, y: 52 }, targets, 1, true), "npc");
+  assert.equal(worldHit({ x: 84, y: 80 }, targets, 1, false), "sign");
+  assert.equal(worldHit({ x: 56, y: 104 }, targets, 1, true), "npc");
+  assert.equal(worldHit({ x: 28, y: 118 }, targets, 1, true), undefined);
+  assert.equal(worldHit({ x: 101, y: 105 }, targets, 1, false), undefined);
+});
+test("touch hit targets expand with scale and the nearest badge wins", () => {
+  assert.equal(worldHit({ x: 60, y: 34 }, targets, 1, true), "npc");
+  assert.equal(worldHit({ x: 60, y: 34 }, targets, 1, false), undefined);
+  assert.equal(worldHit({ x: 84, y: 69 }, targets, 0.8, true), "sign");
+});

@@ -408,6 +408,7 @@ function App({
           .sort((a, b) => b.lastSeen - a.lastSeen)
       : [];
   const close = () => {
+    if (panel === "nearby") game.current?.cancelNavigation();
     setSceneWord(null);
     setReviewWord(null);
     setDialog(null);
@@ -562,7 +563,10 @@ function App({
             title="Tương tác gần đây"
             aria-label="Tương tác quanh đây"
             disabled={!ready}
-            onClick={() => setPanel("nearby")}
+            onClick={() => {
+              game.current?.cancelNavigation();
+              setPanel("nearby");
+            }}
           >
             <Icon name="compass" />
             <span>Khám phá</span>
@@ -599,10 +603,12 @@ function App({
       </section>
       <footer className="hud">
         <div className="hints">
-          <kbd>WASD</kbd> <span>Di chuyển</span>
-          <kbd>E</kbd>
-          <span>Tương tác</span>
-          <span className="touch-tip">Chạm bản đồ để di chuyển</span>
+          <span className="touch-tip">
+            Chạm sàn để đi. Chạm người hoặc đồ vật để mở.
+          </span>
+          <span className="mouse-tip">
+            Bấm sàn để đi. Bấm người hoặc đồ vật để mở.
+          </span>
         </div>
         <div className="tools">
           {beijing && (

@@ -406,6 +406,26 @@ small {
 .touch-tip {
   display: none;
 }
+@media (max-width: 540px) {
+  /* Leave the lower walking surface clear for direct taps. */
+  .stage .game-controls {
+    top: 61px;
+    bottom: auto;
+  }
+}
+@media (pointer: coarse) {
+  .hints .mouse-tip {
+    display: none;
+  }
+  .hints .touch-tip {
+    display: block;
+  }
+}
+@media (pointer: fine) and (min-width: 721px) {
+  .hints .mouse-tip {
+    display: block;
+  }
+}
 kbd {
   color: #2455a5;
   background: #e5effd;
