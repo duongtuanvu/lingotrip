@@ -278,3 +278,51 @@ test("finding a person requires reaching the destination and speaking to the rig
   assert.ok(q.view("hutong").postcard);
   assert.equal(rewards, 1);
 });
+
+test("a delivery only transfers real stock and finishes after reaching the other world", () => {
+  const bus = createJourneySignals("beijing", "delivery");
+  let stock: InventoryState | undefined;
+  const profile = fresh("market");
+  const i = openAdventureInventory(
+    profile,
+    "beijing",
+    undefined,
+    (state) => {
+      stock = state;
+    },
+    undefined,
+    bus.marketPurchase,
+    bus.marketDelivery,
+    () => bus.snapshot().world.id ?? profile.world,
+  )!;
+  const p = createMarketQuest(
+    undefined,
+    () => "delivery",
+    i.claimMarketPostcard,
+    () => {},
+    undefined,
+    () => i.canBuyMarketApples(2),
+  );
+  bus.subscribe(p.observe);
+  bus.visit("market", profile.position);
+  assert.ok(p.accept("market", "deliver"));
+  bus.interact("sun");
+  assert.ok(i.buyMarketApples(2));
+  assert.equal(p.canHandoff("hutong", "chen"), false);
+  assert.equal(i.deliverHutongApples(), false);
+  bus.visit("hutong", { x: 7, y: 8 });
+  assert.equal(p.canHandoff("hutong", "wrong"), false);
+  assert.ok(p.canHandoff("hutong", "chen"));
+  assert.equal(p.view("hutong").postcard, false);
+  assert.ok(i.deliverHutongApples());
+  assert.equal(i.deliverHutongApples(), false);
+  assert.equal(p.view("hutong").status, "completed");
+  assert.equal(
+    inspectInventory(stock!).filter(({ line }) => line.item === "apple").length,
+    0,
+  );
+  assert.equal(
+    inspectInventory(stock!, "npc:hutong:chen")[0].line.item,
+    "apple",
+  );
+});

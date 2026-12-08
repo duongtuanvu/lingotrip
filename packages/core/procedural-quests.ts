@@ -30,6 +30,13 @@ export type QuestCandidate = CandidateBase &
     | { kind: "challenge"; exercise: string }
     | { kind: "conversation"; scenario: string }
     | { kind: "find-person"; portal: string; targetNpc: string }
+    | {
+        kind: "deliver";
+        portal: string;
+        targetNpc: string;
+        item: keyof typeof shoppingUnits;
+        quantity: number;
+      }
   );
 type Objective =
   | { kind: "interact"; world: string; entityId: string }
@@ -46,6 +53,13 @@ type Objective =
       itemId: string;
       vendorId: string;
       min: number;
+    }
+  | {
+      kind: "deliver";
+      world: string;
+      itemId: string;
+      npcId: string;
+      count: number;
     }
   | { kind: "enter"; world: string; from: string }
   | { kind: "answer"; world: string; exerciseId: string }
@@ -196,6 +210,48 @@ export function buildQuestCatalog(
       });
       instruction = `Bạn hãy mua đúng ${raw.quantity} ${shoppingUnits[item]} tại quầy của ${npc.label}.`;
     } else if (
+      raw.kind === "deliver" &&
+      isKey(raw.portal) &&
+      isKey(raw.targetNpc) &&
+      typeof raw.item === "string" &&
+      Object.hasOwn(shoppingUnits, raw.item) &&
+      number(raw.quantity, 1, 5)
+    ) {
+      const item = raw.item as keyof typeof shoppingUnits;
+      const portal = world.entities.find(
+        (e) => e.kind === "portal" && e.id === raw.portal,
+      );
+      const target = portal?.target ? worldById.get(portal.target) : undefined;
+      const person = target?.entities.find(
+        (e) => e.kind === "npc" && e.id === raw.targetNpc,
+      );
+      if (
+        !portal ||
+        !target ||
+        !person?.label ||
+        !reachable(world, portal) ||
+        !reachable(target, person) ||
+        !experienceOwnsWorld(experience, target.id) ||
+        !resources.merchantOffers[ownerKey(world.id, npc.id)]?.includes(item)
+      )
+        continue;
+      objectives.push({
+        kind: "buy",
+        world: world.id,
+        itemId: item,
+        vendorId: npc.id,
+        min: raw.quantity,
+      });
+      objectives.push({ kind: "enter", world: target.id, from: world.id });
+      objectives.push({
+        kind: "deliver",
+        world: target.id,
+        itemId: item,
+        npcId: person.id,
+        count: raw.quantity,
+      });
+      instruction = `Bạn hãy mua ${raw.quantity} ${shoppingUnits[item]} từ ${npc.label}, rồi mang sang ${target.title} giao cho ${person.label}.`;
+    } else if (
       raw.kind === "find-person" &&
       isKey(raw.portal) &&
       isKey(raw.targetNpc)
@@ -343,6 +399,14 @@ function matches(step: Objective, event: GameEvent) {
         event.payload.itemId === step.itemId &&
         event.payload.vendorId === step.vendorId &&
         event.payload.count === step.min
+      );
+    case "deliver":
+      return (
+        event.type === "PLAYER_GIVE_ITEM" &&
+        event.payload.itemId === step.itemId &&
+        event.payload.npcId === step.npcId &&
+        event.payload.instanceId === undefined &&
+        event.payload.count === step.count
       );
     case "enter":
       return (

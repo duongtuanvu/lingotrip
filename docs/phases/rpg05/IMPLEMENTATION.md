@@ -34,3 +34,7 @@ Bên cạnh hội thoại mẫu của Tôn Mỹ có một quầy thật dùng v�
 ## B07 — Tìm đúng người
 
 Biên dịch hai tuyến chợ–Hutong từ cổng thật và vai trò NPC ở đích. Khác với nhiệm vụ hỏi đường, đến đúng khu chưa được tính hoàn thành: phải gặp đúng cư dân/người bán được mô tả. Nguồn chỉ dẫn tiếng Việt lấy vai trò của nhân vật trong dữ liệu bản đồ. Không sinh thêm người, điểm đến hoặc lời dịch chưa xác minh.
+
+## B08 — Giao hàng qua hai khu
+
+Mua hai quả táo ở quầy của Tôn Mỹ, đi qua cổng về ngõ Hutong rồi giao đúng hai quả cho Trần Tú bằng nút giao đồ. Có táo hoặc mới qua cổng chưa hoàn thành nhiệm vụ. Inventory chuyển stack từ người chơi sang đúng người nhận, kiểm bản đồ và khóa giao dịch không lặp rồi mới phát sự kiện. Không đổi số dư thêm khi giao; ví chỉ bị trừ ở bước mua.

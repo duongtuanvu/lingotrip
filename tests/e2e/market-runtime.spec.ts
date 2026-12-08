@@ -472,3 +472,52 @@ test("finding a resident requires the portal and meeting the right person", asyn
   await quests.click();
   await expect(local).toContainText("nhận một bưu thiếp khu phố");
 });
+
+test("delivery transfers two apples only to the recipient after crossing the market portal", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
+  const local = page.getByRole("region", { name: "Nhiệm vụ quanh đây" });
+  await quests.click();
+  await local.getByRole("button", { name: "Nhận nhiệm vụ giao táo" }).click();
+  await close(page);
+  await nearby(page).click();
+  await page.getByRole("button", { name: "Tôn Mỹ", exact: true }).click();
+  await page.getByText("Mở quầy trái cây", { exact: true }).click();
+  await page.getByRole("combobox", { name: "Số quả táo" }).selectOption("2");
+  await page.getByRole("button", { name: "Mua táo", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Giao hai quả táo", exact: true }),
+  ).toHaveCount(0);
+  await close(page);
+  await nearby(page).click();
+  await page
+    .getByRole("button", { name: "Về ngõ Hutong", exact: true })
+    .click();
+  await expect(stage(page)).toHaveAttribute("data-world", "hutong");
+  await nearby(page).click();
+  await page.getByRole("button", { name: "Trần Tú", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Giao hai quả táo", exact: true })
+    .click();
+  await expect(
+    page.getByText("Bạn đã giao hai quả táo cho Trần Tú."),
+  ).toBeVisible();
+  await close(page);
+  await quests.click();
+  await expect(local).toContainText("nhận một bưu thiếp khu phố");
+  await close(page);
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  const items = page.getByRole("list", { name: "Vật phẩm mang theo" });
+  await expect(
+    items.getByText("Bưu thiếp khu phố", { exact: true }),
+  ).toHaveCount(1);
+  await expect(items.getByText("Quả táo", { exact: true })).toHaveCount(0);
+});

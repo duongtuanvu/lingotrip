@@ -358,6 +358,8 @@ function App({
           },
           journey.marketAction,
           journey.marketPurchase,
+          journey.marketDelivery,
+          () => current.current.world,
         );
         shop.current = adventureInventory;
         if (beijing && adventureInventory) {
@@ -994,6 +996,24 @@ function App({
                   {shopFeedback && <p role="status">{shopFeedback}</p>}
                 </details>
               )}
+            {dialog.id === "chen" &&
+              w.id === "hutong" &&
+              marketQuest.current?.canHandoff(w.id, dialog.id) && (
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => {
+                    if (shop.current?.deliverHutongApples())
+                      setShopFeedback("Bạn đã giao hai quả táo cho Trần Tú.");
+                    else setShopFeedback("Bạn chưa có đủ hai quả táo để giao.");
+                  }}
+                >
+                  Giao hai quả táo
+                </button>
+              )}
+            {dialog.id === "chen" && w.id === "hutong" && shopFeedback && (
+              <p role="status">{shopFeedback}</p>
+            )}
             {sectionCount > 1 && (
               <div
                 className="dialog-tabs"
@@ -1442,6 +1462,7 @@ function App({
                     localQuest.canShop ||
                     localQuest.canWrite ||
                     localQuest.canFind ||
+                    localQuest.canDeliver ||
                     localQuest.status === "active" ||
                     localQuest.status === "completed") && (
                     <section
@@ -1469,6 +1490,20 @@ function App({
                           }
                         >
                           Nhận nhiệm vụ quanh đây
+                        </button>
+                      )}
+                      {localQuest.canDeliver && (
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() =>
+                            marketQuest.current?.accept(
+                              profile.world,
+                              "deliver",
+                            )
+                          }
+                        >
+                          Nhận nhiệm vụ giao táo
                         </button>
                       )}
                       {localQuest.canFind && (

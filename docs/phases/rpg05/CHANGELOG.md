@@ -7,3 +7,4 @@
 - B05 thêm quầy táo hữu hạn, giao dịch kho đồ/ví và nhiệm vụ mua đúng số quả.
 - B06 nối nhiệm vụ luyện câu với bài đã phát hành ở điểm hỗ trợ hành lý.
 - B07 bổ sung hai tuyến tìm đúng nhân vật theo vai trò; đến đúng khu chưa đủ.
+- B08 thêm nhiệm vụ mua và giao đồ qua hai khu, xác nhận từ giao dịch thật.

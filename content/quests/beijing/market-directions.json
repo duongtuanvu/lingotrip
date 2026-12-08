@@ -92,5 +92,18 @@
     "portal": "marketside",
     "targetNpc": "sun",
     "hint": "Bạn hãy đi qua lối tới chợ địa phương và tìm người bán hàng rong."
+  },
+  {
+    "id": "market-deliver-apples-hutong",
+    "version": 1,
+    "world": "market",
+    "npc": "sun",
+    "skill": "deliver",
+    "kind": "deliver",
+    "portal": "back-hutong",
+    "targetNpc": "chen",
+    "item": "apple",
+    "quantity": 2,
+    "hint": "Bạn hãy mua hai quả táo ở quầy của tôi, rồi đi qua lối về ngõ Hutong để giao táo cho Trần Tú."
   }
 ]
