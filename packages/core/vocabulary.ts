@@ -9,7 +9,16 @@ import dining from "../../content/learning/dining-phrases.json" with { type: "js
 export const diningPhrases = dining;
 import scenic from "../../content/learning/scenic-phrases.json" with { type: "json" };
 export const scenicPhrases = scenic;
-const worldWords = [...beijing, ...hotel, ...transit, ...dining, ...scenic];
+import service from "../../content/learning/travel-service-phrases.json" with { type: "json" };
+export const travelServicePhrases = service;
+const worldWords = [
+  ...beijing,
+  ...hotel,
+  ...transit,
+  ...dining,
+  ...scenic,
+  ...service,
+];
 
 export type Word = {
   id: string;

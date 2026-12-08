@@ -19,23 +19,32 @@ async function openPoint(page: Page, name: string) {
   await page.getByRole("button", { name, exact: true }).click();
 }
 
-test("real Worker provides the 149 P2 terms across all ten Beijing scenes", async ({
+test("real Worker provides the 189 P2 terms across all ten Beijing scenes", async ({
   request,
 }) => {
   const all = new Set<string>();
   for (const scene of scenes) {
-    const response = await request.get("/api/v1/language/zh-Hans-CN/" + scene);
-    expect(response.ok(), scene).toBe(true);
-    const {
-      data: { records },
-    } = (await response.json()) as {
-      data: { records: { kind: string; id: string }[] };
-    };
-    const words = records.filter((r) => r.kind === "vocabulary");
-    expect(words.length, scene).toBeGreaterThan(0);
-    for (const word of words) all.add(word.id);
+    const words = new Set<string>();
+    let page: number | null = 0;
+    let requests = 0;
+    while (page !== null && requests++ < 10) {
+      const response = await request.get(
+        "/api/v1/language/zh-Hans-CN/" + scene + "?page=" + page,
+      );
+      expect(response.ok(), scene).toBe(true);
+      const { data } = (await response.json()) as {
+        data: { records: { kind: string; id: string }[]; next: number | null };
+      };
+      expect(data.records.length).toBeLessThanOrEqual(48);
+      for (const term of data.records)
+        if (term.kind === "vocabulary") words.add(term.id);
+      page = data.next;
+    }
+    expect(page, scene).toBeNull();
+    expect(words.size, scene).toBeGreaterThan(0);
+    for (const word of words) all.add(word);
   }
-  expect(all.size).toBe(149);
+  expect(all.size).toBe(189);
 });
 
 test("real Worker shows airport vocabulary, keeps a saved word, and explains alternate answers", async ({
@@ -92,7 +101,7 @@ test("real Worker scopes to a hotspot and pages the cross-world public catalog",
   const seen = new Set<string>();
   let pages = 0;
   let next: number | null = 0;
-  while (next !== null && pages++ < 10) {
+  while (next !== null && pages++ < 100) {
     const res = await request.get(base + "catalog?page=" + next);
     expect(res.ok()).toBe(true);
     const { data } = await res.json();

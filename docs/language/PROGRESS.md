@@ -18,3 +18,7 @@ Thêm 24 từ và 6 vật thể học. Tổng 125 từ / 23 vật thể / 12 NPC
 ## P2 · Hutong, Bắc Hải, Cố Cung và pilot audio
 
 Thêm 24 từ và 6 vật thể học; hai bản thu tiếng Phổ thông có giấy phép, kèm nguồn và checksum. Tổng 149 từ / 29 vật thể / 12 NPC / 20 chủ đề. Xem [nguồn và kết quả kiểm thử](../phases/p2-scenic/TEST_REPORT.md).
+
+## P2 · Dịch vụ du lịch và nâng sức chứa
+
+Thêm 40 từ, 10 điểm học và 4 bản thu. Tổng 189 từ / 39 vật thể / 12 NPC / 20 chủ đề / 6 bản thu, trong đó 186 từ đã đối chiếu Pinyin theo mục từ. Khu sân bay tải đầy đủ qua phân trang. Xem [kiểm thử](../phases/p2-travel-services/TEST_REPORT.md).

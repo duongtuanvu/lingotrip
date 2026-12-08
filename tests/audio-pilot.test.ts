@@ -9,11 +9,15 @@ import {
 } from "../packages/language/release.ts";
 import { sourceAllows, sourcesById } from "../packages/language/sources.ts";
 
-test("both first-party served recordings match the word, license and pinned bytes", async () => {
+test("all first-party served recordings match the word, license and pinned bytes", async () => {
   const manifest = await buildRelease(releaseInput, "2026-12-08T00:00:00Z");
   for (const [scene, point, id, transcription] of [
     ["market", "produce-sign", "apple", "苹果"],
     ["dongcheng", "li", "excuse-me", "请问"],
+    ["market", "produce-sign", "fruit", "水果"],
+    ["convenience", "labels", "tea", "茶"],
+    ["convenience", "snack-shelf", "service-cow-milk", "牛奶"],
+    ["convenience", "snack-shelf", "service-bread", "面包"],
   ]) {
     const group = locatePointRelease(manifest, "zh-Hans-CN", scene, point);
     const term = group.find((r) => r.id === id);

@@ -183,3 +183,76 @@ export function notebookPages(
   byLocale.set(locale, pages);
   return pages;
 }
+
+const scenePagesByRelease = new WeakMap<
+  Awaited<ReturnType<typeof buildRelease>>,
+  Map<string, Revision[][]>
+>();
+
+/**
+ * Big scene payloads must remain bounded while keeping each hotspot and its
+ * linked cards together. Small scenes keep their original response.
+ */
+export function sceneReleasePages(
+  release: Awaited<ReturnType<typeof buildRelease>>,
+  locale: string,
+  scene: string,
+): Revision[][] {
+  const key = locale + "/" + scene;
+  let byScene = scenePagesByRelease.get(release);
+  if (!byScene) scenePagesByRelease.set(release, (byScene = new Map()));
+  const cached = byScene.get(key);
+  if (cached) return cached;
+  const full = locateRelease(release, locale, scene);
+  if (!full.length) return [];
+  if (full.length <= maxPointRevisions) {
+    const page = [full.map(([, value]) => value.record)];
+    byScene.set(key, page);
+    return page;
+  }
+  const ids = new Set<string>();
+  for (const [, { record }] of full) {
+    if (record.kind !== "lesson") continue;
+    for (const point of record.payload.interactions)
+      if (point.sceneId === scene) ids.add(point.entityId);
+  }
+  const pages: Revision[][] = [];
+  let page = new Map<string, Revision>();
+  for (const id of ids) {
+    const group = locatePointRelease(release, locale, scene, id);
+    if (
+      new Set([...page.keys(), ...group.map(revisionKey)]).size >
+      maxPointRevisions
+    ) {
+      pages.push([...page.values()]);
+      page = new Map();
+    }
+    for (const current of group) {
+      const key = revisionKey(current);
+      const prior = page.get(key);
+      if (current.kind === "lesson" && prior?.kind === "lesson")
+        page.set(key, {
+          ...current,
+          payload: {
+            ...current.payload,
+            interactions: [
+              ...prior.payload.interactions,
+              ...current.payload.interactions,
+            ],
+            units: [
+              ...new Map(
+                [...prior.payload.units, ...current.payload.units].map((u) => [
+                  revisionKey(u),
+                  u,
+                ]),
+              ).values(),
+            ],
+          },
+        });
+      else page.set(key, current);
+    }
+  }
+  if (page.size) pages.push([...page.values()]);
+  byScene.set(key, pages);
+  return pages;
+}

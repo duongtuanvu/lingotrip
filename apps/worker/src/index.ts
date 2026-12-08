@@ -1,6 +1,6 @@
 import {
   buildRelease,
-  locateRelease,
+  sceneReleasePages,
   locatePointRelease,
   notebookPages,
   releaseInput,
@@ -74,7 +74,7 @@ api.get("/language/:locale/:scene", async (c) => {
     !/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$/u.test(locale) ||
     !/^[-a-z0-9]{1,80}$/u.test(scene) ||
     (point !== undefined && !/^[-a-z0-9]{1,80}$/u.test(point)) ||
-    (page !== undefined && (scene !== "catalog" || !/^\d{1,6}$/u.test(page))) ||
+    (page !== undefined && (point !== undefined || !/^\d{1,6}$/u.test(page))) ||
     (scene === "catalog" && point !== undefined)
   )
     return err(c, 400, "INVALID_LANGUAGE_QUERY");
@@ -101,16 +101,13 @@ api.get("/language/:locale/:scene", async (c) => {
         records: locatePointRelease(manifest, locale, scene, point),
       },
     });
-  const group = locateRelease(manifest, locale, scene);
-  if (group.length > 48) return err(c, 500, "SCENE_RELEASE_TOO_LARGE");
-  if (!group.length)
-    return c.json({ data: { version: manifest.version, records: [] } });
-  // The deployed repository release is authoritative. No D1 approval rows
-  // are required; remove content from the release to withdraw it.
+  const index = Number(page ?? "0");
+  const pages = sceneReleasePages(manifest, locale, scene);
   return c.json({
     data: {
       version: manifest.version,
-      records: group.map(([, item]) => item.record),
+      records: pages[index] ?? [],
+      next: index + 1 < pages.length ? index + 1 : null,
     },
   });
 });
