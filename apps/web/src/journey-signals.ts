@@ -79,6 +79,12 @@ export function createJourneySignals(experience: ExperienceId, serial: string) {
     interact(entityId: string) {
       emit({ type: "PLAYER_INTERACT", payload: { entityId } });
     },
+    completeConversation(npcId: string, scenarioId: string) {
+      emit({
+        type: "NPC_CONVERSATION_COMPLETED",
+        payload: { npcId, scenarioId },
+      });
+    },
     marketAction(stage: MarketAction, actionId: string) {
       if (experience !== "beijing" || world !== "market") return;
       if (stage === "search")

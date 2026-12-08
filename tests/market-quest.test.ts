@@ -135,3 +135,37 @@ test("the available paper bag selects the recovery mechanism and its transaction
     1,
   );
 });
+
+test("the market conversation quest requires its real scenario and pays once", () => {
+  const b = createJourneySignals("beijing", "visit");
+  const profile = fresh("market");
+  let stock: InventoryState | undefined;
+  const inventory = openAdventureInventory(
+    profile,
+    "beijing",
+    undefined,
+    (state) => {
+      stock = state;
+    },
+  )!;
+  const p = createMarketQuest(
+    undefined,
+    () => "visit",
+    inventory.claimMarketPostcard,
+    () => {},
+  );
+  b.subscribe(p.observe);
+  b.visit("market", profile.position);
+  assert.ok(p.accept("market", true));
+  b.interact("sun");
+  b.completeConversation("sun", "other-scenario");
+  assert.equal(p.view("market").status, "active");
+  b.completeConversation("sun", "market-apples-v1");
+  b.completeConversation("sun", "market-apples-v1");
+  assert.equal(p.view("market").status, "completed");
+  assert.equal(
+    inspectInventory(stock!).filter(({ line }) => line.item === "postcard")
+      .length,
+    1,
+  );
+});

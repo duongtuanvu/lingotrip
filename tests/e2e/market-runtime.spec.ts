@@ -339,3 +339,51 @@ test("recovery quest uses the genuine bag pickup and handoff, then awards one po
     page.getByText("Túi giấy của quầy", { exact: true }),
   ).toHaveCount(0);
 });
+
+test("conversation quest rewards only an existing successful dialogue branch", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
+  await quests.click();
+  const local = page.getByRole("region", { name: "Nhiệm vụ quanh đây" });
+  await local.getByRole("button", { name: "Nhận nhiệm vụ hội thoại" }).click();
+  await expect(local).toContainText("hoàn thành cuộc hội thoại");
+  await close(page);
+  await nearby(page).click();
+  await page.getByRole("button", { name: "Tôn Mỹ", exact: true }).click();
+  const conversation = page.getByRole("region", { name: "Mua táo ở chợ" });
+  await conversation.getByRole("button", { name: "Bắt đầu hội thoại" }).click();
+  await conversation
+    .getByRole("button", { name: /tôi muốn mua hai quả lê/i })
+    .click();
+  await expect(
+    conversation.getByRole("button", { name: "Thử lại", exact: true }),
+  ).toBeVisible();
+  await conversation
+    .getByRole("button", { name: "Thử lại", exact: true })
+    .click();
+  await conversation
+    .getByRole("button", { name: /tôi muốn mua hai quả táo/i })
+    .click();
+  await conversation
+    .getByRole("button", { name: /tổng giá của hai quả táo/i })
+    .click();
+  await expect(conversation).toContainText(
+    "Bạn đã hỏi tổng giá của hai quả táo",
+  );
+  await close(page);
+  await quests.click();
+  await expect(local).toContainText("nhận một bưu thiếp khu phố");
+  await close(page);
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  await expect(
+    page.getByText("Bưu thiếp khu phố", { exact: true }),
+  ).toHaveCount(1);
+});

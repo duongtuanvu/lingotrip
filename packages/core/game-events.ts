@@ -5,6 +5,7 @@ export type GameEventPayloads = {
   PLAYER_EXIT_ZONE: { nextWorld: string };
   PLAYER_NEAR_NPC: { npcId: string };
   PLAYER_INTERACT: { entityId: string };
+  NPC_CONVERSATION_COMPLETED: { npcId: string; scenarioId: string };
   PLAYER_IDLE: { durationTicks: number };
   PLAYER_COLLECT_ITEM: {
     itemId: string;
@@ -104,6 +105,7 @@ const shapes: {
   PLAYER_EXIT_ZONE: { nextWorld: "world" },
   PLAYER_NEAR_NPC: { npcId: "id" },
   PLAYER_INTERACT: { entityId: "id" },
+  NPC_CONVERSATION_COMPLETED: { npcId: "id", scenarioId: "id" },
   PLAYER_IDLE: { durationTicks: "count" },
   PLAYER_COLLECT_ITEM: {
     itemId: "id",

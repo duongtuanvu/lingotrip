@@ -493,6 +493,7 @@ function App({
     : [];
   function creditQuest() {
     if (!dialog || !conversation) return;
+    signals.current?.completeConversation(dialog.id, conversation.id);
     const done = finishQuestGoal(questRef.current, {
       world: w.id,
       npc: dialog.id,
@@ -1388,6 +1389,7 @@ function App({
               <>
                 {localQuest &&
                   (localQuest.canAccept ||
+                    localQuest.canPractice ||
                     localQuest.status === "active" ||
                     localQuest.status === "completed") && (
                     <section
@@ -1415,6 +1417,17 @@ function App({
                           }
                         >
                           Nhận nhiệm vụ quanh đây
+                        </button>
+                      )}
+                      {localQuest.canPractice && (
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() =>
+                            marketQuest.current?.accept(profile.world, true)
+                          }
+                        >
+                          Nhận nhiệm vụ hội thoại
                         </button>
                       )}
                       {localQuest.status === "active" && (

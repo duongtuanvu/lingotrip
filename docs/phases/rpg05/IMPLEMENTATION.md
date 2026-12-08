@@ -18,3 +18,7 @@ B02 dùng hai chỉ dẫn tiếng Việt do dự án biên soạn cho bản đ�
 ## B03 — Tìm và trả chiếc túi giấy của quầy
 
 Khi Tiểu Hà đã nhờ tìm túi và túi còn trên bản đồ, bộ chọn ưu tiên cơ chế tìm–trả. NPC và vật thể dùng cùng định danh, vị trí và nhãn từ pilot, không tạo bản sao. Mục tiêu nhận đúng hành động nhặt và giao qua kho đồ, đối chiếu cả ID instance và người nhận. Tải lại sau khi nhặt vẫn nhận đúng tiến độ và chỉ có một bưu thiếp. Nếu túi đã được nhặt hoặc trả trước khi nhận, không đề nghị nhiệm vụ này. Hai tuyến hỏi đường vẫn có thể chơi.
+
+## B04 — Nhiệm vụ hội thoại dùng bài có sẵn
+
+Hai nhiệm vụ tùy chọn tại chợ/Hutong tham chiếu đúng kịch bản và NPC trong registry phát hành đang dùng. Mở hội thoại chưa được tính là hoàn thành; chỉ nút dẫn đến một kết thúc thành công mới phát sự kiện `NPC_CONVERSATION_COMPLETED`. Nhánh cần thử lại không trả thưởng. Khóa bưu thiếp giữ đúng một phần thưởng mỗi nhiệm vụ. Không thêm bài dịch hoặc cấp độ mới, không bật AI.

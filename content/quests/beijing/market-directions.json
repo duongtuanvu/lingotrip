@@ -29,5 +29,25 @@
     "prop": "dyn:market-paper-bag",
     "item": "paperBag",
     "hint": "Bạn hãy nhặt chiếc túi giấy cạnh lối đi rồi mang lại cho tôi nhé."
+  },
+  {
+    "id": "market-apple-conversation",
+    "version": 1,
+    "world": "market",
+    "npc": "sun",
+    "skill": "conversation",
+    "kind": "conversation",
+    "scenario": "market-apples-v1",
+    "hint": "Bạn hãy gọi đúng hai quả táo, rồi hỏi tổng giá hoặc nhờ người bán cho táo vào túi."
+  },
+  {
+    "id": "hutong-photo-conversation",
+    "version": 1,
+    "world": "hutong",
+    "npc": "chen",
+    "skill": "conversation",
+    "kind": "conversation",
+    "scenario": "hutong-photo-v1",
+    "hint": "Bạn hãy xin phép Trần Tú trước khi chụp một tấm ảnh cánh cửa nhà."
   }
 ]

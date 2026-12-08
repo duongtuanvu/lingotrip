@@ -11,3 +11,7 @@ Unit kiểm thử actual game bus và ledger, qua đúng khu trước khi hỏi 
 ## B03
 
 Kiểm thử có giao dịch nhặt và giao túi thật, kiểm sai instance/người nhận ở core, reload trước khi trả và khóa thưởng một lần. Playwright chạy desktop và 375 px: nói với Tiểu Hà, nhận nhiệm vụ, nhặt, tải lại, trả túi và kiểm tra hành lý. GitHub Actions không là điều kiện merge theo chỉ định người dùng; kiểm thử local vẫn là điều kiện.
+
+## B04
+
+Unit từ chối nhầm kịch bản và chặn thưởng lặp. Playwright desktop/mobile: chọn nhầm quả lê, thử lại, mua đúng hai quả táo và hỏi tổng giá, kiểm đúng một bưu thiếp. Luồng không dùng kết quả bài nhập câu để đánh giá thay cho hội thoại.
