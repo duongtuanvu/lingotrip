@@ -92,6 +92,10 @@ export function openAdventureInventory(
   experience: ExperienceId,
   storage: Store | undefined,
   notify: (stock: InventoryState, durable: boolean) => void,
+  onMarketAction?: (
+    step: Exclude<MarketStep, "idle">,
+    actionId: string,
+  ) => void,
 ) {
   const key = `lingotrip:rpg:inventory:${experience}:v1`;
   let durable = !!storage;
@@ -168,6 +172,7 @@ export function openAdventureInventory(
       if (!result.ok) return false;
       state = { ...state, marketStep: step, stock: result.state };
       persist();
+      onMarketAction?.(step, commands[step].id);
       return true;
     },
   };

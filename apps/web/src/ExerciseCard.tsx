@@ -24,7 +24,13 @@ function resultTone(classification: keyof typeof feedback) {
   return "bad";
 }
 
-export function ExerciseCard({ exercise }: { exercise: Revision<"exercise"> }) {
+export function ExerciseCard({
+  exercise,
+  onEvidence,
+}: {
+  exercise: Revision<"exercise">;
+  onEvidence?: (grade: "correct" | "wrong" | "unverified") => void;
+}) {
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<ReturnType<typeof gradeAnswer>>(null);
   return (
@@ -40,7 +46,18 @@ export function ExerciseCard({ exercise }: { exercise: Revision<"exercise"> }) {
         className="dialog-stack"
         onSubmit={(e) => {
           e.preventDefault();
-          setResult(gradeAnswer(exercise, answer));
+          const graded = gradeAnswer(exercise, answer);
+          setResult(graded);
+          if (graded) {
+            const tone = resultTone(graded.classification);
+            onEvidence?.(
+              tone === "ok"
+                ? "correct"
+                : tone === "bad"
+                  ? "wrong"
+                  : "unverified",
+            );
+          }
         }}
       >
         <label>
