@@ -50,9 +50,10 @@ try {
     data: { version: string; records: { id: string; kind: string }[] };
   };
   assert.ok(airport.data.records.some((r) => r.id === "luggage"));
-  assert.ok(
-    airport.data.records.some((r) => r.id === "airport-find-baggage-dialogue"),
+  const hasDialogue = airport.data.records.some(
+    (r) => r.id === "airport-find-baggage-dialogue",
   );
+  assert.ok(hasDialogue);
   assert.ok(airport.data.records.some((r) => r.kind === "exercise"));
   for (const scene of [
     "dongzhimen",
@@ -70,7 +71,8 @@ try {
     const body = (await response.json()) as {
       data: { records: { kind: string }[] };
     };
-    assert.ok(body.data.records.some((r) => r.kind === "vocabulary"), scene);
+    const records = body.data.records;
+    assert.ok(records.some((r) => r.kind === "vocabulary"), scene);
   }
   assert.equal((await req("/language/1/pek-arrivals")).status, 400);
 

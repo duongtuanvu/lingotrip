@@ -46,7 +46,12 @@ for (const r of byId.values()) {
 }
 console.log(
   JSON.stringify(
-    { status: "DRAFT", records: queue.length, published: released.length, queue },
+    {
+      status: "DRAFT",
+      records: queue.length,
+      published: released.length,
+      queue,
+    },
     null,
     2,
   ),
