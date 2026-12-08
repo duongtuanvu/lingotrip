@@ -406,6 +406,54 @@
               "value": "dining"
             }
           ]
+        },
+        {
+          "id": 17,
+          "name": "pickup-tray",
+          "type": "object",
+          "x": 80.0,
+          "y": 256,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Quầy nhận món"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "tea-cups",
+          "type": "object",
+          "x": 368.0,
+          "y": 272.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "look",
+              "type": "string",
+              "value": "dining"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bàn cốc trà"
+            }
+          ]
         }
       ]
     }

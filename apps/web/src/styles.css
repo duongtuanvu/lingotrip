@@ -224,6 +224,59 @@ small {
   max-inline-size: 100%;
   touch-action: none;
 }
+/* Keep modern diorama art and floor projection intact; atmosphere never handles input. */
+.scene-light {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #d7edff2c, transparent 60%);
+}
+.stage[data-atmosphere="courtyard"] .scene-light {
+  background: linear-gradient(154deg, #fff4be3b, transparent 58%);
+}
+.stage[data-atmosphere="dining"] .scene-light {
+  background: radial-gradient(ellipse at 42% 0%, #ffcc9073, transparent 60%);
+}
+.stage[data-atmosphere="interior"] .scene-light {
+  background: radial-gradient(ellipse at 70% -8%, #e4f3ff88, transparent 62%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage:not([data-still="true"])[data-atmosphere="courtyard"] .scene-light {
+    animation: street-light 16s ease-in-out infinite alternate;
+  }
+}
+@keyframes street-light {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.88;
+  }
+}
+.world-clue {
+  background: #eef5ff;
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+.world-sound {
+  align-self: stretch;
+  display: grid;
+}
+.world-sound audio {
+  display: none;
+}
+.world-sound button[aria-pressed="true"] {
+  background: #1a5296;
+  border-color: #9dc7ff;
+}
+@media (max-width: 420px) {
+  .world-sound button {
+    min-width: 44px;
+  }
+  .world-sound button span {
+    display: none;
+  }
+}
 .loading {
   display: grid;
   place-items: center;

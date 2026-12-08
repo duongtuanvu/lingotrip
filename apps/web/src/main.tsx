@@ -18,6 +18,9 @@ import { loadStudy, persistStudy, updateStudy, type Study } from "./study.ts";
 import { normalizeWordSearch } from "../../../packages/language/search.ts";
 import { useReleasedLanguage } from "./released-language.ts";
 import { TripMap } from "./TripMap.tsx";
+import { stickVector } from "./mobile-controls.ts";
+import { WorldAmbience } from "./WorldAmbience.tsx";
+import { atmosphereFor, worldNote } from "./world-atmosphere.ts";
 import { getChibi } from "./chibi-art.ts";
 import {
   useEffect,
@@ -320,6 +323,8 @@ function App() {
     return () => clearTimeout(t);
   }, [notice]);
   const w = worldById.get(profile.world)!;
+  const atmosphere = atmosphereFor(w.theme);
+  const note = dialog ? worldNote(w.id, dialog.id, dialog.kind) : undefined;
   const sceneWords = dialog ? (learning.byPoint.get(dialog.id) ?? []) : [];
   const selectedSceneWord =
     sceneWord && sceneWords.includes(sceneWord) ? sceneWord : sceneWords[0];
@@ -402,11 +407,12 @@ function App() {
     game.current?.joystick({ x: 0, y: 0 });
   };
   function moveStick(e: ReactPointer<HTMLButtonElement>) {
-    const box = e.currentTarget.getBoundingClientRect(),
-      x = (e.clientX - box.left - box.width / 2) / 29,
-      y = (e.clientY - box.top - box.height / 2) / 29,
-      l = Math.max(1, Math.hypot(x, y));
-    const p = { x: x / l, y: y / l };
+    const box = e.currentTarget.getBoundingClientRect();
+    const p = stickVector(
+      e.clientX - box.left - box.width / 2,
+      e.clientY - box.top - box.height / 2,
+      Math.min(box.width, box.height) / 2.55,
+    );
     setStick(p);
     game.current?.joystick(p);
   }
@@ -491,9 +497,12 @@ function App() {
         ref={stage}
         aria-label="Thế giới trò chơi"
         data-world={w.id}
+        data-atmosphere={atmosphere?.sound}
+        data-still={profile.settings.reducedMotion ? "true" : undefined}
         data-position={`${profile.position.x.toFixed(2)},${profile.position.y.toFixed(2)}`}
       >
         <div className="world" ref={host} />
+        {atmosphere && <div className="scene-light" aria-hidden="true" />}
         {!ready && (
           <div className="loading" role="status">
             {error || "Đang mở sân ga…"}
@@ -503,7 +512,7 @@ function App() {
           <Icon name="pin" size={19} />
           <div>
             <strong>{w.title}</strong>
-            <small>{w.subtitle}</small>
+            <small>{atmosphere?.caption || w.subtitle}</small>
           </div>
         </div>
         <button
@@ -516,6 +525,10 @@ function App() {
           <small>BẢN ĐỒ KHU VỰC</small>
         </button>
         <div className="game-controls">
+          <WorldAmbience
+            theme={w.theme}
+            paused={!ready || !!dialog || !!panel}
+          />
           <button
             type="button"
             title="Toàn màn hình"
@@ -648,6 +661,7 @@ function App() {
               {dialog.role || (dialog.kind === "npc" ? "GẶP GỠ" : "KHÁM PHÁ")}
             </div>
             <h2 id="panel-title">{dialog.label}</h2>
+            {note && <p className="world-clue">{note}</p>}
             {conversation && (
               <ConversationCard
                 key={conversation.id + ":" + attempt}
@@ -685,7 +699,8 @@ function App() {
               </>
             ) : (
               !word &&
-              !conversation && (
+              !conversation &&
+              !note && (
                 <p>
                   {learning.state === "loading"
                     ? "Đang kiểm tra học liệu…"

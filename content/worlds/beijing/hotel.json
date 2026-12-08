@@ -424,6 +424,54 @@
               "value": "city-kiosk"
             }
           ]
+        },
+        {
+          "id": 18,
+          "name": "lobby-seats",
+          "type": "object",
+          "x": 64,
+          "y": 272.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "look",
+              "type": "string",
+              "value": "streetfront"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Chỗ ngồi chờ ở sảnh"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "key-card-stand",
+          "type": "object",
+          "x": 336.0,
+          "y": 240.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Khay thẻ phòng"
+            }
+          ]
         }
       ]
     }

@@ -7,6 +7,7 @@ import {
 } from "./art-direction.ts";
 import { chibiArt, getChibi } from "./chibi-art.ts";
 import {
+  horizontalFollow,
   surfaceCamera,
   surfaceProject,
   surfaceScale,
@@ -129,7 +130,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.surface,
           screen.x,
         );
-        cam.centerOn(mid.x + (view.x - mid.x) * factor, view.y);
+        cam.centerOn(
+          horizontalFollow(mid.x, view.x, factor, cam.width),
+          view.y,
+        );
       } else {
         cam.centerOn(
           mid.x + (screen.x - mid.x) * factor,

@@ -1,5 +1,7 @@
 # Tiến độ LingoTrip
 
+- **P7:** [Thế giới, âm nền và điều khiển cảm ứng](docs/phases/p7/PROGRESS.md).
+
 - **P0 COMPLETED** cho phạm vi kiểm thử: `feature/p0-foundation`, commit nghiệm thu `442afd1`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/47974055599). [PR #1](https://github.com/duongtuanvu/lingotrip/pull/1) vẫn nháp, không merge/deploy.
 - **P1 COMPLETED**: [feature/p1-china-world](https://github.com/duongtuanvu/lingotrip/tree/feature/p1-china-world). 10 khu Bắc Kinh, tuyến Airport Express/taxi, bộ đồ khởi hành, world map, NPC, 2 cảnh P0 vẫn dùng được.
 - Kết quả và ảnh: [báo cáo P1](docs/phases/p1/TEST_REPORT.md), [ảnh](docs/phases/p1/SCREENSHOTS).
