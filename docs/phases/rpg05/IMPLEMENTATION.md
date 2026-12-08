@@ -38,3 +38,7 @@ Biên dịch hai tuyến chợ–Hutong từ cổng thật và vai trò NPC ở 
 ## B08 — Giao hàng qua hai khu
 
 Mua hai quả táo ở quầy của Tôn Mỹ, đi qua cổng về ngõ Hutong rồi giao đúng hai quả cho Trần Tú bằng nút giao đồ. Có táo hoặc mới qua cổng chưa hoàn thành nhiệm vụ. Inventory chuyển stack từ người chơi sang đúng người nhận, kiểm bản đồ và khóa giao dịch không lặp rồi mới phát sự kiện. Không đổi số dư thêm khi giao; ví chỉ bị trừ ở bước mua.
+
+## B09 – Giao táo qua gián đoạn
+
+Khi khởi tạo cảnh đến đúng khu, chỉ phát lại biên nhận từ kho đồ local còn bền vững nếu sổ giao dịch có chính mã chuyển táo và người nhận đang sở hữu đúng hai quả. Nhật ký phải thật sự chờ bước giao đúng người; đường qua cổng vẫn được kiểm tra. Không mua/giao lại và không cấp quà ngoài ledger hiện tại.

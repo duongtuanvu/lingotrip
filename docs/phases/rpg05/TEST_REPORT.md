@@ -31,3 +31,7 @@ Unit và Playwright desktop/375 px: nhận nhiệm vụ, hỏi nguồn, qua cổ
 ## B08
 
 Unit xác nhận mua đúng hàng, không được giao ở sai map, đúng người nhận, chuyển quyền sở hữu hai quả, không giao lặp. Playwright desktop/375 px nhận nhiệm vụ, mua, qua cổng, giao và kiểm bưu thiếp cùng hành lý. Không có thanh toán thật.
+
+## B09
+
+Playwright khôi phục đúng bản localStorage ở giữa hai lần ghi: chuyển quyền sở hữu táo đã ghi, nhật ký vẫn ở bước chờ giao, bưu thiếp chưa ghi. Tải lại trên desktop/375 px phải khép nhiệm vụ, cấp đúng một bưu thiếp và không lấy thêm táo. Không kiểm thử iPhone thật.

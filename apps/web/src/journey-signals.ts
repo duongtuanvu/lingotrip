@@ -13,6 +13,8 @@ type Detail = GameEventInput extends infer I
     ? Pick<I, "type" | "payload">
     : never
   : never;
+import { marketAppleDelivery } from "./market-shop.ts";
+
 type MarketAction = "search" | "return" | "done";
 type Evidence = "correct" | "wrong" | "unverified";
 const item = "paperBag";
@@ -86,11 +88,23 @@ export function createJourneySignals(experience: ExperienceId, serial: string) {
       });
     },
     marketDelivery(actionId: string) {
-      if (experience !== "beijing" || world !== "hutong") return;
+      const {
+        world: destination,
+        actionId: expected,
+        itemId,
+        npcId,
+        count,
+      } = marketAppleDelivery;
+      if (
+        experience !== "beijing" ||
+        world !== destination ||
+        actionId !== expected
+      )
+        return;
       emit(
         {
           type: "PLAYER_GIVE_ITEM",
-          payload: { itemId: "apple", npcId: "chen", actionId, count: 2 },
+          payload: { itemId, npcId, actionId, count },
         },
         actionId,
       );

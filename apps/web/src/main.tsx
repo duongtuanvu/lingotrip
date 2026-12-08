@@ -6,6 +6,7 @@ import {
   type InventoryState,
 } from "../../../packages/core/inventory.ts";
 import { openAdventureInventory } from "./experience-inventory.ts";
+import { marketAppleDelivery } from "./market-shop.ts";
 import {
   experiences,
   experienceList,
@@ -373,6 +374,16 @@ function App({
           );
           updateMarketQuest((x) => x + 1);
         }
+        function resumeDelivery(world: string) {
+          const receipt = marketAppleDelivery;
+          if (
+            world !== receipt.world ||
+            !marketQuest.current?.canHandoff(world, receipt.npcId)
+          )
+            return;
+          const actionId = adventureInventory?.committedHutongAppleDelivery();
+          if (actionId) journey.marketDelivery(actionId);
+        }
         game.current = createGame(host.current, {
           experience: experience.id,
           inventory: adventureInventory,
@@ -392,6 +403,7 @@ function App({
           ready: () => {
             const p = current.current;
             journey.visit(p.world, p.position);
+            resumeDelivery(p.world);
             setReady(true);
           },
           move: (position) => {
@@ -401,6 +413,7 @@ function App({
           visit: (world, position) => {
             const p = current.current;
             journey.visit(world, position);
+            resumeDelivery(world);
             const firstVisit = !p.visited.includes(world);
             update(
               {
