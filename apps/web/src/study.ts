@@ -1,3 +1,7 @@
+import {
+  experienceStorageKey,
+  type ExperienceId,
+} from "../../../packages/core/experiences.ts";
 import type { Entry } from "../../../packages/core/vocabulary.ts";
 const safeId = (id: string) => /^[a-z0-9][a-z0-9-]{0,99}$/u.test(id);
 const key = "lingotrip:vocab:v1";
@@ -17,9 +21,11 @@ function validEntry(value: unknown, id: string): value is Entry {
     typeof e.mastered === "boolean"
   );
 }
-export function loadStudy(): Study {
+export function loadStudy(id: ExperienceId = "beijing"): Study {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(key) || "{}");
+    const parsed: unknown = JSON.parse(
+      localStorage.getItem(experienceStorageKey(key, id)) || "{}",
+    );
     return parsed && typeof parsed === "object"
       ? Object.fromEntries(
           Object.entries(parsed).filter(([id, value]) => validEntry(value, id)),
@@ -29,9 +35,9 @@ export function loadStudy(): Study {
     return {};
   }
 }
-export function persistStudy(study: Study) {
+export function persistStudy(study: Study, id: ExperienceId = "beijing") {
   try {
-    localStorage.setItem(key, JSON.stringify(study));
+    localStorage.setItem(experienceStorageKey(key, id), JSON.stringify(study));
     return true;
   } catch {
     return false;

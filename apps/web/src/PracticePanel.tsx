@@ -1,3 +1,4 @@
+import type { Experience } from "../../../packages/core/experiences.ts";
 import { useRef, useState } from "react";
 import { worldById } from "../../../packages/core/content.ts";
 import { conversationStops } from "../../../packages/language/conversation-registry.ts";
@@ -35,12 +36,14 @@ function WordRound({
   word,
   mode,
   words,
+  language,
   onGrade,
   onNext,
 }: {
   word: LessonWord;
   mode: WordMode;
   words: ReadonlyMap<string, LessonWord>;
+  language: string;
   onGrade: (remembered: boolean) => string | undefined;
   onNext: () => void;
 }) {
@@ -73,7 +76,7 @@ function WordRound({
       <h3>Luyện từ trong chuyến đi</h3>
       {flash ? (
         <>
-          <p>Bạn hãy nhớ nghĩa tiếng Việt của từ tiếng Trung dưới đây.</p>
+          <p>Bạn hãy nhớ nghĩa tiếng Việt của từ {language} dưới đây.</p>
           <strong className="hanzi" lang={word.locale}>
             {word.zh}
           </strong>
@@ -162,17 +165,17 @@ function WordRound({
         <>
           <p>
             {mode === "listen"
-              ? "Bạn hãy nghe từ tiếng Trung rồi chọn nghĩa tiếng Việt."
+              ? `Bạn hãy nghe từ ${language} rồi chọn nghĩa tiếng Việt.`
               : mode === "translate"
-                ? "Bạn hãy chọn từ tiếng Trung có nghĩa tiếng Việt dưới đây."
-                : "Bạn hãy đọc từ tiếng Trung rồi chọn nghĩa tiếng Việt."}
+                ? `Bạn hãy chọn từ ${language} có nghĩa tiếng Việt dưới đây.`
+                : `Bạn hãy đọc từ ${language} rồi chọn nghĩa tiếng Việt.`}
           </p>
           {mode === "listen" && !result ? (
             <RecordedListening
               audio={word.audio}
               text={word.zh}
               locale={word.locale}
-              label="Bản đọc từ tiếng Trung"
+              label={"Bản đọc từ " + language}
               onStarted={() => setHeard(true)}
             />
           ) : mode === "translate" ? (
@@ -252,17 +255,19 @@ function WordRound({
 }
 
 export function PracticePanel({
+  experience,
   study,
   words,
   state,
   onBack,
 }: {
+  experience: Experience;
   study: Study;
   words: ReadonlyMap<string, LessonWord>;
   state: "empty" | "loading" | "loaded" | "unavailable";
   onBack: () => void;
 }) {
-  const [book, setBook] = useState(loadReviews);
+  const [book, setBook] = useState(() => loadReviews(experience.id));
   const bookRef = useRef(book);
   const [mode, setMode] = useState<Mode>("flash");
   const [clock, setClock] = useState(Date.now);
@@ -306,11 +311,19 @@ export function PracticePanel({
             setClock(Date.now());
           }}
         >
-          {modes.map(([id, label]) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
+          {modes
+            .filter(
+              ([id]) =>
+                experience.id === "beijing" ||
+                (id !== "assemble" && id !== "story"),
+            )
+            .map(([id, label]) => (
+              <option key={id} value={id}>
+                {id === "translate"
+                  ? "Dịch sang " + experience.language
+                  : label}
+              </option>
+            ))}
         </select>
       </label>
       {mode === "story" ? (
@@ -373,6 +386,7 @@ export function PracticePanel({
               word={activeWord}
               mode={mode}
               words={words}
+              language={experience.language}
               onGrade={(pass) => {
                 const now = Date.now();
                 const next = reviewWord(
@@ -387,7 +401,7 @@ export function PracticePanel({
                 setBook(next);
                 setClock(now);
                 setReviewed((n) => n + 1);
-                setStorageOk(saveReviews(next));
+                setStorageOk(saveReviews(next, experience.id));
                 return dateLabel.format(next[activeWord.id].due);
               }}
               onNext={() => {

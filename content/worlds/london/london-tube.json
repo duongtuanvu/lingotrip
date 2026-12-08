@@ -1,0 +1,185 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "orientation": "isometric",
+  "renderorder": "right-down",
+  "tilewidth": 64,
+  "tileheight": 32,
+  "width": 12,
+  "height": 11,
+  "infinite": false,
+  "properties": [
+    {
+      "name": "id",
+      "type": "string",
+      "value": "london-tube"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Ga tàu điện London"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "value": "LONDON · NHÀ GA"
+    },
+    {
+      "name": "theme",
+      "type": "string",
+      "value": "metro"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "type": "tilelayer",
+      "name": "Ground",
+      "width": 12,
+      "height": 11,
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+        1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+        1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+        1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+        1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "id": 2,
+      "type": "objectgroup",
+      "name": "Objects",
+      "x": 0,
+      "y": 0,
+      "visible": true,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 208.0,
+          "y": 278.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 2,
+          "name": "ellie",
+          "type": "npc",
+          "x": 265.6,
+          "y": 201.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Ellie"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "player-dusk"
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "value": "Nhân viên nhà ga"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "ticket-kiosk",
+          "type": "object",
+          "x": 121.6,
+          "y": 227.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Máy bán vé"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "way-out",
+          "type": "object",
+          "x": 307.2,
+          "y": 268.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển chỉ lối"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "to-cafe",
+          "type": "portal",
+          "x": 96,
+          "y": 294.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Ra phố đến quán cà phê"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "london-cafe"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

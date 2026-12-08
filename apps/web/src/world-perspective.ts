@@ -25,6 +25,8 @@ const layouts = {
   market: [1213, 646, 329, 434, 340, 790],
   convenience: [1213, 612, 343, 434, 610, 1010],
   beihai: [907, 453, 338, 434, 520, 830],
+  "london-tube": [1000, 500, 329, 433, 575, 900],
+  "london-cafe": [1000, 500, 326, 434, 580, 895],
   palace: [800, 400, 320, 435, 400, 730],
 } as const;
 
@@ -40,7 +42,12 @@ export function worldSurface(id: string): Surface | undefined {
     near,
     farWidth,
     nearWidth,
-    url: id === "palace" ? palaceArt : "/art/chibi/world/" + id + ".webp",
+    url:
+      id === "palace"
+        ? palaceArt
+        : "/art/chibi/world/" +
+          id +
+          (id.startsWith("london-") ? ".svg" : ".webp"),
   };
 }
 

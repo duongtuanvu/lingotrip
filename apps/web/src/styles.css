@@ -1307,3 +1307,11 @@ form input,
   min-height: 44px;
   white-space: normal;
 }
+
+.experience-choice {
+  margin-block: 12px 6px;
+}
+.word-card .english-lemma {
+  font-size: clamp(1.35rem, 6vw, 2rem);
+  overflow-wrap: anywhere;
+}
