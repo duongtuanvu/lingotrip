@@ -106,7 +106,7 @@ function project(raw: unknown, locale: string, scene: string): typeof empty {
             packsById
               .get(r.language)
               ?.topics.find((t) => t.id === r.topicIds[0])?.labelVi ?? "",
-          level: r.levelId ?? "",
+          level: r.levelId ?? "Từ vựng",
           example: ex?.kind === "example" ? ex.payload.text : "",
           translation: ex?.kind === "example" ? ex.payload.translationVi : "",
           locale,

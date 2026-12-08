@@ -12,3 +12,7 @@
 Nhánh kế thừa P1: `feature/p2-vocabulary`. Checkpoint A có thẻ từ theo vật thể, Pinyin/dịch, lưu từ, tự luyện không mic và bộ lọc. 12 thẻ, 12 điểm (10 vật thể + 2 NPC), 11 chủ đề. Không đánh dấu hoàn thành trước khi đủ 500 từ được kiểm tra, 150 vật thể, 20 chủ đề và audio có căn cứ. Xem [kế hoạch](docs/phases/p2/PLAN.md) và [kiểm thử](docs/phases/p2/TEST_REPORT.md).
 
 Checkpoint B: đã tích hợp đồ họa Bắc Kinh hiện đại được duyệt và tăng lên 71 mục từ / 20 chủ đề / 22 điểm học (10 vật thể, 12 NPC). Mỗi điểm hỗ trợ nhiều thẻ và Sổ từ có tìm kiếm Hán/Pinyin/nghĩa. Kiểm tra phiên âm và test xem [báo cáo P2](docs/phases/p2/TEST_REPORT.md). Tiếp theo: tăng số vật thể học độc lập và bổ sung nội dung theo khu; chưa qua cổng P2.
+
+## Điều chỉnh luồng học liệu
+
+Bỏ Language Quality Gate, phục hồi 71 từ P2 và bài sân bay qua API. P2 vẫn IN_PROGRESS; audit ngôn ngữ không chặn phát hành. Không tự gán cấp HSK hoặc audio. Chưa deploy.

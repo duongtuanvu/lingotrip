@@ -1,5 +1,6 @@
 # Giới hạn hiện tại
 
-- Cổng tự động theo nguồn đã thay bước duyệt/ký. Đã kết nối Pinyin của ba mục sân bay; bản này chưa thêm một bài hoàn chỉnh vào manifest. Từ nào có Pinyin tốt nhưng chưa đủ nghĩa, ví dụ hoặc ngữ cảnh không được hiển thị riêng như bài hoàn chỉnh.
-- Game hiện có hành trình Bắc Kinh, chưa có học liệu cho các cảnh Anh/Hàn. Chưa có audio theo nguồn phù hợp.
-- Các kết quả đối chiếu chạy ở build/API, không xuất hiện trong giao diện học. Thu hồi có hiệu lực ở lần đọc API kế tiếp; không gửi push đến hộp thoại đang mở.
+- 71 từ P2 và bài sân bay đã đưa vào bản phát hành trực tiếp, không qua Language Quality Gate; chưa đạt mục tiêu 500 từ/150 vật thể, chưa có audio nguồn.
+- Game hiện có hành trình Bắc Kinh, chưa có cảnh Anh/Hàn. Các hội thoại nháp khác chưa tự động phát hành.
+- Worker sử dụng học liệu đóng gói theo deployment. Muốn thu hồi cần sửa dữ liệu và triển khai lại; không dùng trạng thái D1 làm gate.
+- Mất mạng vẫn khám phá được nhưng học liệu API chưa có chế độ offline. Giới hạn 48 revision mỗi cảnh vẫn tồn tại.

@@ -1,4 +1,3 @@
-import { assertLearnerSentences } from "../../../packages/language/learner-sentences.ts";
 import {
   buildRelease,
   locateRelease,
@@ -72,28 +71,14 @@ api.get("/language/:locale/:scene", async (c) => {
     !/^[-a-z0-9]{1,80}$/u.test(scene)
   )
     return err(c, 400, "INVALID_LANGUAGE_QUERY");
-  if (!release) {
-    assertLearnerSentences(releaseInput.records);
-    release = buildRelease(releaseInput, new Date().toISOString());
-  }
+  release ??= buildRelease(releaseInput, new Date().toISOString());
   const manifest = await release;
   const group = locateRelease(manifest, locale, scene);
   if (group.length > 48) return err(c, 500, "SCENE_RELEASE_TOO_LARGE");
   if (!group.length)
     return c.json({ data: { version: manifest.version, records: [] } });
-  const rows = await c.env.DB.prepare(
-    "SELECT r.content_id, r.version, r.digest FROM language_content_revisions r JOIN language_content_state s ON s.content_id=r.content_id AND s.version=r.version WHERE s.status='PUBLISHED' AND (" +
-      group.map(() => "(r.content_id=? AND r.version=?)").join(" OR ") +
-      ")",
-  )
-    .bind(...group.flatMap(([, item]) => [item.record.id, item.record.version]))
-    .all<{ content_id: string; version: number; digest: string }>();
-  const active = new Map(
-    rows.results.map((r) => [r.content_id + "@" + r.version, r.digest]),
-  );
-  // Do not return a lesson whose dependent revisions were revoked or modified.
-  if (group.some(([key, item]) => active.get(key) !== item.digest))
-    return c.json({ data: { version: manifest.version, records: [] } });
+  // The deployed repository release is authoritative. No D1 approval rows
+  // are required; remove content from the release to withdraw it.
   return c.json({
     data: {
       version: manifest.version,

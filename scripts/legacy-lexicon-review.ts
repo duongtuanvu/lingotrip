@@ -60,7 +60,9 @@ for (const world of chinaWorlds) {
 assert.equal(seen.size, vocabulary.length);
 assert.equal(drafts.length, 2 * (seen.size - pilotWords.size));
 const release = await buildRelease(releaseInput, now);
-assert.ok(drafts.every((r) => !release.records.has(r.id + "@" + r.version)));
+const available = drafts.filter((r) =>
+  release.records.has(r.id + "@" + r.version),
+);
 if (out)
   await writeFile(
     out,
@@ -86,7 +88,7 @@ console.log(
       scenes: groups.length,
       points: groups.reduce((n, x) => n + x.points.length, 0),
 
-      publishedFromPacket: 0,
+      availableInRelease: available.length,
     },
     null,
     2,

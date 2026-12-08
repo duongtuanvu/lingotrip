@@ -1,2 +1,3 @@
 import {defineConfig} from 'vite';
-export default defineConfig({root:'apps/web',server:{port:4173,strictPort:true},preview:{port:4173,strictPort:true},build:{outDir:'../../dist',emptyOutDir:true}});
+const proxy = {'/api': 'http://127.0.0.1:8787'};
+export default defineConfig({root:'apps/web',server:{port:4173,strictPort:true,proxy},preview:{port:4173,strictPort:true,proxy},build:{outDir:'../../dist',emptyOutDir:true}});

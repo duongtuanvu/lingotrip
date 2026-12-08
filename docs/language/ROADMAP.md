@@ -1,3 +1,3 @@
-# Ưu tiên P0 chất lượng ngôn ngữ
+# Tiếp tục học liệu
 
-L0 schema, 3 pack, migration, inventory → L1 registry và nhập draft có bản quyền → L2 validator và cổng xuất bản → L3 chuyển đổi dữ liệu/UI, tách nội dung chưa duyệt. Sau L3 kỹ thuật mới tiếp tục mở rộng định lượng P2. Không merge main hoặc deploy.
+Giữ schema, pack, registry nguồn và công cụ audit tùy chọn. Không dùng Language Quality Gate, quy trình duyệt hoặc ký làm điều kiện phát hành. Ưu tiên bài học hoạt động thật trong game, mở rộng P2, hội thoại, bài tập và audio có quyền sử dụng. Tạo branch từ main và PR về main.
