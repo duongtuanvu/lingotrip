@@ -1023,3 +1023,20 @@ form input,
     max-height: 680px;
   }
 }
+
+.nearby-section h3 {
+  margin: 1rem 0 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.nearby-section .nearby {
+  margin-top: 0;
+}
+.nearby-section .nearby button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.nearby-section .nearby button svg {
+  flex-shrink: 0;
+}
