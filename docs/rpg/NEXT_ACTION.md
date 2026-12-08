@@ -1,6 +1,6 @@
 # Điểm nối phiên
 
-1. Kiểm tra latest main, PR mở và `docs/rpg/PROGRESS.md`. RPG01-B02 đã merge qua #40 ở `fe2b2e6`; RPG02-B01 đã merge qua #41 ở `dae135f`.
-2. Kiểm tra GitHub Actions và merge nhánh `feature/rpg02-b02-inventory-pickup-ui` khi các check xanh và quyền cho phép. B02 đưa vòng nhặt, giữ và giao túi giấy vào game thật, không thay D1 hoặc bật đồng bộ.
-3. Tách `feature/rpg03-b01-typed-event-bus` từ main sau merge. Thêm kiểu event theo journey/world/session, dedupe và lịch sử bounded; seed tái lập. Nối các hành vi người chơi và học mà không phát trạng thái trên mỗi frame. Tiếp tục snapshot và cleanup sau kiểm thử.
-4. Các màn cửa hàng/thả/dùng không thuộc UI pilot B02; engine đã có giao dịch. Khi tác vụ cần chúng, bổ sung bằng API kho hiện hữu thay vì nhân đôi logic.
+1. Kiểm tra latest main, các PR mở và `docs/rpg/PROGRESS.md`. RPG02-B02 (#42) đã vào main `9ecdd0a`; luồng nhặt–giữ–giao ở chợ đã qua desktop và 375 px.
+2. Xác minh CI exact head và merge `feature/rpg03-b01-typed-event-bus` nếu tất cả kiểm tra đạt. Chưa coi bus đã dùng trong gameplay.
+3. Tách `feature/rpg03-b02-gameplay-event-bridges` từ latest main sau merge. Kết nối publisher thực tế từ portal/nhặt–trả túi/quest, action ID ổn định; snapshot chỉ đọc world/player/learning theo phiên và locale. Không phát mỗi frame; không đưa nội dung câu trả lời cá nhân vào event.
+4. Test end-to-end hoặc integration thực với state cũ, switch locale, bản đồ và cleanup; lập kế hoạch RPG04 sau khi RPG03 đã merge.
