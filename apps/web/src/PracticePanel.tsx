@@ -1,0 +1,447 @@
+import { useRef, useState } from "react";
+import { worldById } from "../../../packages/core/content.ts";
+import { conversationStops } from "../../../packages/language/conversation-registry.ts";
+import {
+  assemblyFor,
+  dueWords,
+  memoryStage,
+  practiceOptions,
+  reviewWord,
+} from "../../../packages/language/practice.ts";
+import { ConversationCard } from "./ConversationCard.tsx";
+import { LocalListening } from "./LocalListening.tsx";
+import { loadReviews, saveReviews } from "./review-save.ts";
+import type { LessonWord } from "./released-language.ts";
+import type { Study } from "./study.ts";
+
+const modes = [
+  ["flash", "Thẻ ghi nhớ"],
+  ["read", "Đọc và chọn nghĩa"],
+  ["listen", "Nghe và chọn nghĩa"],
+  ["translate", "Dịch sang tiếng Trung"],
+  ["assemble", "Xếp câu tiếng Trung"],
+  ["story", "Luyện theo tình huống"],
+] as const;
+
+type Mode = (typeof modes)[number][0];
+type WordMode = Exclude<Mode, "story">;
+const scenarios = conversationStops.filter((stop) => !stop.dialogueId);
+const dateLabel = new Intl.DateTimeFormat("vi-VN", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+function WordRound({
+  word,
+  mode,
+  words,
+  onGrade,
+  onNext,
+}: {
+  word: LessonWord;
+  mode: WordMode;
+  words: ReadonlyMap<string, LessonWord>;
+  onGrade: (remembered: boolean) => string | undefined;
+  onNext: () => void;
+}) {
+  const [revealed, setRevealed] = useState(false);
+  const [heard, setHeard] = useState(false);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [result, setResult] = useState<{
+    pass: boolean;
+    when: string;
+    picked?: LessonWord;
+  }>();
+  const graded = useRef(false);
+  const pieces = mode === "assemble" ? assemblyFor(word) : undefined;
+  const kind = mode === "listen" || mode === "translate" ? mode : "read";
+  const options =
+    mode !== "assemble" && mode !== "flash"
+      ? practiceOptions(word, words.values(), kind)
+      : [];
+  const flash = mode === "flash" || (mode !== "assemble" && options.length < 2);
+  function grade(pass: boolean, picked?: LessonWord) {
+    if (graded.current) return;
+    const when = onGrade(pass);
+    if (when) {
+      graded.current = true;
+      setResult({ pass, when, picked });
+    }
+  }
+  return (
+    <section className="word-card practice-round" aria-label="Bài ôn đang làm">
+      <h3>Luyện từ trong chuyến đi</h3>
+      {flash ? (
+        <>
+          <p>Bạn hãy nhớ nghĩa tiếng Việt của từ tiếng Trung dưới đây.</p>
+          <strong className="hanzi" lang={word.locale}>
+            {word.zh}
+          </strong>
+          {!revealed && (
+            <button type="button" onClick={() => setRevealed(true)}>
+              Lật thẻ xem nghĩa
+            </button>
+          )}
+          {revealed && !result && (
+            <>
+              <p>
+                <strong>{word.vi}</strong> · {word.pinyin}
+              </p>
+              <p>Bạn có nhớ đúng nghĩa trước khi lật thẻ không?</p>
+              <div className="practice-actions">
+                <button type="button" onClick={() => grade(false)}>
+                  Tôi cần ôn lại
+                </button>
+                <button
+                  className="primary"
+                  type="button"
+                  onClick={() => grade(true)}
+                >
+                  Tôi nhớ được
+                </button>
+              </div>
+            </>
+          )}
+        </>
+      ) : mode === "assemble" && pieces ? (
+        <>
+          <p>
+            Chọn các phần câu theo đúng thứ tự để diễn đạt:{" "}
+            <strong>{word.translation}</strong>
+          </p>
+          {!result && (
+            <>
+              <p
+                className="practice-selection"
+                lang={word.locale}
+                aria-live="polite"
+              >
+                {selected.length
+                  ? selected.map((i) => pieces[i]).join(" ")
+                  : "Bạn chưa chọn phần câu nào."}
+              </p>
+              <div className="practice-actions">
+                {[...pieces.keys()].reverse().map((i) => (
+                  <button
+                    type="button"
+                    key={i}
+                    lang={word.locale}
+                    disabled={selected.includes(i)}
+                    onClick={() => setSelected([...selected, i])}
+                  >
+                    {pieces[i]}
+                  </button>
+                ))}
+              </div>
+              <div className="practice-actions">
+                <button
+                  type="button"
+                  disabled={!selected.length}
+                  onClick={() => setSelected(selected.slice(0, -1))}
+                >
+                  Bỏ phần vừa chọn
+                </button>
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={selected.length !== pieces.length}
+                  onClick={() =>
+                    grade(
+                      selected.map((i) => pieces[i]).join("") ===
+                        pieces.join(""),
+                    )
+                  }
+                >
+                  Kiểm tra thứ tự
+                </button>
+              </div>
+            </>
+          )}
+        </>
+      ) : (
+        <>
+          <p>
+            {mode === "listen"
+              ? "Bạn hãy nghe từ tiếng Trung rồi chọn nghĩa tiếng Việt."
+              : mode === "translate"
+                ? "Bạn hãy chọn từ tiếng Trung có nghĩa tiếng Việt dưới đây."
+                : "Bạn hãy đọc từ tiếng Trung rồi chọn nghĩa tiếng Việt."}
+          </p>
+          {mode === "listen" && !result ? (
+            word.audio.length ? (
+              <audio
+                controls
+                preload="none"
+                aria-label="Bản đọc từ tiếng Trung"
+                src={word.audio[0].path}
+                onPlaying={() => setHeard(true)}
+              />
+            ) : (
+              <LocalListening
+                text={word.zh}
+                locale={word.locale}
+                onStarted={() => setHeard(true)}
+              />
+            )
+          ) : mode === "translate" ? (
+            <strong>{word.vi}</strong>
+          ) : (
+            <strong className="hanzi" lang={word.locale}>
+              {word.zh}
+            </strong>
+          )}
+          {!result && (
+            <div className="practice-choices">
+              {options.map((option) => (
+                <button
+                  type="button"
+                  key={option.id}
+                  lang={mode === "translate" ? option.locale : "vi"}
+                  disabled={mode === "listen" && !heard}
+                  onClick={() => grade(option.id === word.id, option)}
+                >
+                  {mode === "translate" ? option.zh : option.vi}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+      {result && (
+        <>
+          <div className="conversation-feedback" role="status">
+            <p>
+              <strong>
+                {result.pass ? "Bạn đã nhớ đúng." : "Bạn cần xem lại mục này."}
+              </strong>
+            </p>
+            {!result.pass && result.picked && (
+              <p>
+                Bạn đã chọn{" "}
+                <span lang={result.picked.locale}>{result.picked.zh}</span>,
+                nghĩa là “{result.picked.vi}”.
+              </p>
+            )}
+            {!result.pass && pieces && (
+              <p>
+                Thứ tự bạn đã chọn:{" "}
+                <span lang={word.locale}>
+                  {selected.map((i) => pieces[i]).join(" · ")}
+                </span>
+                .
+              </p>
+            )}
+            <p>
+              <span lang={word.locale}>{word.zh}</span>
+              {word.pinyin ? " (" + word.pinyin + ")" : ""} nghĩa là “{word.vi}
+              ”.
+            </p>
+            {word.example && (
+              <p>
+                <b>Ví dụ:</b> <span lang={word.locale}>{word.example}</span>{" "}
+                {word.translation}
+              </p>
+            )}
+            {pieces && (
+              <p>
+                Trong câu này, bạn ghép theo thứ tự:{" "}
+                <span lang={word.locale}>{pieces.join(" · ")}</span>.
+              </p>
+            )}
+            <p>Lần ôn tiếp theo: {result.when}.</p>
+          </div>
+          <button type="button" className="primary" onClick={onNext}>
+            Tiếp tục ôn
+          </button>
+        </>
+      )}
+    </section>
+  );
+}
+
+export function PracticePanel({
+  study,
+  words,
+  state,
+  onBack,
+}: {
+  study: Study;
+  words: ReadonlyMap<string, LessonWord>;
+  state: "empty" | "loading" | "loaded" | "unavailable";
+  onBack: () => void;
+}) {
+  const [book, setBook] = useState(loadReviews);
+  const bookRef = useRef(book);
+  const [mode, setMode] = useState<Mode>("flash");
+  const [clock, setClock] = useState(Date.now);
+  const [story, setStory] = useState("");
+  const [active, setActive] = useState<string>();
+  const [storageOk, setStorageOk] = useState(true);
+  const [reviewed, setReviewed] = useState(0);
+  const available = new Set(words.keys());
+  const seen = Object.keys(study).filter((id) => available.has(id));
+  const eligible = new Set(seen);
+  const queue = dueWords(seen, available, book, clock);
+  const nextDue = seen.reduce((earliest, id) => {
+    const due = book[id]?.due;
+    return due && due > clock && due <= 8.64e15
+      ? Math.min(earliest, due)
+      : earliest;
+  }, Infinity);
+  const remembered = seen.filter(
+    (id) => (book[id]?.stage ?? 0) >= memoryStage,
+  ).length;
+  const deck =
+    mode === "assemble"
+      ? queue.filter((id) => assemblyFor(words.get(id)!))
+      : queue;
+  const stop = scenarios.find((s) => s.scenario.id === story);
+  const activeWord = active ? words.get(active) : undefined;
+  return (
+    <>
+      <div className="eyebrow">LUYỆN TẬP VÀ GHI NHỚ</div>
+      <h2 id="panel-title">Ôn tập</h2>
+      <button type="button" onClick={onBack}>
+        Về sổ từ
+      </button>
+      <label className="filter-word">
+        Cách ôn
+        <select
+          value={mode}
+          onChange={(e) => {
+            setMode(e.target.value as Mode);
+            setActive(undefined);
+            setClock(Date.now());
+          }}
+        >
+          {modes.map(([id, label]) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {mode === "story" ? (
+        <>
+          <p>
+            Bạn hãy chọn một tình huống và luyện trả lời. Bài ôn không thay đổi
+            tiến độ nhiệm vụ.
+          </p>
+          <label className="filter-word">
+            Tình huống
+            <select value={story} onChange={(e) => setStory(e.target.value)}>
+              <option value="">Chọn tình huống</option>
+              {scenarios.map((s) => (
+                <option key={s.scenario.id} value={s.scenario.id}>
+                  {s.scenario.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          {stop && (
+            <ConversationCard
+              key={story}
+              scenario={stop.scenario}
+              npcLabel={
+                worldById
+                  .get(stop.world)
+                  ?.entities.find((e) => e.id === stop.npc)?.role || "Nhân vật"
+              }
+            />
+          )}
+        </>
+      ) : state !== "loaded" ? (
+        <p role="status">
+          {state === "loading"
+            ? "Đang tải sổ từ để soạn bài ôn…"
+            : "Chưa tải được sổ từ. Lịch ôn trên thiết bị vẫn được giữ."}
+        </p>
+      ) : (
+        <>
+          <p className="practice-stats">
+            <span>
+              <strong>{queue.length}</strong> từ tới hạn
+            </span>
+            <span>
+              <strong>{remembered}</strong> từ đã nhớ theo lịch
+            </span>
+            <span>
+              <strong>{reviewed}</strong> lượt ôn trong phiên
+            </span>
+          </p>
+          {!storageOk && (
+            <p role="status">
+              Không lưu được lịch ôn trên thiết bị. Kết quả chỉ có trong phiên
+              này.
+            </p>
+          )}
+          {activeWord && eligible.has(activeWord.id) ? (
+            <WordRound
+              key={mode + ":" + activeWord.id}
+              word={activeWord}
+              mode={mode}
+              words={words}
+              onGrade={(pass) => {
+                const now = Date.now();
+                const next = reviewWord(
+                  bookRef.current,
+                  activeWord.id,
+                  pass,
+                  now,
+                  eligible,
+                );
+                if (next === bookRef.current) return;
+                bookRef.current = next;
+                setBook(next);
+                setClock(now);
+                setReviewed((n) => n + 1);
+                setStorageOk(saveReviews(next));
+                return dateLabel.format(next[activeWord.id].due);
+              }}
+              onNext={() => {
+                const now = Date.now();
+                setClock(now);
+                setActive(
+                  dueWords(seen, available, bookRef.current, now).find(
+                    (id) => mode !== "assemble" || assemblyFor(words.get(id)!),
+                  ),
+                );
+              }}
+            />
+          ) : (
+            <>
+              {!seen.length ? (
+                <p>Bạn hãy gặp một từ trên bản đồ trước khi bắt đầu ôn.</p>
+              ) : !queue.length ? (
+                <p>
+                  Bạn đã ôn hết các từ tới hạn.{" "}
+                  {Number.isFinite(nextDue)
+                    ? "Lần ôn tiếp theo: " + dateLabel.format(nextDue) + "."
+                    : "Hãy quay lại khi tới lịch ôn tiếp theo."}
+                </p>
+              ) : !deck.length ? (
+                <p>
+                  Chưa có câu phù hợp ở những từ tới hạn. Bạn có thể đổi cách
+                  ôn.
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => setActive(deck[0])}
+                >
+                  Ôn từ tới hạn
+                </button>
+              )}
+              {!!seen.length && !deck.length && (
+                <button type="button" onClick={() => setClock(Date.now())}>
+                  Cập nhật lịch ôn
+                </button>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </>
+  );
+}

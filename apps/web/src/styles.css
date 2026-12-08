@@ -1174,3 +1174,50 @@ form input,
     justify-content: center;
   }
 }
+
+.practice-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  font-size: 0.83rem;
+}
+.practice-stats > span {
+  padding: 7px;
+  background: #eef5ff;
+  border-radius: 8px;
+}
+.practice-stats strong {
+  display: block;
+}
+.practice-round {
+  display: grid;
+  gap: 8px;
+  margin-block: 10px;
+}
+.practice-round h3 {
+  margin: 0;
+}
+.practice-round audio {
+  width: 100%;
+  min-width: 0;
+}
+.practice-choices {
+  display: grid;
+  gap: 6px;
+}
+.practice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.practice-actions button,
+.practice-choices button {
+  white-space: normal;
+  min-height: 44px;
+}
+.practice-selection {
+  min-height: 34px;
+  padding: 7px;
+  background: #fff;
+  border-radius: 6px;
+}

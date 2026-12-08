@@ -48,3 +48,7 @@ Dùng mặt sân/phố trong tranh chibi làm thế giới chơi ở 12/12 khu, 
 ## P4 · Học ngoại ngữ theo tuyến nhiệm vụ
 
 Ba tuyến có 10 mục tiêu gắn với hội thoại P3, dẫn qua cổng đúng trên bản đồ, lưu tiến độ trên thiết bị và nhận huy hiệu khi xong tuyến. Xem [tiến độ P4](docs/phases/p4/PROGRESS.md).
+
+## P5 · Luyện tập và ghi nhớ
+
+Sổ từ có buổi ôn ngắt quãng, thẻ ghi nhớ, luyện đọc/nghe, chọn bản dịch, xếp câu và chơi lại tình huống P3. Lịch riêng trên trình duyệt, không đổi tiến độ P2/P4. Xem [tiến độ P5](docs/phases/p5/PROGRESS.md).
