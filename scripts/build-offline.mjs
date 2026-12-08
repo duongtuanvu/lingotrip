@@ -11,9 +11,10 @@ const items = (await readdir("dist", { recursive: true, withFileTypes: true }))
 const build = createHash("sha256");
 for (const f of items) build.update(await readFile("dist" + f));
 const id = "lingotrip-" + build.digest("hex").slice(0, 14);
+const precache = items.filter((path) => !path.startsWith("/audio/ambience/"));
 await writeFile(
   "dist/sw.js",
-  `const CACHE=${JSON.stringify(id)}, FILES=${JSON.stringify(items)};
+  `const CACHE=${JSON.stringify(id)}, FILES=${JSON.stringify(precache)};
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ids=>Promise.all(ids.filter(k=>k.startsWith('lingotrip-')&&k!==CACHE).map(k=>caches.delete(k))))));
 self.addEventListener('fetch',e=>{

@@ -387,6 +387,54 @@
               "value": "city-kiosk"
             }
           ]
+        },
+        {
+          "id": 16,
+          "name": "bottle-rack",
+          "type": "object",
+          "x": 64,
+          "y": 192,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Kệ nước đóng chai"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "receipt-holder",
+          "type": "object",
+          "x": 336.0,
+          "y": 272.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Khay hóa đơn"
+            }
+          ]
         }
       ]
     }

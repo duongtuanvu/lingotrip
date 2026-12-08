@@ -103,3 +103,15 @@ export function surfaceCamera(
     y: surface.height - height / zoom / 2,
   };
 }
+
+export function horizontalFollow(
+  current: number,
+  target: number,
+  factor: number,
+  viewportWidth: number,
+) {
+  const delta = target - current;
+  // Tiny movements on a narrow canvas should not keep shifting the scenery.
+  if (factor < 1 && viewportWidth < 480 && Math.abs(delta) < 12) return current;
+  return current + delta * factor;
+}
