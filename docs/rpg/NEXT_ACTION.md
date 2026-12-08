@@ -1,6 +1,6 @@
 # Điểm nối phiên
 
-1. Kiểm tra main và các PR mở. RPG00 (#38) đã vào main tại `d206e24`, RPG01-B01 (#39) tại `2059c22`.
-2. Xác minh CI/merge của `feature/rpg01-b02-phaser-entities`. B02 có pilot nhặt túi giấy và trả NPC ngay trong chợ; không tuyên bố đã có inventory, director hay thế giới sống.
-3. Khi B02 vào main và đạt kiểm thử, tách `feature/rpg02-b01-inventory-core` trực tiếp từ main. Bắt đầu định nghĩa item, stack/instance có version, ID và sổ giao dịch tiền/vật bảo toàn và chống trùng. Chuẩn bị migration cho profile v1 mà không sửa kinh nghiệm cũ/D1.
-4. B02 của RPG02 sau đó nối pilot vào luồng nhặt–giao qua inventory và kiểm thử mobile/đổi hành trình/reload. Không triển khai nhánh feature phụ thuộc trước khi batch trước merge.
+1. Kiểm tra latest main, các PR mở và `docs/rpg/PROGRESS.md`. PR #40 đã merge sau Actions xanh, main xác minh `fe2b2e6`; thử được NPC/túi giấy ở chợ.
+2. Xác minh CI của `feature/rpg02-b01-inventory-core`, tự merge khi tất cả kiểm thử đạt và không đổi head. B01 model không thay UI.
+3. Tách `feature/rpg02-b02-inventory-pickup-ui` trực tiếp từ main mới: lưu inventory per experience, ánh xạ Tiểu Hà runtime vào owner do engine xác minh, nối pilot nhặt túi → hiện trong túi đồ → trả NPC, dùng ID giao dịch ổn định. Không ghi đè profile/sổ từ; thử reload, 375 px, đổi hành trình và nhặt lại.
+4. Khi đã nghiệm thu RPG02 và merge, sang RPG03 event bus; không tạo nhánh dựa trên feature.
