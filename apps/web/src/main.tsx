@@ -1,3 +1,6 @@
+import { VocabularyCard } from "./VocabularyCard.tsx";
+import { loadStudy, persistStudy, updateStudy, type Study } from "./study.ts";
+import { attachments, wordsById } from "../../../packages/core/vocabulary.ts";
 import { TripMap } from "./TripMap.tsx";
 import {
   useEffect,
@@ -24,7 +27,14 @@ import { restore, persist } from "./save.ts";
 import type { createGame } from "./scene.ts";
 import "./styles.css";
 const names = ["Gạch nung", "Rêu non", "Chạng vạng"];
-type Panel = "profile" | "journal" | "settings" | "nearby" | "map" | "bag";
+type Panel =
+  | "profile"
+  | "journal"
+  | "settings"
+  | "nearby"
+  | "vocabulary"
+  | "map"
+  | "bag";
 function Icon({ name, size = 20 }: { name: string; size?: number }) {
   const paths: Record<string, string> = {
     compass: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20Zm4 6-2 6-6 2 2-6 6-2Z",
@@ -111,6 +121,21 @@ function App() {
     [notice, setNotice] = useState(""),
     [storageOk, setStorageOk] = useState(true),
     [stick, setStick] = useState<Point>({ x: 0, y: 0 });
+  const [study, setStudy] = useState<Study>(loadStudy);
+  const [studyFilter, setStudyFilter] = useState<
+    "all" | "saved" | "review" | "mastered"
+  >("all");
+  const [reviewWord, setReviewWord] = useState<string | null>(null);
+  const studyRef = useRef(study);
+  function studyChange(
+    id: string,
+    action: "seen" | "save" | "known" | "review",
+  ) {
+    const next = updateStudy(studyRef.current, id, action, Date.now());
+    studyRef.current = next;
+    setStudy(next);
+    if (!persistStudy(next)) setNotice("Không lưu được sổ từ trên thiết bị.");
+  }
   const current = useRef(profile),
     host = useRef<HTMLDivElement>(null),
     stage = useRef<HTMLElement>(null),
@@ -182,6 +207,8 @@ function App() {
               },
               true,
             );
+            const word = attachments[p.world + "/" + entity.id];
+            if (word) studyChange(word, "seen");
             setDialog(entity);
           },
           blocked: () =>
@@ -227,7 +254,13 @@ function App() {
     return () => clearTimeout(t);
   }, [notice]);
   const w = worldById.get(profile.world)!;
+  const word = dialog
+    ? wordsById.get(attachments[profile.world + "/" + dialog.id] || "")
+    : reviewWord
+      ? wordsById.get(reviewWord)
+      : undefined;
   const close = () => {
+    setReviewWord(null);
     setDialog(null);
     setPanel(null);
   };
@@ -413,6 +446,9 @@ function App() {
           <button type="button" onClick={() => setPanel("journal")}>
             <Icon name="journal" /> <span>Nhật ký</span>
           </button>
+          <button type="button" onClick={() => setPanel("vocabulary")}>
+            <Icon name="journal" /> <span>Sổ từ</span>
+          </button>
           <button type="button" onClick={() => setPanel("settings")}>
             <Icon name="settings" /> <span>Cài đặt</span>
           </button>
@@ -459,6 +495,17 @@ function App() {
             </div>
             <h2 id="panel-title">{dialog.label}</h2>
             <p>{dialog.message}</p>
+            {word && (
+              <VocabularyCard
+                key={word.id}
+                word={word}
+                entry={study[word.id]}
+                onSave={() => studyChange(word.id, "save")}
+                onReview={(known) =>
+                  studyChange(word.id, known ? "known" : "review")
+                }
+              />
+            )}
             <button className="primary" type="button" onClick={close}>
               Tiếp tục chuyến đi <Icon name="arrow" />
             </button>
@@ -647,6 +694,81 @@ function App() {
               >
                 Nguồn tham khảo địa danh
               </a>
+            )}
+          </>
+        )}
+        {panel === "vocabulary" && (
+          <>
+            <div className="eyebrow">TỪ GẶP TRÊN HÀNH TRÌNH</div>
+            <h2 id="panel-title">Sổ từ vựng</h2>
+            {word ? (
+              <>
+                <button
+                  className="back-word"
+                  type="button"
+                  onClick={() => setReviewWord(null)}
+                >
+                  Về danh sách
+                </button>
+                <VocabularyCard
+                  key={word.id}
+                  word={word}
+                  entry={study[word.id]}
+                  onSave={() => studyChange(word.id, "save")}
+                  onReview={(known) =>
+                    studyChange(word.id, known ? "known" : "review")
+                  }
+                />
+              </>
+            ) : (
+              <>
+                <label className="filter-word">
+                  Lọc từ đã gặp
+                  <select
+                    value={studyFilter}
+                    onChange={(e) =>
+                      setStudyFilter(e.target.value as typeof studyFilter)
+                    }
+                  >
+                    <option value="all">Tất cả</option>
+                    <option value="saved">Đã lưu</option>
+                    <option value="review">Cần ôn</option>
+                    <option value="mastered">Tự đánh dấu đã nhớ</option>
+                  </select>
+                </label>
+                {!Object.keys(study).length && (
+                  <p>Chạm vào vật thể ở Bắc Kinh để gặp từ đầu tiên.</p>
+                )}
+                <ul className="nearby">
+                  {Object.values(study)
+                    .filter(
+                      (e) =>
+                        studyFilter === "all" ||
+                        (studyFilter === "saved" && e.saved) ||
+                        (studyFilter === "review" && !e.mastered) ||
+                        (studyFilter === "mastered" && e.mastered),
+                    )
+                    .sort((a, b) => b.lastSeen - a.lastSeen)
+                    .map((e) => {
+                      const entry = wordsById.get(e.id);
+                      return (
+                        entry && (
+                          <li key={e.id}>
+                            <button
+                              type="button"
+                              onClick={() => setReviewWord(e.id)}
+                            >
+                              <span>
+                                <b lang="zh-CN">{entry.zh}</b> · {entry.vi}
+                              </span>
+                              <Icon name="arrow" />
+                            </button>
+                          </li>
+                        )
+                      );
+                    })}
+                </ul>
+              </>
             )}
           </>
         )}

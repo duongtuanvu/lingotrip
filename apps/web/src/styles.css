@@ -678,3 +678,62 @@ form input {
   max-height: 245px;
   margin: 7px 0;
 }
+
+.word-card {
+  padding: 12px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: #1e372f;
+}
+.word-card header,
+.word-options,
+.word-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.word-card header {
+  color: var(--faint);
+  font-size: 0.7rem;
+}
+.word-card p {
+  margin: 4px 0;
+}
+.word-card .hanzi {
+  font-size: 2.4rem;
+  color: var(--gold);
+}
+.word-card .pinyin {
+  color: #efcc9e;
+}
+.word-card .example {
+  margin-top: 9px;
+}
+.word-options {
+  font-size: 0.79rem;
+  margin: 9px 0;
+}
+.word-options input {
+  accent-color: var(--gold);
+}
+.word-actions button,
+.back-word {
+  min-height: 42px;
+  padding: 6px 8px;
+}
+.filter-word {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.filter-word select {
+  max-width: 100%;
+  color: var(--ink);
+  background: var(--shade);
+  min-height: 42px;
+  border-radius: 7px;
+  padding: 4px 8px;
+}
