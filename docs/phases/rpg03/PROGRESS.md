@@ -1,4 +1,4 @@
 # Tiến độ RPG03
 
-- B01: nhánh `feature/rpg03-b01-typed-event-bus`, bus và replay seed có unit test, chưa gắn vào canvas hay điểm học. Kiểm tra CI/merge trước khi chuyển B02.
-- B02: tách từ main sau merge; nối một số event có ý nghĩa (vào/ra khu, nhặt/giao túi, hoàn thành quest), snapshot world/player/learning có scope, kiểm thử cleanup và không phát mỗi frame.
+- B01 đã vào main `8c1b55a` qua [PR #43](https://github.com/duongtuanvu/lingotrip/pull/43), [CI lần 2 PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48084642377).
+- B02 nhánh `feature/rpg03-b02-gameplay-event-bridges`: nguồn gameplay/quest/learning và snapshot phiên, không mở game rules hay đổi dữ liệu thật. Xem [test report](TEST_REPORT.md).

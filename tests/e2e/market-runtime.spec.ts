@@ -80,10 +80,18 @@ test("market entities can be tapped on canvas, move, persist and disappear in on
     () => document.documentElement.scrollWidth <= innerWidth,
   );
   expect(noOverflow).toBe(true);
+  const beforePickup = Number(
+    await stage(page).getAttribute("data-game-sequence"),
+  );
   await tapBadge(page, isMobile, { x: 6.7, y: 9.9 }, 43);
   await expect(page.getByRole("dialog")).toContainText(
     "mang chiếc túi này đến cho Tiểu Hà",
   );
+  await expect
+    .poll(async () =>
+      Number(await stage(page).getAttribute("data-game-sequence")),
+    )
+    .toBeGreaterThanOrEqual(beforePickup + 2);
   await close(page);
   await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
   const items = page.getByRole("list", { name: "Vật phẩm mang theo" });
@@ -108,10 +116,18 @@ test("market entities can be tapped on canvas, move, persist and disappear in on
     page.getByRole("button", { name: "Túi giấy của quầy", exact: true }),
   ).toHaveCount(0);
   await close(page);
+  const beforeHandoff = Number(
+    await stage(page).getAttribute("data-game-sequence"),
+  );
   await tapBadge(page, isMobile, { x: 8.6, y: 11.3 }, 84);
   await expect(page.getByRole("dialog")).toContainText(
     "Cảm ơn bạn đã mang chiếc túi giấy về quầy",
   );
+  await expect
+    .poll(async () =>
+      Number(await stage(page).getAttribute("data-game-sequence")),
+    )
+    .toBeGreaterThanOrEqual(beforeHandoff + 2);
   await page.screenshot({ path: info.outputPath("market-pilot-return.png") });
   await close(page);
   await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();

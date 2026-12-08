@@ -1,3 +1,3 @@
 # Giới hạn
 
-B01 chưa cập nhật world state thực qua bus, chưa có event có hậu quả trong cảnh. Event replay/history chỉ phục vụ gameplay theo scope, không phải nguồn chống gian lận hay cơ chế chống trao thưởng lâu dài. Khả năng dựa trên hạt giống chỉ tái lập khi thứ tự input và phiên bản luật không đổi.
+B02 phát các sự kiện đang có producer; thời tiết, director và các tác động lên quest/NPC thuộc các pha sau. Snapshot/sequence trong bộ nhớ là dữ liệu phiên, không nối qua reload dưới tên analytics. Dedupe theo cửa sổ lịch sử; thưởng và giao dịch bền vững do inventory hoặc engine nhận trách nhiệm.

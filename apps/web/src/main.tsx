@@ -1,3 +1,4 @@
+import { createJourneySignals } from "./journey-signals.ts";
 import {
   inspectInventory,
   type InventoryState,
@@ -190,6 +191,8 @@ function MiniMap({ profile }: { profile: Profile }) {
   );
 }
 
+let sessionSerial = 0;
+
 function App({
   experience,
   onChangeExperience,
@@ -213,8 +216,13 @@ function App({
   const [quests, setQuests] = useState(loadQuests);
   const [questStorage, setQuestStorage] = useState(true);
   const questRef = useRef(quests);
-  function keepQuests(progress: QuestProgress) {
+  const signals = useRef<ReturnType<typeof createJourneySignals> | null>(null);
+  function keepQuests(progress: QuestProgress, completed?: string) {
+    const before = questRef.current;
     questRef.current = progress;
+    if (progress.active && progress.active !== before.active)
+      signals.current?.quest("start", progress.active);
+    if (completed) signals.current?.quest("complete", completed);
     setQuests(progress);
     setQuestStorage(saveQuests(progress));
   }
@@ -314,6 +322,16 @@ function App({
   useEffect(() => {
     if (!loaded || !host.current) return;
     let disposed = false;
+    const journey = createJourneySignals(
+      experience.id,
+      "session-" + ++sessionSerial,
+    );
+    signals.current = journey;
+    const stopSignals = journey.subscribe((entry) => {
+      // Non-sensitive readiness/ordering marker for integration tests and diagnostics.
+      if (stage.current)
+        stage.current.dataset.gameSequence = String(entry.sequence);
+    });
     void import("./scene.ts")
       .then(({ createGame }) => {
         if (disposed || !host.current) return;
@@ -331,6 +349,7 @@ function App({
             setInventory(stock);
             setInventoryDurable(durable);
           },
+          journey.marketAction,
         );
         game.current = createGame(host.current, {
           experience: experience.id,
@@ -339,11 +358,22 @@ function App({
           get: () => current.current,
           paused: () => paused.current,
           questTarget: () => questTargetRef.current,
-          nearby: (entity) => setNearbyEntity(entity),
-          ready: () => setReady(true),
-          move: (position) => update({ ...current.current, position }),
+          nearby: (entity) => {
+            journey.near(entity);
+            setNearbyEntity(entity);
+          },
+          ready: () => {
+            const p = current.current;
+            journey.visit(p.world, p.position);
+            setReady(true);
+          },
+          move: (position) => {
+            journey.move(position);
+            update({ ...current.current, position });
+          },
           visit: (world, position) => {
             const p = current.current;
+            journey.visit(world, position);
             const firstVisit = !p.visited.includes(world);
             update(
               {
@@ -365,6 +395,7 @@ function App({
           },
           open: (entity) => {
             const p = current.current;
+            journey.interact(entity.id);
             if (!entity.id.startsWith("dyn:"))
               update(
                 {
@@ -399,6 +430,9 @@ function App({
     document.addEventListener("visibilitychange", hidden);
     return () => {
       disposed = true;
+      stopSignals();
+      journey.dispose();
+      signals.current = null;
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", hidden);
       clearTimeout(timer.current);
@@ -445,7 +479,7 @@ function App({
       outcome: "complete",
     });
     if (!done) return;
-    keepQuests(done.progress);
+    keepQuests(done.progress, done.reward ? goal?.route.id : undefined);
     return done.reward
       ? "Bạn đã hoàn thành tuyến và nhận huy hiệu “" + done.reward + "”."
       : "Bạn đã hoàn thành " +
@@ -542,6 +576,9 @@ function App({
   const dueCount = Object.keys(study).filter(
     (id) => !reviews[id] || reviews[id].due <= nowClock,
   ).length;
+  useEffect(() => {
+    if (ready) signals.current?.reviews(dueCount);
+  }, [ready, dueCount]);
   const hasTalkSection = !!(
     note ||
     conversation ||
@@ -1022,7 +1059,17 @@ function App({
               )}
               {(activeDialogTab === "all" || activeDialogTab === "exercise") &&
                 entityExercises.map((ex) => (
-                  <ExerciseCard key={ex.id + "@" + ex.version} exercise={ex} />
+                  <ExerciseCard
+                    key={ex.id + "@" + ex.version}
+                    exercise={ex}
+                    onEvidence={(grade) =>
+                      signals.current?.answer(
+                        grade,
+                        ex.id,
+                        ex.objectiveIds[0] ?? "written-response",
+                      )
+                    }
+                  />
                 ))}
             </div>
             <button

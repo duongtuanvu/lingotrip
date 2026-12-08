@@ -1,6 +1,6 @@
 # Điểm nối phiên
 
-1. Kiểm tra latest main, các PR mở và `docs/rpg/PROGRESS.md`. RPG02-B02 (#42) đã vào main `9ecdd0a`; luồng nhặt–giữ–giao ở chợ đã qua desktop và 375 px.
-2. Xác minh CI exact head và merge `feature/rpg03-b01-typed-event-bus` nếu tất cả kiểm tra đạt. Chưa coi bus đã dùng trong gameplay.
-3. Tách `feature/rpg03-b02-gameplay-event-bridges` từ latest main sau merge. Kết nối publisher thực tế từ portal/nhặt–trả túi/quest, action ID ổn định; snapshot chỉ đọc world/player/learning theo phiên và locale. Không phát mỗi frame; không đưa nội dung câu trả lời cá nhân vào event.
-4. Test end-to-end hoặc integration thực với state cũ, switch locale, bản đồ và cleanup; lập kế hoạch RPG04 sau khi RPG03 đã merge.
+1. Kiểm tra latest main và PR mở. RPG02-B02 (#42) đã merge ở `9ecdd0a`, RPG03-B01 (#43) ở `8c1b55a` sau CI xanh.
+2. Xác minh CI và merge `feature/rpg03-b02-gameplay-event-bridges`. Với B02, portal, tương tác, pickup/handoff, học và quest mới có các publisher thật. Không phục hồi event giả từ lịch sử profile.
+3. Sau merge tách `feature/rpg04-b01-event-runtime` trực tiếp từ latest main. Định dạng event có version, điều kiện hợp lệ và lifecycle từ đề xuất đến cleanup; action set typed, chặn loop, chuyển sai bản đồ và thưởng lặp. Đừng gộp thư viện sự kiện quy mô lớn vào B01.
+4. Sau B01, thêm thư viện event pilot tại chợ và kiểm thử visual một tình huống từ luật có sẵn. Sau đó tiếp tục RPG05 theo roadmap.

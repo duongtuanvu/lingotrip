@@ -7,9 +7,10 @@
 | RPG01 / B02 | MERGED | RPG01-B01 đã vào main | `feature/rpg01-b02-phaser-entities` | [PR #40](https://github.com/duongtuanvu/lingotrip/pull/40), merge `fe2b2e6`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48075950379). |
 | RPG02 / B01 | MERGED | RPG01 đã merge | `feature/rpg02-b01-inventory-core` | [PR #41](https://github.com/duongtuanvu/lingotrip/pull/41), merge `dae135f`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48078803000). |
 | RPG02 / B02 | MERGED | RPG02-B01 đã merge | `feature/rpg02-b02-inventory-pickup-ui` | [PR #42](https://github.com/duongtuanvu/lingotrip/pull/42), merge `9ecdd0a`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48081750757). |
-| RPG03 / B01 | PR_OPEN | RPG02 pilot đã merge | `feature/rpg03-b01-typed-event-bus` | Event bus, dedupe và seed; [kiểm thử](../phases/rpg03/TEST_REPORT.md). |
-| RPG03 / các batch sau đến RPG16 | NOT_STARTED | Theo [lộ trình](ROADMAP.md) | Tách từ main ở từng batch | Chưa triển khai. |
+| RPG03 / B01 | MERGED | RPG02 pilot đã merge | `feature/rpg03-b01-typed-event-bus` | [PR #43](https://github.com/duongtuanvu/lingotrip/pull/43), merge `8c1b55a`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48084642377). |
+| RPG03 / B02 | PR_OPEN | RPG03-B01 đã merge | `feature/rpg03-b02-gameplay-event-bridges` | Publisher thật và snapshot phiên; [kiểm thử](../phases/rpg03/TEST_REPORT.md). |
+| RPG04 đến RPG16 | NOT_STARTED | Theo [lộ trình](ROADMAP.md) | Tách từ main ở từng batch | Chưa triển khai. |
 
 Các trạng thái: NOT_STARTED → PLANNED → IN_PROGRESS → TESTING → PR_OPEN → MERGED → COMPLETED; BLOCKED khi thiếu điều kiện. Links/commit sau khi PR tạo được cập nhật ở phần mô tả PR hoặc batch tiếp theo; không dùng SHA tự tham chiếu trong chính commit. Không coi 63 bài unit hay tài liệu là bằng chứng RPG01 đã hoạt động.
 
-Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: xác minh và merge bus, sau đó nối publisher gameplay và snapshot ở RPG03-B02. Xem [điểm nối phiên](NEXT_ACTION.md).
+Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: xác minh và merge publisher/snapshot, sau đó bắt đầu RPG04-B01 từ main. Xem [điểm nối phiên](NEXT_ACTION.md).
