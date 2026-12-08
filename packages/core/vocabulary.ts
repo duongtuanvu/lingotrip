@@ -1,6 +1,10 @@
 import seed from "../../content/learning/legacy-seed.json" with { type: "json" };
 import beijing from "../../content/learning/beijing-vocabulary.json" with { type: "json" };
 
+import hotel from "../../content/learning/hotel-phrases.json" with { type: "json" };
+export const hotelPhrases = hotel;
+const worldWords = [...beijing, ...hotel];
+
 export type Word = {
   id: string;
   zh: string;
@@ -19,7 +23,7 @@ export const vocabulary: readonly Word[] = [
       level: word.level === "Mở rộng" ? "Mở rộng" : "Cơ bản",
     }),
   ),
-  ...beijing.map((word): Word => ({ ...word, level: "Cơ bản" })),
+  ...worldWords.map((word): Word => ({ ...word, level: "Cơ bản" })),
 ];
 export type Entry = {
   id: string;
@@ -51,7 +55,7 @@ const firstWords: Record<string, string> = {
 const grouped = new Map<string, string[]>(
   Object.entries(firstWords).map(([point, id]) => [point, [id]]),
 );
-for (const { point, id } of beijing) {
+for (const { point, id } of worldWords) {
   const ids = grouped.get(point);
   if (ids) ids.push(id);
   else grouped.set(point, [id]);

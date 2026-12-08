@@ -1,11 +1,13 @@
 import pilot from "../../content/language/pilots/airport-baggage.learner-copy.json" with { type: "json" };
 import { chinaWorlds } from "../core/content.ts";
-import { vocabulary, wordsByPoint } from "../core/vocabulary.ts";
+import { hotelPhrases, vocabulary, wordsByPoint } from "../core/vocabulary.ts";
 import { draftLegacyExample, draftLegacyWord } from "./legacy.ts";
 import type { Revision } from "./model.ts";
 import { packsById } from "./packs.ts";
 
 // Repository-authored content. Preserve IDs and do not invent exam levels.
+const hotelIds = new Set(hotelPhrases.map((word) => word.id));
+
 export function bundledContent(): Revision[] {
   const records = new Map<string, Revision>();
   const add = (r: Revision) => {
@@ -19,8 +21,36 @@ export function bundledContent(): Revision[] {
       topicIds: topic ? [topic.id] : [],
       contextVi: "Từ vựng trong hành trình Bắc Kinh.",
     };
-    add({ ...draftLegacyWord(word), ...meta });
-    add({ ...draftLegacyExample(word), ...meta });
+    const entry = draftLegacyWord(word);
+    const example = draftLegacyExample(word);
+    if (hotelIds.has(word.id)) {
+      const contextVi = "Hỏi thông tin và sử dụng dịch vụ tại khách sạn.";
+      add({
+        ...entry,
+        ...meta,
+        contextVi,
+        provenance: "editorial",
+        payload: {
+          ...entry.payload,
+          senses: entry.payload.senses.map((sense) => ({
+            ...sense,
+            contextVi,
+          })),
+        },
+        sourceRefs: [
+          {
+            sourceId: "cc-cedict",
+            sourceVersion: "2026-12-07T06:04:36Z",
+            field: "payload.details.pinyin",
+            locator: "Headword " + word.zh,
+          },
+        ],
+      });
+      add({ ...example, ...meta, contextVi, provenance: "editorial" });
+    } else {
+      add({ ...entry, ...meta });
+      add({ ...example, ...meta });
+    }
   }
   // The airport pilot has newer revisions of three existing words.
   for (const r of pilot as Revision[]) add(r);
