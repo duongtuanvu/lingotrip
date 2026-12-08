@@ -46,6 +46,9 @@ const validKit = (kit: NonNullable<Profile["journey"]>) =>
 const validName = /^[\p{L}\p{M}\p{N} .‘’'-]{2,28}$/u;
 export const cleanName = (n: string) =>
   n.normalize("NFC").trim().replace(/ +/g, " ");
+// The browser's saved interaction list grows as the journey expands. Never
+// reject an otherwise intact local profile just because of the history length.
+// The sync API separately limits bytes before it calls this shared reader.
 export function readProfile(input: unknown): Profile | null {
   if (!input || typeof input !== "object") return null;
   const p = input as Partial<Profile>,
@@ -67,7 +70,6 @@ export function readProfile(input: unknown): Profile | null {
     p.visited.length > worlds.length ||
     p.visited.some((v) => !worldById.has(v)) ||
     !Array.isArray(p.interactions) ||
-    p.interactions.length > 120 ||
     p.interactions.some(
       (v) => typeof v !== "string" || !/^[a-z0-9-]{1,75}$/.test(v),
     ) ||

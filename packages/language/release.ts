@@ -65,3 +65,120 @@ export function locateRelease(
       visit(key);
   return [...items.entries()];
 }
+
+export const maxPointRevisions = 48;
+
+/**
+ * Return only the units for this entity and their dependencies. Lessons here
+ * are response projections, not new source revisions or persisted records.
+ */
+export function locatePointRelease(
+  release: Awaited<ReturnType<typeof buildRelease>>,
+  locale: string,
+  scene: string,
+  entity: string,
+): Revision[] {
+  const result = new Map<string, Revision>();
+  for (const [key, { record }] of release.records) {
+    if (record.kind !== "lesson" || record.locale !== locale) continue;
+    const interactions = record.payload.interactions.filter(
+      (point) => point.sceneId === scene && point.entityId === entity,
+    );
+    if (!interactions.length) continue;
+    const units = new Map(
+      interactions.flatMap((point) =>
+        point.units.map((ref) => [revisionKey(ref), ref]),
+      ),
+    );
+    for (const ref of record.payload.units) {
+      const item = release.records.get(revisionKey(ref))?.record;
+      if (
+        item?.kind === "exercise" &&
+        item.payload.prerequisites.some((p) => units.has(revisionKey(p)))
+      )
+        units.set(revisionKey(ref), ref);
+    }
+    const point: Revision<"lesson"> = {
+      ...record,
+      payload: { ...record.payload, units: [...units.values()], interactions },
+    };
+    const items = new Map<string, Revision>([[key, point]]);
+    const seen = new Set([key]);
+    const queue = [...referencedRevisions(point)];
+    let valid = true;
+    for (let i = 0; i < queue.length; i++) {
+      const ref = revisionKey(queue[i]);
+      if (seen.has(ref)) continue;
+      const item = release.records.get(ref)?.record;
+      if (!item || item.locale !== locale || items.size >= maxPointRevisions) {
+        valid = false;
+        break;
+      }
+      seen.add(ref);
+      items.set(ref, item);
+      queue.push(...referencedRevisions(item));
+    }
+    // A bad or oversized lesson should not hide other lessons at the same point.
+    if (
+      valid &&
+      new Set([...result.keys(), ...items.keys()]).size <= maxPointRevisions
+    )
+      for (const [id, item] of items) result.set(id, item);
+  }
+  return [...result.values()];
+}
+
+const catalogs = new WeakMap<
+  Awaited<ReturnType<typeof buildRelease>>,
+  Map<string, Revision[][]>
+>();
+
+/**
+ * Resolve the public vocabulary catalog once per deployment and locale. The
+ * client never sends the learner's list of seen/saved words to the server.
+ */
+export function notebookPages(
+  release: Awaited<ReturnType<typeof buildRelease>>,
+  locale: string,
+) {
+  let byLocale = catalogs.get(release);
+  if (!byLocale) catalogs.set(release, (byLocale = new Map()));
+  const cached = byLocale.get(locale);
+  if (cached) return cached;
+
+  const anchorKeys = new Set<string>();
+  for (const { record } of release.records.values()) {
+    if (record.kind !== "lesson" || record.locale !== locale) continue;
+    for (const point of record.payload.interactions)
+      for (const unit of point.units) {
+        const key = revisionKey(unit);
+        if (release.records.get(key)?.record.kind === "vocabulary")
+          anchorKeys.add(key);
+      }
+  }
+
+  const pages: Revision[][] = [];
+  let page = new Map<string, Revision>();
+  for (const start of [...anchorKeys].sort()) {
+    const group = new Map<string, Revision>();
+    const pending = [start];
+    for (let i = 0; i < pending.length; i++) {
+      const key = pending[i];
+      if (group.has(key)) continue;
+      const item = release.records.get(key)?.record;
+      if (!item || item.locale !== locale || group.size >= maxPointRevisions)
+        break;
+      group.set(key, item);
+      pending.push(...referencedRevisions(item).map(revisionKey));
+    }
+    if (pending.some((key) => !group.has(key))) continue;
+    if (new Set([...page.keys(), ...group.keys()]).size > maxPointRevisions) {
+      pages.push([...page.values()]);
+      page = new Map();
+    }
+    for (const [key, item] of group) page.set(key, item);
+  }
+  if (page.size) pages.push([...page.values()]);
+  byLocale.set(locale, pages);
+  return pages;
+}

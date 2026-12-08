@@ -155,6 +155,8 @@ function App() {
       : panel === "vocabulary"
         ? "notebook:" + attempt
         : "",
+    dialog?.id,
+    panel === "vocabulary",
   );
   const wordsById = learning.words;
 
@@ -870,14 +872,14 @@ function App() {
                   />
                 </label>
                 {!Object.keys(study).length && (
-                  <p>Sổ từ hiển thị từ vựng trong khu hiện tại.</p>
+                  <p>Từ bạn gặp trong chuyến đi sẽ xuất hiện ở đây.</p>
                 )}
                 {!!Object.keys(study).length && !notebookEntries.length && (
                   <p role="status">
                     {learning.state === "loading"
                       ? "Đang kiểm tra học liệu…"
                       : !wordsById.size
-                        ? "Chưa có từ vựng trong khu này. Tiến độ cũ vẫn được lưu."
+                        ? "Chưa mở được từ đã gặp. Tiến độ cũ vẫn được lưu."
                         : "Không có từ khớp với tìm kiếm hoặc bộ lọc."}
                   </p>
                 )}
