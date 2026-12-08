@@ -87,6 +87,16 @@ export function createJourneySignals(experience: ExperienceId, serial: string) {
         payload: { npcId, scenarioId },
       });
     },
+    marketBagHandoff(payload: {
+      actionId: string;
+      instanceId: string;
+      npcId: string;
+      itemId: string;
+      count: number;
+    }) {
+      if (experience !== "beijing" || world !== "market") return;
+      emit({ type: "PLAYER_GIVE_ITEM", payload });
+    },
     marketCollect(payload: {
       count: number;
       itemId: string;

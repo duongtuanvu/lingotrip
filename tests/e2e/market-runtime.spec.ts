@@ -710,3 +710,45 @@ test("decodes the Hutong note and follows it to the correct meeting point", asyn
   await quests.click();
   await expect(local).toContainText("nhận một bưu thiếp khu phố");
 });
+
+test("returns the bag with the correct ribbon, not the lookalike", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  const bags = page.getByRole("region", { name: "Hai túi giấy" });
+  async function openPoint(name: string) {
+    await nearby(page).click();
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.getByRole("dialog", { name, exact: true })).toBeVisible();
+  }
+  const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
+  await quests.click();
+  await page
+    .getByRole("button", { name: "Nhận nhiệm vụ trả túi đúng chủ" })
+    .click();
+  await close(page);
+  await openPoint("Tôn Mỹ");
+  await expect(bags).toContainText("我的纸袋系着红丝带。");
+  await expect(bags.getByRole("button")).toHaveCount(0);
+  await close(page);
+  await openPoint("Bàn đóng gói");
+  await expect(bags.getByRole("listitem")).toHaveCount(2);
+  await close(page);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toBeVisible();
+  await openPoint("Tôn Mỹ");
+  await bags.getByRole("button", { name: "Túi giấy buộc dây xanh" }).click();
+  await expect(bags).toContainText("không phải túi của Tôn Mỹ");
+  await bags.getByRole("button", { name: "Túi giấy buộc dây đỏ" }).click();
+  await expect(bags).toContainText("Bạn đã trả đúng túi giấy cho Tôn Mỹ.");
+  await expect(bags.getByRole("button")).toHaveCount(0);
+  await close(page);
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  await expect(
+    page
+      .getByRole("list", { name: "Vật phẩm mang theo" })
+      .getByText("Bưu thiếp khu phố", { exact: true }),
+  ).toHaveCount(1);
+});

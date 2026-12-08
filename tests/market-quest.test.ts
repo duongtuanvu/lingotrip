@@ -429,3 +429,50 @@ test("decoding a clue requires the note, its correct interpretation, and the rig
   journey.interact("house-number");
   assert.equal(rewards, 1);
 });
+
+test("matching the owner moves only the right bag instance and grants a single reward", () => {
+  const journey = createJourneySignals("beijing", "bag-owner");
+  const p = fresh("market");
+  let stock: InventoryState | undefined;
+  const items = openAdventureInventory(p, "beijing", undefined, (value) => {
+    stock = value;
+  })!;
+  const quest = createMarketQuest(
+    undefined,
+    () => "bag-owner",
+    items.claimMarketPostcard,
+    () => {},
+  );
+  journey.subscribe(quest.observe);
+  journey.visit("market", p.position);
+  assert.ok(quest.accept("market", "return-owner"));
+  journey.interact("sun");
+  assert.equal(quest.bagAt("market", "sun"), undefined);
+  assert.ok(items.prepareMarketBags());
+  assert.ok(items.prepareMarketBags());
+  journey.interact("packing-station");
+  assert.equal(quest.bagAt("market", "sun"), "return");
+  assert.equal(
+    items.returnMarkedMarketBag("market-bag-blue-ribbon"),
+    undefined,
+  );
+  const receipt = items.returnMarkedMarketBag("market-bag-red-ribbon");
+  assert.ok(receipt);
+  journey.marketBagHandoff(receipt);
+  journey.marketBagHandoff(receipt);
+  assert.equal(quest.view("market").status, "completed");
+  assert.equal(
+    inspectInventory(stock!, "ground:market:packing-station").length,
+    1,
+  );
+  const [owned] = inspectInventory(stock!, "npc:market:sun");
+  assert.equal(
+    owned.line.kind === "instance" && owned.line.instanceId,
+    "market-bag-red-ribbon",
+  );
+  assert.equal(
+    inspectInventory(stock!).filter(({ line }) => line.item === "postcard")
+      .length,
+    1,
+  );
+});

@@ -32,6 +32,11 @@ export type QuestCandidate = CandidateBase &
     | { kind: "conversation"; scenario: string }
     | { kind: "correct-order"; tray: string; scenario: string }
     | { kind: "decode"; note: string; puzzle: string; target: string }
+    | {
+        kind: "return-owner";
+        station: string;
+        item: keyof typeof recoveryNames;
+      }
     | { kind: "find-person"; portal: string; targetNpc: string }
     | {
         kind: "deliver";
@@ -356,6 +361,37 @@ export function buildQuestCatalog(
         exerciseId: raw.exercise,
       });
       instruction = `Bạn hãy nói chuyện với ${npc.label} và hoàn thành bài luyện được giao.`;
+    } else if (
+      raw.kind === "return-owner" &&
+      actorId(raw.station) &&
+      typeof raw.item === "string" &&
+      Object.hasOwn(recoveryNames, raw.item)
+    ) {
+      const point = targets.find(
+        (entity) => entity.kind === "object" && entity.id === raw.station,
+      );
+      const provision =
+        point && resources.recoverables[ownerKey(world.id, point.id)];
+      if (
+        !point?.label ||
+        !reachable(world, point) ||
+        provision?.item !== raw.item ||
+        !isKey(provision.instanceId)
+      )
+        continue;
+      objectives.push({
+        kind: "interact",
+        world: world.id,
+        entityId: point.id,
+      });
+      objectives.push({
+        kind: "give",
+        world: world.id,
+        itemId: raw.item,
+        instanceId: provision.instanceId,
+        npcId: npc.id,
+      });
+      instruction = `Bạn hãy hỏi ${npc.label} cách nhận ra túi giấy của người ấy, kiểm tra các túi tại ${point.label.toLocaleLowerCase("vi-VN")} rồi trả đúng túi.`;
     } else if (
       raw.kind === "decode" &&
       actorId(raw.note) &&
