@@ -7,15 +7,15 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  color: #eef4e7;
-  background: #142c29;
+  color: #122643;
+  background: #f3f7fd;
   font-synthesis: none;
-  color-scheme: dark;
-  --ink: #eef4e7;
-  --faint: #b8ccba;
-  --gold: #edc98f;
-  --edge: #466054;
-  --shade: #213e37;
+  color-scheme: light;
+  --ink: #122643;
+  --faint: #4c6180;
+  --gold: #2563eb;
+  --edge: #d3e2f5;
+  --shade: #edf4ff;
 }
 * {
   box-sizing: border-box;
@@ -24,7 +24,7 @@ body {
   margin: 0;
   min-width: 280px;
   background:
-    radial-gradient(ellipse at 65% 23%, #25483d, transparent 66%), #142c29;
+    radial-gradient(ellipse at 65% 23%, #e7f4ff, transparent 66%), #f3f7fd;
 }
 button,
 input {
@@ -35,15 +35,15 @@ button {
   cursor: pointer;
   border: 1px solid var(--edge);
   border-radius: 10px;
-  background: #223e36;
+  background: #ffffff;
 }
 button:hover {
-  background: #305348;
+  background: #eaf2ff;
 }
 button:focus-visible,
 input:focus-visible,
 dialog:focus-visible {
-  outline: 3px solid #ffe2a1;
+  outline: 3px solid #245ee5;
   outline-offset: 3px;
 }
 button:disabled {
@@ -79,7 +79,8 @@ small {
 }
 .brand strong {
   display: block;
-  font-family: Georgia, serif;
+  font-family: inherit;
+  font-weight: 850;
   font-size: 1.65rem;
   letter-spacing: -0.06em;
   line-height: 1.04;
@@ -93,13 +94,13 @@ small {
 .location small,
 .map-box small,
 .progress small {
-  color: #a7beac;
+  color: #4c6180;
   font-size: 0.65rem;
   letter-spacing: 0.14em;
   font-weight: 750;
 }
 .triptag {
-  border: 1px solid #426052;
+  border: 1px solid #cfe0f7;
   border-radius: 30px;
   padding: 8px 13px;
   white-space: nowrap;
@@ -108,7 +109,7 @@ small {
   display: inline-block;
   width: 7px;
   height: 7px;
-  background: #c1d59c;
+  background: #0c9c83;
   border-radius: 50%;
   margin-inline-end: 4px;
 }
@@ -142,7 +143,7 @@ small {
   width: 34px;
   height: 36px;
   border-radius: 7px;
-  background: #e1bf8d;
+  background: #dbeafe;
   flex-shrink: 0;
 }
 .avatar img {
@@ -156,23 +157,24 @@ small {
   padding: 33px 0 21px;
 }
 .eyebrow {
-  color: #caafa0;
+  color: #4c6180;
   font-size: 0.71rem;
 }
 .eyebrow span {
-  color: #f1d39c;
+  color: #245ee5;
   font-variant-numeric: tabular-nums;
 }
 .intro h1 {
   font:
-    500 clamp(2.65rem, 6vw, 4.65rem) / 1 Georgia,
-    serif;
+    800 clamp(2.65rem, 6vw, 4.65rem) / 1.08 Inter,
+    system-ui,
+    sans-serif;
   letter-spacing: -0.055em;
   margin: 7px 0 8px;
   overflow-wrap: anywhere;
 }
 .intro h1 em {
-  color: #f4cd91;
+  color: #1e58d9;
   font-weight: 500;
 }
 .intro p {
@@ -184,7 +186,7 @@ small {
   align-items: center;
   gap: 10px;
   color: var(--gold);
-  border-left: 1px solid #557364;
+  border-left: 1px solid #cadcf3;
   padding: 3px 0 3px 15px;
   flex-shrink: 0;
 }
@@ -199,10 +201,10 @@ small {
 .stage {
   height: clamp(390px, 61vh, 645px);
   position: relative;
-  border: 1px solid #81917a;
+  border: 1px solid #c0d4ef;
   border-radius: 19px;
   overflow: hidden;
-  background: #aac6a6;
+  background: #abc7e3;
   isolation: isolate;
 }
 .stage:fullscreen {
@@ -225,8 +227,8 @@ small {
 .loading {
   display: grid;
   place-items: center;
-  background: #304e42;
-  color: #f5e6c1;
+  background: #183353;
+  color: #f4f9ff;
 }
 .location {
   display: flex;
@@ -237,11 +239,11 @@ small {
   top: 13px;
   pointer-events: none;
   padding: 9px 12px;
-  background: #1e3931ec;
-  border: 1px solid #acc49277;
+  background: #142a48f5;
+  border: 1px solid #a9c7e777;
   border-radius: 10px;
-  color: #f2d79e;
-  box-shadow: 0 5px 15px #1b493944;
+  color: #f3f8ff;
+  box-shadow: 0 5px 15px #132e6544;
 }
 .location strong,
 .location small {
@@ -257,8 +259,8 @@ small {
   top: 13px;
   width: 132px;
   text-align: center;
-  background: #1e3931ec;
-  border: 1px solid #acc49277;
+  background: #142a48f5;
+  border: 1px solid #a9c7e777;
   pointer-events: none;
   border-radius: 10px;
   padding: 6px 5px 8px;
@@ -288,9 +290,9 @@ small {
   padding: 6px 11px;
 }
 .game-controls button {
-  box-shadow: 0 3px 8px #1b493955;
-  color: #f9e5ba;
-  border-color: #577664;
+  box-shadow: 0 3px 8px #16305755;
+  color: #f0f7ff;
+  border-color: #57789e;
 }
 .joystick {
   display: none;
@@ -301,23 +303,23 @@ small {
   height: 74px;
   touch-action: none;
   border-radius: 50%;
-  background: #24453c99;
-  border: 2px solid #fff2c68c;
+  background: #173457b8;
+  border: 2px solid #e0eeffab;
   place-items: center;
 }
 .joystick span {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #f3d39a;
-  border: 2px solid #fff4cd;
+  background: #a6d3ff;
+  border: 2px solid #e6f2ff;
 }
 .notice {
   position: absolute;
   left: 50%;
   bottom: 13px;
   transform: translateX(-50%);
-  background: #254137;
+  background: #153251;
   padding: 9px 12px;
   border-radius: 9px;
   width: max-content;
@@ -344,7 +346,7 @@ small {
   font-size: 0.82rem;
 }
 .tools button {
-  color: #e4e9d9;
+  color: #526781;
   font-size: 0.84rem;
   min-width: 90px;
 }
@@ -352,9 +354,9 @@ small {
   display: none;
 }
 kbd {
-  color: #fae3ad;
-  background: #233d36;
-  border: 1px solid #4b665a;
+  color: #2455a5;
+  background: #e5effd;
+  border: 1px solid #c9dcf7;
   border-radius: 5px;
   padding: 3px 5px;
 }
@@ -362,7 +364,7 @@ kbd {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  color: #b0c4b4;
+  color: #496281;
   font-size: 0.72rem;
   margin-top: 13px;
 }
@@ -373,26 +375,27 @@ kbd {
 }
 dialog {
   width: min(460px, calc(100% - 28px));
-  border: 1px solid #718774;
+  border: 1px solid #c5d8f2;
   padding: 28px;
   border-radius: 18px;
   color: var(--ink);
-  background: #263f36;
-  box-shadow: 0 22px 70px #112920af;
+  background: #ffffff;
+  box-shadow: 0 22px 70px #14294b66;
   max-height: calc(100% - 32px);
 }
 dialog::backdrop {
-  background: #142a22b5;
+  background: #10274685;
 }
 dialog h2 {
   font:
-    500 2rem Georgia,
-    serif;
+    750 2rem Inter,
+    system-ui,
+    sans-serif;
   margin: 6px 0 11px;
-  color: #f3d39a;
+  color: #a6d3ff;
 }
 dialog p {
-  color: #d7e6d4;
+  color: #3f5676;
   line-height: 1.5;
 }
 .close {
@@ -409,8 +412,8 @@ dialog p {
   margin-bottom: 10px;
 }
 .primary {
-  background: #e9ca92;
-  color: #223528;
+  background: #255ce8;
+  color: #ffffff;
   border: 0;
   font-weight: 750;
   min-height: 44px;
@@ -422,7 +425,7 @@ dialog p {
   margin-top: 17px;
 }
 .primary:hover {
-  background: #ffe3ad;
+  background: #194bc6;
 }
 form label {
   display: grid;
@@ -433,7 +436,7 @@ form input {
   border-radius: 8px;
   border: 1px solid var(--edge);
   padding: 4px 9px;
-  background: #1a352e;
+  background: #f6faff;
   color: var(--ink);
   width: 100%;
 }
@@ -454,7 +457,7 @@ form input {
 }
 .avatar-options button[aria-pressed="true"] {
   border-color: var(--gold);
-  background: #3e5843;
+  background: #e5efff;
 }
 .toggle {
   display: flex;
@@ -467,7 +470,7 @@ form input {
 .toggle input {
   width: 19px;
   height: 19px;
-  accent-color: #edc98f;
+  accent-color: #2563eb;
 }
 .small {
   font-size: 0.8rem;
@@ -648,7 +651,7 @@ form input {
   border-radius: 0;
 }
 .progress:hover {
-  background: #2c4d4040;
+  background: #d4e6fd80;
 }
 .world-list {
   list-style: none;
@@ -677,4 +680,316 @@ form input {
   display: block;
   max-height: 245px;
   margin: 7px 0;
+}
+
+.word-card {
+  padding: 12px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: #f4f8ff;
+}
+.word-card header,
+.word-options,
+.word-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.word-card header {
+  color: var(--faint);
+  font-size: 0.7rem;
+}
+.word-card p {
+  margin: 4px 0;
+}
+.word-card .hanzi {
+  font-size: 2.4rem;
+  color: var(--gold);
+}
+.word-card .pinyin {
+  color: #1c55bd;
+}
+.word-card .example {
+  margin-top: 9px;
+}
+.word-options {
+  font-size: 0.79rem;
+  margin: 9px 0;
+}
+.word-options input {
+  accent-color: var(--gold);
+}
+.word-actions button,
+.back-word {
+  min-height: 42px;
+  padding: 6px 8px;
+}
+.filter-word {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.filter-word select {
+  max-width: 100%;
+  color: var(--ink);
+  background: var(--shade);
+  min-height: 42px;
+  border-radius: 7px;
+  padding: 4px 8px;
+}
+
+/* Cool city palette: cobalt accents, slate overlays, and clean white surfaces. */
+:root {
+  --ink: #132745;
+  --faint: #4a6181;
+  --gold: #2256c7;
+  --edge: #cfdef3;
+  --shade: #edf4ff;
+  color: var(--ink);
+  color-scheme: light;
+  background: #f2f6fd;
+}
+body {
+  background:
+    radial-gradient(ellipse at 18% 12%, #ffffff, transparent 68%), #e9f2ff;
+}
+button {
+  background: #ffffff;
+}
+button:hover {
+  background: #edf4ff;
+}
+button:focus-visible,
+input:focus-visible,
+dialog:focus-visible {
+  outline-color: #245ee5;
+}
+.top,
+.hud {
+  border-color: #b5cce980;
+}
+.top {
+  min-height: 70px;
+}
+.brand small,
+.triptag,
+.eyebrow,
+.progress small {
+  color: #415c7f;
+}
+.triptag {
+  background: #e8f2ff;
+  border-color: #c7ddfa;
+}
+.triptag i {
+  background: #0a917e;
+}
+.intro {
+  padding: 21px 0 16px;
+}
+.intro h1 {
+  font-size: clamp(2.45rem, 5vw, 3.9rem);
+}
+.intro h1 em {
+  color: #245ee5;
+}
+.eyebrow span {
+  color: #1c57d4;
+}
+.progress {
+  border-color: #bfd5f0;
+}
+.stage {
+  border-color: #c8daf2;
+  box-shadow:
+    0 12px 48px #30518629,
+    inset 0 0 0 1px #edf5ff;
+}
+.location,
+.map-box,
+.game-controls button,
+.notice {
+  color: #f8fbff;
+  background: #142a48f5;
+  border-color: #52799f;
+}
+.location small,
+.map-box small {
+  color: #b8d6fa;
+}
+.hints kbd {
+  background: #f1f6ff;
+  color: #294f8a;
+  border-color: #c3d9f7;
+}
+.tools button,
+.footnote {
+  color: #315077;
+}
+dialog {
+  background: #ffffff;
+  color: var(--ink);
+  border-color: #cfdef3;
+}
+dialog h2 {
+  color: #122a4f;
+}
+dialog p,
+dialog .small {
+  color: #3c5577;
+}
+dialog::backdrop {
+  background: #132b4f83;
+}
+form input,
+.filter-word select {
+  background: #f2f7ff;
+  color: #132745;
+}
+.primary {
+  background: #245ee5;
+  color: #ffffff;
+}
+.primary:hover {
+  background: #1a4fc9;
+}
+.word-card {
+  background: #f3f8ff;
+}
+.word-card .hanzi,
+.word-card .pinyin {
+  color: #2355b8;
+}
+.clay-portrait {
+  display: block;
+  width: 38px;
+  height: 38px;
+  background-image: url("/art/diorama/city-portraits.webp");
+  background-repeat: no-repeat;
+  background-size: 200% 200%;
+  flex-shrink: 0;
+}
+.clay-portrait.dialog-avatar {
+  width: 75px;
+  height: 75px;
+  float: left;
+  margin-right: 15px;
+  background-color: #dcecff;
+  border-radius: 14px;
+}
+.avatar-options .clay-portrait {
+  width: 52px;
+  height: 52px;
+}
+.avatar-options button[aria-pressed="true"] {
+  background: #e0edff;
+  border-color: #5588e2;
+}
+@media (max-width: 720px) {
+  .top {
+    min-height: 61px;
+  }
+  .intro {
+    padding: 15px 0 12px;
+  }
+  .intro h1 {
+    font-size: clamp(2.22rem, 9.3vw, 3.35rem);
+  }
+  .stage {
+    height: clamp(400px, 60svh, 640px);
+  }
+}
+@media (max-width: 720px) {
+  .hud .hints {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .hud .tools {
+    flex: 0 0 auto;
+  }
+  .hud .tools button {
+    white-space: nowrap;
+    gap: 4px;
+    font-size: 0.7rem;
+    padding-inline: 6px;
+  }
+  .hud .tools button svg {
+    width: 13px;
+    height: 13px;
+  }
+  .hints .touch-tip {
+    font-size: 0.69rem;
+  }
+}
+
+.intro h1 {
+  letter-spacing: -0.047em;
+}
+.intro h1 em {
+  font-style: normal;
+}
+.location {
+  box-shadow: 0 6px 20px #112d5040;
+}
+.game-controls button:last-child {
+  background: #245ee5;
+  border-color: #a9ccff;
+}
+.game-controls button:last-child:hover {
+  background: #1c4bc0;
+}
+.progress {
+  background: #ffffffcf;
+  border: 1px solid var(--edge);
+  padding: 8px 11px;
+}
+
+.progress {
+  border-radius: 12px;
+}
+@media (max-width: 720px) {
+  .intro {
+    display: block;
+    position: relative;
+    padding-top: 17px;
+  }
+  .intro .eyebrow {
+    min-height: 30px;
+    padding-inline-end: 109px;
+    font-size: 0.61rem;
+  }
+  .intro p {
+    max-width: 38ch;
+  }
+  .progress {
+    position: absolute;
+    top: 5px;
+    right: 0;
+    padding: 5px 8px;
+    min-height: 44px;
+  }
+  .progress strong {
+    font-size: 0.92rem;
+  }
+}
+
+.point-words,
+.study-search {
+  margin: 10px 0;
+  justify-content: space-between;
+  font-size: 0.86rem;
+}
+.point-words select,
+.study-search input {
+  min-width: 0;
+  min-height: 44px;
+  flex: 1 1 180px;
+  padding: 6px 10px;
+  color: var(--ink);
+  background: var(--shade);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
 }
