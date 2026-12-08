@@ -43,6 +43,14 @@ try {
   }
   const h = await req("/health");
   assert.equal(h.status, 200);
+  const content = await req("/language/zh-Hans-CN/pek-arrivals");
+  assert.equal(content.status, 200);
+  assert.equal(content.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await content.json(), {
+    data: { version: "0.1.0", records: [] },
+  });
+  assert.equal((await req("/language/1/pek-arrivals")).status, 400);
+
   assert.equal(((await h.json()) as { data: { ai: boolean } }).data.ai, false);
   assert.equal(
     (

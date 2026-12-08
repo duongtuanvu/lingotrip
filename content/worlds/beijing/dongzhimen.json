@@ -120,11 +120,7 @@
           "properties": [
             { "name": "label", "type": "string", "value": "Hà Bình" },
             { "name": "role", "type": "string", "value": "Nhân viên bán vé" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Tuyến Airport Express nối sân bay Thủ đô với Đông Trực Môn. Đi theo Cửa ra phố Đông Thành để khám phá."
-            },
+
             { "name": "look", "type": "string", "value": "player-dusk" }
           ]
         },
@@ -140,12 +136,7 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Sơ đồ ga" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Bản đồ trong game thể hiện kết nối rút gọn, không thay thế sơ đồ giao thông chính thức."
-            }
+            { "name": "label", "type": "string", "value": "Sơ đồ ga" }
           ]
         },
         {
@@ -161,7 +152,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Về sân bay" },
-            { "name": "message", "type": "string", "value": "Về sân bay" },
+
             { "name": "target", "type": "string", "value": "pek-arrivals" }
           ]
         },
@@ -178,11 +169,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Ra phố Đông Thành" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Ra phố Đông Thành"
-            },
+
             { "name": "target", "type": "string", "value": "dongcheng" }
           ]
         }

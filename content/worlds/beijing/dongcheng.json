@@ -133,11 +133,7 @@
           "properties": [
             { "name": "label", "type": "string", "value": "Lý Văn" },
             { "name": "role", "type": "string", "value": "Người dân" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Bạn có thể đi bộ vào Hutong hoặc ghé khách sạn. Khu vực phía bắc dẫn đi công viên."
-            },
+
             { "name": "look", "type": "string", "value": "player-moss" }
           ]
         },
@@ -153,12 +149,7 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Biển phố" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Mở Bản đồ hành trình để xem các lối đi nối với phố."
-            }
+            { "name": "label", "type": "string", "value": "Biển phố" }
           ]
         },
         {
@@ -178,11 +169,7 @@
               "type": "string",
               "value": "Về ga Đông Trực Môn"
             },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Về ga Đông Trực Môn"
-            },
+
             { "name": "target", "type": "string", "value": "dongzhimen" }
           ]
         },
@@ -203,11 +190,7 @@
               "type": "string",
               "value": "Đi taxi về sân bay"
             },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Đi taxi về sân bay"
-            },
+
             { "name": "target", "type": "string", "value": "pek-arrivals" }
           ]
         },
@@ -224,7 +207,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Vào ngõ Hutong" },
-            { "name": "message", "type": "string", "value": "Vào ngõ Hutong" },
+
             { "name": "target", "type": "string", "value": "hutong" }
           ]
         },
@@ -241,7 +224,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Đến khách sạn" },
-            { "name": "message", "type": "string", "value": "Đến khách sạn" },
+
             { "name": "target", "type": "string", "value": "hotel" }
           ]
         },
@@ -262,11 +245,7 @@
               "type": "string",
               "value": "Vào cửa hàng tiện lợi"
             },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Vào cửa hàng tiện lợi"
-            },
+
             { "name": "target", "type": "string", "value": "convenience" }
           ]
         },
@@ -287,11 +266,7 @@
               "type": "string",
               "value": "Đến công viên Bắc Hải"
             },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Đến công viên Bắc Hải"
-            },
+
             { "name": "target", "type": "string", "value": "beihai" }
           ]
         }

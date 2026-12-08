@@ -64,12 +64,7 @@
           "height": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Anh Minh" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Bạn có thể nghỉ ở đây trước khi lên đường. Cửa cạnh lối vào dẫn về sân ga."
-            }
+            { "name": "label", "type": "string", "value": "Anh Minh" }
           ],
           "point": true
         },
@@ -83,12 +78,7 @@
           "height": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Bản đồ hành trình" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Nhật ký sẽ lưu những nơi bạn đã ghé. Bắc Kinh là chặng tiếp theo đang được chuẩn bị."
-            }
+            { "name": "label", "type": "string", "value": "Bản đồ hành trình" }
           ],
           "point": true
         },
@@ -103,8 +93,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Về sân ga" },
-            { "name": "target", "type": "string", "value": "courtyard" },
-            { "name": "message", "type": "string", "value": "Quay lại sân ga" }
+            { "name": "target", "type": "string", "value": "courtyard" }
           ],
           "point": true
         },
@@ -172,12 +161,7 @@
               "type": "string",
               "value": "Khởi hành đến Bắc Kinh"
             },
-            { "name": "target", "type": "string", "value": "pek-arrivals" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Mở chặng Bắc Kinh"
-            }
+            { "name": "target", "type": "string", "value": "pek-arrivals" }
           ]
         }
       ]

@@ -111,11 +111,7 @@
               "type": "string",
               "value": "Người bán hàng rong"
             },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Bạn có thể dạo giữa các quầy. Giá thực tế không được niêm yết trong trò chơi."
-            },
+
             { "name": "look", "type": "string", "value": "player-moss" }
           ]
         },
@@ -131,12 +127,7 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Biển khu rau quả" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Quầy rau quả là điểm tham quan và sẽ là nơi tập hỏi giá."
-            }
+            { "name": "label", "type": "string", "value": "Biển khu rau quả" }
           ]
         },
         {
@@ -152,7 +143,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Về ngõ Hutong" },
-            { "name": "message", "type": "string", "value": "Về ngõ Hutong" },
+
             { "name": "target", "type": "string", "value": "hutong" }
           ]
         }

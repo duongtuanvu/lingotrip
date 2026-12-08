@@ -133,11 +133,7 @@
           "properties": [
             { "name": "label", "type": "string", "value": "Marta" },
             { "name": "role", "type": "string", "value": "Khách du lịch" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Mình đến xem cảnh hồ. Bạn có thể tiếp tục ra khu Cố Cung qua lối tham quan."
-            },
+
             { "name": "look", "type": "string", "value": "player-moss" }
           ]
         },
@@ -153,12 +149,7 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Bảng cảnh quan" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Cảnh trong game gợi ý hồ, cầu và Bạch Tháp; không mô phỏng tuyến đi bộ chính xác."
-            }
+            { "name": "label", "type": "string", "value": "Bảng cảnh quan" }
           ]
         },
         {
@@ -174,11 +165,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Về phố Đông Thành" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Về phố Đông Thành"
-            },
+
             { "name": "target", "type": "string", "value": "dongcheng" }
           ]
         },
@@ -195,7 +182,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Đến khu Cố Cung" },
-            { "name": "message", "type": "string", "value": "Đến khu Cố Cung" },
+
             { "name": "target", "type": "string", "value": "palace" }
           ]
         }

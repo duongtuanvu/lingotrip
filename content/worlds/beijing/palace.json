@@ -120,11 +120,7 @@
           "properties": [
             { "name": "label", "type": "string", "value": "Hứa Lan" },
             { "name": "role", "type": "string", "value": "Hướng dẫn viên" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Khu kiến trúc Tử Cấm Thành gồm nhiều không gian với chức năng khác nhau. Đây chỉ là một điểm nhìn cách điệu."
-            },
+
             { "name": "look", "type": "string", "value": "npc" }
           ]
         },
@@ -140,12 +136,7 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Bảng giới thiệu" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Xem trang Palace Museum nếu bạn cần thông tin tham quan thực tế."
-            }
+            { "name": "label", "type": "string", "value": "Bảng giới thiệu" }
           ]
         },
         {
@@ -165,11 +156,7 @@
               "type": "string",
               "value": "Về công viên Bắc Hải"
             },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Về công viên Bắc Hải"
-            },
+
             { "name": "target", "type": "string", "value": "beihai" }
           ]
         }

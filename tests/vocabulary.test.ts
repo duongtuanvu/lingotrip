@@ -32,13 +32,15 @@ test("word cards use stable, unique IDs and valid interactive scene references",
   for (const w of vocabulary) assert.ok(w.example.includes(w.zh), w.id);
 });
 test("encounters, pinning, self-review and invalid IDs stay distinct", () => {
-  const a = updateStudy({}, "luggage", "seen", 5);
-  const b = updateStudy(a, "luggage", "save", 6);
+  const allowed = new Set(["luggage"]);
+  const a = updateStudy({}, "luggage", "seen", 5, allowed);
+  const b = updateStudy(a, "luggage", "save", 6, allowed);
   const c = updateStudy(
-    updateStudy(b, "luggage", "seen", 9),
+    updateStudy(b, "luggage", "seen", 9, allowed),
     "luggage",
     "known",
     10,
+    allowed,
   );
   assert.deepEqual(c.luggage, {
     id: "luggage",
@@ -48,8 +50,11 @@ test("encounters, pinning, self-review and invalid IDs stay distinct", () => {
     mastered: true,
     lastSeen: 9,
   });
-  assert.equal(updateStudy(c, "invented", "seen", 10), c);
-  assert.equal(updateStudy(c, "luggage", "review", 11).luggage.mastered, false);
+  assert.equal(updateStudy(c, "invented", "seen", 10, allowed), c);
+  assert.equal(
+    updateStudy(c, "luggage", "review", 11, allowed).luggage.mastered,
+    false,
+  );
 });
 
 test("notebook search handles unaccented Vietnamese, Pinyin and Hanzi", () => {
