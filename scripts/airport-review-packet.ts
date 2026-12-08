@@ -32,7 +32,7 @@ assert.ok(!releaseInput.records.some((r) => byId.has(revisionKey(r))));
 const queue = [];
 for (const r of byId.values()) {
   const issues = await validateContent(r, { records: byId, at: now });
-  const gate = await canPublish(r, byId, [], now);
+  const gate = await canPublish(r, byId, now);
   assert.equal(gate.ok, false);
   assert.ok(!issues.some((i) => i.code === "MISSING_CONTENT_LINK"));
   queue.push({

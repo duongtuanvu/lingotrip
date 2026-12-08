@@ -164,9 +164,7 @@ test("rejects unapproved content across object, NPC and old notebook progress", 
   await page.goto("/");
   await expect(page.locator("canvas")).toBeVisible();
   await openBaggage(page);
-  await expect(
-    page.getByText("Chưa có học liệu đã duyệt tại điểm này."),
-  ).toBeVisible();
+  await expect(page.getByText("Điểm này hiện chỉ để khám phá.")).toBeVisible();
   await expect(
     page.getByRole("region", { name: "Thẻ từ đã xuất bản" }),
   ).toHaveCount(0);
@@ -177,9 +175,7 @@ test("rejects unapproved content across object, NPC and old notebook progress", 
   await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   await page.getByRole("button", { name: "Lý Mai", exact: true }).click();
-  await expect(
-    page.getByText("Chưa có học liệu đã duyệt tại điểm này."),
-  ).toBeVisible();
+  await expect(page.getByText("Điểm này hiện chỉ để khám phá.")).toBeVisible();
   await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
   await page.getByRole("button", { name: "Sổ từ", exact: true }).click();
   await expect(
@@ -209,9 +205,7 @@ test("revalidates on reopen after revocation and never serves stale content offl
   await context.setOffline(false);
   await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
   await openBaggage(page);
-  await expect(
-    page.getByText("Chưa có học liệu đã duyệt tại điểm này."),
-  ).toBeVisible();
+  await expect(page.getByText("Điểm này hiện chỉ để khám phá.")).toBeVisible();
   await expect(
     page.getByRole("region", { name: "Thẻ từ đã xuất bản" }),
   ).toHaveCount(0);

@@ -1,11 +1,10 @@
 import candidates from "../../content/language/release-candidates.json" with { type: "json" };
-import { canPublish, type SignedReview } from "./gate.ts";
+import { canPublish } from "./gate.ts";
 import { referencedRevisions, revisionKey } from "./quality.ts";
 import type { Revision } from "./model.ts";
 export type ReleaseInput = {
   version: string;
   records: Revision[];
-  reviews: SignedReview[];
 };
 export const releaseInput: ReleaseInput = candidates;
 export async function buildRelease(input: ReleaseInput, at: string) {
@@ -21,7 +20,7 @@ export async function buildRelease(input: ReleaseInput, at: string) {
   for (const r of input.records) {
     if (r.status !== "PUBLISHED")
       throw new Error("NON_PUBLISHED_MANIFEST_ITEM:" + revisionKey(r));
-    const verdict = await canPublish(r, map, input.reviews, at);
+    const verdict = await canPublish(r, map, at);
     if (!verdict.ok)
       throw new Error(
         "PUBLICATION_BLOCKED:" +

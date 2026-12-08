@@ -1,13 +1,12 @@
-# Publication Gate
+# Xuất bản theo nguồn
 
-Build và Worker dùng cùng cổng, không có admin endpoint cho phép xuất bản. Mọi candidate phải PUBLISHED, khóa digest đúng nội dung, đúng phiên bản validator, có nguồn theo trường và có chữ ký ECDSA P-256 từ reviewer thuộc registry đúng vai trò/locale. Lỗi MAJOR/CRITICAL chặn; UNKNOWN phải được reviewer có vai trò phù hợp xác nhận chính xác trường. Kiểm định lại khi hash đổi. Phủ định đã ký chặn xuất bản.
+Build và Worker dùng cùng cổng. Không có tài khoản người duyệt, khóa riêng, chữ ký, phiếu ký hoặc người ký bắt buộc. Chỉ hiện nội dung khớp nguồn có quyền dùng; phần không đạt bị bỏ khỏi game, không gắn nhãn trong giao diện. Dữ liệu cũ và tiến độ học vẫn giữ.
 
-Manifest chọn lesson theo locale/scene, chỉ trả đúng các revision liên quan. Worker so khớp digest và trạng thái PUBLISHED trong D1, trả rỗng nếu mất bất cứ phụ thuộc nào. API no-store; mất mạng không dùng học liệu đã lưu như nguồn sự thật. Game offline vẫn hoạt động. Không có khóa reviewer thật, manifest rỗng, không có audio đã duyệt. Không mở tính năng ghi review/approve qua API.
+- Không coi một URL là đủ: bộ kiểm tra chỉ ghi nhận quyền và phép đối chiếu đúng trường. Ví dụ: CC-CEDICT xác nhận Pinyin, không xác nhận bản dịch Việt hoặc cuộc hội thoại.
+- UNKNOWN, lỗi dữ liệu, quyền, trạng thái thu hồi hay tham chiếu không khả dụng chặn ứng viên. Không có đường tắt qua API hoặc nhãn trạng thái.
+- Worker so revision/digest/trạng thái với D1. API no-store; offline vẫn đi lại, không mở lại nội dung đã thu hồi từ cache. Kiểm tra lại ở lượt đọc tiếp theo.
+- Tệp ghi nhận phản hồi biên tập cũ và dữ liệu D1 trước đây là lịch sử, không phải đầu vào cho cổng hiện tại.
 
-Cần vận hành công cụ đăng ký reviewer công khai, luân chuyển khóa, cập nhật manifest và trạng thái D1 khi có dịch vụ biên tập được phê duyệt. Mọi private key không nằm trong repo.
+## Nguồn phiên âm đã nối
 
-## Kiểm soát khi game đọc L3
-
-NPC, vật thể và Sổ từ dùng API theo locale/cảnh và chỉ render trạng thái PUBLISHED. Không có fallback sang seed cũ/TTS. Không cache học liệu qua Service Worker; nếu mất mạng hoặc tab bị ẩn, xóa nội dung đang hiển thị và kiểm tra lại khi quay lại. Khi mở lại bảng học, kiểm tra trạng thái/digest trên API; không dùng cache cũ để hiện nội dung đã thu hồi. Không có push realtime vào hộp thoại đang mở.
-
-Sổ từ chỉ hiển thị nội dung đã xuất bản của khu hiện tại. Tiến độ local và ID cũ còn nguyên, nhưng không hiện các thẻ chưa xuất bản. Offline vẫn đi lại/khám phá được.
+Ba cách đọc 行李, 行李箱, 转盘 lấy từ [CC-CEDICT, MDBG](https://www.mdbg.net/chinese/dictionary?page=cc-cedict), bản 2026-12-07T06:04:36Z. Lưu đúng phạm vi ba dòng chỉ có mục từ và Pinyin; không sao chép định nghĩa. Dữ liệu nguồn này theo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), ghi công CC-CEDICT/MDBG và dự án CEDICT gốc của Paul Andrew Denisowski. Chạy `node scripts/verify-cedict-source-slice.mjs <archive.gz>` để đối chiếu lại nguồn và SHA-256. Không dùng ghi công của từ điển cho toàn bộ bản dịch riêng.

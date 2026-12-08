@@ -10,13 +10,10 @@ import {
   draftLegacyExample,
   draftLegacyWord,
 } from "../packages/language/legacy.ts";
-import { prepareWorkbook } from "../packages/language/review-workbench.ts";
 import { buildRelease, releaseInput } from "../packages/language/release.ts";
 import pilot from "../content/language/pilots/airport-baggage.draft.json" with { type: "json" };
 
-const [reviewerId, out] = process.argv.slice(2);
-if ((reviewerId === undefined) !== (out === undefined))
-  throw Error("Usage: legacy-lexicon-review.ts [reviewer-id output.json]");
+const [out] = process.argv.slice(2);
 const now = new Date().toISOString();
 // Do not reissue the three terms or examples included in the already-reviewed pilot.
 const pilotWords = new Set(
@@ -64,12 +61,6 @@ assert.equal(seen.size, vocabulary.length);
 assert.equal(drafts.length, 2 * (seen.size - pilotWords.size));
 const release = await buildRelease(releaseInput, now);
 assert.ok(drafts.every((r) => !release.records.has(r.id + "@" + r.version)));
-const packet = await prepareWorkbook(
-  drafts,
-  reviewerId ?? "unassigned-fixture",
-  "linguist",
-  now,
-);
 if (out)
   await writeFile(
     out,
@@ -77,9 +68,8 @@ if (out)
       {
         format: 1,
         drafts,
-        workbook: packet.workbook,
+
         groups,
-        findings: packet.findings,
       },
       null,
       2,
@@ -95,7 +85,7 @@ console.log(
       draftRevisions: drafts.length,
       scenes: groups.length,
       points: groups.reduce((n, x) => n + x.points.length, 0),
-      unsigned: packet.workbook.entries.length,
+
       publishedFromPacket: 0,
     },
     null,

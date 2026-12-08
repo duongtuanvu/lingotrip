@@ -258,7 +258,7 @@ for (const r of records.values()) {
       const key = i.status + ":" + i.severity;
       severity[key] = (severity[key] ?? 0) + 1;
     }
-  assert.equal((await canPublish(r, records, [], now)).ok, false);
+  assert.equal((await canPublish(r, records, now)).ok, false);
 }
 const released = await buildRelease(releaseInput, now);
 assert.equal(released.records.size, 0);

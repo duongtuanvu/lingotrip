@@ -1,3 +1,4 @@
+import { verifyCedictPinyin } from "./source-validation.ts";
 import { canonical, sha256 } from "./digest.ts";
 import type { Link, Revision, ValidationResult } from "./model.ts";
 import { packsById } from "./packs.ts";
@@ -56,9 +57,9 @@ const issue = (
 const unknown = (id: string, field = "payload") =>
   issue(
     "UNKNOWN",
-    id.toUpperCase() + "_HUMAN_REQUIRED",
+    id.toUpperCase() + "_EVIDENCE_REQUIRED",
     field,
-    "Cần đối chiếu nội dung với chuyên gia.",
+    "Chưa có phép đối chiếu nguồn cho trường này.",
   );
 const fail = (
   code: string,
@@ -218,6 +219,22 @@ function chineseRule(r: Revision) {
       "ZH_POLYPHONIC_CONTEXT",
       "payload.details.readingContext",
       "Từ đa âm thiếu ngữ cảnh đọc.",
+    );
+  const match = verifyCedictPinyin(r);
+  if (match === "MATCH")
+    return issue(
+      "PASS",
+      "CEDICT_PINYIN_MATCH",
+      "payload.details.pinyin",
+      "Phiên âm khớp mục từ trong bản CC-CEDICT đã ghim.",
+      "MINOR",
+    );
+  if (match === "MISMATCH")
+    return fail(
+      "CEDICT_PINYIN_MISMATCH",
+      "payload.details.pinyin",
+      "Phiên âm lệch mục từ trong nguồn đã ghim.",
+      "CRITICAL",
     );
   return unknown("transliteration", "payload.details.pinyin");
 }
@@ -467,7 +484,7 @@ export async function validateContent(
       at: ctx.at,
       digest,
       sourceRefs: r.sourceRefs ?? [],
-      needsHuman: result.status === "UNKNOWN",
+      needsHuman: false,
     });
   }
   return results;

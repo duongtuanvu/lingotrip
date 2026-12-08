@@ -594,7 +594,7 @@ function App() {
                 <p>
                   {learning.state === "loading"
                     ? "Đang kiểm tra học liệu…"
-                    : "Chưa có học liệu đã duyệt tại điểm này."}
+                    : "Điểm này hiện chỉ để khám phá."}
                 </p>
               )
             )}
@@ -876,16 +876,14 @@ function App() {
                   />
                 </label>
                 {!Object.keys(study).length && (
-                  <p>
-                    Sổ từ chỉ hiển thị học liệu đã xuất bản trong khu hiện tại.
-                  </p>
+                  <p>Sổ từ hiển thị từ vựng trong khu hiện tại.</p>
                 )}
                 {!!Object.keys(study).length && !notebookEntries.length && (
                   <p role="status">
                     {learning.state === "loading"
                       ? "Đang kiểm tra học liệu…"
                       : !wordsById.size
-                        ? "Chưa có học liệu đã xuất bản trong khu này. Tiến độ cũ vẫn được lưu."
+                        ? "Chưa có từ vựng trong khu này. Tiến độ cũ vẫn được lưu."
                         : "Không có từ khớp với tìm kiếm hoặc bộ lọc."}
                   </p>
                 )}
