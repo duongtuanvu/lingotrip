@@ -74,3 +74,54 @@ test("real Worker shows airport vocabulary, keeps a saved word, and explains alt
     page.getByRole("button", { name: /行李.*hành lý/ }),
   ).toBeVisible();
 });
+
+test("real Worker scopes to a hotspot and pages the cross-world public catalog", async ({
+  request,
+}) => {
+  const base = "/api/v1/language/zh-Hans-CN/";
+  const allScene = await (await request.get(base + "pek-arrivals")).json();
+  const response = await request.get(base + "pek-arrivals?point=bags-info");
+  expect(response.ok()).toBe(true);
+  const point = (await response.json()).data.records;
+  expect(point.length).toBeLessThan(allScene.data.records.length);
+  expect(
+    point.filter((r: { kind: string }) => r.kind === "lesson"),
+  ).not.toHaveLength(0);
+  const invalid = await request.get(base + "pek-arrivals?point=bad%20id");
+  expect(invalid.status()).toBe(400);
+  const seen = new Set<string>();
+  let pages = 0;
+  let next: number | null = 0;
+  while (next !== null && pages++ < 10) {
+    const res = await request.get(base + "catalog?page=" + next);
+    expect(res.ok()).toBe(true);
+    const { data } = await res.json();
+    expect(data.records.length).toBeLessThanOrEqual(48);
+    for (const v of data.records) if (v.kind === "vocabulary") seen.add(v.id);
+    next = data.next;
+  }
+  expect(next).toBeNull();
+  expect(seen.size).toBe(71);
+});
+
+test("a word saved at the airport is available in the notebook after going to the metro", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openPoint(page, "Biển nhận hành lý");
+  await page.getByRole("button", { name: "Lưu từ", exact: true }).click();
+  await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
+  await page.getByRole("button", { name: "Bản đồ hành trình" }).click();
+  await page
+    .getByRole("button", { name: "Xuống Airport Express", exact: true })
+    .click();
+  await expect(page.locator(".stage")).toHaveAttribute(
+    "data-world",
+    "dongzhimen",
+  );
+  await page.getByRole("button", { name: "Sổ từ", exact: true }).click();
+  await page.getByRole("button", { name: /行李.*hành lý/ }).click();
+  await expect(
+    page.getByRole("region", { name: "Thẻ từ đã xuất bản" }),
+  ).toContainText("xíngli");
+});

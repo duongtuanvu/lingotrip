@@ -1,6 +1,8 @@
 import {
   buildRelease,
   locateRelease,
+  locatePointRelease,
+  notebookPages,
   releaseInput,
 } from "../../../packages/language/release.ts";
 import { Hono } from "hono";
@@ -66,13 +68,39 @@ api.get("/health", (c) =>
 let release: ReturnType<typeof buildRelease> | undefined;
 api.get("/language/:locale/:scene", async (c) => {
   const { locale, scene } = c.req.param();
+  const point = c.req.query("point");
+  const page = c.req.query("page");
   if (
     !/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$/u.test(locale) ||
-    !/^[-a-z0-9]{1,80}$/u.test(scene)
+    !/^[-a-z0-9]{1,80}$/u.test(scene) ||
+    (point !== undefined && !/^[-a-z0-9]{1,80}$/u.test(point)) ||
+    (page !== undefined && (scene !== "catalog" || !/^\d{1,6}$/u.test(page))) ||
+    (scene === "catalog" && point !== undefined)
   )
     return err(c, 400, "INVALID_LANGUAGE_QUERY");
   release ??= buildRelease(releaseInput, new Date().toISOString());
   const manifest = await release;
+  if (scene === "catalog") {
+    const index = Number(page ?? "0");
+    const supported = [...manifest.records.values()].some(
+      ({ record }) => record.locale === locale,
+    );
+    const pages = supported ? notebookPages(manifest, locale) : [];
+    return c.json({
+      data: {
+        version: manifest.version,
+        records: pages[index] ?? [],
+        next: index + 1 < pages.length ? index + 1 : null,
+      },
+    });
+  }
+  if (point !== undefined)
+    return c.json({
+      data: {
+        version: manifest.version,
+        records: locatePointRelease(manifest, locale, scene, point),
+      },
+    });
   const group = locateRelease(manifest, locale, scene);
   if (group.length > 48) return err(c, 500, "SCENE_RELEASE_TOO_LARGE");
   if (!group.length)
