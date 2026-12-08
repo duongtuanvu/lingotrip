@@ -1,4 +1,11 @@
+import { fresh } from "../../packages/core/profile.ts";
 import { test, expect, type Page } from "@playwright/test";
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript((p) => {
+    if (!localStorage.getItem("lingotrip:profile:v1"))
+      localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
+  }, fresh("courtyard"));
+});
 async function ready(page: Page) {
   await page.goto("/");
   await expect(page.locator("canvas")).toBeVisible();

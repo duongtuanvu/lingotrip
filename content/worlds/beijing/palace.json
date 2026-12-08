@@ -1,0 +1,182 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "orientation": "isometric",
+  "renderorder": "right-down",
+  "tilewidth": 64,
+  "tileheight": 32,
+  "width": 16,
+  "height": 14,
+  "infinite": false,
+  "properties": [
+    { "name": "id", "type": "string", "value": "palace" },
+    { "name": "title", "type": "string", "value": "Khu Cố Cung" },
+    { "name": "subtitle", "type": "string", "value": "DI SẢN · PALACE MUSEUM" },
+    { "name": "theme", "type": "string", "value": "palace" },
+    {
+      "name": "source",
+      "type": "string",
+      "value": "https://intl.dpm.org.cn/explore"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "type": "tilelayer",
+      "name": "Ground",
+      "width": 16,
+      "height": 14,
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2,
+        2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1,
+        1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2,
+        2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1,
+        1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2,
+        2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "id": 2,
+      "type": "objectgroup",
+      "name": "Objects",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 272.0,
+          "y": 307.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 2,
+          "name": "palace-gate",
+          "type": "building",
+          "x": 220.8,
+          "y": 131.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "look", "type": "string", "value": "redgate" }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "lantern1",
+          "type": "lamp",
+          "x": 172.8,
+          "y": 243.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 4,
+          "name": "lantern2",
+          "type": "lamp",
+          "x": 316.8,
+          "y": 243.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 5,
+          "name": "xu",
+          "type": "npc",
+          "x": 307.2,
+          "y": 259.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Hứa Lan" },
+            { "name": "role", "type": "string", "value": "Hướng dẫn viên" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Khu kiến trúc Tử Cấm Thành gồm nhiều không gian với chức năng khác nhau. Đây chỉ là một điểm nhìn cách điệu."
+            },
+            { "name": "look", "type": "string", "value": "npc" }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "museum-guide",
+          "type": "object",
+          "x": 230.4,
+          "y": 240.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Bảng giới thiệu" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Xem trang Palace Museum nếu bạn cần thông tin tham quan thực tế."
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "back-palace",
+          "type": "portal",
+          "x": 166.4,
+          "y": 332.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Về công viên Bắc Hải"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Về công viên Bắc Hải"
+            },
+            { "name": "target", "type": "string", "value": "beihai" }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "nextlayerid": 3,
+  "nextobjectid": 8
+}

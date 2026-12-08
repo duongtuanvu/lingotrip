@@ -155,6 +155,30 @@
           "visible": true,
           "properties": [],
           "point": true
+        },
+        {
+          "id": 100,
+          "name": "beijing-departure",
+          "type": "portal",
+          "x": 272.0,
+          "y": 275.2,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Khởi hành đến Bắc Kinh"
+            },
+            { "name": "target", "type": "string", "value": "pek-arrivals" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Mở chặng Bắc Kinh"
+            }
+          ]
         }
       ]
     }
