@@ -28,6 +28,7 @@ export type QuestCandidate = CandidateBase &
     | { kind: "buy"; item: keyof typeof shoppingUnits; quantity: number }
     | { kind: "directions"; portal: string }
     | { kind: "challenge"; exercise: string }
+    | { kind: "conversation"; scenario: string }
   );
 type Objective =
   | { kind: "interact"; world: string; entityId: string }
@@ -46,7 +47,8 @@ type Objective =
       min: number;
     }
   | { kind: "enter"; world: string; from: string }
-  | { kind: "answer"; world: string; exerciseId: string };
+  | { kind: "answer"; world: string; exerciseId: string }
+  | { kind: "conversation"; world: string; npcId: string; scenarioId: string };
 
 export type ProceduralQuest = Readonly<{
   id: string;
@@ -68,6 +70,7 @@ export type QuestResources = {
   >;
   exercises: Readonly<Record<string, readonly string[]>>;
   authoredActors?: Readonly<Record<string, readonly Readonly<Entity>[]>>;
+  conversations?: Readonly<Record<string, readonly string[]>>;
 };
 const verified = new WeakSet<object>();
 const key = /^[a-z][a-z0-9-]{0,35}$/;
@@ -218,6 +221,20 @@ export function buildQuestCatalog(
         exerciseId: raw.exercise,
       });
       instruction = `Bạn hãy nói chuyện với ${npc.label} và hoàn thành bài luyện được giao.`;
+    } else if (
+      raw.kind === "conversation" &&
+      isKey(raw.scenario) &&
+      resources.conversations?.[ownerKey(world.id, npc.id)]?.includes(
+        raw.scenario,
+      )
+    ) {
+      objectives.push({
+        kind: "conversation",
+        world: world.id,
+        npcId: npc.id,
+        scenarioId: raw.scenario,
+      });
+      instruction = `Bạn hãy nói chuyện với ${npc.label} và hoàn thành cuộc hội thoại.`;
     } else continue;
     const signature = JSON.stringify(objectives);
     if (mechanisms.has(signature)) continue;
@@ -301,6 +318,12 @@ function matches(step: Objective, event: GameEvent) {
       return (
         event.type === "PLAYER_ENTER_ZONE" &&
         event.payload.previousWorld === step.from
+      );
+    case "conversation":
+      return (
+        event.type === "NPC_CONVERSATION_COMPLETED" &&
+        event.payload.npcId === step.npcId &&
+        event.payload.scenarioId === step.scenarioId
       );
     case "answer":
       return (

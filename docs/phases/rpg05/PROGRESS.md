@@ -5,3 +5,5 @@
 - B03 sau merge: nối tìm/trả đúng vật và thử thách câu hỏi phù hợp; thêm mục tiêu và cách thắng khác nhau trước khi kiểm kê 100 biến thể. Chưa hoàn thành RPG05.
 
 - B03: tìm và trả túi giấy được nối với kho đồ và NPC Tiểu Hà; mở tiếp thử thách/bán hàng và pool lớn hơn ở các batch sau.
+- B03 đã merge bằng kiểm thử local qua [PR #49](https://github.com/duongtuanvu/lingotrip/pull/49) ở `bc0153a`.
+- B04 nối hai nhiệm vụ hội thoại có tài nguyên xác minh từ registry, vẫn chưa đạt mốc 100 biến thể.

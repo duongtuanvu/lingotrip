@@ -1,3 +1,4 @@
+import { conversationStops } from "../../../packages/language/conversation-registry.ts";
 import { marketBagActors, type MarketStep } from "./market-pilot.ts";
 import data from "../../../content/quests/beijing/market-directions.json" with { type: "json" };
 import {
@@ -11,6 +12,12 @@ import type { GameEvent } from "../../../packages/core/game-events.ts";
 
 const catalog = buildQuestCatalog("beijing", data, {
   merchantOffers: {},
+  conversations: Object.fromEntries(
+    conversationStops.map((entry) => [
+      entry.world + "/" + entry.npc,
+      [entry.scenario.id],
+    ]),
+  ),
   recoverables: {
     ["market/" + marketBagActors.bag.id]: {
       item: "paperBag",
@@ -35,6 +42,7 @@ export type MarketQuestView = {
   next?: string;
   status: "idle" | "active" | "completed" | "cancelled";
   canAccept: boolean;
+  canPractice: boolean;
   postcard: boolean;
 };
 export function createMarketQuest(
@@ -114,9 +122,14 @@ export function createMarketQuest(
     return claimed;
   }
   if (run?.view().status === "completed") reward();
-  const select = (world: string) =>
+  const select = (world: string, conversation = false) =>
     chooseProceduralQuest(
-      catalog.filter((q) => q.kind !== "recover" || marketStep() === "search"),
+      catalog.filter((q) =>
+        conversation
+          ? q.kind === "conversation"
+          : q.kind !== "conversation" &&
+            (q.kind !== "recover" || marketStep() === "search"),
+      ),
       "market-route-" + nonce,
       {
         experience: "beijing",
@@ -134,32 +147,38 @@ export function createMarketQuest(
         ...(status?.status === "active"
           ? {
               next:
-                status.next?.kind === "collect"
-                  ? "Bạn hãy nhặt chiếc túi giấy cạnh lối đi."
-                  : status.next?.kind === "give"
-                    ? "Bạn hãy mang chiếc túi giấy về cho Tiểu Hà."
-                    : status.next?.kind === "interact"
-                      ? quest?.kind === "recover"
-                        ? "Bạn hãy nói chuyện với Tiểu Hà."
-                        : "Bạn hãy nói chuyện với người chỉ đường."
-                      : "Bạn hãy đi qua cổng được chỉ.",
+                status.next?.kind === "conversation"
+                  ? "Bạn hãy hoàn thành cuộc hội thoại với nhân vật."
+                  : status.next?.kind === "collect"
+                    ? "Bạn hãy nhặt chiếc túi giấy cạnh lối đi."
+                    : status.next?.kind === "give"
+                      ? "Bạn hãy mang chiếc túi giấy về cho Tiểu Hà."
+                      : status.next?.kind === "interact"
+                        ? quest?.kind === "recover"
+                          ? "Bạn hãy nói chuyện với Tiểu Hà."
+                          : "Bạn hãy nói chuyện với người chỉ đường."
+                        : "Bạn hãy đi qua cổng được chỉ.",
             }
           : {}),
         canAccept:
           status?.status !== "active" &&
           (status?.status !== "completed" || claimed) &&
           !!select(world),
+        canPractice:
+          status?.status !== "active" &&
+          (status?.status !== "completed" || claimed) &&
+          !!select(world, true),
         postcard: claimed,
       };
     },
-    accept(world: string) {
+    accept(world: string, conversation = false) {
       if (
         run?.view().status === "active" ||
         (run?.view().status === "completed" && !claimed) ||
         nonce >= 10000
       )
         return false;
-      const chosen = select(world);
+      const chosen = select(world, conversation);
       if (!chosen) return false;
       quest = chosen;
       nonce++;
