@@ -1,4 +1,6 @@
-export const vocabulary = [
+import beijing from "../../content/learning/beijing-vocabulary.json" with { type: "json" };
+
+const seedWords = [
   {
     id: "luggage",
     zh: "行李",
@@ -132,7 +134,21 @@ export const vocabulary = [
     translation: "Bảo tàng ở đâu?",
   },
 ] as const;
-export type Word = (typeof vocabulary)[number];
+export type Word = {
+  id: string;
+  zh: string;
+  pinyin: string;
+  vi: string;
+  type: string;
+  topic: string;
+  level: "Cơ bản" | "Mở rộng";
+  example: string;
+  translation: string;
+};
+export const vocabulary: readonly Word[] = [
+  ...seedWords,
+  ...beijing.map((word): Word => ({ ...word, level: "Cơ bản" })),
+];
 export type Entry = {
   id: string;
   seen: number;
@@ -144,7 +160,7 @@ export type Entry = {
 export const wordsById = new Map<string, Word>(
   vocabulary.map((word) => [word.id, word]),
 );
-export const attachments: Record<string, string> = {
+const firstWords: Record<string, string> = {
   "pek-arrivals/bags-info": "luggage",
   "pek-arrivals/zhang": "passport",
   "dongzhimen/metro-sign": "metro",
@@ -158,3 +174,23 @@ export const attachments: Record<string, string> = {
   "beihai/lake-info": "park",
   "palace/museum-guide": "museum",
 };
+
+// Preserve the default card and saved IDs from earlier trips.
+const grouped = new Map<string, string[]>(
+  Object.entries(firstWords).map(([point, id]) => [point, [id]]),
+);
+for (const { point, id } of beijing) {
+  const ids = grouped.get(point);
+  if (ids) ids.push(id);
+  else grouped.set(point, [id]);
+}
+export const wordsByPoint: ReadonlyMap<string, readonly string[]> = grouped;
+export function normalizeWordSearch(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/đ/g, "d")
+    .replace(/\s+/g, " ")
+    .trim();
+}

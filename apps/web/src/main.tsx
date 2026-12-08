@@ -1,6 +1,10 @@
 import { VocabularyCard } from "./VocabularyCard.tsx";
 import { loadStudy, persistStudy, updateStudy, type Study } from "./study.ts";
-import { attachments, wordsById } from "../../../packages/core/vocabulary.ts";
+import {
+  normalizeWordSearch,
+  wordsById,
+  wordsByPoint,
+} from "../../../packages/core/vocabulary.ts";
 import { TripMap } from "./TripMap.tsx";
 import {
   useEffect,
@@ -35,6 +39,27 @@ type Panel =
   | "vocabulary"
   | "map"
   | "bag";
+function ClayPortrait({
+  look,
+  className = "",
+}: {
+  look: string;
+  className?: string;
+}) {
+  const index = ["player", "player-moss", "player-dusk", "npc"].indexOf(look);
+  return index < 0 ? (
+    <img className={className} src={"/art/" + look + ".svg"} alt="" />
+  ) : (
+    <span
+      aria-hidden="true"
+      className={"clay-portrait " + className}
+      style={{
+        backgroundPosition:
+          (index % 2 ? "100%" : "0") + " " + (index > 1 ? "100%" : "0"),
+      }}
+    />
+  );
+}
 function Icon({ name, size = 20 }: { name: string; size?: number }) {
   const paths: Record<string, string> = {
     compass: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20Zm4 6-2 6-6 2 2-6 6-2Z",
@@ -83,13 +108,13 @@ function MiniMap({ profile }: { profile: Profile }) {
     >
       <polygon
         points={bounds.map((v) => v.x + "," + v.y).join(" ")}
-        fill="#527768"
-        stroke="#8eb394"
+        fill="#355a83"
+        stroke="#80a9d2"
         strokeWidth="8"
       />
       <path
         d={`M ${bounds[3].x * 0.65},${max * 0.48} L ${bounds[1].x * 0.72},${max * 0.54} M 0,${max * 0.17} L 0,${max * 0.82}`}
-        stroke="#b7c7a8"
+        stroke="#abcaf0"
         strokeWidth="13"
         opacity=".61"
       />
@@ -97,15 +122,15 @@ function MiniMap({ profile }: { profile: Profile }) {
         .filter((e) => e.label)
         .map((e) => {
           const t = project(e);
-          return <circle key={e.id} cx={t.x} cy={t.y} r="12" fill="#e4c792" />;
+          return <circle key={e.id} cx={t.x} cy={t.y} r="12" fill="#8ccafa" />;
         })}
-      <circle cx={p.x} cy={p.y} r="25" fill="#e9b383" opacity=".22" />
+      <circle cx={p.x} cy={p.y} r="25" fill="#9be8fa" opacity=".22" />
       <circle
         cx={p.x}
         cy={p.y}
         r="14"
-        fill="#ffe7ad"
-        stroke="#304e42"
+        fill="#c5efff"
+        stroke="#284d7c"
         strokeWidth="5"
       />
     </svg>
@@ -125,6 +150,8 @@ function App() {
   const [studyFilter, setStudyFilter] = useState<
     "all" | "saved" | "review" | "mastered"
   >("all");
+  const [studyQuery, setStudyQuery] = useState("");
+  const [sceneWord, setSceneWord] = useState<string | null>(null);
   const [reviewWord, setReviewWord] = useState<string | null>(null);
   const studyRef = useRef(study);
   function studyChange(
@@ -207,8 +234,9 @@ function App() {
               },
               true,
             );
-            const word = attachments[p.world + "/" + entity.id];
-            if (word) studyChange(word, "seen");
+            const first = wordsByPoint.get(p.world + "/" + entity.id)?.[0];
+            setSceneWord(first ?? null);
+            if (first) studyChange(first, "seen");
             setDialog(entity);
           },
           blocked: () =>
@@ -254,12 +282,36 @@ function App() {
     return () => clearTimeout(t);
   }, [notice]);
   const w = worldById.get(profile.world)!;
+  const sceneWords = dialog
+    ? (wordsByPoint.get(profile.world + "/" + dialog.id) ?? [])
+    : [];
   const word = dialog
-    ? wordsById.get(attachments[profile.world + "/" + dialog.id] || "")
+    ? sceneWord
+      ? wordsById.get(sceneWord)
+      : undefined
     : reviewWord
       ? wordsById.get(reviewWord)
       : undefined;
+  const query = normalizeWordSearch(studyQuery);
+  const notebookEntries =
+    panel === "vocabulary" && !word
+      ? Object.values(study)
+          .filter((e) => {
+            if (studyFilter === "saved" && !e.saved) return false;
+            if (studyFilter === "review" && e.mastered) return false;
+            if (studyFilter === "mastered" && !e.mastered) return false;
+            const card = wordsById.get(e.id);
+            return (
+              card &&
+              [card.zh, card.pinyin, card.vi, card.topic].some((value) =>
+                normalizeWordSearch(value).includes(query),
+              )
+            );
+          })
+          .sort((a, b) => b.lastSeen - a.lastSeen)
+      : [];
   const close = () => {
+    setSceneWord(null);
     setReviewWord(null);
     setDialog(null);
     setPanel(null);
@@ -316,7 +368,7 @@ function App() {
           onClick={() => setPanel("profile")}
         >
           <span className="avatar">
-            <img src={"/art/" + profile.avatar + ".svg"} alt="" />
+            <ClayPortrait look={profile.avatar} />
           </span>
           <span>
             <b>{profile.name}</b>
@@ -336,7 +388,7 @@ function App() {
           </h1>
           <p>
             {profile.journey
-              ? "Khám phá Bắc Kinh, từ sân bay đến những con ngõ cổ."
+              ? "Khám phá Bắc Kinh ngày nay, từ sân bay đến phố xá."
               : "Một chuyến đi mới bắt đầu ở sân ga nhỏ."}
           </p>
         </div>
@@ -481,20 +533,40 @@ function App() {
         </button>
         {dialog && (
           <>
-            <img
+            <ClayPortrait
               className="dialog-avatar"
-              src={
-                dialog.kind === "npc"
-                  ? "/art/" + (dialog.look || "npc") + ".svg"
-                  : "/art/object.svg"
-              }
-              alt=""
+              look={dialog.kind === "npc" ? dialog.look || "npc" : "object"}
             />
             <div className="eyebrow">
               {dialog.role || (dialog.kind === "npc" ? "GẶP GỠ" : "KHÁM PHÁ")}
             </div>
             <h2 id="panel-title">{dialog.label}</h2>
             <p>{dialog.message}</p>
+            {sceneWords.length > 1 && (
+              <label className="filter-word point-words">
+                Từ tại điểm này ({sceneWords.length})
+                <select
+                  value={sceneWord ?? sceneWords[0]}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    if (!sceneWords.includes(id)) return;
+                    setSceneWord(id);
+                    studyChange(id, "seen");
+                  }}
+                >
+                  {sceneWords.map((id) => {
+                    const item = wordsById.get(id);
+                    return (
+                      item && (
+                        <option key={id} value={id}>
+                          {item.zh} · {item.vi}
+                        </option>
+                      )
+                    );
+                  })}
+                </select>
+              </label>
+            )}
             {word && (
               <VocabularyCard
                 key={word.id}
@@ -551,7 +623,7 @@ function App() {
                       update({ ...current.current, avatar: a }, true)
                     }
                   >
-                    <img src={"/art/" + a + ".svg"} alt="" />
+                    <ClayPortrait look={a} />
                     <span>{names[i]}</span>
                   </button>
                 ))}
@@ -736,37 +808,42 @@ function App() {
                     <option value="mastered">Tự đánh dấu đã nhớ</option>
                   </select>
                 </label>
+                <label className="filter-word study-search">
+                  Tìm từ đã gặp
+                  <input
+                    type="search"
+                    value={studyQuery}
+                    placeholder="Chữ Hán, Pinyin, nghĩa hoặc chủ đề"
+                    onChange={(e) => setStudyQuery(e.target.value)}
+                  />
+                </label>
                 {!Object.keys(study).length && (
                   <p>Chạm vào vật thể ở Bắc Kinh để gặp từ đầu tiên.</p>
                 )}
+                {!!Object.keys(study).length && !notebookEntries.length && (
+                  <p role="status">
+                    Không có từ khớp với tìm kiếm hoặc bộ lọc.
+                  </p>
+                )}
                 <ul className="nearby">
-                  {Object.values(study)
-                    .filter(
-                      (e) =>
-                        studyFilter === "all" ||
-                        (studyFilter === "saved" && e.saved) ||
-                        (studyFilter === "review" && !e.mastered) ||
-                        (studyFilter === "mastered" && e.mastered),
-                    )
-                    .sort((a, b) => b.lastSeen - a.lastSeen)
-                    .map((e) => {
-                      const entry = wordsById.get(e.id);
-                      return (
-                        entry && (
-                          <li key={e.id}>
-                            <button
-                              type="button"
-                              onClick={() => setReviewWord(e.id)}
-                            >
-                              <span>
-                                <b lang="zh-CN">{entry.zh}</b> · {entry.vi}
-                              </span>
-                              <Icon name="arrow" />
-                            </button>
-                          </li>
-                        )
-                      );
-                    })}
+                  {notebookEntries.map((e) => {
+                    const entry = wordsById.get(e.id);
+                    return (
+                      entry && (
+                        <li key={e.id}>
+                          <button
+                            type="button"
+                            onClick={() => setReviewWord(e.id)}
+                          >
+                            <span>
+                              <b lang="zh-CN">{entry.zh}</b> · {entry.vi}
+                            </span>
+                            <Icon name="arrow" />
+                          </button>
+                        </li>
+                      )
+                    );
+                  })}
                 </ul>
               </>
             )}

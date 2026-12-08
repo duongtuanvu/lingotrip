@@ -1,4 +1,11 @@
 import Phaser from "phaser";
+import {
+  modernTheme,
+  paintedShadow,
+  paintGround,
+  paintVista,
+} from "./art-direction.ts";
+import { applyClay, loadDioramaSprites, sceneFrames } from "./scene-sprites.ts";
 import { worldById } from "../../../packages/core/content.ts";
 import {
   distance,
@@ -40,6 +47,12 @@ const themes: Record<string, [string, number, number]> = {
   palace: ["#c0aaa5", 0xc2ae8c, 0xe1c5a5],
 };
 const art = [
+  "city-wayfinding",
+  "city-ev",
+  "city-signal",
+  "city-kiosk",
+  "city-railing",
+  "city-lamp",
   "terminal",
   "train",
   "streetfront",
@@ -63,12 +76,21 @@ const art = [
   ...avatars,
 ];
 const actionable = (e: Entity) => !!e.label;
+const modernProps: Record<string, string> = {
+  portal: "city-wayfinding",
+  object: "city-kiosk",
+  fence: "city-railing",
+  lamp: "city-lamp",
+};
 export function createGame(parent: HTMLElement, hooks: Hooks) {
   const joystick = { x: 0, y: 0 };
   let scene!: SceneWithHooks;
   class Trip extends Phaser.Scene {
     private world!: World;
     private player!: Phaser.GameObjects.Image;
+    private frameSet!: ReturnType<typeof sceneFrames>;
+    private playerKey = "";
+    private playerShadow?: Phaser.GameObjects.Image;
     private marker!: Phaser.GameObjects.Graphics;
     private floor!: Phaser.GameObjects.Graphics;
     private point!: Point;
@@ -81,7 +103,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       super("trip");
     }
     preload() {
-      for (const k of art) this.load.svg(k, "/art/" + k + ".svg");
+      for (const k of art)
+        if (!this.textures.exists(k)) this.load.svg(k, "/art/" + k + ".svg");
+      loadDioramaSprites(this);
     }
     create() {
       // eslint-disable-next-line @typescript-eslint/no-this-alias -- Phaser constructs the scene instance.
@@ -89,32 +113,60 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.world = worldById.get(hooks.get().world)!;
       this.point = hooks.get().position;
       this.floor = this.add.graphics().setDepth(-20);
-      this.drawFloor();
+      this.frameSet = sceneFrames(this);
+      paintVista(this, this.world);
+      if (!paintGround(this, this.world)) this.drawFloor();
+      this.addScenery();
       for (const entity of this.world.entities) {
-        const p = project(entity),
-          sprite = this.add
-            .image(
-              p.x,
-              p.y,
-              entity.look && this.textures.exists(entity.look)
-                ? entity.look
-                : entity.kind,
-            )
-            .setOrigin(0.5, 0.91)
-            .setDepth(p.y);
-        if (entity.kind === "building") sprite.setScale(1.03);
-        if (entity.kind === "npc") sprite.setScale(0.91);
+        const p = project(entity);
+        const look =
+          entity.look && this.textures.exists(entity.look)
+            ? entity.look
+            : entity.kind;
+        const urban = modernTheme(this.world.theme);
+        const cityLook =
+          this.world.id === "hutong" &&
+          look === "siheyuan" &&
+          this.frameSet.has("streetfront")
+            ? "streetfront"
+            : urban
+              ? (modernProps[look] ?? look)
+              : look;
+        const sprite = this.add.image(p.x, p.y, cityLook).setDepth(p.y);
+        applyClay(
+          sprite,
+          cityLook,
+          this.frameSet,
+          entity.kind === "building" ? 1.03 : entity.kind === "npc" ? 0.91 : 1,
+        );
         if (
           entity.kind === "pond" &&
           (!entity.look || ["lake", "luggage"].includes(entity.look))
-        )
-          sprite.setOrigin(0.5, 0.5).setDepth(0);
+        ) {
+          if (look !== "lake" || !this.frameSet.has("lake"))
+            sprite.setOrigin(0.5, 0.5);
+          sprite.setDepth(0);
+        }
+        paintedShadow(
+          this,
+          p.x + 6,
+          p.y + 1,
+          Math.max(32, sprite.displayWidth * 0.88),
+          entity.kind === "building" ? 39 : entity.kind === "tree" ? 29 : 19,
+          -12,
+        );
         if (actionable(entity)) {
           const bob =
-            entity.kind === "npc" ? 66 : entity.kind === "portal" ? 83 : 61;
+            entity.kind === "npc"
+              ? 67
+              : entity.kind === "portal"
+                ? urban
+                  ? 68
+                  : 83
+                : 61;
           const mark = this.add
-            .circle(p.x, p.y - bob, 5, 0xfce5a0)
-            .setStrokeStyle(2, 0x385d52)
+            .circle(p.x, p.y - bob, 5.5, 0x78d8fc)
+            .setStrokeStyle(2, 0xf1f9ff)
             .setDepth(3000);
           mark.setInteractive({ useHandCursor: true });
           mark.on(
@@ -150,10 +202,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         .image(p.x, p.y, hooks.get().avatar)
         .setOrigin(0.5, 0.91)
         .setDepth(p.y);
+      this.playerKey = hooks.get().avatar;
+      applyClay(this.player, this.playerKey, this.frameSet);
+      this.playerShadow = paintedShadow(this, p.x + 4, p.y, 38, 19, -9);
       const cam = this.cameras.main;
       cam.setBackgroundColor(themes[this.world.theme || ""]?.[0] ?? "#aac6a6");
       this.fit();
-      cam.centerOn(p.x, p.y);
+      cam.centerOn(p.x, p.y - this.cameraLift());
       this.scale.on("resize", this.fit, this);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
         this.scale.off("resize", this.fit, this),
@@ -202,9 +257,96 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       });
       hooks.ready();
     }
+    private addScenery() {
+      const w = this.world,
+        theme = w.theme;
+      if (!theme) return;
+      const sets: Record<string, Array<[number, number, string, number]>> = {
+        street: [
+          [11.2, 2.7, "streetfront", 0.73],
+          [7, 0.7, "tree", 0.86],
+          [2.5, 7.7, "tree", 0.7],
+          [13.9, 7.7, "tree", 0.75],
+          [11.4, 12.0, "city-ev", 0.78],
+          [6.9, 10.28, "city-signal", 0.68],
+          [9.18, 13.69, "city-signal", 0.58],
+        ],
+        airport: [
+          [12, 1.7, "tree", 0.67],
+          [2, 7.6, "tree", 0.67],
+        ],
+        metro: [
+          [10.7, 1.4, "tree", 0.77],
+          [1.7, 8, "tree", 0.62],
+        ],
+        hutong: [
+          [9, -0.1, "tree", 0.81],
+          [11, 1, "tree", 0.65],
+          [-0.16, 4.5, "tree", 0.82],
+          [1.4, 8.8, "tree", 0.85],
+          [6.2, 3.6, "lamp", 0.69],
+          [9.9, 4.5, "lamp", 0.67],
+          [10.6, 8.5, "tree", 0.63],
+          [8.7, 10.35, "city-signal", 0.66],
+        ],
+        park: [
+          [2.2, 2.2, "tree", 0.89],
+          [4.9, 0.5, "tree", 0.82],
+          [8, 0.25, "tree", 0.75],
+          [12.6, 2.2, "tree", 0.87],
+          [13.2, 4.8, "tree", 0.76],
+          [2.8, 4, "lamp", 0.68],
+          [10, 2.4, "tree", 0.78],
+          [14.1, 10.8, "tree", 0.76],
+          [-0.2, 9.2, "tree", 0.83],
+          [5.4, 10.8, "lamp", 0.66],
+          [11.1, 12.3, "tree", 0.74],
+        ],
+        palace: [
+          [11.6, 1.2, "redgate", 0.67],
+          [1, 3.2, "tree", 0.8],
+          [13.2, 3.5, "tree", 0.83],
+          [2.8, 7.3, "lamp", 0.8],
+          [12.9, 7.5, "lamp", 0.74],
+          [3.7, 9.0, "tree", 0.62],
+          [12.5, 10.8, "tree", 0.78],
+        ],
+      };
+      for (const [x, y, prop, scale] of sets[theme] ?? []) {
+        const look = modernTheme(theme) ? (modernProps[prop] ?? prop) : prop;
+        const p = view(x, y);
+        const sprite = this.add.image(p.x, p.y, look).setDepth(p.y - 0.2);
+        applyClay(sprite, look, this.frameSet);
+        sprite.setScale(sprite.scaleX * scale);
+        paintedShadow(
+          this,
+          p.x + 6,
+          p.y + 1,
+          sprite.displayWidth * 0.87,
+          24,
+          -14,
+        );
+      }
+    }
+    private cameraLift() {
+      if (this.world?.theme === "airport")
+        return this.scale.width < 600 ? 34 : 92;
+      if (this.world?.theme === "street" && this.scale.width >= 600) return 59;
+      return modernTheme(this.world?.theme) ||
+        ["park", "palace"].includes(this.world?.theme || "")
+        ? this.scale.width < 600
+          ? 25
+          : 50
+        : 0;
+    }
     private fit() {
       const width = this.scale.width;
-      this.cameras.main.setZoom(Math.max(0.64, Math.min(1.16, width / 660)));
+      this.cameras.main.setZoom(
+        Math.max(
+          this.cameraLift() && width < 600 ? 0.7 : 0.64,
+          Math.min(this.world?.theme === "street" ? 1.07 : 1.16, width / 660),
+        ),
+      );
     }
     private shape(points: Point[], color: number) {
       this.floor.fillStyle(color).fillPoints(
@@ -337,8 +479,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     update(_time: number, delta: number) {
       const current = hooks.get();
       const cam = this.cameras.main;
-      if (this.player.texture.key !== current.avatar)
-        this.player.setTexture(current.avatar);
+      if (this.playerKey !== current.avatar) {
+        this.playerKey = current.avatar;
+        applyClay(this.player, this.playerKey, this.frameSet);
+      }
       if (hooks.paused()) {
         joystick.x = joystick.y = 0;
         return;
@@ -411,6 +555,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           ? Math.sin(this.travelAt * 0.022) * 1.7
           : 0;
       this.player.setPosition(p.x, p.y + bob).setDepth(p.y + 0.2);
+      this.playerShadow?.setPosition(p.x + 4, p.y + 1);
       this.player.setAngle(
         moving && !current.settings.reducedMotion
           ? Math.sin(this.travelAt * 0.016) * 2.4
@@ -420,7 +565,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         factor = current.settings.reducedMotion ? 1 : Math.min(1, delta / 76);
       cam.centerOn(
         center.x + (p.x - center.x) * factor,
-        center.y + (p.y - center.y) * factor,
+        center.y + (p.y - this.cameraLift() - center.y) * factor,
       );
     }
   }
