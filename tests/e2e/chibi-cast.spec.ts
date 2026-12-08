@@ -1,7 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { fresh } from "../../packages/core/profile.ts";
 
-test("Nam and Nữ persist, and appear in the playable Cố Cung art view", async ({
+const region = (page: Page) =>
+  page.getByRole("region", { name: "Thế giới trò chơi" });
+
+test("the playable courtyard uses the Nam/Nữ cast and real world interactions", async ({
   page,
   isMobile,
 }, info) => {
@@ -9,69 +12,107 @@ test("Nam and Nữ persist, and appear in the playable Cố Cung art view", asyn
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
   }, fresh("palace"));
-  const loadedImages = new Set<string>();
-  page.on("response", (r) => {
-    const path = new URL(r.url()).pathname;
-    if (r.ok() && path.startsWith("/art/chibi/")) loadedImages.add(path);
-  });
   await page.goto("/");
-  await expect(
-    page.getByRole("button", { name: "Tương tác quanh đây" }),
-  ).toBeEnabled({ timeout: 15_000 });
+  const stage = region(page);
+  const canvas = stage.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-renderer", "courtyard");
   const profile = page.getByRole("button", { name: "Hồ sơ lữ khách" });
-  await profile.click();
-  await expect(
-    page.getByRole("button", { name: "Gạch nung", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Nam", exact: true }).click();
-  await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
-  await expect(profile.locator("img")).toHaveAttribute(
-    "src",
-    "/art/chibi/male-front.webp",
-  );
-  if (!isMobile) {
-    await page.getByRole("button", { name: "Ngắm Cố Cung" }).click();
-    await expect(page.getByRole("img", { name: "Nhân vật Nam" })).toBeVisible();
-    await expect(
-      page.getByRole("img", { name: "Nhân vật Nam" }),
-    ).toHaveJSProperty("complete", true);
-    await page.screenshot({ path: info.outputPath("nam.png") });
-    await page.getByRole("button", { name: "Đóng", exact: true }).click();
+  async function select(name: string, sprite: string) {
+    await profile.click();
+    await page.getByRole("button", { name, exact: true }).click();
+    await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
+    await expect(profile.locator("img")).toHaveAttribute("src", sprite);
   }
-  await profile.click();
-  await page.getByRole("button", { name: "Nữ", exact: true }).click();
-  await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
+  await select("Nam", "/art/chibi/male-front.webp");
+  await expect(canvas).toHaveAttribute("data-facing", "back");
+  await stage.screenshot({ path: info.outputPath("palace-nam.png") });
+  await select("Nữ", "/art/chibi/female-front.webp");
   await page.reload();
   await expect(profile.locator("img")).toHaveAttribute(
     "src",
     /female-front\.webp$/,
   );
-  await page.getByRole("button", { name: "Ngắm Cố Cung" }).click();
-  const view = page.getByRole("region", { name: "Cảnh chibi ở Cố Cung" });
-  const actor = view.getByRole("img", { name: "Nhân vật Nữ" });
-  await expect(actor).toHaveAttribute("src", /female-front\.webp$/);
-  await view.getByRole("button", { name: "Góc sau vai" }).click();
-  await expect(actor).toHaveAttribute("src", /female-back\.webp$/);
-  const stage = view.locator("[data-walk-y]");
-  await view.focus();
-  await page.keyboard.down("ArrowUp");
-  await expect(stage).not.toHaveAttribute("data-walk-y", "94.00");
-  await page.keyboard.up("ArrowUp");
-  await view.getByRole("button", { name: "Xem chính diện" }).click();
-  await expect(actor).toHaveAttribute("src", /female-front\.webp$/);
-  await expect(actor).toHaveJSProperty("complete", true);
-  await page.screenshot({ path: info.outputPath("nu.png") });
-  await page.getByRole("button", { name: "Đóng", exact: true }).click();
-  await expect(
-    page.getByRole("region", { name: "Thế giới trò chơi" }),
-  ).toHaveAttribute("data-world", "palace");
-  for (const name of [
-    "palace",
-    "male-front",
-    "male-back",
-    "female-front",
-    "female-back",
-  ]) {
-    expect(loadedImages.has("/art/chibi/" + name + ".webp"), name).toBe(true);
+  await expect(canvas).toHaveAttribute("data-renderer", "courtyard");
+  await stage.screenshot({ path: info.outputPath("palace-nu.png") });
+  const before = await stage.getAttribute("data-position");
+  if (isMobile) {
+    // Tap paving closer to the camera through the actual touchscreen input.
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error("Courtyard canvas missing");
+    await page.touchscreen.tap(
+      box.x + box.width * 0.45,
+      box.y + box.height * 0.906,
+    );
+  } else {
+    await page.keyboard.down("ArrowDown");
+    try {
+      await expect(canvas).toHaveAttribute("data-facing", "front");
+      await expect(stage).not.toHaveAttribute("data-position", before!);
+    } finally {
+      await page.keyboard.up("ArrowDown");
+    }
   }
+  await expect(stage).not.toHaveAttribute("data-position", before!);
+
+  await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
+  await page.getByRole("button", { name: "Hứa Lan", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("Hướng dẫn viên");
+  await page.screenshot({ path: info.outputPath("palace-npc.png") });
+  await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
+
+  const map = page.getByRole("button", { name: "Bản đồ hành trình" });
+  await map.click();
+  await page
+    .getByRole("button", { name: "Về công viên Bắc Hải", exact: true })
+    .click();
+  await expect(stage).toHaveAttribute("data-world", "beihai");
+  await expect(canvas).toHaveAttribute("data-renderer", "isometric");
+  await map.click();
+  await page
+    .getByRole("button", { name: "Đến khu Cố Cung", exact: true })
+    .click();
+  await expect(canvas).toHaveAttribute("data-renderer", "courtyard");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+
+test("Cố Cung still plays if its courtyard image is unavailable", async ({
+  page,
+}) => {
+  await page.addInitScript(
+    (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
+    fresh("palace"),
+  );
+  await page.route("**/art/chibi/palace.webp", (route) => route.abort());
+  await page.goto("/");
+  await expect(region(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "isometric",
+  );
+  await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
+  await page.getByRole("button", { name: "Hứa Lan", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("Hướng dẫn viên");
+});
+
+test("selecting the guide on the visible paving opens the existing interaction", async ({
+  page,
+  isMobile,
+}) => {
+  await page.addInitScript(
+    (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
+    fresh("palace"),
+  );
+  await page.goto("/");
+  const canvas = region(page).locator("canvas");
+  await expect(canvas).toHaveAttribute("data-renderer", "courtyard");
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("Courtyard canvas missing");
+  const x = box.x + box.width * (isMobile ? 0.61 : 0.566);
+  const y = box.y + box.height * 0.75;
+  if (isMobile) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+  await expect(page.getByRole("dialog")).toContainText("Hứa Lan");
 });

@@ -24,3 +24,7 @@ Sau PR #14, bổ sung kiểm thử từ giao diện tới Worker đóng gói th�
 ## Đồ họa · Chibi Cố Cung
 
 Thêm nhân vật Nam/Nữ và cảnh Cố Cung theo ảnh mẫu đã chốt. Hồ sơ và trình chơi cũ được giữ nguyên; xem [phạm vi và kiểm thử](docs/phases/chibi-cast/TEST_REPORT.md). Việc tiếp theo trong plan: FIX-02, ưu tiên tránh mất hồ sơ sau 120 tương tác và phân tải học liệu theo điểm.
+
+## Đồ họa · Phối cảnh Cố Cung trong game
+
+Thay nền sa bàn ở Cố Cung bằng mặt sân chibi có thể đi và tương tác, giữ nguyên hồ sơ, Hứa Lan, điểm học và lối về Bắc Hải. Đây là bản thử cho một khu; các khu khác và FIX-02 giữ nguyên. Xem [kiểm thử desktop/mobile](docs/phases/palace-perspective/TEST_REPORT.md).

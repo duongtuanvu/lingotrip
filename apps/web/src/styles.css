@@ -1015,12 +1015,11 @@ form input,
   height: 53px;
 }
 
-dialog.palace-view-dialog {
-  width: min(810px, calc(100% - 24px));
-  max-width: min(810px, calc(100% - 24px));
-}
-@media (max-width: 550px) {
-  .hud:has(.palace-launch) .hints {
-    display: none;
+/* Preserve the courtyard roof line in the standard desktop play window. */
+@media (min-width: 721px) {
+  .stage[data-world="palace"]:not(:fullscreen) {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    max-height: 680px;
   }
 }

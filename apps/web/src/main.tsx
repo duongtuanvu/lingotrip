@@ -6,8 +6,6 @@ import { useReleasedLanguage } from "./released-language.ts";
 import { TripMap } from "./TripMap.tsx";
 import { getChibi } from "./chibi-art.ts";
 import {
-  lazy,
-  Suspense,
   useEffect,
   useRef,
   useState,
@@ -32,7 +30,6 @@ import { restore, persist } from "./save.ts";
 import type { createGame } from "./scene.ts";
 import "./styles.css";
 const names = ["Gạch nung", "Rêu non", "Chạng vạng", "Nam", "Nữ"];
-const PalaceView = lazy(() => import("./PalaceView.tsx"));
 type Panel =
   | "profile"
   | "journal"
@@ -40,8 +37,7 @@ type Panel =
   | "nearby"
   | "vocabulary"
   | "map"
-  | "bag"
-  | "palace-view";
+  | "bag";
 function ClayPortrait({
   look,
   className = "",
@@ -536,15 +532,6 @@ function App() {
           <span className="touch-tip">Chạm bản đồ để di chuyển</span>
         </div>
         <div className="tools">
-          {w.id === "palace" && (
-            <button
-              className="palace-launch"
-              type="button"
-              onClick={() => setPanel("palace-view")}
-            >
-              <Icon name="sun" /> <span>Ngắm Cố Cung</span>
-            </button>
-          )}
           <button type="button" onClick={() => setPanel("journal")}>
             <Icon name="journal" /> <span>Nhật ký</span>
           </button>
@@ -572,7 +559,6 @@ function App() {
         <span>LingoTrip · Bản phát triển</span>
       </div>
       <dialog
-        className={panel === "palace-view" ? "palace-view-dialog" : undefined}
         ref={section}
         onCancel={(e) => {
           e.preventDefault();
@@ -659,17 +645,6 @@ function App() {
             <button className="primary" type="button" onClick={close}>
               Tiếp tục chuyến đi <Icon name="arrow" />
             </button>
-          </>
-        )}
-        {panel === "palace-view" && (
-          <>
-            <h2 id="panel-title">Sân Cố Cung</h2>
-            <Suspense fallback={<p role="status">Đang mở sân Cố Cung…</p>}>
-              <PalaceView
-                avatar={profile.avatar}
-                reduced={profile.settings.reducedMotion}
-              />
-            </Suspense>
           </>
         )}
         {panel === "profile" && (
