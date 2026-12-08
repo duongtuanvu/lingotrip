@@ -6,9 +6,11 @@ type Reading = "normal" | "slow";
 export function LocalListening({
   text,
   locale,
+  onStarted,
 }: {
   text: string;
   locale: string;
+  onStarted?: () => void;
 }) {
   const [playing, setPlaying] = useState<Reading | null>(null);
   const [problem, setProblem] = useState("");
@@ -73,6 +75,9 @@ export function LocalListening({
         setProblem(
           "Không phát được giọng đọc trên thiết bị. Bạn có thể thử lại.",
         );
+    };
+    utterance.onstart = () => {
+      if (current.current === utterance) onStarted?.();
     };
     utterance.onend = () => done(false);
     utterance.onerror = () => done(true);

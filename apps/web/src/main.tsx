@@ -1,3 +1,4 @@
+import { PracticePanel } from "./PracticePanel.tsx";
 import { QuestPanel } from "./QuestPanel.tsx";
 import { loadQuests, saveQuests } from "./quest-save.ts";
 import {
@@ -42,6 +43,7 @@ type Panel =
   | "journal"
   | "settings"
   | "nearby"
+  | "practice"
   | "vocabulary"
   | "quests"
   | "map"
@@ -168,16 +170,17 @@ function App() {
   const [reviewWord, setReviewWord] = useState<string | null>(null);
   const studyRef = useRef(study);
   const [attempt, setAttempt] = useState(0);
+  const viewingCatalog = panel === "vocabulary" || panel === "practice";
   const learning = useReleasedLanguage(
     "zh-Hans-CN",
     profile.world,
     dialog
       ? dialog.id + ":" + attempt
-      : panel === "vocabulary"
+      : viewingCatalog
         ? "notebook:" + attempt
         : "",
     dialog?.id,
-    panel === "vocabulary",
+    viewingCatalog,
   );
   const wordsById = learning.words;
 
@@ -920,6 +923,14 @@ function App() {
             )}
           </>
         )}
+        {panel === "practice" && (
+          <PracticePanel
+            study={study}
+            words={wordsById}
+            state={learning.state}
+            onBack={() => setPanel("vocabulary")}
+          />
+        )}
         {panel === "vocabulary" && (
           <>
             <div className="eyebrow">TỪ GẶP TRÊN HÀNH TRÌNH</div>
@@ -945,6 +956,13 @@ function App() {
               </>
             ) : (
               <>
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => setPanel("practice")}
+                >
+                  Mở buổi ôn
+                </button>
                 <label className="filter-word">
                   Lọc từ đã gặp
                   <select
