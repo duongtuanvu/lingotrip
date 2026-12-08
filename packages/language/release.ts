@@ -1,5 +1,5 @@
 import candidates from "../../content/language/release-candidates.json" with { type: "json" };
-import { canPublish, type SignedReview } from "./gate.ts";
+import { canPublish, type Reviewer, type SignedReview } from "./gate.ts";
 import { referencedRevisions, revisionKey } from "./quality.ts";
 import type { Revision } from "./model.ts";
 export type ReleaseInput = {
@@ -8,7 +8,11 @@ export type ReleaseInput = {
   reviews: SignedReview[];
 };
 export const releaseInput: ReleaseInput = candidates;
-export async function buildRelease(input: ReleaseInput, at: string) {
+export async function buildRelease(
+  input: ReleaseInput,
+  at: string,
+  reviewers?: readonly Reviewer[],
+) {
   if (!/^\d+\.\d+\.\d+$/u.test(input.version))
     throw new Error("INVALID_MANIFEST_VERSION");
   const map = new Map(input.records.map((r) => [revisionKey(r), r]));
@@ -21,7 +25,7 @@ export async function buildRelease(input: ReleaseInput, at: string) {
   for (const r of input.records) {
     if (r.status !== "PUBLISHED")
       throw new Error("NON_PUBLISHED_MANIFEST_ITEM:" + revisionKey(r));
-    const verdict = await canPublish(r, map, input.reviews, at);
+    const verdict = await canPublish(r, map, input.reviews, at, reviewers);
     if (!verdict.ok)
       throw new Error(
         "PUBLICATION_BLOCKED:" +

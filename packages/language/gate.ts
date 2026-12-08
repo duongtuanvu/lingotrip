@@ -1,3 +1,4 @@
+import reviewerRegistry from "../../content/language/trusted-reviewers.json" with { type: "json" };
 import { canonical } from "./digest.ts";
 import type { Review, Revision } from "./model.ts";
 import {
@@ -19,7 +20,50 @@ export type Reviewer = {
   publicKey: JsonWebKey;
   locales: string[];
 };
-const trustedReviewers: readonly Reviewer[] = []; // Owner-managed public keys only. No default approver.
+export function readReviewerRegistry(value: unknown): readonly Reviewer[] {
+  if (!Array.isArray(value)) throw new Error("INVALID_REVIEWER_REGISTRY");
+  const ids = new Set<string>();
+  for (const entry of value) {
+    if (!entry || typeof entry !== "object")
+      throw new Error("INVALID_REVIEWER");
+    const r = entry as Reviewer,
+      key = r.publicKey;
+    if (
+      typeof r.id !== "string" ||
+      !/^[a-z0-9][a-z0-9-]{0,63}$/u.test(r.id) ||
+      ids.has(r.id) ||
+      !Array.isArray(r.roles) ||
+      !r.roles.length ||
+      !r.roles.every((role) =>
+        ["linguist", "license", "audio"].includes(role),
+      ) ||
+      !Array.isArray(r.locales) ||
+      !r.locales.length ||
+      !r.locales.every(
+        (locale) =>
+          typeof locale === "string" &&
+          /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$/u.test(locale),
+      ) ||
+      !key ||
+      key.kty !== "EC" ||
+      key.crv !== "P-256" ||
+      "d" in key ||
+      typeof key.x !== "string" ||
+      !/^[A-Za-z0-9_-]{43}$/u.test(key.x) ||
+      typeof key.y !== "string" ||
+      !/^[A-Za-z0-9_-]{43}$/u.test(key.y) ||
+      (key.key_ops !== undefined &&
+        (!Array.isArray(key.key_ops) ||
+          key.key_ops.some((op) => op !== "verify")))
+    ) {
+      throw new Error("INVALID_PUBLIC_REVIEWER");
+    }
+    ids.add(r.id);
+  }
+  return value as Reviewer[];
+}
+export const trustedReviewers = readReviewerRegistry(reviewerRegistry);
+
 const at = (x: string) => Number.isFinite(Date.parse(x));
 export function reviewSigningBody(review: SignedReview) {
   return {
