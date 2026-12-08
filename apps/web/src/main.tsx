@@ -1,3 +1,11 @@
+import {
+  experiences,
+  experienceList,
+  experienceId,
+  type Experience,
+  type ExperienceId,
+} from "../../../packages/core/experiences.ts";
+import { loadExperience, saveExperience } from "./experience-save.ts";
 import { ListeningDisclosure } from "./ListeningDisclosure.tsx";
 import { LocalListening } from "./LocalListening.tsx";
 import { PracticePanel } from "./PracticePanel.tsx";
@@ -29,7 +37,7 @@ import {
   type PointerEvent as ReactPointer,
 } from "react";
 import { createRoot } from "react-dom/client";
-import { chinaWorlds, worldById } from "../../../packages/core/content.ts";
+import { isBeijingWorld, worldById } from "../../../packages/core/content.ts";
 import {
   avatars,
   featureFlags,
@@ -148,8 +156,17 @@ function MiniMap({ profile }: { profile: Profile }) {
   );
 }
 
-function App() {
-  const [profile, setProfile] = useState<Profile>(fresh),
+function App({
+  experience,
+  onChangeExperience,
+}: {
+  experience: Experience;
+  onChangeExperience: (id: ExperienceId) => void;
+}) {
+  const beijing = experience.id === "beijing";
+  const [profile, setProfile] = useState<Profile>(() =>
+      fresh(experience.start),
+    ),
     [loaded, setLoaded] = useState(false),
     [ready, setReady] = useState(false),
     [error, setError] = useState(""),
@@ -166,7 +183,7 @@ function App() {
     setQuests(progress);
     setQuestStorage(saveQuests(progress));
   }
-  const [study, setStudy] = useState<Study>(loadStudy);
+  const [study, setStudy] = useState<Study>(() => loadStudy(experience.id));
   const [studyFilter, setStudyFilter] = useState<
     "all" | "saved" | "review" | "mastered"
   >("all");
@@ -177,7 +194,7 @@ function App() {
   const [attempt, setAttempt] = useState(0);
   const viewingCatalog = panel === "vocabulary" || panel === "practice";
   const learning = useReleasedLanguage(
-    "zh-Hans-CN",
+    experience.locale,
     profile.world,
     dialog
       ? dialog.id + ":" + attempt
@@ -202,7 +219,8 @@ function App() {
     );
     studyRef.current = next;
     setStudy(next);
-    if (!persistStudy(next)) setNotice("Không lưu được sổ từ trên thiết bị.");
+    if (!persistStudy(next, experience.id))
+      setNotice("Không lưu được sổ từ trên thiết bị.");
   }
   const current = useRef(profile),
     host = useRef<HTMLDivElement>(null),
@@ -215,7 +233,7 @@ function App() {
   paused.current = !!(dialog || panel);
   useEffect(() => {
     let valid = true;
-    void restore().then((p) => {
+    void restore(experience.id).then((p) => {
       if (valid) {
         current.current = p;
         setProfile(p);
@@ -225,15 +243,15 @@ function App() {
     return () => {
       valid = false;
     };
-  }, []);
+  }, [experience.id]);
   function update(p: Profile, immediate = false) {
     current.current = p;
     setProfile(p);
     clearTimeout(timer.current);
-    if (immediate) void persist(p).then(setStorageOk);
+    if (immediate) void persist(p, experience.id).then(setStorageOk);
     else
       timer.current = window.setTimeout(
-        () => void persist(p).then(setStorageOk),
+        () => void persist(p, experience.id).then(setStorageOk),
         250,
       );
   }
@@ -256,7 +274,7 @@ function App() {
                 world,
                 position,
                 visited: [...new Set([...p.visited, world])],
-                ...(worldById.get(world)?.theme
+                ...(isBeijingWorld(world)
                   ? { journey: p.journey ?? starterKit() }
                   : {}),
               },
@@ -289,7 +307,7 @@ function App() {
       });
     const flush = () => {
       clearTimeout(timer.current);
-      void persist(current.current);
+      void persist(current.current, experience.id);
     };
     const hidden = () => {
       if (document.visibilityState === "hidden") flush();
@@ -441,7 +459,9 @@ function App() {
         </div>
         <div className="triptag">
           <i /> CHẶNG 01 <b>·</b>{" "}
-          {profile.journey ? "BẮC KINH" : "TRẠM KHỞI HÀNH"}
+          {beijing && !profile.journey
+            ? "TRẠM KHỞI HÀNH"
+            : experience.region.toUpperCase()}
         </div>
         <button
           className="player"
@@ -470,9 +490,9 @@ function App() {
             <em>{profile.name === "Lữ khách" ? "lữ khách" : profile.name}.</em>
           </h1>
           <p>
-            {profile.journey
-              ? "Khám phá Bắc Kinh ngày nay, từ sân bay đến phố xá."
-              : "Một chuyến đi mới bắt đầu ở sân ga nhỏ."}
+            {beijing && !profile.journey
+              ? "Một chuyến đi mới bắt đầu ở sân ga nhỏ."
+              : experience.intro}
           </p>
         </div>
         <button
@@ -585,14 +605,16 @@ function App() {
           <span className="touch-tip">Chạm bản đồ để di chuyển</span>
         </div>
         <div className="tools">
-          <button
-            type="button"
-            disabled={!loaded}
-            className="quests-tool"
-            onClick={() => setPanel("quests")}
-          >
-            <Icon name="quest" /> <span>Nhiệm vụ</span>
-          </button>
+          {beijing && (
+            <button
+              type="button"
+              disabled={!loaded}
+              className="quests-tool"
+              onClick={() => setPanel("quests")}
+            >
+              <Icon name="quest" /> <span>Nhiệm vụ</span>
+            </button>
+          )}
           <button type="button" onClick={() => setPanel("journal")}>
             <Icon name="journal" /> <span>Nhật ký</span>
           </button>
@@ -807,6 +829,29 @@ function App() {
           <>
             <div className="eyebrow">TRẢI NGHIỆM</div>
             <h2 id="panel-title">Cài đặt chuyến đi</h2>
+            <label className="filter-word experience-choice">
+              Ngôn ngữ và hành trình
+              <select
+                value={experience.id}
+                disabled={!loaded}
+                onChange={(event) => {
+                  const next = experienceId(event.target.value);
+                  if (next === experience.id) return;
+                  void persist(current.current, experience.id);
+                  onChangeExperience(next);
+                }}
+              >
+                {experienceList.map((destination) => (
+                  <option key={destination.id} value={destination.id}>
+                    {destination.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="small">
+              Mỗi hành trình có sổ từ và tiến độ riêng trên thiết bị.
+            </p>
+
             {(
               [
                 ["largeText", "Hiển thị chữ lớn"],
@@ -899,9 +944,11 @@ function App() {
         )}
         {panel === "map" && (
           <>
-            <div className="eyebrow">TỪ SÂN BAY ĐẾN PHỐ CỔ</div>
+            <div className="eyebrow">
+              {beijing ? "TỪ SÂN BAY ĐẾN PHỐ CỔ" : "TỪ NHÀ GA ĐẾN QUÁN CÀ PHÊ"}
+            </div>
             <h2 id="panel-title">Bản đồ hành trình</h2>
-            <TripMap profile={profile} />
+            <TripMap profile={profile} experience={experience} />
             <p className="small">
               Bạn đang ở <b>{w.title}</b>. Chọn một cổng ở khu vực hiện tại để
               đi tiếp.
@@ -920,16 +967,16 @@ function App() {
             </ul>
             <details>
               <summary>
-                Các khu ở Bắc Kinh (
+                Các khu ở {experience.region} (
                 {
                   profile.visited.filter((id) =>
-                    chinaWorlds.some((q) => q.id === id),
+                    experience.worlds.some((q) => q.id === id),
                   ).length
                 }
-                /10)
+                /{experience.worlds.length})
               </summary>
               <ul className="world-list">
-                {chinaWorlds.map((q) => (
+                {experience.worlds.map((q) => (
                   <li key={q.id}>
                     <span>{q.title}</span>
                     <small>
@@ -957,6 +1004,7 @@ function App() {
         )}
         {panel === "practice" && (
           <PracticePanel
+            experience={experience}
             study={study}
             words={wordsById}
             state={learning.state}
@@ -1014,7 +1062,11 @@ function App() {
                   <input
                     type="search"
                     value={studyQuery}
-                    placeholder="Chữ Hán, Pinyin, nghĩa hoặc chủ đề"
+                    placeholder={
+                      beijing
+                        ? "Chữ Hán, Pinyin, nghĩa hoặc chủ đề"
+                        : "Từ tiếng Anh, nghĩa hoặc chủ đề"
+                    }
                     onChange={(e) => setStudyQuery(e.target.value)}
                   />
                 </label>
@@ -1041,7 +1093,8 @@ function App() {
                             onClick={() => setReviewWord(e.id)}
                           >
                             <span>
-                              <b lang="zh-CN">{entry.zh}</b> · {entry.vi}
+                              <b lang={experience.locale}>{entry.zh}</b> ·{" "}
+                              {entry.vi}
                             </span>
                             <Icon name="arrow" />
                           </button>
@@ -1071,7 +1124,20 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+function DestinationApp() {
+  const [id, setId] = useState(loadExperience);
+  return (
+    <App
+      key={id}
+      experience={experiences[id]}
+      onChangeExperience={(next) => {
+        saveExperience(next);
+        setId(next);
+      }}
+    />
+  );
+}
+createRoot(document.getElementById("root")!).render(<DestinationApp />);
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   window.addEventListener("load", () => {
     void navigator.serviceWorker.register("/sw.js").catch(() => {});

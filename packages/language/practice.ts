@@ -77,7 +77,13 @@ export function reviewWord(
   return { ...book, [id]: { stage, due } };
 }
 
-type OptionWord = { id: string; zh: string; vi: string; pinyin: string };
+type OptionWord = {
+  id: string;
+  zh: string;
+  vi: string;
+  pinyin: string;
+  locale?: string;
+};
 function hash(s: string) {
   let n = 2166136261;
   for (const c of s) n = Math.imul(n ^ c.charCodeAt(0), 16777619);
@@ -105,7 +111,7 @@ export function practiceOptions<T extends OptionWord>(
       vi.has(xvi) ||
       xvi.includes(meaning) ||
       meaning.includes(xvi) ||
-      (kind === "listen" && (!py || pinyin.has(py)))
+      (kind === "listen" && (py ? pinyin.has(py) : word.locale !== "en-GB"))
     )
       continue;
     choices.push(x);

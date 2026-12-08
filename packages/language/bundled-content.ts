@@ -1,3 +1,4 @@
+import { londonContent } from "./london-content.ts";
 import cedictSnapshot from "../../content/language/sources/cedict-pilot-readings.json" with { type: "json" };
 import pilot from "../../content/language/pilots/airport-baggage.learner-copy.json" with { type: "json" };
 import { worlds } from "../core/content.ts";
@@ -198,5 +199,6 @@ export function bundledContent(): Revision[] {
       },
     });
   }
+  for (const item of londonContent()) add(item);
   return [...records.values()];
 }

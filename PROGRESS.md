@@ -1,5 +1,7 @@
 # Tiến độ LingoTrip
 
+- **P8:** [Hành trình tiếng Anh · London](docs/phases/p8/PROGRESS.md).
+
 - **P7:** [Thế giới, âm nền và điều khiển cảm ứng](docs/phases/p7/PROGRESS.md).
 
 - **P0 COMPLETED** cho phạm vi kiểm thử: `feature/p0-foundation`, commit nghiệm thu `442afd1`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/47974055599). [PR #1](https://github.com/duongtuanvu/lingotrip/pull/1) vẫn nháp, không merge/deploy.

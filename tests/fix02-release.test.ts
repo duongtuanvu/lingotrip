@@ -118,6 +118,6 @@ test("the paginated public notebook catalog keeps linked words and their depende
   for (const page of pages) checkClosure(page);
   assert.equal(
     new Set(pages.flatMap(words)).size,
-    words(releaseInput.records).length,
+    words(releaseInput.records.filter((r) => r.locale === locale)).length,
   );
 });

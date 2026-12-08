@@ -12,7 +12,7 @@ import {
 } from "../apps/web/src/world-perspective.ts";
 
 test("each world has a real image and an invertible projection within its floor", () => {
-  assert.equal(worldById.size, 12);
+  assert.equal(worldById.size, 14);
   for (const world of worldById.values()) {
     const surface = worldSurface(world.id);
     assert.ok(surface && existsSync("apps/web/public" + surface.url), world.id);

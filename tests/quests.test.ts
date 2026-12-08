@@ -1,3 +1,4 @@
+import { experienceOwnsWorld } from "../packages/core/experiences.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { worldById } from "../packages/core/content.ts";
@@ -117,7 +118,10 @@ test("quest guides follow directed portal links rather than teleporting", () => 
     questPath("palace", "hutong").map((p) => p.target),
     ["beihai", "dongcheng", "hutong"],
   );
-  for (const from of worldById.keys()) {
+  assert.deepEqual(questPath("london-tube", "pek-arrivals"), []);
+  for (const from of [...worldById.keys()].filter((id) =>
+    experienceOwnsWorld("beijing", id),
+  )) {
     for (const route of routes) {
       for (const goal of route.goals) {
         let cursor = from;

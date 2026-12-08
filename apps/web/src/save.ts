@@ -1,9 +1,15 @@
 import {
+  experiences,
+  experienceOwnsWorld,
+  experienceStorageKey,
+  type ExperienceId,
+} from "../../../packages/core/experiences.ts";
+import {
   fresh,
   readProfile,
   type Profile,
 } from "../../../packages/core/profile.ts";
-const key = "lingotrip:profile:v1";
+const profileKey = "lingotrip:profile:v1";
 function store(
   mode: IDBTransactionMode,
   operation: (s: IDBObjectStore) => IDBRequest,
@@ -27,12 +33,22 @@ function store(
     };
   });
 }
-export async function restore() {
+export async function restore(id: ExperienceId = "beijing") {
+  const key = experienceStorageKey(profileKey, id);
+  const scope = (input: unknown) => {
+    const p = readProfile(input);
+    return p && experienceOwnsWorld(id, p.world)
+      ? {
+          ...p,
+          visited: p.visited.filter((world) => experienceOwnsWorld(id, world)),
+        }
+      : null;
+  };
   let backup: Profile | null = null;
   let backupAt = 0;
   try {
     const raw = JSON.parse(localStorage.getItem(key) || "null");
-    backup = readProfile(raw?.profile ?? raw);
+    backup = scope(raw?.profile ?? raw);
     backupAt = typeof raw?.at === "number" ? raw.at : 0;
   } catch {
     /* optional fallback */
@@ -41,14 +57,16 @@ export async function restore() {
     const saved = (await store("readonly", (s) => s.get(key))) as
       | { profile?: Profile; at?: number }
       | undefined;
-    const durable = readProfile(saved?.profile);
+    const durable = scope(saved?.profile);
     if (durable && (!backup || (saved?.at ?? 0) > backupAt)) return durable;
   } catch {
     /* restricted context */
   }
-  return backup ?? fresh();
+  return backup ?? fresh(experiences[id].start);
 }
-export function persist(profile: Profile) {
+export function persist(profile: Profile, id: ExperienceId = "beijing") {
+  const key = experienceStorageKey(profileKey, id);
+  if (!experienceOwnsWorld(id, profile.world)) return Promise.resolve(false);
   // Synchronous fallback also covers refreshes before an IDB transaction completes.
   const snapshot = { profile, at: Date.now() };
   let synchronous = false;

@@ -26,7 +26,12 @@ export function VocabularyCard({
         </span>
         <span>{word.type}</span>
       </header>
-      <strong className="hanzi" lang={word.locale}>
+      <strong
+        className={
+          word.locale.startsWith("en-") ? "hanzi english-lemma" : "hanzi"
+        }
+        lang={word.locale}
+      >
         {word.zh}
       </strong>
       {pinyin && <p className="pinyin">{word.pinyin}</p>}
@@ -36,14 +41,16 @@ export function VocabularyCard({
       </p>
       {translation && !practice && <small>{word.translation}</small>}
       <div className="word-options">
-        <label>
-          <input
-            type="checkbox"
-            checked={pinyin}
-            onChange={(e) => setPinyin(e.target.checked)}
-          />{" "}
-          Phiên âm
-        </label>
+        {word.pinyin && (
+          <label>
+            <input
+              type="checkbox"
+              checked={pinyin}
+              onChange={(e) => setPinyin(e.target.checked)}
+            />{" "}
+            Phiên âm
+          </label>
+        )}
         <label>
           <input
             type="checkbox"

@@ -152,8 +152,9 @@ test("a real pinned source only passes the field that it proves", async () => {
 test("repository release is usable without semantic evidence or approval", async () => {
   const release = await buildRelease(releaseInput, now);
   assert.equal(
-    [...release.records.values()].filter((v) => v.record.kind === "vocabulary")
-      .length,
+    [...release.records.values()].filter(
+      (v) => v.record.kind === "vocabulary" && v.record.locale === "zh-Hans-CN",
+    ).length,
     500,
   );
   const airport = locateRelease(release, "zh-Hans-CN", "pek-arrivals");

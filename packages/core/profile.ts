@@ -1,4 +1,4 @@
-import { journeyStart, worldById, worlds } from "./content.ts";
+import { journeyStart, isBeijingWorld, worldById, worlds } from "./content.ts";
 import { canStand, type Point } from "./world.ts";
 export const avatars = [
   "player",
@@ -23,7 +23,7 @@ export function fresh(start = journeyStart.id): Profile {
   const w = worldById.get(start) ?? journeyStart;
   return {
     version: 1,
-    ...(w.theme ? { journey: starterKit() } : {}),
+    ...(isBeijingWorld(w.id) ? { journey: starterKit() } : {}),
     name: "Lữ khách",
     avatar: "traveler-female",
     world: w.id,
@@ -80,9 +80,9 @@ export function readProfile(input: unknown): Profile | null {
     return null;
   return {
     version: 1,
-    ...(p.journey
+    ...(p.journey && isBeijingWorld(w.id)
       ? { journey: { wallet: p.journey.wallet, passport: true, bag: true } }
-      : w.theme
+      : isBeijingWorld(w.id)
         ? { journey: starterKit() }
         : {}),
     name: cleanName(p.name),

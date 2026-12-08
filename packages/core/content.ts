@@ -1,3 +1,5 @@
+import londonTube from "../../content/worlds/london/london-tube.json" with { type: "json" };
+import londonCafe from "../../content/worlds/london/london-cafe.json" with { type: "json" };
 import area0 from "../../content/worlds/beijing/pek-arrivals.json" with { type: "json" };
 import area1 from "../../content/worlds/beijing/dongzhimen.json" with { type: "json" };
 import area2 from "../../content/worlds/beijing/dongcheng.json" with { type: "json" };
@@ -23,11 +25,15 @@ export const chinaWorlds = [
   area8,
   area9,
 ].map(loadWorld);
+export const londonWorlds = [londonTube, londonCafe].map(loadWorld);
+export const isBeijingWorld = (id: string) =>
+  chinaWorlds.some((w) => w.id === id);
 export const journeyStart = chinaWorlds[0];
 export const worlds = [
   loadWorld(courtyard),
   loadWorld(station),
   ...chinaWorlds,
+  ...londonWorlds,
 ];
 validateWorlds(worlds);
 export const worldById = new Map(worlds.map((w) => [w.id, w]));

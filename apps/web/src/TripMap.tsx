@@ -1,6 +1,9 @@
-import { chinaWorlds } from "../../../packages/core/content.ts";
+import {
+  experiences,
+  type Experience,
+} from "../../../packages/core/experiences.ts";
 import type { Profile } from "../../../packages/core/profile.ts";
-const coords: Record<string, [number, number, string]> = {
+const beijingCoords: Record<string, [number, number, string]> = {
   "pek-arrivals": [47, 132, "Sân bay"],
   dongzhimen: [131, 132, "Ga"],
   dongcheng: [217, 132, "Đông Thành"],
@@ -12,8 +15,19 @@ const coords: Record<string, [number, number, string]> = {
   beihai: [210, 202, "Bắc Hải"],
   palace: [309, 216, "Cố Cung"],
 };
-export function TripMap({ profile }: { profile: Profile }) {
-  const nodes = chinaWorlds.flatMap((w) =>
+const londonCoords: typeof beijingCoords = {
+  "london-tube": [92, 120, "Ga London"],
+  "london-cafe": [272, 120, "Quán cà phê"],
+};
+export function TripMap({
+  profile,
+  experience = experiences.beijing,
+}: {
+  profile: Profile;
+  experience?: Experience;
+}) {
+  const coords = experience.id === "beijing" ? beijingCoords : londonCoords;
+  const nodes = experience.worlds.flatMap((w) =>
     coords[w.id] ? [[w, coords[w.id]] as const] : [],
   );
   const edges = nodes.flatMap(([w, a]) =>
@@ -28,7 +42,7 @@ export function TripMap({ profile }: { profile: Profile }) {
       className="trip-map"
       viewBox="0 0 368 246"
       role="img"
-      aria-label="Sơ đồ kết nối 10 khu tham quan Bắc Kinh, không theo tỷ lệ"
+      aria-label={`Sơ đồ kết nối ${nodes.length} khu tham quan ${experience.region}, không theo tỷ lệ`}
     >
       <rect
         x="1"
