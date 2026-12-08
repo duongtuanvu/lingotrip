@@ -8,6 +8,7 @@ import {
 } from "../../../packages/language/restaurant-order-correction.ts";
 import { hutongClue } from "../../../packages/language/hutong-clue.ts";
 import { marketBagOwnership } from "./market-bag-ownership.ts";
+import { stationGuidance } from "../../../packages/language/station-guidance.ts";
 import { conversationStops } from "../../../packages/language/conversation-registry.ts";
 import { marketBagActors, type MarketStep } from "./market-pilot.ts";
 import data from "../../../content/quests/beijing/market-directions.json" with { type: "json" };
@@ -49,7 +50,10 @@ const catalog = buildQuestCatalog("beijing", data, {
   ),
   authoredActors: { market: Object.values(marketBagActors) },
   exercises: { "pek-arrivals/mei": ["airport-baggage-check"] },
-  puzzles: { [hutongClue.world + "/" + hutongClue.note]: [hutongClue.id] },
+  puzzles: {
+    [hutongClue.world + "/" + hutongClue.note]: [hutongClue.id],
+    [stationGuidance.world + "/" + stationGuidance.npc]: [stationGuidance.id],
+  },
 });
 const id = "lingotrip:rpg:market-route:beijing:v1";
 const durableSession = "beijing-market-route";
@@ -74,6 +78,7 @@ export type MarketQuestView = {
   canCorrectOrder: boolean;
   canDecode: boolean;
   canReturnOwner: boolean;
+  canGuide: boolean;
   postcard: boolean;
 };
 export function createMarketQuest(
@@ -165,38 +170,43 @@ export function createMarketQuest(
       | "collect"
       | "correct-order"
       | "decode"
-      | "return-owner" = false,
+      | "return-owner"
+      | "guide" = false,
   ) =>
     chooseProceduralQuest(
       catalog.filter((q) =>
-        mode === "return-owner"
-          ? q.kind === "return-owner"
-          : mode === "decode"
-            ? q.kind === "decode"
-            : mode === "correct-order"
-              ? q.kind === "correct-order"
-              : mode === "collect"
-                ? q.kind === "collect-items"
-                : mode === "deliver"
-                  ? q.kind === "deliver" && canShop()
-                  : mode === "find"
-                    ? q.kind === "find-person"
-                    : mode === "write"
-                      ? q.kind === "challenge"
-                      : mode === "buy"
-                        ? q.kind === "buy" && canShop()
-                        : mode
-                          ? q.kind === "conversation"
-                          : q.kind !== "conversation" &&
-                            q.kind !== "buy" &&
-                            q.kind !== "challenge" &&
-                            q.kind !== "find-person" &&
-                            q.kind !== "deliver" &&
-                            q.kind !== "collect-items" &&
-                            q.kind !== "correct-order" &&
-                            q.kind !== "decode" &&
-                            q.kind !== "return-owner" &&
-                            (q.kind !== "recover" || marketStep() === "search"),
+        mode === "guide"
+          ? q.kind === "guide"
+          : mode === "return-owner"
+            ? q.kind === "return-owner"
+            : mode === "decode"
+              ? q.kind === "decode"
+              : mode === "correct-order"
+                ? q.kind === "correct-order"
+                : mode === "collect"
+                  ? q.kind === "collect-items"
+                  : mode === "deliver"
+                    ? q.kind === "deliver" && canShop()
+                    : mode === "find"
+                      ? q.kind === "find-person"
+                      : mode === "write"
+                        ? q.kind === "challenge"
+                        : mode === "buy"
+                          ? q.kind === "buy" && canShop()
+                          : mode
+                            ? q.kind === "conversation"
+                            : q.kind !== "conversation" &&
+                              q.kind !== "buy" &&
+                              q.kind !== "challenge" &&
+                              q.kind !== "find-person" &&
+                              q.kind !== "deliver" &&
+                              q.kind !== "collect-items" &&
+                              q.kind !== "correct-order" &&
+                              q.kind !== "decode" &&
+                              q.kind !== "return-owner" &&
+                              q.kind !== "guide" &&
+                              (q.kind !== "recover" ||
+                                marketStep() === "search"),
       ),
       "market-route-" + nonce,
       {
@@ -215,49 +225,56 @@ export function createMarketQuest(
         ...(status?.status === "active"
           ? {
               next:
-                quest?.kind === "return-owner"
+                quest?.kind === "guide"
                   ? [
-                      "Bạn hãy hỏi Tôn Mỹ cách nhận ra túi giấy của bà.",
-                      "Bạn hãy xem hai túi giấy tại bàn đóng gói.",
-                      "Bạn hãy quay lại gặp Tôn Mỹ và chọn túi đúng với lời bà mô tả.",
+                      "Bạn hãy hỏi Lý Văn muốn đi đâu.",
+                      "Bạn hãy chọn câu tiếng Trung chỉ đường đến ga Đông Trực Môn.",
+                      "Bạn hãy đi qua lối về ga Đông Trực Môn.",
+                      "Bạn hãy gặp Hà Bình tại ga.",
                     ][status.completed]
-                  : quest?.kind === "decode"
+                  : quest?.kind === "return-owner"
                     ? [
-                        "Bạn hãy hỏi Trần Tú về lời nhắn.",
-                        "Bạn hãy đọc lời nhắn tại bảng lời mời và cảm ơn.",
-                        "Bạn hãy chọn cách hiểu đúng lời nhắn.",
-                        "Bạn hãy tới điểm hẹn được nhắc trong lời nhắn.",
+                        "Bạn hãy hỏi Tôn Mỹ cách nhận ra túi giấy của bà.",
+                        "Bạn hãy xem hai túi giấy tại bàn đóng gói.",
+                        "Bạn hãy quay lại gặp Tôn Mỹ và chọn túi đúng với lời bà mô tả.",
                       ][status.completed]
-                    : quest?.kind === "correct-order"
+                    : quest?.kind === "decode"
                       ? [
-                          "Bạn hãy hỏi Cao Giai về món đã gọi.",
-                          "Bạn hãy đến quầy nhận món và xem trên khay có món gì.",
-                          "Bạn hãy quay lại gặp Cao Giai và nhờ đổi đĩa sủi cảo thành một bát mì bò.",
+                          "Bạn hãy hỏi Trần Tú về lời nhắn.",
+                          "Bạn hãy đọc lời nhắn tại bảng lời mời và cảm ơn.",
+                          "Bạn hãy chọn cách hiểu đúng lời nhắn.",
+                          "Bạn hãy tới điểm hẹn được nhắc trong lời nhắn.",
                         ][status.completed]
-                      : status.next?.kind === "deliver"
-                        ? "Bạn hãy giao hai quả táo cho Trần Tú."
-                        : status.next?.kind === "answer"
-                          ? "Bạn hãy hoàn thành câu hỏi nhập câu tại điểm hỗ trợ."
-                          : status.next?.kind === "buy"
-                            ? "Bạn hãy mua đúng hai quả táo ở quầy của Tôn Mỹ."
-                            : status.next?.kind === "conversation"
-                              ? "Bạn hãy hoàn thành cuộc hội thoại với nhân vật."
-                              : status.next?.kind === "collect"
-                                ? status.next.source
-                                  ? `Bạn hãy lấy ${marketCollectable(status.next.source)?.label ?? "vật phẩm được chỉ"}.`
-                                  : "Bạn hãy nhặt chiếc túi giấy cạnh lối đi."
-                                : status.next?.kind === "give"
-                                  ? "Bạn hãy mang chiếc túi giấy về cho Tiểu Hà."
-                                  : status.next?.kind === "interact"
-                                    ? quest?.kind === "collect-items"
-                                      ? "Bạn hãy nói chuyện với Tôn Mỹ để biết cần lấy phiếu ở đâu."
-                                      : quest?.kind === "recover"
-                                        ? "Bạn hãy nói chuyện với Tiểu Hà."
-                                        : quest?.kind === "find-person" &&
-                                            status.completed > 0
-                                          ? "Bạn hãy gặp người có vai trò được nêu trong chỉ dẫn."
-                                          : "Bạn hãy nói chuyện với người chỉ đường."
-                                    : "Bạn hãy đi qua cổng được chỉ.",
+                      : quest?.kind === "correct-order"
+                        ? [
+                            "Bạn hãy hỏi Cao Giai về món đã gọi.",
+                            "Bạn hãy đến quầy nhận món và xem trên khay có món gì.",
+                            "Bạn hãy quay lại gặp Cao Giai và nhờ đổi đĩa sủi cảo thành một bát mì bò.",
+                          ][status.completed]
+                        : status.next?.kind === "deliver"
+                          ? "Bạn hãy giao hai quả táo cho Trần Tú."
+                          : status.next?.kind === "answer"
+                            ? "Bạn hãy hoàn thành câu hỏi nhập câu tại điểm hỗ trợ."
+                            : status.next?.kind === "buy"
+                              ? "Bạn hãy mua đúng hai quả táo ở quầy của Tôn Mỹ."
+                              : status.next?.kind === "conversation"
+                                ? "Bạn hãy hoàn thành cuộc hội thoại với nhân vật."
+                                : status.next?.kind === "collect"
+                                  ? status.next.source
+                                    ? `Bạn hãy lấy ${marketCollectable(status.next.source)?.label ?? "vật phẩm được chỉ"}.`
+                                    : "Bạn hãy nhặt chiếc túi giấy cạnh lối đi."
+                                  : status.next?.kind === "give"
+                                    ? "Bạn hãy mang chiếc túi giấy về cho Tiểu Hà."
+                                    : status.next?.kind === "interact"
+                                      ? quest?.kind === "collect-items"
+                                        ? "Bạn hãy nói chuyện với Tôn Mỹ để biết cần lấy phiếu ở đâu."
+                                        : quest?.kind === "recover"
+                                          ? "Bạn hãy nói chuyện với Tiểu Hà."
+                                          : quest?.kind === "find-person" &&
+                                              status.completed > 0
+                                            ? "Bạn hãy gặp người có vai trò được nêu trong chỉ dẫn."
+                                            : "Bạn hãy nói chuyện với người chỉ đường."
+                                      : "Bạn hãy đi qua cổng được chỉ.",
             }
           : {}),
         canAccept:
@@ -300,6 +317,10 @@ export function createMarketQuest(
           status?.status !== "active" &&
           (status?.status !== "completed" || claimed) &&
           !!select(world, "return-owner"),
+        canGuide:
+          status?.status !== "active" &&
+          (status?.status !== "completed" || claimed) &&
+          !!select(world, "guide"),
         postcard: claimed,
       };
     },
@@ -314,7 +335,8 @@ export function createMarketQuest(
         | "collect"
         | "correct-order"
         | "decode"
-        | "return-owner" = false,
+        | "return-owner"
+        | "guide" = false,
     ) {
       if (
         run?.view().status === "active" ||
@@ -352,6 +374,17 @@ export function createMarketQuest(
       const next = run?.view().next;
       return (
         next?.kind === "deliver" && next.world === world && next.npcId === npc
+      );
+    },
+    guideAt(world: string, entity: string) {
+      const view = run?.view();
+      return (
+        world === stationGuidance.world &&
+        entity === stationGuidance.npc &&
+        quest?.kind === "guide" &&
+        view?.status === "active" &&
+        view.next?.kind === "answer" &&
+        view.next.exerciseId === stationGuidance.id
       );
     },
     bagAt(world: string, entity: string) {
