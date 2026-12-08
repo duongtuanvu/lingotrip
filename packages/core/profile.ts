@@ -1,9 +1,10 @@
-import { worldById, worlds } from "./content.ts";
+import { journeyStart, worldById, worlds } from "./content.ts";
 import { canStand, type Point } from "./world.ts";
 export const avatars = ["player", "player-moss", "player-dusk"] as const;
 export type Avatar = (typeof avatars)[number];
 export type Profile = {
   version: 1;
+  journey?: { wallet: number; passport: true; bag: true };
   name: string;
   avatar: Avatar;
   world: string;
@@ -12,10 +13,11 @@ export type Profile = {
   interactions: string[];
   settings: { reducedMotion: boolean; largeText: boolean; joystick: boolean };
 };
-export function fresh(): Profile {
-  const w = worlds[0];
+export function fresh(start = journeyStart.id): Profile {
+  const w = worldById.get(start) ?? journeyStart;
   return {
     version: 1,
+    ...(w.theme ? { journey: starterKit() } : {}),
     name: "Lữ khách",
     avatar: "player",
     world: w.id,
@@ -25,6 +27,16 @@ export function fresh(): Profile {
     settings: { reducedMotion: false, largeText: false, joystick: true },
   };
 }
+export function starterKit(): NonNullable<Profile["journey"]> {
+  return { wallet: 300, passport: true, bag: true };
+}
+const validKit = (kit: NonNullable<Profile["journey"]>) =>
+  kit &&
+  kit.passport === true &&
+  kit.bag === true &&
+  Number.isSafeInteger(kit.wallet) &&
+  kit.wallet >= 0 &&
+  kit.wallet <= 100000;
 const validName = /^[\p{L}\p{M}\p{N} .‘’'-]{2,28}$/u;
 export const cleanName = (n: string) =>
   n.normalize("NFC").trim().replace(/ +/g, " ");
@@ -40,6 +52,7 @@ export function readProfile(input: unknown): Profile | null {
     !Number.isFinite(p.position.y) ||
     !canStand(w, p.position) ||
     !p.settings ||
+    (p.journey !== undefined && !validKit(p.journey)) ||
     typeof p.name !== "string" ||
     !validName.test(cleanName(p.name)) ||
     !p.avatar ||
@@ -59,6 +72,11 @@ export function readProfile(input: unknown): Profile | null {
     return null;
   return {
     version: 1,
+    ...(p.journey
+      ? { journey: { wallet: p.journey.wallet, passport: true, bag: true } }
+      : w.theme
+        ? { journey: starterKit() }
+        : {}),
     name: cleanName(p.name),
     avatar: p.avatar,
     world: w.id,

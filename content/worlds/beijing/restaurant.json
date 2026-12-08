@@ -1,0 +1,154 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "orientation": "isometric",
+  "renderorder": "right-down",
+  "tilewidth": 64,
+  "tileheight": 32,
+  "width": 13,
+  "height": 11,
+  "infinite": false,
+  "properties": [
+    { "name": "id", "type": "string", "value": "restaurant" },
+    { "name": "title", "type": "string", "value": "Quán ăn đầu ngõ" },
+    { "name": "subtitle", "type": "string", "value": "NHÀ HÀNG · HUTONG" },
+    { "name": "theme", "type": "string", "value": "food" }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "type": "tilelayer",
+      "name": "Ground",
+      "width": 13,
+      "height": 11,
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+        2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
+        2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2,
+        2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2,
+        2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2,
+        2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "id": 2,
+      "type": "objectgroup",
+      "name": "Objects",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 198.4,
+          "y": 262.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 2,
+          "name": "table1",
+          "type": "building",
+          "x": 153.6,
+          "y": 156.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "look", "type": "string", "value": "dining" }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "table2",
+          "type": "pond",
+          "x": 278.4,
+          "y": 188.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "look", "type": "string", "value": "dining" }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "gao",
+          "type": "npc",
+          "x": 300.8,
+          "y": 240.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Cao Giai" },
+            { "name": "role", "type": "string", "value": "Nhân viên nhà hàng" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Nếu muốn tìm hiểu món ăn, hãy xem thực đơn. Đây là mô phỏng, không bán đồ thật."
+            },
+            { "name": "look", "type": "string", "value": "npc" }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "menu",
+          "type": "object",
+          "x": 211.2,
+          "y": 220.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Thực đơn" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Lần tới, bạn sẽ tập gọi món và hỏi về nguyên liệu qua hội thoại."
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "leave-food",
+          "type": "portal",
+          "x": 134.4,
+          "y": 262.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Về ngõ Hutong" },
+            { "name": "message", "type": "string", "value": "Về ngõ Hutong" },
+            { "name": "target", "type": "string", "value": "hutong" }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "nextlayerid": 3,
+  "nextobjectid": 7
+}

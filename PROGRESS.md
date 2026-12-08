@@ -1,9 +1,14 @@
 # Tiến độ LingoTrip
 
-- Phase P0 · Branch `feature/p0-foundation` · Trạng thái: COMPLETED (desktop và cảm ứng mô phỏng).
-- Sân ga và phòng đợi chơi được. Hồ sơ khách, avatar, nhật ký, minimap, settings, PWA offline, Worker/D1 local.
-- Bản build/kiểm thử browser: 10/10 Chromium (desktop và 375px). Unit 5/5. Migration D1 local, Worker/D1 integration và Wrangler dry-run đã chạy. Chưa deploy.
-- Chưa xác minh Safari, điện thoại vật lý, quyền Cloudflare production. API đồng bộ mặc định tắt.
-- Commit nghiệm thu: 442afd1e796b48355477d9df481da3ab98c0a504. CI: https://github.com/duongtuanvu/lingotrip/actions/runs/47974055599 (PASS).
-- [Nhánh GitHub](https://github.com/duongtuanvu/lingotrip/tree/feature/p0-foundation)
-- Cập nhật: 08/12/2026. Bước kế tiếp: P1 thế giới Bắc Kinh, kế thừa nhánh này. Không merge hay deploy.
+- **P0 COMPLETED** cho phạm vi kiểm thử: `feature/p0-foundation`, commit nghiệm thu `442afd1`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/47974055599). [PR #1](https://github.com/duongtuanvu/lingotrip/pull/1) vẫn nháp, không merge/deploy.
+- **P1 COMPLETED**: [feature/p1-china-world](https://github.com/duongtuanvu/lingotrip/tree/feature/p1-china-world). 10 khu Bắc Kinh, tuyến Airport Express/taxi, bộ đồ khởi hành, world map, NPC, 2 cảnh P0 vẫn dùng được.
+- Kết quả và ảnh: [báo cáo P1](docs/phases/p1/TEST_REPORT.md), [ảnh](docs/phases/p1/SCREENSHOTS).
+- Commit nghiệm thu P1: c0964c7b700763931133cf3d857f8e3dff9f08a6. CI: https://github.com/duongtuanvu/lingotrip/actions/runs/47974743738 (PASS).
+- Tiếp theo: tiếp tục P2 từ vựng với nội dung có kiểm tra. Không tính bản đồ hư cấu là tài liệu du lịch thực. Không deploy, AI OFF.
+- Cập nhật: 08/12/2026.
+
+## P2 · IN_PROGRESS
+
+Nhánh kế thừa P1: `feature/p2-vocabulary`. Checkpoint A có thẻ từ theo vật thể, Pinyin/dịch, lưu từ, tự luyện không mic và bộ lọc. 12 thẻ, 12 điểm (10 vật thể + 2 NPC), 11 chủ đề. Không đánh dấu hoàn thành trước khi đủ 500 từ được kiểm tra, 150 vật thể, 20 chủ đề và audio có căn cứ. Xem [kế hoạch](docs/phases/p2/PLAN.md) và [kiểm thử](docs/phases/p2/TEST_REPORT.md).
+
+Checkpoint B: đã tích hợp đồ họa Bắc Kinh hiện đại được duyệt và tăng lên 71 mục từ / 20 chủ đề / 22 điểm học (10 vật thể, 12 NPC). Mỗi điểm hỗ trợ nhiều thẻ và Sổ từ có tìm kiếm Hán/Pinyin/nghĩa. Kiểm tra phiên âm và test xem [báo cáo P2](docs/phases/p2/TEST_REPORT.md). Tiếp theo: tăng số vật thể học độc lập và bổ sung nội dung theo khu; chưa qua cổng P2.

@@ -14,11 +14,15 @@ export type Entity = Point & {
   label?: string;
   message?: string;
   target?: string;
+  look?: string;
+  role?: string;
 };
 export type World = {
   id: string;
   title: string;
   subtitle: string;
+  theme?: string;
+  source?: string;
   width: number;
   height: number;
   tiles: number[];
@@ -66,6 +70,14 @@ const idOf = (v: unknown) => {
   if (typeof v !== "string" || !identifier.test(v))
     throw new Error("Invalid world identifier");
   return v;
+};
+const linkedSource = (v: unknown) => {
+  if (typeof v !== "string" || v.length > 300)
+    throw new Error("Invalid source URL");
+  const url = new URL(v);
+  if (url.protocol !== "https:" || url.username || url.password)
+    throw new Error("Invalid source URL");
+  return url.href;
 };
 export const radius = (kind: Kind) =>
   ({
@@ -129,6 +141,8 @@ export function loadWorld(input: unknown): World {
         ...(["npc", "object", "portal"].includes(kind)
           ? { label: label(p.label), message: label(p.message, 400) }
           : {}),
+        ...(p.look === undefined ? {} : { look: idOf(p.look) }),
+        ...(p.role === undefined ? {} : { role: label(p.role) }),
         ...(kind === "portal" ? { target: idOf(p.target) } : {}),
       },
     ];
@@ -139,6 +153,8 @@ export function loadWorld(input: unknown): World {
     id: idOf(meta.id),
     title: label(meta.title),
     subtitle: label(meta.subtitle),
+    ...(meta.theme === undefined ? {} : { theme: idOf(meta.theme) }),
+    ...(meta.source === undefined ? {} : { source: linkedSource(meta.source) }),
     width,
     height,
     tiles,

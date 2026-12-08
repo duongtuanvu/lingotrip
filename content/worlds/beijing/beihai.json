@@ -1,0 +1,208 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "orientation": "isometric",
+  "renderorder": "right-down",
+  "tilewidth": 64,
+  "tileheight": 32,
+  "width": 16,
+  "height": 14,
+  "infinite": false,
+  "properties": [
+    { "name": "id", "type": "string", "value": "beihai" },
+    { "name": "title", "type": "string", "value": "Công viên Bắc Hải" },
+    { "name": "subtitle", "type": "string", "value": "HỒ VÀ VƯỜN · BEIHAI" },
+    { "name": "theme", "type": "string", "value": "park" },
+    {
+      "name": "source",
+      "type": "string",
+      "value": "https://english.beijing.gov.cn/specials/parktours/guidevisitors/beihaipark/"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "type": "tilelayer",
+      "name": "Ground",
+      "width": 16,
+      "height": 14,
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2,
+        2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2,
+        2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1,
+        1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2,
+        2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "id": 2,
+      "type": "objectgroup",
+      "name": "Objects",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 227.2,
+          "y": 291.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 2,
+          "name": "large-lake",
+          "type": "pond",
+          "x": 320.0,
+          "y": 179.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [{ "name": "look", "type": "string", "value": "lake" }]
+        },
+        {
+          "id": 3,
+          "name": "pagoda",
+          "type": "building",
+          "x": 198.4,
+          "y": 112.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "look", "type": "string", "value": "pagoda" }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "park-tree",
+          "type": "tree",
+          "x": 105.6,
+          "y": 214.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 5,
+          "name": "park-tree2",
+          "type": "tree",
+          "x": 422.4,
+          "y": 300.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 6,
+          "name": "marta",
+          "type": "npc",
+          "x": 316.8,
+          "y": 281.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Marta" },
+            { "name": "role", "type": "string", "value": "Khách du lịch" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Mình đến xem cảnh hồ. Bạn có thể tiếp tục ra khu Cố Cung qua lối tham quan."
+            },
+            { "name": "look", "type": "string", "value": "player-moss" }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "lake-info",
+          "type": "object",
+          "x": 233.6,
+          "y": 214.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Bảng cảnh quan" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Cảnh trong game gợi ý hồ, cầu và Bạch Tháp; không mô phỏng tuyến đi bộ chính xác."
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "back-park",
+          "type": "portal",
+          "x": 134.4,
+          "y": 326.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Về phố Đông Thành" },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Về phố Đông Thành"
+            },
+            { "name": "target", "type": "string", "value": "dongcheng" }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "go-palace",
+          "type": "portal",
+          "x": 384,
+          "y": 249.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Đến khu Cố Cung" },
+            { "name": "message", "type": "string", "value": "Đến khu Cố Cung" },
+            { "name": "target", "type": "string", "value": "palace" }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "nextlayerid": 3,
+  "nextobjectid": 10
+}
