@@ -31,7 +31,11 @@ export function createMarketPilot(
   save: (step: MarketStep) => boolean | void,
   actor: Point = world.spawn,
 ) {
-  const registry = new RuntimeEntities("beijing", world, ["npc", "paper-bag"]);
+  const registry = new RuntimeEntities("beijing", world, [
+    "npc",
+    "paper-bag",
+    "tasting-card",
+  ]);
   let step = readMarketStep(initial);
   const base = { visible: true, solid: false, interactive: true };
   function npc(stage: MarketStep): RuntimeEntity {

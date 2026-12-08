@@ -1,6 +1,6 @@
 # Điểm nối phiên
 
-1. Kiểm tra latest main và PR mở. RPG03-B02 (#44) đã merge tại `ad71ace` sau CI xanh.
-2. Kiểm tra CI exact head và merge `feature/rpg04-b01-event-runtime` khi đủ điều kiện. Engine đã chạy định nghĩa trong test, chưa có adapter gameplay.
-3. Sau merge tách `feature/rpg04-b02-market-event-adapter` từ latest main. Kết nối bus tới một event ở chợ và áp effect qua registry/inventory, theo map và phiên. Mỗi receipt có ID ổn định, chống phát thưởng lại; cleanup trả lại trạng thái khi rời map, cancel/reload đúng.
-4. Test điều kiện không ngắt hội thoại/assessment, một nhánh thành công và đường bỏ qua, trực quan desktop/375 px. Ghi hồ sơ và sang RPG05 khi RPG04 nghiệm thu.
+1. Kiểm tra latest main và PR đang mở. RPG03-B02 (#44) ở `ad71ace`; RPG04-B01 (#45) ở `e0d498d`, đều sau CI xanh.
+2. Xác minh CI và merge `feature/rpg04-b02-market-event-adapter`. Ca pilot thẻ thử trái cây phải chứng minh xuất hiện, chạm, khôi phục, cleanup và không mở bảng ngoài ý muốn.
+3. Khi pilot đã vào main, tạo `feature/rpg05-b01-quest-archetypes` trực tiếp từ latest main. Bắt đầu các archetype có thể chơi từ nội dung/địa điểm/actor và template tương thích đã có, không gán tên/đổi số vào cùng một cơ chế rồi tính là đa dạng.
+4. Xây trình kiểm tra reachable, đường thắng/tạm dừng/tiếp tục, ID thưởng ổn định, dùng nhiều seed. Đạt 100 biến thể có xác minh ở lát cắt chợ trước khi báo hoàn thành RPG05.

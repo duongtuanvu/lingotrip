@@ -1,3 +1,3 @@
 # Giới hạn
 
-B01 mới là máy trạng thái gọi effect dạng dữ liệu. Hậu quả, thể hiện hoạt ảnh/âm thanh, quan hệ, quest và ledger của game thật thuộc adapter/sub-batch tương ứng. Host phải thực hiện receipt idempotent, không áp effect vào world khác, kiểm tra vị trí/collision hiện tại và hủy khi đổi vùng. Chưa có sự kiện mới mở cho người chơi trong batch này.
+B02 chứng minh một world event có hình ảnh và luật khai báo. Adapter pilot thực hiện spawn/cleanup; chưa nối cấp thưởng từ event, âm thanh, hành vi NPC hay director. Sự kiện không tự ngắt hộp thoại, người chơi có thể bỏ qua, dữ liệu là local. Không có nguồn tiếng Trung mới hoặc tuyên bố tương đương trình độ.

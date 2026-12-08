@@ -184,3 +184,53 @@ test("market fallback isometric navigation uses the live targets and keeps porta
   await page.getByRole("button", { name: "Tiểu Hà", exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText("Cảm ơn bạn");
 });
+
+test("an authored rule reveals a card in the current market, survives reload and cleans up", async ({
+  page,
+  isMobile,
+}, info) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  await nearby(page).click();
+  const card = page.getByRole("button", {
+    name: "Thẻ thử trái cây",
+    exact: true,
+  });
+  await expect(card).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Bàn thử vị trái cây", exact: true })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Bàn thử vị trái cây", exact: true }),
+  ).toBeVisible();
+  await close(page);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await nearby(page).click();
+  await expect(card).toBeVisible();
+  await close(page);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  await nearby(page).click();
+  await expect(card).toBeVisible();
+  await close(page);
+  await stage(page).screenshot({
+    path: info.outputPath("market-rule-card.png"),
+  });
+  await tapBadge(page, isMobile, { x: 11, y: 10.95 }, 43);
+  await expect(
+    page.getByRole("dialog", { name: "Thẻ thử trái cây", exact: true }),
+  ).toContainText("một miếng trái cây");
+  await close(page);
+  await nearby(page).click();
+  await expect(card).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Về ngõ Hutong", exact: true }),
+  ).toBeVisible();
+});
