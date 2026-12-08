@@ -40,3 +40,7 @@ Thay nền sa bàn ở Cố Cung bằng mặt sân chibi có thể đi và tươ
 ## Đồ họa · Phối cảnh thống nhất cho toàn hành trình
 
 Dùng mặt sân/phố trong tranh chibi làm thế giới chơi ở 12/12 khu, giữ các điểm học và kết nối cũ. Không sử dụng lớp nền ghép của PR #17. Xem [kết quả kiểm thử desktop/mobile](docs/phases/world-perspective/TEST_REPORT.md).
+
+## P3 · Hội thoại phân nhánh
+
+Mở đầu P3 với 2/10 tình huống: hỏi nơi nhận hành lý ở sân bay và nhận phòng tại khách sạn. Mỗi tình huống có hai hướng xử lý đúng và có gợi ý khi chọn nhầm. Không dùng AI. Xem [tiến độ và kiểm thử P3](docs/phases/p3/PROGRESS.md).

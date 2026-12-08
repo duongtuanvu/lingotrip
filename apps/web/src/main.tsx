@@ -1,3 +1,6 @@
+import { ConversationCard } from "./ConversationCard.tsx";
+import { hotelConversation } from "../../../packages/language/hotel-conversation.ts";
+import { airportConversation } from "../../../packages/language/airport-conversation.ts";
 import { NearbyPanel } from "./NearbyPanel.tsx";
 import { ExerciseCard } from "./ExerciseCard.tsx";
 import { VocabularyCard } from "./VocabularyCard.tsx";
@@ -300,6 +303,12 @@ function App() {
   const releasedDialogue = dialog
     ? learning.messages.get(dialog.id)
     : undefined;
+  const conversation =
+    dialog?.kind === "npc" && w.id === "hotel" && dialog.id === "wang"
+      ? hotelConversation
+      : releasedDialogue?.id === "airport-find-baggage-dialogue"
+        ? airportConversation
+        : undefined;
   const seenInteraction = useRef("");
   useEffect(() => {
     const key = attempt + ":" + selectedSceneWord;
@@ -575,6 +584,13 @@ function App() {
               {dialog.role || (dialog.kind === "npc" ? "GẶP GỠ" : "KHÁM PHÁ")}
             </div>
             <h2 id="panel-title">{dialog.label}</h2>
+            {conversation && (
+              <ConversationCard
+                key={conversation.id + ":" + attempt}
+                scenario={conversation}
+                npcLabel={dialog.role || "Nhân viên"}
+              />
+            )}
             {releasedDialogue ? (
               <ol>
                 {releasedDialogue.payload.turns.map((turn, i) => (
@@ -587,7 +603,8 @@ function App() {
                 ))}
               </ol>
             ) : (
-              !word && (
+              !word &&
+              !conversation && (
                 <p>
                   {learning.state === "loading"
                     ? "Đang kiểm tra học liệu…"
