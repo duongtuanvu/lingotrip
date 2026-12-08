@@ -1,0 +1,174 @@
+import type { ExperienceId } from "../../../packages/core/experiences.ts";
+import {
+  inventoryFromProfile,
+  readInventory,
+  transactInventory,
+  type InventoryState,
+  type InventoryAction,
+} from "../../../packages/core/inventory.ts";
+import { marketHelperOwner } from "../../../packages/core/inventory-owners.ts";
+import type { Profile } from "../../../packages/core/profile.ts";
+import { readMarketStep, type MarketStep } from "./market-pilot.ts";
+
+type Store = Pick<Storage, "getItem" | "setItem">;
+type Save = {
+  version: 1;
+  experience: ExperienceId;
+  marketStep: MarketStep;
+  stock: InventoryState;
+};
+const instanceId = "market-paper-bag";
+const slot = "ground:market:paper-bag";
+const steps = ["idle", "search", "return", "done"] as const;
+const item = { kind: "instance", instanceId } as const;
+const commands: Record<Exclude<MarketStep, "idle">, InventoryAction> = {
+  search: {
+    id: "market-reveal-paper-bag",
+    type: "grant",
+    line: { ...item, item: "paperBag", owner: slot },
+  },
+  return: {
+    id: "market-pickup-paper-bag",
+    type: "move",
+    from: slot,
+    to: "player",
+    item,
+  },
+  done: {
+    id: "market-return-paper-bag",
+    type: "move",
+    from: "player",
+    to: marketHelperOwner,
+    item,
+  },
+};
+const record = (data: unknown): data is Record<string, unknown> =>
+  !!data && typeof data === "object" && !Array.isArray(data);
+
+export function readAdventureInventory(
+  raw: unknown,
+  experience: ExperienceId,
+): Save | undefined {
+  if (
+    !record(raw) ||
+    raw.version !== 1 ||
+    raw.experience !== experience ||
+    typeof raw.marketStep !== "string" ||
+    !(steps as readonly string[]).includes(raw.marketStep)
+  )
+    return;
+  const stock = readInventory(raw.stock, experience);
+  const step = raw.marketStep as MarketStep;
+  if (!stock || (experience !== "beijing" && step !== "idle")) return;
+  const bag = stock.lines.find(
+    (line) => line.kind === "instance" && line.instanceId === instanceId,
+  );
+  const expectedOwners = {
+    idle: undefined,
+    search: slot,
+    return: "player",
+    done: marketHelperOwner,
+  };
+  const index = steps.indexOf(step);
+  if (
+    bag?.owner !== expectedOwners[step] ||
+    (bag && bag.item !== "paperBag") ||
+    steps
+      .slice(1)
+      .some(
+        (s, i) =>
+          stock.applied.includes(
+            commands[s as Exclude<MarketStep, "idle">].id,
+          ) !==
+          i < index,
+      )
+  )
+    return;
+  return { version: 1, experience, marketStep: step, stock };
+}
+
+export function openAdventureInventory(
+  profile: Profile,
+  experience: ExperienceId,
+  storage: Store | undefined,
+  notify: (stock: InventoryState, durable: boolean) => void,
+) {
+  const key = `lingotrip:rpg:inventory:${experience}:v1`;
+  let durable = !!storage;
+  let saved: Save | undefined;
+  let onDisk: string | null = null;
+  let restoreFrom: MarketStep = "idle";
+  try {
+    onDisk = storage?.getItem(key) ?? null;
+    if (onDisk !== null) {
+      saved = readAdventureInventory(JSON.parse(onDisk), experience);
+      if (!saved) durable = false; // Do not overwrite a corrupt local save.
+    } else if (experience === "beijing") {
+      restoreFrom = readMarketStep(
+        JSON.parse(
+          storage?.getItem("lingotrip:rpg:market:beijing:v1") ?? "null",
+        ),
+      );
+    }
+  } catch {
+    durable = false;
+  }
+  const initial = inventoryFromProfile(profile, experience);
+  if (!initial) return undefined;
+  let state: Save = saved ?? {
+    version: 1,
+    experience,
+    marketStep: "idle",
+    stock: initial,
+  };
+  if (!saved)
+    for (const step of steps.slice(1, steps.indexOf(restoreFrom) + 1)) {
+      const result = transactInventory(
+        state.stock,
+        commands[step as Exclude<MarketStep, "idle">],
+      );
+      if (result.ok)
+        state = { ...state, marketStep: step, stock: result.state };
+      else break;
+    }
+
+  function persist() {
+    if (durable) {
+      try {
+        // An already-observed change from another tab must not be overwritten.
+        if (storage?.getItem(key) !== onDisk) durable = false;
+        else {
+          const prepared = JSON.stringify(state);
+          storage?.setItem(key, prepared);
+          onDisk = prepared;
+        }
+      } catch {
+        durable = false;
+      }
+    }
+    notify(state.stock, durable);
+  }
+  persist();
+
+  return {
+    loadMarket: () => ({
+      version: 1,
+      experience,
+      world: "market",
+      step: state.marketStep,
+    }),
+    advanceMarket: (step: MarketStep) => {
+      if (
+        experience !== "beijing" ||
+        step === "idle" ||
+        steps.indexOf(step) !== steps.indexOf(state.marketStep) + 1
+      )
+        return false;
+      const result = transactInventory(state.stock, commands[step]);
+      if (!result.ok) return false;
+      state = { ...state, marketStep: step, stock: result.state };
+      persist();
+      return true;
+    },
+  };
+}

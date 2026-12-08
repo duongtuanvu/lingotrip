@@ -1,4 +1,9 @@
 import {
+  inspectInventory,
+  type InventoryState,
+} from "../../../packages/core/inventory.ts";
+import { openAdventureInventory } from "./experience-inventory.ts";
+import {
   experiences,
   experienceList,
   experienceId,
@@ -222,6 +227,8 @@ function App({
   const [reviewWord, setReviewWord] = useState<string | null>(null);
   const studyRef = useRef(study);
   const [attempt, setAttempt] = useState(0);
+  const [inventory, setInventory] = useState<InventoryState>();
+  const [inventoryDurable, setInventoryDurable] = useState(true);
   const [runtime, setRuntime] = useState<{
     world: string;
     targets: Entity[];
@@ -310,8 +317,24 @@ function App({
     void import("./scene.ts")
       .then(({ createGame }) => {
         if (disposed || !host.current) return;
+        let storage: Storage | undefined;
+        try {
+          storage = window.localStorage;
+        } catch {
+          /* only this session */
+        }
+        const adventureInventory = openAdventureInventory(
+          current.current,
+          experience.id,
+          storage,
+          (stock, durable) => {
+            setInventory(stock);
+            setInventoryDurable(durable);
+          },
+        );
         game.current = createGame(host.current, {
           experience: experience.id,
+          inventory: adventureInventory,
           dynamicTargets: (world, targets) => setRuntime({ world, targets }),
           get: () => current.current,
           paused: () => paused.current,
@@ -506,6 +529,16 @@ function App({
   };
   const reviews = loadReviews(experience.id);
   const nowClock = Date.now();
+  const wallet = inventory
+    ? new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 }).format(
+        inventory.fen / 100,
+      )
+    : String(profile.journey?.wallet ?? 0);
+  const belongings = inventory
+    ? inspectInventory(inventory).filter(
+        ({ line }) => line.item !== "passport" && line.item !== "travelBag",
+      )
+    : [];
   const dueCount = Object.keys(study).filter(
     (id) => !reviews[id] || reviews[id].due <= nowClock,
   ).length;
@@ -602,7 +635,7 @@ function App({
           <div>
             <strong>
               {profile.journey
-                ? profile.journey.wallet + " CNY"
+                ? wallet + " CNY"
                 : visitedWorlds.length + " / " + experience.worlds.length}
             </strong>
             <small>
@@ -1228,10 +1261,47 @@ function App({
                     <Icon name="bag" /> Một kiện hành lý
                   </li>
                   <li>
-                    <Icon name="check" /> {profile.journey.wallet} CNY trong
-                    game
+                    <Icon name="check" /> {wallet} CNY trong game
                   </li>
                 </ul>
+                <h3>Vật phẩm mang theo</h3>
+                {belongings.length ? (
+                  <ul
+                    className="inventory-items"
+                    aria-label="Vật phẩm mang theo"
+                  >
+                    {belongings.map(({ line, definition }) => (
+                      <li
+                        key={
+                          line.kind === "instance" ? line.instanceId : line.item
+                        }
+                      >
+                        <img src={"/art/" + definition.asset + ".svg"} alt="" />
+                        <span>
+                          <strong>{definition.label}</strong>
+                          <small>
+                            {definition.category === "quest"
+                              ? "Vật phẩm nhiệm vụ"
+                              : "Đồ dùng trong chuyến đi"}
+                          </small>
+                        </span>
+                        <span aria-label="Số lượng">
+                          {line.kind === "stack" ? line.count : 1}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="small">
+                    Bạn chưa có vật phẩm nào khác trong hành lý.
+                  </p>
+                )}
+                {!inventoryDurable && (
+                  <p role="status" className="small">
+                    Hành lý chỉ lưu trong phiên này. Trình duyệt không thể lưu
+                    thay đổi vào thiết bị.
+                  </p>
+                )}
                 <p className="small">
                   Không dùng giấy tờ thật. Số dư là vật phẩm trong trò chơi,
                   không phải giá hoặc tiền thật.

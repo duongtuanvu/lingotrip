@@ -85,11 +85,24 @@ test("market entities can be tapped on canvas, move, persist and disappear in on
     "mang chiếc túi này đến cho Tiểu Hà",
   );
   await close(page);
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  const items = page.getByRole("list", { name: "Vật phẩm mang theo" });
+  await expect(
+    items.getByText("Túi giấy của quầy", { exact: true }),
+  ).toHaveCount(1);
+  await expect(items.getByText("Vật phẩm nhiệm vụ")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("market-inventory.png") });
+  await close(page);
   await page.reload();
   await expect(stage(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
     "perspective",
   );
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  await expect(
+    items.getByText("Túi giấy của quầy", { exact: true }),
+  ).toHaveCount(1);
+  await close(page);
   await nearby(page).click();
   await expect(
     page.getByRole("button", { name: "Túi giấy của quầy", exact: true }),
@@ -100,6 +113,12 @@ test("market entities can be tapped on canvas, move, persist and disappear in on
     "Cảm ơn bạn đã mang chiếc túi giấy về quầy",
   );
   await page.screenshot({ path: info.outputPath("market-pilot-return.png") });
+  await close(page);
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Bạn chưa có vật phẩm nào khác trong hành lý.",
+  );
+  await expect(items).toHaveCount(0);
   await close(page);
   await expect(stage(page)).toHaveAttribute("data-world", "market");
   await nearby(page).click();

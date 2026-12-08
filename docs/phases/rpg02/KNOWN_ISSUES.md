@@ -1,3 +1,3 @@
 # Giới hạn
 
-B01 chưa sửa giao diện, bộ lưu, D1 hay API; chưa có cửa hàng/giá công khai trong game. Owner NPC hiện xác thực bằng Tiled; adapter kế tiếp phải cung cấp danh tính NPC động đã kiểm chứng. Slot thả đồ là ID có kiểm tra tọa độ khi tạo; bộ lưu bản đồ phải giữ tọa độ riêng. Chủ thể tạo grant, giá và tiền là logic game tin cậy; không đưa lệnh nhận tùy ý lên giao diện. Cạn giới hạn không âm thầm quên ID giao dịch cũ.
+B02 chỉ đưa hành lý và giao vật phẩm tại pilot vào game; cửa hàng, thả/dùng đồ tùy ý chưa có UI và không được báo hoàn thành. Cơ chế bảo vệ tab cũ phát hiện trạng thái đã quan sát, không phải khóa transaction đa tab. Tiểu Hà có định danh được đăng ký trước; NPC động khác phải có ID tin cậy trước khi giữ vật. Không đổi cơ sở dữ liệu, cloud sync hay tiến độ học.
