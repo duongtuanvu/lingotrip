@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fresh } from "../../packages/core/profile.ts";
+import { worldById } from "../../packages/core/content.ts";
+import {
+  surfaceCamera,
+  surfaceProject,
+  worldSurface,
+} from "../../apps/web/src/world-perspective.ts";
 
 const region = (page: Page) =>
   page.getByRole("region", { name: "Thế giới trò chơi" });
@@ -8,10 +14,12 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
   page,
   isMobile,
 }, info) => {
+  const initial = fresh("palace");
+  initial.settings.reducedMotion = true;
   await page.addInitScript((p) => {
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
-  }, fresh("palace"));
+  }, initial);
   await page.goto("/");
   const stage = region(page);
   const canvas = stage.locator("canvas");
@@ -36,12 +44,18 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
   await stage.screenshot({ path: info.outputPath("palace-nu.png") });
   const before = await stage.getAttribute("data-position");
   if (isMobile) {
-    // Tap clear paving, outside the object badges and the on-screen controls.
+    // Project a clear map tile instead of guessing a viewport percentage.
+    const world = worldById.get("palace")!;
+    const surface = worldSurface(world.id)!;
+    const [x, y] = before!.split(",").map(Number);
+    const anchor = surfaceProject({ x, y }, world, surface);
+    const tile = surfaceProject({ x: 8.6, y: 10.25 }, world, surface);
     const box = await canvas.boundingBox();
     if (!box) throw new Error("Courtyard canvas missing");
+    const view = surfaceCamera(box.width, box.height, surface, anchor.x);
     await page.touchscreen.tap(
-      box.x + box.width * 0.45,
-      box.y + box.height * 0.86,
+      box.x + box.width / 2 + (tile.x - view.x) * view.zoom,
+      box.y + box.height / 2 + (tile.y - view.y) * view.zoom,
     );
   } else {
     await page.keyboard.down("ArrowDown");
@@ -53,6 +67,7 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
     }
   }
   await expect(stage).not.toHaveAttribute("data-position", before!);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   await page.getByRole("button", { name: "Hứa Lan", exact: true }).click();
