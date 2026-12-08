@@ -7,3 +7,4 @@
 - Cloudflare remote không được cấu hình hoặc thay đổi. UUID trong config là sentinel local.
 
 - Migration D1 local và Worker/D1 qua Miniflare: PASS. Hai phiên cách ly, Origin sai bị chặn, lỗi ghi cạnh tranh 409, payload quá lớn 413, xóa phiên, khoanh trạng thái. CLI Wrangler dev gặp hạn chế đọc interface trên máy cloud; do đó test API dùng workerd/Miniflare với Worker bundle thật. Dry-run PASS, không deploy.
+- CI đầu chạy install/build/lint/unit/D1 thành công, kể cả npm audit lúc cài (0 advisory). Step cài Chromium không chạy do ubuntu-latest chuyển sang 26.04 không được Playwright 1.56 hỗ trợ. Đã pin runner 24.04; chờ chạy xác minh lần kế tiếp.
