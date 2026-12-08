@@ -222,16 +222,24 @@ function App({
   const [reviewWord, setReviewWord] = useState<string | null>(null);
   const studyRef = useRef(study);
   const [attempt, setAttempt] = useState(0);
+  const [runtime, setRuntime] = useState<{
+    world: string;
+    targets: Entity[];
+  }>();
+  const authoredMessage = dialog?.id.startsWith("dyn:")
+    ? dialog.message
+    : undefined;
+  const staticDialog = dialog?.id.startsWith("dyn:") ? undefined : dialog;
   const viewingCatalog = panel === "vocabulary" || panel === "practice";
   const learning = useReleasedLanguage(
     experience.locale,
     profile.world,
-    dialog
-      ? dialog.id + ":" + attempt
+    staticDialog
+      ? staticDialog.id + ":" + attempt
       : viewingCatalog
         ? "notebook:" + attempt
         : "",
-    dialog?.id,
+    staticDialog?.id,
     viewingCatalog,
   );
   const wordsById = learning.words;
@@ -303,6 +311,8 @@ function App({
       .then(({ createGame }) => {
         if (disposed || !host.current) return;
         game.current = createGame(host.current, {
+          experience: experience.id,
+          dynamicTargets: (world, targets) => setRuntime({ world, targets }),
           get: () => current.current,
           paused: () => paused.current,
           questTarget: () => questTargetRef.current,
@@ -332,15 +342,16 @@ function App({
           },
           open: (entity) => {
             const p = current.current;
-            update(
-              {
-                ...p,
-                interactions: [
-                  ...new Set([...p.interactions, p.world + "-" + entity.id]),
-                ],
-              },
-              true,
-            );
+            if (!entity.id.startsWith("dyn:"))
+              update(
+                {
+                  ...p,
+                  interactions: [
+                    ...new Set([...p.interactions, p.world + "-" + entity.id]),
+                  ],
+                },
+                true,
+              );
             setSceneWord(null);
             setDialogTab("all");
             setAttempt((n) => n + 1);
@@ -498,7 +509,12 @@ function App({
   const dueCount = Object.keys(study).filter(
     (id) => !reviews[id] || reviews[id].due <= nowClock,
   ).length;
-  const hasTalkSection = !!(note || conversation || releasedDialogue);
+  const hasTalkSection = !!(
+    note ||
+    conversation ||
+    releasedDialogue ||
+    authoredMessage
+  );
   const hasVocabSection = sceneWords.length > 0 || !!word;
   const hasExerciseSection = entityExercises.length > 0;
   const sectionCount =
@@ -925,7 +941,8 @@ function App({
                       <p>
                         {learning.state === "loading"
                           ? "Đang kiểm tra học liệu…"
-                          : "Điểm này hiện chỉ để khám phá."}
+                          : (authoredMessage ??
+                            "Điểm này hiện chỉ để khám phá.")}
                       </p>
                     )
                   )}
@@ -1401,7 +1418,11 @@ function App({
             {panel === "nearby" && (
               <NearbyPanel
                 key={w.id}
-                entities={w.entities}
+                entities={
+                  runtime?.world === w.id
+                    ? w.entities.concat(runtime.targets)
+                    : w.entities
+                }
                 position={profile.position}
                 worldId={w.id}
                 interactions={profile.interactions}
