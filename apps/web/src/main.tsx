@@ -1,6 +1,5 @@
 import { ConversationCard } from "./ConversationCard.tsx";
-import { hotelConversation } from "../../../packages/language/hotel-conversation.ts";
-import { airportConversation } from "../../../packages/language/airport-conversation.ts";
+import { findConversation } from "../../../packages/language/conversation-registry.ts";
 import { NearbyPanel } from "./NearbyPanel.tsx";
 import { ExerciseCard } from "./ExerciseCard.tsx";
 import { VocabularyCard } from "./VocabularyCard.tsx";
@@ -303,12 +302,7 @@ function App() {
   const releasedDialogue = dialog
     ? learning.messages.get(dialog.id)
     : undefined;
-  const conversation =
-    dialog?.kind === "npc" && w.id === "hotel" && dialog.id === "wang"
-      ? hotelConversation
-      : releasedDialogue?.id === "airport-find-baggage-dialogue"
-        ? airportConversation
-        : undefined;
+  const conversation = findConversation(w.id, dialog, releasedDialogue?.id);
   const seenInteraction = useRef("");
   useEffect(() => {
     const key = attempt + ":" + selectedSceneWord;

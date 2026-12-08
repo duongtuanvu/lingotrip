@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import {
+  conversationStops,
+  findConversation,
+} from "../packages/language/conversation-registry.ts";
 import { hotelConversation } from "../packages/language/hotel-conversation.ts";
 import { airportConversation } from "../packages/language/airport-conversation.ts";
 import {
@@ -51,4 +55,51 @@ test("hotel check-in distinguishes a booking from a checkout and lets the learne
   assert.equal(next("greeting", "reserved"), "confirm-reservation");
   assert.equal(next("confirm-reservation", "by-name"), "name");
   assert.equal(next("confirm-reservation", "by-email"), "email");
+});
+
+test("all ten scenarios are reachable, scoped to NPCs, and have two success paths plus a retry", () => {
+  const ids = new Set<string>();
+  const locations = new Set<string>();
+  for (const stop of conversationStops) {
+    const scenario = stop.scenario;
+    const position = stop.world + "/" + stop.npc;
+    assert.ok(!ids.has(scenario.id), scenario.id);
+    assert.ok(!locations.has(position), position);
+    ids.add(scenario.id);
+    locations.add(position);
+    assert.deepEqual(validateConversation(scenario), [], scenario.id);
+    const entity = { id: stop.npc, kind: "npc" };
+    assert.equal(
+      findConversation(stop.world, entity, stop.dialogueId),
+      scenario,
+    );
+    assert.equal(
+      findConversation("courtyard", entity, stop.dialogueId),
+      undefined,
+    );
+    assert.equal(
+      findConversation(
+        stop.world,
+        { ...entity, kind: "object" },
+        stop.dialogueId,
+      ),
+      undefined,
+    );
+    if (stop.dialogueId)
+      assert.equal(findConversation(stop.world, entity), undefined);
+    const outcomes = Object.values(scenario.nodes).filter(
+      (node) => "outcome" in node,
+    );
+    assert.equal(
+      outcomes.filter((node) => node.outcome === "complete").length,
+      2,
+      scenario.id,
+    );
+    assert.equal(
+      outcomes.filter((node) => node.outcome === "retry").length,
+      1,
+      scenario.id,
+    );
+  }
+  assert.equal(ids.size, 10);
 });
