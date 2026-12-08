@@ -46,6 +46,7 @@ export type MarketQuestView = {
   canShop: boolean;
   canWrite: boolean;
   canFind: boolean;
+  canDeliver: boolean;
   postcard: boolean;
 };
 export function createMarketQuest(
@@ -128,23 +129,26 @@ export function createMarketQuest(
   if (run?.view().status === "completed") reward();
   const select = (
     world: string,
-    mode: boolean | "buy" | "write" | "find" = false,
+    mode: boolean | "buy" | "write" | "find" | "deliver" = false,
   ) =>
     chooseProceduralQuest(
       catalog.filter((q) =>
-        mode === "find"
-          ? q.kind === "find-person"
-          : mode === "write"
-            ? q.kind === "challenge"
-            : mode === "buy"
-              ? q.kind === "buy" && canShop()
-              : mode
-                ? q.kind === "conversation"
-                : q.kind !== "conversation" &&
-                  q.kind !== "buy" &&
-                  q.kind !== "challenge" &&
-                  q.kind !== "find-person" &&
-                  (q.kind !== "recover" || marketStep() === "search"),
+        mode === "deliver"
+          ? q.kind === "deliver" && canShop()
+          : mode === "find"
+            ? q.kind === "find-person"
+            : mode === "write"
+              ? q.kind === "challenge"
+              : mode === "buy"
+                ? q.kind === "buy" && canShop()
+                : mode
+                  ? q.kind === "conversation"
+                  : q.kind !== "conversation" &&
+                    q.kind !== "buy" &&
+                    q.kind !== "challenge" &&
+                    q.kind !== "find-person" &&
+                    q.kind !== "deliver" &&
+                    (q.kind !== "recover" || marketStep() === "search"),
       ),
       "market-route-" + nonce,
       {
@@ -163,24 +167,26 @@ export function createMarketQuest(
         ...(status?.status === "active"
           ? {
               next:
-                status.next?.kind === "answer"
-                  ? "Bạn hãy hoàn thành câu hỏi nhập câu tại điểm hỗ trợ."
-                  : status.next?.kind === "buy"
-                    ? "Bạn hãy mua đúng hai quả táo ở quầy của Tôn Mỹ."
-                    : status.next?.kind === "conversation"
-                      ? "Bạn hãy hoàn thành cuộc hội thoại với nhân vật."
-                      : status.next?.kind === "collect"
-                        ? "Bạn hãy nhặt chiếc túi giấy cạnh lối đi."
-                        : status.next?.kind === "give"
-                          ? "Bạn hãy mang chiếc túi giấy về cho Tiểu Hà."
-                          : status.next?.kind === "interact"
-                            ? quest?.kind === "recover"
-                              ? "Bạn hãy nói chuyện với Tiểu Hà."
-                              : quest?.kind === "find-person" &&
-                                  status.completed > 0
-                                ? "Bạn hãy gặp người có vai trò được nêu trong chỉ dẫn."
-                                : "Bạn hãy nói chuyện với người chỉ đường."
-                            : "Bạn hãy đi qua cổng được chỉ.",
+                status.next?.kind === "deliver"
+                  ? "Bạn hãy giao hai quả táo cho Trần Tú."
+                  : status.next?.kind === "answer"
+                    ? "Bạn hãy hoàn thành câu hỏi nhập câu tại điểm hỗ trợ."
+                    : status.next?.kind === "buy"
+                      ? "Bạn hãy mua đúng hai quả táo ở quầy của Tôn Mỹ."
+                      : status.next?.kind === "conversation"
+                        ? "Bạn hãy hoàn thành cuộc hội thoại với nhân vật."
+                        : status.next?.kind === "collect"
+                          ? "Bạn hãy nhặt chiếc túi giấy cạnh lối đi."
+                          : status.next?.kind === "give"
+                            ? "Bạn hãy mang chiếc túi giấy về cho Tiểu Hà."
+                            : status.next?.kind === "interact"
+                              ? quest?.kind === "recover"
+                                ? "Bạn hãy nói chuyện với Tiểu Hà."
+                                : quest?.kind === "find-person" &&
+                                    status.completed > 0
+                                  ? "Bạn hãy gặp người có vai trò được nêu trong chỉ dẫn."
+                                  : "Bạn hãy nói chuyện với người chỉ đường."
+                              : "Bạn hãy đi qua cổng được chỉ.",
             }
           : {}),
         canAccept:
@@ -203,10 +209,17 @@ export function createMarketQuest(
           status?.status !== "active" &&
           (status?.status !== "completed" || claimed) &&
           !!select(world, "find"),
+        canDeliver:
+          status?.status !== "active" &&
+          (status?.status !== "completed" || claimed) &&
+          !!select(world, "deliver"),
         postcard: claimed,
       };
     },
-    accept(world: string, mode: boolean | "buy" | "write" | "find" = false) {
+    accept(
+      world: string,
+      mode: boolean | "buy" | "write" | "find" | "deliver" = false,
+    ) {
       if (
         run?.view().status === "active" ||
         (run?.view().status === "completed" && !claimed) ||
@@ -230,6 +243,12 @@ export function createMarketQuest(
       return true;
     },
     reward,
+    canHandoff(world: string, npc: string) {
+      const next = run?.view().next;
+      return (
+        next?.kind === "deliver" && next.world === world && next.npcId === npc
+      );
+    },
     hint(world: string, npc: string) {
       const next = run?.view().next;
       if (

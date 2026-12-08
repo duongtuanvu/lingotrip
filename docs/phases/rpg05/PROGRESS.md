@@ -13,3 +13,5 @@
 - B06 nối nhiệm vụ luyện câu sân bay để dùng đúng bài có sẵn. Vẫn chưa đạt mốc 100 biến thể ở chợ.
 - B06 đã merge [PR #52](https://github.com/duongtuanvu/lingotrip/pull/52) tại `56ac81f` sau test local.
 - B07 thử hai tuyến tìm đúng NPC, tách biệt với yêu cầu chỉ đi tới đúng khu.
+- B07 đã merge qua [PR #53](https://github.com/duongtuanvu/lingotrip/pull/53) ở `5f81886` sau test local.
+- B08 nối giao táo qua chợ và Hutong; chưa đủ 100 biến thể kiểm chứng ở chợ.

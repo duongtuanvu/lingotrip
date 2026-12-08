@@ -99,6 +99,8 @@ export function openAdventureInventory(
     actionId: string,
   ) => void,
   onMarketPurchase?: (actionId: string, quantity: number) => void,
+  onMarketDelivery?: (actionId: string) => void,
+  currentWorld: () => string = () => profile.world,
 ) {
   const key = `lingotrip:rpg:inventory:${experience}:v1`;
   let durable = !!storage;
@@ -206,6 +208,22 @@ export function openAdventureInventory(
       state = { ...state, stock: result.state };
       persist();
       onMarketPurchase?.(actionId, quantity);
+      return true;
+    },
+    deliverHutongApples: () => {
+      if (experience !== "beijing" || currentWorld() !== "hutong") return false;
+      const actionId = "market-hutong-apple-delivery";
+      const result = transactInventory(state.stock, {
+        id: actionId,
+        type: "move",
+        from: "player",
+        to: "npc:hutong:chen",
+        item: { kind: "stack", item: "apple", count: 2 },
+      });
+      if (!result.ok) return false;
+      state = { ...state, stock: result.state };
+      persist();
+      onMarketDelivery?.(actionId);
       return true;
     },
     claimMarketPostcard: (rewardId: string) => {

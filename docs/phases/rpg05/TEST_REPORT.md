@@ -27,3 +27,7 @@ Unit tra release thật theo đúng sân bay/Lý Mai và kiểm loại bằng ch
 ## B07
 
 Unit và Playwright desktop/375 px: nhận nhiệm vụ, hỏi nguồn, qua cổng, xác minh chưa nhận thưởng khi mới đến, gặp đúng NPC mới hoàn thành. Người không đúng vai trò không được ghi nhận. Giữ các suite kiểm thử hồi quy hiện hành.
+
+## B08
+
+Unit xác nhận mua đúng hàng, không được giao ở sai map, đúng người nhận, chuyển quyền sở hữu hai quả, không giao lặp. Playwright desktop/375 px nhận nhiệm vụ, mua, qua cổng, giao và kiểm bưu thiếp cùng hành lý. Không có thanh toán thật.

@@ -85,6 +85,16 @@ export function createJourneySignals(experience: ExperienceId, serial: string) {
         payload: { npcId, scenarioId },
       });
     },
+    marketDelivery(actionId: string) {
+      if (experience !== "beijing" || world !== "hutong") return;
+      emit(
+        {
+          type: "PLAYER_GIVE_ITEM",
+          payload: { itemId: "apple", npcId: "chen", actionId, count: 2 },
+        },
+        actionId,
+      );
+    },
     marketPurchase(actionId: string, count: number) {
       if (experience !== "beijing" || world !== "market") return;
       emit(
