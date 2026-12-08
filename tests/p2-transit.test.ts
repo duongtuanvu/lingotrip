@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { worldById } from "../packages/core/content.ts";
-import { transitPhrases, vocabulary } from "../packages/core/vocabulary.ts";
+import {
+  diningPhrases,
+  transitPhrases,
+  vocabulary,
+} from "../packages/core/vocabulary.ts";
 import { distance, route } from "../packages/core/world.ts";
 import {
   buildRelease,
@@ -10,10 +14,10 @@ import {
 } from "../packages/language/release.ts";
 import { verifyCedictPinyin } from "../packages/language/source-validation.ts";
 
-test("24 unique transit terms have pinned Pinyin and can be read at six real reachable props", async () => {
+test("new P2 terms have pinned Pinyin and are linked to reachable props", async () => {
   const release = await buildRelease(releaseInput, "2026-12-08T00:00:00Z");
   const anchors = new Map<string, string[]>();
-  for (const word of transitPhrases) {
+  for (const word of [...transitPhrases, ...diningPhrases]) {
     assert.equal(
       vocabulary.filter((item) => item.zh === word.zh).length,
       1,
@@ -23,8 +27,9 @@ test("24 unique transit terms have pinned Pinyin and can be read at six real rea
     ids.push(word.id);
     anchors.set(word.point, ids);
   }
-  assert.equal(anchors.size, 6);
+  assert.equal(anchors.size, 12);
   assert.equal(transitPhrases.length, 24);
+  assert.equal(diningPhrases.length, 24);
   for (const [point, ids] of anchors) {
     const [scene, entity] = point.split("/");
     const world = worldById.get(scene)!;

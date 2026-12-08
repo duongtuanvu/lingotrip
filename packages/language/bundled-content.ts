@@ -1,6 +1,7 @@
 import pilot from "../../content/language/pilots/airport-baggage.learner-copy.json" with { type: "json" };
 import { chinaWorlds } from "../core/content.ts";
 import {
+  diningPhrases,
   hotelPhrases,
   transitPhrases,
   vocabulary,
@@ -12,6 +13,15 @@ import { packsById } from "./packs.ts";
 
 // Repository-authored content. Preserve IDs and do not invent exam levels.
 const contexts = new Map([
+  ...diningPhrases.map(
+    (word) =>
+      [
+        word.id,
+        word.point.startsWith("restaurant/")
+          ? "Chọn món, nói về khẩu vị và nhờ phục vụ tại quán ăn."
+          : "Chọn trái cây, rau củ, hỏi cân nặng và trả tiền ở chợ.",
+      ] as const,
+  ),
   ...hotelPhrases.map(
     (word) =>
       [word.id, "Hỏi thông tin và sử dụng dịch vụ tại khách sạn."] as const,

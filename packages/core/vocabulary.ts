@@ -5,7 +5,9 @@ import hotel from "../../content/learning/hotel-phrases.json" with { type: "json
 export const hotelPhrases = hotel;
 import transit from "../../content/learning/transit-phrases.json" with { type: "json" };
 export const transitPhrases = transit;
-const worldWords = [...beijing, ...hotel, ...transit];
+import dining from "../../content/learning/dining-phrases.json" with { type: "json" };
+export const diningPhrases = dining;
+const worldWords = [...beijing, ...hotel, ...transit, ...dining];
 
 export type Word = {
   id: string;

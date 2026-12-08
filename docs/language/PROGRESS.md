@@ -10,3 +10,7 @@ Thêm 6 từ và Bảng dịch vụ khách sạn. Tổng 77 từ / 23 điểm h�
 ## P2 · Metro và phố Đông Thành
 
 Thêm 24 từ và 6 điểm học. Tổng 101 từ / 29 điểm học. Xem [nguồn phiên âm và kiểm thử](../phases/p2-transit/TEST_REPORT.md).
+
+## P2 · Quán ăn và chợ
+
+Thêm 24 từ và 6 vật thể học. Tổng 125 từ / 23 vật thể / 12 NPC / 20 chủ đề. Thêm công cụ kiểm kê học liệu theo khu để ưu tiên đúng chỗ thiếu. Xem [kiểm thử](../phases/p2-dining/TEST_REPORT.md).

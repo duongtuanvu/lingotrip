@@ -9,10 +9,26 @@
   "height": 12,
   "infinite": false,
   "properties": [
-    { "name": "id", "type": "string", "value": "market" },
-    { "name": "title", "type": "string", "value": "Chợ khu phố" },
-    { "name": "subtitle", "type": "string", "value": "QUẦY HÀNG · PHỐ CŨ" },
-    { "name": "theme", "type": "string", "value": "market" },
+    {
+      "name": "id",
+      "type": "string",
+      "value": "market"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Chợ khu phố"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "value": "QUẦY HÀNG · PHỐ CŨ"
+    },
+    {
+      "name": "theme",
+      "type": "string",
+      "value": "market"
+    },
     {
       "name": "source",
       "type": "string",
@@ -75,7 +91,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "look", "type": "string", "value": "marketstall" }
+            {
+              "name": "look",
+              "type": "string",
+              "value": "marketstall"
+            }
           ]
         },
         {
@@ -90,7 +110,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "look", "type": "string", "value": "marketstall" }
+            {
+              "name": "look",
+              "type": "string",
+              "value": "marketstall"
+            }
           ]
         },
         {
@@ -105,14 +129,21 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Tôn Mỹ" },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Tôn Mỹ"
+            },
             {
               "name": "role",
               "type": "string",
               "value": "Người bán hàng rong"
             },
-
-            { "name": "look", "type": "string", "value": "player-moss" }
+            {
+              "name": "look",
+              "type": "string",
+              "value": "player-moss"
+            }
           ]
         },
         {
@@ -127,7 +158,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Biển khu rau quả" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển khu rau quả"
+            }
           ]
         },
         {
@@ -142,15 +177,84 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Về ngõ Hutong" },
-
-            { "name": "target", "type": "string", "value": "hutong" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Về ngõ Hutong"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "hutong"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "fruit-crate",
+          "type": "object",
+          "x": 179.2,
+          "y": 246.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Sạp trái cây"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "vegetable-crate",
+          "type": "object",
+          "x": 339.2,
+          "y": 278.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Sạp rau củ"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "market-scale",
+          "type": "object",
+          "x": 316.8,
+          "y": 328.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Cân ở quầy tính tiền"
+            }
           ]
         }
       ]
     }
   ],
-  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "../terrain.tsj"
+    }
+  ],
   "nextlayerid": 3,
-  "nextobjectid": 7
+  "nextobjectid": 10
 }
