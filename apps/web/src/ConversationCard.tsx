@@ -8,13 +8,18 @@ import {
 export function ConversationCard({
   scenario,
   npcLabel,
+  onComplete,
+  onQuest,
 }: {
   scenario: Conversation;
   npcLabel: string;
+  onComplete?: () => string | undefined;
+  onQuest?: () => void;
 }) {
   const [turn, setTurn] = useState<{
     nodeId: string;
     last?: ConversationChoice;
+    questFeedback?: string;
   }>();
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
@@ -69,8 +74,18 @@ export function ConversationCard({
                     turn.nodeId,
                     choice.id,
                   );
-                  if (selected)
-                    setTurn({ nodeId: selected.next, last: selected });
+                  if (!selected) return;
+                  const target = scenario.nodes[selected.next];
+                  if (!target) return;
+                  const questFeedback =
+                    "outcome" in target && target.outcome === "complete"
+                      ? onComplete?.()
+                      : undefined;
+                  setTurn({
+                    nodeId: selected.next,
+                    last: selected,
+                    questFeedback,
+                  });
                 }}
               >
                 <span lang="zh-Hans">{choice.zh}</span>
@@ -91,6 +106,18 @@ export function ConversationCard({
             <p className="conversation-feedback">{turn.last.feedbackVi}</p>
           )}
           <p>{node.summaryVi}</p>
+          {turn.questFeedback && (
+            <>
+              <p className="quest-reward" role="status">
+                {turn.questFeedback}
+              </p>
+              {onQuest && (
+                <button type="button" onClick={onQuest}>
+                  Xem nhiệm vụ
+                </button>
+              )}
+            </>
+          )}
           <button
             className="primary"
             type="button"

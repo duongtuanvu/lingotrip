@@ -1,3 +1,11 @@
+import { QuestPanel } from "./QuestPanel.tsx";
+import { loadQuests, saveQuests } from "./quest-save.ts";
+import {
+  finishQuestGoal,
+  selectQuest,
+  nextGoal,
+  type QuestProgress,
+} from "../../../packages/language/quests.ts";
 import { ConversationCard } from "./ConversationCard.tsx";
 import { findConversation } from "../../../packages/language/conversation-registry.ts";
 import { NearbyPanel } from "./NearbyPanel.tsx";
@@ -35,6 +43,7 @@ type Panel =
   | "settings"
   | "nearby"
   | "vocabulary"
+  | "quests"
   | "map"
   | "bag";
 function ClayPortrait({
@@ -69,6 +78,7 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
     profile:
       "M20 21H4v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2ZM12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8Z",
     journal: "M4 19V5a2 2 0 0 1 2-2h13v17H7a3 3 0 0 0-3 1m3-5h12M8 7h7m-7 4h5",
+    quest: "M7 3h10v18l-5-3-5 3V3Zm3 6h4m-4 4h4",
     settings: "M5 6h14M5 12h14M5 18h14M9 4v4m6 2v4M9 16v4",
     full: "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5",
     close: "m6 6 12 12M18 6 6 18",
@@ -141,6 +151,14 @@ function App() {
     [notice, setNotice] = useState(""),
     [storageOk, setStorageOk] = useState(true),
     [stick, setStick] = useState<Point>({ x: 0, y: 0 });
+  const [quests, setQuests] = useState(loadQuests);
+  const [questStorage, setQuestStorage] = useState(true);
+  const questRef = useRef(quests);
+  function keepQuests(progress: QuestProgress) {
+    questRef.current = progress;
+    setQuests(progress);
+    setQuestStorage(saveQuests(progress));
+  }
   const [study, setStudy] = useState<Study>(loadStudy);
   const [studyFilter, setStudyFilter] = useState<
     "all" | "saved" | "review" | "mastered"
@@ -285,6 +303,7 @@ function App() {
       previous.current = document.activeElement as HTMLElement;
       el.showModal();
     }
+    if (panel && el?.open) el.scrollTop = 0;
     if (!panel && !dialog && el?.open) {
       el.close();
       previous.current?.focus();
@@ -303,6 +322,25 @@ function App() {
     ? learning.messages.get(dialog.id)
     : undefined;
   const conversation = findConversation(w.id, dialog, releasedDialogue?.id);
+  const goal = nextGoal(quests);
+  function creditQuest() {
+    if (!dialog || !conversation) return;
+    const done = finishQuestGoal(questRef.current, {
+      world: w.id,
+      npc: dialog.id,
+      scenarioId: conversation.id,
+      outcome: "complete",
+    });
+    if (!done) return;
+    keepQuests(done.progress);
+    return done.reward
+      ? "Bạn đã hoàn thành tuyến và nhận huy hiệu “" + done.reward + "”."
+      : "Bạn đã hoàn thành " +
+          done.count +
+          "/" +
+          done.total +
+          " mục tiêu của tuyến.";
+  }
   const seenInteraction = useRef("");
   useEffect(() => {
     const key = attempt + ":" + selectedSceneWord;
@@ -526,6 +564,14 @@ function App() {
           <span className="touch-tip">Chạm bản đồ để di chuyển</span>
         </div>
         <div className="tools">
+          <button
+            type="button"
+            disabled={!loaded}
+            className="quests-tool"
+            onClick={() => setPanel("quests")}
+          >
+            <Icon name="quest" /> <span>Nhiệm vụ</span>
+          </button>
           <button type="button" onClick={() => setPanel("journal")}>
             <Icon name="journal" /> <span>Nhật ký</span>
           </button>
@@ -543,6 +589,22 @@ function App() {
           </button>
         </div>
       </footer>
+      {goal && (
+        <button
+          type="button"
+          className="quest-tracker"
+          onClick={() => setPanel("quests")}
+        >
+          <Icon name="quest" size={17} />
+          <span>
+            <strong>
+              {goal.route.title} ({goal.index}/{goal.route.goals.length})
+            </strong>{" "}
+            {goal.goal.text}
+          </span>
+          <Icon name="arrow" size={16} />
+        </button>
+      )}
       <div className="footnote">
         <span>
           <Icon name={storageOk ? "check" : "sun"} size={15} />{" "}
@@ -583,6 +645,11 @@ function App() {
                 key={conversation.id + ":" + attempt}
                 scenario={conversation}
                 npcLabel={dialog.role || "Nhân viên"}
+                onComplete={creditQuest}
+                onQuest={() => {
+                  close();
+                  setPanel("quests");
+                }}
               />
             )}
             {releasedDialogue ? (
@@ -784,6 +851,16 @@ function App() {
               phải giá hoặc tiền thật.
             </p>
           </>
+        )}
+        {panel === "quests" && (
+          <QuestPanel
+            progress={quests}
+            world={w.id}
+            ready={ready}
+            storageOk={questStorage}
+            onGuide={interact}
+            onSelect={(id) => keepQuests(selectQuest(questRef.current, id))}
+          />
         )}
         {panel === "map" && (
           <>
