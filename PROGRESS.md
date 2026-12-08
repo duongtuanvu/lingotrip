@@ -16,3 +16,7 @@ Checkpoint B: đã tích hợp đồ họa Bắc Kinh hiện đại được duy
 ## Điều chỉnh luồng học liệu
 
 Bỏ Language Quality Gate, phục hồi 71 từ P2 và bài sân bay qua API. P2 vẫn IN_PROGRESS; audit ngôn ngữ không chặn phát hành. Không tự gán cấp HSK hoặc audio. Chưa deploy.
+
+## FIX-01 · Kiểm thử nền tảng học liệu
+
+Sau PR #14, bổ sung kiểm thử từ giao diện tới Worker đóng gói thật. Bộ test không dùng API giả này kiểm tra 71 từ qua 10 khu, hội thoại/bài tập sân bay và lưu Sổ từ sau reload. Test liên kết độc lập kiểm đủ 22 điểm học hiện có. Xem [báo cáo FIX-01](docs/phases/fix-01/TEST_REPORT.md). Không thêm gate; P2 chưa hoàn thành.

@@ -19,6 +19,7 @@
     "format:check": "prettier --check apps packages content tests scripts",
     "test": "node --test tests/*.test.ts",
     "test:e2e": "playwright test",
+    "test:e2e:worker": "playwright test --config playwright.worker.config.ts --output test-results/worker",
     "validate": "node scripts/validate-content.ts",
     "db:local": "wrangler d1 migrations apply lingotrip-local --local",
     "worker:local": "wrangler dev --local --port 8787",
