@@ -1,3 +1,5 @@
+import { ListeningDisclosure } from "./ListeningDisclosure.tsx";
+import { LocalListening } from "./LocalListening.tsx";
 import { PracticePanel } from "./PracticePanel.tsx";
 import { QuestPanel } from "./QuestPanel.tsx";
 import { loadQuests, saveQuests } from "./quest-save.ts";
@@ -656,16 +658,28 @@ function App() {
               />
             )}
             {releasedDialogue ? (
-              <ol>
-                {releasedDialogue.payload.turns.map((turn, i) => (
-                  <li key={i}>
-                    <b>{turn.speaker}</b>{" "}
-                    <span lang={releasedDialogue.locale}>{turn.text}</span>
-                    <br />
-                    <small>{turn.translationVi}</small>
-                  </li>
-                ))}
-              </ol>
+              <>
+                <ol>
+                  {releasedDialogue.payload.turns.map((turn, i) => (
+                    <li key={i}>
+                      <b>{turn.speaker}</b>{" "}
+                      <span lang={releasedDialogue.locale}>{turn.text}</span>
+                      <br />
+                      <small>{turn.translationVi}</small>
+                    </li>
+                  ))}
+                </ol>
+                <ListeningDisclosure title="Nghe đoạn hội thoại mẫu">
+                  <LocalListening
+                    key={releasedDialogue.id + "@" + releasedDialogue.version}
+                    text={releasedDialogue.payload.turns
+                      .map((turn) => turn.text)
+                      .join(" ")}
+                    locale={releasedDialogue.locale}
+                    label="hội thoại mẫu"
+                  />
+                </ListeningDisclosure>
+              </>
             ) : (
               !word &&
               !conversation && (

@@ -52,3 +52,7 @@ Ba tuyến có 10 mục tiêu gắn với hội thoại P3, dẫn qua cổng đ�
 ## P5 · Luyện tập và ghi nhớ
 
 Sổ từ có buổi ôn ngắt quãng, thẻ ghi nhớ, luyện đọc/nghe, chọn bản dịch, xếp câu và chơi lại tình huống P3. Lịch riêng trên trình duyệt, không đổi tiến độ P2/P4. Xem [tiến độ P5](docs/phases/p5/PROGRESS.md).
+
+## P6 · Âm thanh và phát âm
+
+Nghe từ có tốc độ chuẩn/chậm, bổ sung nghe câu ví dụ và hội thoại, dừng phát khi đổi lượt. Giữ các bản thu có ghi công và chỉ dùng giọng đọc cục bộ khi không có bản thu. Xem [tiến độ P6](docs/phases/p6/PROGRESS.md).

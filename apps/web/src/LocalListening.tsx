@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { claimPlayback, releasePlayback } from "./playback-focus.ts";
 import { findLocalVoice } from "./local-voice.ts";
 
 type Reading = "normal" | "slow";
@@ -6,21 +7,26 @@ type Reading = "normal" | "slow";
 export function LocalListening({
   text,
   locale,
+  label = "từ",
   onStarted,
 }: {
   text: string;
   locale: string;
+  label?: string;
   onStarted?: () => void;
 }) {
   const [playing, setPlaying] = useState<Reading | null>(null);
   const [problem, setProblem] = useState("");
   const current = useRef<SpeechSynthesisUtterance | null>(null);
+  const token = useRef(Symbol("local speech"));
 
   useEffect(() => {
     const engine = window.speechSynthesis;
+    const id = token.current;
     const stop = () => {
       if (!current.current) return;
       current.current = null;
+      releasePlayback(id);
       engine?.cancel();
     };
     const onPageHide = () => {
@@ -40,7 +46,7 @@ export function LocalListening({
       document.removeEventListener("visibilitychange", onVisibility);
       stop();
     };
-  }, []);
+  }, [text, locale]);
 
   function play(rate: Reading) {
     const engine = window.speechSynthesis;
@@ -51,6 +57,7 @@ export function LocalListening({
     }
     if (current.current) {
       current.current = null;
+      releasePlayback(token.current);
       engine.cancel();
       setPlaying(null);
       if (playing === rate) return;
@@ -63,6 +70,12 @@ export function LocalListening({
       );
       return;
     }
+    claimPlayback(token.current, () => {
+      if (!current.current) return;
+      current.current = null;
+      engine.cancel();
+      setPlaying(null);
+    });
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.voice = voice;
     utterance.lang = voice.lang;
@@ -70,6 +83,7 @@ export function LocalListening({
     const done = (failed: boolean) => {
       if (current.current !== utterance) return;
       current.current = null;
+      releasePlayback(token.current);
       setPlaying(null);
       if (failed)
         setProblem(
@@ -98,14 +112,18 @@ export function LocalListening({
           aria-pressed={playing === "normal"}
           onClick={() => play("normal")}
         >
-          {playing === "normal" ? "Dừng đọc" : "Nghe từ"}
+          {playing === "normal" ? "Dừng đọc" : "Nghe " + label}
         </button>
         <button
           type="button"
           aria-pressed={playing === "slow"}
           onClick={() => play("slow")}
         >
-          {playing === "slow" ? "Dừng đọc chậm" : "Nghe chậm"}
+          {playing === "slow"
+            ? "Dừng đọc chậm"
+            : label === "từ"
+              ? "Nghe chậm"
+              : "Nghe chậm " + label}
         </button>
       </div>
       {problem && (

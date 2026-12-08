@@ -1,3 +1,5 @@
+import { ListeningDisclosure } from "./ListeningDisclosure.tsx";
+import { RecordedListening } from "./RecordedListening.tsx";
 import { LocalListening } from "./LocalListening.tsx";
 import type { LessonWord } from "./released-language.ts";
 import { useState } from "react";
@@ -51,19 +53,24 @@ export function VocabularyCard({
           Hiện nghĩa
         </label>
       </div>
-      {word.audio.length === 0 && (
-        <LocalListening key={word.id} text={word.zh} locale={word.locale} />
+      <RecordedListening
+        key={word.id}
+        audio={word.audio}
+        text={word.zh}
+        locale={word.locale}
+        label="Bản đọc chuẩn"
+      />
+      {word.example && (
+        <ListeningDisclosure title="Luyện nghe câu ví dụ">
+          <LocalListening
+            key={word.example}
+            text={word.example}
+            locale={word.locale}
+            label="câu ví dụ"
+          />
+        </ListeningDisclosure>
       )}
       <div className="word-actions">
-        {word.audio.map((a) => (
-          <audio
-            key={a.path}
-            controls
-            preload="none"
-            src={a.path}
-            aria-label={a.rate === "slow" ? "Bản đọc chậm" : "Bản đọc chuẩn"}
-          />
-        ))}
         <button type="button" onClick={onSave}>
           {entry?.saved ? "Bỏ lưu" : "Lưu từ"}
         </button>
