@@ -89,3 +89,49 @@ test("going through the correct portal before asking and cancelled tasks do not 
   assert.equal(p.view("hutong").status, "cancelled");
   assert.equal(rewards, 0);
 });
+
+test("the available paper bag selects the recovery mechanism and its transactions finish the quest", () => {
+  const session = "recovery-test";
+  const bus = createJourneySignals("beijing", session);
+  const profile = fresh("market");
+  let stock: InventoryState | undefined;
+  const inventory = openAdventureInventory(
+    profile,
+    "beijing",
+    undefined,
+    (state) => {
+      stock = state;
+    },
+    bus.marketAction,
+  )!;
+  const quest = createMarketQuest(
+    undefined,
+    () => session,
+    inventory.claimMarketPostcard,
+    () => {},
+    () => inventory.loadMarket().step,
+  );
+  bus.subscribe(quest.observe);
+  bus.visit("market", profile.position);
+  assert.ok(inventory.advanceMarket("search"));
+  assert.ok(quest.accept("market"));
+  assert.match(quest.view("market").instruction || "", /túi giấy.*Tiểu Hà/);
+  bus.interact("dyn:market-helper");
+  assert.match(quest.view("market").next || "", /nhặt chiếc túi giấy/);
+  assert.ok(inventory.advanceMarket("return"));
+  assert.match(quest.view("market").next || "", /mang chiếc túi giấy/);
+  assert.ok(inventory.advanceMarket("done"));
+  assert.equal(quest.view("market").status, "completed");
+  assert.equal(
+    inspectInventory(stock!).filter(({ line }) => line.item === "postcard")
+      .length,
+    1,
+  );
+  assert.equal(inventory.advanceMarket("done"), false);
+  assert.ok(quest.reward());
+  assert.equal(
+    inspectInventory(stock!).filter(({ line }) => line.item === "postcard")
+      .length,
+    1,
+  );
+});

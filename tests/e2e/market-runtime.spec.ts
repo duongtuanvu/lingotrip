@@ -285,3 +285,57 @@ test("a market quest resumes after asking directions and grants one postcard onl
     page.getByText("Bưu thiếp khu phố", { exact: true }),
   ).toHaveCount(1);
 });
+
+test("recovery quest uses the genuine bag pickup and handoff, then awards one postcard", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
+  const helper = page.getByRole("button", { name: "Tiểu Hà", exact: true });
+  await nearby(page).click();
+  await helper.click();
+  await expect(page.getByRole("dialog")).toContainText("tìm chiếc túi giấy");
+  await close(page);
+  await quests.click();
+  const local = page.getByRole("region", { name: "Nhiệm vụ quanh đây" });
+  await local.getByRole("button", { name: "Nhận nhiệm vụ quanh đây" }).click();
+  await expect(local).toContainText("túi giấy");
+  await close(page);
+  await nearby(page).click();
+  await helper.click();
+  await expect(
+    page.getByRole("region", { name: "Chỉ dẫn nhiệm vụ" }),
+  ).toContainText("mang lại cho tôi");
+  await close(page);
+  await nearby(page).click();
+  await page
+    .getByRole("button", { name: "Túi giấy của quầy", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("Bạn đã nhặt được");
+  await close(page);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  await nearby(page).click();
+  await helper.click();
+  await expect(page.getByRole("dialog")).toContainText("Cảm ơn bạn");
+  await close(page);
+  await quests.click();
+  await expect(local).toContainText("nhận một bưu thiếp khu phố");
+  await close(page);
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  await expect(
+    page.getByText("Bưu thiếp khu phố", { exact: true }),
+  ).toHaveCount(1);
+  await expect(
+    page.getByText("Túi giấy của quầy", { exact: true }),
+  ).toHaveCount(0);
+});

@@ -10,8 +10,24 @@ import {
 } from "../../../packages/core/world.ts";
 
 export type MarketStep = "idle" | "search" | "return" | "done";
-const helper = "dyn:market-helper";
-const bag = "dyn:market-paper-bag";
+export const marketBagActors = {
+  helper: {
+    id: "dyn:market-helper",
+    kind: "npc",
+    x: 8.65,
+    y: 8.8,
+    label: "Tiểu Hà",
+  },
+  bag: {
+    id: "dyn:market-paper-bag",
+    kind: "object",
+    x: 6.7,
+    y: 9.9,
+    label: "Túi giấy của quầy",
+  },
+} as const satisfies Record<string, Entity>;
+const helper = marketBagActors.helper.id;
+const bag = marketBagActors.bag.id;
 const key = "lingotrip:rpg:market:beijing:v1";
 
 export function readMarketStep(value: unknown): MarketStep {
@@ -41,11 +57,9 @@ export function createMarketPilot(
   function npc(stage: MarketStep): RuntimeEntity {
     return {
       ...base,
-      id: helper,
-      kind: "npc",
+      ...marketBagActors.helper,
       asset: "npc",
-      label: "Tiểu Hà",
-      ...(stage === "return" ? { x: 8.6, y: 11.3 } : { x: 8.65, y: 8.8 }),
+      ...(stage === "return" ? { x: 8.6, y: 11.3 } : {}),
       emotion: stage === "return" ? "happy" : "concerned",
       speech:
         stage === "return"
@@ -57,14 +71,10 @@ export function createMarketPilot(
   function revealBag(player: Point) {
     return registry.spawn({
       ...base,
-      id: bag,
-      kind: "object",
+      ...marketBagActors.bag,
       asset: "paper-bag",
-      label: "Túi giấy của quầy",
-      x: 6.7,
-      y: 9.9,
       // Don't put a new collider under a player restored from an older save.
-      solid: distance(player, { x: 6.7, y: 9.9 }) >= 0.6,
+      solid: distance(player, marketBagActors.bag) >= 0.6,
     });
   }
   if (step === "search") revealBag(actor);

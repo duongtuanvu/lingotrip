@@ -14,3 +14,7 @@ Tài nguyên trong unit là fixture kiểm thử, không tuyên bố có thêm h
 Chợ → Hutong và Hutong → chợ dùng NPC/cổng thực đã có. Nhận nhiệm vụ trong **Nhiệm vụ quanh đây**, gặp đúng người để thấy chỉ dẫn rồi đi qua đúng cổng. Bộ chọn dùng seed; pilot hiện chỉ có một tuyến đủ điều kiện tại mỗi điểm xuất phát, không gọi đó là đa dạng ngẫu nhiên. Trạng thái chạy được lưu versioned, xác thực evidence đúng scope và giữ thứ tự qua reload. Từng tuyến tặng một bưu thiếp vào Hành lý; ledger từ chối nhận lặp khi lưu lại, refresh hoặc đổi map.
 
 B02 dùng hai chỉ dẫn tiếng Việt do dự án biên soạn cho bản đồ hư cấu, không thêm bài đánh giá tiếng Trung, không đồng bộ và không chặn khám phá thông thường.
+
+## B03 — Tìm và trả chiếc túi giấy của quầy
+
+Khi Tiểu Hà đã nhờ tìm túi và túi còn trên bản đồ, bộ chọn ưu tiên cơ chế tìm–trả. NPC và vật thể dùng cùng định danh, vị trí và nhãn từ pilot, không tạo bản sao. Mục tiêu nhận đúng hành động nhặt và giao qua kho đồ, đối chiếu cả ID instance và người nhận. Tải lại sau khi nhặt vẫn nhận đúng tiến độ và chỉ có một bưu thiếp. Nếu túi đã được nhặt hoặc trả trước khi nhận, không đề nghị nhiệm vụ này. Hai tuyến hỏi đường vẫn có thể chơi.

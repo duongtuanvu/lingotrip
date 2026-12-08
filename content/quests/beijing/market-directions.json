@@ -18,5 +18,16 @@
     "kind": "directions",
     "portal": "marketside",
     "hint": "Bạn muốn tới chợ địa phương à? Bạn hãy đi qua lối có biển «Đi chợ địa phương» ở ngõ này nhé."
+  },
+  {
+    "id": "market-lost-paper-bag",
+    "version": 1,
+    "world": "market",
+    "npc": "dyn:market-helper",
+    "skill": "recover",
+    "kind": "recover",
+    "prop": "dyn:market-paper-bag",
+    "item": "paperBag",
+    "hint": "Bạn hãy nhặt chiếc túi giấy cạnh lối đi rồi mang lại cho tôi nhé."
   }
 ]
