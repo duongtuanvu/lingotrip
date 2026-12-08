@@ -35,3 +35,7 @@ Unit xác nhận mua đúng hàng, không được giao ở sai map, đúng ngư
 ## B09
 
 Playwright khôi phục đúng bản localStorage ở giữa hai lần ghi: chuyển quyền sở hữu táo đã ghi, nhật ký vẫn ở bước chờ giao, bưu thiếp chưa ghi. Tải lại trên desktop/375 px phải khép nhiệm vụ, cấp đúng một bưu thiếp và không lấy thêm táo. Không kiểm thử iPhone thật.
+
+## B10
+
+Unit kiểm tra đúng điểm, sai khu, không nhận bằng chứng cùng phiếu lần hai; Playwright desktop/375 px kiểm tra loại bỏ điểm sai, lấy phiếu đúng, tải lại và lấy phiếu tiếp theo trước khi thưởng.

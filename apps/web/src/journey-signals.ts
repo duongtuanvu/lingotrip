@@ -87,6 +87,17 @@ export function createJourneySignals(experience: ExperienceId, serial: string) {
         payload: { npcId, scenarioId },
       });
     },
+    marketCollect(payload: {
+      count: number;
+      itemId: string;
+      actionId: string;
+      instanceId: string;
+    }) {
+      if (experience !== "beijing" || world !== "market") return;
+      // A cancelled quest may be restarted in this same visit. Stock ownership
+      // remains idempotent; a new verified interaction can advance the new run.
+      emit({ type: "PLAYER_COLLECT_ITEM", payload });
+    },
     marketDelivery(actionId: string) {
       const {
         world: destination,

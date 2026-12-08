@@ -3,6 +3,7 @@ import {
   marketAppleOffer,
   marketAppleStock,
 } from "./market-shop.ts";
+import { marketCollectable } from "./market-collectables.ts";
 import { marketQuestRewardIds } from "./market-quest.ts";
 import type { ExperienceId } from "../../../packages/core/experiences.ts";
 import {
@@ -213,6 +214,42 @@ export function openAdventureInventory(
       persist();
       onMarketPurchase?.(actionId, quantity);
       return true;
+    },
+    collectMarketVoucher: (point: string) => {
+      if (experience !== "beijing" || currentWorld() !== "market") return;
+      const token = marketCollectable(point);
+      if (!token) return;
+      const actionId = "collect-" + token.instanceId;
+      const result = transactInventory(state.stock, {
+        id: actionId,
+        type: "grant",
+        line: {
+          kind: "instance",
+          owner: "player",
+          instanceId: token.instanceId,
+          item: token.item,
+        },
+      });
+      if (result.ok) {
+        state = { ...state, stock: result.state };
+        persist();
+      } else if (
+        result.reason !== "duplicate" ||
+        !state.stock.lines.some(
+          (line) =>
+            line.kind === "instance" &&
+            line.owner === "player" &&
+            line.item === token.item &&
+            line.instanceId === token.instanceId,
+        )
+      )
+        return;
+      return {
+        count: 1,
+        itemId: token.item,
+        instanceId: token.instanceId,
+        actionId,
+      };
     },
     committedHutongAppleDelivery: () => {
       const receipt = marketAppleDelivery;

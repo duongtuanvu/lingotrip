@@ -42,3 +42,7 @@ Mua hai quả táo ở quầy của Tôn Mỹ, đi qua cổng về ngõ Hutong r
 ## B09 – Giao táo qua gián đoạn
 
 Khi khởi tạo cảnh đến đúng khu, chỉ phát lại biên nhận từ kho đồ local còn bền vững nếu sổ giao dịch có chính mã chuyển táo và người nhận đang sở hữu đúng hai quả. Nhật ký phải thật sự chờ bước giao đúng người; đường qua cổng vẫn được kiểm tra. Không mua/giao lại và không cấp quà ngoài ledger hiện tại.
+
+## B10 – Thu gom từ hai điểm ở chợ
+
+Tôn Mỹ giao nhiệm vụ lấy một phiếu thử trái cây và một phiếu đóng gói đã dành sẵn. Compiler nhận danh sách điểm tương tác và kiểm tra đường đi, vật phẩm hợp lệ và định danh không trùng. Mỗi điểm chỉ có nút lấy khi đúng bước; kho lưu từng phiếu riêng và ngăn cấp trùng.

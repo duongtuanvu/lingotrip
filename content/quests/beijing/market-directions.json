@@ -105,5 +105,15 @@
     "item": "apple",
     "quantity": 2,
     "hint": "Bạn hãy mua hai quả táo ở quầy của tôi, rồi đi qua lối về ngõ Hutong để giao táo cho Trần Tú."
+  },
+  {
+    "id": "market-collect-two-vouchers",
+    "version": 1,
+    "world": "market",
+    "npc": "sun",
+    "skill": "collect-items",
+    "kind": "collect-items",
+    "props": ["fruit-sample", "packing-station"],
+    "hint": "Bạn hãy lấy một phiếu thử trái cây ở bàn thử vị trái cây, rồi lấy một phiếu đóng gói ở bàn đóng gói. Hai phiếu này được dành sẵn cho bạn."
   }
 ]

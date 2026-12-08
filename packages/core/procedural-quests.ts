@@ -25,6 +25,7 @@ type CandidateBase = {
 export type QuestCandidate = CandidateBase &
   (
     | { kind: "recover"; prop: string; item: keyof typeof recoveryNames }
+    | { kind: "collect-items"; props: readonly string[] }
     | { kind: "buy"; item: keyof typeof shoppingUnits; quantity: number }
     | { kind: "directions"; portal: string }
     | { kind: "challenge"; exercise: string }
@@ -46,6 +47,7 @@ type Objective =
       itemId: string;
       instanceId: string;
       npcId?: string;
+      source?: string;
     }
   | {
       kind: "buy";
@@ -81,6 +83,12 @@ export type QuestResources = {
     Record<
       string,
       Readonly<{ item: string; instanceId: string; directPickup?: true }>
+    >
+  >;
+  collectables?: Readonly<
+    Record<
+      string,
+      Readonly<{ item: string; instanceId: string; label: string }>
     >
   >;
   exercises: Readonly<Record<string, readonly string[]>>;
@@ -192,6 +200,44 @@ export function buildQuestCatalog(
       instruction = provision.directPickup
         ? `Bạn hãy tìm ${recoveryNames[item]} cạnh lối đi và mang món đồ ấy đến cho ${npc.label}.`
         : `Bạn hãy tìm ${recoveryNames[item]} gần ${found.label.toLocaleLowerCase("vi-VN")} rồi mang món đồ ấy đến cho ${npc.label}.`;
+    } else if (
+      raw.kind === "collect-items" &&
+      Array.isArray(raw.props) &&
+      raw.props.length >= 2 &&
+      raw.props.length <= 5 &&
+      new Set(raw.props).size === raw.props.length
+    ) {
+      const named: string[] = [];
+      const instances = new Set<string>();
+      for (const prop of raw.props) {
+        const point = actorId(prop)
+          ? targets.find((e) => e.id === prop && e.kind === "object")
+          : undefined;
+        const provision =
+          point && resources.collectables?.[ownerKey(world.id, point.id)];
+        if (
+          !point?.label ||
+          !reachable(world, point) ||
+          !provision?.label ||
+          !isKey(provision.item.toLowerCase()) ||
+          !isKey(provision.instanceId) ||
+          instances.has(provision.instanceId)
+        )
+          break;
+        instances.add(provision.instanceId);
+        objectives.push({
+          kind: "collect",
+          world: world.id,
+          source: point.id,
+          itemId: provision.item,
+          instanceId: provision.instanceId,
+        });
+        named.push(
+          `${provision.label} tại ${point.label.toLocaleLowerCase("vi-VN")}`,
+        );
+      }
+      if (named.length !== raw.props.length) continue;
+      instruction = `Bạn hãy nói chuyện với ${npc.label} rồi lần lượt lấy ${named.join(", sau đó lấy ")}.`;
     } else if (
       raw.kind === "buy" &&
       typeof raw.item === "string" &&
