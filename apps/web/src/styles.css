@@ -2021,3 +2021,29 @@ form input,
     animation: none !important;
   }
 }
+
+.inventory-items {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.inventory-items li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.inventory-items img {
+  width: 30px;
+  height: 34px;
+  object-fit: contain;
+}
+.inventory-items small {
+  display: block;
+  color: var(--ink-muted);
+}

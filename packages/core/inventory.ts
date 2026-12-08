@@ -1,3 +1,4 @@
+import { authoredDynamicOwners } from "./inventory-owners.ts";
 import { canStand } from "./world.ts";
 import { isBeijingWorld, worldById } from "./content.ts";
 import { readProfile } from "./profile.ts";
@@ -160,6 +161,7 @@ export function inventoryOwner(
     return false;
   return (
     kind === "ground" ||
+    (journey === "beijing" && authoredDynamicOwners.has(String(value))) ||
     world.entities.some((e) => e.kind === "npc" && e.id === entityId)
   );
 }

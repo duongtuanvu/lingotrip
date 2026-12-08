@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import type { ExperienceId } from "../../../packages/core/experiences.ts";
-import { createMarketPilot, marketPilotStorage } from "./market-pilot.ts";
+import { createMarketPilot, type MarketStep } from "./market-pilot.ts";
 import { renderRuntimeEntity } from "./runtime-entity-art.ts";
 import { worldHit, type WorldHit } from "./world-hit.ts";
 import {
@@ -34,6 +34,10 @@ import { avatars, type Profile } from "../../../packages/core/profile.ts";
 
 type Hooks = {
   experience: ExperienceId;
+  inventory?: {
+    loadMarket: () => unknown;
+    advanceMarket: (step: MarketStep) => boolean;
+  };
   dynamicTargets?: (world: string, targets: Entity[]) => void;
   get: () => Profile;
   move: (p: Point) => void;
@@ -103,14 +107,6 @@ const modernProps: Record<string, string> = {
 };
 export function createGame(parent: HTMLElement, hooks: Hooks) {
   let scene!: SceneWithHooks;
-  function pilotStorage() {
-    try {
-      return marketPilotStorage(window.localStorage);
-    } catch {
-      return marketPilotStorage(undefined);
-    }
-  }
-  const pilot = pilotStorage();
   class Trip extends Phaser.Scene {
     private world!: World;
     private player!: Phaser.GameObjects.Image;
@@ -282,11 +278,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         ? { ...map, entities: map.entities.filter(actionable) }
         : map;
       this.runtime =
-        hooks.experience === "beijing" && map.id === "market"
+        hooks.experience === "beijing" && map.id === "market" && hooks.inventory
           ? createMarketPilot(
               this.world,
-              pilot.load(),
-              pilot.save,
+              hooks.inventory.loadMarket(),
+              hooks.inventory.advanceMarket,
               hooks.get().position,
             )
           : undefined;

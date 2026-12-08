@@ -9,12 +9,12 @@ import {
   type World,
 } from "../../../packages/core/world.ts";
 
-type Step = "idle" | "search" | "return" | "done";
+export type MarketStep = "idle" | "search" | "return" | "done";
 const helper = "dyn:market-helper";
 const bag = "dyn:market-paper-bag";
 const key = "lingotrip:rpg:market:beijing:v1";
 
-export function readMarketStep(value: unknown): Step {
+export function readMarketStep(value: unknown): MarketStep {
   if (typeof value !== "object" || value === null) return "idle";
   const data = value as Record<string, unknown>;
   return data.version === 1 &&
@@ -28,13 +28,13 @@ export function readMarketStep(value: unknown): Step {
 export function createMarketPilot(
   world: World,
   initial: unknown,
-  save: (step: Step) => void,
+  save: (step: MarketStep) => boolean | void,
   actor: Point = world.spawn,
 ) {
   const registry = new RuntimeEntities("beijing", world, ["npc", "paper-bag"]);
   let step = readMarketStep(initial);
   const base = { visible: true, solid: false, interactive: true };
-  function npc(stage: Step): RuntimeEntity {
+  function npc(stage: MarketStep): RuntimeEntity {
     return {
       ...base,
       id: helper,
@@ -70,23 +70,38 @@ export function createMarketPilot(
     if (!row) return;
     let message = row.speech;
     if (entity.id === helper && step === "idle" && revealBag(player)) {
+      if (save("search") === false) {
+        registry.despawn(bag);
+        return {
+          ...entity,
+          message: "Bạn chưa thể nhận lời nhờ này. Hãy thử lại sau.",
+        };
+      }
       step = "search";
-      save(step);
       message =
         "Bạn hãy tìm chiếc túi giấy gần lối đi và mang nó về quầy giúp tôi nhé.";
     } else if (entity.id === bag && step === "search") {
+      if (save("return") === false)
+        return {
+          ...entity,
+          message:
+            "Bạn chưa thể cất chiếc túi giấy vào hành lý. Hãy thử lại sau.",
+        };
       step = "return";
       registry.despawn(bag);
       registry.update(helper, npc(step));
       message =
         "Bạn đã nhặt được một chiếc túi giấy. Bạn hãy mang chiếc túi này đến cho Tiểu Hà.";
-      save(step);
     } else if (entity.id === helper && step === "return") {
+      if (save("done") === false)
+        return {
+          ...entity,
+          message: "Tiểu Hà chưa nhận được chiếc túi giấy. Bạn hãy thử lại.",
+        };
       message =
         "Cảm ơn bạn đã mang chiếc túi giấy về quầy. Tôi có thể đóng gói trái cây cho khách rồi!";
       step = "done";
       registry.despawn(helper);
-      save(step);
     }
     return { ...entity, message };
   }
@@ -104,7 +119,7 @@ export function marketPilotStorage(
   }
   return {
     load: () => state,
-    save: (step: Step) => {
+    save: (step: MarketStep) => {
       state = { version: 1, experience: "beijing", world: "market", step };
       try {
         storage?.setItem(key, JSON.stringify(state));
