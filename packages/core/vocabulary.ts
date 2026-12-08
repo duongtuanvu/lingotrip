@@ -3,7 +3,9 @@ import beijing from "../../content/learning/beijing-vocabulary.json" with { type
 
 import hotel from "../../content/learning/hotel-phrases.json" with { type: "json" };
 export const hotelPhrases = hotel;
-const worldWords = [...beijing, ...hotel];
+import transit from "../../content/learning/transit-phrases.json" with { type: "json" };
+export const transitPhrases = transit;
+const worldWords = [...beijing, ...hotel, ...transit];
 
 export type Word = {
   id: string;

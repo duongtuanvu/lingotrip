@@ -9,14 +9,26 @@
   "height": 11,
   "infinite": false,
   "properties": [
-    { "name": "id", "type": "string", "value": "dongzhimen" },
-    { "name": "title", "type": "string", "value": "Ga Đông Trực Môn" },
+    {
+      "name": "id",
+      "type": "string",
+      "value": "dongzhimen"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Ga Đông Trực Môn"
+    },
     {
       "name": "subtitle",
       "type": "string",
       "value": "AIRPORT EXPRESS · DONGZHIMEN"
     },
-    { "name": "theme", "type": "string", "value": "metro" },
+    {
+      "name": "theme",
+      "type": "string",
+      "value": "metro"
+    },
     {
       "name": "source",
       "type": "string",
@@ -78,7 +90,13 @@
           "point": true,
           "rotation": 0,
           "visible": true,
-          "properties": [{ "name": "look", "type": "string", "value": "train" }]
+          "properties": [
+            {
+              "name": "look",
+              "type": "string",
+              "value": "train"
+            }
+          ]
         },
         {
           "id": 3,
@@ -118,10 +136,21 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Hà Bình" },
-            { "name": "role", "type": "string", "value": "Nhân viên bán vé" },
-
-            { "name": "look", "type": "string", "value": "player-dusk" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Hà Bình"
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "value": "Nhân viên bán vé"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "player-dusk"
+            }
           ]
         },
         {
@@ -136,7 +165,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Sơ đồ ga" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Sơ đồ ga"
+            }
           ]
         },
         {
@@ -151,9 +184,16 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Về sân bay" },
-
-            { "name": "target", "type": "string", "value": "pek-arrivals" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Về sân bay"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "pek-arrivals"
+            }
           ]
         },
         {
@@ -168,15 +208,84 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Ra phố Đông Thành" },
-
-            { "name": "target", "type": "string", "value": "dongcheng" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Ra phố Đông Thành"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "dongcheng"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "train-board",
+          "type": "object",
+          "x": 252.8,
+          "y": 172.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng hướng tàu"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "card-gate",
+          "type": "object",
+          "x": 176.0,
+          "y": 291.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Cổng quẹt thẻ"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "platform-notice",
+          "type": "object",
+          "x": 358.4,
+          "y": 284.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng hướng dẫn sân ga"
+            }
           ]
         }
       ]
     }
   ],
-  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "../terrain.tsj"
+    }
+  ],
   "nextlayerid": 3,
-  "nextobjectid": 9
+  "nextobjectid": 12
 }

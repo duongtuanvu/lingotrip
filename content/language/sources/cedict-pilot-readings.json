@@ -38,6 +38,102 @@
     {
       "hanzi": "寄存",
       "numbered": "ji4 cun2"
+    },
+    {
+      "hanzi": "方向",
+      "numbered": "fang1 xiang4"
+    },
+    {
+      "hanzi": "终点站",
+      "numbered": "zhong1 dian3 zhan4"
+    },
+    {
+      "hanzi": "末班车",
+      "numbered": "mo4 ban1 che1"
+    },
+    {
+      "hanzi": "列车",
+      "numbered": "lie4 che1"
+    },
+    {
+      "hanzi": "充值",
+      "numbered": "chong1 zhi2"
+    },
+    {
+      "hanzi": "余额",
+      "numbered": "yu2 e2"
+    },
+    {
+      "hanzi": "刷卡",
+      "numbered": "shua1 ka3"
+    },
+    {
+      "hanzi": "闸机",
+      "numbered": "zha2 ji1"
+    },
+    {
+      "hanzi": "进站",
+      "numbered": "jin4 zhan4"
+    },
+    {
+      "hanzi": "排队",
+      "numbered": "pai2 dui4"
+    },
+    {
+      "hanzi": "车厢",
+      "numbered": "che1 xiang1"
+    },
+    {
+      "hanzi": "出站",
+      "numbered": "chu1 zhan4"
+    },
+    {
+      "hanzi": "斑马线",
+      "numbered": "ban1 ma3 xian4"
+    },
+    {
+      "hanzi": "十字路口",
+      "numbered": "shi2 zi4 lu4 kou3"
+    },
+    {
+      "hanzi": "行人",
+      "numbered": "xing2 ren2"
+    },
+    {
+      "hanzi": "过马路",
+      "numbered": "guo4 ma3 lu4"
+    },
+    {
+      "hanzi": "司机",
+      "numbered": "si1 ji1"
+    },
+    {
+      "hanzi": "打车",
+      "numbered": "da3 che1"
+    },
+    {
+      "hanzi": "上车",
+      "numbered": "shang4 che1"
+    },
+    {
+      "hanzi": "下车",
+      "numbered": "xia4 che1"
+    },
+    {
+      "hanzi": "左转",
+      "numbered": "zuo3 zhuan3"
+    },
+    {
+      "hanzi": "右转",
+      "numbered": "you4 zhuan3"
+    },
+    {
+      "hanzi": "对面",
+      "numbered": "dui4 mian4"
+    },
+    {
+      "hanzi": "拐角",
+      "numbered": "guai3 jiao3"
     }
   ]
 }

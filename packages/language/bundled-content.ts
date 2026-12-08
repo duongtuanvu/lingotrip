@@ -1,12 +1,31 @@
 import pilot from "../../content/language/pilots/airport-baggage.learner-copy.json" with { type: "json" };
 import { chinaWorlds } from "../core/content.ts";
-import { hotelPhrases, vocabulary, wordsByPoint } from "../core/vocabulary.ts";
+import {
+  hotelPhrases,
+  transitPhrases,
+  vocabulary,
+  wordsByPoint,
+} from "../core/vocabulary.ts";
 import { draftLegacyExample, draftLegacyWord } from "./legacy.ts";
 import type { Revision } from "./model.ts";
 import { packsById } from "./packs.ts";
 
 // Repository-authored content. Preserve IDs and do not invent exam levels.
-const hotelIds = new Set(hotelPhrases.map((word) => word.id));
+const contexts = new Map([
+  ...hotelPhrases.map(
+    (word) =>
+      [word.id, "Hỏi thông tin và sử dụng dịch vụ tại khách sạn."] as const,
+  ),
+  ...transitPhrases.map(
+    (word) =>
+      [
+        word.id,
+        word.point.startsWith("dongzhimen/")
+          ? "Hỏi tuyến tàu, sử dụng thẻ giao thông và di chuyển trong ga metro."
+          : "Hỏi đường, sang đường hoặc đón xe tại phố Đông Thành.",
+      ] as const,
+  ),
+]);
 
 export function bundledContent(): Revision[] {
   const records = new Map<string, Revision>();
@@ -23,8 +42,8 @@ export function bundledContent(): Revision[] {
     };
     const entry = draftLegacyWord(word);
     const example = draftLegacyExample(word);
-    if (hotelIds.has(word.id)) {
-      const contextVi = "Hỏi thông tin và sử dụng dịch vụ tại khách sạn.";
+    const contextVi = contexts.get(word.id);
+    if (contextVi) {
       add({
         ...entry,
         ...meta,

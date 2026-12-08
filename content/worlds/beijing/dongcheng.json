@@ -9,10 +9,26 @@
   "height": 14,
   "infinite": false,
   "properties": [
-    { "name": "id", "type": "string", "value": "dongcheng" },
-    { "name": "title", "type": "string", "value": "Phố Đông Thành" },
-    { "name": "subtitle", "type": "string", "value": "ĐƯỜNG PHỐ · DONGCHENG" },
-    { "name": "theme", "type": "string", "value": "street" },
+    {
+      "name": "id",
+      "type": "string",
+      "value": "dongcheng"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Phố Đông Thành"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "value": "ĐƯỜNG PHỐ · DONGCHENG"
+    },
+    {
+      "name": "theme",
+      "type": "string",
+      "value": "street"
+    },
     {
       "name": "source",
       "type": "string",
@@ -77,7 +93,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "look", "type": "string", "value": "streetfront" }
+            {
+              "name": "look",
+              "type": "string",
+              "value": "streetfront"
+            }
           ]
         },
         {
@@ -131,10 +151,21 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Lý Văn" },
-            { "name": "role", "type": "string", "value": "Người dân" },
-
-            { "name": "look", "type": "string", "value": "player-moss" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Lý Văn"
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "value": "Người dân"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "player-moss"
+            }
           ]
         },
         {
@@ -149,7 +180,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Biển phố" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển phố"
+            }
           ]
         },
         {
@@ -169,8 +204,11 @@
               "type": "string",
               "value": "Về ga Đông Trực Môn"
             },
-
-            { "name": "target", "type": "string", "value": "dongzhimen" }
+            {
+              "name": "target",
+              "type": "string",
+              "value": "dongzhimen"
+            }
           ]
         },
         {
@@ -190,8 +228,11 @@
               "type": "string",
               "value": "Đi taxi về sân bay"
             },
-
-            { "name": "target", "type": "string", "value": "pek-arrivals" }
+            {
+              "name": "target",
+              "type": "string",
+              "value": "pek-arrivals"
+            }
           ]
         },
         {
@@ -206,9 +247,16 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Vào ngõ Hutong" },
-
-            { "name": "target", "type": "string", "value": "hutong" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Vào ngõ Hutong"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "hutong"
+            }
           ]
         },
         {
@@ -223,9 +271,16 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Đến khách sạn" },
-
-            { "name": "target", "type": "string", "value": "hotel" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Đến khách sạn"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "hotel"
+            }
           ]
         },
         {
@@ -245,8 +300,11 @@
               "type": "string",
               "value": "Vào cửa hàng tiện lợi"
             },
-
-            { "name": "target", "type": "string", "value": "convenience" }
+            {
+              "name": "target",
+              "type": "string",
+              "value": "convenience"
+            }
           ]
         },
         {
@@ -266,14 +324,79 @@
               "type": "string",
               "value": "Đến công viên Bắc Hải"
             },
-
-            { "name": "target", "type": "string", "value": "beihai" }
+            {
+              "name": "target",
+              "type": "string",
+              "value": "beihai"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "crossing-guide",
+          "type": "object",
+          "x": 326.4,
+          "y": 288.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển sang đường"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "taxi-board",
+          "type": "object",
+          "x": 163.2,
+          "y": 236.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển đón taxi"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "direction-board",
+          "type": "object",
+          "x": 428.8,
+          "y": 268.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Sơ đồ chỉ đường"
+            }
           ]
         }
       ]
     }
   ],
-  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "../terrain.tsj"
+    }
+  ],
   "nextlayerid": 3,
-  "nextobjectid": 14
+  "nextobjectid": 17
 }

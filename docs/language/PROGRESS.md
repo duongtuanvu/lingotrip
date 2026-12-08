@@ -6,3 +6,7 @@
 ## P2 · Dịch vụ khách sạn
 
 Thêm 6 từ và Bảng dịch vụ khách sạn. Tổng 77 từ / 23 điểm học, chưa hoàn thành chỉ tiêu P2 hoặc audio. Xem [nguồn và kiểm thử](../phases/p2-hotel/TEST_REPORT.md).
+
+## P2 · Metro và phố Đông Thành
+
+Thêm 24 từ và 6 điểm học. Tổng 101 từ / 29 điểm học. Xem [nguồn phiên âm và kiểm thử](../phases/p2-transit/TEST_REPORT.md).
