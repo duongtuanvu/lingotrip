@@ -30,3 +30,7 @@ Bên cạnh hội thoại mẫu của Tôn Mỹ có một quầy thật dùng v�
 ## B06 — Nhiệm vụ luyện câu có bài đã phát hành
 
 Ở sân bay có thể nhận nhiệm vụ luyện câu, gặp Lý Mai và làm đúng bài `airport-baggage-check` đang phát hành tại điểm này. Câu chưa đối chiếu được không bị chấm sai và không hoàn thành nhiệm vụ; phương án diễn đạt thay thế được bài công nhận vẫn đạt. Chỉ phát evidence về ID bài và kết quả, không đưa câu nhập vào nhật ký. Không tạo bản dịch, câu hỏi hay chuẩn trình độ mới.
+
+## B07 — Tìm đúng người
+
+Biên dịch hai tuyến chợ–Hutong từ cổng thật và vai trò NPC ở đích. Khác với nhiệm vụ hỏi đường, đến đúng khu chưa được tính hoàn thành: phải gặp đúng cư dân/người bán được mô tả. Nguồn chỉ dẫn tiếng Việt lấy vai trò của nhân vật trong dữ liệu bản đồ. Không sinh thêm người, điểm đến hoặc lời dịch chưa xác minh.

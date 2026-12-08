@@ -23,3 +23,7 @@ Unit từ chối số lẻ, kiểm tra hàng hữu hạn, số dư chỉ trừ t
 ## B06
 
 Unit tra release thật theo đúng sân bay/Lý Mai và kiểm loại bằng chứng không xác định; Worker Playwright desktop và 375 px thử câu chưa chấm được sau đó phương án thay thế hợp lệ, kiểm nhận đúng một bưu thiếp. Không tuyên bố hỗ trợ thiết bị thật từ giả lập.
+
+## B07
+
+Unit và Playwright desktop/375 px: nhận nhiệm vụ, hỏi nguồn, qua cổng, xác minh chưa nhận thưởng khi mới đến, gặp đúng NPC mới hoàn thành. Người không đúng vai trò không được ghi nhận. Giữ các suite kiểm thử hồi quy hiện hành.

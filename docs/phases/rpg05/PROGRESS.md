@@ -11,3 +11,5 @@
 - B05: quầy và nhiệm vụ mua thật vào UI. Chưa xác nhận merge; mục tiêu 100 biến thể vẫn mở.
 - B05 đã merge [PR #51](https://github.com/duongtuanvu/lingotrip/pull/51) tại `8f4296c` sau test local.
 - B06 nối nhiệm vụ luyện câu sân bay để dùng đúng bài có sẵn. Vẫn chưa đạt mốc 100 biến thể ở chợ.
+- B06 đã merge [PR #52](https://github.com/duongtuanvu/lingotrip/pull/52) tại `56ac81f` sau test local.
+- B07 thử hai tuyến tìm đúng NPC, tách biệt với yêu cầu chỉ đi tới đúng khu.

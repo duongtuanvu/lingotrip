@@ -70,5 +70,27 @@
     "kind": "challenge",
     "exercise": "airport-baggage-check",
     "hint": "Bạn hãy mở bài luyện ở điểm hỗ trợ và viết một câu tiếng Trung hỏi nơi lấy hành lý."
+  },
+  {
+    "id": "market-find-hutong-resident",
+    "version": 1,
+    "world": "market",
+    "npc": "sun",
+    "skill": "find-person",
+    "kind": "find-person",
+    "portal": "back-hutong",
+    "targetNpc": "chen",
+    "hint": "Bạn hãy đi qua lối về ngõ Hutong và tìm người có vai trò «Cư dân Hutong»."
+  },
+  {
+    "id": "hutong-find-market-vendor",
+    "version": 1,
+    "world": "hutong",
+    "npc": "chen",
+    "skill": "find-person",
+    "kind": "find-person",
+    "portal": "marketside",
+    "targetNpc": "sun",
+    "hint": "Bạn hãy đi qua lối tới chợ địa phương và tìm người bán hàng rong."
   }
 ]

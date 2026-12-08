@@ -45,6 +45,7 @@ export type MarketQuestView = {
   canPractice: boolean;
   canShop: boolean;
   canWrite: boolean;
+  canFind: boolean;
   postcard: boolean;
 };
 export function createMarketQuest(
@@ -125,19 +126,25 @@ export function createMarketQuest(
     return claimed;
   }
   if (run?.view().status === "completed") reward();
-  const select = (world: string, mode: boolean | "buy" | "write" = false) =>
+  const select = (
+    world: string,
+    mode: boolean | "buy" | "write" | "find" = false,
+  ) =>
     chooseProceduralQuest(
       catalog.filter((q) =>
-        mode === "write"
-          ? q.kind === "challenge"
-          : mode === "buy"
-            ? q.kind === "buy" && canShop()
-            : mode
-              ? q.kind === "conversation"
-              : q.kind !== "conversation" &&
-                q.kind !== "buy" &&
-                q.kind !== "challenge" &&
-                (q.kind !== "recover" || marketStep() === "search"),
+        mode === "find"
+          ? q.kind === "find-person"
+          : mode === "write"
+            ? q.kind === "challenge"
+            : mode === "buy"
+              ? q.kind === "buy" && canShop()
+              : mode
+                ? q.kind === "conversation"
+                : q.kind !== "conversation" &&
+                  q.kind !== "buy" &&
+                  q.kind !== "challenge" &&
+                  q.kind !== "find-person" &&
+                  (q.kind !== "recover" || marketStep() === "search"),
       ),
       "market-route-" + nonce,
       {
@@ -169,7 +176,10 @@ export function createMarketQuest(
                           : status.next?.kind === "interact"
                             ? quest?.kind === "recover"
                               ? "Bạn hãy nói chuyện với Tiểu Hà."
-                              : "Bạn hãy nói chuyện với người chỉ đường."
+                              : quest?.kind === "find-person" &&
+                                  status.completed > 0
+                                ? "Bạn hãy gặp người có vai trò được nêu trong chỉ dẫn."
+                                : "Bạn hãy nói chuyện với người chỉ đường."
                             : "Bạn hãy đi qua cổng được chỉ.",
             }
           : {}),
@@ -189,10 +199,14 @@ export function createMarketQuest(
           status?.status !== "active" &&
           (status?.status !== "completed" || claimed) &&
           !!select(world, "write"),
+        canFind:
+          status?.status !== "active" &&
+          (status?.status !== "completed" || claimed) &&
+          !!select(world, "find"),
         postcard: claimed,
       };
     },
-    accept(world: string, mode: boolean | "buy" | "write" = false) {
+    accept(world: string, mode: boolean | "buy" | "write" | "find" = false) {
       if (
         run?.view().status === "active" ||
         (run?.view().status === "completed" && !claimed) ||
@@ -221,6 +235,7 @@ export function createMarketQuest(
       if (
         quest &&
         next?.kind === "interact" &&
+        run?.view().completed === 0 &&
         next.world === world &&
         next.entityId === npc
       )

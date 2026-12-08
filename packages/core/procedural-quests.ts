@@ -29,6 +29,7 @@ export type QuestCandidate = CandidateBase &
     | { kind: "directions"; portal: string }
     | { kind: "challenge"; exercise: string }
     | { kind: "conversation"; scenario: string }
+    | { kind: "find-person"; portal: string; targetNpc: string }
   );
 type Objective =
   | { kind: "interact"; world: string; entityId: string }
@@ -194,11 +195,40 @@ export function buildQuestCatalog(
         min: raw.quantity,
       });
       instruction = `Bạn hãy mua đúng ${raw.quantity} ${shoppingUnits[item]} tại quầy của ${npc.label}.`;
+    } else if (
+      raw.kind === "find-person" &&
+      isKey(raw.portal) &&
+      isKey(raw.targetNpc)
+    ) {
+      const portal = world.entities.find(
+        (e) => e.kind === "portal" && e.id === raw.portal,
+      );
+      const target = portal?.target ? worldById.get(portal.target) : undefined;
+      const person =
+        target &&
+        target.entities.find((e) => e.kind === "npc" && e.id === raw.targetNpc);
+      if (
+        !portal ||
+        !target ||
+        target.id === world.id ||
+        !experienceOwnsWorld(experience, target.id) ||
+        !person?.role ||
+        !reachable(world, portal) ||
+        !reachable(target, person)
+      )
+        continue;
+      objectives.push({ kind: "enter", world: target.id, from: world.id });
+      objectives.push({
+        kind: "interact",
+        world: target.id,
+        entityId: person.id,
+      });
+      instruction = `Bạn hãy hỏi ${npc.label} về người có vai trò “${person.role}” ở ${target.title}, rồi sang đó để gặp người ấy.`;
     } else if (raw.kind === "directions" && isKey(raw.portal)) {
       const portal = world.entities.find(
         (e) => e.kind === "portal" && e.id === raw.portal,
       );
-      const target = portal?.target && worldById.get(portal.target);
+      const target = portal?.target ? worldById.get(portal.target) : undefined;
       if (
         !portal ||
         !target ||
