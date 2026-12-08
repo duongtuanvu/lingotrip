@@ -993,3 +993,34 @@ form input,
   border: 1px solid var(--edge);
   border-radius: 9px;
 }
+
+/* New chibi travelers sit alongside the existing saved wardrobe. */
+.avatar-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 68px), 1fr));
+}
+.chibi-portrait {
+  display: block;
+  object-fit: contain;
+}
+.avatar .chibi-portrait {
+  height: 36px;
+  width: 34px;
+  object-position: center top;
+  border-radius: 7px;
+  object-fit: cover;
+}
+.avatar-options .chibi-portrait {
+  width: auto;
+  height: 53px;
+}
+
+dialog.palace-view-dialog {
+  width: min(810px, calc(100% - 24px));
+  max-width: min(810px, calc(100% - 24px));
+}
+@media (max-width: 550px) {
+  .hud:has(.palace-launch) .hints {
+    display: none;
+  }
+}

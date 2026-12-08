@@ -5,6 +5,7 @@ import {
   paintGround,
   paintVista,
 } from "./art-direction.ts";
+import { chibiArt, getChibi } from "./chibi-art.ts";
 import { applyClay, loadDioramaSprites, sceneFrames } from "./scene-sprites.ts";
 import { worldById } from "../../../packages/core/content.ts";
 import {
@@ -73,7 +74,7 @@ const art = [
   "object",
   "portal",
   "npc",
-  ...avatars,
+  ...avatars.filter((key) => !getChibi(key)),
 ];
 const actionable = (e: Entity) => !!e.label;
 const modernProps: Record<string, string> = {
@@ -89,7 +90,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private world!: World;
     private player!: Phaser.GameObjects.Image;
     private frameSet!: ReturnType<typeof sceneFrames>;
-    private playerKey = "";
+    private playerKey: Profile["avatar"] = "player";
+    private playerBack = false;
     private playerShadow?: Phaser.GameObjects.Image;
     private marker!: Phaser.GameObjects.Graphics;
     private floor!: Phaser.GameObjects.Graphics;
@@ -106,6 +108,25 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       for (const k of art)
         if (!this.textures.exists(k)) this.load.svg(k, "/art/" + k + ".svg");
       loadDioramaSprites(this);
+      for (const [key, asset] of Object.entries(chibiArt)) {
+        if (!this.textures.exists(key)) this.load.image(key, asset.front);
+        if (!this.textures.exists(key + "-back"))
+          this.load.image(key + "-back", asset.back);
+      }
+    }
+    private applyPlayer() {
+      const asset = getChibi(this.playerKey);
+      const key = this.playerKey + (asset && this.playerBack ? "-back" : "");
+      if (asset && this.textures.exists(key)) {
+        this.player.setTexture(key).setOrigin(0.5, 0.97);
+        this.player.setScale(87 / this.player.frame.realHeight);
+      } else {
+        applyClay(
+          this.player,
+          asset ? "player" : this.playerKey,
+          this.frameSet,
+        );
+      }
     }
     create() {
       // eslint-disable-next-line @typescript-eslint/no-this-alias -- Phaser constructs the scene instance.
@@ -203,7 +224,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         .setOrigin(0.5, 0.91)
         .setDepth(p.y);
       this.playerKey = hooks.get().avatar;
-      applyClay(this.player, this.playerKey, this.frameSet);
+      this.playerBack = false;
+      this.applyPlayer();
       this.playerShadow = paintedShadow(this, p.x + 4, p.y, 38, 19, -9);
       const cam = this.cameras.main;
       cam.setBackgroundColor(themes[this.world.theme || ""]?.[0] ?? "#aac6a6");
@@ -481,7 +503,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const cam = this.cameras.main;
       if (this.playerKey !== current.avatar) {
         this.playerKey = current.avatar;
-        applyClay(this.player, this.playerKey, this.frameSet);
+        this.playerBack = false;
+        this.applyPlayer();
       }
       if (hooks.paused()) {
         joystick.x = joystick.y = 0;
@@ -548,7 +571,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.elapsed = 0;
         hooks.move(this.point);
       }
-      const dx = p.x - this.player.x;
+      const old = project(past),
+        dx = p.x - old.x,
+        dy = p.y - old.y;
+      if (moving && getChibi(this.playerKey) && Math.abs(dy) > 0.16) {
+        const back = dy < 0;
+        if (back !== this.playerBack) {
+          this.playerBack = back;
+          this.applyPlayer();
+        }
+      }
       if (moving && Math.abs(dx) > 0.25) this.player.setFlipX(dx < 0);
       const bob =
         moving && !current.settings.reducedMotion
