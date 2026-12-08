@@ -72,7 +72,10 @@ try {
       data: { records: { kind: string }[] };
     };
     const records = body.data.records;
-    assert.ok(records.some((r) => r.kind === "vocabulary"), scene);
+    assert.ok(
+      records.some((r) => r.kind === "vocabulary"),
+      scene,
+    );
   }
   assert.equal((await req("/language/1/pek-arrivals")).status, 400);
 
