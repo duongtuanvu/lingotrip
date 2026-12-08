@@ -10,9 +10,10 @@
 | RPG03 / B01 | MERGED | RPG02 pilot đã merge | `feature/rpg03-b01-typed-event-bus` | [PR #43](https://github.com/duongtuanvu/lingotrip/pull/43), merge `8c1b55a`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48084642377). |
 | RPG03 / B02 | MERGED | RPG03-B01 đã merge | `feature/rpg03-b02-gameplay-event-bridges` | [PR #44](https://github.com/duongtuanvu/lingotrip/pull/44), merge `ad71ace`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48089339930). |
 | RPG04 / B01 | MERGED | RPG03 đã merge | `feature/rpg04-b01-event-runtime` | [PR #45](https://github.com/duongtuanvu/lingotrip/pull/45), merge `e0d498d`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48092855762). |
-| RPG04 / B02 | PR_OPEN | RPG04-B01 đã merge | `feature/rpg04-b02-market-event-adapter` | Một pilot JSON đang kiểm thử. |
-| RPG05 đến RPG16 | NOT_STARTED | Theo [lộ trình](ROADMAP.md) | Tách từ main ở từng batch | Chưa triển khai. |
+| RPG04 / B02 | MERGED | RPG04-B01 đã merge | `feature/rpg04-b02-market-event-adapter` | [PR #46](https://github.com/duongtuanvu/lingotrip/pull/46), merge `8b59a9d`, [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48096838941). |
+| RPG05 / B01 | PR_OPEN | RPG04 pilot đã merge | `feature/rpg05-b01-quest-archetypes` | Bốn cơ chế, seed/validation, xem [kiểm thử](../phases/rpg05/TEST_REPORT.md). |
+| RPG05 / các batch sau đến RPG16 | NOT_STARTED | Theo [lộ trình](ROADMAP.md) | Tách từ main ở từng batch | Chưa triển khai. |
 
 Các trạng thái: NOT_STARTED → PLANNED → IN_PROGRESS → TESTING → PR_OPEN → MERGED → COMPLETED; BLOCKED khi thiếu điều kiện. Links/commit sau khi PR tạo được cập nhật ở phần mô tả PR hoặc batch tiếp theo; không dùng SHA tự tham chiếu trong chính commit. Không coi 63 bài unit hay tài liệu là bằng chứng RPG01 đã hoạt động.
 
-Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: xác minh và merge pilot chợ, sau đó mở RPG05 từ main. Xem [điểm nối phiên](NEXT_ACTION.md).
+Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: xác minh và merge core nhiệm vụ, sau đó nối nội dung chợ. Xem [điểm nối phiên](NEXT_ACTION.md).
