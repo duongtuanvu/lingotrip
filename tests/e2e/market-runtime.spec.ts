@@ -504,6 +504,29 @@ test("delivery transfers two apples only to the recipient after crossing the mar
   await expect(stage(page)).toHaveAttribute("data-world", "hutong");
   await nearby(page).click();
   await page.getByRole("button", { name: "Trần Tú", exact: true }).click();
+  // Capture the durable state at the boundary between the inventory transfer
+  // and the journal update. Restore it below to model an interrupted save.
+  await page.evaluate(() => {
+    const journal = "lingotrip:rpg:market-route:beijing:v1";
+    const stock = "lingotrip:rpg:inventory:beijing:v1";
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (
+        this === localStorage &&
+        key === stock &&
+        value.includes("market-hutong-apple-delivery") &&
+        !localStorage.getItem("test:delivery-inventory")
+      ) {
+        write.call(this, "test:delivery-inventory", value);
+        write.call(
+          this,
+          "test:delivery-journal",
+          localStorage.getItem(journal)!,
+        );
+      }
+      write.call(this, key, value);
+    };
+  });
   await page
     .getByRole("button", { name: "Giao hai quả táo", exact: true })
     .click();
@@ -516,6 +539,24 @@ test("delivery transfers two apples only to the recipient after crossing the mar
   await close(page);
   await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
   const items = page.getByRole("list", { name: "Vật phẩm mang theo" });
+  await expect(
+    items.getByText("Bưu thiếp khu phố", { exact: true }),
+  ).toHaveCount(1);
+  await expect(items.getByText("Quả táo", { exact: true })).toHaveCount(0);
+  await page.evaluate(() => {
+    const stock = localStorage.getItem("test:delivery-inventory");
+    const journal = localStorage.getItem("test:delivery-journal");
+    if (!stock || !journal || JSON.parse(journal).run.evidence.length !== 3)
+      throw new Error("Expected transfer saved before quest completion");
+    localStorage.setItem("lingotrip:rpg:inventory:beijing:v1", stock);
+    localStorage.setItem("lingotrip:rpg:market-route:beijing:v1", journal);
+  });
+  await page.reload();
+  await expect(stage(page)).toHaveAttribute("data-world", "hutong");
+  await quests.click();
+  await expect(local).toContainText("nhận một bưu thiếp khu phố");
+  await close(page);
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
   await expect(
     items.getByText("Bưu thiếp khu phố", { exact: true }),
   ).toHaveCount(1);

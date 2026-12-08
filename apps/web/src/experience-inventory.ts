@@ -1,4 +1,8 @@
-import { marketAppleOffer, marketAppleStock } from "./market-shop.ts";
+import {
+  marketAppleDelivery,
+  marketAppleOffer,
+  marketAppleStock,
+} from "./market-shop.ts";
 import { marketQuestRewardIds } from "./market-quest.ts";
 import type { ExperienceId } from "../../../packages/core/experiences.ts";
 import {
@@ -210,15 +214,39 @@ export function openAdventureInventory(
       onMarketPurchase?.(actionId, quantity);
       return true;
     },
+    committedHutongAppleDelivery: () => {
+      const receipt = marketAppleDelivery;
+      if (
+        !durable ||
+        experience !== "beijing" ||
+        !state.stock.applied.includes(receipt.actionId) ||
+        !state.stock.lines.some(
+          (line) =>
+            line.kind === "stack" &&
+            line.item === receipt.itemId &&
+            line.owner === receipt.owner &&
+            line.count === receipt.count,
+        )
+      )
+        return;
+      try {
+        if (onDisk !== null && storage?.getItem(key) === onDisk)
+          return receipt.actionId;
+      } catch {
+        // No reliable local transaction evidence.
+      }
+    },
     deliverHutongApples: () => {
-      if (experience !== "beijing" || currentWorld() !== "hutong") return false;
-      const actionId = "market-hutong-apple-delivery";
+      const receipt = marketAppleDelivery;
+      if (experience !== "beijing" || currentWorld() !== receipt.world)
+        return false;
+      const actionId = receipt.actionId;
       const result = transactInventory(state.stock, {
         id: actionId,
         type: "move",
         from: "player",
-        to: "npc:hutong:chen",
-        item: { kind: "stack", item: "apple", count: 2 },
+        to: receipt.owner,
+        item: { kind: "stack", item: receipt.itemId, count: receipt.count },
       });
       if (!result.ok) return false;
       state = { ...state, stock: result.state };

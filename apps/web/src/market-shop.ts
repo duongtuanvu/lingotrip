@@ -12,6 +12,15 @@ export const marketAppleOffer = Object.freeze({
   stockAction: "market-apple-stock",
 } as const);
 
+export const marketAppleDelivery = Object.freeze({
+  world: "hutong",
+  npcId: "chen",
+  owner: "npc:hutong:chen",
+  itemId: "apple",
+  count: 2,
+  actionId: "market-hutong-apple-delivery",
+} as const);
+
 export function marketAppleStock(stock: InventoryState) {
   if (!stock.applied.includes(marketAppleOffer.stockAction))
     return marketAppleOffer.startingStock;
