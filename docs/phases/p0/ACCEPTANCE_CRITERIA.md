@@ -6,5 +6,5 @@
 - [x] Reload giữ hồ sơ, vị trí và nhật ký; PWA chơi offline sau khi tải.
 - [x] Build, typecheck, lint, unit và browser đã chạy.
 - [x] Local: Worker/D1, cookie, concurrent write, isolation và migration.
-- [ ] Xác minh CI của branch trên GitHub.
-- [ ] Chốt cổng nghiệm thu branch, không tự đánh dấu cho thiết bị thật chưa thử.
+- [x] GitHub CI qua trên commit 442afd1, gồm 10 E2E Chromium.
+- [x] Chốt cổng P0 cho desktop và touch mô phỏng; iPhone/Safari thật chưa xác minh.
