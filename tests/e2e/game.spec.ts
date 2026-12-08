@@ -6,10 +6,17 @@ test.beforeEach(async ({ page }) => {
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
   }, fresh("courtyard"));
 });
+async function waitForScene(page: Page) {
+  const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
+  // Phaser may insert the canvas before the scene has finished loading.
+  await expect(
+    stage.getByRole("button", { name: "Tương tác quanh đây" }),
+  ).toBeEnabled({ timeout: 15_000 });
+  await expect(stage.locator("canvas")).toBeVisible();
+}
 async function ready(page: Page) {
   await page.goto("/");
-  await expect(page.locator("canvas")).toBeVisible();
-  await expect(page.getByText("Đang mở sân ga…")).toHaveCount(0);
+  await waitForScene(page);
 }
 async function select(page: Page, name: string) {
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
@@ -110,8 +117,7 @@ test("service worker restores the shell and already-downloaded map offline", asy
     .toBeTruthy();
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator("canvas")).toBeVisible();
-  await expect(page.getByText("Đang mở sân ga…")).toHaveCount(0);
+  await waitForScene(page);
 });
 test("clicking the NPC on the canvas opens its dialogue", async ({
   page,

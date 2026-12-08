@@ -186,6 +186,18 @@ type Payloads = {
     prerequisites: Link[];
   };
 };
+export type LearnerSentence = {
+  field: string;
+  sentence: number;
+  subject: string;
+  predicate: string;
+  quantities?: {
+    token: string;
+    kind: "count" | "measurement" | "identifier";
+    noun: string;
+    unit: string;
+  }[];
+};
 export type Revision<K extends Kind = Kind> = K extends Kind
   ? {
       id: string;
@@ -204,6 +216,7 @@ export type Revision<K extends Kind = Kind> = K extends Kind
       provenance: "legacy" | "editorial" | "import" | "ai-draft";
       sourceRefs: SourceRef[];
       payload: Payloads[K];
+      learnerSentences?: LearnerSentence[];
     }
   : never;
 export type Review = {

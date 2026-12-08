@@ -1,3 +1,4 @@
+import { assertLearnerSentences } from "../../../packages/language/learner-sentences.ts";
 import {
   buildRelease,
   locateRelease,
@@ -71,7 +72,10 @@ api.get("/language/:locale/:scene", async (c) => {
     !/^[-a-z0-9]{1,80}$/u.test(scene)
   )
     return err(c, 400, "INVALID_LANGUAGE_QUERY");
-  release ??= buildRelease(releaseInput, new Date().toISOString());
+  if (!release) {
+    assertLearnerSentences(releaseInput.records);
+    release = buildRelease(releaseInput, new Date().toISOString());
+  }
   const manifest = await release;
   const group = locateRelease(manifest, locale, scene);
   if (group.length > 48) return err(c, 500, "SCENE_RELEASE_TOO_LARGE");
