@@ -391,6 +391,9 @@ function App() {
     setPanel(null);
   };
   function interact(e: Entity) {
+    // When a menu closes, Phaser may tick before the new interaction's frame.
+    // Clear the old tap target while the scene is still paused.
+    game.current?.cancelNavigation();
     close();
     requestAnimationFrame(() => game.current?.interact(e.id));
   }

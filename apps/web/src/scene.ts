@@ -38,6 +38,7 @@ type Hooks = {
 };
 type SceneWithHooks = Phaser.Scene & {
   interact: (id: string) => void;
+  cancelNavigation: () => void;
   joystick: (p: Point) => void;
   nearest: () => Entity | undefined;
 };
@@ -603,6 +604,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       joystick.x = p.x;
       joystick.y = p.y;
     }
+    cancelNavigation() {
+      this.path = [];
+      this.target = undefined;
+      this.marker?.clear();
+    }
     interact(id: string) {
       if (hooks.paused()) return;
       const e = this.world.entities.find((a) => a.id === id && actionable(a));
@@ -755,6 +761,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
   });
   return {
     interact: (id: string) => scene?.interact(id),
+    cancelNavigation: () => scene?.cancelNavigation(),
     nearest: () => scene?.nearest(),
     joystick: (p: Point) => scene?.joystick(p),
     destroy: () => game.destroy(true),

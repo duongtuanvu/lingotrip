@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fresh } from "../../packages/core/profile.ts";
+import { worldById } from "../../packages/core/content.ts";
+import {
+  surfaceCamera,
+  surfaceProject,
+  worldSurface,
+} from "../../apps/web/src/world-perspective.ts";
 
 const region = (page: Page) =>
   page.getByRole("region", { name: "Thế giới trò chơi" });
@@ -116,4 +122,42 @@ test("selecting the guide on the visible paving opens the existing interaction",
   if (isMobile) await page.touchscreen.tap(x, y);
   else await page.mouse.click(x, y);
   await expect(page.getByRole("dialog")).toContainText("Hứa Lan");
+});
+
+test("a nearby-menu selection replaces an in-flight courtyard tap", async ({
+  page,
+  isMobile,
+}) => {
+  const world = worldById.get("palace")!;
+  const surface = worldSurface(world.id)!;
+  const table = world.entities.find(
+    (entity) => entity.id === "materials-table",
+  )!;
+  const profile = fresh(world.id);
+  profile.settings.reducedMotion = true;
+  await page.addInitScript(
+    (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
+    profile,
+  );
+  await page.goto("/");
+  const stage = region(page);
+  const canvas = stage.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("Courtyard canvas missing");
+  const start = surfaceProject(profile.position, world, surface);
+  const camera = surfaceCamera(box.width, box.height, surface, start.x);
+  const target = surfaceProject(table, world, surface);
+  const x = box.x + box.width / 2 + (target.x - camera.x) * camera.zoom;
+  const y = box.y + box.height / 2 + (target.y - camera.y) * camera.zoom;
+  const before = await stage.getAttribute("data-position");
+  await expect(stage).toHaveAttribute("data-world", "palace");
+  if (isMobile) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+  await expect(stage).not.toHaveAttribute("data-position", before!);
+  await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
+  await page.getByRole("button", { name: "Hứa Lan", exact: true }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Hứa Lan", exact: true }),
+  ).toContainText("Hướng dẫn viên");
 });

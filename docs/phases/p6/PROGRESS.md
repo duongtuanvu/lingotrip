@@ -12,3 +12,7 @@ Chỉ một bộ phát hoạt động tại một thời điểm. Đổi lượt
 - Mở và giải mã bản MP3 có ghi công trên Chromium; kiểm tra tốc độ 0,75×, ngắt bản thu khi nghe câu, lỗi tải bản thu và chuyển về giọng trên thiết bị.
 - Kiểm tra với giọng mô phỏng: đúng locale, gạt giọng từ xa, đọc cả đoạn hội thoại mẫu, chuyển lượt và dừng lúc đóng phần nghe.
 - Chưa nghe kiểm định chất lượng giọng của hệ điều hành, chưa thử Safari hoặc điện thoại thật. Không thêm bản thu người thật cho câu và hội thoại trong batch này.
+
+## Hồi quy trên GitHub Actions
+
+Mobile E2E ở Cố Cung bắt được trường hợp một cú chạm cũ đang dẫn nhân vật tới vật thể. Khi đóng danh sách quanh đây để chọn NPC, vòng cập nhật của Phaser có thể hoàn thành thao tác cũ trước callback của lựa chọn mới. Ứng dụng xóa mục tiêu và lộ trình cũ trước khi bỏ tạm dừng cho lựa chọn mới. Có thêm bài kiểm thử chạm bàn mẫu trước rồi chọn Hứa Lan trong danh sách; bài kiểm thử gốc vẫn giữ nguyên.
