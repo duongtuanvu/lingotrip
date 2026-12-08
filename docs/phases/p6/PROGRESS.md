@@ -15,4 +15,4 @@ Chỉ một bộ phát hoạt động tại một thời điểm. Đổi lượt
 
 ## Hồi quy trên GitHub Actions
 
-Mobile E2E ở Cố Cung bắt được trường hợp một cú chạm cũ đang dẫn nhân vật tới vật thể. Khi đóng danh sách quanh đây để chọn NPC, vòng cập nhật của Phaser có thể hoàn thành thao tác cũ trước callback của lựa chọn mới. Ứng dụng xóa mục tiêu và lộ trình cũ trước khi bỏ tạm dừng cho lựa chọn mới. Có thêm bài kiểm thử chạm bàn mẫu trước rồi chọn Hứa Lan trong danh sách; bài kiểm thử gốc vẫn giữ nguyên.
+Mobile E2E ở Cố Cung bắt được trường hợp một cú chạm cũ đang dẫn nhân vật tới vật thể. Khi đóng danh sách quanh đây để chọn NPC, vòng cập nhật của Phaser có thể hoàn thành thao tác cũ trước callback của lựa chọn mới. Ứng dụng xóa mục tiêu và lộ trình cũ trước khi bỏ tạm dừng cho lựa chọn mới. Có thêm bài kiểm thử chọn bàn mẫu rồi lập tức đổi sang Hứa Lan trong danh sách; bài kiểm thử gốc vẫn giữ nguyên.
