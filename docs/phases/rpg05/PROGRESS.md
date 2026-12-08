@@ -19,3 +19,6 @@
 - B09 vào `1ca620c` qua PR #55: khôi phục giao táo.
 - B10 vào `745ec92` qua PR #56: thu gom hai phiếu từ hai quầy.
 - B11 thử nhiệm vụ xem món bị nhầm rồi nhờ đổi món; chưa đạt 100 biến thể.
+
+- B11 vào `bfb6e96` qua PR #57: xem món và nói câu đổi món phù hợp.
+- B12 thử cơ chế giải lời nhắn và đi đến đúng điểm hẹn ở ngõ Hutong.

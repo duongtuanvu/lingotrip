@@ -31,6 +31,7 @@ export type QuestCandidate = CandidateBase &
     | { kind: "challenge"; exercise: string }
     | { kind: "conversation"; scenario: string }
     | { kind: "correct-order"; tray: string; scenario: string }
+    | { kind: "decode"; note: string; puzzle: string; target: string }
     | { kind: "find-person"; portal: string; targetNpc: string }
     | {
         kind: "deliver";
@@ -93,6 +94,7 @@ export type QuestResources = {
     >
   >;
   exercises: Readonly<Record<string, readonly string[]>>;
+  puzzles?: Readonly<Record<string, readonly string[]>>;
   authoredActors?: Readonly<Record<string, readonly Readonly<Entity>[]>>;
   conversations?: Readonly<Record<string, readonly string[]>>;
 };
@@ -354,6 +356,39 @@ export function buildQuestCatalog(
         exerciseId: raw.exercise,
       });
       instruction = `Bạn hãy nói chuyện với ${npc.label} và hoàn thành bài luyện được giao.`;
+    } else if (
+      raw.kind === "decode" &&
+      actorId(raw.note) &&
+      actorId(raw.target) &&
+      raw.note !== raw.target &&
+      isKey(raw.puzzle) &&
+      resources.puzzles?.[ownerKey(world.id, raw.note)]?.includes(raw.puzzle)
+    ) {
+      const note = targets.find(
+        (entity) => entity.kind === "object" && entity.id === raw.note,
+      );
+      const target = targets.find(
+        (entity) => entity.kind === "object" && entity.id === raw.target,
+      );
+      if (
+        !note?.label ||
+        !target?.label ||
+        !reachable(world, note) ||
+        !reachable(world, target)
+      )
+        continue;
+      objectives.push({ kind: "interact", world: world.id, entityId: note.id });
+      objectives.push({
+        kind: "answer",
+        world: world.id,
+        exerciseId: raw.puzzle,
+      });
+      objectives.push({
+        kind: "interact",
+        world: world.id,
+        entityId: target.id,
+      });
+      instruction = `Bạn hãy hỏi ${npc.label} về lời nhắn, đọc lời nhắn tại ${note.label.toLocaleLowerCase("vi-VN")} rồi tìm đúng điểm hẹn.`;
     } else if (
       raw.kind === "correct-order" &&
       actorId(raw.tray) &&

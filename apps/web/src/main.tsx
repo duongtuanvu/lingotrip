@@ -32,6 +32,10 @@ import {
   orderCorrection,
   orderCorrectionConversation,
 } from "../../../packages/language/restaurant-order-correction.ts";
+import {
+  hutongClue,
+  interpretHutongClue,
+} from "../../../packages/language/hutong-clue.ts";
 import { ConversationCard } from "./ConversationCard.tsx";
 import { findConversation } from "../../../packages/language/conversation-registry.ts";
 import { NearbyPanel } from "./NearbyPanel.tsx";
@@ -251,6 +255,7 @@ function App({
   const [shopQuantity, setShopQuantity] = useState(1);
   const [shopFeedback, setShopFeedback] = useState("");
   const [correctingOrder, setCorrectingOrder] = useState(false);
+  const [clueFeedback, setClueFeedback] = useState("");
   const [runtime, setRuntime] = useState<{
     world: string;
     targets: Entity[];
@@ -439,6 +444,7 @@ function App({
             );
           },
           open: (entity) => {
+            setClueFeedback("");
             const p = current.current;
             const correction = marketQuest.current?.correctionAt(
               p.world,
@@ -1031,6 +1037,40 @@ function App({
                   {shopFeedback && <p role="status">{shopFeedback}</p>}
                 </details>
               )}
+            {(marketQuest.current?.decodeAt(w.id, dialog.id) ||
+              clueFeedback) && (
+              <section className="word-card" aria-label="Lời nhắn tiếng Trung">
+                <h3>Lời nhắn tiếng Trung</h3>
+                <p lang="zh-Hans">{hutongClue.zh}</p>
+                {marketQuest.current?.decodeAt(w.id, dialog.id) && (
+                  <>
+                    <p>{hutongClue.prompt}</p>
+                    {hutongClue.options.map((option) => (
+                      <button
+                        type="button"
+                        className="secondary"
+                        key={option.id}
+                        onClick={() => {
+                          if (!marketQuest.current?.decodeAt(w.id, dialog.id))
+                            return;
+                          const result = interpretHutongClue(option.id);
+                          if (!result) return;
+                          setClueFeedback(result.feedback);
+                          signals.current?.answer(
+                            result.correct ? "correct" : "wrong",
+                            hutongClue.id,
+                            hutongClue.skill,
+                          );
+                        }}
+                      >
+                        {option.text}
+                      </button>
+                    ))}
+                  </>
+                )}
+                {clueFeedback && <p role="status">{clueFeedback}</p>}
+              </section>
+            )}
             {marketQuest.current?.collectAt(w.id, dialog.id) && (
               <button
                 type="button"
@@ -1525,6 +1565,7 @@ function App({
                     localQuest.canDeliver ||
                     localQuest.canCollectItems ||
                     localQuest.canCorrectOrder ||
+                    localQuest.canDecode ||
                     localQuest.status === "active" ||
                     localQuest.status === "completed") && (
                     <section
@@ -1552,6 +1593,17 @@ function App({
                           }
                         >
                           Nhận nhiệm vụ quanh đây
+                        </button>
+                      )}
+                      {localQuest.canDecode && (
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() =>
+                            marketQuest.current?.accept(profile.world, "decode")
+                          }
+                        >
+                          Nhận nhiệm vụ giải lời nhắn
                         </button>
                       )}
                       {localQuest.canCorrectOrder && (

@@ -50,3 +50,7 @@ Tôn Mỹ giao nhiệm vụ lấy một phiếu thử trái cây và một phi�
 ## B11 – Sửa món phục vụ nhầm
 
 Nhiệm vụ dùng quầy nhận món thật trong bản đồ quán ăn. Sau khi nói chuyện với Cao Giai, người chơi xem món trên khay rồi quay lại để dùng cuộc hội thoại đổi món riêng, không ghi nhận cuộc hội thoại gọi món thường. Lưu tiến độ bằng nhật ký nhiệm vụ hiện có, dùng kho đồ để cấp thưởng đúng một lần.
+
+## B12 – Giải lời nhắn ở ngõ Hutong
+
+Trần Tú chỉ người chơi đến bảng lời mời và cảm ơn, nơi có lời nhắn nói về một cửa có chuông. Sau khi hiểu đúng lời nhắn, người chơi cần tương tác với bảng số nhà và chuông cửa thật trong bản đồ. Sai câu trả lời hoặc tới nhầm điểm không hoàn thành; dùng nhật ký và kho thưởng có sẵn.

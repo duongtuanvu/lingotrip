@@ -43,3 +43,7 @@ Unit kiểm tra đúng điểm, sai khu, không nhận bằng chứng cùng phi�
 ## B11
 
 Unit kiểm tra nhầm điểm và nhầm cuộc hội thoại không tính, cấp thưởng đúng một lần. Playwright desktop/375 px chạy qua nghe yêu cầu, xem món, tải lại, thử câu chỉ yêu cầu thanh toán, sau đó nói đúng và kiểm tra kho đồ. Không kiểm thử điện thoại thật.
+
+## B12
+
+Unit phân biệt điểm, lời nhắn và câu trả lời đúng. Playwright desktop/375 px kiểm tra đọc lời nhắn, sửa đáp án, tải lại và tìm đúng điểm hẹn. Không kiểm thử điện thoại thật.
