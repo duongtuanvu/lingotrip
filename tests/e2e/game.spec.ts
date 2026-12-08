@@ -1,0 +1,125 @@
+import { test, expect, type Page } from "@playwright/test";
+async function ready(page: Page) {
+  await page.goto("/");
+  await expect(page.locator("canvas")).toBeVisible();
+  await expect(page.getByText("Đang mở sân ga…")).toHaveCount(0);
+}
+async function select(page: Page, name: string) {
+  await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
+  await page.getByRole("button", { name, exact: true }).click();
+}
+test("guest plays both scenes, talks to an NPC and reloads progress", async ({
+  page,
+}, info) => {
+  await ready(page);
+  await select(page, "Chị Lan");
+  await expect(
+    page.getByRole("dialog").getByRole("heading", { name: "Chị Lan" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
+  await select(page, "Bảng chỉ dẫn");
+  await expect(
+    page.getByRole("dialog").getByRole("heading", { name: "Bảng chỉ dẫn" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
+  await page.screenshot({
+    path: info.outputPath("courtyard.png"),
+    fullPage: true,
+  });
+  await select(page, "Vào nhà ga");
+  const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
+  await expect(stage).toHaveAttribute("data-world", "station");
+  await page.reload();
+  await expect(stage).toHaveAttribute("data-world", "station");
+  await expect(page.locator("canvas")).toBeVisible();
+  await page.getByRole("button", { name: "Nhật ký" }).click();
+  await expect(page.getByRole("dialog")).toContainText("2 cuộc gặp");
+  await expect(page.getByRole("dialog")).toContainText("Nhà ga Hoa Giấy");
+  await page.getByRole("button", { name: "Đóng", exact: true }).click();
+  await select(page, "Về sân ga");
+  await expect(stage).toHaveAttribute("data-world", "courtyard");
+});
+test("profile and accessibility settings persist without any horizontal overflow", async ({
+  page,
+}, info) => {
+  await ready(page);
+  await page.getByRole("button", { name: "Hồ sơ lữ khách" }).click();
+  await page.getByRole("textbox", { name: "Tên hiển thị" }).fill("An Nhiên");
+  await page.getByRole("button", { name: "Rêu non" }).click();
+  await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
+  await page.getByRole("button", { name: "Cài đặt" }).click();
+  await page.getByRole("checkbox", { name: "Giảm chuyển động" }).check();
+  await page.getByRole("button", { name: "Đóng", exact: true }).click();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Chào, An Nhiên." }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Cài đặt" }).click();
+  await expect(
+    page.getByRole("checkbox", { name: "Giảm chuyển động" }),
+  ).toBeChecked();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+  await page.screenshot({
+    path: info.outputPath("settings.png"),
+    fullPage: true,
+  });
+});
+test("keyboard on desktop and tapping the terrain on mobile move the character", async ({
+  page,
+  isMobile,
+}) => {
+  await ready(page);
+  const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
+  const start = await stage.getAttribute("data-position");
+  if (isMobile) {
+    const canvas = await page.locator("canvas").boundingBox();
+    if (!canvas) throw new Error("Canvas missing");
+    await page.touchscreen.tap(
+      canvas.x + canvas.width * 0.4,
+      canvas.y + canvas.height * 0.47,
+    );
+  } else {
+    await page.keyboard.down("ArrowRight");
+    await page.waitForTimeout(480);
+    await page.keyboard.up("ArrowRight");
+  }
+  await expect(stage).not.toHaveAttribute("data-position", start!);
+});
+test("service worker restores the shell and already-downloaded map offline", async ({
+  page,
+  context,
+}) => {
+  await ready(page);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBeTruthy();
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator("canvas")).toBeVisible();
+  await expect(page.getByText("Đang mở sân ga…")).toHaveCount(0);
+});
+test("clicking the NPC on the canvas opens its dialogue", async ({
+  page,
+  isMobile,
+}) => {
+  await ready(page);
+  const canvas = await page.locator("canvas").boundingBox();
+  if (!canvas) throw new Error("Canvas missing");
+  const zoom = Math.max(0.64, Math.min(1.16, canvas.width / 660));
+  // NPC world coordinates projected from the camera at the initial spawn.
+  const x = Math.round(canvas.x + canvas.width / 2 + 105.6 * zoom);
+  const y = Math.round(canvas.y + canvas.height / 2 - 67.6 * zoom);
+  if (isMobile) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+  await expect(
+    page.getByRole("dialog").getByRole("heading", { name: "Chị Lan" }),
+  ).toBeVisible();
+});
