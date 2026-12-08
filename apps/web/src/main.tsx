@@ -355,6 +355,11 @@ function App({
           experience: experience.id,
           inventory: adventureInventory,
           dynamicTargets: (world, targets) => setRuntime({ world, targets }),
+          observeInteractions: (world, listener) =>
+            journey.subscribe((entry) => {
+              if (entry.type === "PLAYER_INTERACT")
+                listener(entry.payload.entityId);
+            }, world),
           get: () => current.current,
           paused: () => paused.current,
           questTarget: () => questTargetRef.current,

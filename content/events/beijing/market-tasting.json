@@ -1,0 +1,37 @@
+{
+  "id": "market-tasting",
+  "version": 1,
+  "experience": "beijing",
+  "world": "market",
+  "trigger": "fruit-sample",
+  "entry": "reveal",
+  "cooldownTicks": 0,
+  "note": {
+    "id": "dyn:market-tasting-card",
+    "label": "Thẻ thử trái cây",
+    "message": "Khi quầy có đồ ăn thử, bạn có thể hỏi người bán xem mình được thử một miếng trái cây không."
+  },
+  "actors": [
+    {
+      "id": "dyn:market-tasting-card",
+      "asset": "tasting-card",
+      "kind": "object",
+      "x": 11,
+      "y": 10.95
+    }
+  ],
+  "steps": {
+    "reveal": {
+      "kind": "action",
+      "action": { "kind": "spawn", "actor": "dyn:market-tasting-card" },
+      "next": "read"
+    },
+    "read": {
+      "kind": "wait",
+      "signal": "interaction",
+      "ref": "dyn:market-tasting-card",
+      "next": "done"
+    },
+    "done": { "kind": "finish", "outcome": "completed" }
+  }
+}

@@ -1,4 +1,5 @@
 # Tiến độ RPG04
 
-- B01 nhánh `feature/rpg04-b01-event-runtime`: parser/compiler, workflow, pending effect/receipt, khôi phục và dọn dẹp. Không đánh dấu hoàn thành RPG04 cho đến khi một event vận hành bằng dữ liệu trong cảnh thật.
-- B02: sau merge B01, nối bus và adapter Phaser/inventory đã có; viết một tình huống ở chợ, chứng minh người chơi có thể tham gia và có đường bỏ qua/hủy, không phá cổng hay gián đoạn bài học. Chạy Playwright desktop/mobile.
+- B01 đã vào main tại `e0d498d` qua [PR #45](https://github.com/duongtuanvu/lingotrip/pull/45), [CI PASS](https://github.com/duongtuanvu/lingotrip/actions/runs/48092855762).
+- B02 nhánh `feature/rpg04-b02-market-event-adapter`: event thẻ thử trái cây được định nghĩa bằng JSON, điều phối qua bus/registry cũ. Chưa xác nhận merge trong tài liệu này.
+- Sau khi pilot qua CI, kiểm tra merge và sang RPG05-B01. Các action ngoài pilot và trao thưởng từ dữ liệu mở rộng với engine liên quan; không coi event library hàng loạt đã tồn tại.

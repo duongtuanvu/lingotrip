@@ -1,3 +1,4 @@
+import { createMarketRuleEvent } from "./market-rule-event.ts";
 import Phaser from "phaser";
 import type { ExperienceId } from "../../../packages/core/experiences.ts";
 import { createMarketPilot, type MarketStep } from "./market-pilot.ts";
@@ -39,6 +40,10 @@ type Hooks = {
     advanceMarket: (step: MarketStep) => boolean;
   };
   dynamicTargets?: (world: string, targets: Entity[]) => void;
+  observeInteractions?: (
+    world: string,
+    onInteract: (entityId: string) => void,
+  ) => () => void;
   get: () => Profile;
   move: (p: Point) => void;
   visit: (world: string, p: Point) => void;
@@ -85,6 +90,7 @@ const art = [
   "shelf",
   "luggage",
   "paper-bag",
+  "tasting-card",
   "lake",
   "pagoda",
   "tree",
@@ -163,6 +169,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private path: Point[] = [];
     private target: string | undefined;
     private runtime?: ReturnType<typeof createMarketPilot>;
+    private marketEvent?: ReturnType<typeof createMarketRuleEvent>;
     private collision!: World;
     private dynamicTargets: Entity[] = [];
     private dynamicViews: ReturnType<typeof renderRuntimeEntity>[] = [];
@@ -286,6 +293,23 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               hooks.get().position,
             )
           : undefined;
+      let storage: Storage | undefined;
+      if (this.runtime) {
+        try {
+          storage = window.localStorage;
+        } catch {
+          /* this session only */
+        }
+      }
+      this.marketEvent = this.runtime
+        ? createMarketRuleEvent(this.runtime.registry, storage)
+        : undefined;
+      const stopMarket =
+        this.marketEvent &&
+        hooks.observeInteractions?.(map.id, (entityId) => {
+          if (this.marketEvent?.interaction(entityId, hooks.paused()))
+            this.refreshDynamic();
+        });
       this.point = hooks.get().position;
       this.path = [];
       this.target = undefined;
@@ -471,7 +495,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.dynamicViews = [];
         this.dynamicHits = [];
         this.dynamicTargets = [];
+        stopMarket?.();
         this.runtime = undefined;
+        this.marketEvent = undefined;
         this.game.canvas.style.cursor = "";
         hooks.nearby?.(undefined);
       });
@@ -830,11 +856,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.target = undefined;
       this.marker.clear();
       if (e.kind === "portal" && e.target) {
+        this.marketEvent?.leave();
         const next = worldById.get(e.target)!;
         hooks.visit(next.id, { ...next.spawn });
         this.scene.restart();
       } else if (e.id.startsWith("dyn:")) {
-        const result = this.runtime?.interact(e, this.point);
+        const result =
+          this.marketEvent?.read(e) ?? this.runtime?.interact(e, this.point);
         if (result) {
           this.refreshDynamic();
           hooks.open(result);
