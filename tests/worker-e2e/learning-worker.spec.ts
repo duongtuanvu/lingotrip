@@ -19,7 +19,7 @@ async function openPoint(page: Page, name: string) {
   await page.getByRole("button", { name, exact: true }).click();
 }
 
-test("real Worker provides the 189 P2 terms across all ten Beijing scenes", async ({
+test("real Worker provides the 249 P2 terms across all ten Beijing scenes", async ({
   request,
 }) => {
   const all = new Set<string>();
@@ -44,7 +44,7 @@ test("real Worker provides the 189 P2 terms across all ten Beijing scenes", asyn
     expect(words.size, scene).toBeGreaterThan(0);
     for (const word of words) all.add(word);
   }
-  expect(all.size).toBe(189);
+  expect(all.size).toBe(249);
 });
 
 test("real Worker shows airport vocabulary, keeps a saved word, and explains alternate answers", async ({

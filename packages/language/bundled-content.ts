@@ -3,6 +3,7 @@ import pilot from "../../content/language/pilots/airport-baggage.learner-copy.js
 import { chinaWorlds } from "../core/content.ts";
 import {
   diningPhrases,
+  dailyPhrases,
   hotelPhrases,
   scenicPhrases,
   transitPhrases,
@@ -16,6 +17,13 @@ import { packsById } from "./packs.ts";
 
 // Repository-authored content. Preserve IDs and do not invent exam levels.
 const contexts = new Map([
+  ...dailyPhrases.map(
+    (word) =>
+      [
+        word.id,
+        "Hội thoại và từ vựng khi gọi món, mua đồ hoặc nhờ hỗ trợ ở khách sạn.",
+      ] as const,
+  ),
   ...travelServicePhrases.map(
     (word) =>
       [

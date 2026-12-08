@@ -11,6 +11,8 @@ import scenic from "../../content/learning/scenic-phrases.json" with { type: "js
 export const scenicPhrases = scenic;
 import service from "../../content/learning/travel-service-phrases.json" with { type: "json" };
 export const travelServicePhrases = service;
+import daily from "../../content/learning/daily-phrases.json" with { type: "json" };
+export const dailyPhrases = daily;
 const worldWords = [
   ...beijing,
   ...hotel,
@@ -18,6 +20,7 @@ const worldWords = [
   ...dining,
   ...scenic,
   ...service,
+  ...daily,
 ];
 
 export type Word = {

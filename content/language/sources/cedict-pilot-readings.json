@@ -746,6 +746,246 @@
     {
       "hanzi": "苹果",
       "numbered": "ping2 guo3"
+    },
+    {
+      "hanzi": "豆腐",
+      "numbered": "dou4 fu5"
+    },
+    {
+      "hanzi": "鱼",
+      "numbered": "yu2"
+    },
+    {
+      "hanzi": "虾",
+      "numbered": "xia1"
+    },
+    {
+      "hanzi": "醋",
+      "numbered": "cu4"
+    },
+    {
+      "hanzi": "酱油",
+      "numbered": "jiang4 you2"
+    },
+    {
+      "hanzi": "辣椒",
+      "numbered": "la4 jiao1"
+    },
+    {
+      "hanzi": "素菜",
+      "numbered": "su4 cai4"
+    },
+    {
+      "hanzi": "清真",
+      "numbered": "qing1 zhen1"
+    },
+    {
+      "hanzi": "花生",
+      "numbered": "hua1 sheng1"
+    },
+    {
+      "hanzi": "汤",
+      "numbered": "tang1"
+    },
+    {
+      "hanzi": "米粥",
+      "numbered": "mi3 zhou1"
+    },
+    {
+      "hanzi": "炒饭",
+      "numbered": "chao3 fan4"
+    },
+    {
+      "hanzi": "账单",
+      "numbered": "zhang4 dan1"
+    },
+    {
+      "hanzi": "分开",
+      "numbered": "fen1 kai1"
+    },
+    {
+      "hanzi": "小费",
+      "numbered": "xiao3 fei4"
+    },
+    {
+      "hanzi": "大米",
+      "numbered": "da4 mi3"
+    },
+    {
+      "hanzi": "盐",
+      "numbered": "yan2"
+    },
+    {
+      "hanzi": "白糖",
+      "numbered": "bai2 tang2"
+    },
+    {
+      "hanzi": "大蒜",
+      "numbered": "da4 suan4"
+    },
+    {
+      "hanzi": "生姜",
+      "numbered": "sheng1 jiang1"
+    },
+    {
+      "hanzi": "葱",
+      "numbered": "cong1"
+    },
+    {
+      "hanzi": "梨",
+      "numbered": "li2"
+    },
+    {
+      "hanzi": "芒果",
+      "numbered": "mang2 guo3"
+    },
+    {
+      "hanzi": "草莓",
+      "numbered": "cao3 mei2"
+    },
+    {
+      "hanzi": "成熟",
+      "numbered": "cheng2 shu2"
+    },
+    {
+      "hanzi": "甜",
+      "numbered": "tian2"
+    },
+    {
+      "hanzi": "酸",
+      "numbered": "suan1"
+    },
+    {
+      "hanzi": "袋",
+      "numbered": "dai4"
+    },
+    {
+      "hanzi": "盒",
+      "numbered": "he2"
+    },
+    {
+      "hanzi": "包",
+      "numbered": "bao1"
+    },
+    {
+      "hanzi": "酸奶",
+      "numbered": "suan1 nai3"
+    },
+    {
+      "hanzi": "果汁",
+      "numbered": "guo3 zhi1"
+    },
+    {
+      "hanzi": "咖啡",
+      "numbered": "ka1 fei1"
+    },
+    {
+      "hanzi": "饼干",
+      "numbered": "bing3 gan1"
+    },
+    {
+      "hanzi": "巧克力",
+      "numbered": "qiao3 ke4 li4"
+    },
+    {
+      "hanzi": "坚果",
+      "numbered": "jian1 guo3"
+    },
+    {
+      "hanzi": "纸袋",
+      "numbered": "zhi3 dai4"
+    },
+    {
+      "hanzi": "塑料袋",
+      "numbered": "su4 liao4 dai4"
+    },
+    {
+      "hanzi": "环保",
+      "numbered": "huan2 bao3"
+    },
+    {
+      "hanzi": "信用卡",
+      "numbered": "xin4 yong4 ka3"
+    },
+    {
+      "hanzi": "借记卡",
+      "numbered": "jie4 ji4 ka3"
+    },
+    {
+      "hanzi": "二维码",
+      "numbered": "er4 wei2 ma3"
+    },
+    {
+      "hanzi": "小票",
+      "numbered": "xiao3 piao4"
+    },
+    {
+      "hanzi": "退款",
+      "numbered": "tui4 kuan3"
+    },
+    {
+      "hanzi": "退货",
+      "numbered": "tui4 huo4"
+    },
+    {
+      "hanzi": "枕头",
+      "numbered": "zhen3 tou5"
+    },
+    {
+      "hanzi": "被子",
+      "numbered": "bei4 zi5"
+    },
+    {
+      "hanzi": "床单",
+      "numbered": "chuang2 dan1"
+    },
+    {
+      "hanzi": "浴室",
+      "numbered": "yu4 shi4"
+    },
+    {
+      "hanzi": "淋浴",
+      "numbered": "lin2 yu4"
+    },
+    {
+      "hanzi": "肥皂",
+      "numbered": "fei2 zao4"
+    },
+    {
+      "hanzi": "楼层",
+      "numbered": "lou2 ceng2"
+    },
+    {
+      "hanzi": "楼梯",
+      "numbered": "lou2 ti1"
+    },
+    {
+      "hanzi": "走廊",
+      "numbered": "zou3 lang2"
+    },
+    {
+      "hanzi": "维修",
+      "numbered": "wei2 xiu1"
+    },
+    {
+      "hanzi": "钥匙",
+      "numbered": "yao4 shi5"
+    },
+    {
+      "hanzi": "门锁",
+      "numbered": "men2 suo3"
+    },
+    {
+      "hanzi": "叫醒",
+      "numbered": "jiao4 xing3"
+    },
+    {
+      "hanzi": "打扫",
+      "numbered": "da3 sao3"
+    },
+    {
+      "hanzi": "客房",
+      "numbered": "ke4 fang2"
     }
   ]
 }

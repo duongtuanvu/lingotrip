@@ -232,6 +232,126 @@
               "value": "Bảng hỗ trợ trong phòng"
             }
           ]
+        },
+        {
+          "id": 10,
+          "name": "linen-cart",
+          "type": "object",
+          "x": 128.0,
+          "y": 300.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Xe đẩy đồ vải"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "marketstall"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "washroom-display",
+          "type": "object",
+          "x": 195.2,
+          "y": 321.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng tiện nghi phòng tắm"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "floor-directory",
+          "type": "object",
+          "x": 83.2,
+          "y": 204.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng chỉ dẫn các tầng"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-wayfinding"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "maintenance-desk",
+          "type": "object",
+          "x": 284.8,
+          "y": 219.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bàn hỗ trợ sửa chữa"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "stay-service-card",
+          "type": "object",
+          "x": 355.2,
+          "y": 192.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Thẻ yêu cầu phục vụ phòng"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
         }
       ]
     }
@@ -243,5 +363,5 @@
     }
   ],
   "nextlayerid": 3,
-  "nextobjectid": 10
+  "nextobjectid": 15
 }

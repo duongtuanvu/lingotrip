@@ -238,6 +238,126 @@
               "value": "Bàn đũa và khăn giấy"
             }
           ]
+        },
+        {
+          "id": 10,
+          "name": "protein-table",
+          "type": "object",
+          "x": 160.0,
+          "y": 227.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bàn giới thiệu món đạm"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "dining"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "seasoning-tray",
+          "type": "object",
+          "x": 272.0,
+          "y": 217.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Khay gia vị"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "dietary-card",
+          "type": "object",
+          "x": 348.8,
+          "y": 214.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Thẻ món chay và dị ứng"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "city-kiosk"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "hot-food-display",
+          "type": "object",
+          "x": 150.4,
+          "y": 310.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bàn món nóng"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "marketstall"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "bill-tray",
+          "type": "object",
+          "x": 284.8,
+          "y": 323.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Khay hóa đơn"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            }
+          ]
         }
       ]
     }
@@ -249,5 +369,5 @@
     }
   ],
   "nextlayerid": 3,
-  "nextobjectid": 10
+  "nextobjectid": 15
 }

@@ -245,7 +245,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           entity.kind === "building" ? 1.03 : entity.kind === "npc" ? 0.91 : 1,
         );
         if (this.surface) {
-          const height = entity.kind === "npc" ? 84 : 61;
+          const height =
+            entity.kind === "npc"
+              ? 84
+              : entity.kind === "object" && entity.look
+                ? 46
+                : 61;
           sprite.setScale(
             (height * surfaceScale(p.y, this.surface)) /
               sprite.frame.realHeight,
