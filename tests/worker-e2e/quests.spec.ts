@@ -59,6 +59,9 @@ test("P4 completes the arrival quest through real NPCs and portals, then keeps i
     .click();
   await airport.getByRole("button", { name: "Xem nhiệm vụ" }).click();
   await expect(current).toContainText("Mục tiêu 2/4");
+  await expect(
+    page.getByRole("button", { name: "Đóng", exact: true }),
+  ).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: info.outputPath("quest-route.png") });
   await page.reload();
   await openQuests(page);

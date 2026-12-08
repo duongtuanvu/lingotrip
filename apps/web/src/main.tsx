@@ -303,6 +303,7 @@ function App() {
       previous.current = document.activeElement as HTMLElement;
       el.showModal();
     }
+    if (panel && el?.open) el.scrollTop = 0;
     if (!panel && !dialog && el?.open) {
       el.close();
       previous.current?.focus();
