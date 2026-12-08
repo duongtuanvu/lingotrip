@@ -46,9 +46,32 @@ try {
   const content = await req("/language/zh-Hans-CN/pek-arrivals");
   assert.equal(content.status, 200);
   assert.equal(content.headers.get("cache-control"), "no-store");
-  assert.deepEqual(await content.json(), {
-    data: { version: "0.1.0", records: [] },
-  });
+  const airport = (await content.json()) as {
+    data: { version: string; records: { id: string; kind: string }[] };
+  };
+  assert.ok(airport.data.records.some((r) => r.id === "luggage"));
+  assert.ok(
+    airport.data.records.some((r) => r.id === "airport-find-baggage-dialogue"),
+  );
+  assert.ok(airport.data.records.some((r) => r.kind === "exercise"));
+  for (const scene of [
+    "dongzhimen",
+    "dongcheng",
+    "hutong",
+    "hotel",
+    "restaurant",
+    "market",
+    "convenience",
+    "beihai",
+    "palace",
+  ]) {
+    const response = await req("/language/zh-Hans-CN/" + scene);
+    assert.equal(response.status, 200);
+    const body = (await response.json()) as {
+      data: { records: { kind: string }[] };
+    };
+    assert.ok(body.data.records.some((r) => r.kind === "vocabulary"), scene);
+  }
   assert.equal((await req("/language/1/pek-arrivals")).status, 400);
 
   assert.equal(((await h.json()) as { data: { ai: boolean } }).data.ai, false);

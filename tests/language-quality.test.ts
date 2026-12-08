@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canPublish } from "../packages/language/gate.ts";
-import { buildRelease, releaseInput } from "../packages/language/release.ts";
+import {
+  buildRelease,
+  locateRelease,
+  releaseInput,
+} from "../packages/language/release.ts";
 import { validateContent } from "../packages/language/quality.ts";
 import pilot from "../content/language/pilots/airport-baggage.draft.json" with { type: "json" };
 import type { Revision } from "../packages/language/model.ts";
@@ -146,25 +149,46 @@ test("a real pinned source only passes the field that it proves", async () => {
     ),
   );
 });
-test("public release excludes unknown fields, unlicensed sources and revoked revision without requiring signatures", async () => {
-  assert.equal((await buildRelease(releaseInput, now)).records.size, 0);
-  const incomplete = { ...fixture, status: "PUBLISHED" as const };
-  await assert.rejects(
-    buildRelease({ version: "1.0.0", records: [incomplete] }, now),
-    /EVIDENCE_REQUIRED/u,
+test("repository release is usable without semantic evidence or approval", async () => {
+  const release = await buildRelease(releaseInput, now);
+  assert.equal(
+    [...release.records.values()].filter((v) => v.record.kind === "vocabulary")
+      .length,
+    71,
   );
-  const result = await canPublish(
-    { ...incomplete, sourceRefs: [] },
-    new Map(),
-    now,
+  const airport = locateRelease(release, "zh-Hans-CN", "pek-arrivals");
+  assert.ok(airport.some(([, v]) => v.record.id === "luggage"));
+  assert.ok(
+    airport.some(([, v]) => v.record.id === "airport-find-baggage-dialogue"),
   );
-  assert.ok(result.reasons.includes("SOURCE_REQUIRED"));
-  assert.ok(result.reasons.includes("RIGHTS_UNVERIFIED"));
+  assert.ok(airport.some(([, v]) => v.record.kind === "exercise"));
+  const incomplete = {
+    ...fixture,
+    status: "PUBLISHED" as const,
+    sourceRefs: [],
+  };
+  assert.equal(
+    (await buildRelease({ version: "1.0.0", records: [incomplete] }, now))
+      .records.size,
+    1,
+  );
   await assert.rejects(
     buildRelease(
       { version: "1.0.0", records: [{ ...incomplete, status: "REVOKED" }] },
       now,
     ),
     /NON_PUBLISHED/u,
+  );
+  await assert.rejects(
+    buildRelease(
+      {
+        version: "1.0.0",
+        records: [
+          { ...incomplete, payload: { ...incomplete.payload, senses: [] } },
+        ],
+      },
+      now,
+    ),
+    /INVALID_RELEASE_SCHEMA/u,
   );
 });

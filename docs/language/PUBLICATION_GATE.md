@@ -1,12 +1,9 @@
-# Xuất bản theo nguồn
+# Phát hành học liệu trực tiếp
 
-Build và Worker dùng cùng cổng. Không có tài khoản người duyệt, khóa riêng, chữ ký, phiếu ký hoặc người ký bắt buộc. Chỉ hiện nội dung khớp nguồn có quyền dùng; phần không đạt bị bỏ khỏi game, không gắn nhãn trong giao diện. Dữ liệu cũ và tiến độ học vẫn giữ.
+Language Quality Gate đã bỏ. Không yêu cầu reviewer, chữ ký, kết quả PASS, bằng chứng từng trường hoặc dữ liệu phê duyệt D1 mới hiển thị học liệu. Validator ngôn ngữ và registry nguồn chỉ phục vụ audit/biên tập, không chặn build/API.
 
-- Không coi một URL là đủ: bộ kiểm tra chỉ ghi nhận quyền và phép đối chiếu đúng trường. Ví dụ: CC-CEDICT xác nhận Pinyin, không xác nhận bản dịch Việt hoặc cuộc hội thoại.
-- UNKNOWN, lỗi dữ liệu, quyền, trạng thái thu hồi hay tham chiếu không khả dụng chặn ứng viên. Không có đường tắt qua API hoặc nhãn trạng thái.
-- Worker so revision/digest/trạng thái với D1. API no-store; offline vẫn đi lại, không mở lại nội dung đã thu hồi từ cache. Kiểm tra lại ở lượt đọc tiếp theo.
-- Tệp ghi nhận phản hồi biên tập cũ và dữ liệu D1 trước đây là lịch sử, không phải đầu vào cho cổng hiện tại.
+`packages/language/bundled-content.ts` đưa 71 từ P2, ví dụ, điểm tương tác và bài sân bay đã biên tập vào bản phát hành. `release-candidates.json` là phần bổ sung do repo quản lý; không thêm ID trùng. Giữ ID từ vựng cũ và phiên bản pilot; không tự gán cấp HSK hoặc audio. Chín cảnh hội thoại nháp khác vẫn nằm ở kho soạn thảo.
 
-## Nguồn phiên âm đã nối
+Build và API chỉ kiểm tra cấu trúc revision, locale, ID/version, trạng thái phát hành và liên kết. Worker đọc bản phát hành cùng deployment, không yêu cầu row phê duyệt trong D1. Muốn thu hồi, bỏ revision và các liên kết phụ thuộc khỏi bản phát hành rồi deploy lại; D1 không còn thu hồi tức thời đối với học liệu đóng gói. API vẫn no-store; mất mạng vẫn khám phá được.
 
-Ba cách đọc 行李, 行李箱, 转盘 lấy từ [CC-CEDICT, MDBG](https://www.mdbg.net/chinese/dictionary?page=cc-cedict), bản 2026-12-07T06:04:36Z. Lưu đúng phạm vi ba dòng chỉ có mục từ và Pinyin; không sao chép định nghĩa. Dữ liệu nguồn này theo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), ghi công CC-CEDICT/MDBG và dự án CEDICT gốc của Paul Andrew Denisowski. Chạy `node scripts/verify-cedict-source-slice.mjs <archive.gz>` để đối chiếu lại nguồn và SHA-256. Không dùng ghi công của từ điển cho toàn bộ bản dịch riêng.
+Kiểm tra nguồn, độ chính xác và quyền sử dụng khi biên tập; việc bỏ gate không xác nhận chất lượng ngôn ngữ. Không đưa nội dung nguồn ngoài có quyền chưa rõ vào bản phát hành.

@@ -10,7 +10,6 @@ import {
   validateContent,
   validatorVersion,
 } from "../packages/language/quality.ts";
-import { canPublish } from "../packages/language/gate.ts";
 import {
   draftLegacyWord,
   draftLegacyExample,
@@ -258,10 +257,9 @@ for (const r of records.values()) {
       const key = i.status + ":" + i.severity;
       severity[key] = (severity[key] ?? 0) + 1;
     }
-  assert.equal((await canPublish(r, records, now)).ok, false);
 }
 const released = await buildRelease(releaseInput, now);
-assert.equal(released.records.size, 0);
+assert.ok(released.records.size > 0);
 const path = "docs/language/BEIJING_BATCH_REVIEW.md";
 const md = lines.join("\n").trimEnd() + "\n";
 if (process.argv.includes("--write")) await writeFile(path, md);

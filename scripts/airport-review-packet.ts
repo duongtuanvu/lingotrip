@@ -5,11 +5,11 @@ import type { Revision } from "../packages/language/model.ts";
 import { packsById } from "../packages/language/packs.ts";
 import { validateRevision } from "../packages/language/schema.ts";
 import {
+  revisionDigest,
   revisionKey,
   validateContent,
   validatorVersion,
 } from "../packages/language/quality.ts";
-import { canPublish } from "../packages/language/gate.ts";
 import { releaseInput } from "../packages/language/release.ts";
 const now = new Date().toISOString();
 const byId = new Map<string, Revision>();
@@ -28,29 +28,25 @@ for (const raw of pilot) {
       );
     }
 }
-assert.ok(!releaseInput.records.some((r) => byId.has(revisionKey(r))));
+const released = releaseInput.records.filter((r) => byId.has(revisionKey(r)));
 const queue = [];
 for (const r of byId.values()) {
   const issues = await validateContent(r, { records: byId, at: now });
-  const gate = await canPublish(r, byId, now);
-  assert.equal(gate.ok, false);
   assert.ok(!issues.some((i) => i.code === "MISSING_CONTENT_LINK"));
   queue.push({
     id: r.id,
     version: r.version,
     kind: r.kind,
-    digest: gate.digest,
+    digest: await revisionDigest(r),
     validatorVersion,
     unresolved: issues
       .filter((i) => i.status !== "PASS")
       .map((i) => ({ code: i.code, severity: i.severity, field: i.field })),
-    blocked: gate.reasons,
-    reviewers: [],
   });
 }
 console.log(
   JSON.stringify(
-    { status: "DRAFT", records: queue.length, published: 0, queue },
+    { status: "DRAFT", records: queue.length, published: released.length, queue },
     null,
     2,
   ),
