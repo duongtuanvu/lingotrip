@@ -1,3 +1,8 @@
+import {
+  buildRelease,
+  locateRelease,
+  releaseInput,
+} from "../../../packages/language/release.ts";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
@@ -58,6 +63,40 @@ api.get("/health", (c) =>
     },
   }),
 );
+let release: ReturnType<typeof buildRelease> | undefined;
+api.get("/language/:locale/:scene", async (c) => {
+  const { locale, scene } = c.req.param();
+  if (
+    !/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$/u.test(locale) ||
+    !/^[-a-z0-9]{1,80}$/u.test(scene)
+  )
+    return err(c, 400, "INVALID_LANGUAGE_QUERY");
+  release ??= buildRelease(releaseInput, new Date().toISOString());
+  const manifest = await release;
+  const group = locateRelease(manifest, locale, scene);
+  if (group.length > 48) return err(c, 500, "SCENE_RELEASE_TOO_LARGE");
+  if (!group.length)
+    return c.json({ data: { version: manifest.version, records: [] } });
+  const rows = await c.env.DB.prepare(
+    "SELECT r.content_id, r.version, r.digest FROM language_content_revisions r JOIN language_content_state s ON s.content_id=r.content_id AND s.version=r.version WHERE s.status='PUBLISHED' AND (" +
+      group.map(() => "(r.content_id=? AND r.version=?)").join(" OR ") +
+      ")",
+  )
+    .bind(...group.flatMap(([, item]) => [item.record.id, item.record.version]))
+    .all<{ content_id: string; version: number; digest: string }>();
+  const active = new Map(
+    rows.results.map((r) => [r.content_id + "@" + r.version, r.digest]),
+  );
+  // Do not return a lesson whose dependent revisions were revoked or modified.
+  if (group.some(([key, item]) => active.get(key) !== item.digest))
+    return c.json({ data: { version: manifest.version, records: [] } });
+  return c.json({
+    data: {
+      version: manifest.version,
+      records: group.map(([, item]) => item.record),
+    },
+  });
+});
 api.use("/guest/*", async (c, next) =>
   c.env.ALLOW_EXPERIMENTAL_SYNC === "true"
     ? next()

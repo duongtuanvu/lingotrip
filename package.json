@@ -12,7 +12,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/build-offline.mjs",
+    "build": "tsc --noEmit && node scripts/check-language-release.ts && vite build && node scripts/build-offline.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint apps packages tests scripts",
     "format": "prettier --write apps packages content tests scripts",
