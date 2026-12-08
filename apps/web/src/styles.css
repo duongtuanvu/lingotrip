@@ -1221,3 +1221,36 @@ form input,
   background: #fff;
   border-radius: 6px;
 }
+
+.recorded-listening {
+  max-width: 100%;
+  display: grid;
+  gap: 7px;
+}
+.recorded-listening audio {
+  width: 100%;
+  min-width: 0;
+}
+.audio-rates {
+  justify-content: flex-start;
+}
+.sentence-listening {
+  margin-block: 6px;
+  padding: 7px 8px;
+  background: #eef5ff;
+  border-radius: 7px;
+}
+.sentence-listening summary {
+  cursor: pointer;
+}
+.sentence-listening .local-listening {
+  margin-block-start: 6px;
+}
+.sentence-listening .word-actions {
+  justify-content: flex-start;
+}
+.sentence-listening button,
+.audio-rates button {
+  min-height: 44px;
+  white-space: normal;
+}

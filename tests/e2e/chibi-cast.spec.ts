@@ -117,3 +117,39 @@ test("selecting the guide on the visible paving opens the existing interaction",
   else await page.mouse.click(x, y);
   await expect(page.getByRole("dialog")).toContainText("Hứa Lan");
 });
+
+test("a second nearby-menu selection replaces an in-flight interaction", async ({
+  page,
+}) => {
+  await page.addInitScript(
+    (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
+    fresh("palace"),
+  );
+  await page.goto("/");
+  await expect(region(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
+  await page
+    .getByRole("button", { name: "Bàn mẫu gỗ, đá và kim loại", exact: true })
+    .evaluate((button) => {
+      if (!(button instanceof HTMLButtonElement))
+        throw new Error("Expected a nearby-menu button");
+      button.click();
+      // The first frame starts the walk; the next opens the menu before arrival.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() =>
+          document
+            .querySelector<HTMLButtonElement>(
+              'button[aria-label="Tương tác quanh đây"]',
+            )
+            ?.click(),
+        ),
+      );
+    });
+  await page.getByRole("button", { name: "Hứa Lan", exact: true }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Hứa Lan", exact: true }),
+  ).toContainText("Hướng dẫn viên");
+});

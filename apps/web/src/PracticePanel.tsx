@@ -9,7 +9,7 @@ import {
   reviewWord,
 } from "../../../packages/language/practice.ts";
 import { ConversationCard } from "./ConversationCard.tsx";
-import { LocalListening } from "./LocalListening.tsx";
+import { RecordedListening } from "./RecordedListening.tsx";
 import { loadReviews, saveReviews } from "./review-save.ts";
 import type { LessonWord } from "./released-language.ts";
 import type { Study } from "./study.ts";
@@ -168,21 +168,13 @@ function WordRound({
                 : "Bạn hãy đọc từ tiếng Trung rồi chọn nghĩa tiếng Việt."}
           </p>
           {mode === "listen" && !result ? (
-            word.audio.length ? (
-              <audio
-                controls
-                preload="none"
-                aria-label="Bản đọc từ tiếng Trung"
-                src={word.audio[0].path}
-                onPlaying={() => setHeard(true)}
-              />
-            ) : (
-              <LocalListening
-                text={word.zh}
-                locale={word.locale}
-                onStarted={() => setHeard(true)}
-              />
-            )
+            <RecordedListening
+              audio={word.audio}
+              text={word.zh}
+              locale={word.locale}
+              label="Bản đọc từ tiếng Trung"
+              onStarted={() => setHeard(true)}
+            />
           ) : mode === "translate" ? (
             <strong>{word.vi}</strong>
           ) : (

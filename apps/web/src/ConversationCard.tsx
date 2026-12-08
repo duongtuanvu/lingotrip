@@ -1,3 +1,5 @@
+import { ListeningDisclosure } from "./ListeningDisclosure.tsx";
+import { LocalListening } from "./LocalListening.tsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   nextConversationTurn,
@@ -51,6 +53,22 @@ export function ConversationCard({
     );
 
   const node = scenario.nodes[turn.nodeId];
+  const replay = (
+    <ListeningDisclosure title="Nghe lại lượt nói" key={turn.nodeId}>
+      <LocalListening
+        text={node.npc.zh}
+        locale="zh-Hans-CN"
+        label="lời nhân vật"
+      />
+      {turn.last && (
+        <LocalListening
+          text={turn.last.zh}
+          locale="zh-Hans-CN"
+          label="câu bạn đã chọn"
+        />
+      )}
+    </ListeningDisclosure>
+  );
   return (
     <section className="word-card conversation" aria-label={scenario.title}>
       <h3 ref={heading} tabIndex={-1}>
@@ -93,6 +111,7 @@ export function ConversationCard({
               </button>
             ))}
           </div>
+          {replay}
           {turn.last && (
             <details className="conversation-feedback">
               <summary>Vì sao câu vừa rồi phù hợp?</summary>
@@ -106,6 +125,7 @@ export function ConversationCard({
             <p className="conversation-feedback">{turn.last.feedbackVi}</p>
           )}
           <p>{node.summaryVi}</p>
+          {replay}
           {turn.questFeedback && (
             <>
               <p className="quest-reward" role="status">
