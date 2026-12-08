@@ -1,5 +1,7 @@
 # Hệ thiết kế · Warm Daylight Travel Journal
 
+RPG tiếp tục phong cách chibi hiện đại. Mỗi cơ chế mới cần giữ tương phản, điều khiển chạm và giảm chuyển động; xem [chuẩn nội dung/hình ảnh](rpg/CONTENT_GUIDELINES.md).
+
 - **Nền tổng thể**: `--bg-page: #f6f2e9` (giấy kem ấm), thẻ & hộp thoại `--surface: #ffffff`, nền phụ `--surface-soft: #f2ece0`.
 - **Màu chữ & viền**: chữ chính `--ink: #1c2a36`, chữ phụ `--ink-muted: #536574`, viền mảnh `--border: #dfd6c5`.
 - **Màu nhấn**: ngọc bích la bàn `--brand: #1c6e63` (hành động chính, trạng thái đang mở), đất nung `--quest: #d46b3e` (nhiệm vụ, dấu `!`), xanh transit `--sky: #2b6cb0` (cổng và liên kết).

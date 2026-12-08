@@ -1,9 +1,9 @@
 # LingoTrip
 
-Game nhập vai du lịch: ngoại ngữ là công cụ để khám phá. P1 mở chặng Bắc Kinh từ sân bay PEK tới 10 khu qua cổng, giữ hai cảnh hướng dẫn hư cấu của P0. Chưa bao gồm bài học tiếng Trung (P2), ghép lượt hội thoại (P3) hoặc thanh toán thật.
+Game du lịch học ngoại ngữ. Main hiện có 10 khu Bắc Kinh, hai cảnh London và hai cảnh hướng dẫn, cùng hội thoại, thẻ từ, luyện tập, nhiệm vụ cố định và lưu tiến độ máy. Đây chưa phải bản RPG có NPC động và tuyến truyện chính.
 
-Node 24: `npm ci && npm run dev`. Dùng WASD/mũi tên, chạm bản đồ hoặc mở Khám phá. Biểu tượng minimap mở bản đồ hành trình; ví hiển thị hộ chiếu và hành lý trong game. Khách không cần mạng sau khi bản build được tải và cache lần đầu.
+Node 24: `npm ci && npm run dev`. Bấm/chạm sàn để đi; bấm/chạm người hoặc đồ vật để đến gần và mở. Nút Khám phá là một cách tương tác khác. Sổ từ, lịch ôn và vị trí tách theo hành trình; bản PWA cần tải dữ liệu cần thiết trước khi chơi ngoại tuyến.
 
-`npm run build && npm run test:e2e` kiểm thử game/PWA, `npm run test:integration` kiểm tra Worker/D1 local. Không deploy cấu hình local.
+`npm run build && npm run test:e2e` kiểm tra game; `npm run test:integration` kiểm tra Worker/D1 local. Không deploy với cấu hình kiểm thử.
 
-[Lộ trình](ROADMAP.md) · [Tiến độ](PROGRESS.md) · [Game design](docs/GAME_DESIGN_DOCUMENT.md) · [Kiến trúc](docs/SYSTEM_ARCHITECTURE.md)
+[Kế hoạch RPG](docs/rpg/MASTER_PLAN.md) · [Audit hiện trạng](docs/rpg/BASELINE_AUDIT.md) · [Tiến độ RPG](docs/rpg/PROGRESS.md) · [Lộ trình P0–P8 trước đây](ROADMAP.md)

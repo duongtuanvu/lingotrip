@@ -1,5 +1,7 @@
 # Tiến độ LingoTrip
 
+**Luồng hiện tại:** [tiến độ RPG](docs/rpg/PROGRESS.md), [audit main](docs/rpg/BASELINE_AUDIT.md), [việc tiếp theo](docs/rpg/NEXT_ACTION.md). Các mục P0–P8 bên dưới là hồ sơ theo từng thời điểm, không dùng để suy ra trạng thái merge/deploy hiện nay.
+
 - **P8:** [Hành trình tiếng Anh · London](docs/phases/p8/PROGRESS.md).
 
 - **P7:** [Thế giới, âm nền và điều khiển cảm ứng](docs/phases/p7/PROGRESS.md).
