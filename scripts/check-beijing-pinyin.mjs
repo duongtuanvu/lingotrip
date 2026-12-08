@@ -1,18 +1,21 @@
 import console from "node:console";
 import process from "node:process";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { vocabulary } from "../packages/core/vocabulary.ts";
 
 if (!process.argv[2]) {
   console.error(
-    "Usage: node scripts/check-beijing-pinyin.mjs <CC-CEDICT.txt.gz>",
+    "Usage: node scripts/check-beijing-pinyin.mjs <CC-CEDICT.txt.gz> [--evidence]",
   );
   process.exit(2);
 }
 
 const dict = new Map();
-const raw = gunzipSync(readFileSync(process.argv[2])).toString("utf8");
+const input = readFileSync(process.argv[2]);
+const raw = gunzipSync(input, { maxOutputLength: 64_000_000 }).toString("utf8");
+const inputSha256 = createHash("sha256").update(input).digest("hex");
 const release = raw.match(/^#! date=(.+)$/m)?.[1]?.trim() ?? "undated";
 
 function key(value) {
@@ -57,10 +60,17 @@ const phraseParts = {
 let headword = 0;
 let phrase = 0;
 const unmatched = [];
+const matches = [];
 for (const w of vocabulary) {
   const want = key(w.pinyin);
   if (dict.get(w.zh)?.has(want)) {
     headword++;
+    matches.push({
+      id: w.id,
+      form: w.zh,
+      pinyin: w.pinyin,
+      match: "exact-headword",
+    });
     continue;
   }
   const parts = phraseParts[w.zh];
@@ -77,9 +87,34 @@ for (const w of vocabulary) {
       .includes(want)
   ) {
     phrase++;
+    matches.push({
+      id: w.id,
+      form: w.zh,
+      pinyin: w.pinyin,
+      match: "component-only",
+      components: parts,
+    });
     continue;
   }
   unmatched.push({ id: w.id, zh: w.zh, pinyin: w.pinyin });
 }
-console.log(JSON.stringify({ release, headword, phrase, unmatched }, null, 2));
+const metadata = { release, headword, phrase, unmatched };
+console.log(
+  JSON.stringify(
+    process.argv.includes("--evidence")
+      ? {
+          ...metadata,
+          source: "CC-CEDICT / MDBG",
+          license: "CC-BY-SA-4.0",
+          inputSha256,
+          fieldSearched: "payload.details.pinyin",
+          caveat:
+            "Component matches do not certify the whole phrase; this check does not validate Vietnamese, grammar, level, sound recordings, or publication rights.",
+          matches,
+        }
+      : metadata,
+    null,
+    2,
+  ),
+);
 if (unmatched.length) process.exitCode = 1;

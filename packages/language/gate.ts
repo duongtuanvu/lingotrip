@@ -21,7 +21,7 @@ export type Reviewer = {
 };
 const trustedReviewers: readonly Reviewer[] = []; // Owner-managed public keys only. No default approver.
 const at = (x: string) => Number.isFinite(Date.parse(x));
-function reviewBody(review: SignedReview) {
+export function reviewSigningBody(review: SignedReview) {
   return {
     id: review.id,
     content: review.content,
@@ -72,7 +72,7 @@ export async function authenticReview(
       { name: "ECDSA", hash: "SHA-256" },
       key,
       bytes,
-      new TextEncoder().encode(canonical(reviewBody(review))),
+      new TextEncoder().encode(canonical(reviewSigningBody(review))),
     );
   } catch {
     return false;
