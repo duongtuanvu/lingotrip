@@ -9,10 +9,26 @@
   "height": 11,
   "infinite": false,
   "properties": [
-    { "name": "id", "type": "string", "value": "convenience" },
-    { "name": "title", "type": "string", "value": "Cửa hàng tiện lợi" },
-    { "name": "subtitle", "type": "string", "value": "CỬA HÀNG · ĐÔNG THÀNH" },
-    { "name": "theme", "type": "string", "value": "shop" }
+    {
+      "name": "id",
+      "type": "string",
+      "value": "convenience"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Cửa hàng tiện lợi"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "value": "CỬA HÀNG · ĐÔNG THÀNH"
+    },
+    {
+      "name": "theme",
+      "type": "string",
+      "value": "shop"
+    }
   ],
   "layers": [
     {
@@ -67,7 +83,13 @@
           "point": true,
           "rotation": 0,
           "visible": true,
-          "properties": [{ "name": "look", "type": "string", "value": "shelf" }]
+          "properties": [
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
         },
         {
           "id": 3,
@@ -80,7 +102,13 @@
           "point": true,
           "rotation": 0,
           "visible": true,
-          "properties": [{ "name": "look", "type": "string", "value": "shelf" }]
+          "properties": [
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
         },
         {
           "id": 4,
@@ -94,10 +122,21 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Kiều Tân" },
-            { "name": "role", "type": "string", "value": "Chủ cửa hàng" },
-
-            { "name": "look", "type": "string", "value": "player-dusk" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Kiều Tân"
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "value": "Chủ cửa hàng"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "player-dusk"
+            }
           ]
         },
         {
@@ -112,7 +151,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Kệ đồ uống" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Kệ đồ uống"
+            }
           ]
         },
         {
@@ -127,15 +170,65 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Về phố Đông Thành" },
-
-            { "name": "target", "type": "string", "value": "dongcheng" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Về phố Đông Thành"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "dongcheng"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "cashier-board",
+          "type": "object",
+          "x": 115.2,
+          "y": 217.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng giá ở quầy thu ngân"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "snack-shelf",
+          "type": "object",
+          "x": 291.2,
+          "y": 278.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Kệ đồ ăn và sữa"
+            }
           ]
         }
       ]
     }
   ],
-  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "../terrain.tsj"
+    }
+  ],
   "nextlayerid": 3,
-  "nextobjectid": 7
+  "nextobjectid": 9
 }

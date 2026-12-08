@@ -14,5 +14,37 @@
     "assetPath": "/audio/zh-cn/excuse-me.mp3",
     "digest": "5c09cb81399634f040ecf341f0ff7b3f02313ff9ed4207c55d2032df88a88292",
     "source": "https://commons.wikimedia.org/wiki/File:Zh-q%C7%90ngw%C3%A8n.ogg"
+  },
+  {
+    "id": "service-cow-milk",
+    "hanzi": "牛奶",
+    "pinyin": "niúnǎi",
+    "assetPath": "/audio/zh-cn/cow-milk.mp3",
+    "digest": "c8be5f24c87390554ed89baa5b03f93f02f1c781d9d96f3ff6fd577063b454b0",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-ni%C3%BAn%C7%8Ei.ogg"
+  },
+  {
+    "id": "service-bread",
+    "hanzi": "面包",
+    "pinyin": "miànbāo",
+    "assetPath": "/audio/zh-cn/bread.mp3",
+    "digest": "8f92703292a5c510cdce714d04d36570c364f815bb45b9d3a11a8988cd679a55",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-mi%C3%A0nb%C4%81o.ogg"
+  },
+  {
+    "id": "tea",
+    "hanzi": "茶",
+    "pinyin": "chá",
+    "assetPath": "/audio/zh-cn/tea.mp3",
+    "digest": "fc277222fb3cfd2f7018df3fd4d7724eb5035eda9a52fc28ce8decad42370d29",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-ch%C3%A1.ogg"
+  },
+  {
+    "id": "fruit",
+    "hanzi": "水果",
+    "pinyin": "shuǐguǒ",
+    "assetPath": "/audio/zh-cn/fruit.mp3",
+    "digest": "36290fad7f6f27f7526408649c13b885c52656d36d1c6a16631e6bbe07a227b2",
+    "source": "https://commons.wikimedia.org/wiki/File:Zh-shu%C7%90gu%C7%92.ogg"
   }
 ]

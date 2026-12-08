@@ -326,6 +326,426 @@
     {
       "hanzi": "散步",
       "numbered": "san4 bu4"
+    },
+    {
+      "hanzi": "登机",
+      "numbered": "deng1 ji1"
+    },
+    {
+      "hanzi": "登机口",
+      "numbered": "deng1 ji1 kou3"
+    },
+    {
+      "hanzi": "登机牌",
+      "numbered": "deng1 ji1 pai2"
+    },
+    {
+      "hanzi": "机票",
+      "numbered": "ji1 piao4"
+    },
+    {
+      "hanzi": "起飞",
+      "numbered": "qi3 fei1"
+    },
+    {
+      "hanzi": "延误",
+      "numbered": "yan2 wu4"
+    },
+    {
+      "hanzi": "取消",
+      "numbered": "qu3 xiao1"
+    },
+    {
+      "hanzi": "改签",
+      "numbered": "gai3 qian1"
+    },
+    {
+      "hanzi": "值机",
+      "numbered": "zhi2 ji1"
+    },
+    {
+      "hanzi": "托运",
+      "numbered": "tuo1 yun4"
+    },
+    {
+      "hanzi": "柜台",
+      "numbered": "gui4 tai2"
+    },
+    {
+      "hanzi": "超重",
+      "numbered": "chao1 zhong4"
+    },
+    {
+      "hanzi": "提取",
+      "numbered": "ti2 qu3"
+    },
+    {
+      "hanzi": "丢失",
+      "numbered": "diu1 shi1"
+    },
+    {
+      "hanzi": "破损",
+      "numbered": "po4 sun3"
+    },
+    {
+      "hanzi": "标签",
+      "numbered": "biao1 qian1"
+    },
+    {
+      "hanzi": "中转",
+      "numbered": "zhong1 zhuan3"
+    },
+    {
+      "hanzi": "国内",
+      "numbered": "guo2 nei4"
+    },
+    {
+      "hanzi": "国际",
+      "numbered": "guo2 ji4"
+    },
+    {
+      "hanzi": "重量",
+      "numbered": "zhong4 liang4"
+    },
+    {
+      "hanzi": "座位",
+      "numbered": "zuo4 wei4"
+    },
+    {
+      "hanzi": "靠窗",
+      "numbered": "kao4 chuang1"
+    },
+    {
+      "hanzi": "走道",
+      "numbered": "zou3 dao4"
+    },
+    {
+      "hanzi": "安全带",
+      "numbered": "an1 quan2 dai4"
+    },
+    {
+      "hanzi": "购物袋",
+      "numbered": "gou4 wu4 dai4"
+    },
+    {
+      "hanzi": "折扣",
+      "numbered": "zhe2 kou4"
+    },
+    {
+      "hanzi": "价格",
+      "numbered": "jia4 ge2"
+    },
+    {
+      "hanzi": "促销",
+      "numbered": "cu4 xiao1"
+    },
+    {
+      "hanzi": "方便面",
+      "numbered": "fang1 bian4 mian4"
+    },
+    {
+      "hanzi": "面包",
+      "numbered": "mian4 bao1"
+    },
+    {
+      "hanzi": "牛奶",
+      "numbered": "niu2 nai3"
+    },
+    {
+      "hanzi": "保质期",
+      "numbered": "bao3 zhi4 qi1"
+    },
+    {
+      "hanzi": "毛巾",
+      "numbered": "mao2 jin1"
+    },
+    {
+      "hanzi": "牙刷",
+      "numbered": "ya2 shua1"
+    },
+    {
+      "hanzi": "拖鞋",
+      "numbered": "tuo1 xie2"
+    },
+    {
+      "hanzi": "吹风机",
+      "numbered": "chui1 feng1 ji1"
+    },
+    {
+      "hanzi": "空调",
+      "numbered": "kong1 tiao2"
+    },
+    {
+      "hanzi": "热水",
+      "numbered": "re4 shui3"
+    },
+    {
+      "hanzi": "停电",
+      "numbered": "ting2 dian4"
+    },
+    {
+      "hanzi": "发票",
+      "numbered": "fa1 piao4"
+    },
+    {
+      "hanzi": "护照",
+      "numbered": "hu4 zhao4"
+    },
+    {
+      "hanzi": "地铁",
+      "numbered": "di4 tie3"
+    },
+    {
+      "hanzi": "车票",
+      "numbered": "che1 piao4"
+    },
+    {
+      "hanzi": "街道",
+      "numbered": "jie1 dao4"
+    },
+    {
+      "hanzi": "胡同",
+      "numbered": "hu2 tong4"
+    },
+    {
+      "hanzi": "酒店",
+      "numbered": "jiu3 dian4"
+    },
+    {
+      "hanzi": "菜单",
+      "numbered": "cai4 dan1"
+    },
+    {
+      "hanzi": "蔬菜",
+      "numbered": "shu1 cai4"
+    },
+    {
+      "hanzi": "饮料",
+      "numbered": "yin3 liao4"
+    },
+    {
+      "hanzi": "公园",
+      "numbered": "gong1 yuan2"
+    },
+    {
+      "hanzi": "博物馆",
+      "numbered": "bo2 wu4 guan3"
+    },
+    {
+      "hanzi": "航班",
+      "numbered": "hang2 ban1"
+    },
+    {
+      "hanzi": "签证",
+      "numbered": "qian1 zheng4"
+    },
+    {
+      "hanzi": "入境",
+      "numbered": "ru4 jing4"
+    },
+    {
+      "hanzi": "表格",
+      "numbered": "biao3 ge2"
+    },
+    {
+      "hanzi": "到达",
+      "numbered": "dao4 da2"
+    },
+    {
+      "hanzi": "准时",
+      "numbered": "zhun3 shi2"
+    },
+    {
+      "hanzi": "出租车",
+      "numbered": "chu1 zu1 che1"
+    },
+    {
+      "hanzi": "地址",
+      "numbered": "di4 zhi3"
+    },
+    {
+      "hanzi": "出口",
+      "numbered": "chu1 kou3"
+    },
+    {
+      "hanzi": "右边",
+      "numbered": "you4 bian5"
+    },
+    {
+      "hanzi": "换乘",
+      "numbered": "huan4 cheng2"
+    },
+    {
+      "hanzi": "单程",
+      "numbered": "dan1 cheng2"
+    },
+    {
+      "hanzi": "票价",
+      "numbered": "piao4 jia4"
+    },
+    {
+      "hanzi": "站台",
+      "numbered": "zhan4 tai2"
+    },
+    {
+      "hanzi": "路口",
+      "numbered": "lu4 kou3"
+    },
+    {
+      "hanzi": "人行道",
+      "numbered": "ren2 xing2 dao4"
+    },
+    {
+      "hanzi": "红绿灯",
+      "numbered": "hong2 lu:4 deng1"
+    },
+    {
+      "hanzi": "附近",
+      "numbered": "fu4 jin4"
+    },
+    {
+      "hanzi": "请问",
+      "numbered": "qing3 wen4"
+    },
+    {
+      "hanzi": "四合院",
+      "numbered": "si4 he2 yuan4"
+    },
+    {
+      "hanzi": "小巷",
+      "numbered": "xiao3 xiang4"
+    },
+    {
+      "hanzi": "安静",
+      "numbered": "an1 jing4"
+    },
+    {
+      "hanzi": "对不起",
+      "numbered": "dui4 bu5 qi3"
+    },
+    {
+      "hanzi": "前台",
+      "numbered": "qian2 tai2"
+    },
+    {
+      "hanzi": "房卡",
+      "numbered": "fang2 ka3"
+    },
+    {
+      "hanzi": "电梯",
+      "numbered": "dian4 ti1"
+    },
+    {
+      "hanzi": "预订",
+      "numbered": "yu4 ding4"
+    },
+    {
+      "hanzi": "入住",
+      "numbered": "ru4 zhu4"
+    },
+    {
+      "hanzi": "无线网络",
+      "numbered": "wu2 xian4 wang3 luo4"
+    },
+    {
+      "hanzi": "面条",
+      "numbered": "mian4 tiao2"
+    },
+    {
+      "hanzi": "饺子",
+      "numbered": "jiao3 zi5"
+    },
+    {
+      "hanzi": "辣",
+      "numbered": "la4"
+    },
+    {
+      "hanzi": "过敏",
+      "numbered": "guo4 min3"
+    },
+    {
+      "hanzi": "点菜",
+      "numbered": "dian3 cai4"
+    },
+    {
+      "hanzi": "结账",
+      "numbered": "jie2 zhang4"
+    },
+    {
+      "hanzi": "水果",
+      "numbered": "shui3 guo3"
+    },
+    {
+      "hanzi": "新鲜",
+      "numbered": "xin1 xian1"
+    },
+    {
+      "hanzi": "便宜",
+      "numbered": "pian2 yi5"
+    },
+    {
+      "hanzi": "斤",
+      "numbered": "jin1"
+    },
+    {
+      "hanzi": "矿泉水",
+      "numbered": "kuang4 quan2 shui3"
+    },
+    {
+      "hanzi": "瓶",
+      "numbered": "ping2"
+    },
+    {
+      "hanzi": "茶",
+      "numbered": "cha2"
+    },
+    {
+      "hanzi": "扫码",
+      "numbered": "sao3 ma3"
+    },
+    {
+      "hanzi": "现金",
+      "numbered": "xian4 jin1"
+    },
+    {
+      "hanzi": "收据",
+      "numbered": "shou1 ju4"
+    },
+    {
+      "hanzi": "湖",
+      "numbered": "hu2"
+    },
+    {
+      "hanzi": "桥",
+      "numbered": "qiao2"
+    },
+    {
+      "hanzi": "拍照",
+      "numbered": "pai1 zhao4"
+    },
+    {
+      "hanzi": "天气",
+      "numbered": "tian1 qi4"
+    },
+    {
+      "hanzi": "下雨",
+      "numbered": "xia4 yu3"
+    },
+    {
+      "hanzi": "展览",
+      "numbered": "zhan3 lan3"
+    },
+    {
+      "hanzi": "文物",
+      "numbered": "wen2 wu4"
+    },
+    {
+      "hanzi": "参观",
+      "numbered": "can1 guan1"
+    },
+    {
+      "hanzi": "苹果",
+      "numbered": "ping2 guo3"
     }
   ]
 }

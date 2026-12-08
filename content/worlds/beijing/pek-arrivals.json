@@ -9,10 +9,26 @@
   "height": 12,
   "infinite": false,
   "properties": [
-    { "name": "id", "type": "string", "value": "pek-arrivals" },
-    { "name": "title", "type": "string", "value": "Sân bay Thủ đô Bắc Kinh" },
-    { "name": "subtitle", "type": "string", "value": "SẢNH ĐẾN · PEK" },
-    { "name": "theme", "type": "string", "value": "airport" },
+    {
+      "name": "id",
+      "type": "string",
+      "value": "pek-arrivals"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Sân bay Thủ đô Bắc Kinh"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "value": "SẢNH ĐẾN · PEK"
+    },
+    {
+      "name": "theme",
+      "type": "string",
+      "value": "airport"
+    },
     {
       "name": "source",
       "type": "string",
@@ -75,7 +91,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "look", "type": "string", "value": "terminal" }
+            {
+              "name": "look",
+              "type": "string",
+              "value": "terminal"
+            }
           ]
         },
         {
@@ -90,7 +110,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "look", "type": "string", "value": "luggage" }
+            {
+              "name": "look",
+              "type": "string",
+              "value": "luggage"
+            }
           ]
         },
         {
@@ -118,10 +142,21 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Lý Mai" },
-            { "name": "role", "type": "string", "value": "Nhân viên sân bay" },
-
-            { "name": "look", "type": "string", "value": "npc" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Lý Mai"
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "value": "Nhân viên sân bay"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "npc"
+            }
           ]
         },
         {
@@ -136,14 +171,21 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Trương Ninh" },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Trương Ninh"
+            },
             {
               "name": "role",
               "type": "string",
               "value": "Nhân viên nhập cảnh"
             },
-
-            { "name": "look", "type": "string", "value": "player-dusk" }
+            {
+              "name": "look",
+              "type": "string",
+              "value": "player-dusk"
+            }
           ]
         },
         {
@@ -158,10 +200,21 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Lưu Dương" },
-            { "name": "role", "type": "string", "value": "Tài xế taxi" },
-
-            { "name": "look", "type": "string", "value": "player-moss" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Lưu Dương"
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "value": "Tài xế taxi"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "player-moss"
+            }
           ]
         },
         {
@@ -176,7 +229,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Biển nhận hành lý" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển nhận hành lý"
+            }
           ]
         },
         {
@@ -196,8 +253,11 @@
               "type": "string",
               "value": "Xuống Airport Express"
             },
-
-            { "name": "target", "type": "string", "value": "dongzhimen" }
+            {
+              "name": "target",
+              "type": "string",
+              "value": "dongzhimen"
+            }
           ]
         },
         {
@@ -217,14 +277,136 @@
               "type": "string",
               "value": "Đi taxi đến Đông Thành"
             },
-
-            { "name": "target", "type": "string", "value": "dongcheng" }
+            {
+              "name": "target",
+              "type": "string",
+              "value": "dongcheng"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "boarding-display",
+          "type": "object",
+          "x": 102.4,
+          "y": 252.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển cửa lên máy bay"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "flight-status",
+          "type": "object",
+          "x": 179.2,
+          "y": 307.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng giờ và trạng thái chuyến bay"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "check-in-counter",
+          "type": "object",
+          "x": 256.0,
+          "y": 192.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Quầy làm thủ tục chuyến bay"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "bag-help",
+          "type": "object",
+          "x": 300.8,
+          "y": 292.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng hỗ trợ hành lý"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "connection-info",
+          "type": "object",
+          "x": 380.8,
+          "y": 347.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Biển hướng dẫn nối chuyến"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "seat-guide",
+          "type": "object",
+          "x": 454.4,
+          "y": 328.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Sơ đồ ghế trên máy bay"
+            }
           ]
         }
       ]
     }
   ],
-  "tilesets": [{ "firstgid": 1, "source": "../terrain.tsj" }],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "../terrain.tsj"
+    }
+  ],
   "nextlayerid": 3,
-  "nextobjectid": 11
+  "nextobjectid": 17
 }

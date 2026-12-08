@@ -5,6 +5,7 @@ import {
   diningPhrases,
   scenicPhrases,
   transitPhrases,
+  travelServicePhrases,
   vocabulary,
 } from "../packages/core/vocabulary.ts";
 import { distance, route } from "../packages/core/world.ts";
@@ -18,7 +19,12 @@ import { verifyCedictPinyin } from "../packages/language/source-validation.ts";
 test("new P2 terms have pinned Pinyin and are linked to reachable props", async () => {
   const release = await buildRelease(releaseInput, "2026-12-08T00:00:00Z");
   const anchors = new Map<string, string[]>();
-  for (const word of [...transitPhrases, ...diningPhrases, ...scenicPhrases]) {
+  for (const word of [
+    ...transitPhrases,
+    ...diningPhrases,
+    ...scenicPhrases,
+    ...travelServicePhrases,
+  ]) {
     assert.equal(
       vocabulary.filter((item) => item.zh === word.zh).length,
       1,
@@ -28,10 +34,11 @@ test("new P2 terms have pinned Pinyin and are linked to reachable props", async 
     ids.push(word.id);
     anchors.set(word.point, ids);
   }
-  assert.equal(anchors.size, 18);
+  assert.equal(anchors.size, 28);
   assert.equal(transitPhrases.length, 24);
   assert.equal(diningPhrases.length, 24);
   assert.equal(scenicPhrases.length, 24);
+  assert.equal(travelServicePhrases.length, 40);
   for (const [point, ids] of anchors) {
     const [scene, entity] = point.split("/");
     const world = worldById.get(scene)!;

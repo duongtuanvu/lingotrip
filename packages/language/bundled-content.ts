@@ -1,3 +1,4 @@
+import cedictSnapshot from "../../content/language/sources/cedict-pilot-readings.json" with { type: "json" };
 import pilot from "../../content/language/pilots/airport-baggage.learner-copy.json" with { type: "json" };
 import { chinaWorlds } from "../core/content.ts";
 import {
@@ -5,6 +6,7 @@ import {
   hotelPhrases,
   scenicPhrases,
   transitPhrases,
+  travelServicePhrases,
   vocabulary,
   wordsByPoint,
 } from "../core/vocabulary.ts";
@@ -14,6 +16,17 @@ import { packsById } from "./packs.ts";
 
 // Repository-authored content. Preserve IDs and do not invent exam levels.
 const contexts = new Map([
+  ...travelServicePhrases.map(
+    (word) =>
+      [
+        word.id,
+        word.point.startsWith("pek-arrivals/")
+          ? "Làm thủ tục bay, hỏi thông tin và nhận hỗ trợ tại sân bay."
+          : word.point.startsWith("hotel/")
+            ? "Hỏi hoặc đề nghị hỗ trợ về đồ dùng trong phòng khách sạn."
+            : "Xem giá và chọn hàng trong cửa hàng tiện lợi.",
+      ] as const,
+  ),
   ...scenicPhrases.map(
     (word) =>
       [
@@ -45,6 +58,19 @@ const contexts = new Map([
   ),
 ]);
 
+const pinnedHeadwords = new Set(cedictSnapshot.rows.map((row) => row.hanzi));
+function pinyinSource(hanzi: string): Revision["sourceRefs"] {
+  if (!pinnedHeadwords.has(hanzi)) return [];
+  return [
+    {
+      sourceId: cedictSnapshot.sourceId,
+      sourceVersion: cedictSnapshot.version,
+      field: "payload.details.pinyin",
+      locator: "Headword " + hanzi,
+    },
+  ];
+}
+
 export function bundledContent(): Revision[] {
   const records = new Map<string, Revision>();
   const add = (r: Revision) => {
@@ -74,18 +100,11 @@ export function bundledContent(): Revision[] {
             contextVi,
           })),
         },
-        sourceRefs: [
-          {
-            sourceId: "cc-cedict",
-            sourceVersion: "2026-12-07T06:04:36Z",
-            field: "payload.details.pinyin",
-            locator: "Headword " + word.zh,
-          },
-        ],
+        sourceRefs: pinyinSource(word.zh),
       });
       add({ ...example, ...meta, contextVi, provenance: "editorial" });
     } else {
-      add({ ...entry, ...meta });
+      add({ ...entry, ...meta, sourceRefs: pinyinSource(word.zh) });
       add({ ...example, ...meta });
     }
   }
