@@ -1,3 +1,10 @@
+import { worldById } from "../../packages/core/content.ts";
+import {
+  surfaceCamera,
+  surfaceProject,
+  surfaceScale,
+  worldSurface,
+} from "../../apps/web/src/world-perspective.ts";
 import { fresh } from "../../packages/core/profile.ts";
 import { test, expect, type Page } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
@@ -94,7 +101,7 @@ test("keyboard on desktop and tapping the terrain on mobile move the character",
     if (!canvas) throw new Error("Canvas missing");
     await page.touchscreen.tap(
       canvas.x + canvas.width * 0.4,
-      canvas.y + canvas.height * 0.47,
+      canvas.y + canvas.height * 0.9,
     );
   } else {
     await page.keyboard.down("ArrowRight");
@@ -126,10 +133,24 @@ test("clicking the NPC on the canvas opens its dialogue", async ({
   await ready(page);
   const canvas = await page.locator("canvas").boundingBox();
   if (!canvas) throw new Error("Canvas missing");
-  const zoom = Math.max(0.64, Math.min(1.16, canvas.width / 660));
-  // NPC world coordinates projected from the camera at the initial spawn.
-  const x = Math.round(canvas.x + canvas.width / 2 + 105.6 * zoom);
-  const y = Math.round(canvas.y + canvas.height / 2 - 67.6 * zoom);
+  const world = worldById.get("courtyard")!;
+  const surface = worldSurface(world.id)!;
+  const start = surfaceProject(world.spawn, world, surface);
+  const pos = surfaceProject(
+    world.entities.find((e) => e.id === "lan")!,
+    world,
+    surface,
+  );
+  const {
+    zoom,
+    x: centerX,
+    y: centerY,
+  } = surfaceCamera(canvas.width, canvas.height, surface, start.x);
+  const x = canvas.x + canvas.width / 2 + (pos.x - centerX) * zoom;
+  const y =
+    canvas.y +
+    canvas.height / 2 +
+    (pos.y - 41 * surfaceScale(pos.y, surface) - centerY) * zoom;
   if (isMobile) await page.touchscreen.tap(x, y);
   else await page.mouse.click(x, y);
   await expect(

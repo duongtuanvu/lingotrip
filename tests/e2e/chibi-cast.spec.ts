@@ -15,7 +15,7 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
   await page.goto("/");
   const stage = region(page);
   const canvas = stage.locator("canvas");
-  await expect(canvas).toHaveAttribute("data-renderer", "courtyard");
+  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   const profile = page.getByRole("button", { name: "Hồ sơ lữ khách" });
   async function select(name: string, sprite: string) {
     await profile.click();
@@ -32,7 +32,7 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
     "src",
     /female-front\.webp$/,
   );
-  await expect(canvas).toHaveAttribute("data-renderer", "courtyard");
+  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await stage.screenshot({ path: info.outputPath("palace-nu.png") });
   const before = await stage.getAttribute("data-position");
   if (isMobile) {
@@ -66,12 +66,13 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
     .getByRole("button", { name: "Về công viên Bắc Hải", exact: true })
     .click();
   await expect(stage).toHaveAttribute("data-world", "beihai");
-  await expect(canvas).toHaveAttribute("data-renderer", "isometric");
+  await expect(canvas).toHaveAttribute("data-scene", "beihai");
+  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await map.click();
   await page
     .getByRole("button", { name: "Đến khu Cố Cung", exact: true })
     .click();
-  await expect(canvas).toHaveAttribute("data-renderer", "courtyard");
+  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -107,7 +108,7 @@ test("selecting the guide on the visible paving opens the existing interaction",
   );
   await page.goto("/");
   const canvas = region(page).locator("canvas");
-  await expect(canvas).toHaveAttribute("data-renderer", "courtyard");
+  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   const box = await canvas.boundingBox();
   if (!box) throw new Error("Courtyard canvas missing");
   const x = box.x + box.width * (isMobile ? 0.61 : 0.566);
