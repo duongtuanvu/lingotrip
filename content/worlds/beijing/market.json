@@ -245,6 +245,126 @@
               "value": "Cân ở quầy tính tiền"
             }
           ]
+        },
+        {
+          "id": 10,
+          "name": "dry-goods",
+          "type": "object",
+          "x": 100.8,
+          "y": 201.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Sạp gạo, muối và đường"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "marketstall"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "aromatics",
+          "type": "object",
+          "x": 169.6,
+          "y": 296.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Rổ hành, gừng và tỏi"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "marketstall"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "seasonal-fruit",
+          "type": "object",
+          "x": 240.0,
+          "y": 222.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Giỏ trái cây theo mùa"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "marketstall"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "fruit-sample",
+          "type": "object",
+          "x": 380.8,
+          "y": 244.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bàn thử vị trái cây"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "dining"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "packing-station",
+          "type": "object",
+          "x": 393.6,
+          "y": 329.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bàn đóng gói"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            }
+          ]
         }
       ]
     }
@@ -256,5 +376,5 @@
     }
   ],
   "nextlayerid": 3,
-  "nextobjectid": 10
+  "nextobjectid": 15
 }

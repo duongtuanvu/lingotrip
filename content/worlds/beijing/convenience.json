@@ -219,6 +219,126 @@
               "value": "Kệ đồ ăn và sữa"
             }
           ]
+        },
+        {
+          "id": 9,
+          "name": "chiller",
+          "type": "object",
+          "x": 188.8,
+          "y": 190.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Tủ đồ uống và sữa chua"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "snack-display",
+          "type": "object",
+          "x": 324.8,
+          "y": 228.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Kệ bánh và hạt"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "shelf"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "bag-dispenser",
+          "type": "object",
+          "x": 78.4,
+          "y": 276.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Giá túi giấy và túi nhựa"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "marketstall"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "card-reader",
+          "type": "object",
+          "x": 244.8,
+          "y": 299.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Máy thanh toán và mã QR"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "return-counter",
+          "type": "object",
+          "x": 145.6,
+          "y": 315.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Quầy trả hàng"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "counter"
+            }
+          ]
         }
       ]
     }
@@ -230,5 +350,5 @@
     }
   ],
   "nextlayerid": 3,
-  "nextobjectid": 9
+  "nextobjectid": 14
 }
