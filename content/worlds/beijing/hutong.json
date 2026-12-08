@@ -122,11 +122,7 @@
           "properties": [
             { "name": "label", "type": "string", "value": "Trần Tú" },
             { "name": "role", "type": "string", "value": "Cư dân Hutong" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Đây là đoạn phố hư cấu lấy cảm hứng từ ngõ cổ. Xin giữ yên tĩnh và tôn trọng nhà ở."
-            },
+
             { "name": "look", "type": "string", "value": "npc" }
           ]
         },
@@ -142,12 +138,7 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Biển ngõ" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Hình khối cửa và sân lấy cảm hứng từ nhà sân trong, không mô phỏng một tư gia cụ thể."
-            }
+            { "name": "label", "type": "string", "value": "Biển ngõ" }
           ]
         },
         {
@@ -163,11 +154,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Về phố Đông Thành" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Về phố Đông Thành"
-            },
+
             { "name": "target", "type": "string", "value": "dongcheng" }
           ]
         },
@@ -184,7 +171,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Ghé nhà hàng" },
-            { "name": "message", "type": "string", "value": "Ghé nhà hàng" },
+
             { "name": "target", "type": "string", "value": "restaurant" }
           ]
         },
@@ -201,11 +188,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Đi chợ địa phương" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Đi chợ địa phương"
-            },
+
             { "name": "target", "type": "string", "value": "market" }
           ]
         }

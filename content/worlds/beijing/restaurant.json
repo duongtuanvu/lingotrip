@@ -100,11 +100,7 @@
           "properties": [
             { "name": "label", "type": "string", "value": "Cao Giai" },
             { "name": "role", "type": "string", "value": "Nhân viên nhà hàng" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Nếu muốn tìm hiểu món ăn, hãy xem thực đơn. Đây là mô phỏng, không bán đồ thật."
-            },
+
             { "name": "look", "type": "string", "value": "npc" }
           ]
         },
@@ -120,12 +116,7 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Thực đơn" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Lần tới, bạn sẽ tập gọi món và hỏi về nguyên liệu qua hội thoại."
-            }
+            { "name": "label", "type": "string", "value": "Thực đơn" }
           ]
         },
         {
@@ -141,7 +132,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Về ngõ Hutong" },
-            { "name": "message", "type": "string", "value": "Về ngõ Hutong" },
+
             { "name": "target", "type": "string", "value": "hutong" }
           ]
         }

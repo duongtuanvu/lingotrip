@@ -1,8 +1,9 @@
-import { wordsById, type Entry } from "../../../packages/core/vocabulary.ts";
+import type { Entry } from "../../../packages/core/vocabulary.ts";
+const safeId = (id: string) => /^[a-z0-9][a-z0-9-]{0,99}$/u.test(id);
 const key = "lingotrip:vocab:v1";
 export type Study = Record<string, Entry>;
 function validEntry(value: unknown, id: string): value is Entry {
-  if (!value || typeof value !== "object" || !wordsById.has(id)) return false;
+  if (!value || typeof value !== "object" || !safeId(id)) return false;
   const e = value as Partial<Entry>;
   return (
     e.id === id &&
@@ -41,8 +42,9 @@ export function updateStudy(
   id: string,
   action: "seen" | "save" | "known" | "review",
   now: number,
+  available: ReadonlySet<string>,
 ): Study {
-  if (!wordsById.has(id) || !Number.isSafeInteger(now) || now <= 0)
+  if (!available.has(id) || !Number.isSafeInteger(now) || now <= 0)
     return study;
   const prior = study[id] ?? {
     id,

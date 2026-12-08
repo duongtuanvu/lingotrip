@@ -96,11 +96,7 @@
           "properties": [
             { "name": "label", "type": "string", "value": "Kiều Tân" },
             { "name": "role", "type": "string", "value": "Chủ cửa hàng" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Quầy nằm phía lối ra. Ở đây bạn có thể xem cách sắp xếp sản phẩm."
-            },
+
             { "name": "look", "type": "string", "value": "player-dusk" }
           ]
         },
@@ -116,12 +112,7 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Kệ đồ uống" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Đọc nhãn để phân biệt nước lọc và đồ uống khác."
-            }
+            { "name": "label", "type": "string", "value": "Kệ đồ uống" }
           ]
         },
         {
@@ -137,11 +128,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Về phố Đông Thành" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Về phố Đông Thành"
-            },
+
             { "name": "target", "type": "string", "value": "dongcheng" }
           ]
         }

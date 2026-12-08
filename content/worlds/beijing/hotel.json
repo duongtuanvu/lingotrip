@@ -98,11 +98,7 @@
           "properties": [
             { "name": "label", "type": "string", "value": "Vương Lệ" },
             { "name": "role", "type": "string", "value": "Lễ tân" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Bạn đang ở sảnh. Ở phase này bạn có thể xem nơi nhận phòng, chưa cần đặt phòng hay thanh toán."
-            },
+
             { "name": "look", "type": "string", "value": "player-dusk" }
           ]
         },
@@ -118,12 +114,7 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Quầy lễ tân" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Chuẩn bị thông tin đặt phòng và giấy tờ theo từng khách sạn."
-            }
+            { "name": "label", "type": "string", "value": "Quầy lễ tân" }
           ]
         },
         {
@@ -139,11 +130,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Về phố Đông Thành" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Về phố Đông Thành"
-            },
+
             { "name": "target", "type": "string", "value": "dongcheng" }
           ]
         }

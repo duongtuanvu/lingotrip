@@ -1,7 +1,8 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 test("learns a luggage word from a world object, saves it and reviews after reload", async ({
   page,
 }) => {
+  await mockRelease(page);
   await page.goto("/");
   await expect(page.locator("canvas")).toBeVisible();
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
@@ -9,7 +10,7 @@ test("learns a luggage word from a world object, saves it and reviews after relo
     .getByRole("button", { name: "Biển nhận hành lý", exact: true })
     .click();
   await expect(
-    page.getByRole("region", { name: "Thẻ từ tiếng Trung" }),
+    page.getByRole("region", { name: "Thẻ từ đã xuất bản" }),
   ).toContainText("行李");
   await expect(page.getByText("xíngli", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Lưu từ", exact: true }).click();
@@ -35,13 +36,14 @@ test("learns a luggage word from a world object, saves it and reviews after relo
 test("switches cards at the same hotspot and searches saved words after reload", async ({
   page,
 }) => {
+  await mockRelease(page);
   await page.goto("/");
   await expect(page.locator("canvas")).toBeVisible();
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   await page
     .getByRole("button", { name: "Biển nhận hành lý", exact: true })
     .click();
-  const card = page.getByRole("region", { name: "Thẻ từ tiếng Trung" });
+  const card = page.getByRole("region", { name: "Thẻ từ đã xuất bản" });
   await expect(card.getByText("xíngli", { exact: true })).toBeVisible();
   await page
     .getByRole("combobox", { name: /Từ tại điểm này/ })
@@ -64,5 +66,153 @@ test("switches cards at the same hotspot and searches saved words after reload",
     page.getByRole("button", { name: /航班.*chuyến bay/ }),
   ).toBeVisible();
   await search.fill("护照");
-  await expect(page.getByRole("status")).toContainText("Không có từ khớp");
+  await expect(
+    page.getByText("Không có từ khớp", { exact: false }),
+  ).toBeVisible();
+});
+
+// Presentation fixtures only: do not register them in the server release or human review.
+const common = {
+  version: 1,
+  status: "PUBLISHED",
+  locale: "zh-Hans-CN",
+  language: "zh",
+  curriculumId: "gf0025",
+  curriculumVersion: "2021",
+  levelId: "1",
+  topicIds: ["airport"],
+  objectiveIds: ["find-baggage"],
+  register: "neutral",
+  contextVi: "Fixture kiểm thử trình bày.",
+  provenance: "editorial",
+  sourceRefs: [],
+};
+const record = (id: string, lemma: string, pinyin: string, vi: string) => ({
+  ...common,
+  id,
+  kind: "vocabulary",
+  payload: {
+    lemma,
+    variants: [],
+    partOfSpeech: "Danh từ",
+    senses: [{ id: "main", meaningVi: vi, contextVi: "Fixture." }],
+    pronunciations: [],
+    synonyms: [],
+    antonyms: [],
+    collocations: [],
+    examples: [],
+    details: { language: "zh", simplified: lemma, pinyin },
+  },
+});
+const refs = ["luggage", "flight"].map((id) => ({ id, version: 1 }));
+const fixture = [
+  {
+    ...common,
+    id: "fixture-airport",
+    kind: "lesson",
+    payload: {
+      locationId: "pek-arrivals",
+      units: refs,
+      interactions: [
+        {
+          kind: "object",
+          sceneId: "pek-arrivals",
+          entityId: "bags-info",
+          units: refs,
+        },
+      ],
+    },
+  },
+  record("luggage", "行李", "xíngli", "hành lý"),
+  record("flight", "航班", "hángbān", "chuyến bay"),
+];
+async function mockRelease(page: Page, data: () => unknown[] = () => fixture) {
+  await page.route("**/api/v1/language/**", (r) =>
+    r.fulfill({
+      json: { data: { version: "0.1.0", records: data() } },
+      headers: { "Cache-Control": "no-store" },
+    }),
+  );
+}
+async function openBaggage(page: Page) {
+  await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
+  await page
+    .getByRole("button", { name: "Biển nhận hành lý", exact: true })
+    .click();
+}
+test("rejects unapproved content across object, NPC and old notebook progress", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "lingotrip:vocab:v1",
+      JSON.stringify({
+        luggage: {
+          id: "luggage",
+          seen: 1,
+          saved: true,
+          reviews: 0,
+          mastered: false,
+          lastSeen: 1,
+        },
+      }),
+    ),
+  );
+  await mockRelease(page, () =>
+    fixture.map((r) => ({ ...r, status: "DRAFT" })),
+  );
+  await page.goto("/");
+  await expect(page.locator("canvas")).toBeVisible();
+  await openBaggage(page);
+  await expect(
+    page.getByText("Chưa có học liệu đã duyệt tại điểm này."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Thẻ từ đã xuất bản" }),
+  ).toHaveCount(0);
+  await page.screenshot({
+    path: test.info().outputPath("closed-gate.png"),
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
+  await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
+  await page.getByRole("button", { name: "Lý Mai", exact: true }).click();
+  await expect(
+    page.getByText("Chưa có học liệu đã duyệt tại điểm này."),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
+  await page.getByRole("button", { name: "Sổ từ", exact: true }).click();
+  await expect(
+    page.getByText("Tiến độ cũ vẫn được lưu.", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /行李.*hành lý/ })).toHaveCount(
+    0,
+  );
+});
+test("revalidates on reopen after revocation and never serves stale content offline", async ({
+  page,
+  context,
+}) => {
+  let active = true;
+  await mockRelease(page, () => (active ? fixture : []));
+  await page.goto("/");
+  await expect(page.locator("canvas")).toBeVisible();
+  await openBaggage(page);
+  await expect(
+    page.getByRole("region", { name: "Thẻ từ đã xuất bản" }),
+  ).toBeVisible();
+  await context.setOffline(true);
+  await expect(
+    page.getByRole("region", { name: "Thẻ từ đã xuất bản" }),
+  ).toHaveCount(0);
+  active = false;
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
+  await openBaggage(page);
+  await expect(
+    page.getByText("Chưa có học liệu đã duyệt tại điểm này."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Thẻ từ đã xuất bản" }),
+  ).toHaveCount(0);
 });

@@ -1,10 +1,7 @@
 import { VocabularyCard } from "./VocabularyCard.tsx";
 import { loadStudy, persistStudy, updateStudy, type Study } from "./study.ts";
-import {
-  normalizeWordSearch,
-  wordsById,
-  wordsByPoint,
-} from "../../../packages/core/vocabulary.ts";
+import { normalizeWordSearch } from "../../../packages/language/search.ts";
+import { useReleasedLanguage } from "./released-language.ts";
 import { TripMap } from "./TripMap.tsx";
 import {
   useEffect,
@@ -154,11 +151,29 @@ function App() {
   const [sceneWord, setSceneWord] = useState<string | null>(null);
   const [reviewWord, setReviewWord] = useState<string | null>(null);
   const studyRef = useRef(study);
+  const [attempt, setAttempt] = useState(0);
+  const learning = useReleasedLanguage(
+    "zh-Hans-CN",
+    profile.world,
+    dialog
+      ? dialog.id + ":" + attempt
+      : panel === "vocabulary"
+        ? "notebook:" + attempt
+        : "",
+  );
+  const wordsById = learning.words;
+
   function studyChange(
     id: string,
     action: "seen" | "save" | "known" | "review",
   ) {
-    const next = updateStudy(studyRef.current, id, action, Date.now());
+    const next = updateStudy(
+      studyRef.current,
+      id,
+      action,
+      Date.now(),
+      new Set(wordsById.keys()),
+    );
     studyRef.current = next;
     setStudy(next);
     if (!persistStudy(next)) setNotice("Không lưu được sổ từ trên thiết bị.");
@@ -234,9 +249,8 @@ function App() {
               },
               true,
             );
-            const first = wordsByPoint.get(p.world + "/" + entity.id)?.[0];
-            setSceneWord(first ?? null);
-            if (first) studyChange(first, "seen");
+            setSceneWord(null);
+            setAttempt((n) => n + 1);
             setDialog(entity);
           },
           blocked: () =>
@@ -282,12 +296,28 @@ function App() {
     return () => clearTimeout(t);
   }, [notice]);
   const w = worldById.get(profile.world)!;
-  const sceneWords = dialog
-    ? (wordsByPoint.get(profile.world + "/" + dialog.id) ?? [])
-    : [];
+  const sceneWords = dialog ? (learning.byPoint.get(dialog.id) ?? []) : [];
+  const selectedSceneWord =
+    sceneWord && sceneWords.includes(sceneWord) ? sceneWord : sceneWords[0];
+  const releasedDialogue = dialog
+    ? learning.messages.get(dialog.id)
+    : undefined;
+  const seenInteraction = useRef("");
+  useEffect(() => {
+    const key = attempt + ":" + selectedSceneWord;
+    if (
+      key !== seenInteraction.current &&
+      selectedSceneWord &&
+      wordsById.has(selectedSceneWord)
+    ) {
+      seenInteraction.current = key;
+      studyChange(selectedSceneWord, "seen");
+    }
+    // Record only the card rendered for this interaction.
+  }, [selectedSceneWord, wordsById, attempt]);
   const word = dialog
-    ? sceneWord
-      ? wordsById.get(sceneWord)
+    ? selectedSceneWord
+      ? wordsById.get(selectedSceneWord)
       : undefined
     : reviewWord
       ? wordsById.get(reviewWord)
@@ -498,7 +528,13 @@ function App() {
           <button type="button" onClick={() => setPanel("journal")}>
             <Icon name="journal" /> <span>Nhật ký</span>
           </button>
-          <button type="button" onClick={() => setPanel("vocabulary")}>
+          <button
+            type="button"
+            onClick={() => {
+              setAttempt((n) => n + 1);
+              setPanel("vocabulary");
+            }}
+          >
             <Icon name="journal" /> <span>Sổ từ</span>
           </button>
           <button type="button" onClick={() => setPanel("settings")}>
@@ -541,17 +577,35 @@ function App() {
               {dialog.role || (dialog.kind === "npc" ? "GẶP GỠ" : "KHÁM PHÁ")}
             </div>
             <h2 id="panel-title">{dialog.label}</h2>
-            <p>{dialog.message}</p>
+            {releasedDialogue ? (
+              <ol>
+                {releasedDialogue.payload.turns.map((turn, i) => (
+                  <li key={i}>
+                    <b>{turn.speaker}</b>{" "}
+                    <span lang={releasedDialogue.locale}>{turn.text}</span>
+                    <br />
+                    <small>{turn.translationVi}</small>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              !word && (
+                <p>
+                  {learning.state === "loading"
+                    ? "Đang kiểm tra học liệu…"
+                    : "Chưa có học liệu đã duyệt tại điểm này."}
+                </p>
+              )
+            )}
             {sceneWords.length > 1 && (
               <label className="filter-word point-words">
                 Từ tại điểm này ({sceneWords.length})
                 <select
-                  value={sceneWord ?? sceneWords[0]}
+                  value={selectedSceneWord}
                   onChange={(e) => {
                     const id = e.target.value;
                     if (!sceneWords.includes(id)) return;
                     setSceneWord(id);
-                    studyChange(id, "seen");
                   }}
                 >
                   {sceneWords.map((id) => {
@@ -818,11 +872,17 @@ function App() {
                   />
                 </label>
                 {!Object.keys(study).length && (
-                  <p>Chạm vào vật thể ở Bắc Kinh để gặp từ đầu tiên.</p>
+                  <p>
+                    Sổ từ chỉ hiển thị học liệu đã xuất bản trong khu hiện tại.
+                  </p>
                 )}
                 {!!Object.keys(study).length && !notebookEntries.length && (
                   <p role="status">
-                    Không có từ khớp với tìm kiếm hoặc bộ lọc.
+                    {learning.state === "loading"
+                      ? "Đang kiểm tra học liệu…"
+                      : !wordsById.size
+                        ? "Chưa có học liệu đã xuất bản trong khu này. Tiến độ cũ vẫn được lưu."
+                        : "Không có từ khớp với tìm kiếm hoặc bộ lọc."}
                   </p>
                 )}
                 <ul className="nearby">

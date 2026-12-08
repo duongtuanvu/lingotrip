@@ -67,12 +67,7 @@
           "height": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Chị Lan" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Chào mừng bạn! Đây là trạm khởi hành. Hãy xem bảng chỉ dẫn rồi ghé nhà ga."
-            }
+            { "name": "label", "type": "string", "value": "Chị Lan" }
           ],
           "point": true
         },
@@ -86,12 +81,7 @@
           "height": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Bảng chỉ dẫn" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Nhà ga nằm phía trước. Chạm vào cổng để chuyển cảnh."
-            }
+            { "name": "label", "type": "string", "value": "Bảng chỉ dẫn" }
           ],
           "point": true
         },
@@ -106,8 +96,7 @@
           "visible": true,
           "properties": [
             { "name": "label", "type": "string", "value": "Vào nhà ga" },
-            { "name": "target", "type": "string", "value": "station" },
-            { "name": "message", "type": "string", "value": "Bước vào nhà ga" }
+            { "name": "target", "type": "string", "value": "station" }
           ],
           "point": true
         },

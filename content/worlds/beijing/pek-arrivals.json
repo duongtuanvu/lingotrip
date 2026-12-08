@@ -120,11 +120,7 @@
           "properties": [
             { "name": "label", "type": "string", "value": "Lý Mai" },
             { "name": "role", "type": "string", "value": "Nhân viên sân bay" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Chào bạn đến Bắc Kinh. Xem khu hướng dẫn hành lý rồi đi theo biển Airport Express."
-            },
+
             { "name": "look", "type": "string", "value": "npc" }
           ]
         },
@@ -146,11 +142,7 @@
               "type": "string",
               "value": "Nhân viên nhập cảnh"
             },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Hãy chuẩn bị hộ chiếu trong trò chơi. Khu nhập cảnh thực tế có quy trình riêng."
-            },
+
             { "name": "look", "type": "string", "value": "player-dusk" }
           ]
         },
@@ -168,11 +160,7 @@
           "properties": [
             { "name": "label", "type": "string", "value": "Lưu Dương" },
             { "name": "role", "type": "string", "value": "Tài xế taxi" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Ga Airport Express là một lựa chọn để vào thành phố. Trên bản đồ này bạn có thể vào ga qua cổng xanh."
-            },
+
             { "name": "look", "type": "string", "value": "player-moss" }
           ]
         },
@@ -188,12 +176,7 @@
           "rotation": 0,
           "visible": true,
           "properties": [
-            { "name": "label", "type": "string", "value": "Biển nhận hành lý" },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Kiểm tra hành lý trong Túi đồ. Tại sân bay thật, hãy xem màn hình chuyến bay."
-            }
+            { "name": "label", "type": "string", "value": "Biển nhận hành lý" }
           ]
         },
         {
@@ -213,11 +196,7 @@
               "type": "string",
               "value": "Xuống Airport Express"
             },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Xuống Airport Express"
-            },
+
             { "name": "target", "type": "string", "value": "dongzhimen" }
           ]
         },
@@ -238,11 +217,7 @@
               "type": "string",
               "value": "Đi taxi đến Đông Thành"
             },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Đi taxi đến Đông Thành"
-            },
+
             { "name": "target", "type": "string", "value": "dongcheng" }
           ]
         }

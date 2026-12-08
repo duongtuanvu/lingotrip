@@ -1,54 +1,34 @@
+import type { LessonWord } from "./released-language.ts";
 import { useState } from "react";
-import type { Entry, Word } from "../../../packages/core/vocabulary.ts";
+import type { Entry } from "../../../packages/core/vocabulary.ts";
 export function VocabularyCard({
   word,
   entry,
   onSave,
   onReview,
 }: {
-  word: Word;
+  word: LessonWord;
   entry: Entry | undefined;
   onSave: () => void;
   onReview: (known: boolean) => void;
 }) {
-  const [tip, setTip] = useState(""),
-    [practice, setPractice] = useState(false),
+  const [practice, setPractice] = useState(false),
     [pinyin, setPinyin] = useState(true),
     [translation, setTranslation] = useState(true);
-  function listen() {
-    const speech = window.speechSynthesis;
-    const voice = speech
-      ?.getVoices()
-      .find((v) => v.localService && /^zh(?:-CN)?$/i.test(v.lang));
-    if (!voice) {
-      setTip(
-        "Thiết bị chưa có giọng Quan thoại cục bộ. Bạn vẫn có thể xem phiên âm hoặc luyện tự đọc.",
-      );
-      return;
-    }
-    const u = new SpeechSynthesisUtterance(word.zh);
-    u.lang = "zh-CN";
-    u.voice = voice;
-    u.rate = 0.82;
-    u.onerror = () => setTip("Không phát được âm trên thiết bị.");
-    u.onstart = () => setTip("Đang phát giọng Quan thoại của thiết bị.");
-    speech.cancel();
-    speech.speak(u);
-  }
   return (
-    <section className="word-card" aria-label="Thẻ từ tiếng Trung">
+    <section className="word-card" aria-label="Thẻ từ đã xuất bản">
       <header>
         <span className="eyebrow">
           {word.topic} · {word.level}
         </span>
         <span>{word.type}</span>
       </header>
-      <strong className="hanzi" lang="zh-CN">
+      <strong className="hanzi" lang={word.locale}>
         {word.zh}
       </strong>
       {pinyin && <p className="pinyin">{word.pinyin}</p>}
       {translation && !practice && <p>{word.vi}</p>}
-      <p className="example" lang="zh-CN">
+      <p className="example" lang={word.locale}>
         {word.example}
       </p>
       {translation && !practice && <small>{word.translation}</small>}
@@ -71,9 +51,15 @@ export function VocabularyCard({
         </label>
       </div>
       <div className="word-actions">
-        <button type="button" onClick={listen}>
-          Nghe từ
-        </button>
+        {word.audio.map((a) => (
+          <audio
+            key={a.path}
+            controls
+            preload="none"
+            src={a.path}
+            aria-label={a.rate === "slow" ? "Bản đọc chậm" : "Bản đọc chuẩn"}
+          />
+        ))}
         <button type="button" onClick={onSave}>
           {entry?.saved ? "Bỏ lưu" : "Lưu từ"}
         </button>
@@ -108,11 +94,6 @@ export function VocabularyCard({
             </button>
           </div>
         </>
-      )}
-      {tip && (
-        <p className="small" role="status">
-          {tip}
-        </p>
       )}
     </section>
   );
