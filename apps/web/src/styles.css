@@ -1040,3 +1040,63 @@ form input,
 .nearby-section .nearby button svg {
   flex-shrink: 0;
 }
+
+.conversation {
+  clear: both;
+  margin-block: 12px;
+  display: grid;
+  gap: 6px;
+}
+.conversation h3 {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.4;
+}
+.conversation h3:focus-visible {
+  outline: 2px solid #255ce8;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.conversation > button {
+  justify-self: start;
+  margin-block-start: 4px;
+}
+.conversation-choices {
+  display: grid;
+  gap: 8px;
+}
+.conversation-choices button {
+  white-space: normal;
+  min-height: 48px;
+  padding: 10px 12px;
+  text-align: start;
+  background: #fff;
+  color: #14294b;
+  border: 1px solid #a8c4ec;
+}
+.conversation-choices button:hover {
+  background: #eaf2ff;
+}
+.conversation-choices small {
+  display: block;
+  color: #3f5676;
+  margin-block-start: 3px;
+}
+.conversation-feedback {
+  background: #e8f1ff;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+@media (max-width: 375px) {
+  dialog:has(.conversation) {
+    padding-inline: 14px;
+  }
+  .conversation {
+    padding-inline: 10px;
+  }
+  .conversation p {
+    font-size: 0.94rem;
+    line-height: 1.4;
+  }
+}
