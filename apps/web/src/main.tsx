@@ -4,7 +4,10 @@ import { loadStudy, persistStudy, updateStudy, type Study } from "./study.ts";
 import { normalizeWordSearch } from "../../../packages/language/search.ts";
 import { useReleasedLanguage } from "./released-language.ts";
 import { TripMap } from "./TripMap.tsx";
+import { getChibi } from "./chibi-art.ts";
 import {
+  lazy,
+  Suspense,
   useEffect,
   useRef,
   useState,
@@ -28,7 +31,8 @@ import {
 import { restore, persist } from "./save.ts";
 import type { createGame } from "./scene.ts";
 import "./styles.css";
-const names = ["Gạch nung", "Rêu non", "Chạng vạng"];
+const names = ["Gạch nung", "Rêu non", "Chạng vạng", "Nam", "Nữ"];
+const PalaceView = lazy(() => import("./PalaceView.tsx"));
 type Panel =
   | "profile"
   | "journal"
@@ -36,7 +40,8 @@ type Panel =
   | "nearby"
   | "vocabulary"
   | "map"
-  | "bag";
+  | "bag"
+  | "palace-view";
 function ClayPortrait({
   look,
   className = "",
@@ -44,6 +49,11 @@ function ClayPortrait({
   look: string;
   className?: string;
 }) {
+  const asset = getChibi(look);
+  if (asset)
+    return (
+      <img className={"chibi-portrait " + className} src={asset.front} alt="" />
+    );
   const index = ["player", "player-moss", "player-dusk", "npc"].indexOf(look);
   return index < 0 ? (
     <img className={className} src={"/art/" + look + ".svg"} alt="" />
@@ -526,6 +536,15 @@ function App() {
           <span className="touch-tip">Chạm bản đồ để di chuyển</span>
         </div>
         <div className="tools">
+          {w.id === "palace" && (
+            <button
+              className="palace-launch"
+              type="button"
+              onClick={() => setPanel("palace-view")}
+            >
+              <Icon name="sun" /> <span>Ngắm Cố Cung</span>
+            </button>
+          )}
           <button type="button" onClick={() => setPanel("journal")}>
             <Icon name="journal" /> <span>Nhật ký</span>
           </button>
@@ -553,6 +572,7 @@ function App() {
         <span>LingoTrip · Bản phát triển</span>
       </div>
       <dialog
+        className={panel === "palace-view" ? "palace-view-dialog" : undefined}
         ref={section}
         onCancel={(e) => {
           e.preventDefault();
@@ -641,6 +661,17 @@ function App() {
             </button>
           </>
         )}
+        {panel === "palace-view" && (
+          <>
+            <h2 id="panel-title">Sân Cố Cung</h2>
+            <Suspense fallback={<p role="status">Đang mở sân Cố Cung…</p>}>
+              <PalaceView
+                avatar={profile.avatar}
+                reduced={profile.settings.reducedMotion}
+              />
+            </Suspense>
+          </>
+        )}
         {panel === "profile" && (
           <>
             <div className="eyebrow">HỒ SƠ KHÁCH</div>
@@ -670,7 +701,7 @@ function App() {
                   required
                 />
               </label>
-              <p className="label">Trang phục</p>
+              <p className="label">Nhân vật và trang phục</p>
               <div className="avatar-options">
                 {avatars.map((a, i) => (
                   <button

@@ -1,6 +1,12 @@
 import { journeyStart, worldById, worlds } from "./content.ts";
 import { canStand, type Point } from "./world.ts";
-export const avatars = ["player", "player-moss", "player-dusk"] as const;
+export const avatars = [
+  "player",
+  "player-moss",
+  "player-dusk",
+  "traveler-male",
+  "traveler-female",
+] as const;
 export type Avatar = (typeof avatars)[number];
 export type Profile = {
   version: 1;

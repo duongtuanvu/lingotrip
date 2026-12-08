@@ -20,3 +20,7 @@ Bỏ Language Quality Gate, phục hồi 71 từ P2 và bài sân bay qua API. P
 ## FIX-01 · Kiểm thử nền tảng học liệu
 
 Sau PR #14, bổ sung kiểm thử từ giao diện tới Worker đóng gói thật. Bộ test không dùng API giả này kiểm tra 71 từ qua 10 khu, hội thoại/bài tập sân bay và lưu Sổ từ sau reload. Test liên kết độc lập kiểm đủ 22 điểm học hiện có. Xem [báo cáo FIX-01](docs/phases/fix-01/TEST_REPORT.md). Không thêm gate; P2 chưa hoàn thành.
+
+## Đồ họa · Chibi Cố Cung
+
+Thêm nhân vật Nam/Nữ và cảnh Cố Cung theo ảnh mẫu đã chốt. Hồ sơ và trình chơi cũ được giữ nguyên; xem [phạm vi và kiểm thử](docs/phases/chibi-cast/TEST_REPORT.md). Việc tiếp theo trong plan: FIX-02, ưu tiên tránh mất hồ sơ sau 120 tương tác và phân tải học liệu theo điểm.
