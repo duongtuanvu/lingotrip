@@ -26,6 +26,10 @@ test("guest plays both scenes, talks to an NPC and reloads progress", async ({
   page,
 }, info) => {
   await ready(page);
+  await expect(page.locator("canvas")).toHaveAttribute(
+    "data-world-art",
+    "courtyard",
+  );
   await select(page, "Chị Lan");
   await expect(
     page.getByRole("dialog").getByRole("heading", { name: "Chị Lan" }),
@@ -43,6 +47,10 @@ test("guest plays both scenes, talks to an NPC and reloads progress", async ({
   await select(page, "Vào nhà ga");
   const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
   await expect(stage).toHaveAttribute("data-world", "station");
+  await expect(page.locator("canvas")).toHaveAttribute(
+    "data-world-art",
+    "station",
+  );
   await page.reload();
   await expect(stage).toHaveAttribute("data-world", "station");
   await expect(page.locator("canvas")).toBeVisible();

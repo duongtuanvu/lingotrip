@@ -24,3 +24,5 @@ Sau PR #14, bổ sung kiểm thử từ giao diện tới Worker đóng gói th�
 ## Đồ họa · Chibi Cố Cung
 
 Thêm nhân vật Nam/Nữ và cảnh Cố Cung theo ảnh mẫu đã chốt. Hồ sơ và trình chơi cũ được giữ nguyên; xem [phạm vi và kiểm thử](docs/phases/chibi-cast/TEST_REPORT.md). Việc tiếp theo trong plan: FIX-02, ưu tiên tránh mất hồ sơ sau 120 tương tác và phân tải học liệu theo điểm.
+
+Mở rộng đồ họa chibi ra **12/12 bản đồ đang có**: 10 khu Bắc Kinh và 2 cảnh mở đầu. Mỗi khu có nền và màu địa hình riêng; lớp chơi 2.5D và link học liệu giữ nguyên. Tạm dừng các thay đổi FIX-02 theo yêu cầu trong lúc hoàn thiện đồ họa.

@@ -6,6 +6,7 @@ import {
   paintVista,
 } from "./art-direction.ts";
 import { chibiArt, getChibi } from "./chibi-art.ts";
+import { loadWorldArt, paintStoryVista } from "./world-art.ts";
 import { applyClay, loadDioramaSprites, sceneFrames } from "./scene-sprites.ts";
 import { worldById } from "../../../packages/core/content.ts";
 import {
@@ -108,6 +109,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       for (const k of art)
         if (!this.textures.exists(k)) this.load.svg(k, "/art/" + k + ".svg");
       loadDioramaSprites(this);
+      loadWorldArt(this, hooks.get().world);
       for (const [key, asset] of Object.entries(chibiArt)) {
         if (!this.textures.exists(key)) this.load.image(key, asset.front);
         if (!this.textures.exists(key + "-back"))
@@ -135,7 +137,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.point = hooks.get().position;
       this.floor = this.add.graphics().setDepth(-20);
       this.frameSet = sceneFrames(this);
-      paintVista(this, this.world);
+      const illustrated = paintStoryVista(this, this.world);
+      this.game.canvas.dataset.worldArt = illustrated
+        ? this.world.id
+        : "fallback";
+      if (!illustrated) paintVista(this, this.world);
       if (!paintGround(this, this.world)) this.drawFloor();
       this.addScenery();
       for (const entity of this.world.entities) {

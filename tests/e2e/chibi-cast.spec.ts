@@ -5,10 +5,13 @@ test("Nam and Nữ persist, and appear in the playable Cố Cung art view", asyn
   page,
   isMobile,
 }, info) => {
-  await page.addInitScript((p) => {
-    if (!localStorage.getItem("lingotrip:profile:v1"))
-      localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
-  }, fresh("palace"));
+  await page.addInitScript(
+    (p) => {
+      if (!localStorage.getItem("lingotrip:profile:v1"))
+        localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
+    },
+    { ...fresh("palace"), avatar: "player" },
+  );
   const loadedImages = new Set<string>();
   page.on("response", (r) => {
     const path = new URL(r.url()).pathname;

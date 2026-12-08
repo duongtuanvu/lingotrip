@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import { worldLook } from "./world-art.ts";
 import {
   project,
   type Point,
@@ -259,11 +260,23 @@ export function paintGround(scene: Phaser.Scene, world: World) {
     const c = tex.getContext(),
       modern = modernTheme(world.theme),
       interior = indoors.has(world.theme || ""),
-      pal = modern
+      neutral = modern
         ? interior
           ? concourse
           : urban
         : (palettes[world.theme || ""] ?? fallback),
+      art = worldLook(world.id),
+      pal = art
+        ? {
+            ...neutral,
+            top: art.base,
+            grass: art.green,
+            edge: art.edge,
+            shade: art.edge,
+            road: art.base,
+            grout: art.edge + "8c",
+          }
+        : neutral,
       rand = seed(world.id.split("").reduce((v, k) => v + k.charCodeAt(0), 0));
     const face = [
       at(0, 0),
@@ -332,7 +345,9 @@ export function paintGround(scene: Phaser.Scene, world: World) {
                 at(a, b + 0.304),
               ]);
               c.fillStyle =
-                modern && interior && tile !== 2 ? "#bacbd1" : pal.road;
+                modern && interior && tile !== 2
+                  ? (art?.base ?? "#bacbd1")
+                  : pal.road;
               c.fill();
               c.fillStyle = modern
                 ? rand() > 0.48
@@ -374,7 +389,7 @@ export function paintGround(scene: Phaser.Scene, world: World) {
             c.fillRect(p.x, p.y, 1.5, 1);
           }
         }
-        for (let n = 0; n < (paved ? (modern ? 4 : 11) : 45); n++) {
+        for (let n = 0; n < (paved ? (modern ? 3 : 7) : art ? 22 : 45); n++) {
           const p = at(x + rand(), y + rand()),
             r = rand();
           c.fillStyle =

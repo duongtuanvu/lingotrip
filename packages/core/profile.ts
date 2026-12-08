@@ -25,7 +25,7 @@ export function fresh(start = journeyStart.id): Profile {
     version: 1,
     ...(w.theme ? { journey: starterKit() } : {}),
     name: "Lữ khách",
-    avatar: "player",
+    avatar: "traveler-female",
     world: w.id,
     position: { ...w.spawn },
     visited: [w.id],

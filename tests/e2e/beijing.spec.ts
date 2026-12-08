@@ -4,6 +4,7 @@ async function travel(page: Page, name: string, to: string) {
   await page.getByRole("button", { name: "Bản đồ hành trình" }).click();
   await page.getByRole("button", { name, exact: true }).click();
   await expect(game(page)).toHaveAttribute("data-world", to, { timeout: 6000 });
+  await expect(page.locator("canvas")).toHaveAttribute("data-world-art", to);
 }
 test("new explorer visits all ten Beijing areas, reads NPC role and keeps the kit on reload", async ({
   page,
@@ -12,6 +13,10 @@ test("new explorer visits all ten Beijing areas, reads NPC role and keeps the ki
   await page.goto("/");
   await expect(page.locator("canvas")).toBeVisible();
   await expect(game(page)).toHaveAttribute("data-world", "pek-arrivals");
+  await expect(page.locator("canvas")).toHaveAttribute(
+    "data-world-art",
+    "pek-arrivals",
+  );
   await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
   await expect(page.getByRole("dialog")).toContainText("300 CNY trong game");
   await expect(page.getByRole("dialog")).toContainText("Hộ chiếu trong game");
@@ -39,8 +44,14 @@ test("new explorer visits all ten Beijing areas, reads NPC role and keeps the ki
     ["Về phố Đông Thành", "dongcheng"],
     ["Đến công viên Bắc Hải", "beihai"],
     ["Đến khu Cố Cung", "palace"],
-  ])
+  ]) {
     await travel(page, gate, to);
+    if (gate === "Ra phố Đông Thành")
+      await page.screenshot({
+        path: info.outputPath("dongcheng.png"),
+        fullPage: true,
+      });
+  }
   await page.screenshot({
     path: info.outputPath("palace.png"),
     fullPage: true,
