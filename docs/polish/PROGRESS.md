@@ -58,3 +58,5 @@
 - POLISH08-B02 · `feature/polish08-b02-market-contact-shadows`: shared warm contact shadows for the expanded market, fixed under character ground positions while props use projected footprint widths. No extra shadow draw for an entity.
 - POLISH08-B02 verified merged: [PR #115](https://github.com/duongtuanvu/lingotrip/pull/115), main `bb7e7fc1d6d942f5febf577966c6af68a27c111d`.
 - POLISH09-B01 · `feature/polish09-b01-vendor-dialogue-dock`: Tôn Mỹ's conversation and scrollable choices use a compact bottom dock in the expanded market, with the world visible and a sticky close control.
+- POLISH09-B01 verified merged: [PR #116](https://github.com/duongtuanvu/lingotrip/pull/116), main `26517b455ead5a69d778190649cba77f1d70a9a6`.
+- POLISH09-B02 · `feature/polish09-b02-market-minimap`: use the actual floor plan, major footprints and accepted world position for the expanded-market minimap. The journey-map button still opens the existing travel map, and non-preview maps retain their renderer.

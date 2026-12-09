@@ -58,6 +58,7 @@ import { loadStudy, persistStudy, updateStudy, type Study } from "./study.ts";
 import { normalizeWordSearch } from "../../../packages/language/search.ts";
 import { useReleasedLanguage } from "./released-language.ts";
 import { TripMap } from "./TripMap.tsx";
+import { MarketMiniMap, marketMarkerTransform } from "./MarketMiniMap.tsx";
 import { WorldAmbience } from "./WorldAmbience.tsx";
 import { atmosphereFor, worldNote } from "./world-atmosphere.ts";
 import { getChibi } from "./chibi-art.ts";
@@ -297,6 +298,17 @@ function App({
   const [weightFeedback, setWeightFeedback] = useState("");
   const [orderFeedback, setOrderFeedback] = useState("");
   const [marketEventFeedback, setMarketEventFeedback] = useState("");
+  const marketHudPoint = useRef<Point | undefined>(undefined);
+  const marketMarker = useRef<SVGGElement>(null);
+  function paintMarketHudPoint(position: Point) {
+    marketHudPoint.current = position;
+    marketMarker.current?.setAttribute(
+      "transform",
+      marketMarkerTransform(position),
+    );
+    marketMarker.current?.setAttribute("visibility", "visible");
+  }
+
   const [runtime, setRuntime] = useState<{
     world: string;
     targets: Entity[];
@@ -454,14 +466,18 @@ function App({
           ready: (position) => {
             const p = current.current;
             journey.visit(p.world, position ?? p.position);
+            if (position && usesMarketFloor(p.world, window.location.search))
+              paintMarketHudPoint(position);
             resumeDelivery(p.world);
             setReady(true);
           },
           move: (position, persist = true) => {
             journey.move(position);
             if (persist) update({ ...current.current, position });
+            else paintMarketHudPoint(position);
           },
           visit: (world, position) => {
+            marketHudPoint.current = undefined;
             const p = current.current;
             journey.visit(world, position);
             resumeDelivery(world);
@@ -739,8 +755,8 @@ function App({
         : dialogTab === "exercise" && !hasExerciseSection
           ? "all"
           : dialogTab;
-  const vendorDock =
-    dialog?.id === "sun" && usesMarketFloor(w.id, window.location.search);
+  const spatialMarket = usesMarketFloor(w.id, window.location.search);
+  const vendorDock = dialog?.id === "sun" && spatialMarket;
   const dialoguePortraitUrl = vendorDock
     ? marketFloorRaster.sun.url
     : dialog && usesLayeredMarket(w.id, window.location.search)
@@ -859,7 +875,16 @@ function App({
           aria-label="Bản đồ hành trình"
           onClick={() => setPanel("map")}
         >
-          <MiniMap profile={profile} />
+          {spatialMarket ? (
+            <MarketMiniMap
+              position={marketHudPoint.current}
+              marker={marketMarker}
+              objective={questTargetRef.current}
+              dynamic={runtime?.world === w.id ? runtime.targets : []}
+            />
+          ) : (
+            <MiniMap profile={profile} />
+          )}
           <small>
             BẢN ĐỒ · {visitedWorlds.length}/{experience.worlds.length}
           </small>
