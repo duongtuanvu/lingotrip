@@ -6,6 +6,7 @@ import { canStand, distance } from "../packages/core/world.ts";
 import { RuntimeEntities } from "../packages/core/runtime-entities.ts";
 import {
   createMarketNpc,
+  marketNpcSaveKey,
   marketWalker,
 } from "../apps/web/src/market-npc-routine.ts";
 
@@ -83,4 +84,51 @@ test("market attendant uses the existing registry, does not block a path, and re
     .find((row) => row.id === marketWalker.id)!;
   assert.match(npc.talk(target)?.message ?? "", /thẻ mới/);
   assert.equal(createMarketNpc(worldById.get("hutong")!, registry), undefined);
+});
+
+test("routine restore resumes exactly, rejects corrupt state and drops stale reactions", () => {
+  const routine = npcRoutine(world, def)!;
+  tick(routine.advance, 11);
+  routine.react("market-tasting-opened");
+  tick(routine.advance, 8);
+  const saved = routine.snapshot();
+  const next = npcRoutine(world, def, saved)!;
+  assert.deepEqual(next.snapshot(), saved);
+  assert.deepEqual(next.view(), routine.view());
+  assert.deepEqual(next.advance(100), routine.advance(100));
+  const stale = npcRoutine(world, def, saved, false)!;
+  assert.equal(stale.view().activity, "walking");
+  assert.deepEqual(stale.view().at, next.view().at);
+  assert.equal(
+    npcRoutine(world, def, { ...saved, elapsedMs: -1 })!.view().activity,
+    "working",
+  );
+  assert.equal(
+    npcRoutine(world, { ...def, workMs: 1600 }, saved)!.snapshot().elapsedMs,
+    0,
+  );
+});
+
+test("local schedule restores registry placement and does not overwrite a newer tab", () => {
+  const data = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => data.set(key, value),
+  };
+  const registry = new RuntimeEntities("beijing", world, ["npc"]);
+  const first = createMarketNpc(world, registry, storage)!;
+  tick((delta) => first.tick(delta, false), 25);
+  assert.ok(first.checkpoint());
+  const secondRegistry = new RuntimeEntities("beijing", world, ["npc"]);
+  const second = createMarketNpc(world, secondRegistry, storage)!;
+  assert.deepEqual(
+    secondRegistry.get(marketWalker.id),
+    registry.get(marketWalker.id),
+  );
+  tick((delta) => second.tick(delta, false), 4);
+  assert.ok(second.checkpoint());
+  const saved = data.get(marketNpcSaveKey);
+  first.tick(100, false);
+  assert.equal(first.checkpoint(), false);
+  assert.equal(data.get(marketNpcSaveKey), saved);
 });

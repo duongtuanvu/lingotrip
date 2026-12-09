@@ -350,9 +350,6 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           /* this session only */
         }
       }
-      this.marketNpc = this.runtime
-        ? createMarketNpc(this.world, this.runtime.registry)
-        : undefined;
       this.lastNpcActivity = undefined;
       delete this.game.canvas.dataset.marketAttendantActivity;
       delete this.game.canvas.dataset.marketAttendantPosition;
@@ -363,6 +360,22 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             hooks.inventory?.grantMarketEventItem,
           )
         : undefined;
+      this.marketNpc = this.runtime
+        ? createMarketNpc(
+            this.world,
+            this.runtime.registry,
+            storage,
+            Boolean(this.runtime.registry.get("dyn:market-tasting-card")),
+          )
+        : undefined;
+      const checkpointNpc = () => this.marketNpc?.checkpoint();
+      const visibilityNpc = () => {
+        if (document.hidden) checkpointNpc();
+      };
+      if (this.marketNpc) {
+        window.addEventListener("pagehide", checkpointNpc);
+        document.addEventListener("visibilitychange", visibilityNpc);
+      }
       const stopMarket =
         this.marketEvent &&
         hooks.observeInteractions?.(map.id, (entityId) => {
@@ -562,6 +575,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.dynamicHits = [];
         this.dynamicTargets = [];
         stopMarket?.();
+        checkpointNpc();
+        window.removeEventListener("pagehide", checkpointNpc);
+        document.removeEventListener("visibilitychange", visibilityNpc);
         this.runtime = undefined;
         this.marketEvent = undefined;
         this.marketNpc = undefined;

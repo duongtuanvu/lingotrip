@@ -1,5 +1,7 @@
 import { canStand, distance, route, type Point, type World } from "./world.ts";
 
+const helpDurationMs = 3200;
+
 export type NpcActivity = "working" | "walking" | "resting" | "helping";
 
 type Routine = Readonly<{
@@ -49,7 +51,12 @@ function follow(path: Track, ms: number): Point {
 }
 
 /** The map owns this actor clock. It never reads wall time or generates dialogue. */
-export function npcRoutine(world: World, definition: Routine) {
+export function npcRoutine(
+  world: World,
+  definition: Routine,
+  saved?: unknown,
+  restoreHelping = true,
+) {
   const spec = structuredClone(definition);
   if (
     ![spec.workMs, spec.restMs, spec.tilesPerSecond].every(Number.isFinite) ||
@@ -69,8 +76,36 @@ export function npcRoutine(world: World, definition: Routine) {
   const restStart = spec.workMs + out.ms;
   const backStart = restStart + spec.restMs;
   const loop = backStart + back.ms;
+  const signature = JSON.stringify([
+    world.id,
+    spec.work.x,
+    spec.work.y,
+    spec.rest.x,
+    spec.rest.y,
+    spec.workMs,
+    spec.restMs,
+    spec.tilesPerSecond,
+  ]);
   let clock = 0,
     helping = 0;
+  if (saved && typeof saved === "object") {
+    const data = saved as Record<string, unknown>;
+    if (
+      data.version === 1 &&
+      data.signature === signature &&
+      typeof data.elapsedMs === "number" &&
+      Number.isFinite(data.elapsedMs) &&
+      data.elapsedMs >= 0 &&
+      data.elapsedMs < loop &&
+      typeof data.helpingMs === "number" &&
+      Number.isFinite(data.helpingMs) &&
+      data.helpingMs >= 0 &&
+      data.helpingMs <= helpDurationMs
+    ) {
+      clock = data.elapsedMs;
+      if (restoreHelping) helping = data.helpingMs;
+    }
+  }
   function view(): Readonly<{ activity: NpcActivity; at: Point }> {
     const base =
       clock < spec.workMs
@@ -90,6 +125,12 @@ export function npcRoutine(world: World, definition: Routine) {
   }
   return {
     view,
+    snapshot: () => ({
+      version: 1,
+      signature,
+      elapsedMs: clock,
+      helpingMs: helping,
+    }),
     advance(delta: number, blocked = false) {
       if (blocked || !Number.isFinite(delta) || delta <= 0) return view();
       let step = Math.min(delta, 100);
@@ -102,7 +143,7 @@ export function npcRoutine(world: World, definition: Routine) {
       return view();
     },
     react(event: "market-tasting-opened") {
-      if (event === "market-tasting-opened") helping = 3200;
+      if (event === "market-tasting-opened") helping = helpDurationMs;
       return view();
     },
   };

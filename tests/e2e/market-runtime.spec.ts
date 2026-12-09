@@ -1248,3 +1248,49 @@ test("market attendant walks without clicks and reacts to the tasting event", as
     /.+/,
   );
 });
+
+test("market NPC resumes its old position and stops advancing while outside the market", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  const canvas = stage(page).locator("canvas");
+  await expect(canvas).toHaveAttribute(
+    "data-market-attendant-activity",
+    "resting",
+  );
+  await marketPoint(page, "Bàn thử vị trái cây");
+  await expect(canvas).toHaveAttribute(
+    "data-market-attendant-activity",
+    "helping",
+  );
+  const at = await canvas.getAttribute("data-market-attendant-position");
+  await page.reload();
+  await expect(canvas).toHaveAttribute(
+    "data-market-attendant-activity",
+    "helping",
+  );
+  await expect(canvas).toHaveAttribute("data-market-attendant-position", at!);
+  await nearby(page).click();
+  await page
+    .getByRole("button", { name: "Về ngõ Hutong", exact: true })
+    .click();
+  await expect(stage(page)).toHaveAttribute("data-world", "hutong");
+  const key = "lingotrip:rpg:npc:beijing:market-attendant:v1";
+  const saved = await page.evaluate((key) => localStorage.getItem(key), key);
+  expect(saved).toBeTruthy();
+  await nearby(page).click();
+  expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(
+    saved,
+  );
+  await page
+    .getByRole("button", { name: "Đi chợ địa phương", exact: true })
+    .click();
+  await expect(stage(page)).toHaveAttribute("data-world", "market");
+  await expect(canvas).not.toHaveAttribute(
+    "data-market-attendant-activity",
+    "helping",
+  );
+  await expect(canvas).toHaveAttribute("data-market-attendant-position", at!);
+});
