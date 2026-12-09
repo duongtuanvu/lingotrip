@@ -16,3 +16,5 @@
 - POLISH03-B02 · `feature/polish03-b02-produce-learning-art`: two different original learning-crate sprites in the opt-in preview, with the existing vocab and collision IDs. Desktop and mobile tests use the actual opaque sprite body.
 - POLISH03-B02 verified merged: [PR #94](https://github.com/duongtuanvu/lingotrip/pull/94), main `217237a857ee9737db24a4d9d22283e95ce526e3`.
 - POLISH03-B03 · `feature/polish03-b03-market-greens-dry-spices`: three separately rendered and tappable market shelves (greens, pantry staples, aromatics), alpha corrected before integration. Existing gameplay remains on the same IDs and defaults.
+- POLISH03-B03 verified merged: [PR #95](https://github.com/duongtuanvu/lingotrip/pull/95), main `6af9e936b9cbef5de46eecff5c2d41b7c7894a47`.
+- POLISH03-B04 · `feature/polish03-b04-seasonal-service-assets`: the sixth learning display plus physical scales and packing at their existing handoff points. All six original order groups now have original preview sprites.
