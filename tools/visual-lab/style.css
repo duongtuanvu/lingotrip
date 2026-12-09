@@ -100,3 +100,16 @@ button {
     font-size: 0.875rem;
   }
 }
+
+.preview-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: 0.35rem 0.75rem;
+  padding-inline: 0.7rem;
+  border: 1px solid #618098;
+  border-radius: 0.55rem;
+  color: #d2f4ed;
+  background: #203344;
+  text-underline-offset: 0.18em;
+}

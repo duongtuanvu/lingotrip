@@ -1,0 +1,198 @@
+import "./character-studio.css";
+
+const FRAME_W = 272;
+const FRAME_H = 304;
+const FRAME_COUNT = 6;
+const FRAME_DELAY = 100;
+const assets = {
+  male: new URL("./assets/male.webp", import.meta.url).href,
+  female: new URL("./assets/female.webp", import.meta.url).href,
+  attendant: new URL("./assets/npc.webp", import.meta.url).href,
+  walk: new URL("./assets/walk-sheet.webp", import.meta.url).href,
+  shadow: new URL("./assets/contact-shadow.webp", import.meta.url).href,
+};
+const subjects = {
+  male: { name: "Nam", outfit: "Áo khoác thường ngày, tóc ngắn." },
+  female: { name: "Nữ", outfit: "Áo khoác công sở, tóc tết gọn." },
+  attendant: { name: "Nhân viên tòa nhà", outfit: "Đồng phục, bộ đàm." },
+};
+type Subject = keyof typeof subjects;
+
+let studioCount = 0;
+
+/** Owns one preview subtree. Call the returned cleanup when removing the lab. */
+export function mountCharacterStudio(host: HTMLElement): () => void {
+  const group = `lt-character-${++studioCount}`;
+  const root = document.createElement("section");
+  root.className = "lt-character-studio";
+  root.setAttribute("aria-labelledby", `${group}-heading`);
+  root.innerHTML = `
+    <header>
+      <h2 id="${group}-heading">Studio nhân vật</h2>
+      <p>So sánh ba nhân vật trưởng thành ở cùng góc nhìn.</p>
+    </header>
+    <fieldset class="lt-character-choices">
+      <legend>Chọn nhân vật</legend>
+      ${Object.entries(subjects)
+        .map(
+          ([key, subject]) => `<label>
+          <input type="radio" name="${group}" value="${key}" ${key === "male" ? "checked" : ""}>
+          <span>${subject.name}</span>
+        </label>`,
+        )
+        .join("")}
+    </fieldset>
+    <figure class="lt-character-figure">
+      <div class="lt-character-frame">
+        <img class="lt-character-shadow" src="${assets.shadow}" alt="" width="96" height="48">
+        <img class="lt-character-portrait" src="${assets.male}" alt="" width="${FRAME_W}" height="${FRAME_H}">
+        <canvas class="lt-character-motion" width="${FRAME_W}" height="${FRAME_H}" aria-hidden="true" hidden></canvas>
+      </div>
+      <figcaption aria-live="polite"></figcaption>
+    </figure>
+    <div class="lt-character-actions">
+      <button type="button" aria-describedby="${group}-motion-note" aria-pressed="false">Phát thử bước đi</button>
+      <p id="${group}-motion-note"></p>
+    </div>`;
+  host.append(root);
+
+  const portrait = root.querySelector<HTMLImageElement>(
+    ".lt-character-portrait",
+  )!;
+  const canvas = root.querySelector<HTMLCanvasElement>("canvas")!;
+  const ctx = canvas.getContext("2d");
+  const caption = root.querySelector<HTMLElement>("figcaption")!;
+  const note = root.querySelector<HTMLElement>(".lt-character-actions p")!;
+  const button = root.querySelector<HTMLButtonElement>("button")!;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const walk = new Image();
+  let active: Subject = "male";
+  let error = false;
+  let disposed = false;
+  let playing = false;
+  let timer: number | undefined;
+  let currentFrame = 0;
+  let playRevision = 0;
+
+  function refresh() {
+    portrait.alt = `Nhân vật: ${subjects[active].name}`;
+    const asset = assets[active];
+    if (portrait.getAttribute("src") !== asset) portrait.src = asset;
+    caption.textContent = `${subjects[active].name}. ${subjects[active].outfit}`;
+    portrait.hidden = playing;
+    canvas.hidden = !playing;
+    button.disabled =
+      active !== "male" || reduceMotion.matches || error || !ctx;
+    button.setAttribute("aria-pressed", String(playing));
+    button.textContent = playing ? "Dừng bước đi" : "Phát thử bước đi";
+    note.textContent = reduceMotion.matches
+      ? "Bản xem động tắt vì thiết bị đang bật chế độ giảm chuyển động."
+      : error || !ctx
+        ? "Không tải được bản xem động trên trình duyệt này."
+        : active !== "male"
+          ? "Nhân vật này hiện chỉ có ảnh ở tư thế đứng."
+          : "Bản thử sáu khung hình, ở một góc nhìn. Chưa dùng trong gameplay.";
+  }
+
+  function draw(frame: number) {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, FRAME_W, FRAME_H);
+    ctx.drawImage(
+      walk,
+      (frame % 3) * FRAME_W,
+      Math.floor(frame / 3) * FRAME_H,
+      FRAME_W,
+      FRAME_H,
+      0,
+      0,
+      FRAME_W,
+      FRAME_H,
+    );
+    canvas.dataset.frame = String(frame);
+  }
+
+  function stop() {
+    playRevision += 1;
+    window.clearInterval(timer);
+    timer = undefined;
+    playing = false;
+    if (!disposed) refresh();
+  }
+
+  function onPick(event: Event) {
+    const input = event.target;
+    if (
+      !(input instanceof HTMLInputElement) ||
+      input.name !== group ||
+      !input.checked
+    )
+      return;
+    if (
+      input.value !== "male" &&
+      input.value !== "female" &&
+      input.value !== "attendant"
+    )
+      return;
+    active = input.value;
+    stop();
+  }
+
+  async function onPlay() {
+    if (playing) {
+      stop();
+      return;
+    }
+    if (active !== "male" || reduceMotion.matches || !ctx || error) return;
+    const revision = ++playRevision;
+    if (!walk.src) walk.src = assets.walk;
+    try {
+      await walk.decode();
+      if (
+        walk.naturalWidth !== FRAME_W * 3 ||
+        walk.naturalHeight !== FRAME_H * 2
+      )
+        throw new Error("Unexpected sprite dimensions");
+    } catch {
+      if (!disposed) {
+        error = true;
+        stop();
+      }
+      return;
+    }
+    if (
+      disposed ||
+      revision !== playRevision ||
+      active !== "male" ||
+      reduceMotion.matches ||
+      playing ||
+      document.hidden
+    )
+      return;
+    playing = true;
+    currentFrame = 0;
+    draw(currentFrame);
+    timer = window.setInterval(() => {
+      currentFrame = (currentFrame + 1) % FRAME_COUNT;
+      draw(currentFrame);
+    }, FRAME_DELAY);
+    refresh();
+  }
+  function onVisibility() {
+    if (document.hidden) stop();
+  }
+
+  root.addEventListener("change", onPick);
+  button.addEventListener("click", onPlay);
+  reduceMotion.addEventListener("change", stop);
+  document.addEventListener("visibilitychange", onVisibility);
+  refresh();
+  return () => {
+    disposed = true;
+    stop();
+    root.removeEventListener("change", onPick);
+    button.removeEventListener("click", onPlay);
+    reduceMotion.removeEventListener("change", stop);
+    document.removeEventListener("visibilitychange", onVisibility);
+    root.remove();
+  };
+}
