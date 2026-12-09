@@ -7,7 +7,7 @@ async function travel(page: Page, name: string, to: string) {
   await expect(game(page).locator("canvas")).toHaveAttribute("data-scene", to);
   await expect(game(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
-    "perspective",
+    to === "hotel" || to === "restaurant" ? "layered" : "perspective",
   );
 }
 test("new explorer visits all ten Beijing areas, reads NPC role and keeps the kit on reload", async ({

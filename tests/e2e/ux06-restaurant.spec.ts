@@ -13,7 +13,7 @@ import {
   restaurantThreshold,
 } from "../../apps/web/src/restaurant-interior.ts";
 
-test("restaurant preview enters and exits through painted door bodies and keeps the landing after reload", async ({
+test("default restaurant enters and exits through painted door bodies and keeps the landing after reload", async ({
   page,
   isMobile,
 }) => {
@@ -28,7 +28,7 @@ test("restaurant preview enters and exits through painted door bodies and keeps 
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value));
   }, initial);
-  await page.goto("/?interior=restaurant");
+  await page.goto("/");
   const scene = page.getByRole("region", { name: "Thế giới trò chơi" });
   const canvas = scene.locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
@@ -116,4 +116,46 @@ test("restaurant preview enters and exits through painted door bodies and keeps 
   await expect(scene).toHaveAttribute("data-position", "9.00,7.90");
   await page.reload();
   await expect(scene).toHaveAttribute("data-position", "9.00,7.90");
+});
+
+test("restaurant layered position and history survive an offline reopen and legacy fallback", async ({
+  page,
+}) => {
+  const initial = {
+    ...fresh("restaurant"),
+    name: "An Nhiên",
+    position: { x: 3.85, y: 3.85 },
+    interactions: ["gao", "pickup-tray"],
+  };
+  await page.addInitScript((p) => {
+    if (!localStorage.getItem("lingotrip:profile:v1"))
+      localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
+  }, initial);
+  await page.goto("/");
+  const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
+  const canvas = stage.locator("canvas");
+  const profile = page.getByRole("button", { name: "Hồ sơ lữ khách" });
+  await expect(stage).toHaveAttribute("data-position", "3.85,3.85");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect(profile).toContainText("An Nhiên");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await page.context().setOffline(true);
+  await page.reload();
+  await expect(stage).toHaveAttribute("data-position", "3.85,3.85");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await page.getByRole("button", { name: "Nhật ký", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("2 cuộc gặp");
+  await page.getByRole("button", { name: "Đóng", exact: true }).click();
+  await page.context().setOffline(false);
+  await page.goto("/?restaurant=legacy");
+  await expect(stage).toHaveAttribute("data-world", "restaurant");
+  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
+  await expect(profile).toContainText("An Nhiên");
 });

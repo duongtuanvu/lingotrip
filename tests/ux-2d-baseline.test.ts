@@ -14,16 +14,17 @@ import {
 import { worldById } from "../packages/core/content.ts";
 import { canStand, route } from "../packages/core/world.ts";
 
-test("2.5D baseline: previews are explicit and scoped to their own maps", () => {
+test("2.5D baseline: the default restaurant and opt-in market are scoped to their own maps", () => {
   const market = "?layered=market&marketLayout=polish&marketLight=aisle";
   const dining = "?interior=restaurant";
   for (const id of worldById.keys()) {
     equal(usesLayeredMarket(id, ""), false);
-    equal(usesLayeredRestaurant(id, ""), false);
+    equal(usesLayeredRestaurant(id, ""), id === "restaurant");
+    equal(usesLayeredRestaurant(id, "?restaurant=legacy"), false);
     equal(usesLayeredMarket(id, market), id === "market");
     equal(usesMarketFloor(id, market), id === "market");
     equal(usesLayeredRestaurant(id, dining), id === "restaurant");
-    equal(usesLayeredRestaurant(id, market), false);
+    equal(usesLayeredRestaurant(id, market), id === "restaurant");
   }
   equal(usesMarketFloor("market", "?marketLayout=polish"), false);
 });
@@ -52,6 +53,9 @@ test("2.5D baseline: market and restaurant preserve authored IDs and landing acc
   ok(back && canStand(restaurantExterior(hutong, preview), back));
   const exit = diningRoom.entities.find((e) => e.id === "leave-food")!;
   ok(route(diningRoom, there, exit, 1.15).length > 0);
-  equal(restaurantArrival("hutong", "dine", "restaurant", ""), undefined);
+  equal(
+    restaurantArrival("hutong", "dine", "restaurant", "?restaurant=legacy"),
+    undefined,
+  );
   deepEqual({ market, hutong, dining }, originals);
 });
