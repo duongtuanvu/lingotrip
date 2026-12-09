@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="89" viewBox="0 0 132 89">
+ <title>Ghế chờ sảnh khách sạn</title>
+ <path d="m14 53 8 3v19l-8-4zm74 8 8-4v21l-8 4zm28-14 8-3v20l-8 5z" fill="#735746"/>
+ <path d="m8 28 65-23 15 8-65 24z" fill="#b5c8bb"/>
+ <path d="m8 28 15 9v22L8 50z" fill="#53786e"/>
+ <path d="m23 37 65-24v25L23 61z" fill="#72978a"/>
+ <path d="m23 54 65-24 36 17-65 26z" fill="#a8bdb0" stroke="#5f8076" stroke-width="2"/>
+ <path d="m59 73 65-26v10L59 83 23 65V54z" fill="#65877b"/>
+</svg>

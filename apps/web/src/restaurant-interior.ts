@@ -130,6 +130,21 @@ export function restaurantInterior(world: World) {
 }
 
 export function paintRestaurantInterior(scene: Phaser.Scene, world: World) {
+  paintInteriorShell(scene, world, restaurantThreshold, [0xe0c6a6, 0xe8d2b8]);
+}
+
+export function paintInteriorShell(
+  scene: Phaser.Scene,
+  world: World,
+  entrance: {
+    left: number;
+    right: number;
+    back: number;
+    front: number;
+    y: number;
+  },
+  colors: readonly [number, number],
+) {
   const floor = scene.add.graphics().setDepth(-23);
   for (let y = 0; y < world.height; y++) {
     for (let x = 0; x < world.width; x++) {
@@ -140,7 +155,7 @@ export function paintRestaurantInterior(scene: Phaser.Scene, world: World) {
         layerProject({ x, y: y + 1 }),
       ];
       floor
-        .fillStyle((x + y) % 2 ? 0xe0c6a6 : 0xe8d2b8)
+        .fillStyle(colors[(x + y) % 2])
         .fillPoints(patch, true)
         .lineStyle(0.65, 0x886d57, 0.25)
         .strokePoints(patch, true);
@@ -175,7 +190,6 @@ export function paintRestaurantInterior(scene: Phaser.Scene, world: World) {
 
   // Keep the opaque south edge low so interior objects remain readable.
   // Both segments stop where the walkable threshold begins.
-  const entrance = restaurantThreshold;
   const threshold = [
     layerProject({ x: entrance.left, y: entrance.back }),
     layerProject({ x: entrance.right, y: entrance.back }),

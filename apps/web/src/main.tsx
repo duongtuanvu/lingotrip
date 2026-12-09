@@ -81,6 +81,7 @@ import { getMarketCastArt } from "./market-cast.ts";
 import { usesMarketFloor } from "./market-floor-plan.ts";
 import { marketFloorRaster } from "./world-art-registry.ts";
 import "./styles.css";
+import "./modern-hud.css";
 
 const avatarNames: Record<(typeof avatars)[number], string> = {
   player: "Gạch nung",
@@ -770,9 +771,14 @@ function App({
       ? getMarketCastArt(dialog.id)?.url
       : undefined;
   const isWideDialog = !!dialog || (panel !== null && widePanels.has(panel));
+  const modernHud =
+    new URLSearchParams(window.location.search).get("hud") === "modern";
 
   return (
-    <main className={profile.settings.largeText ? "app large" : "app"}>
+    <main
+      className={profile.settings.largeText ? "app large" : "app"}
+      data-hud={modernHud ? "modern" : undefined}
+    >
       <header className="top">
         <div className="brand">
           <img src="/icon.svg" alt="" width="40" height="40" />
@@ -823,8 +829,16 @@ function App({
             <span>01</span> / {experience.region.toUpperCase()}
           </span>
           <h1>
-            Chào,{" "}
-            <em>{profile.name === "Lữ khách" ? "lữ khách" : profile.name}.</em>
+            {modernHud ? (
+              w.title
+            ) : (
+              <>
+                Chào,{" "}
+                <em>
+                  {profile.name === "Lữ khách" ? "lữ khách" : profile.name}.
+                </em>
+              </>
+            )}
           </h1>
           <p>
             {beijing && !profile.journey
@@ -869,13 +883,15 @@ function App({
             {error || `Đang mở ${w.title}…`}
           </div>
         )}
-        <div className="location">
-          <Icon name="pin" size={18} />
-          <div>
-            <strong>{w.title}</strong>
-            <small>{atmosphere?.caption || w.subtitle}</small>
+        {!modernHud && (
+          <div className="location">
+            <Icon name="pin" size={18} />
+            <div>
+              <strong>{w.title}</strong>
+              <small>{atmosphere?.caption || w.subtitle}</small>
+            </div>
           </div>
-        </div>
+        )}
         <button
           className="map-box map-button"
           type="button"
@@ -936,7 +952,7 @@ function App({
             }}
           >
             <Icon name="compass" />
-            <span>Tương tác</span>
+            <span>{modernHud ? "Quanh đây" : "Tương tác"}</span>
           </button>
         </div>
         {notice && (

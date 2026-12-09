@@ -47,3 +47,5 @@
 - [Reconciled baseline](2D_COMPLETION_BASELINE.md): source, actual public renderer, local desktop/375px evidence, and explicit release gaps. UX06-B03 is the first eligible Phase B candidate. No art rollout, paid service or production change.
 
 - Phase B / UX06-B03: the restaurant preview now connects the open hallway doorway to the front cutaway wall and navigation threshold, preserving exit IDs and save landings. [Implementation and evidence](../phases/ux06/RESTAURANT_CUTAWAY.md). Hotel and station are still legacy and need separate interior pilots.
+
+- UX06-B04 candidate: opt-in hotel lobby, matching indoor foot shadows and a separate modern HUD preview. See [test report and screenshots](../phases/ux06/HOTEL_LOBBY.md). Do not count as hotel rooms, UX07 completion, or global visual rollout.
