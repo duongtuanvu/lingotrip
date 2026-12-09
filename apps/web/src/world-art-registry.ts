@@ -1,0 +1,139 @@
+/**
+ * Display metadata, not navigation authority. Properties are attached to existing
+ * entity IDs; collision and approach points still come from that entity's world.
+ */
+type Art = Readonly<{
+  texture: string;
+  category: "stall" | "produce" | "equipment" | "sign" | "entrance";
+  height: number;
+  origin: readonly [number, number];
+  contact: "footprint" | "approach";
+  interaction: "body-and-badge" | "none";
+  source: "existing-project-asset" | "original-ux-vector";
+}>;
+
+function asset(
+  texture: string,
+  category: Art["category"],
+  height: number,
+  contact: Art["contact"],
+  source: Art["source"],
+  interaction: Art["interaction"] = "body-and-badge",
+): Art {
+  return Object.freeze({
+    texture,
+    category,
+    height,
+    origin: [0.5, 0.94] as const,
+    contact,
+    interaction,
+    source,
+  });
+}
+
+export const marketArts = Object.freeze({
+  stall: asset(
+    "marketstall",
+    "stall",
+    131,
+    "footprint",
+    "existing-project-asset",
+    "none",
+  ),
+  fruit: asset(
+    "market-fruit-crate",
+    "produce",
+    57,
+    "footprint",
+    "original-ux-vector",
+  ),
+  seasonal: asset(
+    "market-seasonal-crate",
+    "produce",
+    61,
+    "footprint",
+    "original-ux-vector",
+  ),
+  vegetables: asset(
+    "market-vegetable-crate",
+    "produce",
+    61,
+    "footprint",
+    "original-ux-vector",
+  ),
+  roots: asset(
+    "market-aromatics-stand",
+    "produce",
+    55,
+    "footprint",
+    "original-ux-vector",
+  ),
+  dry: asset(
+    "market-dry-sacks",
+    "produce",
+    67,
+    "footprint",
+    "original-ux-vector",
+  ),
+  scale: asset(
+    "market-scale-prop",
+    "equipment",
+    56,
+    "footprint",
+    "original-ux-vector",
+  ),
+  sample: asset(
+    "market-fruit-crate",
+    "equipment",
+    46,
+    "footprint",
+    "original-ux-vector",
+  ),
+  packing: asset(
+    "market-packing-table",
+    "equipment",
+    66,
+    "footprint",
+    "original-ux-vector",
+  ),
+  sign: asset(
+    "city-wayfinding",
+    "sign",
+    61,
+    "approach",
+    "existing-project-asset",
+  ),
+  entrance: asset(
+    "market-entrance",
+    "entrance",
+    113,
+    "approach",
+    "original-ux-vector",
+  ),
+});
+
+export const marketPlacements = Object.freeze({
+  produce1: "stall",
+  produce2: "stall",
+  "fruit-crate": "fruit",
+  "seasonal-fruit": "seasonal",
+  "vegetable-crate": "vegetables",
+  "greens-shelf": "vegetables",
+  "dry-goods": "dry",
+  aromatics: "roots",
+  "flour-and-corn": "dry",
+  "market-scale": "scale",
+  "fruit-sample": "sample",
+  "packing-station": "packing",
+  "produce-sign": "sign",
+  "back-hutong": "entrance",
+} as const satisfies Record<string, keyof typeof marketArts>);
+
+export function marketArtForEntity(id: string): Art | undefined {
+  if (!Object.hasOwn(marketPlacements, id)) return;
+  return marketArts[marketPlacements[id as keyof typeof marketPlacements]];
+}
+
+export function marketTextureNames() {
+  return [...new Set(Object.values(marketArts).map((art) => art.texture))];
+}

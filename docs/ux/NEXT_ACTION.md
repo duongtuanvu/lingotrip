@@ -1,2 +1,3 @@
 # Resume UX work
-Verify UX02-B01 merged and fetch latest main. Continue footprint/approach verification and upgrade the asset registry for the playable market (UX03). Keep the old map ID/data untouched outside preview. Use true prop dimensions/foot anchors and actual gameplay browser captures. Then validate directional animation and the entire market checklist before promoting the new default. RPG roadmap is still paused at #68.
+
+Verify UX03-B01 has merged into main before branching. Next, start UX04: add and verify direction/idle/walk behavior for the playable market characters, compatible with existing maps and reduced motion. Keep the legacy renderer and default map active until the market vertical slice passes acceptance. Richer occupational character assets and indoor/outdoor collections remain pending; this first registry batch covers the market pilot only. RPG stays paused at #68.

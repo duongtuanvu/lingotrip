@@ -1,3 +1,4 @@
+import { marketTextureNames } from "./world-art-registry.ts";
 import {
   layerCamera,
   layerProject,
@@ -314,13 +315,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       for (const k of art)
         if (!this.textures.exists(k)) this.load.svg(k, "/art/" + k + ".svg");
       if (layered)
-        for (const k of [
-          "market-fruit-crate",
-          "market-vegetable-crate",
-          "market-dry-sacks",
-          "market-scale-prop",
-        ])
-          if (!this.textures.exists(k)) this.load.svg(k, "/art/" + k + ".svg");
+        for (const k of marketTextureNames())
+          if (!this.textures.exists(k) && !art.includes(k))
+            this.load.svg(k, "/art/" + k + ".svg");
       loadDioramaSprites(this);
       for (const [key, asset] of Object.entries(chibiArt)) {
         if (!this.textures.exists(key)) this.load.image(key, asset.front);
@@ -472,7 +469,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const urban = modernTheme(this.world.theme);
         const layeredProp = this.layered && marketProp(entity.id);
         const cityLook = layeredProp
-          ? layeredProp.art
+          ? layeredProp.texture
           : this.world.id === "hutong" &&
               look === "siheyuan" &&
               this.frameSet.has("streetfront")
@@ -489,7 +486,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         );
         if (layeredProp) {
           sprite
-            .setOrigin(0.5, 0.94)
+            .setOrigin(...layeredProp.origin)
             .setScale(layeredProp.height / sprite.frame.realHeight);
         }
         if (this.surface) {

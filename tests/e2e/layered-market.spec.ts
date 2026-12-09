@@ -161,3 +161,47 @@ test("layered market restores an old floor position and approaches the scale fro
     0.18,
   );
 });
+
+test("actual layered produce art is used as a direct learning interaction", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  const world = worldById.get("market")!;
+  const profile = fresh("market");
+  profile.settings.reducedMotion = true;
+  await page.addInitScript(
+    (value) =>
+      localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value)),
+    profile,
+  );
+  const requests = new Set<string>();
+  page.on("request", (req) => requests.add(new URL(req.url()).pathname));
+  await page.goto("/?layered=market");
+  const canvas = page
+    .getByRole("region", { name: "Thế giới trò chơi" })
+    .locator("canvas");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  for (const sprite of [
+    "market-seasonal-crate",
+    "market-aromatics-stand",
+    "market-packing-table",
+    "market-entrance",
+  ])
+    expect(requests.has("/art/" + sprite + ".svg")).toBeTruthy();
+  expect(requests.has("/art/chibi/world/market.webp")).toBeFalsy();
+  const box = (await canvas.boundingBox())!;
+  const centerX = Number(await canvas.getAttribute("data-camera-x"));
+  const centerY = Number(await canvas.getAttribute("data-camera-y"));
+  const zoom = layerCamera(world, box, layerProject(profile.position)).zoom;
+  const focus = layerProject(
+    world.entities.find((item) => item.id === "seasonal-fruit")!,
+  );
+  const x = box.x + box.width / 2 + (focus.x - centerX) * zoom;
+  const y = box.y + box.height / 2 + (focus.y - 20 - centerY) * zoom;
+  if (isMobile) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+  await expect(
+    page.getByRole("dialog", { name: "Giỏ trái cây theo mùa", exact: true }),
+  ).toBeVisible();
+});

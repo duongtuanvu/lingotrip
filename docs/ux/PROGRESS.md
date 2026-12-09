@@ -10,3 +10,5 @@
 - UX01-B02: foreground occlusion and depth-aware body picking; actual behind/in-front evidence on both viewports. Full local regression ahead of merge.
 - UX01-B02 [PR #72](https://github.com/duongtuanvu/lingotrip/pull/72) merged at `c0ce8a7024446a4ab1f79f449dc6f4c6b952e60f`, 128 unit / 96 browser / 124 Worker browser and D1 pass. Layered-renderer pilot has actual foreground occlusion evidence; market full acceptance remains blocked on geometry/assets.
 - UX02-B01: authored walkable boundary, 12 real footprints, deterministic interaction anchors and safe legacy-position recovery in the opt-in market. Static paths for all 135 existing order variants validated against this geometry. Full local browser regression before merge.
+- UX02-B01 [PR #73](https://github.com/duongtuanvu/lingotrip/pull/73) merged at `cf89d48753c8a081c4a23aecc132b9cd610ad37a`: 131 unit / 98 browser / 124 Worker browser and local D1 passed.
+- UX03-B01: market preview uses an asset registry and distinct authored props. The visible prop takes priority over a nearby NPC's extended touch halo; an explicit NPC badge tap still works. See [results and evidence](../phases/ux03/PROGRESS.md).
