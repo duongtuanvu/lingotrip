@@ -3,8 +3,10 @@ import {
   chibiSideFrames,
   clearSidePilotSegment,
   sideAtlasFor,
+  sideSoleMarker,
   sideWalkFrame,
   sideWalkPilot,
+  traceSideFeet,
 } from "./chibi-side-walk.ts";
 import {
   designMarketFloor,
@@ -210,6 +212,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private surface: ReturnType<typeof worldSurface>;
     private layered = false;
     private sidePilot = false;
+    private footTrace = false;
     private marketLayout?: ReturnType<typeof marketFloorPosition>;
 
     private saveMove() {
@@ -560,6 +563,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const exterior = restaurantExterior(map, window.location.search);
       const polish = usesMarketFloor(map.id, window.location.search);
       this.sidePilot = polish && sideWalkPilot(window.location.search);
+      this.footTrace = this.sidePilot && traceSideFeet(window.location.search);
+      delete this.game.canvas.dataset.sideFootTrace;
       if (this.sidePilot) this.game.canvas.dataset.walkLab = "side";
       else delete this.game.canvas.dataset.walkLab;
       this.layered =
@@ -1442,6 +1447,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
       const gait = this.layered && !!getChibi(this.playerKey);
       if (hooks.paused()) {
+        if (this.footTrace) delete this.game.canvas.dataset.sideFootTrace;
         if (gait) this.updateWalk(0, 0, 0, current.settings.reducedMotion);
         return;
       }
@@ -1538,6 +1544,23 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.player.setPosition(p.x, p.y + bob).setDepth(p.y + 0.2);
       if (this.layered)
         this.game.canvas.dataset.playerDepth = this.player.depth.toFixed(1);
+      if (this.footTrace) {
+        const data = this.game.canvas.dataset;
+        const left = data.facing === "side-left";
+        const sole =
+          moving && (left || data.facing === "side-right") && data.playerPose
+            ? sideSoleMarker(this.playerKey, data.playerPose, left)
+            : undefined;
+        if (sole) {
+          data.sideFootTrace = [
+            left ? "left" : "right",
+            sole.support,
+            sole.frame,
+            p.x.toFixed(2),
+            (this.player.x + sole.dx).toFixed(2),
+          ].join(",");
+        } else if (data.sideFootTrace !== undefined) delete data.sideFootTrace;
+      }
       this.playerHeight();
       this.playerShadow?.setPosition(p.x + 4, p.y + 1);
       if (this.surface)

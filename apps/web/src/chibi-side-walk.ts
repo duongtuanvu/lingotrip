@@ -71,3 +71,36 @@ export function clearSidePilotSegment(world: World, from: Point, to: Point) {
   }
   return true;
 }
+
+/**
+ * Approximate marked sole pixels from the packed alpha art, not a claim that
+ * the source sprites have accurate physical contact. Workbench coordinates
+ * are normalized to the 87 px player height at camera zoom 1.
+ */
+const sideContact = {
+  "traveler-female": {
+    x: [68, 59, 55, 38, 70, 58, 54, 39],
+    support: [0, 0, 0, 0, 1, 1, 1, 1],
+  },
+  "traveler-male": {
+    x: [71, 63, 44, 62, 73, 65, 41, 64],
+    support: [0, 0, 0, 1, 1, 1, 1, 0],
+  },
+} as const;
+
+export function sideSoleMarker(avatar: string, frame: string, left: boolean) {
+  if (!/^side:[0-7]$/.test(frame) || !Object.hasOwn(sideContact, avatar))
+    return undefined;
+  const i = Number(frame.slice(5));
+  const row = sideContact[avatar as keyof typeof sideContact];
+  const artScale = 87 / chibiSideFrames[0].height;
+  return {
+    frame: i,
+    support: row.support[i],
+    dx: (row.x[i] - chibiSideFrames[0].width / 2) * artScale * (left ? -1 : 1),
+  };
+}
+
+export function traceSideFeet(search: string) {
+  return new URLSearchParams(search).get("traceFeet") === "1";
+}
