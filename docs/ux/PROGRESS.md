@@ -69,3 +69,5 @@
 - [PR #135](https://github.com/duongtuanvu/lingotrip/pull/135) merged at `35e8e29`: convenience store preview has its own mounted checkout and physical entry. UX08-B07 adds the [London café](../phases/ux08/LONDON_CAFE.md) as a tested preview.
 
 - [PR #136](https://github.com/duongtuanvu/lingotrip/pull/136) merged at `a0af882`: London café preview preserves Sam and the route to the Tube. UX08-B11 adds a tested [London Tube preview](../phases/ux08/LONDON_TUBE_PLATFORM.md); both London maps retain legacy defaults pending separate verification.
+
+- [PR #137](https://github.com/duongtuanvu/lingotrip/pull/137) merged at `ccd6193` (London Tube preview). [PR #138](https://github.com/duongtuanvu/lingotrip/pull/138) at `3a58f07` made the convenience store default, and [PR #139](https://github.com/duongtuanvu/lingotrip/pull/139) at `6cad1bd` made the London café default. UX08-B08 defaults PEK after validating both entrances, learning quests and offline saves.

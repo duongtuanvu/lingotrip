@@ -83,7 +83,7 @@ test("default station makes the physical ticket kiosk and airport exit tappable"
   await walk(page, isMobile, { x: 2.6, y: 7 });
   await tap(page, isMobile, stationPoint("back-airport"), 66);
   await expect(stage).toHaveAttribute("data-world", "pek-arrivals");
-  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
 });
 
 test("station platform keeps the correct save and connects to the city street", async ({

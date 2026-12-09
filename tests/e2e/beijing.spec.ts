@@ -7,7 +7,13 @@ async function travel(page: Page, name: string, to: string) {
   await expect(game(page).locator("canvas")).toHaveAttribute("data-scene", to);
   await expect(game(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
-    ["hotel", "restaurant", "dongzhimen", "convenience"].includes(to)
+    [
+      "hotel",
+      "restaurant",
+      "dongzhimen",
+      "convenience",
+      "pek-arrivals",
+    ].includes(to)
       ? "layered"
       : "perspective",
   );
@@ -19,6 +25,10 @@ test("new explorer visits all ten Beijing areas, reads NPC role and keeps the ki
   await page.goto("/");
   await expect(page.locator("canvas")).toBeVisible();
   await expect(game(page)).toHaveAttribute("data-world", "pek-arrivals");
+  await expect(game(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "layered",
+  );
   await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
   await expect(page.getByRole("dialog")).toContainText("300 CNY trong game");
   await expect(page.getByRole("dialog")).toContainText("Hộ chiếu trong game");
