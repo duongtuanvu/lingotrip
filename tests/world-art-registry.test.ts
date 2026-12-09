@@ -10,6 +10,11 @@ import {
 import { designMarketFloor } from "../apps/web/src/market-floor-plan.ts";
 import { marketNavigation } from "../apps/web/src/market-navigation.ts";
 import { worldById } from "../packages/core/content.ts";
+import {
+  canStand,
+  distance,
+  interactionRoute,
+} from "../packages/core/world.ts";
 
 test("market visual registry preserves IDs and uses actual cataloged textures backed by world geometry", async () => {
   const world = marketNavigation(worldById.get("market")!);
@@ -122,4 +127,38 @@ test("the Chinese market sign has explicit SVG dimensions and keeps its old appr
   );
   assert.match(svg, /<title>蔬果区<\/title>/);
   assert.ok(svg.match(/scale\(\.034,-\.034\)/g)?.length === 3);
+});
+
+test("the market vendor uses distinct art at a reachable counter, without replacing the legacy entity", async () => {
+  const base = worldById.get("market")!;
+  const old = base.entities.find((e) => e.id === "sun")!;
+  const floor = designMarketFloor(base);
+  const vendor = floor.entities.find((e) => e.id === "sun")!;
+  const counter = floor.entities.find((e) => e.id === "produce1")!;
+  assert.equal(vendor.kind, "npc");
+  assert.equal(vendor.label, old.label);
+  assert.equal(vendor.look, old.look);
+  assert.notDeepEqual([vendor.x, vendor.y], [old.x, old.y]);
+  assert.ok(
+    canStand(
+      { ...floor, entities: floor.entities.filter((e) => e.id !== vendor.id) },
+      vendor,
+    ),
+  );
+  assert.ok(canStand(floor, floor.navigation!.approaches.sun));
+  assert.ok(distance(vendor, counter) < 2);
+  const stops = interactionRoute(floor, floor.spawn, vendor);
+  assert.ok(stops.length);
+  assert.ok(distance(stops.at(-1)!, vendor) <= 1.12);
+  assert.equal(marketArtForEntity("sun"), undefined);
+  assert.equal(marketArtForEntity("sun", true, false), undefined);
+  assert.equal(marketArtForEntity("sun", true)?.category, "npc");
+  const pixels = await readFile(
+    new URL(
+      "../apps/web/public/art/chibi/market-fruit-vendor-v1.webp",
+      import.meta.url,
+    ),
+  );
+  assert.equal(pixels.toString("ascii", 8, 12), "WEBP");
+  assert.ok(pixels.length < 20 * 1024);
 });

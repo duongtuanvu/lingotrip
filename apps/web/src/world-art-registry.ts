@@ -4,7 +4,7 @@
  */
 type Art = Readonly<{
   texture: string;
-  category: "stall" | "produce" | "equipment" | "sign" | "entrance";
+  category: "stall" | "produce" | "equipment" | "sign" | "entrance" | "npc";
   height: number;
   origin: readonly [number, number];
   contact: "footprint" | "approach";
@@ -236,7 +236,20 @@ const produceWoodSign = Object.freeze({
   source: "original-polish-sign",
 } as const satisfies Art & { url: string });
 
+const marketFruitVendor = Object.freeze({
+  ...asset(
+    "market-fruit-vendor-v1",
+    "npc",
+    86,
+    "approach",
+    "original-polish-raster",
+  ),
+  origin: [0.5, 0.988],
+  url: "/art/chibi/market-fruit-vendor-v1.webp",
+} as const satisfies Art & { url: string });
+
 export const marketFloorRaster = Object.freeze({
+  sun: marketFruitVendor,
   produce1: marketProduceDisplay,
   "produce-sign": produceWoodSign,
   "market-west-planter-north": streetPlanter,
