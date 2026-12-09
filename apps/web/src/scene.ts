@@ -386,7 +386,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           if (!this.textures.exists(k) && !art.includes(k))
             this.load.svg(k, "/art/" + k + ".svg");
       if (usesMarketFloor(id, window.location.search))
-        for (const asset of Object.values(marketFloorRaster))
+        for (const asset of new Set(Object.values(marketFloorRaster)))
           if (!this.textures.exists(asset.texture))
             this.load.image(asset.texture, asset.url);
       if (layered && !this.textures.exists(chibiWalkAtlas.key))
@@ -649,7 +649,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const previewProp = this.layered && marketProp(entity.id, polish);
         const layeredProp =
           previewProp && !this.textures.exists(previewProp.texture)
-            ? marketProp(entity.id)
+            ? marketProp(entity.id, polish, false)
             : previewProp;
         const door =
           isRestaurantDoor(map.id, entity.id, window.location.search) &&
@@ -735,6 +735,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.layered &&
           !actionable(entity) &&
           (entity.kind === "building" ||
+            (polish && entity.id === "produce2") ||
             entity.kind === "tree" ||
             entity.kind === "fence")
         ) {

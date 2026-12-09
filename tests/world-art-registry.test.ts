@@ -56,8 +56,12 @@ test("low storage props are backed by the new floor and never leak into the old 
     assert.ok(floor.navigation?.footprints[id]);
     const art = marketArtForEntity(id, true)!;
     assert.equal(art.interaction, "none");
-    assert.equal(art.texture, "market-dry-sacks");
-    assert.ok(art.height <= 45);
+    assert.equal(art.texture, "market-storage-pallet-raster-v1");
+    assert.equal(
+      marketArtForEntity(id, true, false)?.texture,
+      "market-dry-sacks",
+    );
+    assert.ok(art.height <= 48);
   }
 });
 

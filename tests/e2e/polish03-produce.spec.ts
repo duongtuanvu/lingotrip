@@ -15,6 +15,7 @@ for (const [id, expected] of [
   ["seasonal-fruit", "Giỏ trái cây theo mùa"],
   ["market-scale", "Cân ở quầy tính tiền"],
   ["packing-station", "Bàn đóng gói"],
+  ["fruit-sample", "Bàn thử vị trái cây"],
 ] as const) {
   test(`polished ${id} opens the existing learning interaction from its rendered body`, async ({
     page,

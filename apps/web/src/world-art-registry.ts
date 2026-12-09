@@ -181,8 +181,24 @@ const marketShelfCutout = (
     category,
   } as const satisfies Art & { url: string });
 
+const marketCanopy = Object.freeze({
+  ...marketShelfCutout("produce-canopy", 108, "stall"),
+  origin: [0.5, 0.85],
+  interaction: "none",
+} as const satisfies Art & { url: string });
+
+const marketStorage = Object.freeze({
+  ...marketShelfCutout("storage-pallet", 46, "equipment"),
+  origin: [0.5, 0.88],
+  interaction: "none",
+} as const satisfies Art & { url: string });
+
 export const marketFloorRaster = Object.freeze({
   produce1: marketProduceDisplay,
+  produce2: marketCanopy,
+  "market-storage-west": marketStorage,
+  "market-storage-east": marketStorage,
+  "fruit-sample": marketShelfCutout("fruit-sample", 49, "equipment"),
   "fruit-crate": marketFruitCrate,
   "vegetable-crate": marketVegetableCrate,
   "greens-shelf": marketShelfCutout("greens-shelf", 49),
@@ -201,8 +217,9 @@ export const marketFloorPlacements = Object.freeze({
 export function marketArtForEntity(
   id: string,
   polished = false,
+  raster = true,
 ): Art | undefined {
-  if (polished && Object.hasOwn(marketFloorRaster, id))
+  if (polished && raster && Object.hasOwn(marketFloorRaster, id))
     return marketFloorRaster[id as keyof typeof marketFloorRaster];
   if (polished && Object.hasOwn(marketFloorPlacements, id))
     return marketArts[
