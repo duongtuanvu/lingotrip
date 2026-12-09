@@ -77,6 +77,8 @@ import { restore, persist } from "./save.ts";
 import type { createGame } from "./scene.ts";
 import { usesLayeredMarket } from "./layered-market.ts";
 import { getMarketCastArt } from "./market-cast.ts";
+import { usesMarketFloor } from "./market-floor-plan.ts";
+import { marketFloorRaster } from "./world-art-registry.ts";
 import "./styles.css";
 
 const avatarNames: Record<(typeof avatars)[number], string> = {
@@ -135,6 +137,20 @@ function ClayPortrait({
           (index % 2 ? "100%" : "0") + " " + (index > 1 ? "100%" : "0"),
       }}
     />
+  );
+}
+
+function DialogPortrait({ url, look }: { url?: string; look: string }) {
+  const [failed, setFailed] = useState(false);
+  return url && !failed ? (
+    <img
+      className="dialog-avatar market-cast-portrait"
+      src={url}
+      alt=""
+      onError={() => setFailed(true)}
+    />
+  ) : (
+    <ClayPortrait className="dialog-avatar" look={look} />
   );
 }
 
@@ -723,6 +739,12 @@ function App({
         : dialogTab === "exercise" && !hasExerciseSection
           ? "all"
           : dialogTab;
+  const dialoguePortraitUrl =
+    dialog?.id === "sun" && usesMarketFloor(w.id, window.location.search)
+      ? marketFloorRaster.sun.url
+      : dialog && usesLayeredMarket(w.id, window.location.search)
+        ? getMarketCastArt(dialog.id)?.url
+        : undefined;
   const isWideDialog = !!dialog || (panel !== null && widePanels.has(panel));
 
   return (
@@ -1041,21 +1063,11 @@ function App({
           <>
             <div className="dialog-top">
               <div className="dialog-hero">
-                {usesLayeredMarket(w.id, window.location.search) &&
-                getMarketCastArt(dialog.id) ? (
-                  <img
-                    className="dialog-avatar market-cast-portrait"
-                    src={getMarketCastArt(dialog.id)?.url}
-                    alt=""
-                  />
-                ) : (
-                  <ClayPortrait
-                    className="dialog-avatar"
-                    look={
-                      dialog.kind === "npc" ? dialog.look || "npc" : "object"
-                    }
-                  />
-                )}
+                <DialogPortrait
+                  key={dialoguePortraitUrl ?? dialog.id}
+                  url={dialoguePortraitUrl}
+                  look={dialog.kind === "npc" ? dialog.look || "npc" : "object"}
+                />
                 <div className="dialog-hero-text">
                   <div className="eyebrow">
                     {dialog.role ||

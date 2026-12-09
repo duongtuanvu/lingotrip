@@ -22,7 +22,7 @@ export const marketFloor = Object.freeze({
 const placements = {
   produce1: { x: 6.75, y: 7.25 },
   produce2: { x: 15.25, y: 7.25 },
-  sun: { x: 7.75, y: 5.75 },
+  sun: { x: 8.3, y: 7.15 },
   "produce-sign": { x: 4.85, y: 8.35 },
   "back-hutong": { x: 1.75, y: 9.75 },
   "fruit-crate": { x: 6.75, y: 8.25 },

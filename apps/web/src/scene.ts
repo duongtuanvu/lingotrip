@@ -666,6 +666,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.marketAttendantPose;
       delete this.game.canvas.dataset.frontStallDepth;
       delete this.game.canvas.dataset.marketProduceTexture;
+      delete this.game.canvas.dataset.marketVendorTexture;
       this.surface =
         !this.layered && this.textures.exists(texture)
           ? worldSurface(map.id)
@@ -875,6 +876,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 : 19,
           -12,
         );
+        if (polish && entity.id === "sun")
+          this.game.canvas.dataset.marketVendorTexture = sprite.texture.key;
         if (this.layered && entity.id === "produce1") {
           this.game.canvas.dataset.frontStallDepth = sprite.depth.toFixed(1);
           if (polish)

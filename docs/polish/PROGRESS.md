@@ -46,3 +46,5 @@
 - POLISH06-B06 · `feature/polish06-b06-male-rear-diagonal-preview`: add both mirrored rear diagonals for the male traveler and exercise the previous gait on an HTTP 404. The two straight vertical directions remain on the existing four-frame walk rows.
 - POLISH06-B06 verified merged: [PR #109](https://github.com/duongtuanvu/lingotrip/pull/109), main `df24a6c2f3728e94c9551392a8913d31b9fd821f`.
 - POLISH06-B07 · `feature/polish06-b07-vertical-facing-preview`: verified both travelers after a mirrored left stride followed by both straight vertical directions. The central facing no longer inherits the side mirror. The original four-frame vertical rows remain in use.
+- POLISH06-B07 verified merged: [PR #110](https://github.com/duongtuanvu/lingotrip/pull/110), main `8a54a7a7926b2cad39888d2520a99d32c061eb7b`.
+- POLISH07-B01 · `feature/polish07-b01-market-fruit-vendor`: differentiation of Tôn Mỹ with an original sage apron and visor, placement at the fruit display, and direct body-hit interaction. The existing NPC ID, conversation and quest callbacks remain unchanged.
