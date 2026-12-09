@@ -789,6 +789,16 @@ dialog:is(.dialog-vendor-dock, .dialog-vocab-dock) .dialog-top {
   margin-bottom: 10px;
 }
 
+/* A reply turn needs room for the speaker, prompt and full-size choices.
+   Leave the rest of the dock (transcript, audio, feedback) scrollable. */
+dialog.dialog-vendor-dock:has(.conversation-choices) {
+  max-height: min(62dvh, 460px);
+}
+
+.dialog-vendor-dock .conversation:has(.conversation-choices) > p {
+  margin: 0;
+}
+
 dialog:is(.dialog-vendor-dock, .dialog-vocab-dock) .dialog-avatar {
   width: 46px;
   height: 46px;
@@ -806,6 +816,18 @@ dialog:is(.dialog-vendor-dock, .dialog-vocab-dock) h2 {
 @media (max-width: 640px) {
   dialog:is(.dialog-vendor-dock, .dialog-vocab-dock) {
     padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  dialog.dialog-vendor-dock:has(.conversation-choices) {
+    /* At 320px the bilingual lines wrap; keep both touch targets in reach
+       without affecting ordinary compact turns. */
+    max-height: min(80dvh, 500px);
+  }
+}
+
+@media (max-width: 360px) {
+  dialog.dialog-vendor-dock:has(.conversation-choices) {
+    max-height: min(85dvh, 535px);
   }
 }
 
