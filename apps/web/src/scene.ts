@@ -1,3 +1,4 @@
+import { marketContactLight, marketPropContact } from "./market-lighting.ts";
 import {
   chibiRearDiagonalAtlases,
   rearDiagonalAtlasFor,
@@ -220,6 +221,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private playerBack = false;
     private walkPose = idleWalk;
     private playerShadow?: Phaser.GameObjects.Image;
+    private lightTrace = false;
     private marker!: Phaser.GameObjects.Graphics;
     private questHalo!: Phaser.GameObjects.Graphics;
     private badgeAnchors = new Map<string, Point>();
@@ -331,6 +333,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           hooks.get().settings.reducedMotion,
           this.layered && item.id === marketWalker.id,
           this.layered ? getMarketCastArt(item.id) : undefined,
+          Boolean(this.marketLayout),
         );
         if (this.layered && item.id === marketBagActors.helper.id)
           this.game.canvas.dataset.marketHelperLook = view.visualKey;
@@ -646,6 +649,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const exterior = restaurantExterior(map, window.location.search);
       const polish = usesMarketFloor(map.id, window.location.search);
       this.sidePilot = polish && sideWalkPilot(window.location.search);
+      this.lightTrace =
+        polish &&
+        new URLSearchParams(window.location.search).get("lightTrace") === "1";
+      delete this.game.canvas.dataset.marketContactShadow;
+      delete this.game.canvas.dataset.playerShadowTrace;
       this.footTrace = this.sidePilot && traceSideFeet(window.location.search);
       this.plantFeet =
         this.sidePilot && sideFootLockPilot(window.location.search);
@@ -875,22 +883,43 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             sprite.setOrigin(0.5, 0.5);
           sprite.setDepth(0);
         }
-        paintedShadow(
-          this,
-          p.x + (this.surface ? 2 : 6),
-          p.y + 1,
-          this.surface
-            ? Math.max(15, sprite.displayWidth * 0.9)
-            : Math.max(32, sprite.displayWidth * 0.88),
-          this.surface
-            ? 8
-            : entity.kind === "building"
-              ? 39
-              : entity.kind === "tree"
-                ? 29
-                : 19,
-          -12,
-        );
+        if (polish) {
+          const foot = this.world.navigation?.footprints[entity.id];
+          const spread = foot
+            ? this.project({ x: foot.right, y: foot.top }).x -
+              this.project({ x: foot.left, y: foot.bottom }).x
+            : undefined;
+          const contact =
+            entity.kind === "npc"
+              ? marketContactLight.npc
+              : marketPropContact(sprite.displayWidth, spread);
+          paintedShadow(
+            this,
+            p.x + contact.dx,
+            p.y + contact.dy,
+            contact.width,
+            contact.height,
+            -12,
+            "market",
+          );
+        } else {
+          paintedShadow(
+            this,
+            p.x + (this.surface ? 2 : 6),
+            p.y + 1,
+            this.surface
+              ? Math.max(15, sprite.displayWidth * 0.9)
+              : Math.max(32, sprite.displayWidth * 0.88),
+            this.surface
+              ? 8
+              : entity.kind === "building"
+                ? 39
+                : entity.kind === "tree"
+                  ? 29
+                  : 19,
+            -12,
+          );
+        }
         if (polish && entity.id === "sun")
           this.game.canvas.dataset.marketVendorTexture = sprite.texture.key;
         if (this.layered && entity.id === "produce1") {
@@ -1015,14 +1044,21 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.playerKey = hooks.get().avatar;
       this.playerBack = !!this.surface;
       this.applyPlayer();
+      const ground = polish
+        ? marketContactLight.player
+        : { dx: 4, dy: 0, width: 38, height: this.surface ? 10 : 19 };
       this.playerShadow = paintedShadow(
         this,
-        p.x + 4,
-        p.y,
-        38,
-        this.surface ? 10 : 19,
+        p.x + ground.dx,
+        p.y + ground.dy,
+        ground.width,
+        ground.height,
         -9,
+        polish ? "market" : "legacy",
       );
+      if (polish && this.playerShadow)
+        this.game.canvas.dataset.marketContactShadow =
+          this.playerShadow.texture.key;
       this.refreshDynamic();
       this.refreshMarketWalker();
       const cam = this.cameras.main;
@@ -1694,7 +1730,17 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         } else if (data.sideFootTrace !== undefined) delete data.sideFootTrace;
       }
       this.playerHeight();
-      this.playerShadow?.setPosition(p.x + 4, p.y + 1);
+      const light = this.marketLayout ? marketContactLight.player : undefined;
+      this.playerShadow?.setPosition(
+        p.x + (light?.dx ?? 4),
+        p.y + (light?.dy ?? 1),
+      );
+      if (this.lightTrace && this.playerShadow) {
+        const trace = [p.x, p.y, this.playerShadow.x, this.playerShadow.y]
+          .map((value) => value.toFixed(2))
+          .join(",");
+        if (data.playerShadowTrace !== trace) data.playerShadowTrace = trace;
+      }
       if (this.surface)
         this.playerShadow?.setDisplaySize(
           42 * surfaceScale(p.y, this.surface),
