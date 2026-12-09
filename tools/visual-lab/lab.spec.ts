@@ -102,7 +102,11 @@ test("keeps collision and position through style and lighting, then uses the act
     { timeout: 8_000 },
   );
   await tap("street", { x: 8.125, y: 0.9 }, 35);
-  await expect(host).toHaveAttribute("data-movement-art", "adult-player-walk");
+  await expect(host).toHaveAttribute(
+    "data-movement-art",
+    /^adult-player-walk-(ne|nw|se|sw)$/,
+  );
+  await expect(host).toHaveAttribute("data-movement-frame", /^[0-5]$/);
   await expect(host).toHaveAttribute("data-room", "apartment", {
     timeout: 12_000,
   });
@@ -195,3 +199,49 @@ async function getPosition(page: Page) {
   const [x, y] = data.split(",").map(Number);
   return { x, y };
 }
+
+test("moves using each directed atlas and idles without a walking frame", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const host = page.locator("#world");
+  await page.locator("#style").selectOption("premium");
+  await page.locator("#room").selectOption("apartment");
+  await expect(host).toHaveAttribute("data-ready", "true");
+  const room = rooms.apartment;
+  for (const [direction, point] of [
+    ["ne", { x: 5.75, y: 4.0 }],
+    ["nw", { x: 5.0, y: 4.75 }],
+    ["se", { x: 6.55, y: 4.75 }],
+    ["sw", { x: 5.75, y: 5.55 }],
+  ] as const) {
+    await page.locator("#reset").click();
+    await expect(host).toHaveAttribute("data-position", "5.750,4.750");
+    const canvas = await page.locator("canvas").boundingBox();
+    if (!canvas) throw new Error("canvas missing");
+    const camera = previewCamera(room, canvas.width, canvas.height);
+    const screen = project(point);
+    const x = canvas.x + canvas.width / 2 + (screen.x - camera.x) * camera.zoom;
+    const y =
+      canvas.y + canvas.height / 2 + (screen.y - camera.y) * camera.zoom;
+    if (isMobile) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+    await expect(host).toHaveAttribute(
+      "data-movement-art",
+      `adult-player-walk-${direction}`,
+    );
+    await expect
+      .poll(() => host.getAttribute("data-movement-frame"), {
+        intervals: [15, 25, 45],
+      })
+      .toMatch(/^[1-5]$/);
+    await expect(host).not.toHaveAttribute("data-movement-frame", /^[0-5]$/);
+    await expect
+      .poll(async () => {
+        const p = await getPosition(page);
+        return Math.hypot(p.x - point.x, p.y - point.y);
+      })
+      .toBeLessThan(0.09);
+  }
+});

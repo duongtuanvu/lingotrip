@@ -1,0 +1,122 @@
+{
+  "camera": {
+    "elevation": 30,
+    "azimuth": 45,
+    "orthoScale": 2.71
+  },
+  "framesPerDirection": 6,
+  "strideMetres": 0.8,
+  "framePx": [
+    272,
+    304
+  ],
+  "sourceSha256": "8dfbec06888fbac218102836eb2b64a4f0d01b0c68f23ec95f27ae1d60ca42cc",
+  "gaitSha256": "ec40676be1f0638713f24a1e345e45a4e404f3efbc5dd67fa73f6854990e5261",
+  "verified": "Projected ground axes, heading direction and continuous stance mathematically; no browser foot drift claim.",
+  "directions": {
+    "ne": {
+      "groundPivotPx": [
+        136.0,
+        247.2053
+      ],
+      "nativeForward": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "projectedGroundDeltaPx": [
+        79.32123,
+        -39.66058
+      ],
+      "labGroundDeltaPx": [
+        32.0,
+        -16.0
+      ],
+      "assetPixelsPerLabLogicalPxAtUnitScale": 2.478788,
+      "maxAnalyticPlantedFootProjectedDriftPx": 1.53e-05,
+      "modelRotationDegrees": 180,
+      "labTileVector": [
+        0,
+        -1
+      ]
+    },
+    "nw": {
+      "groundPivotPx": [
+        136.0,
+        247.2053
+      ],
+      "nativeForward": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "projectedGroundDeltaPx": [
+        -79.32119,
+        -39.6606
+      ],
+      "labGroundDeltaPx": [
+        -32.0,
+        -16.0
+      ],
+      "assetPixelsPerLabLogicalPxAtUnitScale": 2.478788,
+      "maxAnalyticPlantedFootProjectedDriftPx": 1.53e-05,
+      "modelRotationDegrees": -90,
+      "labTileVector": [
+        -1,
+        0
+      ]
+    },
+    "se": {
+      "groundPivotPx": [
+        136.0,
+        247.2053
+      ],
+      "nativeForward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "projectedGroundDeltaPx": [
+        79.32121,
+        39.66061
+      ],
+      "labGroundDeltaPx": [
+        32.0,
+        16.0
+      ],
+      "assetPixelsPerLabLogicalPxAtUnitScale": 2.478788,
+      "maxAnalyticPlantedFootProjectedDriftPx": 1.53e-05,
+      "modelRotationDegrees": 90,
+      "labTileVector": [
+        1,
+        0
+      ]
+    },
+    "sw": {
+      "groundPivotPx": [
+        136.0,
+        247.2053
+      ],
+      "nativeForward": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "projectedGroundDeltaPx": [
+        -79.32121,
+        39.66061
+      ],
+      "labGroundDeltaPx": [
+        -32.0,
+        16.0
+      ],
+      "assetPixelsPerLabLogicalPxAtUnitScale": 2.478788,
+      "maxAnalyticPlantedFootProjectedDriftPx": 7.6e-06,
+      "modelRotationDegrees": 0,
+      "labTileVector": [
+        0,
+        1
+      ]
+    }
+  }
+}

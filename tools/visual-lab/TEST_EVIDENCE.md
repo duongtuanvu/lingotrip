@@ -100,3 +100,25 @@ The prototype may not replace existing gameplay production assets.
 Actual Playwright captures: [desktop](evidence/desktop-apartment.jpg) and [375px emulated touch](evidence/touch-375-apartment.jpg). These are local technical evidence, not an acceptance submission.
 
 Street Playwright screenshots: [desktop](evidence/desktop-street.jpg), [375px emulated touch](evidence/touch-375-street.jpg). Technical preview only.
+
+## Four-direction distance-driven walking trial (D04)
+
+The Premium Lab actor uses 24 original raster poses, four true body
+rotations matching the Lab projection (45°/30°); common frame 272×304,
+ground origin (136, 247.2053). Each atlas 816×608. See
+[authoring evidence](authoring/directional-walk/README.md). The original
+static portrait is retained as the idle pose. Locomotion reads the actual
+collision-resolved position delta, chooses the dominant world axis and
+advances at one cycle per 0.8 world units (in this lab, one model metre = one
+world unit). It does not advance on a blocked input or use Phaser timers for
+these four atlases. Plan changes, real portals, and art alternatives stay
+isolated from the default game.
+
+Local strict typecheck and Vite build PASS. Seven asset validation and four
+clock tests PASS. Four scoped Chromium desktop/375px cases PASS: all four
+atlas directions actually observed, a nonzero stride frame selected, idle
+restored near the destination, existing street/crossing/apartment route still
+playable. The 4 atlases add 118,160 B, total Premium pack 221,052 B. Frame
+quantization (six frames per cycle), visual planted-foot drift across
+direction changes and performance on physical devices are not established.
+Do not use the mathematical model verification as gameplay anti-slide proof.
