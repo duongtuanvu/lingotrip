@@ -56,3 +56,5 @@
 - POLISH08-B01 · `feature/polish08-b01-market-paving`: softened the preview market's hard diagonal color pattern, distinguished service paving, and stopped drawing the same joint twice. Collision, architecture and legacy rendering are unchanged.
 - POLISH08-B01 verified merged: [PR #114](https://github.com/duongtuanvu/lingotrip/pull/114), main `ecd9c7706f688d1d2109bc71128a3a5d62833e48`.
 - POLISH08-B02 · `feature/polish08-b02-market-contact-shadows`: shared warm contact shadows for the expanded market, fixed under character ground positions while props use projected footprint widths. No extra shadow draw for an entity.
+- POLISH08-B02 verified merged: [PR #115](https://github.com/duongtuanvu/lingotrip/pull/115), main `bb7e7fc1d6d942f5febf577966c6af68a27c111d`.
+- POLISH09-B01 · `feature/polish09-b01-vendor-dialogue-dock`: Tôn Mỹ's conversation and scrollable choices use a compact bottom dock in the expanded market, with the world visible and a sticky close control.

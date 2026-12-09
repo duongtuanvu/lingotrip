@@ -40,9 +40,13 @@ export function ConversationCard({
     title.focus({ preventScroll: true });
     const dialog = title.closest("dialog");
     if (dialog) {
+      const dockHeader = dialog.classList.contains("dialog-vendor-dock")
+        ? (dialog.querySelector<HTMLElement>(".dialog-top")?.offsetHeight ?? 0)
+        : 0;
       dialog.scrollTop +=
         title.getBoundingClientRect().top -
         dialog.getBoundingClientRect().top -
+        dockHeader -
         18;
     }
   }, [turn]);

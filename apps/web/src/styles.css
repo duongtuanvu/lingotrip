@@ -773,6 +773,42 @@ dialog.dialog-scene::backdrop {
   }
 }
 
+/* The dock keeps the speaker and close control visible while choices scroll. */
+dialog.dialog-vendor-dock {
+  padding: 12px 16px 16px;
+  scroll-padding-block-start: 62px;
+}
+
+dialog.dialog-vendor-dock .dialog-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding-block-end: 8px;
+  margin-bottom: 10px;
+}
+
+dialog.dialog-vendor-dock .dialog-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+}
+
+dialog.dialog-vendor-dock .dialog-hero {
+  gap: 10px;
+}
+
+dialog.dialog-vendor-dock h2 {
+  font-size: 1.16rem;
+}
+
+@media (max-width: 640px) {
+  dialog.dialog-vendor-dock {
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 .dialog-top {
   display: flex;
   align-items: flex-start;
