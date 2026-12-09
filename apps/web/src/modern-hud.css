@@ -89,6 +89,9 @@ body:has(.app[data-hud="modern"]) {
 .app[data-hud="modern"] .stage {
   border-radius: 14px;
 }
+.app[data-hud="modern"] .toggle input[type="checkbox"]:not(:checked) {
+  background: #6b7c96;
+}
 @media (max-width: 600px) {
   .app[data-hud="modern"] .intro h1 {
     font-size: 1.15rem;
