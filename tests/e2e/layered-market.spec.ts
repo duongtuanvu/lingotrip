@@ -321,3 +321,78 @@ for (const reducedMotion of [false, true]) {
       ).toBe(false);
   });
 }
+
+for (const reducedMotion of [false, true]) {
+  test(`layered attendant keeps ${reducedMotion ? "still art with reduced motion" : "walk frames synchronized with its schedule"}`, async ({
+    page,
+    isMobile,
+  }) => {
+    if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+    const profile = fresh("market");
+    profile.position = { x: 7.4, y: 9.35 };
+    profile.settings.reducedMotion = reducedMotion;
+    await page.addInitScript((value) => {
+      localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value));
+    }, profile);
+    await page.goto("/?layered=market");
+    const canvas = page
+      .getByRole("region", { name: "Thế giới trò chơi" })
+      .locator("canvas");
+    await expect(canvas).toHaveAttribute("data-market-attendant-pose", "idle");
+    const at = await canvas.getAttribute("data-market-attendant-position");
+    const seen = await canvas.evaluateHandle((node) => {
+      const frames = new Set<string>();
+      new MutationObserver(() =>
+        frames.add(node.getAttribute("data-market-attendant-pose") || ""),
+      ).observe(node, {
+        attributes: true,
+        attributeFilter: ["data-market-attendant-pose"],
+      });
+      return frames;
+    });
+    await expect(canvas).toHaveAttribute(
+      "data-market-attendant-activity",
+      "walking",
+    );
+    await expect(canvas).not.toHaveAttribute(
+      "data-market-attendant-position",
+      at!,
+    );
+    if (!reducedMotion) {
+      await expect(canvas).toHaveAttribute(
+        "data-market-attendant-pose",
+        /^\d:\d$/,
+      );
+      const out = process.env.LINGOTRIP_NPC_EVIDENCE;
+      if (out)
+        await page.screenshot({
+          path:
+            out + (isMobile ? "/375-attendant.jpg" : "/desktop-attendant.jpg"),
+          type: "jpeg",
+          quality: 72,
+        });
+      await expect
+        .poll(() =>
+          seen.evaluate(
+            (frames) => [...frames].filter((p) => /^\d:\d$/.test(p)).length,
+          ),
+        )
+        .toBeGreaterThanOrEqual(2);
+    }
+    await expect(canvas).toHaveAttribute(
+      "data-market-attendant-activity",
+      "resting",
+    );
+    await expect(canvas).toHaveAttribute("data-market-attendant-pose", "idle");
+    if (reducedMotion)
+      expect(
+        await seen.evaluate((frames) =>
+          [...frames].some((p) => /^\d:\d$/.test(p)),
+        ),
+      ).toBe(false);
+    await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
+    await page.getByRole("button", { name: "Lâm An", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Lâm An" })).toBeVisible();
+    await expect(canvas).toHaveAttribute("data-market-attendant-pose", "idle");
+  });
+}

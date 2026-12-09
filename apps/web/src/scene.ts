@@ -27,6 +27,10 @@ import {
 } from "./art-direction.ts";
 import { chibiArt, getChibi } from "./chibi-art.ts";
 import {
+  ensureMarketNpcWalkFrames,
+  marketNpcWalkAtlas,
+} from "./npc-walk-art.ts";
+import {
   advanceWalk,
   chibiWalkAtlas,
   chibiWalkFrames,
@@ -247,6 +251,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.surface ? surfaceScale(p.y, this.surface) : undefined,
           this.frameSet,
           hooks.get().settings.reducedMotion,
+          this.layered && item.id === marketWalker.id,
         );
         this.dynamicViews.set(item.id, view);
         if (view.hit) {
@@ -262,15 +267,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       hooks.dynamicTargets?.(this.world.id, [...this.dynamicTargets]);
     }
 
-    private refreshMarketWalker() {
+    private refreshMarketWalker(quiet = false) {
       const walker = this.runtime?.registry.get(marketWalker.id);
       const view = this.dynamicViews.get(marketWalker.id);
       if (!walker || !view || !this.marketNpc) return;
       const screen = this.project(walker);
+      const activity = this.marketNpc.activity();
       view.update(
         walker,
         screen,
         this.surface ? surfaceScale(screen.y, this.surface) : undefined,
+        activity === "walking" && !quiet,
+        quiet || hooks.get().settings.reducedMotion,
       );
       const target = this.dynamicTargets.find(
         (entity) => entity.id === walker.id,
@@ -279,8 +287,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         target.x = walker.x;
         target.y = walker.y;
       }
-      const activity = this.marketNpc.activity();
       const canvas = this.game.canvas;
+      if (this.layered)
+        canvas.dataset.marketAttendantPose = view.walkingFrame();
       canvas.dataset.marketAttendantActivity = activity;
       canvas.dataset.marketAttendantPosition =
         walker.x.toFixed(3) + "," + walker.y.toFixed(3);
@@ -332,6 +341,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.load.svg(k, "/art/" + k + ".svg");
       if (layered && !this.textures.exists(chibiWalkAtlas.key))
         this.load.image(chibiWalkAtlas.key, chibiWalkAtlas.url);
+      if (layered && !this.textures.exists(marketNpcWalkAtlas.key))
+        this.load.image(marketNpcWalkAtlas.key, marketNpcWalkAtlas.url);
       loadDioramaSprites(this);
       for (const [key, asset] of Object.entries(chibiArt)) {
         if (!this.textures.exists(key)) this.load.image(key, asset.front);
@@ -428,6 +439,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.playerPose;
       this.walkPose = idleWalk;
       this.walkFrames();
+      if (this.layered) ensureMarketNpcWalkFrames(this);
+      delete this.game.canvas.dataset.marketAttendantPose;
       delete this.game.canvas.dataset.frontStallDepth;
       this.surface =
         !this.layered && this.textures.exists(texture)
@@ -1192,6 +1205,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       ) {
         this.refreshMarketWalker();
       }
+      if (
+        this.layered &&
+        (hooks.paused() || current.settings.reducedMotion) &&
+        this.game.canvas.dataset.marketAttendantPose !== "idle"
+      )
+        this.refreshMarketWalker(true);
       const closest = this.nearest();
       const activeNear =
         closest && distance(closest, this.point) <= 1.35 ? closest : undefined;

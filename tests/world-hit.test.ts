@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { worldHit } from "../apps/web/src/world-hit.ts";
+import { spriteBodyOpaque, worldHit } from "../apps/web/src/world-hit.ts";
 
 const targets = [
   {
@@ -74,4 +74,24 @@ test("a nearby touch halo cannot steal a visible prop tap in layered mode", () =
     worldHit({ x: 61, y: 65 }, [visible, nearby], 0.82, true, true),
     "npc",
   );
+});
+
+test("mirrored NPC frame hit sampling follows the visibly painted pixels", () => {
+  const frame = {
+    getBounds: () => ({ x: 10, y: 20, width: 100, height: 200 }),
+    frame: { realWidth: 50, realHeight: 100, name: "0:1" },
+    texture: { key: "npc" },
+    scene: {
+      textures: {
+        getPixelAlpha: (x: number, y: number) =>
+          x === 44 && y === 94 ? 255 : 0,
+      },
+    },
+    flipX: true,
+    flipY: true,
+  } as unknown as Parameters<typeof spriteBodyOpaque>[0];
+  assert.ok(spriteBodyOpaque(frame, { x: 20, y: 30 }));
+  frame.flipX = false;
+  assert.ok(!spriteBodyOpaque(frame, { x: 20, y: 30 }));
+  assert.ok(spriteBodyOpaque(frame, { x: 98, y: 30 }));
 });
