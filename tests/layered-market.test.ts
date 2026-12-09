@@ -12,8 +12,15 @@ import {
 } from "../apps/web/src/layered-market.ts";
 
 const market = worldById.get("market")!;
-test("layered projection is reversible and market preview never changes other maps or default", () => {
-  assert.equal(usesLayeredMarket("market", ""), false);
+test("layered projection is reversible and default market and compatibility flags never change other maps", () => {
+  assert.equal(usesLayeredMarket("market", ""), true);
+  assert.equal(
+    usesLayeredMarket(
+      "market",
+      "?market=legacy&layered=market&marketLayout=polish",
+    ),
+    false,
+  );
   assert.equal(usesLayeredMarket("market", "?layered=market"), true);
   assert.equal(usesLayeredMarket("hutong", "?layered=market"), false);
   for (const point of [market.spawn, ...market.entities]) {

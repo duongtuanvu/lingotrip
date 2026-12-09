@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { fresh } from "../../packages/core/profile.ts";
 
 for (const lighting of ["standard", "lit"] as const) {
-  test(`the ${lighting} preview market can recover the lost bag and reload before one reward`, async ({
+  test(`the ${lighting} market can recover the lost bag and reload before one reward`, async ({
     page,
     isMobile,
   }) => {
@@ -14,8 +14,9 @@ for (const lighting of ["standard", "lit"] as const) {
         localStorage.setItem("lingotrip:profile:v1", JSON.stringify(profile));
     }, profile);
     await page.goto(
-      "/?layered=market&marketLayout=polish" +
-        (lighting === "lit" ? "&marketLight=aisle" : ""),
+      lighting === "lit"
+        ? "/?layered=market&marketLayout=polish&marketLight=aisle"
+        : "/",
     );
     const canvas = page
       .getByRole("region", { name: "Thế giới trò chơi" })

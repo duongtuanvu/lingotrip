@@ -1,8 +1,7 @@
 # Next eligible batches
 
-- New HUD is default across all 14 existing areas. Seven default layered worlds are verified: hotel, restaurant, Dongzhimen, convenience, PEK arrivals, London café and London Tube.
-- UX08-B12 adds an opt-in Hutong preview. Its next rollout needs both-axis navigation, restaurant/market exits, existing note quest, offline save and explicit legacy fallback verified against current main.
-- Independent ongoing: Đông Thành architecture and physical portal preview (UX08-B13), and test-gated market default (UX08-B15). Do not bypass the market quest/arrival/save gates or expose experimental locomotion by default.
-- Remaining maps: Beihai, Palace, and the two tutorial locations, plus pending defaults of migrated previews. Follow the map [migration plan](MIGRATION_PLAN.md), one verified scope at a time. Keep the same authored IDs, education and local progress.
-
-True mobile/WebKit and sustained performance are pending. RPG remains paused at #68. No Life Simulation runtime.
+- HUD is shared by all 14 maps. With UX08-B15, nine maps have layered defaults: airport, Dongzhimen, hotel, restaurant, convenience, Hutong, market, London café and London Tube. Keep their explicit legacy options and existing authored IDs.
+- Continue UX08-B19 (tutorial courtyard) and B20 (tutorial station) from their existing independent branches; confirm walkthroughs in both directions before enabling either by default.
+- Đông Thành (#143), Bắc Hải (#144) and Palace (#146) are opt-in previews. Release independently after geometry, direct interactions, routes, offline resume and legacy fallback pass. Verify the physical Bắc Hải/Palace route without both preview flags when either default is changed.
+- UX09 remains open. Chromium at 375 px is mobile emulation, not Safari or an iPhone. The latest WebKit 2215 binary downloaded on 2026-12-09 but cannot launch on this host because GTK4/WPE libraries are missing. Arrange a supported test environment and do not mark real-device or sustained FPS evidence as passed.
+- RPG remains paused at #68. Do not resume until UX acceptance criteria are met. No Life Simulation runtime or production deployment.
