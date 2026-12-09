@@ -58,3 +58,6 @@ Không chạy các lệnh cài trên host trong batch này. Nếu launch thành 
 bước tiếp theo là smoke app trong WebKit desktop/375 px: mở game, chạm/bấm
 NPC, chuyển bản đồ và tải lại vị trí lưu. WebKit Linux hay viewport giả lập
 không phải Safari trên iPhone thật.
+
+Lệnh smoke tái lập cho hai cấu hình WebKit đã có tại
+[UX09-B22 · WebKit gameplay smoke](WEBKIT_GAMEPLAY_SMOKE.md).
