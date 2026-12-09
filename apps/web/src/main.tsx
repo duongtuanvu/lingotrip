@@ -67,6 +67,11 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { isBeijingWorld, worldById } from "../../../packages/core/content.ts";
 import { hotelGuestRoomPortal, hotelPreview } from "./hotel-interior.ts";
+import { usesLayeredStation } from "./station-platform.ts";
+import {
+  stationTrainBoardPortal,
+  stationTrainIds,
+} from "./station-train-vestibule.ts";
 import {
   avatars,
   featureFlags,
@@ -615,7 +620,8 @@ function App({
   const atmosphere = atmosphereFor(w.theme);
   const note = dialog
     ? (worldNote(w.id, dialog.id, dialog.kind) ??
-      (w.id === "hotel-guest-room" && dialog.kind === "object"
+      ((w.id === "hotel-guest-room" || w.id === stationTrainIds.room) &&
+      dialog.kind === "object"
         ? dialog.message
         : undefined))
     : undefined;
@@ -2388,7 +2394,9 @@ function App({
                 entities={w.entities.concat(
                   w.id === "hotel" && hotelPreview(window.location.search)
                     ? [hotelGuestRoomPortal]
-                    : [],
+                    : usesLayeredStation(w.id, window.location.search)
+                      ? [stationTrainBoardPortal]
+                      : [],
                   runtime?.world === w.id ? runtime.targets : [],
                 )}
                 position={profile.position}

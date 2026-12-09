@@ -98,7 +98,9 @@ export function TripMap({
         {nodes.map(([w, [x, y, short]]) => {
           const isHere =
             profile.world === w.id ||
-            (profile.world === "hotel-guest-room" && w.id === "hotel");
+            (profile.world === "hotel-guest-room" && w.id === "hotel") ||
+            (profile.world === "dongzhimen-train-vestibule" &&
+              w.id === "dongzhimen");
           const isVisited = profile.visited.includes(w.id);
           const isQuest = questWorldId === w.id;
           const isSelected = selectedWorld?.id === w.id;

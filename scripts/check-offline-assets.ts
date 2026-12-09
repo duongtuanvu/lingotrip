@@ -155,20 +155,19 @@ const legacyFlag = {
   "london-tube": "londonTube",
   "london-cafe": "londonCafe",
 };
+const layeredOnly = {
+  "hotel-guest-room": ["hotelRoom", "?hotel=legacy"],
+  "dongzhimen-train-vestibule": ["trainRoom", "?station=legacy"],
+} as const;
 assert.deepEqual(
-  Object.keys(legacyFlag).sort(),
-  worlds
-    .filter((w) => w.id !== "hotel-guest-room")
-    .map((w) => w.id)
-    .sort(),
+  [...Object.keys(legacyFlag), ...Object.keys(layeredOnly)].sort(),
+  worlds.map((w) => w.id).sort(),
 );
 for (const { id } of worlds) {
-  if (id === "hotel-guest-room") {
-    assert.ok(sceneLayout(id, "").hotelRoom, "guest room default layered path");
-    assert.ok(
-      sceneLayout(id, "?hotel=legacy").hotelRoom,
-      "guest room remains reachable when returning to legacy lobby",
-    );
+  if (Object.hasOwn(layeredOnly, id)) {
+    const [renderer, rollback] = layeredOnly[id as keyof typeof layeredOnly];
+    assert.ok(sceneLayout(id, "")[renderer], id + " default layered interior");
+    assert.ok(sceneLayout(id, rollback)[renderer], id + " safe legacy return");
     requireAssets([chibiWalkAtlas.url], id);
     continue;
   }
@@ -238,5 +237,5 @@ for (const path of ambientPaths)
   assert.ok(!intercepts(path), "ambience is on demand: " + path);
 
 console.log(
-  `Offline package PASS: ${Object.keys(legacyFlag).length} layered/legacy pairs and 1 layered-only interior, ${new Set(common).size} shared and ${specialist.size} specialist texture URLs, ${publicPaths.size} byte-matching public files, ${precache.size} precache URLs, ${ambientPaths.length} excluded ambience files; API fetch bypass verified in Node.`,
+  `Offline package PASS: ${Object.keys(legacyFlag).length} layered/legacy pairs and ${Object.keys(layeredOnly).length} layered-only interiors, ${new Set(common).size} shared and ${specialist.size} specialist texture URLs, ${publicPaths.size} byte-matching public files, ${precache.size} precache URLs, ${ambientPaths.length} excluded ambience files; API fetch bypass verified in Node.`,
 );

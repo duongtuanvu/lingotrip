@@ -43,6 +43,10 @@ import {
 import { hotelInterior, usesLayeredHotel } from "./hotel-interior.ts";
 import { hotelGuestRoom } from "./hotel-guest-room.ts";
 import {
+  stationTrainIds,
+  stationTrainVestibule,
+} from "./station-train-vestibule.ts";
+import {
   restaurantInterior,
   usesLayeredRestaurant,
 } from "./restaurant-interior.ts";
@@ -52,7 +56,11 @@ import { recoverMarketPosition } from "./market-navigation.ts";
 const indoorNavigation = new WeakMap<World, World>();
 
 export function browserSavePosition(world: World, point: Point, query: string) {
-  if (world.id === "station" || world.id === "hotel-guest-room") {
+  if (
+    world.id === "station" ||
+    world.id === "hotel-guest-room" ||
+    world.id === stationTrainIds.room
+  ) {
     if (
       !(
         point.x >= 0 &&
@@ -67,7 +75,11 @@ export function browserSavePosition(world: World, point: Point, query: string) {
     let layout = indoorNavigation.get(world);
     if (!layout) {
       layout =
-        world.id === "station" ? tutorialStation(world) : hotelGuestRoom(world);
+        world.id === "station"
+          ? tutorialStation(world)
+          : world.id === stationTrainIds.room
+            ? stationTrainVestibule(world)
+            : hotelGuestRoom(world);
       indoorNavigation.set(world, layout);
     }
     return recoverMarketPosition(layout, point);

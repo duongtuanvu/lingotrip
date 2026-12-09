@@ -17,12 +17,13 @@ import {
 } from "../apps/web/src/world-perspective.ts";
 
 const guestRoomId = "hotel-guest-room";
+const trainRoomId = "dongzhimen-train-vestibule";
 const legacyWorlds = [...worldById.values()].filter(
-  (w) => w.id !== guestRoomId,
+  (w) => w.id !== guestRoomId && w.id !== trainRoomId,
 );
 
 test("all fourteen legacy worlds have a real image and invertible projection within their floor", () => {
-  assert.equal(worldById.size, 15);
+  assert.equal(worldById.size, 16);
   assert.equal(legacyWorlds.length, 14);
   for (const world of legacyWorlds) {
     const surface = worldSurface(world.id);
@@ -89,4 +90,14 @@ test("new hotel room uses an invertible layered world without requiring a legacy
     assert.ok(
       distance(worldPoint, layerUnproject(layerProject(worldPoint))) < 1e-8,
     );
+});
+
+test("train vestibule uses the same invertible layered projection under legacy station fallback", () => {
+  const room = worldById.get(trainRoomId)!;
+  assert.ok(room);
+  assert.equal(worldSurface(room.id), undefined);
+  assert.equal(sceneLayout(room.id, "").trainRoom, true);
+  assert.equal(sceneLayout(room.id, "?station=legacy").trainRoom, true);
+  for (const p of [room.spawn, ...room.entities])
+    assert.ok(distance(p, layerUnproject(layerProject(p))) < 1e-8);
 });
