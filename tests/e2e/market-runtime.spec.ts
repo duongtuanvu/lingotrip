@@ -924,3 +924,69 @@ test("packs a seeded market order only after identifying both product labels", a
     local.getByText("Bạn đã đối chiếu đủ hai món và bàn giao phiếu."),
   ).toBeVisible();
 });
+
+test("the mixed-label event moves its parcel after the right answer and restores it at the new spot", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  const parcelLabel = "Túi hàng cần dán nhãn";
+  const parcel = page.getByRole("button", { name: parcelLabel, exact: true });
+  const question = page.getByRole("region", { name: "Dán nhãn túi hàng" });
+  await nearby(page).click();
+  await expect(parcel).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Sạp gạo, muối và đường", exact: true })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Sạp gạo, muối và đường", exact: true }),
+  ).toBeVisible();
+  await close(page);
+  await nearby(page).click();
+  await expect(parcel).toBeVisible();
+  await parcel.click();
+  await expect(question).toContainText("Tôn Mỹ muốn gửi một túi muối.");
+  await question.getByRole("button", { name: "白糖", exact: true }).click();
+  await expect(question).toContainText("白糖 là đường trắng.");
+  await close(page);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  await tapBadge(page, isMobile, { x: 4.75, y: 10.75 }, 43);
+  await question.getByRole("button", { name: "盐", exact: true }).click();
+  await expect(question).toContainText(
+    "Túi đã được chuyển tới gần bàn đóng gói",
+  );
+  await close(page);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "perspective",
+  );
+  // On a narrow viewport, walk to the packing area before tapping its parcel.
+  if (isMobile) {
+    await nearby(page).click();
+    await page
+      .getByRole("button", { name: "Bàn đóng gói", exact: true })
+      .click();
+    await expect(
+      page.getByRole("dialog", { name: "Bàn đóng gói", exact: true }),
+    ).toBeVisible();
+    await close(page);
+  }
+  // The moved parcel must be interactable at its new projected coordinates.
+  await tapBadge(page, isMobile, { x: 11.75, y: 10.75 }, 43);
+  await expect(
+    page.getByRole("dialog", { name: parcelLabel, exact: true }),
+  ).toContainText("Bạn đã bàn giao xong.");
+  await close(page);
+  await nearby(page).click();
+  await expect(parcel).toHaveCount(0);
+});

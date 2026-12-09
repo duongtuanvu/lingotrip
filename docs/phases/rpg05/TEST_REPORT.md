@@ -67,3 +67,7 @@ Unit thử đơn vị sai và điểm sai. Playwright desktop/375 px xem cân 75
 ## B17 – Mốc 100 biến thể
 
 Ma trận unit duyệt hết 135 cặp món và 15 cặp quầy, thử 540 nhãn sai, yêu cầu đúng chuỗi bước và thử lưu/khôi phục theo catalog thật. Playwright chạy hai seed trên desktop và giả lập 375 px, gồm chọn sai, chọn lại, tải lại giữa hai quầy và bàn giao. Không tuyên bố kiểm thử 135 lượt trình duyệt hay thiết bị thật.
+
+## B18
+
+Unit kiểm tra nhãn sai, tương tác sai đối tượng, điều kiện không chạy chồng, phục hồi tọa độ sau khi chuyển và không chạy lại sự kiện đã xong. E2E desktop/375 px chạm vị trí cũ sau tải lại, dán đúng, tải lại lần nữa rồi chạm vị trí mới để bàn giao.

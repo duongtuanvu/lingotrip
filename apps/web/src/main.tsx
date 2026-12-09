@@ -277,6 +277,7 @@ function App({
   >();
   const [weightFeedback, setWeightFeedback] = useState("");
   const [orderFeedback, setOrderFeedback] = useState("");
+  const [marketEventFeedback, setMarketEventFeedback] = useState("");
   const [runtime, setRuntime] = useState<{
     world: string;
     targets: Entity[];
@@ -470,6 +471,7 @@ function App({
             setGuideFeedback("");
             setWeightFeedback("");
             setOrderFeedback("");
+            setMarketEventFeedback("");
             const p = current.current;
             setWeightStage(marketQuest.current?.weightAt(p.world, entity.id));
             const mark = marketQuest.current?.bagAt(p.world, entity.id);
@@ -557,6 +559,7 @@ function App({
   }, [notice]);
   const w = worldById.get(profile.world)!;
   const orderLabel = dialog && marketQuest.current?.orderAt(w.id, dialog.id);
+  const marketEventQuestion = dialog && game.current?.marketQuestion(dialog.id);
   const atmosphere = atmosphereFor(w.theme);
   const note = dialog ? worldNote(w.id, dialog.id, dialog.kind) : undefined;
   const sceneWords = dialog ? (learning.byPoint.get(dialog.id) ?? []) : [];
@@ -1106,6 +1109,35 @@ function App({
                     </button>
                   ))}
                 {guideFeedback && <p role="status">{guideFeedback}</p>}
+              </section>
+            )}
+            {(marketEventQuestion || marketEventFeedback) && (
+              <section className="word-card" aria-label="Dán nhãn túi hàng">
+                {marketEventQuestion && (
+                  <>
+                    <p>{marketEventQuestion.prompt}</p>
+                    {marketEventQuestion.options.map((option) => (
+                      <button
+                        type="button"
+                        className="secondary"
+                        lang="zh-Hans"
+                        key={option.id}
+                        onClick={() => {
+                          const result = game.current?.answerMarketQuestion(
+                            dialog.id,
+                            option.id,
+                          );
+                          if (result) setMarketEventFeedback(result.feedback);
+                        }}
+                      >
+                        {option.zh}
+                      </button>
+                    ))}
+                  </>
+                )}
+                {marketEventFeedback && (
+                  <p role="status">{marketEventFeedback}</p>
+                )}
               </section>
             )}
             {(orderLabel || orderFeedback) && (

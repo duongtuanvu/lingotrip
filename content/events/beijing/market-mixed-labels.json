@@ -1,0 +1,58 @@
+{
+  "id": "market-mixed-labels",
+  "version": 1,
+  "experience": "beijing",
+  "world": "market",
+  "trigger": "dry-goods",
+  "entry": "reveal",
+  "cooldownTicks": 0,
+  "note": {
+    "id": "dyn:market-label-parcel",
+    "label": "Túi hàng cần dán nhãn",
+    "message": "Tôn Mỹ nhờ bạn dán nhãn cho một túi muối. Hai nhãn muối và đường đang bị để lẫn."
+  },
+  "actors": [
+    {
+      "id": "dyn:market-label-parcel",
+      "asset": "paper-bag",
+      "kind": "object",
+      "x": 4.75,
+      "y": 10.75
+    }
+  ],
+  "steps": {
+    "reveal": {
+      "kind": "action",
+      "action": { "kind": "spawn", "actor": "dyn:market-label-parcel" },
+      "next": "inspect"
+    },
+    "inspect": {
+      "kind": "wait",
+      "signal": "interaction",
+      "ref": "dyn:market-label-parcel",
+      "next": "label"
+    },
+    "label": {
+      "kind": "wait",
+      "signal": "correct-answer",
+      "ref": "market-salt-label",
+      "next": "relocate"
+    },
+    "relocate": {
+      "kind": "action",
+      "action": {
+        "kind": "move",
+        "actor": "dyn:market-label-parcel",
+        "at": { "x": 11.75, "y": 10.75 }
+      },
+      "next": "collect"
+    },
+    "collect": {
+      "kind": "wait",
+      "signal": "interaction",
+      "ref": "dyn:market-label-parcel",
+      "next": "done"
+    },
+    "done": { "kind": "finish", "outcome": "completed" }
+  }
+}

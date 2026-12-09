@@ -57,6 +57,8 @@ type Hooks = {
 type SceneWithHooks = Phaser.Scene & {
   interact: (id: string) => void;
   cancelNavigation: () => void;
+  marketQuestion: ReturnType<typeof createMarketRuleEvent>["question"];
+  answerMarketQuestion: ReturnType<typeof createMarketRuleEvent>["answer"];
   nearest: () => Entity | undefined;
 };
 const view = (x: number, y: number) => project({ x, y });
@@ -835,6 +837,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.target = undefined;
       this.marker?.clear();
     }
+    marketQuestion(entityId: string) {
+      return this.marketEvent?.question(entityId);
+    }
+    answerMarketQuestion(entityId: string, optionId: string) {
+      if (!hooks.paused()) return;
+      const result = this.marketEvent?.answer(entityId, optionId);
+      if (result?.correct) this.refreshDynamic();
+      return result;
+    }
     interact(id: string) {
       if (hooks.paused()) return;
       const e = this.entity(id);
@@ -1005,6 +1016,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
   return {
     interact: (id: string) => scene?.interact(id),
     cancelNavigation: () => scene?.cancelNavigation(),
+    marketQuestion: (entityId: string) => scene?.marketQuestion(entityId),
+    answerMarketQuestion: (entityId: string, optionId: string) =>
+      scene?.answerMarketQuestion(entityId, optionId),
     nearest: () => scene?.nearest(),
     destroy: () => game.destroy(true),
   };

@@ -38,3 +38,6 @@
 
 - B16 vào `c41043b` qua PR #62: kiểm và cân lại đúng 500 gam.
 - B17 bổ sung 135 biến thể phiếu chuẩn bị hàng chơi tại chợ, cùng một cơ chế và 15 cặp quầy. Mốc số lượng biến thể không thay thế những cơ chế còn thiếu của RPG05.
+
+- B17 vào `0f906cf` qua PR #63: mốc 100 biến thể, không tính vào số sự kiện động.
+- B18 thêm sự kiện dán nhãn, với vị trí túi thay đổi sau câu trả lời đúng. Đã ưu tiên theo yêu cầu riêng; RPG06-B01 chưa merge.

@@ -51,3 +51,37 @@ test("leaving the market cleans an optional unfinished encounter and allows aski
   assert.equal(revisited.registry.get(card), undefined);
   assert.ok(revisited.event.interaction("fruit-sample", false));
 });
+
+test("mixed labels require the correct term, relocate the parcel, and restore both waiting stages", () => {
+  const parcel = "dyn:market-label-parcel";
+  const store = createMemory();
+  let { registry, event } = open(store);
+  assert.ok(event.interaction("dry-goods", false));
+  assert.equal(event.interaction("fruit-sample", false), false);
+  assert.equal(registry.get(card), undefined);
+  assert.equal(registry.get(parcel)?.x, 4.75);
+  assert.equal(event.answer(parcel, "daily-salt"), undefined);
+  event.interaction(parcel, false);
+  ({ registry, event } = open(store));
+  assert.equal(event.question(parcel)?.id, "market-salt-label");
+  assert.equal(event.answer(card, "daily-salt"), undefined);
+  assert.equal(event.answer(parcel, "daily-sugar")?.correct, false);
+  assert.equal(registry.get(parcel)?.x, 4.75);
+  assert.equal(event.answer(parcel, "daily-salt")?.correct, true);
+  assert.equal(event.answer(parcel, "daily-salt"), undefined);
+  assert.equal(registry.get(parcel)?.x, 11.75);
+  ({ registry, event } = open(store));
+  assert.equal(registry.get(parcel)?.x, 11.75);
+  assert.equal(event.question(parcel), undefined);
+  assert.match(
+    event.read(registry.interactionTargets().find((row) => row.id === parcel)!)
+      ?.message ?? "",
+    /đã bàn giao xong/,
+  );
+  assert.ok(event.interaction(parcel, false));
+  assert.equal(registry.get(parcel), undefined);
+  ({ registry, event } = open(store));
+  assert.equal(event.interaction("dry-goods", false), false);
+  assert.equal(registry.get(parcel), undefined);
+  assert.ok(event.interaction("fruit-sample", false));
+});
