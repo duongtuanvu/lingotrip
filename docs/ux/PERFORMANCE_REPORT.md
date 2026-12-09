@@ -18,3 +18,18 @@ Vite preview of the current visual pilot (main PR #83), Chromium 140 headless. D
 | Emulated mobile | 1,900 ms | 229 | 60.0/s | 16.7 ms |
 
 In both contexts the position moved from (7.40, 8.00) to (0.43, 11.59), still inside the authored boundary. This is browser callback cadence, not measured rendered FPS. Hardware mobile, repeatability, isolated comparison against legacy and long-running memory remain UX09 checks.
+
+## UX09-B01 · Market default versus legacy (local baseline)
+
+Three fresh browser contexts per viewport/renderer on the built #149 baseline, four real pointer legs per run, plus five return cycles per setup. Headless Chromium 158 desktop and touch-emulated 375px, DPR 1, reduced motion on and service workers blocked. Each metric is from the browser, not a declared device FPS target.
+
+| Context | Median ready | Median of per-run p95 rAF | Slow intervals (>33 ms / sampled) |
+|---|---:|---:|---:|
+| Desktop · default layered | 1629 ms | 16.70 ms | 0 / 324 |
+| Desktop · legacy | 1579 ms | 16.80 ms | 3 / 325 |
+| 375px touch · default layered | 1524 ms | 16.70 ms | 2 / 322 |
+| 375px touch · legacy | 1354 ms | 16.70 ms | 6 / 323 |
+
+40 completed Market ↔ Hutong transitions had a single canvas each. Forced-GC JS heap samples are recorded separately; they cover neither WebGL textures nor long-session leak behaviour. Real-device 60/30 FPS, Safari/WebKit, and production remain **UNVERIFIED**.
+
+[Method, retention table, commands and raw capture](../phases/ux09/MARKET_RUNTIME_BASELINE.md).
