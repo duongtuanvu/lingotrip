@@ -27,3 +27,5 @@
 - D02 [wardrobe and hair combinations](../tools/visual-lab/authoring/studio-wardrobe/README.md): four original assets for one adult identity; eight Studio Chromium tests PASS on desktop and 375px. Other identities, expressions and views are not complete.
 
 - D03 [café interior](../tools/visual-lab/TEST_EVIDENCE.md): mounted espresso, portal and exact sidewalk return; combined 13 Node / 12 Chromium passed. No E1 gate or release.
+
+- D02 [authored expressions and two angles](../tools/visual-lab/authoring/studio-faces/README.md): one supported wardrobe, ten Chromium Studio cases PASS. No release or Gate.
