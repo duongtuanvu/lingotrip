@@ -143,3 +143,4 @@
 - UX07-B04: [Spatial minimaps for Beijing arrival and indoor routes](../phases/ux07/BEIJING_ARRIVAL_MINIMAPS.md); 10 scoped Node and 6 Chromium cases passed.
 - UX07-B05: [Spatial minimaps for Beijing outdoor routes](../phases/ux07/BEIJING_OUTDOOR_MINIMAPS.md); 10 scoped Node and 8 Chromium cases passed.
 - UX07-B06: [Spatial minimaps for London and tutorial routes](../phases/ux07/LONDON_TUTORIAL_MINIMAPS.md); 9 scoped Node and 8 Chromium cases passed.
+- UX07-B07: [short dialogue on layered maps](../phases/ux07/COMPACT_GEOGRAPHY_DIALOGUE.md) follows the selected renderer rather than a fixed map list. Three Node, eight geography Chromium and six train/HUD Chromium cases passed.

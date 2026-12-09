@@ -72,11 +72,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { isBeijingWorld, worldById } from "../../../packages/core/content.ts";
 import { HotelElevatorPanel } from "./HotelElevatorPanel.tsx";
-import {
-  hotelGuestRoomPortal,
-  hotelPreview,
-  usesLayeredHotel,
-} from "./hotel-interior.ts";
+import { hotelGuestRoomPortal, hotelPreview } from "./hotel-interior.ts";
 import { usesLayeredStation } from "./station-platform.ts";
 import {
   stationTrainBoardPortal,
@@ -857,11 +853,7 @@ function App({
     usesCompactSceneDialogue({
       worldId: w.id,
       modernHud,
-      layeredScene:
-        usesLayeredHotel(w.id, window.location.search) ||
-        usesLayeredStation(w.id, window.location.search) ||
-        w.id === "hotel-guest-room" ||
-        w.id === stationTrainIds.room,
+      layeredScene: !!interiorMiniMapWorld,
       entityKind: dialog.kind,
       overlaidPanel: panel,
       existingSceneDock: vendorDock || vocabularyDock,

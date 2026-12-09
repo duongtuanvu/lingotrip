@@ -1,13 +1,7 @@
-const compactWorlds = new Set([
-  "hotel",
-  "hotel-guest-room",
-  "dongzhimen",
-  "dongzhimen-train-vestibule",
-]);
-
 export type SceneDialogueLayout = Readonly<{
   worldId: string;
   modernHud: boolean;
+  /** Derived from the actual selected scene renderer, not a world-ID list. */
   layeredScene: boolean;
   entityKind: string | undefined;
   overlaidPanel: string | null;
@@ -30,7 +24,8 @@ export function usesCompactSceneDialogue(input: SceneDialogueLayout): boolean {
   return (
     input.modernHud &&
     input.layeredScene &&
-    compactWorlds.has(input.worldId) &&
+    // The market retains its dedicated vocabulary/conversation layouts.
+    input.worldId !== "market" &&
     (input.entityKind === "object" || input.entityKind === "npc") &&
     input.overlaidPanel === null &&
     !input.existingSceneDock &&

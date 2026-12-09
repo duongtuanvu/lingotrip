@@ -24,26 +24,24 @@ const ordinary: SceneDialogueLayout = {
 const compact = (overrides: Partial<SceneDialogueLayout> = {}) =>
   usesCompactSceneDialogue({ ...ordinary, ...overrides });
 
-test("ordinary labels and simple NPCs dock only in supported layered locations", () => {
+test("ordinary labels and simple NPCs dock in any verified layered location except the market", () => {
   for (const worldId of [
     "hotel",
     "hotel-guest-room",
     "dongzhimen",
     "dongzhimen-train-vestibule",
+    "restaurant",
+    "london-tube",
+    "tutorial-courtyard",
+    "future-layered-world",
   ]) {
     assert(compact({ worldId }), worldId);
     assert(compact({ worldId, entityKind: "npc" }), worldId);
+    assert(!compact({ worldId, layeredScene: false }), worldId);
   }
   assert(compact({ vocabularyCount: 1, plainText: "" }));
-  for (const worldId of [
-    "market",
-    "restaurant",
-    "station",
-    "london-tube",
-    "hotel-annex",
-  ]) {
-    assert(!compact({ worldId }), worldId);
-  }
+  assert(!compact({ worldId: "market" }));
+  assert(!compact({ worldId: "market", entityKind: "npc" }));
 });
 
 test("legacy presentation, existing docks, and non-dialogue surfaces do not change", () => {
@@ -58,6 +56,7 @@ test("legacy presentation, existing docks, and non-dialogue surfaces do not chan
     { overlaidPanel: "settings" },
     { overlaidPanel: "practice" },
     { overlaidPanel: "nearby" },
+    { overlaidPanel: "hotel-floor" },
   ])
     assert(!compact(overrides), JSON.stringify(overrides));
 });
