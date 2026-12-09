@@ -119,7 +119,7 @@ test("physical station door leads out of the courtyard and the original return l
 }) => {
   test.setTimeout(55_000);
   await seed(page, { x: 6.45, y: 4.74 });
-  await page.goto("/");
+  await page.goto("/?tutorialStation=legacy");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
   await capture(page, isMobile, "station");
   await tap(page, isMobile, entity("station-door"), { x: 0, y: -35 });
