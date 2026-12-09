@@ -22,6 +22,13 @@ const lines: Record<NpcActivity, string> = {
   helping: "Quầy thử trái cây vừa có thẻ mới. Bạn có thể đến đó xem nhé.",
 };
 
+const serviceLines: Record<NpcActivity, string> = {
+  working: "Tôi đang chuẩn bị túi giấy ở bàn đóng gói để khách mang hàng về.",
+  walking: "Tôi đang đi giữa bàn đóng gói và khu để hàng.",
+  resting: "Tôi nghỉ một lát cạnh khu để hàng rồi sẽ quay lại bàn đóng gói.",
+  helping: lines.helping,
+};
+
 export function createMarketNpc(
   world: World,
   registry: RuntimeEntities,
@@ -31,6 +38,7 @@ export function createMarketNpc(
 ) {
   if (world.id !== "market") return;
   const key = layout ? marketNpcSaveKey + ":polish" : marketNpcSaveKey;
+  const speech = layout ? serviceLines : lines;
   let saved: unknown,
     onDisk: string | null = null,
     canSave = !!storage;
@@ -45,7 +53,7 @@ export function createMarketNpc(
     {
       work: layout?.work ?? marketWalker.work,
       rest: layout?.rest ?? marketWalker.rest,
-      workMs: 1800,
+      workMs: layout ? 2500 : 1800,
       restMs: 2800,
       tilesPerSecond: 1.15,
     },
@@ -64,7 +72,7 @@ export function createMarketNpc(
       visible: true,
       interactive: true,
       solid: false,
-      speech: lines[opening.activity],
+      speech: speech[opening.activity],
       emotion: opening.activity === "helping" ? "happy" : "calm",
     })
   )
@@ -103,7 +111,7 @@ export function createMarketNpc(
     if (
       !registry.update(marketWalker.id, {
         ...next.at,
-        speech: lines[next.activity],
+        speech: speech[next.activity],
         emotion: next.activity === "helping" ? "happy" : "calm",
       })
     )
@@ -129,7 +137,11 @@ export function createMarketNpc(
     },
     talk(entity: Entity): Entity | undefined {
       return entity.id === marketWalker.id
-        ? { ...entity, role: "Nhân viên chợ", message: lines[applied.activity] }
+        ? {
+            ...entity,
+            role: "Nhân viên chợ",
+            message: speech[applied.activity],
+          }
         : undefined;
     },
   };
