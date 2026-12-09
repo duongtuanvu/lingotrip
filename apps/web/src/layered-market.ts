@@ -1,3 +1,4 @@
+import { marketArtForEntity } from "./world-art-registry.ts";
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
 
@@ -48,26 +49,7 @@ export function layerCamera(
   };
 }
 
-const props = {
-  produce1: { art: "marketstall", height: 131 },
-  produce2: { art: "marketstall", height: 131 },
-  "fruit-crate": { art: "market-fruit-crate", height: 57 },
-  "seasonal-fruit": { art: "market-fruit-crate", height: 60 },
-  "vegetable-crate": { art: "market-vegetable-crate", height: 61 },
-  "greens-shelf": { art: "market-vegetable-crate", height: 63 },
-  "dry-goods": { art: "market-dry-sacks", height: 69 },
-  aromatics: { art: "market-vegetable-crate", height: 53 },
-  "flour-and-corn": { art: "market-dry-sacks", height: 60 },
-  "market-scale": { art: "market-scale-prop", height: 56 },
-  "fruit-sample": { art: "market-fruit-crate", height: 46 },
-  "packing-station": { art: "counter", height: 62 },
-  "produce-sign": { art: "city-wayfinding", height: 61 },
-  "back-hutong": { art: "redgate", height: 110 },
-} as const;
-
-export function marketProp(id: string) {
-  if (Object.hasOwn(props, id)) return props[id as keyof typeof props];
-}
+export const marketProp = marketArtForEntity;
 
 export function paintLayeredMarket(scene: Phaser.Scene, world: World) {
   const base = scene.add.graphics().setDepth(-30);

@@ -50,6 +50,10 @@ export function worldHit(
         blocked: !!target.blocksOnly,
       };
   }
+  // A generous touch halo is fallback only: it must not steal a hit on
+  // visible art belonging to a different entity in the layered renderer.
+  if (layered && body && (!badge || badge.distance > 9))
+    return body.blocked ? undefined : body.id;
   return badge?.id ?? (body?.blocked ? undefined : body?.id);
 }
 

@@ -52,3 +52,26 @@ test("layered input obeys visible depth, skips transparent pixels and leaves exp
     "back",
   );
 });
+
+test("a nearby touch halo cannot steal a visible prop tap in layered mode", () => {
+  const visible = {
+    id: "fruit",
+    badge: { x: 45, y: 20 },
+    body: { x: 29, y: 37, width: 52, height: 50 },
+    depth: 90,
+  };
+  const nearby = {
+    id: "npc",
+    badge: { x: 62, y: 66 },
+    body: { x: 95, y: 65, width: 35, height: 50 },
+    depth: 95,
+  };
+  assert.equal(
+    worldHit({ x: 45, y: 66 }, [visible, nearby], 0.82, true, true),
+    "fruit",
+  );
+  assert.equal(
+    worldHit({ x: 61, y: 65 }, [visible, nearby], 0.82, true, true),
+    "npc",
+  );
+});
