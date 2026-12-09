@@ -1,6 +1,6 @@
 # UX09-B10 · Kiểm tra khả năng chạy WebKit trên máy cloud
 
-**Kết quả: BLOCKED trên host này; hành vi LingoTrip trong WebKit chưa được xác minh.**
+**Kết quả tại thời điểm UX09-B10: BLOCKED.** Bản WebKit 26.0 (2215) hiện đã chạy được; xem [kiểm tra phục hồi bộ nhớ đệm](WEBKIT_OFFLINE_RECOVERY.md) và [smoke di chuyển trong sân bay](WEBKIT_GAMEPLAY_SMOKE.md) để biết các kết quả mới hơn.
 Không thay đổi app, dependency, CI hay production. Batch không khởi chạy
 browser mới. Lỗi launch là từ lần kiểm tra trước đó; kiểm tra ELF, thư viện
 và kết nối kho gói là kết quả đo trong batch này.

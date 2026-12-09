@@ -4,6 +4,10 @@ import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { worldById } from "../../packages/core/content.ts";
 import { fresh } from "../../packages/core/profile.ts";
 
+// Linux WebKit's software renderer can need longer to finish the same path.
+const navigationTimeout = () =>
+  test.info().project.use.browserName === "webkit" ? 15_000 : 5_000;
+
 async function openAirport(page: Page, isMobile: boolean, query = "/") {
   const base = worldById.get("pek-arrivals")!;
   const world = airportArrivals(base);
@@ -43,12 +47,15 @@ async function openAirport(page: Page, isMobile: boolean, query = "/") {
   const walk = async (p: { x: number; y: number }) => {
     await tap(layerProject(p));
     await expect
-      .poll(async () => {
-        const [x, y] = (await stage.getAttribute("data-position"))!
-          .split(",")
-          .map(Number);
-        return Math.hypot(p.x - x, p.y - y);
-      })
+      .poll(
+        async () => {
+          const [x, y] = (await stage.getAttribute("data-position"))!
+            .split(",")
+            .map(Number);
+          return Math.hypot(p.x - x, p.y - y);
+        },
+        { timeout: navigationTimeout() },
+      )
       .toBeLessThan(0.23);
   };
   await expect(stage).toHaveAttribute("data-world", base.id);
@@ -83,7 +90,9 @@ test("layered PEK preserves the baggage lesson and Airport Express hop", async (
   const express = layerProject(byId("express-gate"));
   await shot("express");
   await tap({ x: express.x + 35, y: express.y - 18 });
-  await expect(stage).toHaveAttribute("data-world", "dongzhimen");
+  await expect(stage).toHaveAttribute("data-world", "dongzhimen", {
+    timeout: navigationTimeout(),
+  });
 });
 test("the taxi doorway leads to Dongcheng and preserves the destination on reload", async ({
   page,
@@ -94,7 +103,9 @@ test("the taxi doorway leads to Dongcheng and preserves the destination on reloa
   await shot("taxi");
   const taxi = layerProject(byId("taxi"));
   await tap({ x: taxi.x + 35, y: taxi.y - 18 });
-  await expect(stage).toHaveAttribute("data-world", "dongcheng");
+  await expect(stage).toHaveAttribute("data-world", "dongcheng", {
+    timeout: navigationTimeout(),
+  });
   await page.reload();
   await expect(stage).toHaveAttribute("data-world", "dongcheng");
 });

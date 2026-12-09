@@ -146,3 +146,4 @@
 - UX07-B07: [short dialogue on layered maps](../phases/ux07/COMPACT_GEOGRAPHY_DIALOGUE.md) follows the selected renderer rather than a fixed map list. Three Node, eight geography Chromium and six train/HUD Chromium cases passed.
 - UX09-B39: [tablet coverage for both orientations](../phases/ux09/TABLET_WORLD.md) verified the actual room entrance, movement, spatial HUD and rotation. Two local Chromium touch cases passed; no physical tablet claim.
 - UX09-B40: [WebKit origin-down service-worker checks](../phases/ux09/WEBKIT_OFFLINE_RECOVERY.md) and the existing Chromium offline checks pass (2 + 2). No shipped runtime changes; real iPhone Safari and installed PWA are unverified.
+- UX09-B41: [Airport travel smoke](../phases/ux09/WEBKIT_GAMEPLAY_SMOKE.md) passes the physical Airport Express and taxi/reload routes in four WebKit and four paired Chromium cases. Only WebKit test waits changed; actual-device acceptance remains open.
