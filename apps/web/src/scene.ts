@@ -27,6 +27,13 @@ import {
 } from "./art-direction.ts";
 import { chibiArt, getChibi } from "./chibi-art.ts";
 import {
+  advanceWalk,
+  chibiWalkAtlas,
+  chibiWalkFrames,
+  chibiWalkRow,
+  idleWalk,
+} from "./chibi-walk.ts";
+import {
   horizontalFollow,
   surfaceCamera,
   surfaceProject,
@@ -145,6 +152,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private frameSet!: ReturnType<typeof sceneFrames>;
     private playerKey: Profile["avatar"] = "player";
     private playerBack = false;
+    private walkPose = idleWalk;
     private playerShadow?: Phaser.GameObjects.Image;
     private marker!: Phaser.GameObjects.Graphics;
     private questHalo!: Phaser.GameObjects.Graphics;
@@ -322,12 +330,66 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         for (const k of marketTextureNames())
           if (!this.textures.exists(k) && !art.includes(k))
             this.load.svg(k, "/art/" + k + ".svg");
+      if (layered && !this.textures.exists(chibiWalkAtlas.key))
+        this.load.image(chibiWalkAtlas.key, chibiWalkAtlas.url);
       loadDioramaSprites(this);
       for (const [key, asset] of Object.entries(chibiArt)) {
         if (!this.textures.exists(key)) this.load.image(key, asset.front);
         if (!this.textures.exists(key + "-back"))
           this.load.image(key + "-back", asset.back);
       }
+    }
+    private walkFrames() {
+      if (!this.layered || !this.textures.exists(chibiWalkAtlas.key)) return;
+      const texture = this.textures.get(chibiWalkAtlas.key);
+      if (texture.has(chibiWalkFrames[0].name)) return;
+      const image = texture.getSourceImage();
+      if (
+        image.width !== chibiWalkAtlas.width ||
+        image.height !== chibiWalkAtlas.height
+      )
+        return;
+      for (const frame of chibiWalkFrames)
+        texture.add(frame.name, 0, frame.x, frame.y, frame.width, frame.height);
+    }
+    private updateWalk(
+      dx: number,
+      dy: number,
+      displacement: number,
+      reduced: boolean,
+    ) {
+      this.walkPose = advanceWalk(
+        this.walkPose,
+        { x: dx, y: dy },
+        displacement,
+        reduced,
+      );
+      const row = chibiWalkRow(this.playerKey, this.walkPose.back);
+      const index = this.walkPose.frame;
+      const frame =
+        row !== undefined && index !== undefined
+          ? `${row}:${index}`
+          : undefined;
+      const texture = this.textures.get(chibiWalkAtlas.key);
+      this.playerBack = this.walkPose.back;
+      if (frame && texture.has(frame)) {
+        if (
+          this.player.texture.key !== texture.key ||
+          this.player.frame.name !== frame
+        )
+          this.player
+            .setTexture(texture.key, frame)
+            .setOrigin(0.5, 0.982)
+            .setScale(87 / this.player.frame.realHeight);
+      } else {
+        const idle = this.playerKey + (this.playerBack ? "-back" : "");
+        if (this.player.texture.key !== idle) this.applyPlayer();
+      }
+      this.player.setFlipX(this.walkPose.left);
+      const state = this.game.canvas.dataset;
+      const sprite = frame && texture.has(frame) ? frame : "idle";
+      if (state.playerPose !== sprite) state.playerPose = sprite;
+      state.facing = this.playerBack ? "back" : "front";
     }
     private playerHeight() {
       const frame = this.player.frame;
@@ -363,6 +425,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.cameraY;
       delete this.game.canvas.dataset.cameraZoom;
       delete this.game.canvas.dataset.playerDepth;
+      delete this.game.canvas.dataset.playerPose;
+      this.walkPose = idleWalk;
+      this.walkFrames();
       delete this.game.canvas.dataset.frontStallDepth;
       this.surface =
         !this.layered && this.textures.exists(texture)
@@ -1135,7 +1200,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         hooks.nearby?.(activeNear);
         this.refreshLabel();
       }
+      const gait = this.layered && !!getChibi(this.playerKey);
       if (hooks.paused()) {
+        if (gait) this.updateWalk(0, 0, 0, current.settings.reducedMotion);
         return;
       }
       const blockedTarget =
@@ -1181,6 +1248,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           if (this.target) {
             const target = this.entity(this.target);
             if (target && distance(target, this.point) < 1.28) {
+              if (gait)
+                this.updateWalk(0, 0, 0, current.settings.reducedMotion);
               this.finish(target);
               return;
             }
@@ -1189,7 +1258,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           }
         }
       }
-      const moving = distance(past, this.point) > 0.0001,
+      const displacement = distance(past, this.point),
+        moving = displacement > 0.0001,
         p = this.project(this.point);
       if (moving) {
         this.travelAt += delta;
@@ -1205,7 +1275,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const old = this.project(past),
         dx = p.x - old.x,
         dy = p.y - old.y;
-      if (moving && getChibi(this.playerKey) && Math.abs(dy) > 0.16) {
+      if (gait) {
+        this.updateWalk(dx, dy, displacement, current.settings.reducedMotion);
+      } else if (moving && getChibi(this.playerKey) && Math.abs(dy) > 0.16) {
         const back = dy < 0;
         if (back !== this.playerBack) {
           this.playerBack = back;
@@ -1213,13 +1285,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         }
       }
       if (
+        !gait &&
         moving &&
         Math.abs(dx) > 0.25 &&
         (!this.surface || Math.abs(dx) > Math.abs(dy) * 2)
       )
         this.player.setFlipX(dx < 0);
       const bob =
-        moving && !current.settings.reducedMotion
+        !gait && moving && !current.settings.reducedMotion
           ? Math.sin(this.travelAt * 0.022) * 1.7
           : 0;
       this.player.setPosition(p.x, p.y + bob).setDepth(p.y + 0.2);
@@ -1233,7 +1306,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           11 * surfaceScale(p.y, this.surface),
         );
       this.player.setAngle(
-        moving && !current.settings.reducedMotion
+        !gait && moving && !current.settings.reducedMotion
           ? Math.sin(this.travelAt * 0.016) * 2.4
           : 0,
       );

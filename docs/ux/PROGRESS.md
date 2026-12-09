@@ -14,3 +14,5 @@
 - UX03-B01: market preview uses an asset registry and distinct authored props. The visible prop takes priority over a nearby NPC's extended touch halo; an explicit NPC badge tap still works. See [results and evidence](../phases/ux03/PROGRESS.md).
 - UX03-B01 [PR #74](https://github.com/duongtuanvu/lingotrip/pull/74) merged at `732aef5c4d663d4677486adc1518d707d1c183de`: 133 unit / 100 browser / 124 Worker browser and local D1 passed.
 - UX04-B01: improve two-axis camera follow, resize and reduced-motion behavior in the layered market preview; see [batch notes](../phases/ux04/PROGRESS.md). Character animation remains a separate batch.
+- UX04-B01 [PR #75](https://github.com/duongtuanvu/lingotrip/pull/75) merged at `0a68008b8d72b962d32667b5ee51481198771e07`: 134 unit / 102 browser / 124 Worker browser and D1 local passed.
+- UX04-B02: add distance-driven chibi walk sprites and static reduced-motion poses to the opt-in layered market. See [batch notes](../phases/ux04/WALK_ANIMATION.md).

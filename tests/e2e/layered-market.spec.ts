@@ -251,3 +251,73 @@ test("layered camera fits after resize and keeps the same scene and location", a
       quality: 65,
     });
 });
+
+for (const reducedMotion of [false, true]) {
+  test(`chibi moves with ${reducedMotion ? "still reduced-motion pose" : "multiple real sprite frames"}`, async ({
+    page,
+    isMobile,
+  }) => {
+    if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+    const world = worldById.get("market")!;
+    const profile = fresh("market");
+    profile.avatar = isMobile ? "traveler-female" : "traveler-male";
+    profile.position = { x: 3.05, y: 3.55 };
+    profile.settings.reducedMotion = reducedMotion;
+    await page.addInitScript((value) => {
+      localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value));
+    }, profile);
+    await page.goto("/?layered=market");
+    const canvas = page
+      .getByRole("region", { name: "Thế giới trò chơi" })
+      .locator("canvas");
+    await expect(canvas).toHaveAttribute("data-player-pose", "idle");
+    await expect(canvas).toHaveAttribute("data-player-depth", /\d/);
+    const phases = await canvas.evaluateHandle((node) => {
+      const seen = new Set<string>();
+      const observer = new MutationObserver(() =>
+        seen.add(node.getAttribute("data-player-pose") ?? ""),
+      );
+      observer.observe(node, {
+        attributes: true,
+        attributeFilter: ["data-player-pose"],
+      });
+      return seen;
+    });
+    const box = (await canvas.boundingBox())!;
+    const zoom = layerCamera(world, box, layerProject(profile.position)).zoom;
+    const cx = Number(await canvas.getAttribute("data-camera-x"));
+    const cy = Number(await canvas.getAttribute("data-camera-y"));
+    const depth = Number(await canvas.getAttribute("data-player-depth"));
+    const to = layerProject({ x: 4.7, y: 6.11 });
+    const x = box.x + box.width / 2 + (to.x - cx) * zoom;
+    const y = box.y + box.height / 2 + (to.y - cy) * zoom;
+    if (isMobile) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+    const out = process.env.LINGOTRIP_WALK_EVIDENCE;
+    if (!reducedMotion) {
+      if (out) {
+        await expect(canvas).toHaveAttribute("data-player-pose", /:\d/);
+        await page.screenshot({
+          path: out + (isMobile ? "/375-walk.jpg" : "/desktop-walk.jpg"),
+          type: "jpeg",
+          quality: 70,
+        });
+      }
+      await expect
+        .poll(() =>
+          phases.evaluate(
+            (set) => [...set].filter((p) => /^\d:\d$/.test(p)).length,
+          ),
+        )
+        .toBeGreaterThanOrEqual(2);
+    }
+    await expect
+      .poll(async () => Number(await canvas.getAttribute("data-player-depth")))
+      .toBeGreaterThan(depth + 30);
+    await expect(canvas).toHaveAttribute("data-player-pose", "idle");
+    if (reducedMotion)
+      expect(
+        await phases.evaluate((set) => [...set].some((p) => /^\d:\d$/.test(p))),
+      ).toBe(false);
+  });
+}
