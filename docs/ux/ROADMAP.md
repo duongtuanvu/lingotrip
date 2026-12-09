@@ -1,4 +1,7 @@
 # UX Roadmap
+
+> **SUPERSEDED — Hồ sơ lịch sử.** Chỉ dẫn bên dưới không còn điều phối công việc. Xem [Next Action chính thức](../NEXT_ACTION.md) cho trạng thái hiện tại.
+
 | Phase | Deliverable | Release gate |
 |---|---|---|
 | UX00 | Audit, geometry/art specification, evidence and migration plan | Record verified main, real baseline, RPG checkpoint |

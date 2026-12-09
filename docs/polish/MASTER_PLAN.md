@@ -1,5 +1,7 @@
 # LINGOTRIP – PREMIUM 2.5D WORLD, ART & ANIMATION POLISH
 
+> **SUPERSEDED — Hồ sơ lịch sử.** Chỉ dẫn bên dưới không còn điều phối công việc. Xem [Next Action chính thức](../NEXT_ACTION.md) cho trạng thái hiện tại.
+
 ## 1. Project information
 
 - Repository: https://github.com/duongtuanvu/lingotrip

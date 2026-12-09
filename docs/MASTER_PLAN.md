@@ -1,0 +1,15 @@
+# Master Plan LingoTrip · ACTIVE
+
+LingoTrip là **Life Simulation RPG & Language Learning**. Người chơi tự chọn ngoại hình, quốc gia, nghề, hoàn cảnh và mục tiêu sống. Ví dụ: một người Việt đến Bắc Kinh làm logistics, tìm nhà, đi tàu, nhận ca, trao đổi với đồng nghiệp và xây dựng quan hệ. Đây là một hành trình mẫu, không phải tuyến bắt buộc. Thử thách giao tiếp có hậu quả dễ hiểu và cho phép sửa sai; không dùng quá nhiều chỉ số sinh tồn.
+
+## Kiến trúc và nguyên tắc
+
+Giữ React/TypeScript, Phaser 2.5D nhiều lớp và một hệ tọa độ; hình học chi phối di chuyển, va chạm, điểm tương tác, che khuất và camera. Tái sử dụng world/registry, quest, event, NPC, inventory, conversation, learning, SRS, profile/save; giữ ID và làm migration rõ ràng nếu buộc đổi schema. Giữ Cloudflare Worker/D1/PWA, local-first; không giả định có R2. MiniMax nếu dùng chỉ thuộc sản xuất asset; không gọi lúc chơi. Không đổi engine tự động.
+
+Đồ họa Modern Soft Chibi cho nhân vật trưởng thành, đô thị thế kỷ 20–21, đồ vật nhận dạng được, chân và nội thất bám sàn, ánh sáng và bóng tiếp xúc đồng nhất. Thử độc lập trước; giữ gameplay mặc định. Nội dung học phải tự nhiên, đủ ngữ cảnh/chủ-vị/danh từ/đơn vị khi cần; không khôi phục Language Quality Gate chặn CI.
+
+## Điều phối
+
+[Roadmap](ROADMAP.md) định nghĩa phạm vi và nghiệm thu. [Progress](PROGRESS.md) ghi bằng chứng theo SHA. [Next action](NEXT_ACTION.md) là **nguồn duy nhất chọn batch tiếp theo**. [Gates](APPROVAL_GATES.md) và [blockers](BLOCKERS.md) phân biệt quyền triển khai, phát hành và trở ngại môi trường. [Decisions](DECISIONS.md) lưu các quyết định. Tài liệu dưới thư mục chuyên môn là tham chiếu; giữ lịch sử và không làm lại batch đã merge.
+
+Mỗi batch dùng nhánh từ main mới nhất, test đúng phạm vi, commit/push/PR vào main, merge khi test local qua và GitHub cho phép. Không bỏ/bypass CI; billing không phải kết quả PASS. Chỉ chạy full regression trên RC kỹ thuật đã chốt, không chạy lại vì thay đổi tài liệu. Không tự deploy production hoặc tạo tài nguyên trả phí. Giữ tối đa năm luồng độc lập nếu có việc thật, không chạy trùng hoặc sửa đè batch đang mở.
