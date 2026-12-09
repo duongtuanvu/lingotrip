@@ -26,7 +26,7 @@ test("the default lobby is entered through the street door and persists independ
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
   }, initial);
-  await page.goto("/");
+  await page.goto("/?dongcheng=legacy");
   await expect(page.locator("main.app")).toHaveAttribute("data-hud", "modern");
   const scene = page.getByRole("region", { name: "Thế giới trò chơi" });
   const canvas = scene.locator("canvas");

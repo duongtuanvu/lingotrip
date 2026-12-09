@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { worldById } from "../packages/core/content.ts";
+import { browserSavePosition } from "../apps/web/src/save.ts";
 import { canStand, distance, route } from "../packages/core/world.ts";
 import {
   dongchengArrival,
@@ -10,9 +11,10 @@ import {
 
 const original = worldById.get("dongcheng")!;
 test("Dongcheng preserves identifiers, destinations and reachable authored interactions", () => {
-  assert.equal(usesLayeredDongcheng("dongcheng", ""), false);
+  assert.equal(usesLayeredDongcheng("dongcheng", ""), true);
   assert.equal(usesLayeredDongcheng("hutong", "?dongcheng=layered"), false);
   assert.equal(usesLayeredDongcheng("dongcheng", "?dongcheng=layered"), true);
+  assert.equal(usesLayeredDongcheng("dongcheng", "?dongcheng=legacy"), false);
   const world = dongchengStreet(original);
   const signature = (w: typeof original) =>
     w.entities.map(({ id, kind, label, target, role }) => ({
@@ -81,6 +83,41 @@ test("Returning from each connected map lands near its own street entrance", () 
     )!;
     assert.ok(canStand(world, arrival), id);
     assert.ok(distance(arrival, expected) < 2, id);
-    assert.equal(dongchengArrival(id, portal.id, original, ""), undefined, id);
+    assert.deepEqual(
+      dongchengArrival(id, portal.id, original, ""),
+      arrival,
+      id,
+    );
+    assert.equal(
+      dongchengArrival(id, portal.id, original, "?dongcheng=legacy"),
+      undefined,
+      id,
+    );
   }
+});
+
+test("Dongcheng rollout safely restores old coordinates and an exact layered-only save", () => {
+  const world = dongchengStreet(original);
+  const old = { x: 5, y: 11.1 };
+  const current = { x: 2.5, y: 11.1 };
+  assert.equal(canStand(original, old), true);
+  assert.equal(canStand(world, old), false);
+  assert.equal(canStand(world, current), true);
+  assert.equal(canStand(original, current), false);
+  const recovered = browserSavePosition(original, old, "")!;
+  assert.ok(canStand(world, recovered));
+  assert.notDeepEqual(recovered, old);
+  assert.deepEqual(
+    browserSavePosition(original, old, "?dongcheng=legacy"),
+    old,
+  );
+  assert.deepEqual(browserSavePosition(original, current, ""), current);
+  assert.deepEqual(
+    browserSavePosition(original, current, "?dongcheng=layered"),
+    current,
+  );
+  assert.deepEqual(
+    browserSavePosition(original, current, "?dongcheng=legacy"),
+    original.spawn,
+  );
 });
