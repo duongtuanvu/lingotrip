@@ -2,6 +2,10 @@ import {
   tutorialCourtyard,
   usesLayeredCourtyard,
 } from "./tutorial-courtyard.ts";
+import {
+  tutorialStation,
+  usesLayeredTutorialStation,
+} from "./tutorial-station.ts";
 import { beihaiPark, usesLayeredBeihai } from "./beihai-park.ts";
 import { palaceCourtyard, usesLayeredPalace } from "./palace-courtyard.ts";
 import { hutongLane, usesLayeredHutong } from "./hutong-lane.ts";
@@ -46,6 +50,25 @@ import { recoverMarketPosition } from "./market-navigation.ts";
 const indoorNavigation = new WeakMap<World, World>();
 
 export function browserSavePosition(world: World, point: Point, query: string) {
+  if (world.id === "station") {
+    if (
+      !(
+        point.x >= 0 &&
+        point.y >= 0 &&
+        point.x < world.width &&
+        point.y < world.height
+      )
+    )
+      return null;
+    if (!usesLayeredTutorialStation(world.id, query))
+      return canStand(world, point) ? point : { ...world.spawn };
+    let layout = indoorNavigation.get(world);
+    if (!layout) {
+      layout = tutorialStation(world);
+      indoorNavigation.set(world, layout);
+    }
+    return recoverMarketPosition(layout, point);
+  }
   if (
     world.id !== "hotel" &&
     world.id !== "restaurant" &&
