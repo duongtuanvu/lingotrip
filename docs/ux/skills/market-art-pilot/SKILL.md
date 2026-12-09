@@ -14,3 +14,7 @@ Use when improving light, silhouettes or visual hierarchy in the playable market
 5. Record frame times, renderer, environment and limits. Emulated mobile and headless frame timings do not prove physical-device performance. Do not turn on a new visual style by default until it is reviewed.
 
 References: [MiniMax frontend-dev](https://github.com/MiniMax-AI/skills/tree/main/skills/frontend-dev) for visual hierarchy and measured motion; [MiniMax shader-dev](https://github.com/MiniMax-AI/skills/tree/main/skills/shader-dev) for soft lighting concepts. This playbook is project-specific and does not install or execute either upstream skill.
+
+## Contact pass
+
+If a prop appears to float, inspect the original sprite on a plain background before adding light. Identify each floor-bearing foot or basket rim, and record its normalized position for that specific texture. Use that asset's floor pivot for placement and draw dense contact under each foot with a softer footprint around them. Do not shift a prop's world position or collider to correct its art. Examine a close crop before/after as well as the entire real scene. If the asset changes, re-check its contact coordinates and distinguish skirting or the tabletop from actual supports.

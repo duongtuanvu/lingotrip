@@ -27,19 +27,39 @@ test("the lighting pilot preserves the painted market route and input", async ({
   const canvas = page
     .getByRole("region", { name: "Thế giới trò chơi" })
     .locator("canvas");
-  const evidence = process.env.LINGOTRIP_LIGHT_EVIDENCE;
+  const groundEvidence = process.env.LINGOTRIP_GROUND_EVIDENCE;
+  const evidence = groundEvidence || process.env.LINGOTRIP_LIGHT_EVIDENCE;
   const samples = [];
   let captured = false;
   for (const mode of evidence
     ? ["before", "after", "after", "before", "before", "after"]
     : ["before", "after"]) {
-    await page.goto(lab + (mode === "after" ? "&marketLight=aisle" : ""));
+    await page.goto(
+      lab +
+        (mode === "after" || groundEvidence ? "&marketLight=aisle" : "") +
+        (mode === "before" && groundEvidence ? "&marketGround=previous" : ""),
+    );
     await expect(canvas).toHaveAttribute("data-market-layout", "polish");
     await expect(canvas).toHaveAttribute("data-camera-zoom", /\d/);
     if (mode === "after")
       await expect(canvas).toHaveAttribute("data-market-aisle-light", "baked");
-    else
+    else if (!groundEvidence)
       await expect(canvas).not.toHaveAttribute("data-market-aisle-light", /.+/);
+    if (mode === "after") {
+      await expect(canvas).toHaveAttribute(
+        "data-market-ground-contact",
+        "sprite-feet",
+      );
+      const supports = Number(
+        await canvas.getAttribute("data-market-ground-supports"),
+      );
+      expect(supports).toBeGreaterThanOrEqual(30);
+    } else {
+      await expect(canvas).not.toHaveAttribute(
+        "data-market-ground-contact",
+        /.+/,
+      );
+    }
 
     if (evidence) {
       const capture = !captured || samples.length === 1;
@@ -101,4 +121,5 @@ test("the lighting pilot preserves the painted market route and input", async ({
   await page.goto("/?layered=market&marketLight=aisle");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).not.toHaveAttribute("data-market-aisle-light", /.+/);
+  await expect(canvas).not.toHaveAttribute("data-market-ground-contact", /.+/);
 });

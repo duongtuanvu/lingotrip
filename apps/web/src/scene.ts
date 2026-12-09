@@ -1,4 +1,10 @@
 import {
+  marketContactPatch,
+  marketGroundProfile,
+  paintMarketGroundContacts,
+  type ContactPatch,
+} from "./market-ground-contact.ts";
+import {
   paintMarketAisleLight,
   usesMarketAisleLight,
 } from "./market-aisle-light.ts";
@@ -813,6 +819,19 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.addScenery();
       }
       delete this.game.canvas.dataset.marketAisleLight;
+      delete this.game.canvas.dataset.marketGroundContact;
+      delete this.game.canvas.dataset.marketGroundSupports;
+      const groundContacts: ContactPatch[] = [];
+      const fallbackContacts: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+      }[] = [];
+      const grounds =
+        usesMarketAisleLight(polish, window.location.search) &&
+        new URLSearchParams(window.location.search).get("marketGround") !==
+          "previous";
       if (
         usesMarketAisleLight(polish, window.location.search) &&
         paintMarketAisleLight(this, layerProject)
@@ -860,9 +879,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.frameSet,
           entity.kind === "building" ? 1.03 : entity.kind === "npc" ? 0.91 : 1,
         );
+        const grounded =
+          grounds && layeredProp && marketGroundProfile(entity.id, cityLook);
         if (layeredProp) {
           sprite
-            .setOrigin(...layeredProp.origin)
+            .setOrigin(...(grounded ? grounded.pivot : layeredProp.origin))
             .setScale(layeredProp.height / sprite.frame.realHeight);
         }
         if (service && cityLook === service.key)
@@ -905,15 +926,32 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             entity.kind === "npc"
               ? marketContactLight.npc
               : marketPropContact(sprite.displayWidth, spread);
-          paintedShadow(
-            this,
-            p.x + contact.dx,
-            p.y + contact.dy,
-            contact.width,
-            contact.height,
-            -12,
-            "market",
-          );
+          const original = {
+            x: p.x + contact.dx,
+            y: p.y + contact.dy,
+            width: contact.width,
+            height: contact.height,
+          };
+          if (grounded) {
+            groundContacts.push(
+              marketContactPatch(
+                p,
+                sprite.displayWidth,
+                sprite.displayHeight,
+                grounded,
+              ),
+            );
+            fallbackContacts.push(original);
+          } else
+            paintedShadow(
+              this,
+              original.x,
+              original.y,
+              original.width,
+              original.height,
+              -12,
+              "market",
+            );
         } else {
           paintedShadow(
             this,
@@ -1033,6 +1071,20 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               height: bounds.height,
             },
           });
+        }
+      }
+      if (groundContacts.length) {
+        if (paintMarketGroundContacts(this, groundContacts)) {
+          this.game.canvas.dataset.marketGroundContact = "sprite-feet";
+          this.game.canvas.dataset.marketGroundSupports = String(
+            groundContacts.reduce(
+              (count, patch) => count + patch.points.length,
+              0,
+            ),
+          );
+        } else {
+          for (const c of fallbackContacts)
+            paintedShadow(this, c.x, c.y, c.width, c.height, -12, "market");
         }
       }
       const p = this.project(this.point);
