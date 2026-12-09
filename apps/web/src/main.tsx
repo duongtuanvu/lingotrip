@@ -57,6 +57,7 @@ import { VocabularyCard } from "./VocabularyCard.tsx";
 import { loadStudy, persistStudy, updateStudy, type Study } from "./study.ts";
 import { normalizeWordSearch } from "../../../packages/language/search.ts";
 import { useReleasedLanguage } from "./released-language.ts";
+import { useOfflineSupport } from "./use-offline-support.ts";
 import { TripMap } from "./TripMap.tsx";
 import { MarketMiniMap, marketMarkerTransform } from "./MarketMiniMap.tsx";
 import { WorldAmbience } from "./WorldAmbience.tsx";
@@ -246,6 +247,7 @@ function App({
   onChangeExperience: (id: ExperienceId) => void;
 }) {
   const beijing = experience.id === "beijing";
+  const offlineSupport = useOfflineSupport();
   const [profile, setProfile] = useState<Profile>(() =>
       fresh(experience.start),
     ),
@@ -1132,7 +1134,9 @@ function App({
             ? "Tiến độ lưu trên thiết bị"
             : "Không thể lưu trên thiết bị này"}
         </span>
-        <span>LingoTrip · Ngoại tuyến sẵn sàng</span>
+        <span role="status">
+          LingoTrip{offlineSupport ? " · Hỗ trợ ngoại tuyến đang bật" : ""}
+        </span>
       </div>
       <dialog
         ref={section}
