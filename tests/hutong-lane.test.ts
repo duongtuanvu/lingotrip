@@ -62,7 +62,10 @@ test("Hutong retains layered-only saves and recovers safely in legacy mode", () 
   assert.ok(canStand(lane, saved));
   assert.ok(!canStand(base, saved));
   assert.deepEqual(browserSavePosition(base, saved, flag), saved);
-  assert.deepEqual(browserSavePosition(base, saved, "?hutong=legacy"), base.spawn);
+  assert.deepEqual(
+    browserSavePosition(base, saved, "?hutong=legacy"),
+    base.spawn,
+  );
   const recovered = browserSavePosition(
     base,
     lane.entities.find((e) => e.id === "court")!,
