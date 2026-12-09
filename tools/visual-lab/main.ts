@@ -39,6 +39,7 @@ import {
   drawCafeProp,
   drawCafeGroundShadow,
 } from "./cafe-art.ts";
+import { fitWithinScene, followCenter } from "./camera-controls.ts";
 import "./style.css";
 
 const worldHost = document.querySelector<HTMLDivElement>("#world")!;
@@ -46,6 +47,10 @@ const roomControl = document.querySelector<HTMLSelectElement>("#room")!;
 const styleControl = document.querySelector<HTMLSelectElement>("#style")!;
 const lightingControl = document.querySelector<HTMLSelectElement>("#lighting")!;
 const reset = document.querySelector<HTMLButtonElement>("#reset")!;
+const zoomControl = document.querySelector<HTMLSelectElement>("#camera-zoom")!;
+const followControl =
+  document.querySelector<HTMLSelectElement>("#camera-follow")!;
+const reduceCamera = matchMedia("(prefers-reduced-motion: reduce)");
 const message = document.querySelector<HTMLElement>("#interaction")!;
 const artStatus = document.querySelector<HTMLElement>("#art-status")!;
 const actions = document.querySelector<HTMLDivElement>("#object-actions")!;
@@ -92,6 +97,13 @@ lightingControl.addEventListener("change", () => {
   if (game.scene.isActive("visual-lab"))
     (game.scene.getScene("visual-lab") as LabScene).applyLighting();
 });
+
+for (const control of [zoomControl, followControl]) {
+  control.addEventListener("change", () => {
+    if (game.scene.isActive("visual-lab"))
+      (game.scene.getScene("visual-lab") as LabScene).configureCamera();
+  });
+}
 
 function switchRoom(
   id: RoomId,
@@ -152,6 +164,7 @@ class LabScene extends Phaser.Scene {
   private renderedProps: string[] = [];
   private shadow!: Phaser.GameObjects.Ellipse;
   private overlay!: Phaser.GameObjects.Graphics;
+  private center: Point = { x: 0, y: 0 };
   private textureAssets = new Map<string, never>() as ReturnType<
     typeof queuePreviewPack
   >;
@@ -302,15 +315,45 @@ class LabScene extends Phaser.Scene {
     worldHost.dataset.ready = "true";
   }
 
-  private configureCamera() {
-    const camera = this.cameras.main;
-    const { x, y, zoom } = previewCamera(
-      rooms[roomId],
-      camera.width,
-      camera.height,
-    );
-    camera.setZoom(zoom).centerOn(x, y);
+  configureCamera() {
+    this.updateCamera(0, true);
     this.applyLighting();
+  }
+
+  private updateCamera(delta: number, snap = false) {
+    const camera = this.cameras.main;
+    const room = rooms[roomId];
+    const base = previewCamera(room, camera.width, camera.height);
+    const mode = followControl.value === "on";
+    const factor =
+      zoomControl.value === "1.5"
+        ? 1.5
+        : zoomControl.value === "1.25"
+          ? 1.25
+          : 1;
+    const zoom = base.zoom * factor;
+    let target = { x: base.x, y: base.y, zoom };
+    if (mode) {
+      const p = project(position);
+      target = fitWithinScene(
+        p,
+        {
+          left: -32 * room.height - 36,
+          right: 32 * room.width + 36,
+          top: -118,
+          bottom: 16 * (room.width + room.height) + 36,
+        },
+        camera,
+        zoom,
+      );
+    }
+    this.center = mode
+      ? followCenter(this.center, target, delta, snap || reduceCamera.matches)
+      : target;
+    camera.setZoom(zoom).centerOn(this.center.x, this.center.y);
+    worldHost.dataset.camera = `${this.center.x.toFixed(2)},${this.center.y.toFixed(2)}`;
+    worldHost.dataset.cameraZoom = zoom.toFixed(3);
+    worldHost.dataset.cameraFollow = mode ? "on" : "off";
   }
 
   applyLighting() {
@@ -475,6 +518,7 @@ class LabScene extends Phaser.Scene {
   }
 
   update(_now: number, delta: number) {
+    if (followControl.value === "on") this.updateCamera(delta);
     const limit = Math.min(65, delta) * 0.00335;
     const keyDirection: Point = { x: 0, y: 0 };
     for (const key of heldKeys) {

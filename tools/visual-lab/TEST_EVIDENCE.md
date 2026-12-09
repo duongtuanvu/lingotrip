@@ -150,3 +150,7 @@ direction changes and performance on physical devices are not established.
 Do not use the mathematical model verification as gameplay anti-slide proof.
 
 Actual browser screenshots: [desktop café](evidence/desktop-cafe.jpg) and [375px emulated touch](evidence/touch-375-cafe.jpg).
+
+## Lighting & camera developer controls
+
+Whole view, 125%/150% and optional bounded follow. Two Node checks for clamped position/reduced motion and two real Chromium tests desktop/375 confirm tap to a real place under zoom while camera follows both axes, retaining position through lighting/settings. First test move stayed in clamp; adjusted route to exercise unclamped span. No physical device or final approval.
