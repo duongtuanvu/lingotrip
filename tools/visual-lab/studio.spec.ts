@@ -1,0 +1,139 @@
+import { expect, test, type Page } from "@playwright/test";
+
+test("supports actual static art, cast changes, and six-frame animation only for the adult man", async ({
+  page,
+  isMobile,
+}, testInfo) => {
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+  await page.goto("./studio.html");
+  expect(requests.some((url) => /\/assets\/lab-.*\.js$/u.test(url))).toBe(
+    false,
+  );
+  const studio = page.getByRole("region", { name: "Studio nhân vật" });
+  await expect(
+    studio.getByRole("radio", { name: "Nam", exact: true }),
+  ).toBeChecked();
+  const walkButton = studio.getByRole("button", { name: "Phát thử bước đi" });
+  const canvas = studio.locator("canvas");
+  await expect(canvas).toBeHidden();
+  await expect(
+    studio.getByRole("img", { name: "Nhân vật: Nam" }),
+  ).toBeVisible();
+  if (isMobile) {
+    await studio.getByText("Nữ", { exact: true }).tap();
+  } else {
+    await page
+      .getByRole("link", { name: "Quay lại phòng thử hình ảnh" })
+      .focus();
+    await page.keyboard.press("Tab");
+    await expect(
+      studio.getByRole("radio", { name: "Nam", exact: true }),
+    ).toBeFocused();
+    expect(
+      await studio
+        .getByRole("radio", { name: "Nam", exact: true })
+        .evaluate((radio) => getComputedStyle(radio).outlineWidth),
+    ).toBe("3px");
+    await page.keyboard.press("ArrowRight");
+  }
+  await expect(
+    studio.getByRole("radio", { name: "Nữ", exact: true }),
+  ).toBeChecked();
+  await expect(studio.getByRole("img", { name: "Nhân vật: Nữ" })).toBeVisible();
+  await expect(walkButton).toBeDisabled();
+  await page.screenshot({
+    path: testInfo.outputPath("adult-female.png"),
+    fullPage: true,
+  });
+  const femaleSrc = await studio
+    .getByRole("img", { name: "Nhân vật: Nữ" })
+    .getAttribute("src");
+  await studio.getByText("Nhân viên tòa nhà", { exact: true }).click();
+  const npc = studio.getByRole("img", { name: "Nhân vật: Nhân viên tòa nhà" });
+  await expect(npc).toBeVisible();
+  expect(await npc.getAttribute("src")).not.toBe(femaleSrc);
+  await expect(walkButton).toBeDisabled();
+  await studio.getByText("Nam", { exact: true }).click();
+  await walkButton.click();
+  await expect(canvas).toBeVisible();
+  await expect(
+    studio.getByRole("button", { name: "Dừng bước đi", pressed: true }),
+  ).toBeVisible();
+  await expect
+    .poll(async () => canvas.getAttribute("data-frame"))
+    .not.toBe("0");
+  const pixels = await canvas.evaluate((canvas) => {
+    const ctx = (canvas as HTMLCanvasElement).getContext("2d")!;
+    return ctx.getImageData(0, 0, 272, 304).data.some((n) => n > 0);
+  });
+  expect(pixels).toBe(true);
+  await page.screenshot({
+    path: testInfo.outputPath("male-walk.png"),
+    fullPage: true,
+  });
+  await studio.getByRole("button", { name: "Dừng bước đi" }).click();
+  await expect(canvas).toBeHidden();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  expect(
+    requests.every((url) => new URL(url).origin === new URL(page.url()).origin),
+  ).toBe(true);
+  expect(
+    await page.evaluate(() => [localStorage.length, sessionStorage.length]),
+  ).toEqual([0, 0]);
+  await page.screenshot({
+    path: testInfo.outputPath("original-cast.png"),
+    fullPage: true,
+  });
+});
+
+test("reduced motion does not start or download the walk atlas", async ({
+  page,
+}) => {
+  const loaded: string[] = [];
+  page.on("request", (request) => loaded.push(request.url()));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./studio.html");
+  await expect(
+    page.getByRole("button", { name: "Phát thử bước đi" }),
+  ).toBeDisabled();
+  await expect(page.locator("canvas")).toBeHidden();
+  await expect(
+    page.getByText(/thiết bị đang bật chế độ giảm chuyển động/),
+  ).toBeVisible();
+  expect(loaded.some((url) => url.includes("walk-sheet"))).toBe(false);
+});
+
+test("opens the separate Studio page from the Lab and returns to the playable room", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("./");
+  await expect(page.locator("#world")).toHaveAttribute("data-ready", "true");
+  await activate(page, "Mở Studio nhân vật", isMobile);
+  await expect(page).toHaveURL(/studio\.html$/);
+  await expect(
+    page.getByRole("heading", { name: "Studio nhân vật" }),
+  ).toBeVisible();
+  await expect(page.locator("#world")).toHaveCount(0);
+  await activate(page, "Quay lại phòng thử hình ảnh", isMobile);
+  await expect(
+    page.getByRole("heading", { name: "LingoTrip · Phòng thử hình ảnh" }),
+  ).toBeVisible();
+  await expect(page.locator("#world")).toHaveAttribute("data-ready", "true");
+});
+
+async function activate(page: Page, label: string, touch: boolean) {
+  const link = page.getByRole("link", { name: label });
+  if (touch) {
+    await link.tap();
+  } else {
+    await link.focus();
+    await expect(link).toBeFocused();
+    await page.keyboard.press("Enter");
+  }
+}

@@ -1,0 +1,99 @@
+.lt-character-studio {
+  box-sizing: border-box;
+  max-width: 34rem;
+  padding: clamp(0.8rem, 3vw, 1.4rem);
+  margin-inline: auto;
+  border: 1px solid #273f55;
+  border-radius: 1.15rem;
+  color: #e8f0f6;
+  background: #152436;
+  line-height: 1.45;
+  font-family: system-ui, sans-serif;
+}
+.lt-character-studio h2 {
+  margin: 0;
+}
+.lt-character-studio p {
+  margin: 0.35rem 0;
+  color: #bbcddd;
+}
+.lt-character-studio [hidden] {
+  display: none !important;
+}
+.lt-character-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.4rem 0 0;
+  border: 0;
+  margin: 0.85rem 0;
+  min-width: 0;
+}
+.lt-character-choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding-inline: 0.55rem;
+  border: 1px solid #536e86;
+  border-radius: 0.55rem;
+  cursor: pointer;
+}
+.lt-character-choices label:has(:checked) {
+  background: #314e64;
+}
+.lt-character-studio :focus-visible {
+  outline: 3px solid #91e4fd;
+  outline-offset: 3px;
+}
+.lt-character-figure {
+  margin: 0.9rem 0;
+  text-align: center;
+}
+.lt-character-frame {
+  width: min(100%, 272px);
+  aspect-ratio: 272 / 304;
+  margin: auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  background: radial-gradient(
+    ellipse at 50% 82%,
+    #6b818d,
+    #2a4153 66%,
+    #233447
+  );
+}
+.lt-character-portrait,
+.lt-character-motion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lt-character-shadow {
+  position: absolute;
+  left: 50%;
+  top: 83%;
+  width: 35%;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+.lt-character-figure figcaption {
+  margin-top: 0.55rem;
+}
+.lt-character-actions button {
+  min-height: 44px;
+  padding-inline: 0.8rem;
+  color: #fff;
+  background: #305473;
+  border: 1px solid #7593ab;
+  border-radius: 0.55rem;
+  font: inherit;
+  cursor: pointer;
+}
+.lt-character-actions button:disabled {
+  color: #bbcddd;
+  background: #26394b;
+  cursor: not-allowed;
+}
