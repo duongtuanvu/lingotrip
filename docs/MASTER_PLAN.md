@@ -8,6 +8,10 @@ Giữ React/TypeScript, Phaser 2.5D nhiều lớp và một hệ tọa độ; h�
 
 Đồ họa Modern Soft Chibi cho nhân vật trưởng thành, đô thị thế kỷ 20–21, đồ vật nhận dạng được, chân và nội thất bám sàn, ánh sáng và bóng tiếp xúc đồng nhất. Thử độc lập trước; giữ gameplay mặc định. Nội dung học phải tự nhiên, đủ ngữ cảnh/chủ-vị/danh từ/đơn vị khi cần; không khôi phục Language Quality Gate chặn CI.
 
+## Phase D — Modern Chibi Art + Game-first UI/UX Redesign
+
+D00–D04 tiếp tục theo Art Bible, D05 thiết kế game-first shell/HUD theo viewport và D06 thiết kế hội thoại nhập vai, thẻ học tại đồ vật và học sâu theo yêu cầu. Cả hai chỉ làm trong Lab độc lập, giữ engine học/gameplay và dữ liệu hiện có. Xem [phạm vi và nghiệm thu D05/D06](art/GAME_FIRST_UX.md). Gate 1 phải duyệt cả art lẫn UI/UX, Gate 2 pilot thật và Gate 3 rollout vẫn tách biệt.
+
 ## Điều phối
 
 [Roadmap](ROADMAP.md) định nghĩa phạm vi và nghiệm thu. [Progress](PROGRESS.md) ghi bằng chứng theo SHA. [Next action](NEXT_ACTION.md) là **nguồn duy nhất chọn batch tiếp theo**. [Gates](APPROVAL_GATES.md) và [blockers](BLOCKERS.md) phân biệt quyền triển khai, phát hành và trở ngại môi trường. [Decisions](DECISIONS.md) lưu các quyết định. Tài liệu dưới thư mục chuyên môn là tham chiếu; giữ lịch sử và không làm lại batch đã merge.
