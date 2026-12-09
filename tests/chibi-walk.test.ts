@@ -39,3 +39,17 @@ test("walk uses distance rather than frame count and settles on an idle pose", (
     travel: 0,
   });
 });
+
+test("market lab centers strict vertical movement without breaking diagonal mirrors or legacy", () => {
+  const left = advanceWalk(idleWalk, { x: -3, y: 0 }, 0.4, false, true);
+  const up = advanceWalk(left, { x: -0.1, y: -3 }, 0.4, false, true);
+  assert.equal(up.left, false);
+  assert.equal(up.back, true);
+  const down = advanceWalk(left, { x: -0.1, y: 3 }, 0.4, true, true);
+  assert.deepEqual(down, idleWalk);
+  assert.equal(
+    advanceWalk(left, { x: -3, y: -(3 * 1.4) }, 0.4, false, true).left,
+    true,
+  );
+  assert.equal(advanceWalk(left, { x: -0.1, y: -3 }, 0.4, false).left, true);
+});
