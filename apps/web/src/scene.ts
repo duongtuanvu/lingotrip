@@ -53,6 +53,7 @@ import {
   restaurantDoorApproach,
   restaurantExterior,
   restaurantInterior,
+  restaurantOpenDoor,
   restaurantPreview,
   restaurantPropAssets,
   restaurantServiceAt,
@@ -865,23 +866,29 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           previewProp && !this.textures.exists(previewProp.texture)
             ? marketProp(entity.id, polish, false)
             : previewProp;
+        const insideDoor =
+          restaurant &&
+          entity.id === "leave-food" &&
+          this.textures.exists(restaurantOpenDoor.key);
         const door =
           isRestaurantDoor(map.id, entity.id, window.location.search) &&
           this.textures.exists(restaurantDoor.key);
         const service = restaurant ? restaurantServiceAt(entity.id) : undefined;
-        const cityLook = door
-          ? restaurantDoor.key
-          : service && this.textures.exists(service.key)
-            ? service.key
-            : layeredProp
-              ? layeredProp.texture
-              : this.world.id === "hutong" &&
-                  look === "siheyuan" &&
-                  this.frameSet.has("streetfront")
-                ? "streetfront"
-                : urban
-                  ? (modernProps[look] ?? look)
-                  : look;
+        const cityLook = insideDoor
+          ? restaurantOpenDoor.key
+          : door
+            ? restaurantDoor.key
+            : service && this.textures.exists(service.key)
+              ? service.key
+              : layeredProp
+                ? layeredProp.texture
+                : this.world.id === "hutong" &&
+                    look === "siheyuan" &&
+                    this.frameSet.has("streetfront")
+                  ? "streetfront"
+                  : urban
+                    ? (modernProps[look] ?? look)
+                    : look;
         const sprite = this.add.image(p.x, p.y, cityLook).setDepth(p.y);
         applyClay(
           sprite,
@@ -900,7 +907,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           sprite
             .setOrigin(0.5, 0.97)
             .setScale(service.height / sprite.frame.realHeight);
-        if (door && !this.surface)
+        if (insideDoor)
+          sprite
+            .setOrigin(...restaurantOpenDoor.origin)
+            .setScale(restaurantOpenDoor.height / sprite.frame.realHeight);
+        else if (door && !this.surface)
           sprite
             .setOrigin(0.5, 0.94)
             .setScale(restaurantDoor.height / sprite.frame.realHeight);
@@ -1029,7 +1040,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 : 61;
           const top =
             p.y -
-            (this.surface || this.layered ? sprite.displayHeight + 6 : bob);
+            (insideDoor
+              ? restaurantOpenDoor.height * 0.62
+              : this.surface || this.layered
+                ? sprite.displayHeight + 6
+                : bob);
           const npc = entity.kind === "npc";
           const portal = entity.kind === "portal";
           const seen = seenInteractions.has(this.world.id + "-" + entity.id);
