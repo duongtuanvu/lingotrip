@@ -1,0 +1,460 @@
+import Phaser from "phaser";
+import {
+  canStand,
+  distance,
+  move,
+  project,
+  route,
+  unproject,
+  type Point,
+} from "../../packages/core/world.ts";
+import {
+  palettes,
+  previewCamera,
+  roomGeometry,
+  rooms,
+  type RoomId,
+  type StyleId,
+} from "./rooms.ts";
+import { createPreviewSprite, queuePreviewPack } from "./textures.ts";
+import {
+  drawApartmentFloor,
+  drawApartmentShell,
+  drawApartmentProp,
+} from "./apartment-art.ts";
+import "./style.css";
+
+const worldHost = document.querySelector<HTMLDivElement>("#world")!;
+const roomControl = document.querySelector<HTMLSelectElement>("#room")!;
+const styleControl = document.querySelector<HTMLSelectElement>("#style")!;
+const lightingControl = document.querySelector<HTMLSelectElement>("#lighting")!;
+const reset = document.querySelector<HTMLButtonElement>("#reset")!;
+const message = document.querySelector<HTMLElement>("#interaction")!;
+const artStatus = document.querySelector<HTMLElement>("#art-status")!;
+const actions = document.querySelector<HTMLDivElement>("#object-actions")!;
+
+for (const room of Object.values(rooms))
+  roomControl.add(new Option(room.label, room.id));
+for (const [id, palette] of Object.entries(palettes))
+  styleControl.add(new Option(palette.label, id));
+
+let roomId: RoomId = "street";
+let styleId: StyleId = "cozy";
+let position: Point = { ...rooms.street.spawn };
+type Prop = (typeof rooms)[RoomId]["props"][number];
+const heldKeys = new Set<string>();
+const directions: Record<string, Point> = {
+  ArrowUp: { x: -1, y: -1 },
+  ArrowDown: { x: 1, y: 1 },
+  ArrowLeft: { x: -1, y: 1 },
+  ArrowRight: { x: 1, y: -1 },
+};
+
+worldHost.addEventListener("keydown", (event) => {
+  if (!Object.hasOwn(directions, event.key)) return;
+  event.preventDefault();
+  heldKeys.add(event.key);
+});
+worldHost.addEventListener("keyup", (event) => heldKeys.delete(event.key));
+worldHost.addEventListener("blur", () => heldKeys.clear());
+window.addEventListener("blur", () => heldKeys.clear());
+reset.addEventListener("click", () =>
+  switchRoom(roomId, "Đã về điểm bắt đầu."),
+);
+roomControl.addEventListener("change", () => {
+  const value = roomControl.value;
+  if (Object.hasOwn(rooms, value)) switchRoom(value as RoomId);
+});
+styleControl.addEventListener("change", () => {
+  const value = styleControl.value;
+  if (!Object.hasOwn(palettes, value)) return;
+  styleId = value as StyleId;
+  launchScene();
+});
+lightingControl.addEventListener("change", () => {
+  if (game.scene.isActive("visual-lab"))
+    (game.scene.getScene("visual-lab") as LabScene).applyLighting();
+});
+
+function switchRoom(id: RoomId, notice = `Bạn đã đến ${rooms[id].label}.`) {
+  roomId = id;
+  position = { ...rooms[id].spawn };
+  roomControl.value = roomId;
+  message.textContent = notice;
+  launchScene();
+}
+
+function launchScene() {
+  if (!game.scene.isActive("visual-lab")) return;
+  worldHost.dataset.ready = "false";
+  heldKeys.clear();
+  game.scene.stop("visual-lab");
+  game.scene.start("visual-lab");
+}
+
+function fill(
+  g: Phaser.GameObjects.Graphics,
+  p: Point[],
+  color: number,
+  alpha = 1,
+) {
+  g.fillStyle(color, alpha).fillPoints(p, true);
+}
+
+// The same geometry drives screen projection, obstacle footprints and picking
+// regardless of paint style, preview sprites, lighting or viewport size.
+class LabScene extends Phaser.Scene {
+  private palette = palettes.cozy as (typeof palettes)[StyleId];
+  private world = roomGeometry(rooms.street);
+  private props: Prop[] = [];
+
+  private waypoints: Point[] = [];
+  private targetProp: Prop | undefined;
+  private actor!: Phaser.GameObjects.Container;
+  private actorSprite?: ReturnType<typeof createPreviewSprite>;
+  private walkingSprite?: ReturnType<typeof createPreviewSprite>;
+  private renderedProps: string[] = [];
+  private shadow!: Phaser.GameObjects.Ellipse;
+  private overlay!: Phaser.GameObjects.Graphics;
+  private textureAssets = new Map<string, never>() as ReturnType<
+    typeof queuePreviewPack
+  >;
+
+  constructor() {
+    super("visual-lab");
+  }
+
+  preload() {
+    this.textureAssets = queuePreviewPack(this, styleId);
+  }
+
+  create() {
+    this.world = roomGeometry(rooms[roomId]);
+    this.props = rooms[roomId].props;
+    this.palette = palettes[styleId];
+    this.waypoints = [];
+    this.targetProp = undefined;
+    this.actorSprite = undefined;
+    this.walkingSprite = undefined;
+    this.renderedProps = [];
+
+    const floor = this.add.graphics().setDepth(-100);
+    const { width, height } = this.world;
+    if (roomId === "apartment") {
+      drawApartmentFloor(floor, rooms.apartment, this.palette);
+      drawApartmentShell(
+        this.add.graphics().setDepth(-95),
+        rooms.apartment,
+        this.palette,
+      );
+    } else
+      for (let x = 0; x < width; x++)
+        for (let y = 0; y < height; y++) {
+          const points = [
+            { x, y },
+            { x: x + 1, y },
+            { x: x + 1, y: y + 1 },
+            { x, y: y + 1 },
+          ].map(project);
+          fill(
+            floor,
+            points,
+            (x + y) % 2 ? this.palette.floor : this.palette.floorAlt,
+          );
+          floor
+            .lineStyle(1, this.palette.backdrop, 0.18)
+            .strokePoints(points, true);
+        }
+    for (const prop of this.props) this.addProp(prop);
+    this.overlay = this.add.graphics().setDepth(9999);
+    this.shadow = this.add.ellipse(0, 0, 34, 12, 0x161619, 0.38).setDepth(-90);
+    this.actor = this.add.container(0, 0);
+    const actorHeight = roomId === "apartment" ? 107 : 82;
+    this.actorSprite = createPreviewSprite(
+      this,
+      this.textureAssets,
+      "adult-player",
+      0,
+      0,
+      actorHeight,
+    );
+    if (this.actorSprite) {
+      this.actor.add(this.actorSprite.sprite);
+      this.walkingSprite = createPreviewSprite(
+        this,
+        this.textureAssets,
+        "adult-player-walk",
+        0,
+        0,
+        actorHeight,
+      );
+      if (this.walkingSprite)
+        this.actor.add(this.walkingSprite.sprite.setVisible(false));
+    } else {
+      // Deliberately recognizable as a geometry marker, never final art.
+      this.actor.add([
+        this.add
+          .rectangle(0, -25, 23, 34, this.palette.actor)
+          .setStrokeStyle(2, 0xffffff),
+        this.add
+          .circle(0, -52, 14, 0xe4b891)
+          .setStrokeStyle(2, this.palette.backdrop),
+        this.add.rectangle(-5, -4, 6, 8, 0x253043),
+        this.add.rectangle(5, -4, 6, 8, 0x253043),
+      ]);
+    }
+
+    this.configureCamera();
+    this.placeActor();
+    this.applyLighting();
+    this.renderActionButtons();
+
+    this.input.on("pointerdown", this.onFloorPointer, this);
+    this.scale.on("resize", this.configureCamera, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.input.off("pointerdown", this.onFloorPointer, this);
+      this.scale.off("resize", this.configureCamera, this);
+    });
+
+    artStatus.textContent =
+      this.textureAssets.size > 0
+        ? "Đang dùng các tài nguyên đã đóng gói cục bộ. Vật thể chưa có tài nguyên dùng khối thử; chưa duyệt art."
+        : "Tài nguyên khối mẫu chỉ dành cho kiểm tra kỹ thuật.";
+    worldHost.dataset.renderedAssets = [
+      ...(this.actorSprite ? [this.actorSprite.asset.id] : []),
+      ...this.renderedProps,
+    ].join(",");
+    if (!performance.getEntriesByName("visual-lab:ready").length)
+      performance.mark("visual-lab:ready");
+    worldHost.dataset.room = roomId;
+    worldHost.dataset.floorplan =
+      roomId === "apartment" ? "apartment-cutaway-v2" : "street-v1";
+    worldHost.dataset.style = styleId;
+    worldHost.dataset.ready = "true";
+  }
+
+  private configureCamera() {
+    const camera = this.cameras.main;
+    const { x, y, zoom } = previewCamera(
+      rooms[roomId],
+      camera.width,
+      camera.height,
+    );
+    camera.setZoom(zoom).centerOn(x, y);
+    this.applyLighting();
+  }
+
+  applyLighting() {
+    if (!this.overlay) return;
+    const evening = lightingControl.value === "evening";
+    this.cameras.main.setBackgroundColor(
+      evening ? 0x121a35 : this.palette.backdrop,
+    );
+    this.overlay.clear();
+    if (evening) {
+      this.overlay.fillStyle(0x203258, 0.36).fillRect(-2600, -1400, 5200, 2800);
+    }
+    worldHost.dataset.lighting = evening ? "evening" : "day";
+  }
+
+  private addProp(prop: Prop) {
+    const { left, top, right, bottom } = prop.footprint;
+    const [a, b, c, d] = [
+      { x: left, y: top },
+      { x: right, y: top },
+      { x: right, y: bottom },
+      { x: left, y: bottom },
+    ].map(project);
+    const raised = [a, b, c, d].map((p) => ({ x: p.x, y: p.y - prop.height }));
+    const anchor = project(
+      prop.visualAnchor ?? { x: (left + right) / 2, y: bottom },
+    );
+    const depth = c.y;
+    const art = createPreviewSprite(
+      this,
+      this.textureAssets,
+      prop.assetId,
+      anchor.x,
+      anchor.y,
+      prop.artHeight ?? prop.height * 1.25,
+    );
+    const ground = this.add.graphics().setDepth(-89);
+    fill(
+      ground,
+      [a, b, c, d].map(({ x, y }) => ({ x: x + 2, y: y + 2 })),
+      0x252744,
+      0.25,
+    );
+
+    const marker = this.add.graphics().setDepth(depth);
+    if (art) {
+      art.sprite.setDepth(depth);
+      this.renderedProps.push(prop.assetId);
+    } else if (!drawApartmentProp(marker, prop, this.palette)) {
+      fill(marker, [b, c, raised[2], raised[1]], this.palette.front);
+      fill(marker, [c, d, raised[3], raised[2]], this.palette.side);
+      fill(marker, raised, prop.exit ? this.palette.wall : this.palette.top);
+      marker.lineStyle(1, 0x242e45, 0.5).strokePoints(raised, true);
+    }
+    // Fixed geometry-derived hit area: swapping palettes/assets cannot move it.
+    // Visible upper faces route to the same authored approach as body clicks.
+    const polygon = new Phaser.Geom.Polygon([
+      raised[0],
+      raised[1],
+      b,
+      c,
+      d,
+      raised[3],
+    ]);
+    const hit = this.add.graphics().setDepth(depth + 0.05);
+    hit.setInteractive(polygon, Phaser.Geom.Polygon.Contains);
+    hit.on(
+      "pointerdown",
+      (
+        _pointer: Phaser.Input.Pointer,
+        _x: number,
+        _y: number,
+        event: Phaser.Types.Input.EventData,
+      ) => {
+        event.stopPropagation();
+        this.routeToProp(prop);
+      },
+    );
+  }
+
+  private renderActionButtons() {
+    actions.replaceChildren();
+    for (const prop of this.props) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = prop.exit
+        ? `Đi qua: ${prop.label}`
+        : `Đến gần: ${prop.label}`;
+      button.addEventListener("click", () => this.routeToProp(prop));
+      actions.append(button);
+    }
+  }
+
+  private routeToProp(prop: Prop) {
+    this.targetProp = prop;
+    this.waypoints = route(this.world, position, prop.approach);
+    if (distance(position, prop.approach) < 0.16) this.arrive();
+    else if (!this.waypoints.length) {
+      this.targetProp = undefined;
+      message.textContent = "Không tìm thấy lối đi tới vật thể này.";
+    }
+  }
+
+  private onFloorPointer(pointer: Phaser.Input.Pointer) {
+    worldHost.focus({ preventScroll: true });
+    const target = unproject(
+      pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2,
+    );
+    this.targetProp = undefined;
+    if (!canStand(this.world, target)) {
+      this.waypoints = [];
+      message.textContent =
+        "Vị trí này không có chỗ đứng. Hãy chọn một điểm trên sàn.";
+      return;
+    }
+    this.waypoints = route(this.world, position, target);
+  }
+
+  private arrive() {
+    const prop = this.targetProp;
+    this.targetProp = undefined;
+    if (!prop || distance(position, prop.approach) >= 0.17) return;
+    if (prop.exit) {
+      switchRoom(
+        prop.exit,
+        `Bạn đã đi qua ${prop.label.toLocaleLowerCase("vi")}.`,
+      );
+      return;
+    }
+    message.textContent = `Bạn đang đứng cạnh ${prop.label.toLocaleLowerCase("vi")}.`;
+  }
+
+  private placeActor() {
+    const at = project(position);
+    this.actor.setPosition(at.x, at.y).setDepth(at.y + 0.015);
+    this.shadow.setPosition(at.x, at.y);
+    worldHost.dataset.position = `${position.x.toFixed(3)},${position.y.toFixed(3)}`;
+  }
+
+  update(_now: number, delta: number) {
+    const limit = Math.min(65, delta) * 0.00335;
+    const keyDirection: Point = { x: 0, y: 0 };
+    for (const key of heldKeys) {
+      keyDirection.x += directions[key].x;
+      keyDirection.y += directions[key].y;
+    }
+    let dx = keyDirection.x,
+      dy = keyDirection.y;
+    if (dx || dy) {
+      this.waypoints = [];
+      this.targetProp = undefined;
+    } else {
+      while (this.waypoints[0] && distance(position, this.waypoints[0]) < 0.025)
+        this.waypoints.shift();
+      if (this.waypoints[0]) {
+        dx = this.waypoints[0].x - position.x;
+        dy = this.waypoints[0].y - position.y;
+      } else if (this.targetProp) {
+        this.arrive();
+        return;
+      }
+    }
+    const length = Math.hypot(dx, dy);
+    if (length) {
+      const ratio = Math.min(1, limit / length);
+      const next = move(this.world, position, { x: dx * ratio, y: dy * ratio });
+      if (distance(next, position) > 0.00001) {
+        position = next;
+        this.placeActor();
+        const animated = this.walkingSprite ?? this.actorSprite;
+        if (animated) {
+          const front = dx + dy >= 0;
+          const side = dx - dy >= 0;
+          const direction = front ? (side ? "se" : "sw") : side ? "ne" : "nw";
+          const walk =
+            animated.asset.animations.find(({ key }) =>
+              key.endsWith(`:walk-${direction}`),
+            ) ??
+            animated.asset.animations.find(({ key }) => key.includes(":walk-"));
+          if (walk) {
+            animated.sprite.anims.play(walk.key, true);
+            animated.sprite.setVisible(true);
+            if (this.walkingSprite && this.actorSprite)
+              this.actorSprite.sprite.setVisible(false);
+            worldHost.dataset.movementArt = animated.asset.id;
+          }
+        }
+        return;
+      }
+      if (!heldKeys.size) {
+        this.waypoints = [];
+        this.targetProp = undefined;
+      }
+    }
+    if (this.walkingSprite) {
+      this.walkingSprite.sprite.anims.stop();
+      this.walkingSprite.sprite.setVisible(false);
+      this.actorSprite?.sprite.setVisible(true);
+      delete worldHost.dataset.movementArt;
+    } else if (this.actorSprite?.sprite.anims.isPlaying) {
+      this.actorSprite.sprite.anims.stop();
+      delete worldHost.dataset.movementArt;
+    }
+  }
+}
+
+const game = new Phaser.Game({
+  type: Phaser.CANVAS,
+  parent: worldHost,
+  scene: LabScene,
+  backgroundColor: palettes.cozy.backdrop,
+  banner: false,
+  audio: { noAudio: true },
+  render: { antialias: true },
+  scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
+});

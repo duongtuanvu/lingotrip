@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "packId": "premium-neutral-trial-v2",
+  "budgetBytes": 81920,
+  "totalTextureBytes": 64726,
+  "totalTexturePixels": 1065216,
+  "assets": [
+    {
+      "id": "adult-player",
+      "type": "image",
+      "key": "premium-neutral-trial-v2:adult-player",
+      "path": "textures/male.webp",
+      "bytes": 6098,
+      "sha256": "77bcd7c65906acf66a4f0c185c7b4b371643e12cfe171307736632f9686d6891",
+      "width": 272,
+      "height": 304,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7894736842105263
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender original asset trial / male",
+        "version": "neutral-trial-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "adult-player-walk",
+      "type": "spritesheet",
+      "key": "premium-neutral-trial-v2:adult-player-walk",
+      "path": "textures/walk-sheet.webp",
+      "bytes": 28402,
+      "sha256": "52d65309ddcdfb2f0e93e6f86d2cf87408d5cc788c354ae42cd3dea63366dda2",
+      "width": 816,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 6,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7894736842105263
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender original asset trial / walk-sheet",
+        "version": "neutral-trial-v1"
+      },
+      "animations": [
+        {
+          "key": "premium-neutral-trial-v2:adult-player-walk:walk-se",
+          "frames": [
+            {
+              "key": "premium-neutral-trial-v2:adult-player-walk",
+              "frame": 0
+            },
+            {
+              "key": "premium-neutral-trial-v2:adult-player-walk",
+              "frame": 1
+            },
+            {
+              "key": "premium-neutral-trial-v2:adult-player-walk",
+              "frame": 2
+            },
+            {
+              "key": "premium-neutral-trial-v2:adult-player-walk",
+              "frame": 3
+            },
+            {
+              "key": "premium-neutral-trial-v2:adult-player-walk",
+              "frame": 4
+            },
+            {
+              "key": "premium-neutral-trial-v2:adult-player-walk",
+              "frame": 5
+            }
+          ],
+          "frameRate": 10,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "trial-apartment-sofa",
+      "type": "image",
+      "key": "premium-neutral-trial-v2:trial-apartment-sofa",
+      "path": "textures/sofa.webp",
+      "bytes": 6282,
+      "sha256": "e854dd62d780e9c373ae8692578a9d2484f98f6c6df6536f7ce5bfe0d6e68d9a",
+      "width": 272,
+      "height": 304,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5986842105263158
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender original asset trial / sofa",
+        "version": "neutral-trial-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-modern-tower",
+      "type": "image",
+      "key": "premium-neutral-trial-v2:trial-modern-tower",
+      "path": "textures/tower.webp",
+      "bytes": 8416,
+      "sha256": "e7cab78ddf290e09c9744b6031f9d5bb52e9d0ab98e1a522451370f4f675a56d",
+      "width": 272,
+      "height": 304,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7598684210526315
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender original asset trial / tower",
+        "version": "neutral-trial-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-apartment-coffee-table",
+      "type": "image",
+      "key": "premium-neutral-trial-v2:trial-apartment-coffee-table",
+      "path": "textures/coffee-table.webp",
+      "bytes": 6314,
+      "sha256": "78190e72a60541e3de30f5ee6a6630fc36b9580d8c0d15b1b078bf372f027b56",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.6183806818181817
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D apartment kit / coffee-table (geometry & anchor independent)",
+        "version": "neutral-apartment-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-apartment-door",
+      "type": "image",
+      "key": "premium-neutral-trial-v2:trial-apartment-door",
+      "path": "textures/wood-door.webp",
+      "bytes": 5216,
+      "sha256": "b31e5278ccf48a73d07fd5b360a418daccd87f5855201b22dc3618557e811b56",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8063920454545456
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D apartment kit / wood-door (geometry & anchor independent)",
+        "version": "neutral-apartment-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-apartment-floor-lamp",
+      "type": "image",
+      "key": "premium-neutral-trial-v2:trial-apartment-floor-lamp",
+      "path": "textures/floor-lamp.webp",
+      "bytes": 3998,
+      "sha256": "e6dc9c45861a9cb1f2a6afa6481d043930e7a0ce297008086a78b5527a27f8f7",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7984659090909091
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D apartment kit / floor-lamp (geometry & anchor independent)",
+        "version": "neutral-apartment-kit-v1"
+      },
+      "animations": []
+    }
+  ]
+}

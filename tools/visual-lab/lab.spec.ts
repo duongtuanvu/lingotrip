@@ -1,0 +1,177 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { expect, test, type Page } from "@playwright/test";
+import { canStand, project, type Point } from "../../packages/core/world.ts";
+import { previewCamera, roomGeometry, rooms, type RoomId } from "./rooms.ts";
+
+test("keeps collision and position through style and lighting, then uses the actual apartment door", async ({
+  page,
+  isMobile,
+}) => {
+  const outside: string[] = [];
+  page.on("request", (r) => {
+    if (
+      /^https?:/u.test(r.url()) &&
+      !r.url().startsWith("http://127.0.0.1:4294/")
+    )
+      outside.push(r.url());
+  });
+  await page.goto("/");
+  const host = page.locator("#world");
+  await expect(host).toHaveAttribute("data-ready", "true");
+  await expect(host).toHaveAttribute("data-position", "7.250,5.250");
+  await expect(page.locator("#art-status")).toContainText("kiểm tra kỹ thuật");
+
+  if (!isMobile) {
+    await host.focus();
+    await page.keyboard.down("ArrowLeft");
+    await expect
+      .poll(async () => getPosition(page))
+      .not.toEqual(rooms.street.spawn);
+    await page.keyboard.up("ArrowLeft");
+  }
+  // Destination lies on the opposite side of the planter. Observe the same
+  // authoritative footprint used in the game and move through real input.
+  const observed: Point[] = [];
+  const across = { x: 2.25, y: 3.75 };
+  const tap = async (roomId: RoomId, point: Point, height = 0) => {
+    const canvas = await page.locator("canvas").boundingBox();
+    if (!canvas) throw new Error("canvas missing");
+    const camera = previewCamera(rooms[roomId], canvas.width, canvas.height);
+    const plane = project(point);
+    const x = canvas.x + canvas.width / 2 + (plane.x - camera.x) * camera.zoom;
+    const y =
+      canvas.y +
+      canvas.height / 2 +
+      (plane.y - height - camera.y) * camera.zoom;
+    if (isMobile) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+  };
+  await tap("street", across);
+  await expect
+    .poll(
+      async () => {
+        const p = await getPosition(page);
+        observed.push(p);
+        return Math.hypot(p.x - across.x, p.y - across.y);
+      },
+      { timeout: 10_000, intervals: [60, 80, 100] },
+    )
+    .toBeLessThan(0.09);
+  expect(observed.length).toBeGreaterThan(3);
+  expect(observed.every((p) => canStand(roomGeometry(rooms.street), p))).toBe(
+    true,
+  );
+  const stop = await host.getAttribute("data-position");
+  await page.locator("#style").selectOption("premium");
+  await expect(host).toHaveAttribute("data-style", "premium");
+  await expect(host).toHaveAttribute(
+    "data-rendered-assets",
+    "adult-player,trial-modern-tower",
+  );
+  await expect(host).toHaveAttribute("data-position", stop!);
+  const evidence = process.env.VISUAL_LAB_EVIDENCE_DIR;
+  const device = isMobile ? "touch-375" : "desktop";
+  if (evidence) {
+    await mkdir(evidence, { recursive: true });
+    await host.screenshot({ path: join(evidence, `${device}-street.png`) });
+  }
+  await page.locator("#lighting").selectOption("evening");
+  await expect(host).toHaveAttribute("data-lighting", "evening");
+  await expect(host).toHaveAttribute("data-position", stop!);
+
+  // Click directly on the upright door body, not the alternate menu control.
+  await tap("street", { x: 8.125, y: 0.9 }, 35);
+  await expect(host).toHaveAttribute("data-movement-art", "adult-player-walk");
+  await expect(host).toHaveAttribute("data-room", "apartment", {
+    timeout: 12_000,
+  });
+  await expect(host).toHaveAttribute("data-position", "5.750,4.750");
+  await expect(host).toHaveAttribute(
+    "data-rendered-assets",
+    "adult-player,trial-apartment-sofa,trial-apartment-coffee-table,trial-apartment-floor-lamp,trial-apartment-door",
+  );
+  await page.locator("#lighting").selectOption("day");
+  if (evidence) {
+    await host.screenshot({ path: join(evidence, `${device}-apartment.png`) });
+    const sample = await page.evaluate(async () => {
+      const timestamps: number[] = [];
+      await new Promise<void>((resolve) => {
+        function step(timestamp: number) {
+          timestamps.push(timestamp);
+          if (timestamps.length < 31) requestAnimationFrame(step);
+          else resolve();
+        }
+        requestAnimationFrame(step);
+      });
+      const gaps = timestamps
+        .slice(1)
+        .map((value, index) => value - timestamps[index])
+        .sort((a, b) => a - b);
+      return {
+        readyMsAfterNavigation:
+          performance.getEntriesByName("visual-lab:ready")[0]?.startTime,
+        callbackIntervals: gaps.length,
+        medianCallbackIntervalMs: gaps[Math.floor(gaps.length / 2)],
+        longestCallbackIntervalMs: gaps.at(-1),
+      };
+    });
+    await writeFile(
+      join(evidence, `${device}.json`),
+      JSON.stringify(sample, null, 2),
+    );
+  }
+  await expect(page.getByRole("status")).toContainText(
+    "Bạn đã đi qua cửa căn hộ.",
+  );
+  await expect(host).toHaveAttribute("data-floorplan", "apartment-cutaway-v2");
+  const apartment = roomGeometry(rooms.apartment);
+  const roomPath: Point[] = [];
+  // Go from the corridor diagonally across the coffee table. The player must
+  // route along a clear side path to the sofa rather than cut through the table.
+  await tap("apartment", { x: 2.5, y: 0.15 }, 28);
+  await expect
+    .poll(
+      async () => {
+        const point = await getPosition(page);
+        roomPath.push(point);
+        return page.getByRole("status").textContent();
+      },
+      { timeout: 8_000, intervals: [70, 100, 130] },
+    )
+    .toContain("đứng cạnh ghế sofa");
+  expect(roomPath.length).toBeGreaterThan(2);
+  expect(roomPath.every((point) => canStand(apartment, point))).toBe(true);
+
+  // Switch to a technical palette: historical geometry and room coordinate
+  // remain unchanged even when raster objects are replaced by vector markers.
+  const sofaPosition = await host.getAttribute("data-position");
+  await page.locator("#style").selectOption("cozy");
+  await expect(host).toHaveAttribute("data-style", "cozy");
+  await expect(host).toHaveAttribute("data-position", sofaPosition!);
+  await expect(host).toHaveAttribute("data-rendered-assets", "");
+  await page.locator("#style").selectOption("premium");
+  await expect(host).toHaveAttribute("data-style", "premium");
+  // Exit again via the visible apartment door. No menu shortcut used.
+  await tap("apartment", { x: 6.2, y: 0.12 }, 41);
+  await expect(host).toHaveAttribute("data-room", "street", { timeout: 8_000 });
+  await expect(host).toHaveAttribute("data-position", "7.250,5.250");
+  expect(outside).toEqual([]);
+  const isolated = await page.evaluate(async () => ({
+    storage: [localStorage.length, sessionStorage.length],
+    serviceWorkers: (await navigator.serviceWorker.getRegistrations()).length,
+    overflow: document.documentElement.scrollWidth > innerWidth,
+  }));
+  expect(isolated).toEqual({
+    storage: [0, 0],
+    serviceWorkers: 0,
+    overflow: false,
+  });
+});
+
+async function getPosition(page: Page) {
+  const data = await page.locator("#world").getAttribute("data-position");
+  if (!data) throw new Error("No coordinates");
+  const [x, y] = data.split(",").map(Number);
+  return { x, y };
+}

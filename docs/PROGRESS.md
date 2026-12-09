@@ -13,3 +13,5 @@
 | F–L | Future | Chỉ chuẩn bị thiết kế Life Simulation trước các gates đồ họa. |
 
 [Xem hồ sơ UX](ux/PROGRESS.md) · [RPG](rpg/PROGRESS.md) · [Language](language/PROGRESS.md) · [Tiến độ trước chuyển hướng](../PROGRESS.md).
+
+- D03 apartment authoring: [Phaser local evidence](../tools/visual-lab/TEST_EVIDENCE.md), 7 asset-pack tests and 2 Chromium desktop/375px; isolated from normal game. No actual phone or E1 acceptance.
