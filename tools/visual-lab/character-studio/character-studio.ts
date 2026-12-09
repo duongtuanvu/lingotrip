@@ -6,17 +6,34 @@ const FRAME_COUNT = 6;
 const FRAME_DELAY = 100;
 const assets = {
   male: new URL("./assets/male.webp", import.meta.url).href,
-  female: new URL("./assets/female.webp", import.meta.url).href,
   attendant: new URL("./assets/npc.webp", import.meta.url).href,
   walk: new URL("./assets/walk-sheet.webp", import.meta.url).href,
   shadow: new URL("./assets/contact-shadow.webp", import.meta.url).href,
 };
 const subjects = {
   male: { name: "Nam", outfit: "Áo khoác thường ngày, tóc ngắn." },
-  female: { name: "Nữ", outfit: "Áo khoác công sở, tóc tết gọn." },
+  female: { name: "Nữ", outfit: "" },
   attendant: { name: "Nhân viên tòa nhà", outfit: "Đồng phục, bộ đàm." },
 };
 type Subject = keyof typeof subjects;
+
+const hairstyles = { tied: "Tóc buộc cao", loose: "Tóc bob thả" };
+const outfits = {
+  office: "Áo blazer công sở",
+  casual: "Áo bomber thường ngày",
+};
+type Hair = keyof typeof hairstyles;
+type Outfit = keyof typeof outfits;
+const wardrobe: Record<Hair, Record<Outfit, string>> = {
+  tied: {
+    office: new URL("./assets/female-tied-office.webp", import.meta.url).href,
+    casual: new URL("./assets/female-tied-casual.webp", import.meta.url).href,
+  },
+  loose: {
+    office: new URL("./assets/female-loose-office.webp", import.meta.url).href,
+    casual: new URL("./assets/female-loose-casual.webp", import.meta.url).href,
+  },
+};
 
 let studioCount = 0;
 
@@ -42,6 +59,20 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
         )
         .join("")}
     </fieldset>
+    <div class="lt-character-wardrobe" hidden>
+      <label>Kiểu tóc
+        <select id="${group}-hair">
+          <option value="tied">${hairstyles.tied}</option>
+          <option value="loose">${hairstyles.loose}</option>
+        </select>
+      </label>
+      <label>Trang phục
+        <select id="${group}-outfit">
+          <option value="office">${outfits.office}</option>
+          <option value="casual">${outfits.casual}</option>
+        </select>
+      </label>
+    </div>
     <figure class="lt-character-figure">
       <div class="lt-character-frame">
         <img class="lt-character-shadow" src="${assets.shadow}" alt="" width="96" height="48">
@@ -59,6 +90,13 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
   const portrait = root.querySelector<HTMLImageElement>(
     ".lt-character-portrait",
   )!;
+  const wardrobeOptions = root.querySelector<HTMLElement>(
+    ".lt-character-wardrobe",
+  )!;
+  const hairInput = root.querySelector<HTMLSelectElement>(`#${group}-hair`)!;
+  const outfitInput = root.querySelector<HTMLSelectElement>(
+    `#${group}-outfit`,
+  )!;
   const canvas = root.querySelector<HTMLCanvasElement>("canvas")!;
   const ctx = canvas.getContext("2d");
   const caption = root.querySelector<HTMLElement>("figcaption")!;
@@ -67,6 +105,8 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const walk = new Image();
   let active: Subject = "male";
+  let hair: Hair = "tied";
+  let outfit: Outfit = "office";
   let error = false;
   let disposed = false;
   let playing = false;
@@ -76,9 +116,13 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
 
   function refresh() {
     portrait.alt = `Nhân vật: ${subjects[active].name}`;
-    const asset = assets[active];
+    const asset = active === "female" ? wardrobe[hair][outfit] : assets[active];
     if (portrait.getAttribute("src") !== asset) portrait.src = asset;
-    caption.textContent = `${subjects[active].name}. ${subjects[active].outfit}`;
+    wardrobeOptions.hidden = active !== "female";
+    caption.textContent =
+      active === "female"
+        ? `Nữ. ${hairstyles[hair]}, ${outfits[outfit].toLowerCase()}.`
+        : `${subjects[active].name}. ${subjects[active].outfit}`;
     portrait.hidden = playing;
     canvas.hidden = !playing;
     button.disabled =
@@ -121,6 +165,15 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
 
   function onPick(event: Event) {
     const input = event.target;
+    if (input === hairInput || input === outfitInput) {
+      if (active !== "female") return;
+      if (hairInput.value === "tied" || hairInput.value === "loose")
+        hair = hairInput.value;
+      if (outfitInput.value === "office" || outfitInput.value === "casual")
+        outfit = outfitInput.value;
+      refresh();
+      return;
+    }
     if (
       !(input instanceof HTMLInputElement) ||
       input.name !== group ||

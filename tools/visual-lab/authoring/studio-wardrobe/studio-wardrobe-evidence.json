@@ -1,0 +1,102 @@
+{
+  "female-tied-office": {
+    "hair": "tied",
+    "outfit": "office",
+    "objects": 76,
+    "groundPx": [
+      136,
+      240
+    ],
+    "faceAnchorPx": [
+      121,
+      115
+    ],
+    "sizePx": [
+      272,
+      304
+    ],
+    "alphaBoundsPx": [
+      93,
+      48,
+      192,
+      262
+    ],
+    "bytes": 7580,
+    "sha256": "f4c3b9bd01e896e0fceb3d69d1f34dc6754461a389258bd554b11db708e45851"
+  },
+  "female-tied-casual": {
+    "hair": "tied",
+    "outfit": "casual",
+    "objects": 72,
+    "groundPx": [
+      136,
+      240
+    ],
+    "faceAnchorPx": [
+      121,
+      115
+    ],
+    "sizePx": [
+      272,
+      304
+    ],
+    "alphaBoundsPx": [
+      93,
+      48,
+      192,
+      262
+    ],
+    "bytes": 7492,
+    "sha256": "cdd64d33630e7b96119352ebbde8ec0f1033c60d2260d46c4aff69457c881c19"
+  },
+  "female-loose-office": {
+    "hair": "loose",
+    "outfit": "office",
+    "objects": 74,
+    "groundPx": [
+      136,
+      240
+    ],
+    "faceAnchorPx": [
+      121,
+      115
+    ],
+    "sizePx": [
+      272,
+      304
+    ],
+    "alphaBoundsPx": [
+      93,
+      48,
+      179,
+      262
+    ],
+    "bytes": 6944,
+    "sha256": "0810cebed3b75c676b0f86102dea5e7e9c6ea477ce0f9544e76c23296120fa78"
+  },
+  "female-loose-casual": {
+    "hair": "loose",
+    "outfit": "casual",
+    "objects": 70,
+    "groundPx": [
+      136,
+      240
+    ],
+    "faceAnchorPx": [
+      121,
+      115
+    ],
+    "sizePx": [
+      272,
+      304
+    ],
+    "alphaBoundsPx": [
+      93,
+      48,
+      179,
+      262
+    ],
+    "bytes": 7062,
+    "sha256": "31dd349a774d0c4689a03923b12fbfd9f0ab6a10df9b9f53288a75aca6efce53"
+  }
+}
