@@ -3,6 +3,11 @@ import { marketArtForEntity } from "./world-art-registry.ts";
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
 
+export const marketDistantRoofs = {
+  key: "market-distant-roofs-v1",
+  url: "/art/market/distant-roofs-v1.webp",
+} as const;
+
 const xBasis = 31;
 const yBasis = 22;
 
@@ -130,6 +135,23 @@ export function paintLayeredMarket(
     };
     strip(-12, -12, world.width + 12, world.height + 12, 0xb9ad97);
     strip(-4, -4, world.width + 4, 2, 0xaaa596);
+    strip(-8, -5.8, world.width + 8, -2.75, 0xa4a28d);
+    // Keep the far roofline behind projected paving and every gameplay prop.
+    // It is not an entity and has no hitbox, shadow, or navigation state.
+    if (scene.textures.exists(marketDistantRoofs.key)) {
+      // A continuous far block is drawn along a single horizon. Rotated or
+      // stacked cutouts would read as floating buildings on the street plane.
+      const horizon = layerProject({ x: 7, y: -2.2 }).y;
+      base.fillStyle(0xa8a08c).fillRect(-690, horizon - 18, 1760, 36);
+      for (const [index, x] of [-518, -258, 2, 262, 522, 782].entries())
+        scene.add
+          .image(x, horizon, marketDistantRoofs.key)
+          .setOrigin(0.5, 0.91)
+          .setDisplaySize(280, 119)
+          .setFlipX(index % 2 === 1)
+          .setDepth(-21)
+          .setTint(0xe3d9c5);
+    }
     strip(-2.6, 1.6, 1.25, world.height + 4, 0xc7bba4);
     strip(-3.5, 8.4, 3, 11.35, 0xd3c6ae);
     strip(
@@ -157,6 +179,15 @@ export function paintLayeredMarket(
     );
     strip(-2.33, 2.2, -2.15, 8.4, 0xa29885);
     strip(-2.33, 11.35, -2.15, world.height + 3, 0xa29885);
+    strip(
+      -0.6,
+      world.height + 1.4,
+      world.width + 1.05,
+      world.height + 1.74,
+      0xa89880,
+    );
+    for (let x = 0; x < world.width; x += 2)
+      strip(x, world.height + 0.25, x + 0.6, world.height + 0.29, 0xb9a790);
     // The raised plinth makes the north limit visible between the short
     // brick panels: this is a service edge, not an invisible walking exit.
     const curb = scene.add.graphics().setDepth(-14);
