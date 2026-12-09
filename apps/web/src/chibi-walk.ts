@@ -42,11 +42,20 @@ export function advanceWalk(
   screenDelta: Point,
   displacement: number,
   reduceMotion: boolean,
+  centerVertical = false,
 ): WalkPose {
   if (displacement <= 0.0001)
     return { back: last.back, left: last.left, travel: 0 };
   const back = Math.abs(screenDelta.y) > 0.16 ? screenDelta.y < 0 : last.back;
-  const left = Math.abs(screenDelta.x) > 0.25 ? screenDelta.x < 0 : last.left;
+  // Straight rows already face the camera axis. Do not inherit a sideways mirror there.
+  const vertical =
+    centerVertical &&
+    Math.abs(screenDelta.y) > Math.max(0.16, Math.abs(screenDelta.x) * 1.4);
+  const left = vertical
+    ? false
+    : Math.abs(screenDelta.x) > 0.25
+      ? screenDelta.x < 0
+      : last.left;
   if (reduceMotion) return { back, left, travel: 0 };
   const travel = (last.travel + displacement) % (poses * distancePerPose);
   return { back, left, travel, frame: Math.floor(travel / distancePerPose) };

@@ -521,6 +521,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         { x: dx, y: dy },
         displacement,
         reduced,
+        this.sidePilot,
       );
       const row = chibiWalkRow(this.playerKey, this.walkPose.back);
       const index = this.walkPose.frame;
@@ -582,6 +583,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
       this.player.setFlipX(this.walkPose.left);
       const state = this.game.canvas.dataset;
+      if (this.sidePilot) {
+        const mirrored = String(this.player.flipX);
+        if (state.playerMirrored !== mirrored) state.playerMirrored = mirrored;
+      }
       const sprite = frame && texture.has(frame) ? frame : "idle";
       if (state.playerPose !== sprite) state.playerPose = sprite;
       state.facing = usingSide
@@ -649,6 +654,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.cameraZoom;
       delete this.game.canvas.dataset.playerDepth;
       delete this.game.canvas.dataset.playerPose;
+      delete this.game.canvas.dataset.playerMirrored;
       this.walkPose = idleWalk;
       this.walkFrames();
       this.sideFrames();

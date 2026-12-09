@@ -44,3 +44,5 @@
 - POLISH06-B05 · `feature/polish06-b05-female-rear-diagonal-preview`: dedicated rear three-quarter poses for the female traveler in the market opt-in, with direct mouse/touch verification for both mirrors. Male and straight vertical poses still use fallback.
 - POLISH06-B05 verified merged: [PR #108](https://github.com/duongtuanvu/lingotrip/pull/108), main `524841daca2a04267589d9ab1c0c87ef34b34cbe`. Also passed 22 local Chromium side-walk and sole-trace regression cases.
 - POLISH06-B06 · `feature/polish06-b06-male-rear-diagonal-preview`: add both mirrored rear diagonals for the male traveler and exercise the previous gait on an HTTP 404. The two straight vertical directions remain on the existing four-frame walk rows.
+- POLISH06-B06 verified merged: [PR #109](https://github.com/duongtuanvu/lingotrip/pull/109), main `df24a6c2f3728e94c9551392a8913d31b9fd821f`.
+- POLISH06-B07 · `feature/polish06-b07-vertical-facing-preview`: verified both travelers after a mirrored left stride followed by both straight vertical directions. The central facing no longer inherits the side mirror. The original four-frame vertical rows remain in use.
