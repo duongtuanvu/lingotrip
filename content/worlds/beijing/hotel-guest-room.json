@@ -309,6 +309,54 @@
               "value": "Bàn đặt chậu rửa là nơi khách có thể rửa tay và rửa mặt."
             }
           ]
+        },
+        {
+          "id": 12,
+          "name": "guest-room-shower",
+          "type": "object",
+          "x": 15.36,
+          "y": 187.84,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Vòi sen"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Bạn có thể dùng vòi sen để tắm trong khoang này."
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "guest-room-toilet",
+          "type": "object",
+          "x": 75.2,
+          "y": 184.64,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bồn cầu"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Bạn có thể xả nước bằng nút trên két nước của bồn cầu."
+            }
+          ]
         }
       ]
     }

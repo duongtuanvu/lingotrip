@@ -1,6 +1,7 @@
 import { deepEqual, equal, ok } from "node:assert/strict";
 import { test } from "node:test";
 import {
+  hotelGuestBathroomTiles,
   hotelGuestRoom,
   hotelGuestRoomApproach,
   hotelGuestRoomAssets,
@@ -28,6 +29,8 @@ const points: Readonly<Record<string, Point>> = {
   "guest-room-curtains": { x: 6, y: 0.6 },
   "guest-room-air-conditioner": { x: 7.3, y: 0.6 },
   "guest-room-vanity": { x: 1.05, y: 6.9 },
+  "guest-room-shower": { x: 0.48, y: 5.87 },
+  "guest-room-toilet": { x: 2.35, y: 5.77 },
 };
 
 function fixture(): World {
@@ -103,6 +106,8 @@ test("wall-backed furnishings share the floor axes and wall fixtures don't obstr
     "guest-room-chair",
     "guest-room-lamp",
     "guest-room-vanity",
+    "guest-room-shower",
+    "guest-room-toilet",
   ]) {
     ok(hotelGuestRoomGrounded(id));
     ok(!canStand(room, points[id]), id + " should have physical collision");
@@ -155,4 +160,47 @@ test("all projected parts fit the existing raster canvas around the shared foot 
         }
     }
   }
+});
+
+test("real shower and toilet fit the tiled wet zone while older routes and the main aisle remain clear", () => {
+  const room = hotelGuestRoom(fixture());
+  const marks = room.navigation!.footprints;
+  const { left, top, size, columns, rows } = hotelGuestBathroomTiles;
+  const wash = marks["guest-room-shower"];
+  const toilet = marks["guest-room-toilet"];
+  const vanity = marks["guest-room-vanity"];
+  const epsilon = 0.001;
+  for (const bounds of [wash, toilet]) {
+    ok(bounds.left >= left - epsilon);
+    ok(
+      Math.abs(bounds.top - top) < epsilon,
+      "back aligns with the wet-zone border",
+    );
+    ok(bounds.right <= left + size * columns + epsilon);
+    ok(bounds.bottom <= top + size * rows + epsilon);
+    ok(bounds.bottom < vanity.top, "does not cover the existing vanity");
+  }
+  ok(Math.abs(wash.left) < epsilon, "shower backs onto the west edge too");
+  ok(toilet.left - wash.right > 0.8, "fixtures leave an open interior path");
+  ok(canStand(room, { x: 1.25, y: 5.75 }), "route grid fits between fixtures");
+  const doors = [
+    hotelGuestRoomApproach("guest-room-shower")!,
+    hotelGuestRoomApproach("guest-room-toilet")!,
+    hotelGuestRoomApproach("guest-room-vanity")!,
+    hotelGuestRoomApproach("leave-guest-room")!,
+  ];
+  for (const origin of [room.spawn, { x: 4.8, y: 2.8 }, ...doors]) {
+    for (const target of doors) {
+      const path = route(room, origin, target, 0.11);
+      ok(path.every((point) => canStand(room, point)));
+      ok(
+        distance(path.at(-1) ?? origin, target) < 0.12,
+        "no route: " + JSON.stringify({ origin, target }),
+      );
+    }
+  }
+  ok(
+    hotelGuestRoomPaintHeight("guest-room-shower") >
+      hotelGuestRoomPaintHeight("guest-room-toilet"),
+  );
 });
