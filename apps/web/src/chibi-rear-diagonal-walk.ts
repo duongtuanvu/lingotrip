@@ -9,6 +9,21 @@ export const chibiRearDiagonalAtlas = {
   url: "/art/chibi/female-rear-diagonal-v1.webp",
 } as const;
 
+export const chibiRearDiagonalAtlases = {
+  "traveler-female": chibiRearDiagonalAtlas,
+  "traveler-male": {
+    ...chibiRearDiagonalAtlas,
+    key: "chibi-male-rear-diagonal-v1",
+    url: "/art/chibi/male-rear-diagonal-v1.webp",
+  },
+} as const;
+
+export function rearDiagonalAtlasFor(avatar: string) {
+  return Object.hasOwn(chibiRearDiagonalAtlases, avatar)
+    ? chibiRearDiagonalAtlases[avatar as keyof typeof chibiRearDiagonalAtlases]
+    : undefined;
+}
+
 export const chibiRearDiagonalFrames = chibiSideFrames.map((frame, i) => ({
   ...frame,
   name: "rear-diag:" + i,
@@ -23,7 +38,7 @@ export function rearDiagonalFrame(
   const x = Math.abs(delta.x);
   const away = -delta.y;
   if (
-    avatar !== "traveler-female" ||
+    !rearDiagonalAtlasFor(avatar) ||
     pose.frame === undefined ||
     x <= 0.25 ||
     away < x * 0.38 ||

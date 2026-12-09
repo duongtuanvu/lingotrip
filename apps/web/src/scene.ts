@@ -1,5 +1,6 @@
 import {
-  chibiRearDiagonalAtlas,
+  chibiRearDiagonalAtlases,
+  rearDiagonalAtlasFor,
   chibiRearDiagonalFrames,
   rearDiagonalFrame,
 } from "./chibi-rear-diagonal-walk.ts";
@@ -435,7 +436,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         for (const atlas of [
           ...Object.values(chibiSideAtlases),
           ...Object.values(chibiFrontDiagonalAtlases),
-          chibiRearDiagonalAtlas,
+          ...Object.values(chibiRearDiagonalAtlases),
         ])
           if (!this.textures.exists(atlas.key))
             this.load.image(atlas.key, atlas.url);
@@ -488,7 +489,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         ...Object.values(chibiFrontDiagonalAtlases).map(
           (atlas) => [atlas, chibiFrontDiagonalFrames] as const,
         ),
-        [chibiRearDiagonalAtlas, chibiRearDiagonalFrames] as const,
+        ...Object.values(chibiRearDiagonalAtlases).map(
+          (atlas) => [atlas, chibiRearDiagonalFrames] as const,
+        ),
       ]) {
         if (!this.textures.exists(atlas.key)) continue;
         const texture = this.textures.get(atlas.key);
@@ -536,7 +539,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           ? frontDiagonalFrame(this.playerKey, this.walkPose, { x: dx, y: dy })
           : undefined);
       const diagonalAtlas = rear
-        ? chibiRearDiagonalAtlas
+        ? rearDiagonalAtlasFor(this.playerKey)
         : frontDiagonalAtlasFor(this.playerKey);
       const diagonalTexture =
         diagonal && diagonalAtlas && this.textures.get(diagonalAtlas.key);
