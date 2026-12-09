@@ -1,4 +1,9 @@
 import {
+  chibiRearDiagonalAtlas,
+  chibiRearDiagonalFrames,
+  rearDiagonalFrame,
+} from "./chibi-rear-diagonal-walk.ts";
+import {
   chibiFrontDiagonalAtlases,
   chibiFrontDiagonalFrames,
   frontDiagonalAtlasFor,
@@ -430,6 +435,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         for (const atlas of [
           ...Object.values(chibiSideAtlases),
           ...Object.values(chibiFrontDiagonalAtlases),
+          chibiRearDiagonalAtlas,
         ])
           if (!this.textures.exists(atlas.key))
             this.load.image(atlas.key, atlas.url);
@@ -482,6 +488,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         ...Object.values(chibiFrontDiagonalAtlases).map(
           (atlas) => [atlas, chibiFrontDiagonalFrames] as const,
         ),
+        [chibiRearDiagonalAtlas, chibiRearDiagonalFrames] as const,
       ]) {
         if (!this.textures.exists(atlas.key)) continue;
         const texture = this.textures.get(atlas.key);
@@ -520,10 +527,17 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const atlas = sideAtlasFor(this.playerKey);
       const sideTexture = side && atlas && this.textures.get(atlas.key);
       const usingSide = Boolean(side && sideTexture && sideTexture.has(side));
-      const diagonal = this.sidePilot
-        ? frontDiagonalFrame(this.playerKey, this.walkPose, { x: dx, y: dy })
+      const rear = this.sidePilot
+        ? rearDiagonalFrame(this.playerKey, this.walkPose, { x: dx, y: dy })
         : undefined;
-      const diagonalAtlas = frontDiagonalAtlasFor(this.playerKey);
+      const diagonal =
+        rear ??
+        (this.sidePilot
+          ? frontDiagonalFrame(this.playerKey, this.walkPose, { x: dx, y: dy })
+          : undefined);
+      const diagonalAtlas = rear
+        ? chibiRearDiagonalAtlas
+        : frontDiagonalAtlasFor(this.playerKey);
       const diagonalTexture =
         diagonal && diagonalAtlas && this.textures.get(diagonalAtlas.key);
       const usingDiagonal = Boolean(
@@ -572,9 +586,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           ? "side-left"
           : "side-right"
         : usingDiagonal
-          ? this.walkPose.left
-            ? "front-diagonal-left"
-            : "front-diagonal-right"
+          ? `${rear ? "rear" : "front"}-diagonal-${this.walkPose.left ? "left" : "right"}`
           : this.playerBack
             ? "back"
             : "front";
