@@ -18,3 +18,5 @@
 - POLISH03-B03 · `feature/polish03-b03-market-greens-dry-spices`: three separately rendered and tappable market shelves (greens, pantry staples, aromatics), alpha corrected before integration. Existing gameplay remains on the same IDs and defaults.
 - POLISH03-B03 verified merged: [PR #95](https://github.com/duongtuanvu/lingotrip/pull/95), main `6af9e936b9cbef5de46eecff5c2d41b7c7894a47`.
 - POLISH03-B04 · `feature/polish03-b04-seasonal-service-assets`: the sixth learning display plus physical scales and packing at their existing handoff points. All six original order groups now have original preview sprites.
+- POLISH03-B04 verified merged: [PR #96](https://github.com/duongtuanvu/lingotrip/pull/96), main `30ab9c5aa80c6dbb4ef33ef322abecec5f8db79c`.
+- POLISH03-B05 · `feature/polish03-b05-market-fixture-finish`: textured canopy, open tasting desk and low storage; the canopy contributes visually opaque hit-blocking only where the sprite has pixels. Keep open gaps and old asset fallback. Actual event and order tests cover the expanded layout.
