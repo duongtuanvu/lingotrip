@@ -1,0 +1,177 @@
+{
+  "camera": {
+    "type": "orthographic",
+    "elevationDegrees": 39,
+    "azimuthDegrees": 28
+  },
+  "assets": {
+    "glass-lobby-entrance": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        281.28
+      ],
+      "camOrthoScale": 3.43,
+      "modelFootprintM": [
+        2.14,
+        0.41
+      ],
+      "modelHeightM": 2.69,
+      "purpose": "south-facing facade; frame and closed door layers only, portal logic belongs to the world",
+      "file": "glass-lobby-entrance.webp",
+      "bytes": 9244,
+      "sha256": "7708b4e02aefd7d36fd4af5fbf3310d0c9b7c1147fe71624378bff89ca6c8797",
+      "alphaBoundsPx": [
+        26,
+        27,
+        255,
+        326
+      ]
+    },
+    "cafe-frontage": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        266.14
+      ],
+      "camOrthoScale": 3.93,
+      "modelFootprintM": [
+        2.53,
+        0.29
+      ],
+      "modelHeightM": 2.68,
+      "purpose": "south-facing frontage; no interior opaque ground or full backdrop",
+      "file": "cafe-frontage.webp",
+      "bytes": 10080,
+      "sha256": "1ab50500a8bf11f4c15b49b36b7d563e86563d6e80430a3f8cd31da9935f36f5",
+      "alphaBoundsPx": [
+        29,
+        41,
+        257,
+        304
+      ]
+    },
+    "planter": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        247.0
+      ],
+      "camOrthoScale": 1.31,
+      "modelFootprintM": [
+        0.829,
+        0.578
+      ],
+      "modelHeightM": 0.79,
+      "purpose": "actor obstacle candidate, planted flora layered independently in source",
+      "file": "planter.webp",
+      "bytes": 8146,
+      "sha256": "3c53793891de84a0ca0c7d82d15d6c1fa0688a4fae3fc81b1437a98b1543acdb",
+      "alphaBoundsPx": [
+        19,
+        57,
+        285,
+        310
+      ]
+    },
+    "curb-module": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        188.06
+      ],
+      "camOrthoScale": 1.77,
+      "modelFootprintM": [
+        1.53,
+        0.205
+      ],
+      "modelHeightM": 0.156,
+      "purpose": "repeat on sidewalk edge; elevation difference belongs to walkable geometry",
+      "file": "curb-module.webp",
+      "bytes": 4116,
+      "sha256": "61fd9bcbfea2a85abe7afb00a805951114c9bb9b3a38d27c971f1fb9597b912f",
+      "alphaBoundsPx": [
+        9,
+        111,
+        295,
+        241
+      ]
+    },
+    "paving-tile": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        179.67
+      ],
+      "camOrthoScale": 1.64,
+      "modelFootprintM": [
+        0.996,
+        0.996
+      ],
+      "modelHeightM": 0.044,
+      "purpose": "optional square visual tile; use geometric tiles if projection differs",
+      "file": "paving-tile.webp",
+      "bytes": 4378,
+      "sha256": "58ee80352acda024757bade753c4eae73990ae0cfe374c02695a0584f0e525cb",
+      "alphaBoundsPx": [
+        7,
+        82,
+        297,
+        270
+      ]
+    },
+    "crossing-markings": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        177.01
+      ],
+      "camOrthoScale": 1.9,
+      "modelFootprintM": [
+        1.21,
+        0.864
+      ],
+      "modelHeightM": 0.012,
+      "purpose": "transparent gaps; overlay only, not an obstacle",
+      "file": "crossing-markings.webp",
+      "bytes": 8074,
+      "sha256": "6cc0056f5efb0db5182fc1fa3ea767d0f5cfcaf8011db91145a74047f2e62299",
+      "alphaBoundsPx": [
+        15,
+        97,
+        290,
+        254
+      ]
+    },
+    "bicycle-rack": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        238.73
+      ],
+      "camOrthoScale": 1.74,
+      "modelFootprintM": [
+        0.982,
+        0.561
+      ],
+      "modelHeightM": 0.866,
+      "purpose": "integrate at edge of furnishing strip, not across sidewalk",
+      "file": "bicycle-rack.webp",
+      "bytes": 10696,
+      "sha256": "5821a59c82f36a0e438f875008bf54b4e4d2c0fa4a33284f45e40fa39f9290fe",
+      "alphaBoundsPx": [
+        38,
+        64,
+        266,
+        298
+      ]
+    }
+  }
+}

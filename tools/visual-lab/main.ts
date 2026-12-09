@@ -22,6 +22,12 @@ import {
   drawApartmentShell,
   drawApartmentProp,
 } from "./apartment-art.ts";
+import {
+  drawStreet,
+  drawStreetShell,
+  drawStreetProp,
+  streetShadow,
+} from "./street-art.ts";
 import "./style.css";
 
 const worldHost = document.querySelector<HTMLDivElement>("#world")!;
@@ -139,7 +145,6 @@ class LabScene extends Phaser.Scene {
     this.renderedProps = [];
 
     const floor = this.add.graphics().setDepth(-100);
-    const { width, height } = this.world;
     if (roomId === "apartment") {
       drawApartmentFloor(floor, rooms.apartment, this.palette);
       drawApartmentShell(
@@ -147,24 +152,14 @@ class LabScene extends Phaser.Scene {
         rooms.apartment,
         this.palette,
       );
-    } else
-      for (let x = 0; x < width; x++)
-        for (let y = 0; y < height; y++) {
-          const points = [
-            { x, y },
-            { x: x + 1, y },
-            { x: x + 1, y: y + 1 },
-            { x, y: y + 1 },
-          ].map(project);
-          fill(
-            floor,
-            points,
-            (x + y) % 2 ? this.palette.floor : this.palette.floorAlt,
-          );
-          floor
-            .lineStyle(1, this.palette.backdrop, 0.18)
-            .strokePoints(points, true);
-        }
+    } else {
+      drawStreet(floor, rooms.street, styleId, this.palette);
+      drawStreetShell(
+        this.add.graphics().setDepth(-94),
+        rooms.street,
+        this.palette,
+      );
+    }
     for (const prop of this.props) this.addProp(prop);
     this.overlay = this.add.graphics().setDepth(9999);
     this.shadow = this.add.ellipse(0, 0, 34, 12, 0x161619, 0.38).setDepth(-90);
@@ -228,7 +223,7 @@ class LabScene extends Phaser.Scene {
       performance.mark("visual-lab:ready");
     worldHost.dataset.room = roomId;
     worldHost.dataset.floorplan =
-      roomId === "apartment" ? "apartment-cutaway-v2" : "street-v1";
+      roomId === "apartment" ? "apartment-cutaway-v2" : "street-sidewalk-v2";
     worldHost.dataset.style = styleId;
     worldHost.dataset.ready = "true";
   }
@@ -281,7 +276,9 @@ class LabScene extends Phaser.Scene {
     const ground = this.add.graphics().setDepth(-89);
     fill(
       ground,
-      [a, b, c, d].map(({ x, y }) => ({ x: x + 2, y: y + 2 })),
+      roomId === "street"
+        ? streetShadow(prop.footprint)
+        : [a, b, c, d].map(({ x, y }) => ({ x: x + 2, y: y + 2 })),
       0x252744,
       0.25,
     );
@@ -290,7 +287,10 @@ class LabScene extends Phaser.Scene {
     if (art) {
       art.sprite.setDepth(depth);
       this.renderedProps.push(prop.assetId);
-    } else if (!drawApartmentProp(marker, prop, this.palette)) {
+    } else if (
+      !drawApartmentProp(marker, prop, this.palette) &&
+      !drawStreetProp(marker, prop, this.palette)
+    ) {
       fill(marker, [b, c, raised[2], raised[1]], this.palette.front);
       fill(marker, [c, d, raised[3], raised[2]], this.palette.side);
       fill(marker, raised, prop.exit ? this.palette.wall : this.palette.top);

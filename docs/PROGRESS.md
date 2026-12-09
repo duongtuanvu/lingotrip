@@ -19,3 +19,5 @@
 - D04 [distance-driven walk sample](../tools/visual-lab/authoring/distance-walk/README.md): original six-frame Blender output, four geometry unit tests PASS. Browser planted-foot behavior and additional directions remain unverified; current player animation unchanged.
 
 - D02 [Character Studio separate preview page](../tools/visual-lab/STUDIO_EVIDENCE.md): three adult character assets, opt-in motion, keyboard/touch and reduced motion; 6 local Chromium cases PASS, no production changes.
+
+- D03 [Modern Street technical trial](../tools/visual-lab/TEST_EVIDENCE.md): café frontage, real crossing, lobby entry and exit; combined eight local Chromium cases PASS. No finished store interior or E1 signoff.

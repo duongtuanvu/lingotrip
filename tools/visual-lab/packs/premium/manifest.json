@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "packId": "premium-neutral-trial-v2",
-  "budgetBytes": 81920,
+  "packId": "premium-neutral-trial-v3",
+  "budgetBytes": 114688,
   "assets": [
     {
       "id": "adult-player",
@@ -170,6 +170,98 @@
         "license": "Original project asset, internal preview scope",
         "source": "Local Blender D apartment kit / floor-lamp (geometry & anchor independent)",
         "version": "neutral-apartment-kit-v1"
+      }
+    },
+    {
+      "id": "trial-street-glass-lobby",
+      "texture": "textures/glass-lobby-entrance.webp",
+      "bytes": 9244,
+      "sha256": "7708b4e02aefd7d36fd4af5fbf3310d0c9b7c1147fe71624378bff89ca6c8797",
+      "frame": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152.0,
+        "y": 281.28
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D street kit / glass-lobby-entrance",
+        "version": "neutral-street-kit-v1"
+      }
+    },
+    {
+      "id": "trial-street-cafe-frontage",
+      "texture": "textures/cafe-frontage.webp",
+      "bytes": 10080,
+      "sha256": "1ab50500a8bf11f4c15b49b36b7d563e86563d6e80430a3f8cd31da9935f36f5",
+      "frame": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152.0,
+        "y": 266.14
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D street kit / cafe-frontage",
+        "version": "neutral-street-kit-v1"
+      }
+    },
+    {
+      "id": "trial-street-planter",
+      "texture": "textures/planter.webp",
+      "bytes": 8146,
+      "sha256": "3c53793891de84a0ca0c7d82d15d6c1fa0688a4fae3fc81b1437a98b1543acdb",
+      "frame": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152.0,
+        "y": 247.0
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D street kit / planter",
+        "version": "neutral-street-kit-v1"
+      }
+    },
+    {
+      "id": "trial-street-bicycle-rack",
+      "texture": "textures/bicycle-rack.webp",
+      "bytes": 10696,
+      "sha256": "5821a59c82f36a0e438f875008bf54b4e4d2c0fa4a33284f45e40fa39f9290fe",
+      "frame": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152.0,
+        "y": 238.73
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D street kit / bicycle-rack",
+        "version": "neutral-street-kit-v1"
       }
     }
   ]

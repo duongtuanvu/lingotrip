@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "packId": "premium-neutral-trial-v2",
-  "budgetBytes": 81920,
-  "totalTextureBytes": 64726,
-  "totalTexturePixels": 1065216,
+  "packId": "premium-neutral-trial-v3",
+  "budgetBytes": 114688,
+  "totalTextureBytes": 102892,
+  "totalTexturePixels": 1493248,
   "assets": [
     {
       "id": "adult-player",
       "type": "image",
-      "key": "premium-neutral-trial-v2:adult-player",
+      "key": "premium-neutral-trial-v3:adult-player",
       "path": "textures/male.webp",
       "bytes": 6098,
       "sha256": "77bcd7c65906acf66a4f0c185c7b4b371643e12cfe171307736632f9686d6891",
@@ -33,7 +33,7 @@
     {
       "id": "adult-player-walk",
       "type": "spritesheet",
-      "key": "premium-neutral-trial-v2:adult-player-walk",
+      "key": "premium-neutral-trial-v3:adult-player-walk",
       "path": "textures/walk-sheet.webp",
       "bytes": 28402,
       "sha256": "52d65309ddcdfb2f0e93e6f86d2cf87408d5cc788c354ae42cd3dea63366dda2",
@@ -59,30 +59,30 @@
       },
       "animations": [
         {
-          "key": "premium-neutral-trial-v2:adult-player-walk:walk-se",
+          "key": "premium-neutral-trial-v3:adult-player-walk:walk-se",
           "frames": [
             {
-              "key": "premium-neutral-trial-v2:adult-player-walk",
+              "key": "premium-neutral-trial-v3:adult-player-walk",
               "frame": 0
             },
             {
-              "key": "premium-neutral-trial-v2:adult-player-walk",
+              "key": "premium-neutral-trial-v3:adult-player-walk",
               "frame": 1
             },
             {
-              "key": "premium-neutral-trial-v2:adult-player-walk",
+              "key": "premium-neutral-trial-v3:adult-player-walk",
               "frame": 2
             },
             {
-              "key": "premium-neutral-trial-v2:adult-player-walk",
+              "key": "premium-neutral-trial-v3:adult-player-walk",
               "frame": 3
             },
             {
-              "key": "premium-neutral-trial-v2:adult-player-walk",
+              "key": "premium-neutral-trial-v3:adult-player-walk",
               "frame": 4
             },
             {
-              "key": "premium-neutral-trial-v2:adult-player-walk",
+              "key": "premium-neutral-trial-v3:adult-player-walk",
               "frame": 5
             }
           ],
@@ -94,7 +94,7 @@
     {
       "id": "trial-apartment-sofa",
       "type": "image",
-      "key": "premium-neutral-trial-v2:trial-apartment-sofa",
+      "key": "premium-neutral-trial-v3:trial-apartment-sofa",
       "path": "textures/sofa.webp",
       "bytes": 6282,
       "sha256": "e854dd62d780e9c373ae8692578a9d2484f98f6c6df6536f7ce5bfe0d6e68d9a",
@@ -119,7 +119,7 @@
     {
       "id": "trial-modern-tower",
       "type": "image",
-      "key": "premium-neutral-trial-v2:trial-modern-tower",
+      "key": "premium-neutral-trial-v3:trial-modern-tower",
       "path": "textures/tower.webp",
       "bytes": 8416,
       "sha256": "e7cab78ddf290e09c9744b6031f9d5bb52e9d0ab98e1a522451370f4f675a56d",
@@ -144,7 +144,7 @@
     {
       "id": "trial-apartment-coffee-table",
       "type": "image",
-      "key": "premium-neutral-trial-v2:trial-apartment-coffee-table",
+      "key": "premium-neutral-trial-v3:trial-apartment-coffee-table",
       "path": "textures/coffee-table.webp",
       "bytes": 6314,
       "sha256": "78190e72a60541e3de30f5ee6a6630fc36b9580d8c0d15b1b078bf372f027b56",
@@ -169,7 +169,7 @@
     {
       "id": "trial-apartment-door",
       "type": "image",
-      "key": "premium-neutral-trial-v2:trial-apartment-door",
+      "key": "premium-neutral-trial-v3:trial-apartment-door",
       "path": "textures/wood-door.webp",
       "bytes": 5216,
       "sha256": "b31e5278ccf48a73d07fd5b360a418daccd87f5855201b22dc3618557e811b56",
@@ -194,7 +194,7 @@
     {
       "id": "trial-apartment-floor-lamp",
       "type": "image",
-      "key": "premium-neutral-trial-v2:trial-apartment-floor-lamp",
+      "key": "premium-neutral-trial-v3:trial-apartment-floor-lamp",
       "path": "textures/floor-lamp.webp",
       "bytes": 3998,
       "sha256": "e6dc9c45861a9cb1f2a6afa6481d043930e7a0ce297008086a78b5527a27f8f7",
@@ -213,6 +213,106 @@
         "license": "Original project asset, internal preview scope",
         "source": "Local Blender D apartment kit / floor-lamp (geometry & anchor independent)",
         "version": "neutral-apartment-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-street-glass-lobby",
+      "type": "image",
+      "key": "premium-neutral-trial-v3:trial-street-glass-lobby",
+      "path": "textures/glass-lobby-entrance.webp",
+      "bytes": 9244,
+      "sha256": "7708b4e02aefd7d36fd4af5fbf3310d0c9b7c1147fe71624378bff89ca6c8797",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.799090909090909
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D street kit / glass-lobby-entrance",
+        "version": "neutral-street-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-street-cafe-frontage",
+      "type": "image",
+      "key": "premium-neutral-trial-v3:trial-street-cafe-frontage",
+      "path": "textures/cafe-frontage.webp",
+      "bytes": 10080,
+      "sha256": "1ab50500a8bf11f4c15b49b36b7d563e86563d6e80430a3f8cd31da9935f36f5",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7560795454545454
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D street kit / cafe-frontage",
+        "version": "neutral-street-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-street-planter",
+      "type": "image",
+      "key": "premium-neutral-trial-v3:trial-street-planter",
+      "path": "textures/planter.webp",
+      "bytes": 8146,
+      "sha256": "3c53793891de84a0ca0c7d82d15d6c1fa0688a4fae3fc81b1437a98b1543acdb",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7017045454545454
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D street kit / planter",
+        "version": "neutral-street-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-street-bicycle-rack",
+      "type": "image",
+      "key": "premium-neutral-trial-v3:trial-street-bicycle-rack",
+      "path": "textures/bicycle-rack.webp",
+      "bytes": 10696,
+      "sha256": "5821a59c82f36a0e438f875008bf54b4e4d2c0fa4a33284f45e40fa39f9290fe",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.6782102272727273
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D street kit / bicycle-rack",
+        "version": "neutral-street-kit-v1"
       },
       "animations": []
     }
