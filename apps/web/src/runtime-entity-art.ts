@@ -3,7 +3,7 @@ import type { RuntimeEntity } from "../../../packages/core/runtime-entities.ts";
 import type { Point } from "../../../packages/core/world.ts";
 import { paintedShadow } from "./art-direction.ts";
 import { applyClay, type sceneFrames } from "./scene-sprites.ts";
-import type { WorldHit } from "./world-hit.ts";
+import { spriteBodyOpaque, type WorldHit } from "./world-hit.ts";
 
 /** One projection-agnostic Phaser view. Called on changes, not every frame. */
 export function renderRuntimeEntity(
@@ -52,6 +52,8 @@ export function renderRuntimeEntity(
   const hit: WorldHit | undefined = row.interactive
     ? {
         id: row.id,
+        depth: p.y,
+        opaqueAt: (at) => spriteBodyOpaque(sprite, at),
         badge: { x: p.x, y: top },
         body: {
           x: bounds.x,
@@ -84,6 +86,7 @@ export function renderRuntimeEntity(
         .setText(next.emotion === "happy" ? "+" : "…");
       if (hit) {
         const box = sprite.getBounds();
+        hit.depth = at.y;
         hit.badge.x = at.x;
         hit.badge.y = y;
         hit.body = { x: box.x, y: box.y, width: box.width, height: box.height };

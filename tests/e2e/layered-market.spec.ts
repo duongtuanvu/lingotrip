@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import {
+  layerCamera,
+  layerProject,
+} from "../../apps/web/src/layered-market.ts";
+import { worldById } from "../../packages/core/content.ts";
 import { fresh } from "../../packages/core/profile.ts";
 
 test("the opt-in layered market moves the camera on both axes and preserves a dynamic event and the legacy portal", async ({
@@ -64,4 +69,56 @@ test("the opt-in layered market moves the camera on both axes and preserves a dy
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await page.goto("/");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
+});
+
+test("layered player walks around a foreground stall and changes draw order", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  const world = worldById.get("market")!;
+  const profile = fresh("market");
+  profile.position = { x: 3.05, y: 3.55 };
+  profile.settings.reducedMotion = true;
+  await page.addInitScript(
+    (value) =>
+      localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value)),
+    profile,
+  );
+  await page.goto("/?layered=market");
+  const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
+  const canvas = stage.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect(canvas).toHaveAttribute("data-player-depth", /\d/);
+  const depth = Number(await canvas.getAttribute("data-front-stall-depth"));
+  expect(Number(await canvas.getAttribute("data-player-depth"))).toBeLessThan(
+    depth,
+  );
+  const out = process.env.LINGOTRIP_DEPTH_EVIDENCE;
+  const who = isMobile ? "375" : "desktop";
+  if (out)
+    await page.screenshot({
+      path: out + "/" + who + "-behind.jpg",
+      type: "jpeg",
+      quality: 70,
+    });
+  const box = (await canvas.boundingBox())!;
+  const zoom = layerCamera(world, box, layerProject(profile.position)).zoom;
+  const centerX = Number(await canvas.getAttribute("data-camera-x"));
+  const centerY = Number(await canvas.getAttribute("data-camera-y"));
+  const where = layerProject({ x: 4.7, y: 6.11 });
+  const x = box.x + box.width / 2 + (where.x - centerX) * zoom;
+  const y = box.y + box.height / 2 + (where.y - centerY) * zoom;
+  if (isMobile) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+  await expect
+    .poll(async () => Number(await canvas.getAttribute("data-player-depth")))
+    .toBeGreaterThan(depth + 20);
+  if (out)
+    await page.screenshot({
+      path: out + "/" + who + "-front.jpg",
+      type: "jpeg",
+      quality: 70,
+    });
+  await expect(stage).toHaveAttribute("data-world", "market");
 });

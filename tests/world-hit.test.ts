@@ -26,3 +26,29 @@ test("touch hit targets expand with scale and the nearest badge wins", () => {
   assert.equal(worldHit({ x: 60, y: 34 }, targets, 1, false), undefined);
   assert.equal(worldHit({ x: 84, y: 69 }, targets, 0.8, true), "sign");
 });
+
+test("layered input obeys visible depth, skips transparent pixels and leaves explicit badge access", () => {
+  const box = { x: 30, y: 32, width: 60, height: 90 };
+  const back = { id: "back", badge: { x: 60, y: 8 }, body: box, depth: 100 };
+  const leaf = {
+    id: "foreground",
+    badge: { x: 60, y: 60 },
+    body: box,
+    depth: 120,
+    blocksOnly: true,
+    opaqueAt: (p: { x: number }) => p.x > 55,
+  };
+  assert.equal(
+    worldHit({ x: 72, y: 83 }, [back, leaf], 1, false, true),
+    undefined,
+  );
+  assert.equal(
+    worldHit({ x: 44, y: 83 }, [back, leaf], 1, false, true),
+    "back",
+  );
+  assert.equal(worldHit({ x: 60, y: 8 }, [back, leaf], 1, true, true), "back");
+  assert.equal(
+    worldHit({ x: 72, y: 83 }, [leaf, { ...back, depth: 130 }], 1, false, true),
+    "back",
+  );
+});

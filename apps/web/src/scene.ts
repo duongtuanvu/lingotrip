@@ -12,7 +12,7 @@ import Phaser from "phaser";
 import type { ExperienceId } from "../../../packages/core/experiences.ts";
 import { createMarketPilot, type MarketStep } from "./market-pilot.ts";
 import { renderRuntimeEntity } from "./runtime-entity-art.ts";
-import { worldHit, type WorldHit } from "./world-hit.ts";
+import { spriteBodyOpaque, worldHit, type WorldHit } from "./world-hit.ts";
 import {
   modernTheme,
   paintedShadow,
@@ -356,6 +356,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.layered = usesLayeredMarket(map.id, window.location.search);
       delete this.game.canvas.dataset.cameraX;
       delete this.game.canvas.dataset.cameraY;
+      delete this.game.canvas.dataset.playerDepth;
+      delete this.game.canvas.dataset.frontStallDepth;
       this.surface =
         !this.layered && this.textures.exists(texture)
           ? worldSurface(map.id)
@@ -516,6 +518,30 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 : 19,
           -12,
         );
+        if (this.layered && entity.id === "produce1")
+          this.game.canvas.dataset.frontStallDepth = sprite.depth.toFixed(1);
+        if (
+          this.layered &&
+          !actionable(entity) &&
+          (entity.kind === "building" ||
+            entity.kind === "tree" ||
+            entity.kind === "fence")
+        ) {
+          const bounds = sprite.getBounds();
+          hitTargets.push({
+            id: entity.id,
+            badge: p,
+            body: {
+              x: bounds.x,
+              y: bounds.y,
+              width: bounds.width,
+              height: bounds.height,
+            },
+            depth: sprite.depth,
+            blocksOnly: true,
+            opaqueAt: (at) => spriteBodyOpaque(sprite, at),
+          });
+        }
         if (actionable(entity)) {
           const bob =
             entity.kind === "npc"
@@ -573,6 +599,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           const bounds = sprite.getBounds();
           hitTargets.push({
             id: entity.id,
+            ...(this.layered
+              ? {
+                  depth: sprite.depth,
+                  opaqueAt: (at: Point) => spriteBodyOpaque(sprite, at),
+                }
+              : {}),
             badge: { x: p.x, y: top },
             body: {
               x: bounds.x,
@@ -643,6 +675,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.inputTargets(hitTargets),
           cam.zoom,
           false,
+          this.layered,
         );
         if (hovered !== this.hoveredId) {
           this.hoveredId = hovered;
@@ -658,6 +691,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.inputTargets(hitTargets),
           cam.zoom,
           pointer.wasTouch,
+          this.layered,
         );
         if (target) {
           this.interact(target);
@@ -1148,6 +1182,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           ? Math.sin(this.travelAt * 0.022) * 1.7
           : 0;
       this.player.setPosition(p.x, p.y + bob).setDepth(p.y + 0.2);
+      if (this.layered)
+        this.game.canvas.dataset.playerDepth = this.player.depth.toFixed(1);
       this.playerHeight();
       this.playerShadow?.setPosition(p.x + 4, p.y + 1);
       if (this.surface)
