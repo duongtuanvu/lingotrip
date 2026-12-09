@@ -103,3 +103,5 @@
 - [PR #157](https://github.com/duongtuanvu/lingotrip/pull/157) merged at `c1dbce7`: six offline market/Hutong, restaurant and London regression cases. UX09-B04 [aligns Phaser preload with each active renderer](../phases/ux09/LAYERED_PRELOAD.md).
 
 - [PR #158](https://github.com/duongtuanvu/lingotrip/pull/158) merged at `17dcbd8`: avoids legacy background requests in layered play. UX09-B05 adds [plain offline guidance](../phases/ux09/OFFLINE_LEARNING_MESSAGE.md) without storing stale published lessons.
+
+- [PR #162](https://github.com/duongtuanvu/lingotrip/pull/162) merged at `101d880`: WebKit host dependencies documented without a Safari PASS claim. UX09-B08 fixes [mixed PWA update revisions](../phases/ux09/PWA_CACHE_UPDATE.md).
