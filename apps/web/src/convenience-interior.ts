@@ -224,12 +224,12 @@ const coords: Record<string, Point> = {
 export function usesLayeredConvenience(id: string, query: string) {
   return (
     id === "convenience" &&
-    new URLSearchParams(query).get("convenience") === "layered"
+    new URLSearchParams(query).get("convenience") !== "legacy"
   );
 }
 export function isConvenienceDoor(world: string, id: string, query: string) {
   return (
-    new URLSearchParams(query).get("convenience") === "layered" &&
+    new URLSearchParams(query).get("convenience") !== "legacy" &&
     ((world === "convenience" && id === "back-shop") ||
       (world === "dongcheng" && id === "to-shop"))
   );

@@ -24,12 +24,14 @@ test("convenience store preserves every authored learning target, link and shopk
       .map(({ id, label, target }) => [id, label, target]),
     base.entities.map(({ id, label, target }) => [id, label, target]),
   );
-  assert.ok(!usesLayeredConvenience(base.id, ""));
+  assert.ok(usesLayeredConvenience(base.id, ""));
+  assert.ok(usesLayeredConvenience(base.id, flag));
+  assert.ok(!usesLayeredConvenience(base.id, "?convenience=legacy"));
   assert.ok(!usesLayeredConvenience("restaurant", flag));
   assert.ok(isConvenienceDoor("dongcheng", "to-shop", flag));
   assert.ok(isConvenienceDoor("convenience", "back-shop", flag));
   assert.ok(!isConvenienceDoor("dongcheng", "to-hotel", flag));
-  assert.ok(!isConvenienceDoor("dongcheng", "to-shop", ""));
+  assert.ok(!isConvenienceDoor("dongcheng", "to-shop", "?convenience=legacy"));
   const street = worldById.get("dongcheng")!,
     preview = convenienceExterior(street, flag);
   assert.deepEqual(
@@ -40,7 +42,7 @@ test("convenience store preserves every authored learning target, link and shopk
     preview.entities.find((e) => e.id === "to-shop")?.x,
     street.entities.find((e) => e.id === "to-shop")?.x,
   );
-  assert.equal(convenienceExterior(street, ""), street);
+  assert.equal(convenienceExterior(street, "?convenience=legacy"), street);
   for (const item of world.entities.filter((x) => x.label)) {
     const at = world.navigation!.approaches[item.id];
     assert.ok(at, item.id);
@@ -85,5 +87,12 @@ test("wall furnishings, checkout and thresholds share navigation and rendering p
   assert.ok(!canStand(base, newOnly));
   assert.ok(canStand(world, newOnly));
   assert.deepEqual(browserSavePosition(base, newOnly, flag), newOnly);
-  assert.deepEqual(browserSavePosition(base, newOnly, ""), base.spawn);
+  assert.deepEqual(browserSavePosition(base, newOnly, ""), newOnly);
+  const recovered = browserSavePosition(base, base.spawn, "");
+  assert.ok(recovered && canStand(world, recovered));
+  assert.equal(browserSavePosition(base, { x: 999, y: 999 }, ""), null);
+  assert.deepEqual(
+    browserSavePosition(base, newOnly, "?convenience=legacy"),
+    base.spawn,
+  );
 });

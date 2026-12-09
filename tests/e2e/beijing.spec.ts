@@ -7,7 +7,7 @@ async function travel(page: Page, name: string, to: string) {
   await expect(game(page).locator("canvas")).toHaveAttribute("data-scene", to);
   await expect(game(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
-    ["hotel", "restaurant", "dongzhimen"].includes(to)
+    ["hotel", "restaurant", "dongzhimen", "convenience"].includes(to)
       ? "layered"
       : "perspective",
   );
