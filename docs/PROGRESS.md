@@ -7,8 +7,8 @@
 | B engineering | Testing | Chốt một RC c5f1510, 289 Node, 6 WebKit Linux, 3 migration D1 local, Worker integration, bản dựng và gói offline đã qua. Full Chromium client/Worker chưa có kết quả cuối. |
 | B production | UNVERIFIED / BLOCKING_RELEASE | [Checklist máy thật](phases/ux09/PHYSICAL_DEVICE_ACCEPTANCE.md), chưa nghiệm thu. |
 | C | SKIPPED | Chủ dự án yêu cầu bỏ vì MiniMax cần quyền/key. Không tích hợp, không gọi API và không có chi phí. |
-| D | IN_PROGRESS | D00 Art Bible; D01 có [bộ concept A/B/C](art/evidence/d01-lobby/matched-style-comparison.jpg) cùng bố cục. D02/D03/D04 đang làm, chưa phê duyệt; ảnh concept không thay bằng chứng gameplay. |
-| E1 | Planned | Bản thử kỹ thuật Phaser độc lập chưa phải Visual Design Lab hoàn chỉnh. Cần preview chơi được, ảnh/video thật và số đo trước Gate 1. |
+| D | IN_PROGRESS | D00 Art Bible; D01 có [bộ concept A/B/C](art/evidence/d01-lobby/matched-style-comparison.jpg) cùng bố cục. D02/D03/D04 đang làm; D05/D06 bổ sung PLANNED ([spec](art/GAME_FIRST_UX.md)), chưa phê duyệt; ảnh concept không thay bằng chứng gameplay. |
+| E1 | Planned | Bản thử kỹ thuật Phaser độc lập chưa phải Visual Design Lab hoàn chỉnh. Cần preview chơi được, UI game-first và tương tác nhập vai, ảnh/video thật và số đo trước Gate 1. |
 | E2/E3 | Waiting for gates | Không thay asset mặc định, không triển khai pilot trước Gate 1. |
 | F–L | Future | Chỉ chuẩn bị thiết kế Life Simulation trước các gates đồ họa. |
 
@@ -29,3 +29,5 @@
 - D03 [café interior](../tools/visual-lab/TEST_EVIDENCE.md): mounted espresso, portal and exact sidewalk return; combined 13 Node / 12 Chromium passed. No E1 gate or release.
 
 - D02 [authored expressions and two angles](../tools/visual-lab/authoring/studio-faces/README.md): one supported wardrobe, ten Chromium Studio cases PASS. No release or Gate.
+
+- D05/D06 — phạm vi được chủ dự án bổ sung: thiết kế game-first shell và immersive interaction trong Lab, chưa triển khai hoặc kiểm thử. Không làm lại D02–D04; không thay mặc định; Gate 1 duyệt art và UI/UX.
