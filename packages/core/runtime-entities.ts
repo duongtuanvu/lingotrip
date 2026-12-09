@@ -29,7 +29,7 @@ export type RuntimeEntitySnapshot = {
 };
 
 type Update = Partial<Omit<RuntimeEntity, "id" | "kind">>;
-type EntityView = Pick<World, "width" | "height" | "entities">;
+type EntityView = Pick<World, "width" | "height" | "entities" | "navigation">;
 const limit = 64;
 const idPattern = /^dyn:[a-z0-9][a-z0-9-]{0,47}$/;
 const emotions = ["calm", "happy", "surprised", "concerned"];
@@ -73,6 +73,7 @@ export class RuntimeEntities {
       width: world.width,
       height: world.height,
       entities: world.entities.map((item) => ({ ...item })),
+      navigation: world.navigation,
     };
     this.protectedPoints = [
       { ...world.spawn },
@@ -212,6 +213,7 @@ export class RuntimeEntities {
     return {
       width: this.base.width,
       height: this.base.height,
+      navigation: this.base.navigation,
       entities: [
         ...this.base.entities.map((item) => ({ ...item })),
         ...this.visible()

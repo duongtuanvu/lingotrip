@@ -122,3 +122,42 @@ test("layered player walks around a foreground stall and changes draw order", as
     });
   await expect(stage).toHaveAttribute("data-world", "market");
 });
+
+test("layered market restores an old floor position and approaches the scale from its safe anchor", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  const profile = fresh("market");
+  profile.position = { x: 0.3, y: 3 };
+  profile.settings.reducedMotion = true;
+  await page.addInitScript((value) => {
+    if (!localStorage.getItem("lingotrip:profile:v1"))
+      localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value));
+  }, profile);
+  await page.goto("/?layered=market");
+  const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
+  await expect(stage.locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    "layered",
+  );
+  await expect(stage).not.toHaveAttribute("data-position", "0.30,3.00");
+  await expect(
+    page.getByRole("button", { name: "Túi đồ và hộ chiếu" }),
+  ).toContainText("300 CNY");
+  await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
+  await page
+    .getByRole("button", { name: "Cân ở quầy tính tiền", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", {
+    name: "Cân ở quầy tính tiền",
+    exact: true,
+  });
+  await expect(dialog).toBeVisible();
+  const location = (await stage.getAttribute("data-position"))!
+    .split(",")
+    .map(Number);
+  expect(Math.hypot(location[0] - 9.9, location[1] - 11.2)).toBeLessThanOrEqual(
+    0.18,
+  );
+});

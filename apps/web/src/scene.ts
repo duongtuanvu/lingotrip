@@ -6,6 +6,10 @@ import {
   paintLayeredMarket,
   usesLayeredMarket,
 } from "./layered-market.ts";
+import {
+  marketNavigation,
+  recoverMarketPosition,
+} from "./market-navigation.ts";
 import { createMarketNpc, marketWalker } from "./market-npc-routine.ts";
 import { createMarketRuleEvent } from "./market-rule-event.ts";
 import Phaser from "phaser";
@@ -365,9 +369,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       // Each surface covers a clear corridor in the artwork. The old hidden
       // scenery colliders would otherwise block visible floor.
 
-      this.world = this.surface
-        ? { ...map, entities: map.entities.filter(actionable) }
-        : map;
+      this.world = this.layered
+        ? marketNavigation(map)
+        : this.surface
+          ? { ...map, entities: map.entities.filter(actionable) }
+          : map;
       this.runtime =
         hooks.experience === "beijing" && map.id === "market" && hooks.inventory
           ? createMarketPilot(
@@ -423,7 +429,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.refreshMarketWalker();
           }
         });
-      this.point = hooks.get().position;
+      const savedPosition = hooks.get().position;
+      this.point = this.layered
+        ? recoverMarketPosition(this.world, savedPosition)
+        : savedPosition;
+      if (this.point !== savedPosition) hooks.move(this.point);
       this.path = [];
       this.target = undefined;
       this.game.canvas.dataset.renderer = this.layered
@@ -1039,17 +1049,27 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (!e || !actionable(e)) return;
       this.target = id;
       this.marker.clear();
-      if (distance(e, this.point) <= 1.12) {
+      const anchor = this.world.navigation?.approaches[id];
+      if (
+        anchor
+          ? distance(anchor, this.point) <= 0.18
+          : distance(e, this.point) <= 1.12
+      ) {
         this.finish(e);
         return;
       }
-      this.path = route(this.collision, this.point, e, 1.02);
+      if (anchor) {
+        this.path = route(this.collision, this.point, anchor, 0.11);
+        const stop = this.path.at(-1) ?? this.point;
+        if (distance(stop, anchor) > 0.18) this.path = [];
+      } else this.path = route(this.collision, this.point, e, 1.02);
       if (!this.path.length) {
         this.target = undefined;
         hooks.blocked();
       }
     }
     private finish(e: Entity) {
+      if (this.layered && e.kind !== "portal") hooks.move(this.point);
       this.path = [];
       this.target = undefined;
       this.marker.clear();
