@@ -1,3 +1,3 @@
 # Resume UX work
 
-Verify UX05-B06 merged. Give Tiểu Hà a visibly distinct market-worker silhouette from Lâm An, preserving stable NPC IDs, existing journal/save data, and interaction hit targets in the layered market. Recheck the visual acceptance matrix in both viewport sizes before selecting a broader default. Keep the legacy renderer; UX06 interiors and UX07 spatial HUD remain separate. RPG stays paused at #68.
+Verify UX05-B07 merged. Reconcile the final market acceptance and document any residual gaps; do not automatically flip the default. Begin the UX06 interior pilot from current main with one real, traversable door and an exit to the correct exterior point, preserving old routes and saves. The spatial minimap and wider HUD stay UX07 work. RPG remains paused at #68.

@@ -76,6 +76,7 @@ import { type Entity, type Point } from "../../../packages/core/world.ts";
 import { restore, persist } from "./save.ts";
 import type { createGame } from "./scene.ts";
 import { usesLayeredMarket } from "./layered-market.ts";
+import { getMarketCastArt } from "./market-cast.ts";
 import "./styles.css";
 
 const avatarNames: Record<(typeof avatars)[number], string> = {
@@ -1040,10 +1041,21 @@ function App({
           <>
             <div className="dialog-top">
               <div className="dialog-hero">
-                <ClayPortrait
-                  className="dialog-avatar"
-                  look={dialog.kind === "npc" ? dialog.look || "npc" : "object"}
-                />
+                {usesLayeredMarket(w.id, window.location.search) &&
+                getMarketCastArt(dialog.id) ? (
+                  <img
+                    className="dialog-avatar market-cast-portrait"
+                    src={getMarketCastArt(dialog.id)?.url}
+                    alt=""
+                  />
+                ) : (
+                  <ClayPortrait
+                    className="dialog-avatar"
+                    look={
+                      dialog.kind === "npc" ? dialog.look || "npc" : "object"
+                    }
+                  />
+                )}
                 <div className="dialog-hero-text">
                   <div className="eyebrow">
                     {dialog.role ||
