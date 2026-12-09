@@ -1,3 +1,4 @@
+import { createMarketNpc, marketWalker } from "./market-npc-routine.ts";
 import { createMarketRuleEvent } from "./market-rule-event.ts";
 import Phaser from "phaser";
 import type { ExperienceId } from "../../../packages/core/experiences.ts";
@@ -180,15 +181,20 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private target: string | undefined;
     private runtime?: ReturnType<typeof createMarketPilot>;
     private marketEvent?: ReturnType<typeof createMarketRuleEvent>;
+    private marketNpc?: ReturnType<typeof createMarketNpc>;
+    private lastNpcActivity?: string;
     private collision!: World;
     private dynamicTargets: Entity[] = [];
-    private dynamicViews: ReturnType<typeof renderRuntimeEntity>[] = [];
+    private dynamicViews = new Map<
+      string,
+      ReturnType<typeof renderRuntimeEntity>
+    >();
     private dynamicHits: WorldHit[] = [];
 
     private refreshDynamic() {
-      for (const view of this.dynamicViews) view.destroy();
+      for (const view of this.dynamicViews.values()) view.destroy();
       for (const hit of this.dynamicHits) this.badgeAnchors.delete(hit.id);
-      this.dynamicViews = [];
+      this.dynamicViews.clear();
       this.dynamicHits = [];
       const registry = this.runtime?.registry;
       this.collision = registry
@@ -205,7 +211,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.frameSet,
           hooks.get().settings.reducedMotion,
         );
-        this.dynamicViews.push(view);
+        this.dynamicViews.set(item.id, view);
         if (view.hit) {
           this.dynamicHits.push(view.hit);
           this.badgeAnchors.set(item.id, view.hit.badge);
@@ -217,6 +223,39 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
       this.refreshLabel();
       hooks.dynamicTargets?.(this.world.id, [...this.dynamicTargets]);
+    }
+
+    private refreshMarketWalker() {
+      const walker = this.runtime?.registry.get(marketWalker.id);
+      const view = this.dynamicViews.get(marketWalker.id);
+      if (!walker || !view || !this.marketNpc) return;
+      const screen = this.project(walker);
+      view.update(
+        walker,
+        screen,
+        this.surface ? surfaceScale(screen.y, this.surface) : undefined,
+      );
+      const target = this.dynamicTargets.find(
+        (entity) => entity.id === walker.id,
+      );
+      if (target) {
+        target.x = walker.x;
+        target.y = walker.y;
+      }
+      const activity = this.marketNpc.activity();
+      const canvas = this.game.canvas;
+      canvas.dataset.marketAttendantActivity = activity;
+      canvas.dataset.marketAttendantPosition =
+        walker.x.toFixed(3) + "," + walker.y.toFixed(3);
+      if (activity !== this.lastNpcActivity) {
+        this.lastNpcActivity = activity;
+        hooks.dynamicTargets?.(
+          this.world.id,
+          this.dynamicTargets.map((entity) => ({ ...entity })),
+        );
+      }
+      if (this.hoveredId === walker.id || this.nearEntityId === walker.id)
+        this.refreshLabel();
     }
 
     private entity(id: string) {
@@ -311,6 +350,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           /* this session only */
         }
       }
+      this.marketNpc = this.runtime
+        ? createMarketNpc(this.world, this.runtime.registry)
+        : undefined;
+      this.lastNpcActivity = undefined;
+      delete this.game.canvas.dataset.marketAttendantActivity;
+      delete this.game.canvas.dataset.marketAttendantPosition;
       this.marketEvent = this.runtime
         ? createMarketRuleEvent(
             this.runtime.registry,
@@ -321,8 +366,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const stopMarket =
         this.marketEvent &&
         hooks.observeInteractions?.(map.id, (entityId) => {
-          if (this.marketEvent?.interaction(entityId, hooks.paused()))
+          const tastingCard = "dyn:market-tasting-card";
+          const hadCard = this.runtime?.registry.get(tastingCard);
+          if (this.marketEvent?.interaction(entityId, hooks.paused())) {
+            if (!hadCard && this.runtime?.registry.get(tastingCard))
+              this.marketNpc?.tastingOpened();
             this.refreshDynamic();
+            this.refreshMarketWalker();
+          }
         });
       this.point = hooks.get().position;
       this.path = [];
@@ -498,6 +549,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         -9,
       );
       this.refreshDynamic();
+      this.refreshMarketWalker();
       const cam = this.cameras.main;
       cam.setBackgroundColor(themes[this.world.theme || ""]?.[0] ?? "#aac6a6");
       this.fit();
@@ -505,13 +557,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.scale.on("resize", this.fit, this);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         this.scale.off("resize", this.fit, this);
-        for (const view of this.dynamicViews) view.destroy();
-        this.dynamicViews = [];
+        for (const view of this.dynamicViews.values()) view.destroy();
+        this.dynamicViews.clear();
         this.dynamicHits = [];
         this.dynamicTargets = [];
         stopMarket?.();
         this.runtime = undefined;
         this.marketEvent = undefined;
+        this.marketNpc = undefined;
         this.game.canvas.style.cursor = "";
         hooks.nearby?.(undefined);
       });
@@ -896,7 +949,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.scene.restart();
       } else if (e.id.startsWith("dyn:")) {
         const result =
-          this.marketEvent?.read(e) ?? this.runtime?.interact(e, this.point);
+          this.marketEvent?.read(e) ??
+          this.marketNpc?.talk(e) ??
+          this.runtime?.interact(e, this.point);
         if (result) {
           this.refreshDynamic();
           hooks.open(result);
@@ -911,6 +966,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
       if (hooks.questTarget?.() !== this.lastQuestTarget) {
         this.refreshQuestHalo();
+      }
+      if (
+        this.marketNpc?.tick(
+          delta,
+          hooks.paused() || document.hidden || this.target === marketWalker.id,
+        )
+      ) {
+        this.refreshMarketWalker();
       }
       const closest = this.nearest();
       const activeNear =
