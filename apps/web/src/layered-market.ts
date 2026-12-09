@@ -1,3 +1,4 @@
+import { marketFloorSurface } from "./market-floor-plan.ts";
 import { marketArtForEntity } from "./world-art-registry.ts";
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
@@ -71,7 +72,11 @@ export function followLayerCamera(
 
 export const marketProp = marketArtForEntity;
 
-export function paintLayeredMarket(scene: Phaser.Scene, world: World) {
+export function paintLayeredMarket(
+  scene: Phaser.Scene,
+  world: World,
+  polish = false,
+) {
   const base = scene.add.graphics().setDepth(-30);
   const pavement = scene.add.graphics().setDepth(-20);
   const seams = scene.add.graphics().setDepth(-19);
@@ -81,28 +86,30 @@ export function paintLayeredMarket(scene: Phaser.Scene, world: World) {
     layerProject({ x: world.width, y: world.height }),
     layerProject({ x: 0, y: world.height }),
   ];
-  base
-    .fillStyle(0x35524d)
-    .fillPoints(
-      [
-        p[3],
-        p[2],
-        { x: p[2].x, y: p[2].y + 18 },
-        { x: p[3].x, y: p[3].y + 18 },
-      ],
-      true,
-    );
-  base
-    .fillStyle(0x47605a)
-    .fillPoints(
-      [
-        p[2],
-        p[1],
-        { x: p[1].x, y: p[1].y + 18 },
-        { x: p[2].x, y: p[2].y + 18 },
-      ],
-      true,
-    );
+  if (!polish)
+    base
+      .fillStyle(0x35524d)
+      .fillPoints(
+        [
+          p[3],
+          p[2],
+          { x: p[2].x, y: p[2].y + 18 },
+          { x: p[3].x, y: p[3].y + 18 },
+        ],
+        true,
+      );
+  if (!polish)
+    base
+      .fillStyle(0x47605a)
+      .fillPoints(
+        [
+          p[2],
+          p[1],
+          { x: p[1].x, y: p[1].y + 18 },
+          { x: p[2].x, y: p[2].y + 18 },
+        ],
+        true,
+      );
   for (const rect of Object.values(world.navigation?.footprints ?? {})) {
     const border = [
       layerProject({ x: rect.left, y: rect.top }),
@@ -121,8 +128,9 @@ export function paintLayeredMarket(scene: Phaser.Scene, world: World) {
   const green = [0xa6b895, 0xa2b392, 0xaabda1, 0xa6b999];
   for (let y = 0; y < world.height; y++)
     for (let x = 0; x < world.width; x++) {
-      const alley =
-        (y >= 6 && y <= 8) || (x >= 7 && x <= 8) || x === 2 || x === 12;
+      const alley = polish
+        ? marketFloorSurface({ x: x + 0.5, y: y + 0.5 }) === "aisle"
+        : (y >= 6 && y <= 8) || (x >= 7 && x <= 8) || x === 2 || x === 12;
       const palette = alley
         ? gray
         : world.tiles[y * world.width + x] === 1
