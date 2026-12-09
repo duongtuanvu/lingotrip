@@ -1,56 +1,54 @@
-import { paintTutorialStation, tutorialStation, tutorialStationArrival, tutorialStationFurniture, usesLayeredTutorialStation } from "./tutorial-station.ts";
+import { sceneLayout } from "./scene-layout.ts";
+import {
+  paintTutorialStation,
+  tutorialStation,
+  tutorialStationArrival,
+  tutorialStationFurniture,
+} from "./tutorial-station.ts";
 import {
   courtyardArrival,
   courtyardFurniture,
   paintTutorialCourtyard,
   tutorialCourtyard,
-  usesLayeredCourtyard,
 } from "./tutorial-courtyard.ts";
 import {
   beihaiArrival,
   beihaiFurniture,
   beihaiPark,
   paintBeihaiPark,
-  usesLayeredBeihai,
 } from "./beihai-park.ts";
 import {
   palaceArrival,
   palaceCourtyard,
   palaceFurniture,
   paintPalaceCourtyard,
-  usesLayeredPalace,
 } from "./palace-courtyard.ts";
 import {
   hutongArrival,
   hutongFurniture,
   hutongLane,
   paintHutongLane,
-  usesLayeredHutong,
 } from "./hutong-lane.ts";
 import {
   dongchengArrival,
   dongchengFurniture,
   dongchengStreet,
   paintDongchengStreet,
-  usesLayeredDongcheng,
 } from "./dongcheng-street.ts";
 import {
   londonTubePlatform,
   londonTubeFurniture,
   paintLondonTube,
-  usesLayeredLondonTube,
 } from "./london-tube-platform.ts";
 import {
   londonCafeInterior,
   londonCafeFurniture,
   paintLondonCafe,
-  usesLayeredLondonCafe,
 } from "./london-cafe-interior.ts";
 import {
   airportArrivals,
   airportFurniture,
   paintAirportArrivals,
-  usesLayeredAirport,
 } from "./airport-arrivals.ts";
 import {
   convenienceDeparture,
@@ -63,13 +61,11 @@ import {
   convenienceInterior,
   isConvenienceDoor,
   paintConvenienceInterior,
-  usesLayeredConvenience,
 } from "./convenience-interior.ts";
 import {
   paintStationPlatform,
   stationFurniture,
   stationPlatform,
-  usesLayeredStation,
 } from "./station-platform.ts";
 import { restaurantFurniture } from "./restaurant-furniture.ts";
 import {
@@ -90,7 +86,6 @@ import {
   hotelTower,
   isHotelDoor,
   paintHotelInterior,
-  usesLayeredHotel,
 } from "./hotel-interior.ts";
 import { attachMarketActorContact } from "./market-actor-contact.ts";
 import {
@@ -136,7 +131,6 @@ import {
   designMarketFloor,
   marketFloorActors,
   marketFloorEventPoint,
-  usesMarketFloor,
 } from "./market-floor-plan.ts";
 import { marketFloorPosition } from "./market-floor-position.ts";
 import {
@@ -153,7 +147,6 @@ import {
   restaurantPreview,
   restaurantPropAssets,
   restaurantServiceAt,
-  usesLayeredRestaurant,
 } from "./restaurant-interior.ts";
 import { marketFloorRaster, marketTextureNames } from "./world-art-registry.ts";
 import {
@@ -164,7 +157,6 @@ import {
   marketDistantRoofs,
   marketProp,
   paintLayeredMarket,
-  usesLayeredMarket,
 } from "./layered-market.ts";
 import {
   layeredMarketEventPoint,
@@ -528,17 +520,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     preload() {
       const id = hooks.get().world;
-      const layered =
-        usesLayeredMarket(id, window.location.search) ||
-        usesLayeredRestaurant(id, window.location.search) ||
-        usesLayeredHotel(id, window.location.search) ||
-        usesLayeredStation(id, window.location.search) ||
-        usesLayeredConvenience(id, window.location.search) ||
-        usesLayeredAirport(id, window.location.search) ||
-        usesLayeredLondonCafe(id, window.location.search) ||
-        usesLayeredLondonTube(id, window.location.search) ||
-        usesLayeredDongcheng(id, window.location.search) ||
-        usesLayeredPalace(id, window.location.search) || usesLayeredTutorialStation(id, window.location.search);
+      const search = window.location.search;
+      const { layered, polish, market, restaurant, convenience, hotel } =
+        sceneLayout(id, search);
       const surface = layered ? undefined : worldSurface(id);
       const key = surfaceTexture(id);
       for (const existing of this.textures.getTextureKeys()) {
@@ -549,11 +533,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.load.image(key, surface.url);
       for (const k of art)
         if (!this.textures.exists(k)) this.load.svg(k, "/art/" + k + ".svg");
-      if (layered)
+      if (market)
         for (const k of marketTextureNames())
           if (!this.textures.exists(k) && !art.includes(k))
             this.load.svg(k, "/art/" + k + ".svg");
-      if (usesMarketFloor(id, window.location.search)) {
+      if (polish) {
         if (!this.textures.exists(marketPackingAtlas.key))
           this.load.image(marketPackingAtlas.key, marketPackingAtlas.url);
         if (!this.textures.exists(marketDistantRoofs.key))
@@ -565,10 +549,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           else this.load.image(asset.texture, asset.url);
         }
       }
-      if (
-        usesMarketFloor(id, window.location.search) &&
-        sideWalkPilot(window.location.search)
-      )
+      if (polish && sideWalkPilot(search))
         for (const atlas of [
           ...Object.values(chibiSideAtlases),
           ...Object.values(chibiFrontDiagonalAtlases),
@@ -578,43 +559,42 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.load.image(atlas.key, atlas.url);
       if (layered && !this.textures.exists(chibiWalkAtlas.key))
         this.load.image(chibiWalkAtlas.key, chibiWalkAtlas.url);
-      if (layered && !this.textures.exists(marketNpcWalkAtlas.key))
+      if (market && !this.textures.exists(marketNpcWalkAtlas.key))
         this.load.image(marketNpcWalkAtlas.key, marketNpcWalkAtlas.url);
       if (
-        restaurantPreview(window.location.search) &&
+        restaurantPreview(search) &&
         (id === "hutong" || id === "restaurant") &&
         !this.textures.exists(restaurantDoor.key)
       )
         this.load.svg(restaurantDoor.key, restaurantDoor.url);
-      if (layered && !this.textures.exists(marketGreetingAtlas.key))
+      if (market && !this.textures.exists(marketGreetingAtlas.key))
         this.load.image(marketGreetingAtlas.key, marketGreetingAtlas.url);
-      if (layered)
+      if (market)
         for (const cast of marketCastAssets)
           if (!this.textures.exists(cast.key))
             this.load.image(cast.key, cast.url);
-      if (usesLayeredRestaurant(id, window.location.search))
+      if (restaurant)
         for (const asset of restaurantPropAssets)
           if (!this.textures.exists(asset.key))
             this.load.svg(asset.key, asset.url);
       if (
-        hotelPreview(window.location.search) &&
+        hotelPreview(search) &&
         id === "dongcheng" &&
         !this.textures.exists(hotelDoor.key)
       )
         this.load.svg(hotelDoor.key, hotelDoor.url);
       if (
-        hotelPreview(window.location.search) &&
+        hotelPreview(search) &&
         id === "dongcheng" &&
         !this.textures.exists(hotelTower.key)
       )
         this.load.svg(hotelTower.key, hotelTower.url);
       if (
-        (usesLayeredConvenience(id, window.location.search) ||
-          isConvenienceDoor(id, "to-shop", window.location.search)) &&
+        (convenience || isConvenienceDoor(id, "to-shop", search)) &&
         !this.textures.exists(convenienceInsideDoor.key)
       )
         this.load.svg(convenienceInsideDoor.key, convenienceInsideDoor.url);
-      if (usesLayeredHotel(id, window.location.search))
+      if (hotel)
         for (const asset of hotelAssets)
           if (!this.textures.exists(asset.key))
             this.load.svg(asset.key, asset.url);
@@ -786,27 +766,28 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       scene = this;
       const map = worldById.get(hooks.get().world)!;
       const texture = surfaceTexture(map.id);
-      const restaurant = usesLayeredRestaurant(map.id, window.location.search);
-      const hotel = usesLayeredHotel(map.id, window.location.search);
-      const station = usesLayeredStation(map.id, window.location.search);
-      const airport = usesLayeredAirport(map.id, window.location.search);
-      const londonCafe = usesLayeredLondonCafe(map.id, window.location.search);
-      const londonTube = usesLayeredLondonTube(map.id, window.location.search);
-      const hutong = usesLayeredHutong(map.id, window.location.search);
-      const beihai = usesLayeredBeihai(map.id, window.location.search);
-      const courtyard = usesLayeredCourtyard(map.id, window.location.search);
-      const convenience = usesLayeredConvenience(
-        map.id,
-        window.location.search,
-      );
-      const palace = usesLayeredPalace(map.id, window.location.search);
-      const starterStation = usesLayeredTutorialStation(map.id, window.location.search);
-      const dongcheng = usesLayeredDongcheng(map.id, window.location.search);
+      const {
+        restaurant,
+        hotel,
+        station,
+        airport,
+        londonCafe,
+        londonTube,
+        hutong,
+        beihai,
+        courtyard,
+        convenience,
+        palace,
+        starterStation,
+        dongcheng,
+        layered,
+        polish,
+        market,
+      } = sceneLayout(map.id, window.location.search);
       const exterior = convenienceExterior(
         restaurantExterior(map, window.location.search),
         window.location.search,
       );
-      const polish = usesMarketFloor(map.id, window.location.search);
       this.sidePilot = polish && sideWalkPilot(window.location.search);
       this.lightTrace =
         polish &&
@@ -828,17 +809,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.sideFootTrace;
       if (this.sidePilot) this.game.canvas.dataset.walkLab = "side";
       else delete this.game.canvas.dataset.walkLab;
-      this.layered =
-        usesLayeredMarket(map.id, window.location.search) ||
-        restaurant ||
-        hotel ||
-        station ||
-        convenience ||
-        airport ||
-        londonCafe ||
-        londonTube ||
-        hutong ||
-        dongcheng || beihai || palace || courtyard || starterStation;
+      this.layered = layered;
       delete this.game.canvas.dataset.cameraX;
       delete this.game.canvas.dataset.cameraY;
       delete this.game.canvas.dataset.cameraZoom;
@@ -850,7 +821,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.sideFrames();
       this.npcGreetingMs = undefined;
       this.npcPackingReady = polish && ensureMarketPackingFrames(this);
-      if (this.layered) {
+      if (market) {
         ensureMarketNpcWalkFrames(this);
         ensureMarketGreetingFrames(this);
       }

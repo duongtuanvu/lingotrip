@@ -99,3 +99,5 @@
 - [PR #155](https://github.com/duongtuanvu/lingotrip/pull/155) merged at `50b1f2f`: restored keyboard focus after dialogue. UX08-B25 makes the [Hoa Giấy tutorial station](../phases/ux08/TUTORIAL_STATION_DEFAULT.md) the default while keeping the legacy renderer and fresh airport entry.
 
 - [PR #156](https://github.com/duongtuanvu/lingotrip/pull/156) merged at `04bf552`: all 14 maps now use their tested layered defaults. UX09-B03 adds [six offline cross-map regression cases](../phases/ux09/OFFLINE_DEFAULT_WORLDS.md), without caching API-released lessons.
+
+- [PR #157](https://github.com/duongtuanvu/lingotrip/pull/157) merged at `c1dbce7`: six offline market/Hutong, restaurant and London regression cases. UX09-B04 [aligns Phaser preload with each active renderer](../phases/ux09/LAYERED_PRELOAD.md).
