@@ -1,4 +1,11 @@
 import {
+  chibiSideAtlas,
+  chibiSideFrames,
+  clearSidePilotSegment,
+  sideWalkFrame,
+  sideWalkPilot,
+} from "./chibi-side-walk.ts";
+import {
   designMarketFloor,
   marketFloorActors,
   marketFloorEventPoint,
@@ -201,6 +208,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private point!: Point;
     private surface: ReturnType<typeof worldSurface>;
     private layered = false;
+    private sidePilot = false;
     private marketLayout?: ReturnType<typeof marketFloorPosition>;
 
     private saveMove() {
@@ -396,6 +404,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           else this.load.image(asset.texture, asset.url);
         }
       }
+      if (
+        usesMarketFloor(id, window.location.search) &&
+        sideWalkPilot(window.location.search) &&
+        !this.textures.exists(chibiSideAtlas.key)
+      )
+        this.load.image(chibiSideAtlas.key, chibiSideAtlas.url);
       if (layered && !this.textures.exists(chibiWalkAtlas.key))
         this.load.image(chibiWalkAtlas.key, chibiWalkAtlas.url);
       if (layered && !this.textures.exists(marketNpcWalkAtlas.key))
@@ -436,6 +450,19 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       for (const frame of chibiWalkFrames)
         texture.add(frame.name, 0, frame.x, frame.y, frame.width, frame.height);
     }
+    private sideFrames() {
+      if (!this.sidePilot || !this.textures.exists(chibiSideAtlas.key)) return;
+      const texture = this.textures.get(chibiSideAtlas.key);
+      if (texture.has(chibiSideFrames[0].name)) return;
+      const image = texture.getSourceImage();
+      if (
+        image.width !== chibiSideAtlas.width ||
+        image.height !== chibiSideAtlas.height
+      )
+        return;
+      for (const frame of chibiSideFrames)
+        texture.add(frame.name, 0, frame.x, frame.y, frame.width, frame.height);
+    }
     private updateWalk(
       dx: number,
       dy: number,
@@ -450,11 +477,20 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       );
       const row = chibiWalkRow(this.playerKey, this.walkPose.back);
       const index = this.walkPose.frame;
-      const frame =
-        row !== undefined && index !== undefined
+      const side = this.sidePilot
+        ? sideWalkFrame(this.playerKey, this.walkPose, { x: dx, y: dy })
+        : undefined;
+      const sideTexture = side && this.textures.get(chibiSideAtlas.key);
+      const usingSide = Boolean(side && sideTexture && sideTexture.has(side));
+      const frame = usingSide
+        ? side
+        : row !== undefined && index !== undefined
           ? `${row}:${index}`
           : undefined;
-      const texture = this.textures.get(chibiWalkAtlas.key);
+      const texture =
+        usingSide && sideTexture
+          ? sideTexture
+          : this.textures.get(chibiWalkAtlas.key);
       this.playerBack = this.walkPose.back;
       if (frame && texture.has(frame)) {
         if (
@@ -463,7 +499,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         )
           this.player
             .setTexture(texture.key, frame)
-            .setOrigin(0.5, 0.982)
+            .setOrigin(0.5, usingSide ? chibiSideAtlas.footOrigin : 0.982)
             .setScale(87 / this.player.frame.realHeight);
       } else {
         const idle = this.playerKey + (this.playerBack ? "-back" : "");
@@ -473,7 +509,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const state = this.game.canvas.dataset;
       const sprite = frame && texture.has(frame) ? frame : "idle";
       if (state.playerPose !== sprite) state.playerPose = sprite;
-      state.facing = this.playerBack ? "back" : "front";
+      state.facing = usingSide
+        ? this.walkPose.left
+          ? "side-left"
+          : "side-right"
+        : this.playerBack
+          ? "back"
+          : "front";
     }
     private playerHeight() {
       const frame = this.player.frame;
@@ -507,6 +549,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const restaurant = usesLayeredRestaurant(map.id, window.location.search);
       const exterior = restaurantExterior(map, window.location.search);
       const polish = usesMarketFloor(map.id, window.location.search);
+      this.sidePilot = polish && sideWalkPilot(window.location.search);
+      if (this.sidePilot) this.game.canvas.dataset.walkLab = "side";
+      else delete this.game.canvas.dataset.walkLab;
       this.layered =
         usesLayeredMarket(map.id, window.location.search) || restaurant;
       delete this.game.canvas.dataset.cameraX;
@@ -516,6 +561,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.playerPose;
       this.walkPose = idleWalk;
       this.walkFrames();
+      this.sideFrames();
       this.npcGreetingMs = undefined;
       if (this.layered) {
         ensureMarketNpcWalkFrames(this);
@@ -941,7 +987,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           if (this.layered) hooks.blocked();
           return;
         }
-        this.path = route(this.collision, this.point, goal);
+        this.path =
+          this.sidePilot &&
+          clearSidePilotSegment(this.collision, this.point, goal)
+            ? [goal]
+            : route(this.collision, this.point, goal);
         for (const step of this.path.slice(0, -1)) {
           const wp = this.project(step);
           this.marker.fillStyle(0xf8f5ee, 0.52).fillCircle(wp.x, wp.y, 2.5);
