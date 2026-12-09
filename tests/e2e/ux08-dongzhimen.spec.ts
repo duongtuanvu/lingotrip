@@ -127,5 +127,6 @@ test("station platform keeps the correct save and connects to the city street", 
     await walk(page, isMobile, p);
   await tap(page, isMobile, stationPoint("east-street"), 66);
   await expect(stage).toHaveAttribute("data-world", "dongcheng");
-  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect(stage).toHaveAttribute("data-position", "4.03,5.35");
 });

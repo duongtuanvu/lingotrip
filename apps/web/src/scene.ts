@@ -2164,7 +2164,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.marker.clear();
           if (this.target) {
             const target = this.entity(this.target);
-            if (target && distance(target, this.point) < 1.28) {
+            // Street buildings are larger than the legacy interaction radius.
+            // Complete only once the player reaches their authored doorway.
+            const streetApproach =
+              this.world.id === "dongcheng"
+                ? this.world.navigation?.approaches[this.target]
+                : undefined;
+            if (
+              target &&
+              (streetApproach
+                ? distance(streetApproach, this.point) <= 0.18
+                : distance(target, this.point) < 1.28)
+            ) {
               if (gait)
                 this.updateWalk(0, 0, 0, current.settings.reducedMotion);
               this.finish(target);

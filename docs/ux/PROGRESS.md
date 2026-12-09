@@ -85,3 +85,5 @@
 - [PR #147](https://github.com/duongtuanvu/lingotrip/pull/147) merged at `f49b284`: expanded market defaults. UX08-B19 adds a [tutorial courtyard preview](../phases/ux08/TUTORIAL_COURTYARD.md); existing journey and fallback stay intact.
 
 - [PR #148](https://github.com/duongtuanvu/lingotrip/pull/148) merged at `a7b3b10`: a layered tutorial courtyard preview. UX08-B20 adds the [tutorial station preview](../phases/ux08/TUTORIAL_STATION.md).
+
+- [PR #149](https://github.com/duongtuanvu/lingotrip/pull/149) merged at `fc41a3c`: tutorial station preview and two-way layered tutorial transition. UX08-B21 makes [Dongcheng the default](../phases/ux08/DONGCHENG_STREET.md) while keeping the legacy toggle.

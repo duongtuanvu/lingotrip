@@ -186,7 +186,7 @@ export const dongchengFurniture = createFurnitureRenderer(
 );
 export const usesLayeredDongcheng = (id: string, search: string) =>
   id === "dongcheng" &&
-  new URLSearchParams(search).get("dongcheng") === "layered";
+  new URLSearchParams(search).get("dongcheng") !== "legacy";
 
 const positions: Record<string, Point> = {
   tower: { x: 3.0, y: 1.5 },

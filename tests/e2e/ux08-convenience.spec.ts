@@ -63,7 +63,7 @@ test("street door opens the layered convenience shop; interior door returns to t
 }) => {
   test.setTimeout(48000);
   await seed(page, "dongcheng", convenienceDeparture);
-  await page.goto("/");
+  await page.goto("/?dongcheng=legacy");
   const canvas = stage(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   const outer = worldById.get("dongcheng")!,
