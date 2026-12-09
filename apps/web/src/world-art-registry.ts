@@ -12,7 +12,8 @@ type Art = Readonly<{
   source:
     | "existing-project-asset"
     | "original-ux-vector"
-    | "original-polish-raster";
+    | "original-polish-raster"
+    | "original-polish-sign";
 }>;
 
 function asset(
@@ -211,8 +212,37 @@ const marketHutongArch = Object.freeze({
   contact: "approach",
 } as const satisfies Art & { url: string });
 
+const streetPlanter = Object.freeze({
+  ...marketShelfCutout("street-planter", 53, "equipment"),
+  origin: [0.5, 0.84],
+  interaction: "none",
+} as const satisfies Art & { url: string });
+const streetBike = Object.freeze({
+  ...marketShelfCutout("utility-bike", 71, "equipment"),
+  origin: [0.5, 0.9],
+  interaction: "none",
+} as const satisfies Art & { url: string });
+const deliveryCart = Object.freeze({
+  ...marketShelfCutout("delivery-cart", 58, "equipment"),
+  origin: [0.5, 0.86],
+  interaction: "none",
+} as const satisfies Art & { url: string });
+const produceWoodSign = Object.freeze({
+  ...marketShelfCutout("produce-sign", 69, "sign"),
+  texture: "market-produce-wood-sign-v1",
+  url: "/art/market/produce-sign-v1.svg",
+  contact: "approach",
+  origin: [0.5, 0.94],
+  source: "original-polish-sign",
+} as const satisfies Art & { url: string });
+
 export const marketFloorRaster = Object.freeze({
   produce1: marketProduceDisplay,
+  "produce-sign": produceWoodSign,
+  "market-west-planter-north": streetPlanter,
+  "market-east-planter": streetPlanter,
+  "market-street-bike": streetBike,
+  "market-delivery-cart": deliveryCart,
   "back-hutong": marketHutongArch,
   "market-north-front-west": marketStreetFront,
   "market-north-front-east": marketStreetFront,

@@ -56,6 +56,13 @@ export const marketStreetEdge: readonly Entity[] = [
   ),
 ];
 
+export const marketStreetFurnishings: readonly Entity[] = [
+  { id: "market-west-planter-north", kind: "fence", x: 0.43, y: 4.9 },
+  { id: "market-east-planter", kind: "fence", x: 21.55, y: 12.3 },
+  { id: "market-street-bike", kind: "fence", x: 0.5, y: 12.0 },
+  { id: "market-delivery-cart", kind: "fence", x: 20.45, y: 15.15 },
+];
+
 const edgeFootprints = Object.fromEntries(
   marketStreetEdge.map(({ id, kind }) => [
     id,
@@ -67,6 +74,10 @@ const edgeFootprints = Object.fromEntries(
 
 const footprints = {
   ...edgeFootprints,
+  "market-west-planter-north": { halfX: 0.34, halfY: 0.28 },
+  "market-east-planter": { halfX: 0.34, halfY: 0.28 },
+  "market-street-bike": { halfX: 0.22, halfY: 0.48 },
+  "market-delivery-cart": { halfX: 0.38, halfY: 0.42 },
   produce1: { halfX: 1.05, halfY: 0.55 },
   produce2: { halfX: 1.05, halfY: 0.55 },
   "fruit-crate": { halfX: 0.35, halfY: 0.31 },
@@ -128,6 +139,7 @@ export function designMarketFloor(base: World): World {
         })),
         ...serviceFixtures.map((e) => ({ ...e })),
         ...marketStreetEdge.map((e) => ({ ...e })),
+        ...marketStreetFurnishings.map((e) => ({ ...e })),
       ],
     },
     [playable],

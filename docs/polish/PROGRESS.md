@@ -22,3 +22,5 @@
 - POLISH03-B05 · `feature/polish03-b05-market-fixture-finish`: textured canopy, open tasting desk and low storage; the canopy contributes visually opaque hit-blocking only where the sprite has pixels. Keep open gaps and old asset fallback. Actual event and order tests cover the expanded layout.
 - POLISH03-B05 verified merged: [PR #97](https://github.com/duongtuanvu/lingotrip/pull/97), main `2c17ce4c571644b0981ce19d7cd262367f6d20c6`.
 - POLISH04-B01 · `feature/polish04-b01-hutong-market-edge`: covered the old green margin with street-connected stone planes; added a closed-front hutong facade, low north plinth and a real arch at the existing Hutong portal. The northern aisle stays explorable. Rest of neighborhood / signage still to do.
+- POLISH04-B01 verified merged: [PR #98](https://github.com/duongtuanvu/lingotrip/pull/98), main `795eb86d8ab5a4ca297da04f86a342f4775c5d10`.
+- POLISH04-B02 · `feature/polish04-b02-market-streetscape`: added side/apron detail, planted boxes, a street bike, delivery cart, and actual `蔬果区` sign replacing the generic arrow. Default and earlier preview remain unchanged.

@@ -132,6 +132,31 @@ export function paintLayeredMarket(
     strip(-4, -4, world.width + 4, 2, 0xaaa596);
     strip(-2.6, 1.6, 1.25, world.height + 4, 0xc7bba4);
     strip(-3.5, 8.4, 3, 11.35, 0xd3c6ae);
+    strip(
+      world.width - 0.45,
+      1.4,
+      world.width + 2.3,
+      world.height + 2.3,
+      0xc1b299,
+    );
+    strip(
+      -0.55,
+      world.height - 0.44,
+      world.width + 0.9,
+      world.height + 1.35,
+      0xcab99e,
+    );
+    // A lighter gutter divides outside traffic from the apron. It is
+    // decorative, not an additional explorable area.
+    strip(
+      world.width + 1.85,
+      0.4,
+      world.width + 2.06,
+      world.height + 2.3,
+      0x9c917e,
+    );
+    strip(-2.33, 2.2, -2.15, 8.4, 0xa29885);
+    strip(-2.33, 11.35, -2.15, world.height + 3, 0xa29885);
     // The raised plinth makes the north limit visible between the short
     // brick panels: this is a service edge, not an invisible walking exit.
     const curb = scene.add.graphics().setDepth(-14);

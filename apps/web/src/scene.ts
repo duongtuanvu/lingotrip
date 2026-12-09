@@ -386,9 +386,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           if (!this.textures.exists(k) && !art.includes(k))
             this.load.svg(k, "/art/" + k + ".svg");
       if (usesMarketFloor(id, window.location.search))
-        for (const asset of new Set(Object.values(marketFloorRaster)))
-          if (!this.textures.exists(asset.texture))
-            this.load.image(asset.texture, asset.url);
+        for (const asset of new Set(Object.values(marketFloorRaster))) {
+          if (this.textures.exists(asset.texture)) continue;
+          if (asset.url.endsWith(".svg"))
+            this.load.svg(asset.texture, asset.url);
+          else this.load.image(asset.texture, asset.url);
+        }
       if (layered && !this.textures.exists(chibiWalkAtlas.key))
         this.load.image(chibiWalkAtlas.key, chibiWalkAtlas.url);
       if (layered && !this.textures.exists(marketNpcWalkAtlas.key))

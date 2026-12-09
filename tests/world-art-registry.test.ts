@@ -102,3 +102,24 @@ test("polished fruit and vegetable shelves keep individual learning hits and the
     assert.ok(webp.length < 16 * 1024);
   }
 });
+
+test("the Chinese market sign has explicit SVG dimensions and keeps its old approach", async () => {
+  const world = designMarketFloor(worldById.get("market")!);
+  const art = marketArtForEntity("produce-sign", true)!;
+  assert.equal(art.category, "sign");
+  assert.equal(art.contact, "approach");
+  assert.ok(world.navigation?.approaches["produce-sign"]);
+  const svg = await readFile(
+    new URL(
+      "../apps/web/public/art/market/produce-sign-v1.svg",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  assert.match(
+    svg,
+    /<svg[^>]+width="137"[^>]+height="124"[^>]+viewBox="0 0 137 124"/,
+  );
+  assert.match(svg, /<title>蔬果区<\/title>/);
+  assert.ok(svg.match(/scale\(\.034,-\.034\)/g)?.length === 3);
+});
