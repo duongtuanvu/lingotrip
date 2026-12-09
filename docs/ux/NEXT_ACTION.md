@@ -1,6 +1,6 @@
 # Next eligible batches
 
-- HUD is shared by all 14 maps. Thirteen now have layered defaults: airport, Dongzhimen, hotel, restaurant, convenience, Hutong, market, London café, London Tube, Đông Thành, Bắc Hải, Palace and the tutorial courtyard. Keep their explicit legacy options and existing authored IDs.
-- Complete the tutorial station default rollout (UX08-B25) while keeping both courtyard renderers interoperable. A fresh guest still starts at the Beijing airport.
-- UX09 baseline [measured the market on Chromium](PERFORMANCE_REPORT.md). Continue focused accessibility, mobile device verification and sustained memory/performance checks. Playwright 375px is emulation, not Safari or an iPhone. Downloaded Playwright WebKit 2215 cannot launch on the current host due to missing GTK4/WPE libraries; do not count it as verified.
-- RPG remains paused at #68. Do not resume until UX acceptance criteria are met. No Life Simulation runtime or production deployment.
+- All 14 existing maps now use their layered world layouts by default; the shared HUD remains, and renderer-specific legacy parameters and authored IDs remain supported. Players starting a fresh Beijing journey still enter at the airport.
+- UX09 is not complete. Market benchmark and keyboard/dialogue focus checks are recorded in [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md) and [GAMEPLAY_ACCESSIBILITY.md](../phases/ux09/GAMEPLAY_ACCESSIBILITY.md). Continue a consolidated regression on default worlds, review initial JS payload and cold loading, and measure longer sessions/device FPS before calling production quality complete.
+- Desktop Chromium and 320/375px emulated touch are not Safari, WebKit or an iPhone. Playwright WebKit 2215 cannot launch on the current host because GTK4/WPE libraries are missing; repeat on a supported host and run actual-device checks. Do not count either as verified until they run.
+- Keep RPG paused at #68 until UX acceptance criteria are met. No Life Simulation runtime or production deployment.

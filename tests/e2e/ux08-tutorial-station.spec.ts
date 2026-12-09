@@ -12,8 +12,9 @@ const stage = (page: Page) =>
   page.getByRole("region", { name: "Thế giới trò chơi" });
 const canvas = (page: Page) => stage(page).locator("canvas");
 async function input(page: Page, mobile: boolean, p: Point, lift = 0) {
-  const c = canvas(page),
-    r = (await c.boundingBox())!,
+  const c = canvas(page);
+  await c.scrollIntoViewIfNeeded();
+  const r = (await c.boundingBox())!,
     a = layerProject(p);
   const read = async (n: string) =>
     Number(await c.getAttribute("data-camera-" + n));
@@ -71,7 +72,7 @@ test("layered tutorial station supports walking, ticket-counter learning, guide 
 }) => {
   test.setTimeout(60_000);
   await seed(page, "station", { x: 4.08, y: 4.4 });
-  await page.goto("/?tutorial=legacy&tutorialStation=layered");
+  await page.goto("/?tutorial=legacy");
   await ready(page, "station", "layered");
   await walk(page, isMobile, { x: 3.7, y: 4.5 });
   const out = process.env.TUTORIAL_STATION_EVIDENCE;
@@ -108,7 +109,7 @@ test("legacy courtyard enters layered station, restores the landing and departs 
 }) => {
   test.setTimeout(60_000);
   await seed(page, "courtyard");
-  await page.goto("/?tutorial=legacy&tutorialStation=layered");
+  await page.goto("/?tutorial=legacy");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "perspective");
   await stage(page)
     .getByRole("button", { name: "Tương tác quanh đây" })
@@ -125,24 +126,67 @@ test("legacy courtyard enters layered station, restores the landing and departs 
     timeout: 11000,
   });
   await ready(page, "pek-arrivals", "layered");
+  await expect(stage(page)).toHaveAttribute("data-position", "8.00,8.00");
 });
 
-test("tutorial station remains on the existing renderer without the preview flag", async ({
+test("station saves remain playable offline and the explicit legacy renderer remains available", async ({
   page,
+  isMobile,
 }) => {
+  test.setTimeout(55_000);
   await seed(page, "station");
   await page.goto("/");
+  await ready(page, "station", "layered");
+  await expect(stage(page)).toHaveAttribute("data-position", "5.60,7.70");
+  await walk(page, isMobile, { x: 5.5, y: 5 });
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await ready(page, "station", "layered");
+  const beforeOffline = (await stage(page).getAttribute("data-position"))!;
+  const [savedX, savedY] = beforeOffline.split(",").map(Number);
+  expect(Math.hypot(savedX - 5.5, savedY - 5)).toBeLessThan(0.18);
+  await page.context().setOffline(true);
+  await page.reload();
+  await ready(page, "station", "layered");
+  await expect(stage(page)).toHaveAttribute("data-position", beforeOffline);
+  const out = process.env.TUTORIAL_STATION_EVIDENCE;
+  if (out)
+    await page.screenshot({
+      path: `${out}/${isMobile ? "375" : "desktop"}-tutorial-station-offline.jpg`,
+      type: "jpeg",
+      quality: 85,
+    });
+  await page.context().setOffline(false);
+  await page.goto("/?tutorialStation=layered");
+  await ready(page, "station", "layered");
+  await page.goto("/?tutorialStation=legacy");
   await expect(stage(page)).toHaveAttribute("data-world", "station");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "perspective");
+  await expect(stage(page)).toHaveAttribute("data-position", "5.60,7.70");
+});
+test("fresh guests still begin at the Beijing airport", async ({ page }) => {
+  await page.goto("/");
+  await ready(page, "pek-arrivals", "layered");
+  await expect(stage(page)).toHaveAttribute("data-position", "8.00,8.00");
 });
 
-test("both layered tutorial maps preserve the physical round trip", async ({ page, isMobile }) => {
+test("both layered tutorial maps preserve the physical round trip", async ({
+  page,
+  isMobile,
+}) => {
   test.setTimeout(45_000);
   await seed(page, "courtyard", { x: 6.45, y: 4.74 });
-  await page.goto("/?tutorial=layered&tutorialStation=layered");
+  await page.goto("/");
   await ready(page, "courtyard", "layered");
   const courtyard = tutorialCourtyard(worldById.get("courtyard")!);
-  const stationDoor = courtyard.entities.find((entity) => entity.id === "station-door")!;
+  const stationDoor = courtyard.entities.find(
+    (entity) => entity.id === "station-door",
+  )!;
   await input(page, isMobile, stationDoor, 35);
   await ready(page, "station", "layered");
   await expect(stage(page)).toHaveAttribute("data-position", "2.10,7.55");

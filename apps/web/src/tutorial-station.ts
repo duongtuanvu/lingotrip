@@ -152,7 +152,7 @@ export const tutorialStationFurniture = createFurnitureRenderer(
 );
 export const usesLayeredTutorialStation = (id: string, query: string) =>
   id === "station" &&
-  new URLSearchParams(query).get("tutorialStation") === "layered";
+  new URLSearchParams(query).get("tutorialStation") !== "legacy";
 export const tutorialStationEntry = { x: 2.1, y: 7.55 };
 
 export function tutorialStationArrival(

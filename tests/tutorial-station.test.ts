@@ -38,20 +38,42 @@ test("tutorial station keeps every original entity and connects the whole concou
     );
   }
 });
-test("only the tutorial is opted in and old saved coordinates migrate without changing profiles", () => {
+test("tutorial station is the default and old saved coordinates remain compatible", () => {
   const base = worldById.get("station")!;
   const query = "?tutorialStation=layered";
   assert.ok(usesLayeredTutorialStation("station", query));
   assert.equal(usesLayeredTutorialStation("dongzhimen", query), false);
-  assert.equal(usesLayeredTutorialStation("station", ""), false);
+  assert.ok(usesLayeredTutorialStation("station", ""));
+  assert.equal(
+    usesLayeredTutorialStation("station", "?tutorialStation=legacy"),
+    false,
+  );
   assert.deepEqual(
     tutorialStationArrival("courtyard", "station-door", "station", query),
     tutorialStation(base).spawn,
   );
-  assert.equal(
+  assert.deepEqual(
     tutorialStationArrival("courtyard", "station-door", "station", ""),
+    tutorialStation(base).spawn,
+  );
+  assert.equal(
+    tutorialStationArrival(
+      "courtyard",
+      "station-door",
+      "station",
+      "?tutorialStation=legacy",
+    ),
     undefined,
   );
+  const onlyLayered = { x: 5.5, y: 5 };
+  assert.ok(!canStand(base, onlyLayered));
+  assert.ok(canStand(tutorialStation(base), onlyLayered));
+  assert.deepEqual(browserSavePosition(base, onlyLayered, ""), onlyLayered);
+  assert.deepEqual(
+    browserSavePosition(base, onlyLayered, "?tutorialStation=legacy"),
+    base.spawn,
+  );
+  assert.deepEqual(browserSavePosition(base, base.spawn, ""), base.spawn);
   assert.equal(browserSavePosition(base, { x: -1, y: 4 }, query), null);
   const blocked = { x: 2.65, y: 2.22 };
   const recovered = browserSavePosition(base, blocked, query);

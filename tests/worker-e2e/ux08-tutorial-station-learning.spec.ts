@@ -49,13 +49,43 @@ const ready = async (page: Page, id: string, renderer: string) => {
   await expect(canvas(page)).toHaveAttribute("data-camera-zoom", /\d/);
 };
 
-test("ticket counter loads its existing Mandarin content from the Worker on the layered map", async ({
+test("ticket counter loads its existing Mandarin content from the Worker on the default map, approaching from off the anchor", async ({
   page,
   isMobile,
 }) => {
   await seed(page, "station", { x: 3.7, y: 4.5 });
-  await page.goto("/?tutorialStation=layered");
+  // Chromium's test host may not have a Mandarin OS voice; intercept only its
+  // speech-engine boundary, not the Worker content, app controls or audio asset.
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      value: class {
+        constructor(public text: string) {}
+      },
+    });
+    Object.defineProperty(window, "speechSynthesis", {
+      value: {
+        getVoices: () => [
+          {
+            lang: "zh-CN",
+            localService: true,
+            default: true,
+            name: "Test Mandarin",
+          },
+        ],
+        speak: (u: SpeechSynthesisUtterance) => {
+          document.body.dataset.stationSpeech = JSON.stringify({
+            text: u.text,
+            lang: u.lang,
+            rate: u.rate,
+          });
+        },
+        cancel: () => {},
+      },
+    });
+  });
+  await page.goto("/");
   await ready(page, "station", "layered");
+  await expect(stage(page)).toHaveAttribute("data-position", "3.70,4.50");
   const data = page.waitForResponse(
     (r) =>
       r.ok() &&
@@ -69,16 +99,22 @@ test("ticket counter loads its existing Mandarin content from the Worker on the 
   await data;
   const dialog = page.getByRole("dialog", { name: "Quầy vé tàu hỏa" });
   await expect(dialog).toBeVisible();
+  await expect(stage(page)).toHaveAttribute("data-position", "3.30,2.87");
   const card = dialog.getByRole("region", { name: "Thẻ từ đã xuất bản" });
   await expect(card.getByText("火车", { exact: true })).toBeVisible();
-  await expect(
-    card.getByRole("button", { name: "Phát Bản đọc chuẩn" }),
-  ).toBeEnabled();
+  await card.getByRole("button", { name: "Phát Bản đọc chuẩn" }).click();
+  await expect
+    .poll(() =>
+      card.locator("audio").evaluate((el: HTMLAudioElement) => el.duration),
+    )
+    .toBeGreaterThan(0.1);
   await dialog
     .getByRole("combobox", { name: /Từ tại điểm này/ })
     .selectOption("public-ticket-office");
   await expect(card.getByText("售票处", { exact: true })).toBeVisible();
-  await expect(
-    card.getByRole("button", { name: "Nghe từ", exact: true }),
-  ).toBeEnabled();
+  await card.getByRole("button", { name: "Nghe từ", exact: true }).click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-station-speech",
+    JSON.stringify({ text: "售票处", lang: "zh-CN", rate: 1 }),
+  );
 });
