@@ -31,3 +31,7 @@ Re-run: six Chromium cases PASS, three on desktop and three on emulated 375 px. 
 ## UX05-B04 — collectible vouchers and ownership
 
 Four browser cases on the layered market passed in Chromium desktop and 375 px emulation. The player collects both vouchers from the correct counters across reload, keeps exactly one of each, and receives one reward. The ownership scenario rejects the blue-ribbon lookalike, then accepts the red-ribbon bag after inspecting both candidates and reloading. Typecheck, lint and format pass. These checks use the accessible interaction list to approach the real in-world targets; direct mouse/touch is covered separately for other layered objects and the gate remains a dedicated check. Test/documentation changes only.
+
+## UX05-B05 — direct physical market gate
+
+Two Chromium cases passed: click on desktop and touch on 375px emulation hit the gate roof rather than a list option or floating badge, transition to Hutong, switch back to the legacy renderer, and resume there after reload. The market's original Hutong connection is already represented by the authored gate asset. This is a direct visual interaction check, not evidence that every legacy exit elsewhere is migrated. Tests/docs only; the market remains opt-in.

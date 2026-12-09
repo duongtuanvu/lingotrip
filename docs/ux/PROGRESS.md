@@ -30,3 +30,5 @@
 - UX05-B03: repaired three event actor placements that overlapped furniture or the market attendant in the layered layout; all three full chains rechecked.
 - UX05-B03 [PR #81](https://github.com/duongtuanvu/lingotrip/pull/81) merged at `c1eea720bc12be989b7cf96339a5944e7448a8a8`: 139 unit, 124 Chromium browser, 124 Worker browser and local D1 passed.
 - UX05-B04: verify two distinct vouchers and ownership of the correct bag on the layered scene after reload.
+- UX05-B04 [PR #82](https://github.com/duongtuanvu/lingotrip/pull/82) merged at `3c719e66617dcad8c2dc83c7cbc61845ada9bab8`: four browser cases on collectible vouchers and ownership passed; runtime unchanged.
+- UX05-B05: direct clicks and taps on the actual gate art open Hutong and preserve the transition on reload.
