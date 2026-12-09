@@ -71,3 +71,5 @@
 - [PR #136](https://github.com/duongtuanvu/lingotrip/pull/136) merged at `a0af882`: London café preview preserves Sam and the route to the Tube. UX08-B11 adds a tested [London Tube preview](../phases/ux08/LONDON_TUBE_PLATFORM.md); both London maps retain legacy defaults pending separate verification.
 
 - [PR #140](https://github.com/duongtuanvu/lingotrip/pull/140) merged at `6df82d3`: PEK defaults with local save recovery and authored first-day quest verification. [PR #141](https://github.com/duongtuanvu/lingotrip/pull/141) at `f4ab486`: London Tube defaults; save and two-way café journey verified. UX08-B12 adds the [Hutong preview](../phases/ux08/HUTONG_LANE.md) while retaining its legacy default.
+
+- [PR #142](https://github.com/duongtuanvu/lingotrip/pull/142) merged at `749e210`: Hutong preview. UX08-B13 adds [Dongcheng street preview](../phases/ux08/DONGCHENG_STREET.md), preserving all six destinations.
