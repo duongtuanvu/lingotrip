@@ -18,7 +18,10 @@ import {
   restaurantServiceAt,
   usesLayeredRestaurant,
 } from "./restaurant-interior.ts";
-import { marketTextureNames } from "./world-art-registry.ts";
+import {
+  marketProduceDisplay,
+  marketTextureNames,
+} from "./world-art-registry.ts";
 import {
   followLayerCamera,
   layerCamera,
@@ -385,6 +388,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         for (const k of marketTextureNames())
           if (!this.textures.exists(k) && !art.includes(k))
             this.load.svg(k, "/art/" + k + ".svg");
+      if (
+        usesMarketFloor(id, window.location.search) &&
+        !this.textures.exists(marketProduceDisplay.texture)
+      )
+        this.load.image(marketProduceDisplay.texture, marketProduceDisplay.url);
       if (layered && !this.textures.exists(chibiWalkAtlas.key))
         this.load.image(chibiWalkAtlas.key, chibiWalkAtlas.url);
       if (layered && !this.textures.exists(marketNpcWalkAtlas.key))
@@ -512,6 +520,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
       delete this.game.canvas.dataset.marketAttendantPose;
       delete this.game.canvas.dataset.frontStallDepth;
+      delete this.game.canvas.dataset.marketProduceTexture;
       this.surface =
         !this.layered && this.textures.exists(texture)
           ? worldSurface(map.id)
@@ -641,7 +650,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             ? entity.look
             : entity.kind;
         const urban = modernTheme(this.world.theme);
-        const layeredProp = this.layered && marketProp(entity.id, polish);
+        const previewProp = this.layered && marketProp(entity.id, polish);
+        const layeredProp =
+          previewProp && !this.textures.exists(previewProp.texture)
+            ? marketProp(entity.id)
+            : previewProp;
         const door =
           isRestaurantDoor(map.id, entity.id, window.location.search) &&
           this.textures.exists(restaurantDoor.key);
@@ -717,8 +730,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 : 19,
           -12,
         );
-        if (this.layered && entity.id === "produce1")
+        if (this.layered && entity.id === "produce1") {
           this.game.canvas.dataset.frontStallDepth = sprite.depth.toFixed(1);
+          if (polish)
+            this.game.canvas.dataset.marketProduceTexture = sprite.texture.key;
+        }
         if (
           this.layered &&
           !actionable(entity) &&
