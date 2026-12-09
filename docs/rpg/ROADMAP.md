@@ -1,5 +1,8 @@
 # Lộ trình RPG00–RPG16
 
+> RPG tạm dừng để triển khai [UX00–UX09](../ux/MASTER_PLAN.md). Điểm nối: RPG06-B02, [PR #68](https://github.com/duongtuanvu/lingotrip/pull/68), merge `f05c749d36f5f5505f68b046bfcf0d605719744a`. RPG06-B03 chưa triển khai, chỉ có nhánh. Không khởi động lại trước nghiệm thu UX.
+
+
 Đây là các mốc có thể kiểm chứng, không phải tuyên bố hoàn thành. Tách sub-batch khi cần; tất cả nhánh đều từ main và PR về main.
 
 | Pha | Phụ thuộc chính | Nghiệm thu |

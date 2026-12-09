@@ -1,5 +1,8 @@
 # LingoTrip — kế hoạch phát triển RPG
 
+> RPG tạm dừng để triển khai [UX00–UX09](../ux/MASTER_PLAN.md). Điểm nối: RPG06-B02, [PR #68](https://github.com/duongtuanvu/lingotrip/pull/68), merge `f05c749d36f5f5505f68b046bfcf0d605719744a`. RPG06-B03 chưa triển khai, chỉ có nhánh. Không khởi động lại trước nghiệm thu UX.
+
+
 LingoTrip là RPG du lịch, nơi ngoại ngữ giúp người chơi kết bạn, xử lý tình huống và giải bí mật. Tham khảo nhịp sinh hoạt, lựa chọn và thế giới phản hồi của các RPG khác, không sao chép tài sản, nhân vật, hội thoại hoặc bản đồ. Bắt đầu với Bắc Kinh và một lát cắt ở chợ; tiếp tục giữ tuyến London và dữ liệu của hai tuyến độc lập.
 
 ## Cam kết xuyên suốt

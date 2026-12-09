@@ -1,0 +1,2 @@
+# Map design
+Use traversable lanes around fixed footprints, safe entrances and approaches. Mark unreachable decor visually. Market pilot: Hutong entrance connects to two aisles and a cross aisle, fruit/seasonal and vegetable/greens on opposing sides, dry goods and aromatics near packing/scale, storage behind—not blocking—the counter. Retain existing shelf IDs, Sun, helper, dynamic events and generated-order anchors. Dry-run every approach from entry and the next step in each route. Begin with existing anchors for compatibility, then version layout if coordinates must change.

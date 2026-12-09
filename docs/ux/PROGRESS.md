@@ -1,0 +1,5 @@
+# UX progress
+- Prior UI shell improvement [PR #69](https://github.com/duongtuanvu/lingotrip/pull/69) merged at `39faa14358fe59ecc6304806b8d812f3bd90e25c`, local 125 unit / 92 Chromium browser / 124 Worker browser + D1 passed; not a layered renderer or UX07 completion.
+- RPG06-B02 [PR #68](https://github.com/duongtuanvu/lingotrip/pull/68) is the last RPG merge, `f05c749d36f5f5505f68b046bfcf0d605719744a`. Existing B03 branch has no authored implementation to merge at transition. RPG stays paused.
+- UX00: source audit and baseline measured; branch `feature/ux00-world-design-audit`. Legacy gameplay remains active.
+- UX01–UX09 are not complete; see [next action](NEXT_ACTION.md).

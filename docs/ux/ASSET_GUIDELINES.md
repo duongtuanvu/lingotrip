@@ -1,0 +1,2 @@
+# Asset guidelines
+For each asset record ID, category, source/license, texture/viewBox, pixels per world unit, anchor, visual size, footprint, interaction radius, depth and optional variants/animations. Keep source + optimized version. Reuse modern chibi sprites and soft shadows when compatible. Rebuild critical foreground architecture, produce baskets, accurate shelves, scales, counters and real doors. A roof, wall or tree specifies its ground contact independent of the visible crown. No runtime asset generation dependency; no unlicensed imports.

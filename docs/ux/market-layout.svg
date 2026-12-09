@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="470" viewBox="0 0 720 470" role="img" aria-labelledby="title">
+<title id="title">Concept diagram for market lanes and existing ID groups</title><rect width="720" height="470" fill="#fff9ed"/>
+<g font-family="system-ui,sans-serif" fill="#153840"><text x="32" y="38" font-size="24" font-weight="700">Chợ khu phố · sơ đồ bố cục dự kiến</text><text x="32" y="62" font-size="14">Phác thảo từ trên xuống, không phải ảnh gameplay</text></g>
+<g fill="none" stroke="#b8dcd1" stroke-width="34" stroke-linecap="round">
+<path d="M50 220H670M224 95V390M483 95V390M224 110H483M224 383H483"/></g>
+<g fill="#fff" stroke="#c5976a" stroke-width="2">
+<rect x="44" y="104" width="141" height="80" rx="10"/><rect x="268" y="132" width="172" height="50" rx="10"/><rect x="525" y="104" width="146" height="80" rx="10"/>
+<rect x="44" y="257" width="141" height="96" rx="10"/><rect x="268" y="257" width="172" height="92" rx="10"/><rect x="525" y="257" width="146" height="96" rx="10"/></g>
+<g font-family="system-ui,sans-serif" fill="#183940" font-size="15">
+<text x="57" y="135">Trái cây</text><text x="57" y="159">Tôn Mỹ</text><text x="280" y="164">Trái cây theo mùa</text><text x="539" y="135">Rau củ</text><text x="539" y="159">Rau lá</text>
+<text x="57" y="291">Đồ khô</text><text x="57" y="317">Hành, gừng, tỏi</text><text x="280" y="290">Cân và thanh toán</text><text x="280" y="317">Bàn đóng gói</text><text x="540" y="291">Kho sau sạp</text><text x="540" y="317">Lối nhân viên</text>
+<text x="33" y="225" font-weight="700">Hutong →</text><text x="284" y="225" font-weight="700">Lối ngang chính</text><text x="29" y="422">Màu xanh: lối đi nối nhau. Ô trắng: vùng có vật cản hoặc điểm đứng cạnh quầy.</text></g></svg>

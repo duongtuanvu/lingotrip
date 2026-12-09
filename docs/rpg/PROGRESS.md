@@ -1,5 +1,8 @@
 # Tiến độ RPG
 
+> RPG tạm dừng để triển khai [UX00–UX09](../ux/MASTER_PLAN.md). Điểm nối: RPG06-B02, [PR #68](https://github.com/duongtuanvu/lingotrip/pull/68), merge `f05c749d36f5f5505f68b046bfcf0d605719744a`. RPG06-B03 chưa triển khai, chỉ có nhánh. Không khởi động lại trước nghiệm thu UX.
+
+
 | Phase / batch | Trạng thái | Phụ thuộc | Nhánh | Kiểm thử / merge |
 | --- | --- | --- | --- | --- |
 | RPG00 / baseline | MERGED | Main mới nhất, hồi quy Cố Cung [PR #37](https://github.com/duongtuanvu/lingotrip/pull/37) cần CI xanh trước khi coi baseline sạch | `feature/rpg00-baseline-audit` | [PR #38](https://github.com/duongtuanvu/lingotrip/pull/38) · commit audit `e9e6c3d`; xem [test](../phases/rpg00/TEST_REPORT.md), [CI baseline](https://github.com/duongtuanvu/lingotrip/actions/runs/48047331605) và trạng thái thực tế trên GitHub. Đã vào main tại `d206e24`; xem [bản merge](https://github.com/duongtuanvu/lingotrip/commit/d206e243f755a6787625cbf6c7876f661adf7f3f). |
@@ -32,7 +35,8 @@
 | RPG05 / B19 | MERGED | RPG05-B18 đã merge | `feature/rpg05-b19-dropped-delivery-slip` | [PR #65](https://github.com/duongtuanvu/lingotrip/pull/65), merge `dcc6a5d`, 118 unit / 78 Playwright / 124 Worker Playwright và D1 local đạt. |
 | RPG05 / B20 | MERGED | RPG05-B19 đã merge | `feature/rpg05-b20-market-event-chains` | [PR #66](https://github.com/duongtuanvu/lingotrip/pull/66), merge `94b5fab`, 10 tình huống và 3 chuỗi; 120 unit / 86 Playwright / 124 Worker Playwright và D1 local đạt. |
 | RPG06 / B01 | MERGED | RPG05-B20 đã merge; dừng mở rộng sự kiện theo yêu cầu | `feature/rpg06-b01-scheduled-market-attendant` | [PR #67](https://github.com/duongtuanvu/lingotrip/pull/67), merge `3f679a5`: 123 unit / 88 Playwright / 124 Worker Playwright, D1 local đạt. |
-| RPG06 / B02 | TESTING | RPG06-B01 đã merge | `feature/rpg06-b02-persistent-npc-schedules` | Lưu lịch và vị trí trên thiết bị, khôi phục sau reload hoặc quay lại chợ. |
+| RPG06 / B02 | MERGED | RPG06-B01 đã merge | `feature/rpg06-b02-persistent-npc-schedules` | [PR #68](https://github.com/duongtuanvu/lingotrip/pull/68), merge `f05c749`: 125 unit / 90 Playwright / 124 Worker Playwright và D1 local đạt. |
+| RPG06 / B03 | PLANNED | RPG06-B02 đã merge | `feature/rpg06-b03-npc-roster-and-accessibility` | Thêm lịch cho NPC khác, kiểm bảo đảm NPC nhiệm vụ chính luôn gặp được. |
 | RPG05 / các batch sau đến RPG16 | NOT_STARTED | Theo [lộ trình](ROADMAP.md) | Tách từ main ở từng batch | Chưa triển khai. |
 
 Các trạng thái: NOT_STARTED → PLANNED → IN_PROGRESS → TESTING → PR_OPEN → MERGED → COMPLETED; BLOCKED khi thiếu điều kiện. Links/commit sau khi PR tạo được cập nhật ở phần mô tả PR hoặc batch tiếp theo; không dùng SHA tự tham chiếu trong chính commit. Không coi 63 bài unit hay tài liệu là bằng chứng RPG01 đã hoạt động.
