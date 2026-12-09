@@ -1,3 +1,5 @@
+import followups from "../../../content/events/beijing/market-followups.json" with { type: "json" };
+import { marketEventQuestions } from "../../../packages/language/market-event-questions.ts";
 import droppedSlip from "../../../content/events/beijing/market-dropped-slip.json" with { type: "json" };
 import tasting from "../../../content/events/beijing/market-tasting.json" with { type: "json" };
 import mixedLabels from "../../../content/events/beijing/market-mixed-labels.json" with { type: "json" };
@@ -13,11 +15,25 @@ import type { Entity } from "../../../packages/core/world.ts";
 
 const resources = {
   assets: new Set(["tasting-card", "paper-bag"]),
-  items: new Set(["delivery-slip-receipt"]),
-  exercises: new Set([marketParcelQuestion.id]),
+  items: new Set(["delivery-slip-receipt", "market-thanks-postcard"]),
+  exercises: new Set(marketEventQuestions.keys()),
 };
 type Save = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-type Content = typeof tasting | typeof mixedLabels | typeof droppedSlip;
+type Note = { id: string; label: string; message: string };
+type Content = {
+  id: string;
+  trigger: string;
+  note: Note;
+  extraNotes?: readonly Note[];
+  title?: string;
+  startMessage?: string;
+  handoff?: string;
+  handoffMessage?: string;
+  question?: string;
+  questionActor?: string;
+  cursorMessages?: Record<string, string | undefined>;
+  hints?: Record<string, string | undefined>;
+};
 type Grant = (item: string, count: number, effectId: string) => boolean;
 type Run = ReturnType<typeof worldEventRun>;
 
@@ -29,12 +45,23 @@ function program(
   session: string,
   instance: string,
   key: string,
-  grant?: Grant,
+  grant: Grant | undefined,
+  knownFlags: ReadonlySet<string>,
 ) {
   let run: Run | undefined;
   let tick = 0;
   let durable = Boolean(storage);
-  let completedHandoff = false;
+  let notice: { point: string; message: string } | undefined;
+  const notes = new Map(
+    [content.note, ...(content.extraNotes ?? [])].map((note) => [
+      note.id,
+      note,
+    ]),
+  );
+  const questionSpec = content.question
+    ? marketEventQuestions.get(content.question)
+    : undefined;
+  const title = content.title ?? content.note.label;
 
   function apply(
     action: NonNullable<ReturnType<Run["view"]>["effect"]>["action"],
@@ -48,7 +75,7 @@ function program(
           (Boolean(registry.get(row.id)) ||
             registry.spawn({
               ...row,
-              label: content.note.label,
+              label: notes.get(row.id)?.label ?? content.note.label,
               visible: true,
               interactive: true,
               solid: false,
@@ -70,7 +97,7 @@ function program(
     }
   }
 
-  if (storage) {
+  if (storage && (!plan.requiredFlag || knownFlags.has(plan.requiredFlag))) {
     try {
       const raw = storage.getItem(key);
       if (raw !== null) {
@@ -96,7 +123,12 @@ function program(
     }
   }
 
-  const ctx = () => ({ world: "market", tick: ++tick, busy: false, flags: [] });
+  const ctx = (flags: readonly string[] = []) => ({
+    world: "market",
+    tick: ++tick,
+    busy: false,
+    flags,
+  });
   const save = () => {
     if (!durable || !run) return;
     try {
@@ -130,23 +162,46 @@ function program(
   if (run) drive();
 
   return {
+    id: plan.id,
     trigger: content.trigger,
     active: () =>
       !!run && ["scheduled", "running", "waiting"].includes(run.view().status),
-    start() {
-      if (run) return false;
-      run = worldEventRun(plan, instance, session);
+    canStart(flags: readonly string[]) {
+      return !run && (!plan.requiredFlag || flags.includes(plan.requiredFlag));
+    },
+    completed: () =>
+      run?.view().status === "cleanup" && run.view().outcome === "completed",
+    status() {
+      const view = run?.view();
+      if (!view || !["scheduled", "running", "waiting"].includes(view.status))
+        return;
+      const step = plan.steps[view.cursor];
+      return {
+        title,
+        hint:
+          content.hints?.[view.cursor] ??
+          (step?.kind === "wait" && step.signal === "correct-answer"
+            ? "Chọn câu trả lời tại sự kiện."
+            : "Kiểm tra điểm tương tác tiếp theo trong chợ."),
+      };
+    },
+    start(flags: readonly string[]) {
+      if (run || (plan.requiredFlag && !flags.includes(plan.requiredFlag)))
+        return false;
+      const next = worldEventRun(plan, instance, session);
       if (
-        !run.accept({ kind: "validate" }) ||
-        !run.accept({ kind: "schedule", context: ctx() })
+        !next.accept({ kind: "validate" }) ||
+        !next.accept({ kind: "schedule", context: ctx(flags) })
       )
         return false;
-      return drive();
+      run = next;
+      drive();
+      if (content.startMessage && run.view().outcome !== "cancelled")
+        notice = { point: content.trigger, message: content.startMessage };
+      return run.view().outcome !== "cancelled";
     },
     interact(entityId: string) {
       if (
-        (entityId !== content.note.id &&
-          (!("handoff" in content) || entityId !== content.handoff)) ||
         !run?.accept({
           kind: "signal",
           signal: "interaction",
@@ -155,44 +210,41 @@ function program(
         })
       )
         return false;
-      const changed = drive();
+      drive();
       if (
-        "handoff" in content &&
         entityId === content.handoff &&
-        run.view().status === "cleanup" &&
-        run.view().cursor === "done"
+        content.handoffMessage &&
+        run.view().outcome === "completed"
       )
-        completedHandoff = true;
-      return changed;
+        notice = { point: entityId, message: content.handoffMessage };
+      return true;
     },
     takeHandoff(entityId: string) {
-      if (
-        !("handoff" in content) ||
-        entityId !== content.handoff ||
-        !completedHandoff
-      )
-        return;
-      completedHandoff = false;
-      return "Bạn đã bàn giao phiếu và nhận một biên nhận trong túi đồ.";
+      if (notice?.point !== entityId) return;
+      const result = notice.message;
+      notice = undefined;
+      return result;
     },
     read(entity: Entity): Entity | undefined {
-      return entity.id === content.note.id && registry.get(entity.id)
-        ? {
-            ...entity,
-            message:
-              content.id === mixedLabels.id && run?.view().cursor === "collect"
-                ? marketParcelQuestion.done
-                : content.note.message,
-          }
-        : undefined;
+      const note = notes.get(entity.id);
+      if (note && registry.get(entity.id))
+        return {
+          ...entity,
+          message:
+            content.cursorMessages?.[run?.view().cursor ?? ""] ?? note.message,
+        };
     },
     question(entityId: string) {
-      return content.id === mixedLabels.id &&
-        entityId === content.note.id &&
-        registry.get(entityId) &&
-        run?.view().status === "waiting" &&
-        run.view().cursor === "label"
-        ? marketParcelQuestion
+      const view = run?.view();
+      const step = view && plan.steps[view.cursor];
+      return view?.status === "waiting" &&
+        !view.effect &&
+        step?.kind === "wait" &&
+        step.signal === "correct-answer" &&
+        questionSpec?.id === step.ref &&
+        entityId === content.questionActor &&
+        registry.get(entityId)
+        ? questionSpec
         : undefined;
     },
     solve(ref: string) {
@@ -206,12 +258,13 @@ function program(
       )
         return false;
       drive();
-      return run.view().cursor === "collect";
+      return run.view().outcome !== "cancelled";
     },
     leave() {
       if (!run?.accept({ kind: "cancel" })) return;
       drive();
       run = undefined;
+      notice = undefined;
       if (durable) {
         try {
           storage?.removeItem(key);
@@ -219,6 +272,7 @@ function program(
           durable = false;
         }
       }
+      return true;
     },
   };
 }
@@ -229,9 +283,14 @@ export function createMarketRuleEvent(
   storage?: Save,
   grant?: Grant,
 ) {
+  const restoredFlags = new Set<string>();
   const programs = [
     {
-      content: droppedSlip,
+      content: {
+        ...droppedSlip,
+        handoffMessage:
+          "Bạn đã bàn giao phiếu và nhận một biên nhận trong túi đồ.",
+      },
       session: "beijing-market-slip-v1",
       instance: "slip-once",
       key: "lingotrip:rpg:market-dropped-slip:beijing:v1",
@@ -243,36 +302,61 @@ export function createMarketRuleEvent(
       key: "lingotrip:rpg:market-tasting:beijing:v1",
     },
     {
-      content: mixedLabels,
+      content: {
+        ...mixedLabels,
+        question: marketParcelQuestion.id,
+        questionActor: mixedLabels.note.id,
+        cursorMessages: { collect: marketParcelQuestion.done },
+      },
       session: "beijing-market-labels-v1",
       instance: "labels-once",
       key: "lingotrip:rpg:market-mixed-labels:beijing:v1",
     },
+    ...followups.map((content) => ({
+      content,
+      session: "beijing-" + content.id + "-v1",
+      instance: content.id + "-once",
+      key: "lingotrip:rpg:" + content.id + ":beijing:v1",
+    })),
   ].flatMap(({ content, session, instance, key }) => {
     const plan = compileWorldEvent(content, resources);
-    return plan
-      ? [
-          program(
-            content,
-            plan,
-            registry,
-            storage,
-            session,
-            instance,
-            key,
-            grant,
-          ),
-        ]
-      : [];
+    if (!plan) return [];
+    const restored = program(
+      content,
+      plan,
+      registry,
+      storage,
+      session,
+      instance,
+      key,
+      grant,
+      restoredFlags,
+    );
+    if (restored.completed()) restoredFlags.add(plan.id + "-done");
+    return [restored];
   });
 
+  const flags = () =>
+    programs
+      .filter((event) => event.completed())
+      .map((event) => event.id + "-done");
   return {
+    ids: programs.map((event) => event.id),
+    status: () => programs.map((event) => event.status()).find(Boolean),
+    completed: () =>
+      programs.filter((event) => event.completed()).map((event) => event.id),
     interaction(entityId: string, busy: boolean) {
       if (busy) return false;
       if (programs.some((event) => event.active()))
         return programs.some((event) => event.interact(entityId));
+      const currentFlags = flags();
       return (
-        programs.find((event) => event.trigger === entityId)?.start() ?? false
+        programs
+          .find(
+            (event) =>
+              event.trigger === entityId && event.canStart(currentFlags),
+          )
+          ?.start(currentFlags) ?? false
       );
     },
     read(entity: Entity) {
@@ -286,18 +370,16 @@ export function createMarketRuleEvent(
     },
     answer(entityId: string, optionId: string) {
       const event = programs.find((candidate) => candidate.question(entityId));
-      if (
-        !event ||
-        !marketParcelQuestion.options.some(({ id }) => id === optionId)
-      )
+      const question = event?.question(entityId);
+      if (!question || !question.options.some(({ id }) => id === optionId))
         return;
-      if (optionId !== marketParcelQuestion.correct)
-        return { correct: false, feedback: marketParcelQuestion.wrongFeedback };
-      if (event.solve(marketParcelQuestion.id))
-        return {
-          correct: true,
-          feedback: marketParcelQuestion.correctFeedback,
-        };
+      if (optionId !== question.correct)
+        return { correct: false, feedback: question.wrongFeedback };
+      if (event?.solve(question.id))
+        return { correct: true, feedback: question.correctFeedback };
+    },
+    cancel() {
+      return programs.some((event) => event.leave() === true);
     },
     leave() {
       programs.forEach((event) => event.leave());

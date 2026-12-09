@@ -126,6 +126,114 @@ test("dropped slip requires pickup and the right handoff; its inventory grant is
   assert.equal(granted.size, 1);
   ({ event } = reopen());
   assert.equal(event.interaction("market-scale", false), false);
-  assert.equal(event.interaction("packing-station", false), false);
+  assert.equal(event.interaction("packing-station", false), true);
+  assert.ok(event.status()?.title.includes("giao nhầm"));
   assert.equal(granted.size, 1);
+});
+
+test("all ten market events compile; complete three gated chains and one independent event", () => {
+  const store = createMemory();
+  const granted = new Set<string>();
+  function openWorld() {
+    const { registry } = createMarketPilot(market, null, () => {});
+    return {
+      registry,
+      event: createMarketRuleEvent(registry, store, (_item, _count, key) => {
+        granted.add(key);
+        return true;
+      }),
+    };
+  }
+  let { registry, event } = openWorld();
+  assert.equal(new Set(event.ids).size, 10);
+  const go = (id: string) => event.interaction(id, false);
+  const reload = () => {
+    ({ registry, event } = openWorld());
+  };
+  assert.equal(go("seasonal-fruit"), false);
+  assert.equal(go("vegetable-crate"), false);
+  assert.equal(go("packing-station"), false);
+  // Tasting -> refill -> invitation.
+  assert.ok(go("fruit-sample"));
+  assert.ok(go(card));
+  assert.ok(go("seasonal-fruit"));
+  assert.ok(go("dyn:restock-sample-basket"));
+  assert.equal(registry.get("dyn:restock-sample-basket")?.x, 10.75);
+  reload();
+  assert.equal(registry.get("dyn:restock-sample-basket")?.x, 10.75);
+  assert.ok(go("dyn:restock-sample-basket"));
+  assert.ok(go("fruit-sample"));
+  assert.ok(go("dyn:sample-invitation"));
+  assert.equal(
+    event.answer("dyn:sample-invitation", "ask-price")?.correct,
+    false,
+  );
+  assert.equal(event.answer("dyn:sample-invitation", "accept")?.correct, true);
+  // Labels -> weight -> compare price and quantity.
+  assert.ok(go("dry-goods"));
+  assert.ok(go("dyn:market-label-parcel"));
+  assert.equal(
+    event.answer("dyn:market-label-parcel", "daily-salt")?.correct,
+    true,
+  );
+  assert.ok(go("dyn:market-label-parcel"));
+  assert.ok(go("vegetable-crate"));
+  assert.ok(go("dyn:market-weight-check-card"));
+  assert.equal(
+    event.answer("dyn:market-weight-check-card", "half-kilo")?.correct,
+    true,
+  );
+  assert.ok(go("market-scale"));
+  assert.ok(go("fruit-crate"));
+  assert.equal(go("dyn:market-quantity-sign"), false);
+  assert.ok(go("dyn:market-unit-price-sign"));
+  assert.ok(go("dyn:market-quantity-sign"));
+  assert.equal(
+    event.answer("dyn:market-quantity-sign", "twelve")?.correct,
+    true,
+  );
+  // Slip -> wrong delivery -> one thank-you reward.
+  assert.ok(go("market-scale"));
+  assert.ok(go("dyn:market-dropped-slip"));
+  assert.ok(go("packing-station"));
+  assert.ok(go("packing-station"));
+  assert.ok(go("dyn:market-crate-dry-goods"));
+  assert.equal(go("sun"), false);
+  assert.ok(go("dry-goods"));
+  assert.ok(go("sun"));
+  assert.ok(go("dyn:market-thank-you-card"));
+  assert.deepEqual([...granted].sort(), [
+    "market-courier-thanks-once:effect:reward",
+    "slip-once:effect:reward",
+  ]);
+  // Standalone optional event cancels safely and can then be played.
+  assert.ok(go("aromatics"));
+  assert.ok(event.cancel());
+  assert.equal(registry.get("dyn:market-umbrella-sleeve"), undefined);
+  assert.ok(go("aromatics"));
+  assert.ok(go("dyn:market-umbrella-sleeve"));
+  assert.ok(go("sun"));
+  reload();
+  assert.equal(event.completed().length, 10);
+  assert.equal(event.status(), undefined);
+  assert.equal(granted.size, 2);
+  assert.deepEqual(
+    registry.visible().map(({ id }) => id),
+    ["dyn:market-helper"],
+  );
+});
+
+test("a canceled or missing prerequisite cannot unlock follow-up events", () => {
+  const store = createMemory();
+  const { event } = open(store);
+  assert.ok(event.interaction("fruit-sample", false));
+  assert.ok(event.cancel());
+  assert.equal(event.interaction("seasonal-fruit", false), false);
+  assert.ok(event.interaction("fruit-sample", false));
+  assert.ok(event.interaction(card, false));
+  assert.ok(event.interaction("seasonal-fruit", false));
+  store.removeItem("lingotrip:rpg:market-tasting:beijing:v1");
+  const reopened = open(store);
+  assert.equal(reopened.registry.get("dyn:restock-sample-basket"), undefined);
+  assert.equal(reopened.event.interaction("seasonal-fruit", false), false);
 });

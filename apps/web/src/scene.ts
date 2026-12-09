@@ -64,6 +64,8 @@ type SceneWithHooks = Phaser.Scene & {
   cancelNavigation: () => void;
   marketQuestion: ReturnType<typeof createMarketRuleEvent>["question"];
   takeMarketHandoff: ReturnType<typeof createMarketRuleEvent>["takeHandoff"];
+  marketEventStatus: ReturnType<typeof createMarketRuleEvent>["status"];
+  cancelMarketEvent: ReturnType<typeof createMarketRuleEvent>["cancel"];
   answerMarketQuestion: ReturnType<typeof createMarketRuleEvent>["answer"];
   nearest: () => Entity | undefined;
 };
@@ -847,6 +849,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.target = undefined;
       this.marker?.clear();
     }
+    marketEventStatus() {
+      return this.marketEvent?.status();
+    }
+    cancelMarketEvent() {
+      if (!this.marketEvent?.cancel()) return false;
+      this.refreshDynamic();
+      return true;
+    }
     takeMarketHandoff(entityId: string) {
       return this.marketEvent?.takeHandoff(entityId);
     }
@@ -1031,6 +1041,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     cancelNavigation: () => scene?.cancelNavigation(),
     marketQuestion: (entityId: string) => scene?.marketQuestion(entityId),
     takeMarketHandoff: (entityId: string) => scene?.takeMarketHandoff(entityId),
+    marketEventStatus: () => scene?.marketEventStatus(),
+    cancelMarketEvent: () => scene?.cancelMarketEvent() ?? false,
     answerMarketQuestion: (entityId: string, optionId: string) =>
       scene?.answerMarketQuestion(entityId, optionId),
     nearest: () => scene?.nearest(),

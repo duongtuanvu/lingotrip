@@ -221,17 +221,29 @@ export function openAdventureInventory(
         experience !== "beijing" ||
         currentWorld() !== "market" ||
         count !== 1 ||
-        item !== "delivery-slip-receipt" ||
-        effectId !== "slip-once:effect:reward"
+        (item !== "delivery-slip-receipt" && item !== "market-thanks-postcard")
       )
         return false;
-      const id = "market-slip-receipt";
+      const expected =
+        item === "delivery-slip-receipt"
+          ? {
+              effect: "slip-once:effect:reward",
+              id: "market-slip-receipt",
+              item: "marketDeliveryReceipt" as const,
+            }
+          : {
+              effect: "market-courier-thanks-once:effect:reward",
+              id: "market-thanks-postcard",
+              item: "postcard" as const,
+            };
+      if (effectId !== expected.effect) return false;
+      const id = expected.id;
       const result = transactInventory(state.stock, {
         id,
         type: "grant",
         line: {
           kind: "instance",
-          item: "marketDeliveryReceipt",
+          item: expected.item,
           owner: "player",
           instanceId: id,
         },
@@ -244,7 +256,7 @@ export function openAdventureInventory(
               line.kind === "instance" &&
               line.instanceId === id &&
               line.owner === "player" &&
-              line.item === "marketDeliveryReceipt",
+              line.item === expected.item,
           )
         );
       state = { ...state, stock: result.state };

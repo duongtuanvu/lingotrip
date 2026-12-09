@@ -75,3 +75,7 @@ Unit kiểm tra nhãn sai, tương tác sai đối tượng, điều kiện khô
 ## B19
 
 Unit kiểm thứ tự và hoàn nguyên vật thể, khóa hiệu ứng đã ghi. Playwright desktop/375 px thử bàn giao trước khi nhặt, tìm phiếu, tải lại, giao đúng vị trí rồi tải lại và xác nhận chỉ một biên nhận trong kho. Không kiểm thử thiết bị vật lý.
+
+## B20
+
+Test logic đi hết cả 10 sự kiện và ba chuỗi, thử hủy/mất nhật ký điều kiện, sai câu, sai thứ tự, dọn vật thể và thưởng một lần. Playwright desktop và 375 px chạy trọn cả ba chuỗi, cộng luồng hoãn ngay trong chợ. Nghiệm thu này giới hạn ở chợ; chưa kiểm thử thiết bị vật lý.
