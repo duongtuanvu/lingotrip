@@ -73,3 +73,5 @@
 - [PR #140](https://github.com/duongtuanvu/lingotrip/pull/140) merged at `6df82d3`: PEK defaults with local save recovery and authored first-day quest verification. [PR #141](https://github.com/duongtuanvu/lingotrip/pull/141) at `f4ab486`: London Tube defaults; save and two-way café journey verified. UX08-B12 adds the [Hutong preview](../phases/ux08/HUTONG_LANE.md) while retaining its legacy default.
 
 - [PR #142](https://github.com/duongtuanvu/lingotrip/pull/142) merged at `749e210`: Hutong preview. UX08-B13 adds [Dongcheng street preview](../phases/ux08/DONGCHENG_STREET.md), preserving all six destinations.
+
+- [PR #143](https://github.com/duongtuanvu/lingotrip/pull/143) merged at `41882c2`: Dongcheng street preview. UX08-B16 adds the [Bắc Hải preview](../phases/ux08/BEIHAI_PARK.md) with a walkable bridge and physical Palace gate.
