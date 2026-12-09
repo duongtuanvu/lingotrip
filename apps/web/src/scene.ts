@@ -1,3 +1,7 @@
+import {
+  paintMarketAisleLight,
+  usesMarketAisleLight,
+} from "./market-aisle-light.ts";
 import { marketContactLight, marketPropContact } from "./market-lighting.ts";
 import {
   chibiRearDiagonalAtlases,
@@ -808,6 +812,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         if (!paintGround(this, this.world)) this.drawFloor();
         this.addScenery();
       }
+      delete this.game.canvas.dataset.marketAisleLight;
+      if (
+        usesMarketAisleLight(polish, window.location.search) &&
+        paintMarketAisleLight(this, layerProject)
+      )
+        this.game.canvas.dataset.marketAisleLight = "baked";
       const hitTargets: WorldHit[] = [];
       this.badgeAnchors.clear();
       this.hoveredId = undefined;
