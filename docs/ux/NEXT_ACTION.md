@@ -1,3 +1,3 @@
 # Resume UX work
 
-Verify UX05-B04 merged and fetch main. The immediate next batch must verify or improve recognizable market access via an actual gate connected to the walkable geometry, with direct mouse and touch entry through it. Finish open evidence in the [acceptance matrix](../phases/ux05/ACCEPTANCE.md), including no premature default change. RPG remains paused at #68.
+Verify UX05-B05 merged, then review the complete market acceptance matrix in an actual desktop and mobile-emulated playthrough. Review map composition and spatial clarity, fair interactions between aisles, and task/save compatibility; document any remaining unverified rows before enabling a broader default. Maintain the legacy renderer and do not migrate other maps prematurely. RPG stays paused at #68.
