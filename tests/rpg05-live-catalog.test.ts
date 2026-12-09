@@ -8,6 +8,12 @@ import {
   restoreProceduralQuest,
   type ProceduralQuest,
 } from "../packages/core/procedural-quests.ts";
+import {
+  checkMarketOrderLabel,
+  marketOrder,
+  marketOrderCandidates,
+  marketOrderLabels,
+} from "../packages/language/market-order-catalog.ts";
 import type { GameEventInput } from "../packages/core/game-events.ts";
 
 type Objective = ProceduralQuest["objectives"][number];
@@ -94,7 +100,10 @@ function evidence(step: Objective, index: number): GameEventInput {
 
 test("every authored live quest is admitted exactly once with a unique reward and objective path", () => {
   const ids = beijingQuestCatalog.map((row) => row.id).sort();
-  assert.deepEqual(ids, authored.map((row) => row.id).sort());
+  assert.deepEqual(
+    ids,
+    [...authored, ...marketOrderCandidates].map((row) => row.id).sort(),
+  );
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(
     new Set(beijingQuestCatalog.map((row) => row.rewardId)).size,
@@ -135,7 +144,7 @@ test("seeded sampling covers every live route across its worlds, never recountin
   const sampled = new Set<string>();
   for (const world of worlds) {
     const filters = { experience: "beijing", world } as const;
-    for (let seed = 0; seed < 256; seed++) {
+    for (let seed = 0; seed < 2048; seed++) {
       const token = "live-pilot-" + seed;
       const q = chooseProceduralQuest(beijingQuestCatalog, token, filters);
       const reverse = chooseProceduralQuest(
@@ -156,4 +165,79 @@ test("seeded sampling covers every live route across its worlds, never recountin
     }
   }
   assert.equal(sampled.size, beijingQuestCatalog.length);
+});
+
+test("135 reachable market orders use distinct product pairs and check both terms before packing", () => {
+  const orders = beijingQuestCatalog.filter(
+    (quest) => quest.kind === "pack-order",
+  );
+  assert.equal(orders.length, 135);
+  const pairs = new Set<string>();
+  const shelfPairs = new Set<string>();
+  let incorrectCandidatesTested = 0;
+  for (const quest of orders) {
+    const [talk, firstShelf, firstTerm, secondShelf, secondTerm, packing] =
+      quest.objectives;
+    assert.equal(talk.kind, "interact");
+    assert.equal(firstShelf.kind, "interact");
+    assert.equal(secondShelf.kind, "interact");
+    assert.equal(packing.kind, "interact");
+    assert.equal(firstTerm.kind, "answer");
+    assert.equal(secondTerm.kind, "answer");
+    assert.equal(packing.entityId, marketOrder.finish);
+    const terms = [firstTerm, secondTerm];
+    const labels = terms.map((term) => marketOrderLabels.get(term.exerciseId)!);
+    assert.equal(labels[0].point, firstShelf.entityId);
+    assert.equal(labels[1].point, secondShelf.entityId);
+    assert.notEqual(labels[0].point, labels[1].point, quest.id);
+    pairs.add(
+      labels
+        .map((row) => row.id)
+        .sort()
+        .join("/"),
+    );
+    shelfPairs.add(
+      labels
+        .map((row) => row.point)
+        .sort()
+        .join("/"),
+    );
+    const run = playProceduralQuest(quest, "order-matrix");
+    for (const [i, step] of quest.objectives.entries()) {
+      if (step.kind === "answer") {
+        const row = marketOrderLabels.get(step.exerciseId)!;
+        for (const option of row.choices) {
+          const correct = checkMarketOrderLabel(row.id, option.id);
+          assert.equal(correct, option.id === row.id);
+          if (correct) continue;
+          const rejected = evidence({ ...step, exerciseId: option.id }, i);
+          assert.equal(
+            run.accept({
+              ...rejected,
+              experience: "beijing",
+              session: "order-matrix",
+              sequence: i + 1,
+            }),
+            false,
+            quest.id,
+          );
+          incorrectCandidatesTested++;
+        }
+      }
+      assert.equal(run.view().rewardId, undefined, quest.id);
+      assert.ok(
+        run.accept({
+          ...evidence(step, i),
+          experience: "beijing",
+          session: "order-matrix",
+          sequence: i + 1,
+        }),
+        quest.id,
+      );
+    }
+    assert.equal(run.view().rewardId, quest.rewardId);
+  }
+  assert.equal(pairs.size, 135);
+  assert.equal(shelfPairs.size, 15);
+  assert.equal(incorrectCandidatesTested, 540);
 });

@@ -70,3 +70,7 @@ Bảng ánh xạ chế độ thay điều kiện lồng dài trong hàm chọn n
 ## B16 – Cân lại táo
 
 Dùng cân thật trong bản đồ. Nhật ký lưu bằng chứng xem số cân, chọn câu yêu cầu cân lại 500 gam và kiểm số mới. Âm lượng, tiền và hàng của cửa hàng không bị thay đổi.
+
+## B17 – Bộ sinh phiếu hàng
+
+Sáu điểm có sẵn × ba mặt hàng ở mỗi điểm. Hai món phải từ hai quầy khác nhau: 15 cặp quầy × 9 cặp món = 135 biến thể. Không đếm thứ tự đảo, seed, tên mới hay màu khác. Phiếu dùng mục từ đã có trong game, và mỗi nhãn đúng cần được xác nhận khi người chơi thật sự tới quầy đó. Kiểm đường đi từ NPC qua hai quầy tới bàn đóng gói bằng route engine. Lưu được giữa chừng. Mỗi phiếu chỉ hoàn thành một lần; bưu thiếp chung của cơ chế chỉ cấp một lần để không làm đầy kho. Đây là đối chiếu nhãn và bàn giao phiếu, không trừ tiền hay giả lập mua hàng.

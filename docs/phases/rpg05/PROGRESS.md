@@ -35,3 +35,6 @@
 - B15 vào `70c8fef` qua PR #61.
 - B16: cân ở quầy đọc 750 gam, chọn câu hỏi lại đúng 500 gam, quay lại xác minh; không làm thay đổi ví.
 - Batch kế tiếp hướng tới 100 biến thể bằng danh sách hàng sinh từ nhiều quầy, mỗi tổ hợp phải có đường chơi và mục tiêu ngôn ngữ kiểm chứng được.
+
+- B16 vào `c41043b` qua PR #62: kiểm và cân lại đúng 500 gam.
+- B17 bổ sung 135 biến thể phiếu chuẩn bị hàng chơi tại chợ, cùng một cơ chế và 15 cặp quầy. Mốc số lượng biến thể không thay thế những cơ chế còn thiếu của RPG05.

@@ -35,6 +35,11 @@ export type QuestCandidate = CandidateBase &
     | { kind: "guide"; portal: string; puzzle: string; targetNpc: string }
     | { kind: "reweigh"; scale: string; puzzle: string }
     | {
+        kind: "pack-order";
+        stops: readonly { point: string; puzzle: string }[];
+        finish: string;
+      }
+    | {
         kind: "return-owner";
         station: string;
         item: keyof typeof recoveryNames;
@@ -430,6 +435,65 @@ export function buildQuestCatalog(
         npcId: npc.id,
       });
       instruction = `Bạn hãy hỏi ${npc.label} cách nhận ra túi giấy của người ấy, kiểm tra các túi tại ${point.label.toLocaleLowerCase("vi-VN")} rồi trả đúng túi.`;
+    } else if (
+      raw.kind === "pack-order" &&
+      Array.isArray(raw.stops) &&
+      raw.stops.length === 2 &&
+      actorId(raw.finish)
+    ) {
+      const finish = targets.find(
+        (entity) => entity.kind === "object" && entity.id === raw.finish,
+      );
+      if (!finish?.label) continue;
+      const stops = new Set<string>();
+      const puzzleIds = new Set<string>();
+      let previous = route(world, world.spawn, npc, 0.95).at(-1) ?? world.spawn;
+      for (const stop of raw.stops) {
+        if (
+          !record(stop) ||
+          !actorId(stop.point) ||
+          !isKey(stop.puzzle) ||
+          stop.point === finish.id ||
+          stops.has(stop.point) ||
+          puzzleIds.has(stop.puzzle) ||
+          !resources.puzzles?.[ownerKey(world.id, stop.point)]?.includes(
+            stop.puzzle,
+          )
+        )
+          break;
+        const point = targets.find(
+          (entity) => entity.kind === "object" && entity.id === stop.point,
+        );
+        if (!point?.label || !reachable(world, point)) break;
+        const endpoint = route(world, previous, point, 0.95).at(-1) ?? previous;
+        if (distance(endpoint, point) > 1.15) break;
+        stops.add(stop.point);
+        puzzleIds.add(stop.puzzle);
+        previous = endpoint;
+        objectives.push({
+          kind: "interact",
+          world: world.id,
+          entityId: point.id,
+        });
+        objectives.push({
+          kind: "answer",
+          world: world.id,
+          exerciseId: stop.puzzle,
+        });
+      }
+      const endpoint = route(world, previous, finish, 0.95).at(-1) ?? previous;
+      if (
+        stops.size !== 2 ||
+        !reachable(world, finish) ||
+        distance(endpoint, finish) > 1.15
+      )
+        continue;
+      objectives.push({
+        kind: "interact",
+        world: world.id,
+        entityId: finish.id,
+      });
+      instruction = `Bạn hãy nhận phiếu từ ${npc.label}, đối chiếu nhãn tiếng Trung của hai món ở hai quầy rồi chuyển phiếu tới ${finish.label.toLocaleLowerCase("vi-VN")}.`;
     } else if (
       raw.kind === "reweigh" &&
       actorId(raw.scale) &&

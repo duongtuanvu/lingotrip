@@ -63,3 +63,7 @@ Unit kiểm tra câu sai, sai điểm đến và đích là Hà Bình. Playwrigh
 ## B16
 
 Unit thử đơn vị sai và điểm sai. Playwright desktop/375 px xem cân 750 gam, chọn sai nửa cân, chọn đúng nửa ki-lô-gam, tải lại, kiểm cân hiện 500 gam rồi nhận thưởng.
+
+## B17 – Mốc 100 biến thể
+
+Ma trận unit duyệt hết 135 cặp món và 15 cặp quầy, thử 540 nhãn sai, yêu cầu đúng chuỗi bước và thử lưu/khôi phục theo catalog thật. Playwright chạy hai seed trên desktop và giả lập 375 px, gồm chọn sai, chọn lại, tải lại giữa hai quầy và bàn giao. Không tuyên bố kiểm thử 135 lượt trình duyệt hay thiết bị thật.
