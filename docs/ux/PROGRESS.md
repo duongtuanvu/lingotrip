@@ -48,4 +48,4 @@
 
 - Phase B / UX06-B03: the restaurant preview now connects the open hallway doorway to the front cutaway wall and navigation threshold, preserving exit IDs and save landings. [Implementation and evidence](../phases/ux06/RESTAURANT_CUTAWAY.md). Hotel and station are still legacy and need separate interior pilots.
 
-- UX06-B04 candidate: opt-in hotel lobby with a modern glass tower, clearly separated lounge, check-in and service areas, a clear central aisle and a wall-mounted lift lesson; matching indoor foot shadows and a separate modern HUD preview. See [test report and screenshots](../phases/ux06/HOTEL_LOBBY.md). Do not count as hotel rooms, UX07 completion, or global visual rollout.
+- UX06-B04 candidate: opt-in hotel lobby with a modern glass tower, clearly separated lounge, check-in and service areas, wall-aligned, floor-projected furniture, one player avatar, a receptionist bell and a clear central aisle; matching indoor foot shadows and a separate modern HUD preview. See [test report and screenshots](../phases/ux06/HOTEL_LOBBY.md). Do not count as hotel rooms, UX07 completion, or global visual rollout.

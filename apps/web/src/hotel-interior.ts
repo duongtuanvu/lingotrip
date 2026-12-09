@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
+import { hotelFurnitureSize } from "./hotel-furniture.ts";
 import { layerProject } from "./layered-market.ts";
 import { spatialNavigation } from "./market-navigation.ts";
 import {
@@ -92,12 +93,23 @@ const receptionFixtures = new Set([
   "guest-form",
   "key-card-stand",
   "rate-display",
+  "wang",
 ]);
 const counterHeight = 27;
+const checkInHeight = 34;
+export function hotelFixtureDepth(id: string, projectedDepth: number) {
+  // The reception counter is one wide sprite with its depth at the centre.
+  // Its separate interactive fixtures must paint above the entire worktop.
+  return receptionFixtures.has(id)
+    ? Math.max(projectedDepth, layerProject({ x: 3.34, y: 0.475 }).y + 1)
+    : projectedDepth;
+}
 export function hotelFixtureHeight(id: string): number {
-  return eastCounterFixtures.has(id) || receptionFixtures.has(id)
+  return eastCounterFixtures.has(id)
     ? counterHeight
-    : 0;
+    : receptionFixtures.has(id)
+      ? checkInHeight
+      : 0;
 }
 
 export const isHotelDoor = (world: string, id: string, query: string) =>
@@ -127,35 +139,35 @@ export function hotelInterior(world: World): World {
   const positions: Record<string, Point> = {
     // West: lift in the side wall, lounge seating gathered around one table.
     "floor-directory": { x: 0.55, y: 4.62 },
-    "lobby-seats": { x: 1.55, y: 7.92 },
-    leaf: { x: 0.8, y: 9.45 },
+    "lobby-seats": { x: 0.49, y: 7.75 },
+    leaf: { x: 0.32, y: 6.25 },
     "leave-lobby": { x: hotelThreshold.x, y: hotelThreshold.y },
 
     // Reception: check-in counter and its related guest stations.
-    "front-desk": { x: 7.42, y: 5.18 },
-    wang: { x: 7.48, y: 4.04 },
-    "guest-form": { x: 5.92, y: 5.15 },
-    "key-card-stand": { x: 8.91, y: 5.15 },
-    "rate-display": { x: 5.92, y: 4.34 },
+    "front-desk": { x: 3.34, y: 0.475 },
+    wang: { x: 3.55, y: 0.9 },
+    "guest-form": { x: 2.35, y: 0.68 },
+    "key-card-stand": { x: 4.5, y: 0.68 },
+    "rate-display": { x: 1.47, y: 0.62 },
 
     // North and east perimeter: housekeeping and guest services.
-    "linen-cart": { x: 5.3, y: 1.18 },
-    counter: { x: 7.18, y: 1.03 },
-    "room-supplies": { x: 9.03, y: 1.03 },
-    "washroom-display": { x: 10.81, y: 1.18 },
+    "linen-cart": { x: 6.28, y: 0.345 },
+    counter: { x: 7.72, y: 0.31 },
+    "room-supplies": { x: 9.12, y: 0.31 },
+    "washroom-display": { x: 10.77, y: 0.36 },
     "room-assistance": { x: 10.77, y: 3.43 },
     "stay-service-card": { x: 10.77, y: 4.55 },
     "guest-services": { x: 10.77, y: 5.91 },
     "service-phone": { x: 10.77, y: 7.2 },
     "maintenance-desk": { x: 10.77, y: 8.53 },
   };
-  return spatialNavigation(
+  const layout = spatialNavigation(
     {
       ...world,
       entities: [
         ...world.entities.map((e) => ({ ...e, ...positions[e.id] })),
-        { id: "hotel-chair-west", kind: "building", x: 3.08, y: 7.65 },
-        { id: "hotel-coffee-table", kind: "building", x: 2.31, y: 7.84 },
+        { id: "hotel-chair-west", kind: "building", x: 0.49, y: 9.23 },
+        { id: "hotel-coffee-table", kind: "building", x: 1.64, y: 7.97 },
       ],
     },
     [
@@ -173,17 +185,17 @@ export function hotelInterior(world: World): World {
       },
     ],
     {
-      counter: { halfX: 0.56, halfY: 0.4 },
-      "front-desk": { halfX: 1.05, halfY: 0.54 },
-      "lobby-seats": { halfX: 0.75, halfY: 0.55 },
-      "hotel-chair-west": { halfX: 0.3, halfY: 0.3 },
-      "hotel-coffee-table": { halfX: 0.28, halfY: 0.29 },
+      counter: { ...hotelFurnitureSize("counter")! },
+      "front-desk": { ...hotelFurnitureSize("front-desk")! },
+      "lobby-seats": { ...hotelFurnitureSize("lobby-seats")! },
+      "hotel-chair-west": { ...hotelFurnitureSize("hotel-chair-west")! },
+      "hotel-coffee-table": { ...hotelFurnitureSize("hotel-coffee-table")! },
       leaf: { halfX: 0.25, halfY: 0.25 },
       "floor-directory": { halfX: 0.38, halfY: 0.66 },
-      "washroom-display": { halfX: 0.38, halfY: 0.32 },
-      "room-supplies": { halfX: 0.44, halfY: 0.33 },
+      "washroom-display": { ...hotelFurnitureSize("washroom-display")! },
+      "room-supplies": { ...hotelFurnitureSize("room-supplies")! },
       "guest-services": { halfX: 0.55, halfY: 0.69 },
-      "linen-cart": { halfX: 0.45, halfY: 0.36 },
+      "linen-cart": { ...hotelFurnitureSize("linen-cart")! },
       "maintenance-desk": { halfX: 0.55, halfY: 0.69 },
       "guest-form": { halfX: 0.32, halfY: 0.31 },
       "key-card-stand": { halfX: 0.33, halfY: 0.31 },
@@ -193,6 +205,21 @@ export function hotelInterior(world: World): World {
       "rate-display": { halfX: 0.33, halfY: 0.29 },
     },
   );
+  layout.navigation!.footprints["guest-services"]!.right = world.width;
+  layout.navigation!.footprints["room-assistance"]!.right = world.width;
+  layout.navigation!.footprints["maintenance-desk"]!.right = world.width;
+  layout.navigation!.footprints["service-phone"]!.right = world.width;
+  layout.navigation!.footprints["stay-service-card"]!.right = world.width;
+  const approaches = {
+    ...layout.navigation!.approaches,
+    "front-desk": { x: 3.34, y: 1.58 },
+    "lobby-seats": { x: 1.36, y: 7.28 },
+  } as Record<string, Point>;
+  for (const id of eastCounterFixtures) {
+    const item = layout.entities.find((e) => e.id === id)!;
+    approaches[id] = { x: 9.72, y: item.y };
+  }
+  return { ...layout, navigation: { ...layout.navigation!, approaches } };
 }
 export function paintHotelInterior(scene: Phaser.Scene, world: World) {
   paintInteriorShell(scene, world, hotelThreshold, [0xdce5ec, 0xe5edf2], {
@@ -206,7 +233,7 @@ export function paintHotelInterior(scene: Phaser.Scene, world: World) {
     cap: 0xc5d6de,
   });
   const glazing = scene.add.graphics().setDepth(-16);
-  for (const x of [2.1, 4.2, 6.3, 8.4]) {
+  for (const x of [2.1, 4.2, 5.85, 7.95, 9.95]) {
     const a = layerProject({ x, y: 0.02 }),
       b = layerProject({ x: x + 1.85, y: 0.02 });
     glazing
@@ -264,8 +291,8 @@ export function paintHotelInterior(scene: Phaser.Scene, world: World) {
       .lineStyle(1, border, 0.65)
       .strokePoints(corners, true);
   };
-  paintZone(0.72, 7.08, 3.47, 8.55, 0x9cbdba, 0x759794);
-  paintZone(5.46, 3.63, 9.4, 5.83, 0xd2c1a7, 0xae977c);
+  paintZone(0.02, 6.77, 2.36, 9.82, 0x9cbdba, 0x759794);
+  paintZone(1.03, 0.96, 5.54, 2.16, 0xd2c1a7, 0xae977c);
   paintZone(10.27, 2.97, 11.49, 9.15, 0xc4d7e1, 0xa0b5c2);
   const counters = scene.add.graphics().setDepth(-11);
   const paintCounter = (
@@ -296,9 +323,22 @@ export function paintHotelInterior(scene: Phaser.Scene, world: World) {
       .lineStyle(2, 0x3e5969, 0.55)
       .lineBetween(d.x, d.y, c.x, c.y);
   };
-  paintCounter(10.22, 2.79, 11.32, 9.18, 0xc7d7df);
-  paintCounter(5.55, 4, 6.31, 5.49, 0xe0cdb2);
-  paintCounter(8.57, 4.81, 9.28, 5.49, 0xe0cdb2);
+  // A low cutaway of the real east wall keeps the counter visible.
+  const east = [
+    layerProject({ x: world.width, y: 2.6 }),
+    layerProject({ x: world.width, y: 9.38 }),
+  ];
+  scene.add
+    .graphics()
+    .setDepth(-14)
+    .fillStyle(0x91aab9)
+    .fillPoints(
+      [east[0], east[1], atHeight(east[1], 36), atHeight(east[0], 36)],
+      true,
+    )
+    .lineStyle(2, 0x6c8697)
+    .lineBetween(east[0].x, east[0].y - 36, east[1].x, east[1].y - 36);
+  paintCounter(10.22, 2.79, world.width, 9.18, 0xc7d7df);
   const band = [
     { x: hotelThreshold.left, y: 5.7 },
     { x: hotelThreshold.right, y: 5.7 },

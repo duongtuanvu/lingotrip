@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   hotelArrival,
   hotelInterior,
+  hotelFixtureHeight,
   hotelProp,
   hotelThreshold,
   usesLayeredHotel,
@@ -55,9 +56,21 @@ test("the lift and service furniture stay at the perimeter of the central aisle"
   const lobby = hotelInterior(worldById.get("hotel")!);
   const entity = (id: string) => lobby.entities.find((item) => item.id === id)!;
   ok(entity("floor-directory").x < 1);
-  ok(entity("wang").y < entity("front-desk").y);
+  equal(entity("wang").kind, "npc");
+  equal(hotelFixtureHeight("wang"), 34);
+  const f = lobby.navigation!.footprints;
+  for (const id of [
+    "front-desk",
+    "counter",
+    "room-supplies",
+    "washroom-display",
+    "linen-cart",
+  ])
+    ok(Math.abs(f[id]!.top) < 0.001, id);
+  for (const id of ["lobby-seats", "hotel-chair-west"])
+    ok(Math.abs(f[id]!.left) < 0.001, id);
   ok(entity("lobby-seats").x < entity("hotel-coffee-table").x);
-  ok(entity("hotel-coffee-table").x < entity("hotel-chair-west").x);
+  ok(entity("hotel-chair-west").x < entity("hotel-coffee-table").x);
   equal(hotelProp("leaf")?.key, "hotel-lobby-planter");
 
   for (const id of [

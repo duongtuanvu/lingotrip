@@ -1,4 +1,8 @@
 import {
+  hotelFurnitureImage,
+  paintFurnitureContact,
+} from "./hotel-furniture.ts";
+import {
   hotelArrival,
   hotelAssets,
   hotelDoor,
@@ -8,6 +12,7 @@ import {
   hotelPreview,
   hotelProp,
   hotelFixtureHeight,
+  hotelFixtureDepth,
   hotelTower,
   isHotelDoor,
   paintHotelInterior,
@@ -953,19 +958,26 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             .setDepth(p.y - 1);
           tower.setScale((hotelTower.height * scale) / tower.frame.realHeight);
         }
-        const fixtureHeight =
-          hotel && service && cityLook === service.key
-            ? hotelFixtureHeight(entity.id)
-            : 0;
-        const sprite = this.add
-          .image(p.x, p.y - fixtureHeight, cityLook)
-          .setDepth(p.y);
-        applyClay(
-          sprite,
-          cityLook,
-          this.frameSet,
-          entity.kind === "building" ? 1.03 : entity.kind === "npc" ? 0.91 : 1,
-        );
+        const fixtureHeight = hotel ? hotelFixtureHeight(entity.id) : 0;
+        const built = hotel
+          ? hotelFurnitureImage(this, entity.id, p, fixtureHeight)
+          : undefined;
+        const sprite =
+          built ??
+          this.add.image(p.x, p.y - fixtureHeight, cityLook).setDepth(p.y);
+        if (!built)
+          applyClay(
+            sprite,
+            cityLook,
+            this.frameSet,
+            entity.kind === "building"
+              ? 1.03
+              : entity.kind === "npc"
+                ? 0.91
+                : 1,
+          );
+        if (hotel && fixtureHeight)
+          sprite.setDepth(hotelFixtureDepth(entity.id, p.y));
         const grounded =
           grounds && layeredProp && marketGroundProfile(entity.id, cityLook);
         if (layeredProp) {
@@ -973,7 +985,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             .setOrigin(...(grounded ? grounded.pivot : layeredProp.origin))
             .setScale(layeredProp.height / sprite.frame.realHeight);
         }
-        if (service && cityLook === service.key)
+        if (!built && service && cityLook === service.key)
           sprite
             .setOrigin(0.5, 0.97)
             .setScale(service.height / sprite.frame.realHeight);
@@ -1009,9 +1021,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             sprite.setOrigin(0.5, 0.5);
           sprite.setDepth(0);
         }
-        if (
+        if (built && !fixtureHeight) {
+          paintFurnitureContact(this, entity.id, p);
+        } else if (
           hotel &&
-          service &&
           (fixtureHeight || entity.id === "floor-directory")
         ) {
           // A built-in lift or an object on a service counter has no floor shadow.
@@ -1080,6 +1093,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             attachMarketActorContact(this, sprite).update();
         }
         if (
+          !built &&
           this.actorContact &&
           (restaurant || hotel) &&
           entity.kind === "npc"
@@ -1128,7 +1142,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             (insideDoor
               ? interiorDoor.height * 0.62
               : this.surface || this.layered
-                ? sprite.displayHeight + 6
+                ? built
+                  ? 29 + fixtureHeight
+                  : sprite.displayHeight + 6
                 : bob);
           const npc = entity.kind === "npc";
           const portal = entity.kind === "portal";
@@ -1186,7 +1202,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               x: p.x,
               y:
                 hotel && !npc && !portal
-                  ? bounds.y + bounds.height * 0.55
+                  ? built
+                    ? p.y - fixtureHeight - 15
+                    : bounds.y + bounds.height * 0.55
                   : top,
             },
             body: {

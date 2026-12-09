@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   hotelThreshold,
+  hotelFixtureHeight,
   hotelInterior,
 } from "../../apps/web/src/hotel-interior.ts";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
@@ -86,17 +87,19 @@ test("the opt-in lobby is entered through the street door and persists independe
     expect(y).toBeLessThan(bounds.y + bounds.height);
     await tap(x, y);
   };
+  const walkTo = async (spot: { x: number; y: number }) => {
+    await tapProjected(layerProject(spot));
+    await expect
+      .poll(async () => {
+        const [x, y] = (await scene.getAttribute("data-position"))!
+          .split(",")
+          .map(Number);
+        return Math.hypot(x - spot.x, y - spot.y);
+      })
+      .toBeLessThan(0.18);
+  };
   // Walk down the empty central aisle rather than relying on the nearby panel.
-  const aisle = { x: 4.55, y: 6.85 };
-  await tapProjected(layerProject(aisle));
-  await expect
-    .poll(async () => {
-      const [x, y] = (await scene.getAttribute("data-position"))!
-        .split(",")
-        .map(Number);
-      return Math.hypot(x - aisle.x, y - aisle.y);
-    })
-    .toBeLessThan(0.18);
+  await walkTo({ x: 4.55, y: 6.85 });
   if (out)
     await page.screenshot({
       path: `${out}/${isMobile ? "375" : "desktop"}-aisle.jpg`,
@@ -118,10 +121,10 @@ test("the opt-in lobby is entered through the street door and persists independe
       quality: 76,
     });
   await page.getByRole("button", { name: "Đóng", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Tương tác quanh đây", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Vương Lệ", exact: true }).click();
+  // At 375px the bell is outside the lift's viewport. Walk toward reception first.
+  await walkTo({ x: 3.7, y: 4.0 });
+  const bell = layerProject(lobby.entities.find((e) => e.id === "wang")!);
+  await tapProjected({ x: bell.x, y: bell.y - hotelFixtureHeight("wang") - 8 });
   await expect(page.getByRole("dialog", { name: "Vương Lệ" })).toBeVisible();
   if (out)
     await page.screenshot({
@@ -130,29 +133,12 @@ test("the opt-in lobby is entered through the street door and persists independe
       quality: 76,
     });
   await page.getByRole("button", { name: "Đóng", exact: true }).click();
-  const bounds = (await canvas.boundingBox())!;
-  const read = async (key: string) =>
-    Number(await canvas.getAttribute("data-camera-" + key));
-  const cx = await read("x"),
-    cy = await read("y"),
-    zoom = await read("zoom");
+  // Return along the aisle first. While fully zoomed in, an on-screen
+  // point can still be obscured by the HUD or too far for the current shot.
+  await walkTo({ x: 4.55, y: 5.8 });
+  await walkTo({ x: 4.55, y: 8.75 });
   const exit = layerProject(hotelThreshold);
-  const x = bounds.x + bounds.width / 2 + (exit.x - cx + 32) * zoom;
-  const y = bounds.y + bounds.height / 2 + (exit.y - cy - 7) * zoom;
-  // The player is beside reception after dialogue: return closer via the walkable floor before clicking the real door.
-  if (
-    x < bounds.x + 3 ||
-    x > bounds.x + bounds.width - 3 ||
-    y < bounds.y + 3 ||
-    y > bounds.y + bounds.height - 3
-  ) {
-    await page
-      .getByRole("button", { name: "Tương tác quanh đây", exact: true })
-      .click();
-    await page
-      .getByRole("button", { name: "Về phố Đông Thành", exact: true })
-      .click();
-  } else await tap(x, y);
+  await tapProjected({ x: exit.x + 32, y: exit.y - 7 });
   await expect(scene).toHaveAttribute("data-world", "dongcheng");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await expect(scene).toHaveAttribute("data-position", "11.35,5.62");
