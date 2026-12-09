@@ -14,7 +14,8 @@ test("Dongzhimen preview keeps both portals, learning targets and a protected ra
     station = stationPlatform(base),
     flag = "?station=layered";
   assert.equal(usesLayeredStation(base.id, flag), true);
-  assert.equal(usesLayeredStation(base.id, ""), false);
+  assert.equal(usesLayeredStation(base.id, ""), true);
+  assert.equal(usesLayeredStation(base.id, "?station=legacy"), false);
   assert.equal(usesLayeredStation("london-tube", flag), false);
   assert.deepEqual(
     station.entities
@@ -47,5 +48,8 @@ test("Dongzhimen preview keeps both portals, learning targets and a protected ra
   assert.ok(!canStand(base, newer));
   assert.ok(canStand(station, newer));
   assert.deepEqual(browserSavePosition(base, newer, flag), newer);
-  assert.deepEqual(browserSavePosition(base, newer, ""), base.spawn);
+  assert.deepEqual(
+    browserSavePosition(base, newer, "?station=legacy"),
+    base.spawn,
+  );
 });
