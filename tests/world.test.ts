@@ -4,6 +4,7 @@ import { worlds } from "../packages/core/content.ts";
 import {
   canStand,
   distance,
+  interactionRoute,
   move,
   project,
   route,
@@ -53,4 +54,21 @@ test("progress validates names, positions, avatar and ensures sensible legacy fa
   assert.equal(readProfile({ ...p, position: { x: -150, y: 2 } }), null);
   assert.equal(readProfile({ ...p, avatar: "invalid" }), null);
   assert.equal(readProfile({ ...p, version: 2 }), null);
+});
+
+test("interaction path still approaches a parcel when the start grid cell is in range but the player is not", () => {
+  const market = worlds.find((w) => w.id === "market")!;
+  // The panorama mode keeps only actionable entities as floor obstacles.
+  const corridor = {
+    ...market,
+    entities: market.entities.filter((e) => e.label),
+  };
+  const parcel = { x: 4.75, y: 10.75 };
+  const visitor = { x: 5.99, y: 10.5 };
+  assert.ok(distance(visitor, parcel) > 1.12);
+  assert.deepEqual(route(corridor, visitor, parcel, 1.02), []);
+  const walk = interactionRoute(corridor, visitor, parcel);
+  assert.ok(walk.length > 0);
+  assert.ok(distance(walk.at(-1)!, parcel) <= 1.12);
+  assert.ok(walk.every((p) => canStand(corridor, p)));
 });

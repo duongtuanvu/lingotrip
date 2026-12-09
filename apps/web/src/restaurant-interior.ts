@@ -14,6 +14,22 @@ export const restaurantService = {
   url: "/art/restaurant-service-v1.svg",
   height: 69,
 } as const;
+export const restaurantPickup = {
+  key: "restaurant-pickup-v1",
+  url: "/art/restaurant-pickup-v1.svg",
+  height: 72,
+} as const;
+export const restaurantMenu = {
+  key: "restaurant-menu-v1",
+  url: "/art/restaurant-menu-v1.svg",
+  height: 57,
+} as const;
+export const restaurantPropAssets = [
+  restaurantService,
+  restaurantPickup,
+  restaurantMenu,
+] as const;
+
 const serviceIds = new Set([
   "hot-food-display",
   "pickup-tray",
@@ -22,7 +38,13 @@ const serviceIds = new Set([
   "seasoning-tray",
 ]);
 export const restaurantServiceAt = (id: string) =>
-  serviceIds.has(id) ? restaurantService : undefined;
+  id === "pickup-tray"
+    ? restaurantPickup
+    : id === "menu"
+      ? restaurantMenu
+      : serviceIds.has(id)
+        ? restaurantService
+        : undefined;
 
 export const restaurantPreview = (search: string) =>
   new URLSearchParams(search).get("interior") === "restaurant";
@@ -57,7 +79,9 @@ export function restaurantInterior(world: World) {
       entities: world.entities.map((entity) =>
         entity.id === "hot-food-display"
           ? { ...entity, x: 7.3, y: 6.1 }
-          : entity,
+          : entity.id === "pickup-tray"
+            ? { ...entity, x: 1.6, y: 8.8 }
+            : entity,
       ),
     },
     [{ left: 0.4, top: 0.4, right: 12.6, bottom: 10.6 }],

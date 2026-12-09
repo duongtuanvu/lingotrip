@@ -7,7 +7,7 @@ import {
   restaurantExterior,
   restaurantInterior,
   restaurantPreview,
-  restaurantService,
+  restaurantPropAssets,
   restaurantServiceAt,
   usesLayeredRestaurant,
 } from "./restaurant-interior.ts";
@@ -72,6 +72,7 @@ import { worldById } from "../../../packages/core/content.ts";
 import {
   canStand,
   distance,
+  interactionRoute,
   move,
   project,
   route,
@@ -385,11 +386,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         for (const cast of marketCastAssets)
           if (!this.textures.exists(cast.key))
             this.load.image(cast.key, cast.url);
-      if (
-        usesLayeredRestaurant(id, window.location.search) &&
-        !this.textures.exists(restaurantService.key)
-      )
-        this.load.svg(restaurantService.key, restaurantService.url);
+      if (usesLayeredRestaurant(id, window.location.search))
+        for (const asset of restaurantPropAssets)
+          if (!this.textures.exists(asset.key))
+            this.load.svg(asset.key, asset.url);
       loadDioramaSprites(this);
       for (const [key, asset] of Object.entries(chibiArt)) {
         if (!this.textures.exists(key)) this.load.image(key, asset.front);
@@ -1240,7 +1240,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.path = route(this.collision, this.point, anchor, 0.11);
         const stop = this.path.at(-1) ?? this.point;
         if (distance(stop, anchor) > 0.18) this.path = [];
-      } else this.path = route(this.collision, this.point, e, 1.02);
+      } else this.path = interactionRoute(this.collision, this.point, e);
       if (!this.path.length) {
         this.target = undefined;
         hooks.blocked();
