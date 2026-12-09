@@ -340,6 +340,7 @@ for (const reducedMotion of [false, true]) {
       .locator("canvas");
     await expect(canvas).toHaveAttribute("data-market-attendant-pose", "idle");
     const at = await canvas.getAttribute("data-market-attendant-position");
+    const out = process.env.LINGOTRIP_NPC_EVIDENCE;
     const seen = await canvas.evaluateHandle((node) => {
       const frames = new Set<string>();
       new MutationObserver(() =>
@@ -363,7 +364,6 @@ for (const reducedMotion of [false, true]) {
         "data-market-attendant-pose",
         /^\d:\d$/,
       );
-      const out = process.env.LINGOTRIP_NPC_EVIDENCE;
       if (out)
         await page.screenshot({
           path:
@@ -392,7 +392,46 @@ for (const reducedMotion of [false, true]) {
       ).toBe(false);
     await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
     await page.getByRole("button", { name: "Lâm An", exact: true }).click();
-    await expect(page.getByRole("dialog", { name: "Lâm An" })).toBeVisible();
+    const dialogue = page.getByRole("dialog", { name: "Lâm An" });
+    await expect(dialogue).toBeVisible();
+    await expect(dialogue).toHaveClass("dialog-scene");
+    expect(
+      await dialogue.evaluate(
+        (el) => getComputedStyle(el, "::backdrop").backdropFilter,
+      ),
+    ).toBe("none");
+    const box = (await dialogue.boundingBox())!;
+    expect(box.y).toBeGreaterThan((page.viewportSize()?.height ?? 0) / 2);
+    const dialogueAt = await canvas.getAttribute(
+      "data-market-attendant-position",
+    );
+    if (!reducedMotion) {
+      if (out) {
+        await expect(canvas).toHaveAttribute(
+          "data-market-attendant-pose",
+          "greet:1",
+        );
+        await page.screenshot({
+          path:
+            out + (isMobile ? "/375-greeting.jpg" : "/desktop-greeting.jpg"),
+          type: "jpeg",
+          quality: 72,
+        });
+      }
+      await expect
+        .poll(() => seen.evaluate((frames) => frames.has("greet:1")))
+        .toBe(true);
+    }
     await expect(canvas).toHaveAttribute("data-market-attendant-pose", "idle");
+    await expect(canvas).toHaveAttribute(
+      "data-market-attendant-position",
+      dialogueAt!,
+    );
+    if (reducedMotion)
+      expect(
+        await seen.evaluate((frames) =>
+          [...frames].some((p) => p.startsWith("greet:")),
+        ),
+      ).toBe(false);
   });
 }

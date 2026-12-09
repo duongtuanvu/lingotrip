@@ -75,6 +75,7 @@ import {
 import { type Entity, type Point } from "../../../packages/core/world.ts";
 import { restore, persist } from "./save.ts";
 import type { createGame } from "./scene.ts";
+import { usesLayeredMarket } from "./layered-market.ts";
 import "./styles.css";
 
 const avatarNames: Record<(typeof avatars)[number], string> = {
@@ -1021,7 +1022,14 @@ function App({
       </div>
       <dialog
         ref={section}
-        className={isWideDialog ? "dialog-wide" : undefined}
+        className={
+          dialog?.id === "dyn:market-attendant" &&
+          usesLayeredMarket(w.id, window.location.search)
+            ? "dialog-scene"
+            : isWideDialog
+              ? "dialog-wide"
+              : undefined
+        }
         onCancel={(e) => {
           e.preventDefault();
           close();

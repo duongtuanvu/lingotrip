@@ -3,7 +3,7 @@ import type { RuntimeEntity } from "../../../packages/core/runtime-entities.ts";
 import type { Point } from "../../../packages/core/world.ts";
 import { paintedShadow } from "./art-direction.ts";
 import { advanceWalk, idleWalk } from "./chibi-walk.ts";
-import { marketNpcWalkAtlas } from "./npc-walk-art.ts";
+import { marketGreetingAtlas, marketNpcWalkAtlas } from "./npc-walk-art.ts";
 import { applyClay, type sceneFrames } from "./scene-sprites.ts";
 import { spriteBodyOpaque, type WorldHit } from "./world-hit.ts";
 
@@ -20,6 +20,8 @@ export function renderRuntimeEntity(
   const npc = row.kind === "npc";
   const walk =
     walkArt && npc ? scene.textures.get(marketNpcWalkAtlas.key) : undefined;
+  const greeting =
+    walkArt && npc ? scene.textures.get(marketGreetingAtlas.key) : undefined;
   let pose = idleWalk,
     point = { x: row.x, y: row.y },
     screen = p;
@@ -88,6 +90,7 @@ export function renderRuntimeEntity(
       scale: number | undefined,
       moving = false,
       quiet = false,
+      gesture?: number,
     ) {
       if (walk) {
         pose = advanceWalk(
@@ -100,7 +103,17 @@ export function renderRuntimeEntity(
         screen = at;
         const shouldWalk = pose.frame !== undefined;
         const name = `${Number(pose.back)}:${pose.frame}`;
-        if (shouldWalk && walk.has(name)) {
+        const gestureKey = String(gesture);
+        if (gesture !== undefined && greeting?.has(gestureKey)) {
+          const id = "greet:" + gestureKey;
+          if (frameName !== id)
+            sprite
+              .setTexture(greeting.key, gestureKey)
+              .setOrigin(0.5, 0.98)
+              .setScale(78 / sprite.frame.realHeight);
+          sprite.setFlipX(false);
+          frameName = id;
+        } else if (shouldWalk && walk.has(name)) {
           if (frameName !== name)
             sprite
               .setTexture(walk.key, name)

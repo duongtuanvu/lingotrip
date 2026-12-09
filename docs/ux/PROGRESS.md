@@ -18,3 +18,5 @@
 - UX04-B02: add distance-driven chibi walk sprites and static reduced-motion poses to the opt-in layered market. See [batch notes](../phases/ux04/WALK_ANIMATION.md).
 - UX04-B02 [PR #76](https://github.com/duongtuanvu/lingotrip/pull/76) merged at `5213338fdac10fad2a48f1661599b16c7cc60981`: 136 unit / 106 browser / 124 Worker browser and local D1 plus an offline movement check passed.
 - UX04-B03: render Lâm An's walk cycle in the layered market without changing the existing NPC routine. See [batch notes](../phases/ux04/NPC_MOTION.md).
+- UX04-B03 [PR #77](https://github.com/duongtuanvu/lingotrip/pull/77) merged at `63363f6a6e0e3267e0e408a0cb31d19145f31572`: 137 unit / 110 browser / 124 Worker browser and D1 local passed.
+- UX04-B04: the attendant greets the player with a brief grounded gesture on opening the existing dialogue. See [batch notes](../phases/ux04/INTERACTION_POSE.md).
