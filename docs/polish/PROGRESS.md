@@ -68,3 +68,5 @@
 - POLISH10-B01 · `feature/polish10-b01-market-acceptance-evidence`: recorded desktop and 375px live routes; found and corrected a real packing-station occlusion where Lâm An could receive the tap. Assess regression evidence separately from product acceptance.
 - POLISH10-B01 verified merged: [PR #120](https://github.com/duongtuanvu/lingotrip/pull/120), main `f41d61ff3adf28acc34e7af225044d9d10268d8b`. This is a scoped evidence and packing-desk fix, not preview acceptance.
 - POLISH10-B02 · `feature/polish10-b02-multi-axis-gait-evidence`: verified all eight movement directions and arrivals for both avatars in desktop and 375px Chromium. The test records the real frame families from the running scene.
+- POLISH10-B02 verified merged: [PR #121](https://github.com/duongtuanvu/lingotrip/pull/121), main `38e36996c0c5eddb1a89055d1dbb7e4c93e52726`.
+- POLISH10-B03 · `feature/polish10-b03-offline-preview-scope`: tested the actual cached market after browser network loss. Local exploration and dialogue remain usable; the fruit shelf explains that its published word card needs a connection, without bypassing revocation checks.

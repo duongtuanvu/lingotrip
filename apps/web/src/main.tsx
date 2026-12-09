@@ -1557,8 +1557,13 @@ function App({
                       <p>
                         {learning.state === "loading"
                           ? "Đang kiểm tra học liệu…"
-                          : (authoredMessage ??
-                            "Điểm này hiện chỉ để khám phá.")}
+                          : spatialMarket &&
+                              dialog.id === "fruit-crate" &&
+                              learning.state === "unavailable" &&
+                              !navigator.onLine
+                            ? "Bạn đang ngoại tuyến. Hãy kết nối mạng để mở thẻ từ ở sạp trái cây."
+                            : (authoredMessage ??
+                              "Điểm này hiện chỉ để khám phá.")}
                       </p>
                     )
                   )}
