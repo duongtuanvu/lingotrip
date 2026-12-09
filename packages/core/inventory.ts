@@ -52,6 +52,14 @@ export const itemCatalog = Object.freeze({
     trade: false,
     usable: false,
   },
+  marketDeliveryReceipt: {
+    kind: "instance",
+    category: "collectible",
+    label: "Biên nhận giao phiếu",
+    asset: "object",
+    trade: false,
+    usable: false,
+  },
   roomCard: {
     kind: "instance",
     category: "quest",

@@ -85,3 +85,47 @@ test("mixed labels require the correct term, relocate the parcel, and restore bo
   assert.equal(registry.get(parcel), undefined);
   assert.ok(event.interaction("fruit-sample", false));
 });
+
+test("dropped slip requires pickup and the right handoff; its inventory grant is idempotent", () => {
+  const receipt = "slip-once:effect:reward";
+  const slip = "dyn:market-dropped-slip";
+  const store = createMemory();
+  const granted = new Set<string>();
+  function reopen() {
+    const { registry } = createMarketPilot(market, null, () => {});
+    const event = createMarketRuleEvent(
+      registry,
+      store,
+      (item, count, effect) => {
+        assert.equal(item, "delivery-slip-receipt");
+        assert.equal(count, 1);
+        assert.equal(effect, receipt);
+        granted.add(effect);
+        return true;
+      },
+    );
+    return { registry, event };
+  }
+  let { registry, event } = reopen();
+  assert.ok(event.interaction("market-scale", false));
+  assert.ok(registry.get(slip));
+  assert.equal(event.interaction("packing-station", false), false);
+  assert.equal(granted.size, 0);
+  assert.ok(event.interaction(slip, false));
+  assert.equal(registry.get(slip), undefined);
+  ({ registry, event } = reopen());
+  assert.equal(registry.get(slip), undefined);
+  assert.equal(event.interaction("dry-goods", false), false);
+  assert.equal(granted.size, 0);
+  assert.ok(event.interaction("packing-station", false));
+  assert.match(
+    event.takeHandoff("packing-station") ?? "",
+    /nhận một biên nhận/,
+  );
+  assert.equal(event.takeHandoff("packing-station"), undefined);
+  assert.equal(granted.size, 1);
+  ({ event } = reopen());
+  assert.equal(event.interaction("market-scale", false), false);
+  assert.equal(event.interaction("packing-station", false), false);
+  assert.equal(granted.size, 1);
+});

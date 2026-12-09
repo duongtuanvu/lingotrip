@@ -494,6 +494,8 @@ function App({
                 : marketQuest.current?.hint(p.world, entity.id),
             );
             journey.interact(entity.id);
+            const delivered = game.current?.takeMarketHandoff(entity.id);
+            if (delivered) setRouteHint(delivered);
             if (!entity.id.startsWith("dyn:"))
               update(
                 {

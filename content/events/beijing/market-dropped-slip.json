@@ -1,0 +1,58 @@
+{
+  "id": "market-dropped-slip",
+  "version": 1,
+  "experience": "beijing",
+  "world": "market",
+  "trigger": "market-scale",
+  "handoff": "packing-station",
+  "entry": "reveal",
+  "cooldownTicks": 0,
+  "note": {
+    "id": "dyn:market-dropped-slip",
+    "label": "Phiếu giao hàng bị rơi",
+    "message": "Bạn tìm thấy phiếu giao hàng. Trên phiếu có dòng 请交到打包处。 (Xin giao phiếu tới bàn đóng gói.)"
+  },
+  "actors": [
+    {
+      "id": "dyn:market-dropped-slip",
+      "asset": "tasting-card",
+      "kind": "object",
+      "x": 9.25,
+      "y": 6.25
+    }
+  ],
+  "steps": {
+    "reveal": {
+      "kind": "action",
+      "action": { "kind": "spawn", "actor": "dyn:market-dropped-slip" },
+      "next": "find"
+    },
+    "find": {
+      "kind": "wait",
+      "signal": "interaction",
+      "ref": "dyn:market-dropped-slip",
+      "next": "pick-up"
+    },
+    "pick-up": {
+      "kind": "action",
+      "action": { "kind": "despawn", "actor": "dyn:market-dropped-slip" },
+      "next": "handoff"
+    },
+    "handoff": {
+      "kind": "wait",
+      "signal": "interaction",
+      "ref": "packing-station",
+      "next": "reward"
+    },
+    "reward": {
+      "kind": "action",
+      "action": {
+        "kind": "grant-item",
+        "item": "delivery-slip-receipt",
+        "count": 1
+      },
+      "next": "done"
+    },
+    "done": { "kind": "finish", "outcome": "completed" }
+  }
+}

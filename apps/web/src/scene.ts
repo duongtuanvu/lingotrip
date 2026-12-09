@@ -38,6 +38,11 @@ type Hooks = {
   inventory?: {
     loadMarket: () => unknown;
     advanceMarket: (step: MarketStep) => boolean;
+    grantMarketEventItem: (
+      item: string,
+      count: number,
+      effectId: string,
+    ) => boolean;
   };
   dynamicTargets?: (world: string, targets: Entity[]) => void;
   observeInteractions?: (
@@ -58,6 +63,7 @@ type SceneWithHooks = Phaser.Scene & {
   interact: (id: string) => void;
   cancelNavigation: () => void;
   marketQuestion: ReturnType<typeof createMarketRuleEvent>["question"];
+  takeMarketHandoff: ReturnType<typeof createMarketRuleEvent>["takeHandoff"];
   answerMarketQuestion: ReturnType<typeof createMarketRuleEvent>["answer"];
   nearest: () => Entity | undefined;
 };
@@ -304,7 +310,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         }
       }
       this.marketEvent = this.runtime
-        ? createMarketRuleEvent(this.runtime.registry, storage)
+        ? createMarketRuleEvent(
+            this.runtime.registry,
+            storage,
+            hooks.inventory?.grantMarketEventItem,
+          )
         : undefined;
       const stopMarket =
         this.marketEvent &&
@@ -837,6 +847,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.target = undefined;
       this.marker?.clear();
     }
+    takeMarketHandoff(entityId: string) {
+      return this.marketEvent?.takeHandoff(entityId);
+    }
     marketQuestion(entityId: string) {
       return this.marketEvent?.question(entityId);
     }
@@ -1017,6 +1030,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     interact: (id: string) => scene?.interact(id),
     cancelNavigation: () => scene?.cancelNavigation(),
     marketQuestion: (entityId: string) => scene?.marketQuestion(entityId),
+    takeMarketHandoff: (entityId: string) => scene?.takeMarketHandoff(entityId),
     answerMarketQuestion: (entityId: string, optionId: string) =>
       scene?.answerMarketQuestion(entityId, optionId),
     nearest: () => scene?.nearest(),
