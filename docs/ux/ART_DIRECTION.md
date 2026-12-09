@@ -1,0 +1,4 @@
+# Art direction
+Modern cozy chibi travel adventure, elevated 2.5D around 40° subject to readability. Keep recognisable front/back character assets to start, around 2.5–3 heads tall. One tile is a consistent walkable step; aim for 1.1–1.4-tile merchant counters, 1–2-tile stall footprints, doors taller than people. Preserve natural architecture instead of scaled billboard pictures. Shared contact shadows and soft warm light, restrained amber signs and teal accent, earthy stone and olive/grays for terrain. Outline interactive items in focus, not every item. Avoid tiny pseudo-text, emoji placeholders or generic kiosks for named items. At 375 px check a visible aisle, recognizable food silhouettes and actual hit targets.
+
+[Market layout diagram](market-layout.svg) is conceptual: it guides an implementable map but is not playable evidence.

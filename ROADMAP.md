@@ -1,5 +1,8 @@
 # Lộ trình nghiệm thu P0–P8 (lịch sử)
 
+> Ưu tiên hiện tại: [Immersive World Design UX00–UX09](docs/ux/MASTER_PLAN.md). RPG tạm dừng tại RPG06-B02 (#68); xem [điểm nối](docs/rpg/NEXT_ACTION.md).
+
+
 Lộ trình phát triển hiện tại: [RPG00–RPG16](docs/rpg/ROADMAP.md), [checkpoint](docs/rpg/NEXT_ACTION.md). Bảng dưới lưu lại các mốc trước RPG.
 
 Mỗi nhánh mới tách từ `main` mới nhất và mở PR nhắm `main`. Nếu các phần phụ thuộc nhau và chưa thể merge riêng, gom chúng thành một PR vào `main`; không mở PR nhánh feature vào nhánh feature. Không force push, không xóa nhánh hay tự deploy.

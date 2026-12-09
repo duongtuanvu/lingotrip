@@ -1,5 +1,8 @@
 # Tiến độ LingoTrip
 
+> Ưu tiên hiện tại: [Immersive World Design UX00–UX09](docs/ux/MASTER_PLAN.md). RPG tạm dừng tại RPG06-B02 (#68); xem [điểm nối](docs/rpg/NEXT_ACTION.md).
+
+
 **Luồng hiện tại:** [tiến độ RPG](docs/rpg/PROGRESS.md), [audit main](docs/rpg/BASELINE_AUDIT.md), [việc tiếp theo](docs/rpg/NEXT_ACTION.md). Các mục P0–P8 bên dưới là hồ sơ theo từng thời điểm, không dùng để suy ra trạng thái merge/deploy hiện nay.
 
 - **P8:** [Hành trình tiếng Anh · London](docs/phases/p8/PROGRESS.md).
