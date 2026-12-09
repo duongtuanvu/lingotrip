@@ -61,3 +61,5 @@
 - [PR #130](https://github.com/duongtuanvu/lingotrip/pull/130) merged at `3076e45`: restaurant enabled by default and the full Beijing journey passed on PC and 375px. UX08-B03 pilots the [East Gate station platform](../phases/ux08/DONGZHIMEN_PLATFORM.md).
 
 - [PR #131](https://github.com/duongtuanvu/lingotrip/pull/131) merged at `9cde3a2`: Đông Trực Môn preview renders the platform and preserved exits. UX08-B04 makes it the default after offline and travel-chain regression; see [default station](../phases/ux08/DONGZHIMEN_DEFAULT.md).
+
+- [PR #132](https://github.com/duongtuanvu/lingotrip/pull/132) merged at `0a692d3`: Đông Trực Môn platform is default; direct station links, offline and complete Beijing travel verified. UX08-B05 has a tested [airport concourse preview](../phases/ux08/AIRPORT_ARRIVALS.md); the airport stays on the legacy layout by default pending rollout.
