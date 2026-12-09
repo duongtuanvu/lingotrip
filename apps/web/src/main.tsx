@@ -60,10 +60,12 @@ import { useReleasedLanguage } from "./released-language.ts";
 import { useOfflineSupport } from "./use-offline-support.ts";
 import { TripMap } from "./TripMap.tsx";
 import { MarketMiniMap, marketMarkerTransform } from "./MarketMiniMap.tsx";
+import { SpatialInteriorMiniMap } from "./SpatialInteriorMiniMap.tsx";
+import { selectSpatialInteriorMiniMapWorld } from "./spatial-interior-minimap.ts";
 import { WorldAmbience } from "./WorldAmbience.tsx";
 import { atmosphereFor, worldNote } from "./world-atmosphere.ts";
 import { getChibi } from "./chibi-art.ts";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { isBeijingWorld, worldById } from "../../../packages/core/content.ts";
 import { hotelGuestRoomPortal, hotelPreview } from "./hotel-interior.ts";
@@ -613,6 +615,11 @@ function App({
     return () => clearTimeout(t);
   }, [notice]);
   const w = worldById.get(profile.world)!;
+  const layoutQuery = window.location.search;
+  const interiorMiniMapWorld = useMemo(
+    () => selectSpatialInteriorMiniMapWorld(w, layoutQuery),
+    [w, layoutQuery],
+  );
   const orderLabel = dialog && marketQuest.current?.orderAt(w.id, dialog.id);
   const marketEventQuestion = dialog && game.current?.marketQuestion(dialog.id);
   const marketEventStatus =
@@ -955,6 +962,12 @@ function App({
               marker={marketMarker}
               objective={questTargetRef.current}
               dynamic={runtime?.world === w.id ? runtime.targets : []}
+            />
+          ) : interiorMiniMapWorld ? (
+            <SpatialInteriorMiniMap
+              world={interiorMiniMapWorld}
+              position={profile.position}
+              objective={questTargetRef.current}
             />
           ) : (
             <MiniMap profile={profile} />

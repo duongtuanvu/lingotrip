@@ -22,6 +22,6 @@ test("every published reading is pinned as an exact entry or verified from attri
       proof++;
     }
   }
-  assert.equal(proof, 497);
+  assert.equal(proof, 501);
   assert.equal(exceptions.size, 0);
 });

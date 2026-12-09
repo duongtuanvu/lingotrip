@@ -155,7 +155,7 @@ test("repository release is usable without semantic evidence or approval", async
     [...release.records.values()].filter(
       (v) => v.record.kind === "vocabulary" && v.record.locale === "zh-Hans-CN",
     ).length,
-    500,
+    504,
   );
   const airport = locateRelease(release, "zh-Hans-CN", "pek-arrivals");
   assert.ok(airport.some(([, v]) => v.record.id === "luggage"));

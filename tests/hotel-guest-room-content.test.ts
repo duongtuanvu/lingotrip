@@ -54,7 +54,7 @@ const roomFixtures = [
 test("the guest room is Beijing-owned without changing 14 prior IDs, route lists or starts", () => {
   assert.deepEqual(
     worlds.map((w) => w.id),
-    [...previous, roomId],
+    [...previous, roomId, "dongzhimen-train-vestibule"],
   );
   assert.deepEqual(
     chinaWorlds.map((w) => w.id),
