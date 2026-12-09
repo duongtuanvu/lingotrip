@@ -288,3 +288,21 @@ export function route(w: World, from: Point, to: Point, range = 0.15): Point[] {
     path.push(to);
   return path;
 }
+
+/**
+ * Route to interaction range. The search starts at a grid cell center;
+ * that center can be in range even when the player's real position is not.
+ * In that case try a route toward the target rather than treating an empty
+ * grid path as a blocked interaction.
+ */
+export function interactionRoute(
+  w: World,
+  from: Point,
+  target: Point,
+): Point[] {
+  const nearby = route(w, from, target, 1.02);
+  if (nearby.length || distance(from, target) <= 1.12) return nearby;
+  const closer = route(w, from, target, 0.16);
+  const stop = closer.at(-1);
+  return stop && distance(stop, target) <= 1.12 ? closer : [];
+}

@@ -72,6 +72,7 @@ import { worldById } from "../../../packages/core/content.ts";
 import {
   canStand,
   distance,
+  interactionRoute,
   move,
   project,
   route,
@@ -1239,7 +1240,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.path = route(this.collision, this.point, anchor, 0.11);
         const stop = this.path.at(-1) ?? this.point;
         if (distance(stop, anchor) > 0.18) this.path = [];
-      } else this.path = route(this.collision, this.point, e, 1.02);
+      } else this.path = interactionRoute(this.collision, this.point, e);
       if (!this.path.length) {
         this.target = undefined;
         hooks.blocked();
