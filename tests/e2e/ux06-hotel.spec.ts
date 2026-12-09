@@ -14,7 +14,7 @@ import {
 import { worldById } from "../../packages/core/content.ts";
 import { fresh } from "../../packages/core/profile.ts";
 
-test("the opt-in lobby is entered through the street door and persists independently", async ({
+test("the default lobby is entered through the street door and persists independently", async ({
   page,
   isMobile,
 }) => {
@@ -26,7 +26,7 @@ test("the opt-in lobby is entered through the street door and persists independe
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
   }, initial);
-  await page.goto("/?interior=hotel&hud=modern");
+  await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-hud", "modern");
   const scene = page.getByRole("region", { name: "Thế giới trò chơi" });
   const canvas = scene.locator("canvas");
@@ -144,4 +144,52 @@ test("the opt-in lobby is entered through the street door and persists independe
   await expect(scene).toHaveAttribute("data-position", "11.35,5.62");
   await page.reload();
   await expect(scene).toHaveAttribute("data-position", "11.35,5.62");
+});
+
+test("layered-only hotel save survives an offline reload, with a legacy fallback", async ({
+  page,
+}) => {
+  const profile = {
+    ...fresh("hotel"),
+    name: "An Nhiên",
+    journey: { wallet: 321, passport: true as const, bag: true as const },
+    position: { x: 6.1, y: 5.55 },
+    interactions: ["wang", "lobby-seats"],
+  };
+  await page.addInitScript((p) => {
+    if (!localStorage.getItem("lingotrip:profile:v1"))
+      localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
+  }, profile);
+  await page.goto("/");
+  const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
+  const canvas = stage.locator("canvas");
+  const savedName = page.getByRole("button", { name: "Hồ sơ lữ khách" });
+  await expect(stage).toHaveAttribute("data-position", "6.10,5.55");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect(savedName).toContainText("An Nhiên");
+  await expect(
+    page.getByRole("button", { name: "Túi đồ và hộ chiếu" }),
+  ).toContainText("321 CNY");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  // A reload takes control once the installed worker is active.
+  await page.reload();
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await page.context().setOffline(true);
+  await page.reload();
+  await expect(stage).toHaveAttribute("data-position", "6.10,5.55");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect(savedName).toContainText("An Nhiên");
+  await page.getByRole("button", { name: "Nhật ký", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("2 cuộc gặp");
+  await page.getByRole("button", { name: "Đóng", exact: true }).click();
+  await page.context().setOffline(false);
+  await page.goto("/?hotel=legacy");
+  await expect(stage).toHaveAttribute("data-world", "hotel");
+  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
+  await expect(savedName).toContainText("An Nhiên");
 });

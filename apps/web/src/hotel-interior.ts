@@ -9,7 +9,7 @@ import {
 } from "./restaurant-interior.ts";
 
 export const hotelPreview = (query: string) =>
-  new URLSearchParams(query).get("interior") === "hotel";
+  new URLSearchParams(query).get("hotel") !== "legacy";
 export const usesLayeredHotel = (id: string, query: string) =>
   id === "hotel" && hotelPreview(query);
 export const hotelThreshold = {

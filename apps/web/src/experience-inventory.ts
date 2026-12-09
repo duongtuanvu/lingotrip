@@ -1,3 +1,4 @@
+import { browserSavePosition } from "./save.ts";
 import {
   marketAppleDelivery,
   marketAppleOffer,
@@ -128,7 +129,13 @@ export function openAdventureInventory(
   } catch {
     durable = false;
   }
-  const initial = inventoryFromProfile(profile, experience);
+  const initial = inventoryFromProfile(profile, experience, (world, point) =>
+    browserSavePosition(
+      world,
+      point,
+      typeof location === "undefined" ? "" : location.search,
+    ),
+  );
   if (!initial) return undefined;
   let state: Save = saved ?? {
     version: 1,

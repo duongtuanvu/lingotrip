@@ -338,8 +338,9 @@ export function readInventory(
 export function inventoryFromProfile(
   profile: unknown,
   journey: JourneyInventory,
+  resolvePosition?: Parameters<typeof readProfile>[1],
 ): InventoryState | undefined {
-  const old = readProfile(profile);
+  const old = readProfile(profile, resolvePosition);
   if (!old) return;
   const isLondon = old.world.startsWith("london-");
   if ((journey === "london") !== isLondon) return;

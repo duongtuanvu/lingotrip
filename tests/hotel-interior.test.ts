@@ -8,11 +8,14 @@ import {
   hotelThreshold,
   usesLayeredHotel,
 } from "../apps/web/src/hotel-interior.ts";
+import { browserSavePosition } from "../apps/web/src/save.ts";
+import { inventoryFromProfile } from "../packages/core/inventory.ts";
+import { fresh, readProfile } from "../packages/core/profile.ts";
 import { worldById } from "../packages/core/content.ts";
 import { canStand, distance, route } from "../packages/core/world.ts";
 
-test("the opt-in hotel lobby preserves IDs and routes around reception to every labeled target", () => {
-  const preview = "?interior=hotel";
+test("the default hotel lobby preserves IDs and routes around reception to every labeled target", () => {
+  const preview = "";
   const base = worldById.get("hotel")!,
     hotel = hotelInterior(base),
     street = worldById.get("dongcheng")!;
@@ -21,9 +24,13 @@ test("the opt-in hotel lobby preserves IDs and routes around reception to every 
     base.entities.map((e) => e.id),
   );
   equal(base.entities.find((e) => e.id === "leave-lobby")?.y, 8);
-  equal(usesLayeredHotel("hotel", ""), false);
-  equal(usesLayeredHotel("hotel", "?interior=restaurant"), false);
+  equal(usesLayeredHotel("hotel", "?hotel=legacy"), false);
+  equal(usesLayeredHotel("hotel", "?interior=restaurant"), true);
   equal(usesLayeredHotel("hotel", preview), true);
+  equal(
+    hotelArrival("dongcheng", "to-hotel", "hotel", "?hotel=legacy"),
+    undefined,
+  );
   const landing = hotelArrival("dongcheng", "to-hotel", "hotel", preview)!;
   ok(canStand(hotel, landing));
   ok(
@@ -86,4 +93,47 @@ test("the lift and service furniture stay at the perimeter of the central aisle"
   for (let y = 3.5; y <= 9.5; y += 0.25) {
     ok(canStand(lobby, { x: 4.55, y }), "central aisle blocked at y=" + y);
   }
+});
+
+test("hotel migration preserves profile and quest references for old and new local coordinates", () => {
+  const world = worldById.get("hotel")!;
+  const lobby = hotelInterior(world);
+  const profile = {
+    ...fresh("hotel"),
+    name: "An Nhiên",
+    visited: ["hotel", "dongcheng"],
+    interactions: ["wang", "lobby-seats"],
+    journey: { wallet: 321, passport: true as const, bag: true as const },
+  };
+  const oldOnly = { x: 6, y: 0.6 };
+  const newOnly = { x: 6.1, y: 5.55 };
+  ok(canStand(world, oldOnly));
+  ok(!canStand(lobby, oldOnly));
+  ok(!canStand(world, newOnly));
+  ok(canStand(lobby, newOnly));
+
+  const restoreLocal = (position: { x: number; y: number }, query = "") =>
+    readProfile({ ...profile, position }, (w, p) =>
+      browserSavePosition(w, p, query),
+    );
+  const old = restoreLocal(oldOnly);
+  ok(old);
+  ok(canStand(lobby, old.position));
+  deepEqual(old.interactions, profile.interactions);
+  deepEqual(old.visited, profile.visited);
+  equal(old.name, profile.name);
+  deepEqual(restoreLocal(newOnly)?.position, newOnly);
+  deepEqual(restoreLocal(newOnly, "?hotel=legacy")?.position, world.spawn);
+  equal(restoreLocal({ x: -5000, y: 5.5 }), null);
+  const inventory = inventoryFromProfile(
+    { ...profile, position: newOnly },
+    "beijing",
+    (w, p) => browserSavePosition(w, p, ""),
+  );
+  equal(inventory?.fen, 32100);
+  equal(
+    readProfile({ ...profile, position: newOnly }),
+    null,
+    "shared/Worker validation is unchanged",
+  );
 });

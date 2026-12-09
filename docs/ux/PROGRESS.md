@@ -51,3 +51,5 @@
 - UX06-B04 candidate: opt-in hotel lobby with a modern glass tower, clearly separated lounge, check-in and service areas, wall-aligned, floor-projected furniture, one player avatar, a receptionist bell and a clear central aisle; matching indoor foot shadows and a separate modern HUD preview. See [test report and screenshots](../phases/ux06/HOTEL_LOBBY.md). Do not count as hotel rooms, UX07 completion, or global visual rollout.
 
 - Approved wall-aligned hotel lobby revision merged in [PR #126](https://github.com/duongtuanvu/lingotrip/pull/126) at `15bf585`. UX07-B01 applies its HUD to all 14 existing areas. This changes the screen chrome, not the underlying map renderer or quest layout. See [shared HUD](../phases/ux07/SHARED_HUD.md).
+
+- [PR #127](https://github.com/duongtuanvu/lingotrip/pull/127) merged at `b677da6`: modern HUD defaults on all 14 maps (48 Chromium cases across desktop and 375px). UX06-B05 covers the approved hotel's default route and local save recovery; see [default hotel and save compatibility](../phases/ux06/HOTEL_DEFAULT.md).
