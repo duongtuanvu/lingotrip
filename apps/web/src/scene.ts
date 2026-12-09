@@ -1,4 +1,10 @@
 import {
+  londonTubePlatform,
+  londonTubeFurniture,
+  paintLondonTube,
+  usesLayeredLondonTube,
+} from "./london-tube-platform.ts";
+import {
   londonCafeInterior,
   londonCafeFurniture,
   paintLondonCafe,
@@ -493,7 +499,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         usesLayeredStation(id, window.location.search) ||
         usesLayeredConvenience(id, window.location.search) ||
         usesLayeredAirport(id, window.location.search) ||
-        usesLayeredLondonCafe(id, window.location.search);
+        usesLayeredLondonCafe(id, window.location.search) ||
+        usesLayeredLondonTube(id, window.location.search);
       const surface = layered ? undefined : worldSurface(id);
       const key = surfaceTexture(id);
       for (const existing of this.textures.getTextureKeys()) {
@@ -746,6 +753,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const station = usesLayeredStation(map.id, window.location.search);
       const airport = usesLayeredAirport(map.id, window.location.search);
       const londonCafe = usesLayeredLondonCafe(map.id, window.location.search);
+      const londonTube = usesLayeredLondonTube(map.id, window.location.search);
       const convenience = usesLayeredConvenience(
         map.id,
         window.location.search,
@@ -783,7 +791,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         station ||
         convenience ||
         airport ||
-        londonCafe;
+        londonCafe ||
+        londonTube;
       delete this.game.canvas.dataset.cameraX;
       delete this.game.canvas.dataset.cameraY;
       delete this.game.canvas.dataset.cameraZoom;
@@ -825,9 +834,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   ? airportArrivals(map)
                   : londonCafe
                     ? londonCafeInterior(map)
-                    : polish
-                      ? designMarketFloor(map)
-                      : marketNavigation(map)
+                    : londonTube
+                      ? londonTubePlatform(map)
+                      : polish
+                        ? designMarketFloor(map)
+                        : marketNavigation(map)
         : this.surface
           ? { ...exterior, entities: exterior.entities.filter(actionable) }
           : exterior;
@@ -919,6 +930,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         else if (convenience) paintConvenienceInterior(this, this.world);
         else if (airport) paintAirportArrivals(this, this.world);
         else if (londonCafe) paintLondonCafe(this, this.world);
+        else if (londonTube) paintLondonTube(this, this.world);
         else
           (restaurant ? paintRestaurantInterior : paintLayeredMarket)(
             this,
@@ -954,6 +966,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           convenience ||
           airport ||
           londonCafe ||
+          londonTube ||
           usesMarketAisleLight(polish, window.location.search)) &&
         new URLSearchParams(window.location.search).get("marketActor") !==
           "previous";
@@ -1062,7 +1075,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   ? airportFurniture.image(this, entity.id, p, 0)
                   : londonCafe
                     ? londonCafeFurniture.image(this, entity.id, p, 0)
-                    : undefined;
+                    : londonTube
+                      ? londonTubeFurniture.image(this, entity.id, p, 0)
+                      : undefined;
         const sprite =
           built ??
           this.add.image(p.x, p.y - fixtureHeight, cityLook).setDepth(p.y);
@@ -1138,6 +1153,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           else if (airport) airportFurniture.contact(this, entity.id, p);
           else if (londonCafe && entity.kind !== "portal")
             londonCafeFurniture.contact(this, entity.id, p);
+          else if (londonTube) londonTubeFurniture.contact(this, entity.id, p);
           else paintFurnitureContact(this, entity.id, p);
         } else if (
           fixtureHeight ||
@@ -1279,7 +1295,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 : 0x5eead4;
           const badgeRadius = npc ? 9 : portal ? 7.5 : 6;
           if (
-            (!hotel && !station && !convenience && !airport && !londonCafe) ||
+            (!hotel &&
+              !station &&
+              !convenience &&
+              !airport &&
+              !londonCafe &&
+              !londonTube) ||
             npc ||
             portal
           )
@@ -1326,7 +1347,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             badge: {
               x: p.x,
               y:
-                (hotel || station || convenience || airport || londonCafe) &&
+                (hotel ||
+                  station ||
+                  convenience ||
+                  airport ||
+                  londonCafe ||
+                  londonTube) &&
                 !npc &&
                 !portal
                   ? built

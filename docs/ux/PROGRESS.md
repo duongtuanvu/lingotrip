@@ -67,3 +67,5 @@
 - [PR #133](https://github.com/duongtuanvu/lingotrip/pull/133) merged at `9a0e130`: the Beijing airport concourse preview keeps baggage, Express and Taxi links and restores local progress offline. UX08-B06 adds a verified [convenience store preview](../phases/ux08/CONVENIENCE_STORE.md).
 
 - [PR #135](https://github.com/duongtuanvu/lingotrip/pull/135) merged at `35e8e29`: convenience store preview has its own mounted checkout and physical entry. UX08-B07 adds the [London café](../phases/ux08/LONDON_CAFE.md) as a tested preview.
+
+- [PR #136](https://github.com/duongtuanvu/lingotrip/pull/136) merged at `a0af882`: London café preview preserves Sam and the route to the Tube. UX08-B11 adds a tested [London Tube preview](../phases/ux08/LONDON_TUBE_PLATFORM.md); both London maps retain legacy defaults pending separate verification.
