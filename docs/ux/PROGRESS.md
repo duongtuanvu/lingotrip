@@ -6,3 +6,5 @@
 
 - UX00 audit [PR #70](https://github.com/duongtuanvu/lingotrip/pull/70) merged at `4aa9d091c2380ef56b597dc947fc10044ec0228e`. The baseline and concept plan are checked in.
 - UX01-B01: playable opt-in layered Phaser market preview; 2-axis camera and independent world props in the existing map. Not UX05 acceptance. See [evidence and limitations](../phases/ux01/PROGRESS.md).
+- UX01-B01 [PR #71](https://github.com/duongtuanvu/lingotrip/pull/71) merged at `0212c6e5c4a28acf019f6eab978e155eeaffad63`; 127 unit / 94 browser / 124 Worker browser and D1 pass.
+- UX01-B02: foreground occlusion and depth-aware body picking; actual behind/in-front evidence on both viewports. Full local regression ahead of merge.
