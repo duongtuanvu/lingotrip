@@ -1,3 +1,3 @@
 # Resume UX work
 
-Verify UX04-B01 merged and fetch current main. Next: UX04-B02 character movement art and animation. Add a matching directional set for the chibi cast and wire its idle/walk states to actual displacement without changing collision, depth anchoring or legacy maps. Verify reduced motion and actual gameplay desktop and mobile. Market remains opt-in pending UX05 acceptance; RPG roadmap is paused at #68.
+Verify UX04-B02 merged and fetch main. Finish the remaining UX04 character motion work, especially interaction-specific poses and distinct grounded NPC walking, before market vertical-slice acceptance. Validate market NPC hitboxes, dialogue pauses, and reduced-motion mode with actual desktop and mobile-emulated gameplay. Market remains opt-in until UX05 passes; RPG remains paused at #68.
