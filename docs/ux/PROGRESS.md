@@ -40,3 +40,8 @@
 - UX06-B01: pilot a traversable restaurant door and a geometric interior with both arrival points safely anchored. See [interior pilot](../phases/ux06/RESTAURANT_DOORS.md).
 - UX06-B01 [PR #86](https://github.com/duongtuanvu/lingotrip/pull/86) merged at `1870eb2dbf0b246b52ed6f07a34077316d2c75ba`: 140 unit, 142 browser, 124 Worker and local D1 passed.
 - UX06-B02: separate menu and pickup-counter visuals, clear sightlines, and the actual wrong-meal quest on the layered restaurant. See [service pilot](../phases/ux06/RESTAURANT_SERVICE.md).
+
+## Phase A — 2.5D completion audit
+
+- [PR #87](https://github.com/duongtuanvu/lingotrip/pull/87) is merged; there is no authored B03 wall implementation in the old historical branch. [PR #123](https://github.com/duongtuanvu/lingotrip/pull/123) is merged into `e9740d8`; all new market visual work remains opt-in.
+- [Reconciled baseline](2D_COMPLETION_BASELINE.md): source, actual public renderer, local desktop/375px evidence, and explicit release gaps. UX06-B03 is the first eligible Phase B candidate. No art rollout, paid service or production change.
