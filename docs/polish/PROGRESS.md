@@ -66,3 +66,5 @@
 - POLISH09-B04 · `feature/polish09-b04-market-vocabulary-dock`: a compact fruit-shelf vocabulary view with pronunciation, sound control and save near the word; detailed settings remain available.
 - POLISH09-B04 verified merged: [PR #119](https://github.com/duongtuanvu/lingotrip/pull/119), main `f0032f19d2423479b061ee3fa9ac41efef2dc78b`.
 - POLISH10-B01 · `feature/polish10-b01-market-acceptance-evidence`: recorded desktop and 375px live routes; found and corrected a real packing-station occlusion where Lâm An could receive the tap. Assess regression evidence separately from product acceptance.
+- POLISH10-B01 verified merged: [PR #120](https://github.com/duongtuanvu/lingotrip/pull/120), main `f41d61ff3adf28acc34e7af225044d9d10268d8b`. This is a scoped evidence and packing-desk fix, not preview acceptance.
+- POLISH10-B02 · `feature/polish10-b02-multi-axis-gait-evidence`: verified all eight movement directions and arrivals for both avatars in desktop and 375px Chromium. The test records the real frame families from the running scene.
