@@ -69,7 +69,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { isBeijingWorld, worldById } from "../../../packages/core/content.ts";
 import { HotelElevatorPanel } from "./HotelElevatorPanel.tsx";
-import { hotelGuestRoomPortal, hotelPreview } from "./hotel-interior.ts";
+import {
+  hotelGuestRoomPortal,
+  hotelPreview,
+  usesLayeredHotel,
+} from "./hotel-interior.ts";
 import { usesLayeredStation } from "./station-platform.ts";
 import {
   stationTrainBoardPortal,
@@ -92,6 +96,8 @@ import { usesMarketFloor } from "./market-floor-plan.ts";
 import { marketFloorRaster } from "./world-art-registry.ts";
 import "./styles.css";
 import "./modern-hud.css";
+import { usesCompactSceneDialogue } from "./scene-dialogue-layout.ts";
+import "./scene-dialogue-layout.css";
 
 const avatarNames: Record<(typeof avatars)[number], string> = {
   player: "Gạch nung",
@@ -839,6 +845,41 @@ function App({
   const isWideDialog = !!dialog || (panel !== null && widePanels.has(panel));
   const modernHud =
     new URLSearchParams(window.location.search).get("hud") !== "legacy";
+  const compactSceneDialogue =
+    dialog &&
+    usesCompactSceneDialogue({
+      worldId: w.id,
+      modernHud,
+      layeredScene:
+        usesLayeredHotel(w.id, window.location.search) ||
+        usesLayeredStation(w.id, window.location.search) ||
+        w.id === "hotel-guest-room" ||
+        w.id === stationTrainIds.room,
+      entityKind: dialog.kind,
+      overlaidPanel: panel,
+      existingSceneDock: vendorDock || vocabularyDock,
+      learningPending: learning.state === "loading",
+      conversationOrSample: !!(conversation || releasedDialogue),
+      specialActivity: !!(
+        showHotelFloorSelector ||
+        orderLabel ||
+        marketEventQuestion ||
+        marketEventFeedback ||
+        marketQuest.current?.guideAt(w.id, dialog.id) ||
+        guideFeedback ||
+        marketQuest.current?.decodeAt(w.id, dialog.id) ||
+        clueFeedback ||
+        marketQuest.current?.collectAt(w.id, dialog.id) ||
+        bagMark ||
+        weightFeedback
+      ),
+      vocabularyCount: Math.max(sceneWords.length, Number(Boolean(word))),
+      exerciseCount: entityExercises.length,
+      sectionCount,
+      plainText: [routeHint, note, note ? undefined : pointLearningMessage]
+        .filter(Boolean)
+        .join(" "),
+    });
 
   return (
     <main
@@ -1181,9 +1222,11 @@ function App({
               : dialog?.id === "dyn:market-attendant" &&
                   usesLayeredMarket(w.id, window.location.search)
                 ? "dialog-scene"
-                : isWideDialog
-                  ? "dialog-wide"
-                  : undefined
+                : compactSceneDialogue
+                  ? "dialog-scene-compact"
+                  : isWideDialog
+                    ? "dialog-wide"
+                    : undefined
         }
         onCancel={(e) => {
           e.preventDefault();

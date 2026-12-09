@@ -1,0 +1,110 @@
+/* Scoped presentation for the ordinary native world modal. Nothing here
+   changes its inert background or the existing focus/cancel/close semantics. */
+dialog.dialog-scene-compact {
+  position: fixed;
+  inset: auto max(8px, env(safe-area-inset-right, 0px))
+    max(8px, env(safe-area-inset-bottom, 0px))
+    max(8px, env(safe-area-inset-left, 0px));
+  width: auto;
+  max-width: 600px;
+  max-height: min(52vh, 380px);
+  max-height: min(
+    52dvh,
+    380px,
+    calc(
+      100dvh - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px) - 16px
+    )
+  );
+  margin: 0 auto;
+  border-block-end: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 10px clamp(10px, 3vw, 18px) 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block-start: 62px;
+  scroll-behavior: auto;
+  overflow-wrap: anywhere;
+}
+
+dialog.dialog-scene-compact::before {
+  content: none;
+}
+
+dialog.dialog-scene-compact::backdrop {
+  background: rgba(18, 30, 42, 0.19);
+  backdrop-filter: none;
+}
+
+dialog.dialog-scene-compact .dialog-top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  margin-block-end: 8px;
+  padding-block-end: 5px;
+  border-block-end: 1px solid var(--border);
+  background: var(--surface);
+}
+
+dialog.dialog-scene-compact .dialog-hero,
+dialog.dialog-scene-compact .dialog-hero-text,
+dialog.dialog-scene-compact .dialog-stack {
+  min-inline-size: 0;
+}
+
+dialog.dialog-scene-compact .dialog-hero {
+  gap: 8px;
+}
+
+dialog.dialog-scene-compact .dialog-avatar {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+}
+
+dialog.dialog-scene-compact h2 {
+  font-size: 1.13rem;
+  line-height: 1.22;
+}
+
+dialog.dialog-scene-compact .close {
+  position: static;
+  flex: none;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+
+dialog.dialog-scene-compact .dialog-footer-cta {
+  min-block-size: 44px;
+  max-inline-size: 100%;
+}
+
+@media (max-width: 375px) {
+  dialog.dialog-scene-compact {
+    padding-inline: 10px;
+    border-radius: 14px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  dialog.dialog-scene-compact {
+    max-height: min(65vh, 300px);
+    max-height: min(
+      65dvh,
+      300px,
+      calc(
+        100dvh - env(safe-area-inset-top, 0px) -
+          env(safe-area-inset-bottom, 0px) - 16px
+      )
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.dialog-scene-compact,
+  dialog.dialog-scene-compact::backdrop {
+    animation: none;
+    transition: none;
+  }
+}
