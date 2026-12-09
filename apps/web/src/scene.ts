@@ -1,4 +1,11 @@
 import {
+  designMarketFloor,
+  marketFloorActors,
+  marketFloorEventPoint,
+  usesMarketFloor,
+} from "./market-floor-plan.ts";
+import { marketFloorPosition } from "./market-floor-position.ts";
+import {
   isRestaurantDoor,
   paintRestaurantInterior,
   restaurantArrival,
@@ -100,10 +107,10 @@ type Hooks = {
     onInteract: (entityId: string) => void,
   ) => () => void;
   get: () => Profile;
-  move: (p: Point) => void;
+  move: (p: Point, persist?: boolean) => void;
   visit: (world: string, p: Point) => void;
   open: (entity: Entity) => void;
-  ready: () => void;
+  ready: (p?: Point) => void;
   blocked: () => void;
   paused: () => boolean;
   questTarget?: () => string | undefined;
@@ -193,6 +200,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private point!: Point;
     private surface: ReturnType<typeof worldSurface>;
     private layered = false;
+    private marketLayout?: ReturnType<typeof marketFloorPosition>;
+
+    private saveMove() {
+      if (this.marketLayout) {
+        this.marketLayout.move(this.point);
+        hooks.move(this.point, false);
+      } else hooks.move(this.point);
+    }
 
     private project(point: Point) {
       if (this.layered) return layerProject(point);
@@ -480,6 +495,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const texture = surfaceTexture(map.id);
       const restaurant = usesLayeredRestaurant(map.id, window.location.search);
       const exterior = restaurantExterior(map, window.location.search);
+      const polish = usesMarketFloor(map.id, window.location.search);
       this.layered =
         usesLayeredMarket(map.id, window.location.search) || restaurant;
       delete this.game.canvas.dataset.cameraX;
@@ -506,27 +522,37 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.world = this.layered
         ? restaurant
           ? restaurantInterior(map)
-          : marketNavigation(map)
+          : polish
+            ? designMarketFloor(map)
+            : marketNavigation(map)
         : this.surface
           ? { ...exterior, entities: exterior.entities.filter(actionable) }
           : exterior;
-      this.runtime =
-        hooks.experience === "beijing" && map.id === "market" && hooks.inventory
-          ? createMarketPilot(
-              this.world,
-              hooks.inventory.loadMarket(),
-              hooks.inventory.advanceMarket,
-              hooks.get().position,
-            )
-          : undefined;
       let storage: Storage | undefined;
-      if (this.runtime) {
+      if (map.id === "market") {
         try {
           storage = window.localStorage;
         } catch {
           /* this session only */
         }
       }
+      this.marketLayout = polish
+        ? marketFloorPosition(this.world, storage)
+        : undefined;
+      if (this.marketLayout) this.game.canvas.dataset.marketLayout = "polish";
+      else delete this.game.canvas.dataset.marketLayout;
+      const sharedPosition = hooks.get().position;
+      const savedPosition = this.marketLayout?.load() ?? sharedPosition;
+      this.runtime =
+        hooks.experience === "beijing" && map.id === "market" && hooks.inventory
+          ? createMarketPilot(
+              this.world,
+              hooks.inventory.loadMarket(),
+              hooks.inventory.advanceMarket,
+              savedPosition,
+              polish ? marketFloorActors : undefined,
+            )
+          : undefined;
       this.lastNpcActivity = undefined;
       delete this.game.canvas.dataset.marketAttendantActivity;
       delete this.game.canvas.dataset.marketAttendantPosition;
@@ -535,7 +561,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.runtime.registry,
             storage,
             hooks.inventory?.grantMarketEventItem,
-            this.layered ? layeredMarketEventPoint : undefined,
+            polish
+              ? marketFloorEventPoint
+              : this.layered
+                ? layeredMarketEventPoint
+                : undefined,
           )
         : undefined;
       this.marketNpc = this.runtime
@@ -544,6 +574,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.runtime.registry,
             storage,
             Boolean(this.runtime.registry.get("dyn:market-tasting-card")),
+            polish ? marketFloorActors : undefined,
           )
         : undefined;
       const checkpointNpc = () => this.marketNpc?.checkpoint();
@@ -566,11 +597,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.refreshMarketWalker();
           }
         });
-      const savedPosition = hooks.get().position;
       this.point = this.layered
         ? recoverMarketPosition(this.world, savedPosition)
         : savedPosition;
-      if (this.point !== savedPosition) hooks.move(this.point);
+      if (this.point !== savedPosition) this.saveMove();
       this.path = [];
       this.target = undefined;
       this.game.canvas.dataset.renderer = this.layered
@@ -584,6 +614,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         (restaurant ? paintRestaurantInterior : paintLayeredMarket)(
           this,
           this.world,
+          polish,
         );
       } else if (this.surface) {
         this.add
@@ -610,7 +641,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             ? entity.look
             : entity.kind;
         const urban = modernTheme(this.world.theme);
-        const layeredProp = this.layered && marketProp(entity.id);
+        const layeredProp = this.layered && marketProp(entity.id, polish);
         const door =
           isRestaurantDoor(map.id, entity.id, window.location.search) &&
           this.textures.exists(restaurantDoor.key);
@@ -662,6 +693,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           );
         }
         if (
+          (!polish || !layeredProp) &&
           entity.kind === "pond" &&
           (!entity.look || ["lake", "luggage"].includes(entity.look))
         ) {
@@ -920,7 +952,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const e = this.nearest();
         if (e) this.interact(e.id);
       });
-      hooks.ready();
+      hooks.ready(this.marketLayout ? this.point : undefined);
     }
     private addScenery() {
       const w = this.world,
@@ -1247,7 +1279,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
     }
     private finish(e: Entity) {
-      if (this.layered && e.kind !== "portal") hooks.move(this.point);
+      if (this.layered && (this.marketLayout || e.kind !== "portal"))
+        this.saveMove();
       this.path = [];
       this.target = undefined;
       this.marker.clear();
@@ -1393,11 +1426,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.elapsed += delta;
         if (this.elapsed > 120) {
           this.elapsed = 0;
-          hooks.move(this.point);
+          this.saveMove();
         }
       } else if (this.elapsed) {
         this.elapsed = 0;
-        hooks.move(this.point);
+        this.saveMove();
       }
       const old = this.project(past),
         dx = p.x - old.x,

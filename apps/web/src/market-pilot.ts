@@ -46,6 +46,7 @@ export function createMarketPilot(
   initial: unknown,
   save: (step: MarketStep) => boolean | void,
   actor: Point = world.spawn,
+  layout?: { helper: Point; helperReturn: Point; bag: Point },
 ) {
   const registry = new RuntimeEntities("beijing", world, [
     "npc",
@@ -59,7 +60,9 @@ export function createMarketPilot(
       ...base,
       ...marketBagActors.helper,
       asset: "npc",
-      ...(stage === "return" ? { x: 8.6, y: 11.3 } : {}),
+      ...(stage === "return"
+        ? (layout?.helperReturn ?? { x: 8.6, y: 11.3 })
+        : layout?.helper),
       emotion: stage === "return" ? "happy" : "concerned",
       speech:
         stage === "return"
@@ -72,9 +75,10 @@ export function createMarketPilot(
     return registry.spawn({
       ...base,
       ...marketBagActors.bag,
+      ...layout?.bag,
       asset: "paper-bag",
       // Don't put a new collider under a player restored from an older save.
-      solid: distance(player, marketBagActors.bag) >= 0.6,
+      solid: distance(player, layout?.bag ?? marketBagActors.bag) >= 0.6,
     });
   }
   if (step === "search") revealBag(actor);

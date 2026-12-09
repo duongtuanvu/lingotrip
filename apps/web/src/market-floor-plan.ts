@@ -101,3 +101,42 @@ export function designMarketFloor(base: World): World {
     footprints,
   );
 }
+
+export function usesMarketFloor(world: string, search: string) {
+  const flags = new URLSearchParams(search);
+  return (
+    world === "market" &&
+    flags.get("layered") === "market" &&
+    flags.get("marketLayout") === "polish"
+  );
+}
+
+const eventAnchors = {
+  "dyn:market-dropped-slip": { x: 9.25, y: 10.75 },
+  "dyn:market-tasting-card": { x: 9.75, y: 11.75 },
+  "dyn:market-label-parcel": { x: 4.25, y: 6.75 },
+  "dyn:restock-sample-basket": { x: 10.25, y: 12.25 },
+  "dyn:sample-invitation": { x: 8.25, y: 11.75 },
+  "dyn:market-weight-check-card": { x: 14.75, y: 12.25 },
+  "dyn:market-unit-price-sign": { x: 7.75, y: 9.25 },
+  "dyn:market-quantity-sign": { x: 8.75, y: 9.25 },
+  "dyn:market-crate-dry-goods": { x: 8.75, y: 3.75 },
+  "dyn:market-thank-you-card": { x: 3.25, y: 9.25 },
+  "dyn:market-umbrella-sleeve": { x: 4.25, y: 10.75 },
+} satisfies Record<string, Point>;
+
+export function marketFloorEventPoint(id: string, original: Point): Point {
+  if (id === "dyn:market-label-parcel" && original.x === 11.75)
+    return { x: 17.25, y: 11.25 };
+  if (id === "dyn:restock-sample-basket" && original.x === 10.75)
+    return { x: 9.25, y: 11.75 };
+  return eventAnchors[id as keyof typeof eventAnchors] ?? original;
+}
+
+export const marketFloorActors = {
+  helper: { x: 8.75, y: 10.75 },
+  helperReturn: { x: 16.25, y: 12.25 },
+  bag: { x: 4.75, y: 10.75 },
+  work: { x: 18.75, y: 6.75 },
+  rest: { x: 18.75, y: 8.25 },
+} as const satisfies Record<string, Point>;

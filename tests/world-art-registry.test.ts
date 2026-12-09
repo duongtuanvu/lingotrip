@@ -4,8 +4,10 @@ import { readFile } from "node:fs/promises";
 import {
   marketArtForEntity,
   marketPlacements,
+  marketFloorPlacements,
   marketTextureNames,
 } from "../apps/web/src/world-art-registry.ts";
+import { designMarketFloor } from "../apps/web/src/market-floor-plan.ts";
 import { marketNavigation } from "../apps/web/src/market-navigation.ts";
 import { worldById } from "../packages/core/content.ts";
 
@@ -44,4 +46,17 @@ test("market visual registry preserves IDs and uses actual cataloged textures ba
     "market-packing-table",
   );
   assert.equal(marketArtForEntity("unknown"), undefined);
+});
+
+test("low storage props are backed by the new floor and never leak into the old registry", () => {
+  const floor = designMarketFloor(worldById.get("market")!);
+  for (const id of Object.keys(marketFloorPlacements)) {
+    assert.equal(marketArtForEntity(id), undefined);
+    assert.ok(floor.entities.some((e) => e.id === id));
+    assert.ok(floor.navigation?.footprints[id]);
+    const art = marketArtForEntity(id, true)!;
+    assert.equal(art.interaction, "none");
+    assert.equal(art.texture, "market-dry-sacks");
+    assert.ok(art.height <= 45);
+  }
 });

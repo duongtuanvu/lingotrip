@@ -3,7 +3,7 @@ import {
   type NpcActivity,
 } from "../../../packages/core/npc-routine.ts";
 import type { RuntimeEntities } from "../../../packages/core/runtime-entities.ts";
-import type { Entity, World } from "../../../packages/core/world.ts";
+import type { Entity, Point, World } from "../../../packages/core/world.ts";
 
 export const marketWalker = {
   id: "dyn:market-attendant",
@@ -27,13 +27,15 @@ export function createMarketNpc(
   registry: RuntimeEntities,
   storage?: Store,
   restoreHelping = true,
+  layout?: { work: Point; rest: Point },
 ) {
   if (world.id !== "market") return;
+  const key = layout ? marketNpcSaveKey + ":polish" : marketNpcSaveKey;
   let saved: unknown,
     onDisk: string | null = null,
     canSave = !!storage;
   try {
-    onDisk = storage?.getItem(marketNpcSaveKey) ?? null;
+    onDisk = storage?.getItem(key) ?? null;
     if (onDisk !== null) saved = JSON.parse(onDisk);
   } catch {
     canSave = false;
@@ -41,8 +43,8 @@ export function createMarketNpc(
   const routine = npcRoutine(
     world,
     {
-      work: marketWalker.work,
-      rest: marketWalker.rest,
+      work: layout?.work ?? marketWalker.work,
+      rest: layout?.rest ?? marketWalker.rest,
       workMs: 1800,
       restMs: 2800,
       tilesPerSecond: 1.15,
@@ -75,12 +77,12 @@ export function createMarketNpc(
     sinceSave = 0;
     try {
       const next = JSON.stringify(snapshot());
-      if (storage.getItem(marketNpcSaveKey) !== onDisk) {
+      if (storage.getItem(key) !== onDisk) {
         canSave = false;
         return false;
       }
       if (next !== onDisk) {
-        storage.setItem(marketNpcSaveKey, next);
+        storage.setItem(key, next);
         onDisk = next;
       }
       return true;

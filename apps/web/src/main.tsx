@@ -435,15 +435,15 @@ function App({
             journey.near(entity);
             setNearbyEntity(entity);
           },
-          ready: () => {
+          ready: (position) => {
             const p = current.current;
-            journey.visit(p.world, p.position);
+            journey.visit(p.world, position ?? p.position);
             resumeDelivery(p.world);
             setReady(true);
           },
-          move: (position) => {
+          move: (position, persist = true) => {
             journey.move(position);
-            update({ ...current.current, position });
+            if (persist) update({ ...current.current, position });
           },
           visit: (world, position) => {
             const p = current.current;

@@ -75,6 +75,14 @@ export const marketArts = Object.freeze({
     "footprint",
     "original-ux-vector",
   ),
+  lowStorage: asset(
+    "market-dry-sacks",
+    "equipment",
+    42,
+    "footprint",
+    "original-ux-vector",
+    "none",
+  ),
   scale: asset(
     "market-scale-prop",
     "equipment",
@@ -129,7 +137,19 @@ export const marketPlacements = Object.freeze({
   "back-hutong": "entrance",
 } as const satisfies Record<string, keyof typeof marketArts>);
 
-export function marketArtForEntity(id: string): Art | undefined {
+export const marketFloorPlacements = Object.freeze({
+  "market-storage-west": "lowStorage",
+  "market-storage-east": "lowStorage",
+} as const satisfies Record<string, keyof typeof marketArts>);
+
+export function marketArtForEntity(
+  id: string,
+  polished = false,
+): Art | undefined {
+  if (polished && Object.hasOwn(marketFloorPlacements, id))
+    return marketArts[
+      marketFloorPlacements[id as keyof typeof marketFloorPlacements]
+    ];
   if (!Object.hasOwn(marketPlacements, id)) return;
   return marketArts[marketPlacements[id as keyof typeof marketPlacements]];
 }
