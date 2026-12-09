@@ -521,8 +521,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     preload() {
       const id = hooks.get().world;
       const search = window.location.search;
-      const { layered, polish, market, restaurant, convenience, hotel } =
-        sceneLayout(id, search);
+      const {
+        layered,
+        polish,
+        market,
+        restaurant,
+        convenience,
+        hotel,
+        airport,
+      } = sceneLayout(id, search);
       const surface = layered ? undefined : worldSurface(id);
       const key = surfaceTexture(id);
       for (const existing of this.textures.getTextureKeys()) {
@@ -598,7 +605,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         for (const asset of hotelAssets)
           if (!this.textures.exists(asset.key))
             this.load.svg(asset.key, asset.url);
-      loadDioramaSprites(this);
+      // The layered arrivals hall renders the terminal and planter as furniture.
+      // Keep cast art for authored NPCs; other layouts retain their atlas fallback.
+      loadDioramaSprites(this, airport ? ["cast"] : undefined);
       for (const [key, asset] of Object.entries(chibiArt)) {
         if (!this.textures.exists(key)) this.load.image(key, asset.front);
         if (!this.textures.exists(key + "-back"))

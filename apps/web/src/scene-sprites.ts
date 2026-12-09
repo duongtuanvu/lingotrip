@@ -34,10 +34,19 @@ const sizes: Record<string, number> = {
   lake: 83,
   redgate: 163,
 };
-export function loadDioramaSprites(scene: Phaser.Scene) {
-  for (const atlas of Object.values(atlasTextures))
+export function loadDioramaSprites(
+  scene: Phaser.Scene,
+  names: readonly (keyof typeof atlasTextures)[] = [
+    "cast",
+    "city",
+    "landmarks",
+  ],
+) {
+  for (const name of names) {
+    const atlas = atlasTextures[name];
     if (!scene.textures.exists(atlas.key))
       scene.load.image(atlas.key, atlasURL + atlas.file);
+  }
 }
 export function sceneFrames(scene: Phaser.Scene) {
   const art = new Map<string, Frame>();
