@@ -62,3 +62,5 @@
 - POLISH09-B02 · `feature/polish09-b02-market-minimap`: use the actual floor plan, major footprints and accepted world position for the expanded-market minimap. The journey-map button still opens the existing travel map, and non-preview maps retain their renderer.
 - POLISH09-B02 verified merged: [PR #117](https://github.com/duongtuanvu/lingotrip/pull/117), main `cd4bef2490630ebd18ef8c0f91df126f7da5df33`.
 - POLISH09-B03 · `feature/polish09-b03-compact-market-prompts`: name-only world labels on narrow preview canvases, with full speech in dialogue and desktop world labels unchanged.
+- POLISH09-B03 verified merged: [PR #118](https://github.com/duongtuanvu/lingotrip/pull/118), main `f7856535a3aaf9a015752d1551f0eae232d4e08b`.
+- POLISH09-B04 · `feature/polish09-b04-market-vocabulary-dock`: a compact fruit-shelf vocabulary view with pronunciation, sound control and save near the word; detailed settings remain available.
