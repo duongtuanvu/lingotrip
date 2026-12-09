@@ -35,3 +35,10 @@ Four browser cases on the layered market passed in Chromium desktop and 375 px e
 ## UX05-B05 — direct physical market gate
 
 Two Chromium cases passed: click on desktop and touch on 375px emulation hit the gate roof rather than a list option or floating badge, transition to Hutong, switch back to the legacy renderer, and resume there after reload. The market's original Hutong connection is already represented by the authored gate asset. This is a direct visual interaction check, not evidence that every legacy exit elsewhere is migrated. Tests/docs only; the market remains opt-in.
+
+## UX05-B06 — visual and gameplay audit
+
+- Re-ran the combined layered market suite at main #83: 38/38 pass in Chromium. Separately viewed fresh live [desktop entrance and aisles](evidence/desktop-start.jpg) and [375 px interior aisle](evidence/375-other-aisle.jpg), capturing the same playthrough. Produce racks, scales, sampled food, and paths between counters are recognizable; the mobile interaction controls do not cover those routes in the captured states.
+- Review found two visually identical women: Tiểu Hà and Lâm An reuse the same outfit and silhouette. Their independent roles matter to quests. The dot-only minimap also does not show blocked counters or the walkable path; defer the map redesign to its UX07 scope. Do not change the default while reviewing the remaining market gates.
+- New browser coverage: successful and rejected seller dialogue branches; visiting the correct Hutong resident; transfer of apples on the receiving side including recovery from a partially persisted transfer; postponing an optional event without leaving the market.
+- [Local timing sample](../../ux/PERFORMANCE_REPORT.md#ux05-layered-market-sample) is bounded and not physical-device verification. All 135 generated orders are validated by placement and game-rule tests, but only two seeded orders have been played in the layered browser suite so far.

@@ -32,3 +32,5 @@
 - UX05-B04: verify two distinct vouchers and ownership of the correct bag on the layered scene after reload.
 - UX05-B04 [PR #82](https://github.com/duongtuanvu/lingotrip/pull/82) merged at `3c719e66617dcad8c2dc83c7cbc61845ada9bab8`: four browser cases on collectible vouchers and ownership passed; runtime unchanged.
 - UX05-B05: direct clicks and taps on the actual gate art open Hutong and preserve the transition on reload.
+- UX05-B05 [PR #83](https://github.com/duongtuanvu/lingotrip/pull/83) merged at `9b0c80065c03b5af5fe21c2b6368481af7de4a3f`. Two direct-gate browser cases passed; runtime unchanged.
+- UX05-B06: consolidated browser and visual audit; expanded layered dialogue, cross-map delivery, resident search and postpone coverage.

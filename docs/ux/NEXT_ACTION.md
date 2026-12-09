@@ -1,3 +1,3 @@
 # Resume UX work
 
-Verify UX05-B05 merged, then review the complete market acceptance matrix in an actual desktop and mobile-emulated playthrough. Review map composition and spatial clarity, fair interactions between aisles, and task/save compatibility; document any remaining unverified rows before enabling a broader default. Maintain the legacy renderer and do not migrate other maps prematurely. RPG stays paused at #68.
+Verify UX05-B06 merged. Give Tiểu Hà a visibly distinct market-worker silhouette from Lâm An, preserving stable NPC IDs, existing journal/save data, and interaction hit targets in the layered market. Recheck the visual acceptance matrix in both viewport sizes before selecting a broader default. Keep the legacy renderer; UX06 interiors and UX07 spatial HUD remain separate. RPG stays paused at #68.

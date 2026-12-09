@@ -7,3 +7,14 @@ Built Vite preview after #69, Chromium 140.0.7339.186 headless on Dot Cloud Comp
 | Chromium mobile 375×812 (emulated) | 345×428 | 1,238 ms | 228 | 59.7/s | 16.7 ms |
 
 Both contexts changed logical position from (7.40, 8.00) to (6.87, 7.48) while the legacy camera remained tied to the strip. No physical phone, memory stress, CPU profiling or warm/cold comparison in this batch. Compare next renderer with same inputs over multiple runs before setting a release performance claim.
+
+## UX05 layered market sample
+
+Vite preview of the current visual pilot (main PR #83), Chromium 140 headless. Desktop 1280×900 and a 375×812 emulated mobile context, a fresh context for each. The character moved using the same 3.8-second left-arrow input; another local test process was running. Readiness measures opening the page to the first visible layered canvas with camera state. These are smoke-test observations, not a hardware or regression benchmark.
+
+| Context | Canvas ready | Frames sampled | Approx. rAF cadence | p95 interval |
+|---|---:|---:|---:|---:|
+| Desktop | 1,800 ms | 226 | 59.2/s | 16.8 ms |
+| Emulated mobile | 1,900 ms | 229 | 60.0/s | 16.7 ms |
+
+In both contexts the position moved from (7.40, 8.00) to (0.43, 11.59), still inside the authored boundary. This is browser callback cadence, not measured rendered FPS. Hardware mobile, repeatability, isolated comparison against legacy and long-running memory remain UX09 checks.
