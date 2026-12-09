@@ -97,3 +97,25 @@
   background: #26394b;
   cursor: not-allowed;
 }
+
+.lt-character-wardrobe {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+}
+.lt-character-wardrobe label {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+}
+.lt-character-wardrobe select {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  background: #203344;
+  color: #e8f0f6;
+  border: 1px solid #7593ab;
+  padding-inline: 0.5rem;
+  border-radius: 0.55rem;
+  font: inherit;
+}

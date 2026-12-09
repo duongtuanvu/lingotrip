@@ -23,3 +23,5 @@
 - D03 [Modern Street technical trial](../tools/visual-lab/TEST_EVIDENCE.md): café frontage, real crossing, lobby entry and exit; combined eight local Chromium cases PASS. No finished store interior or E1 signoff.
 
 - D04 [four-direction sample in the Lab](../tools/visual-lab/TEST_EVIDENCE.md): 11 scoped Node and 4 actual Chromium cases PASS; frame clock uses movement, four real Blender headings. Visual foot sliding, other animation states and device performance remain separate checks.
+
+- D02 [wardrobe and hair combinations](../tools/visual-lab/authoring/studio-wardrobe/README.md): four original assets for one adult identity; eight Studio Chromium tests PASS on desktop and 375px. Other identities, expressions and views are not complete.

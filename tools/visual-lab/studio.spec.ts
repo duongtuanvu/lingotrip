@@ -137,3 +137,53 @@ async function activate(page: Page, label: string, touch: boolean) {
     await page.keyboard.press("Enter");
   }
 }
+
+test("combines two real wardrobes for one identity without persistence", async ({
+  page,
+  isMobile,
+}, testInfo) => {
+  await page.goto("./studio.html");
+  const hair = page.getByRole("combobox", { name: "Kiểu tóc" });
+  const outfit = page.getByRole("combobox", { name: "Trang phục" });
+  await expect(hair).toBeHidden();
+  await expect(outfit).toBeHidden();
+  if (isMobile) await page.getByText("Nữ", { exact: true }).tap();
+  else await page.getByRole("radio", { name: "Nữ", exact: true }).check();
+  const portrait = page.getByRole("img", { name: "Nhân vật: Nữ" });
+  await expect(portrait).toBeVisible();
+  await expect(hair).toHaveValue("tied");
+  await expect(outfit).toHaveValue("office");
+  const states = [];
+  for (const [kind, dress] of [
+    ["tied", "office"],
+    ["tied", "casual"],
+    ["loose", "office"],
+    ["loose", "casual"],
+  ]) {
+    await hair.selectOption(kind);
+    await outfit.selectOption(dress);
+    await expect(portrait).toHaveAttribute(
+      "src",
+      new RegExp(`female-${kind}-${dress}-.*\\.webp$`),
+    );
+    expect(
+      await portrait.evaluate(async (im: HTMLImageElement) => {
+        await im.decode();
+        return [im.naturalWidth, im.naturalHeight];
+      }),
+    ).toEqual([272, 304]);
+    states.push(await portrait.getAttribute("src"));
+  }
+  expect(new Set(states).size).toBe(4);
+  await expect(
+    page.getByText("Nữ. Tóc bob thả, áo bomber thường ngày."),
+  ).toBeVisible();
+  await page.screenshot({
+    path: testInfo.outputPath("one-identity-wardrobe.png"),
+    fullPage: true,
+  });
+  await page.reload();
+  await page.getByText("Nữ", { exact: true }).click();
+  await expect(hair).toHaveValue("tied");
+  await expect(outfit).toHaveValue("office");
+});
