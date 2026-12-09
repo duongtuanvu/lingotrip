@@ -45,6 +45,10 @@ import {
   marketWeight,
   interpretMarketWeight,
 } from "../../../packages/language/market-weight.ts";
+import {
+  checkMarketOrderLabel,
+  marketOrder,
+} from "../../../packages/language/market-order-catalog.ts";
 import { ConversationCard } from "./ConversationCard.tsx";
 import { findConversation } from "../../../packages/language/conversation-registry.ts";
 import { NearbyPanel } from "./NearbyPanel.tsx";
@@ -272,6 +276,7 @@ function App({
     "initial" | "correct" | "final"
   >();
   const [weightFeedback, setWeightFeedback] = useState("");
+  const [orderFeedback, setOrderFeedback] = useState("");
   const [runtime, setRuntime] = useState<{
     world: string;
     targets: Entity[];
@@ -464,6 +469,7 @@ function App({
             setBagFeedback("");
             setGuideFeedback("");
             setWeightFeedback("");
+            setOrderFeedback("");
             const p = current.current;
             setWeightStage(marketQuest.current?.weightAt(p.world, entity.id));
             const mark = marketQuest.current?.bagAt(p.world, entity.id);
@@ -550,6 +556,7 @@ function App({
     return () => clearTimeout(t);
   }, [notice]);
   const w = worldById.get(profile.world)!;
+  const orderLabel = dialog && marketQuest.current?.orderAt(w.id, dialog.id);
   const atmosphere = atmosphereFor(w.theme);
   const note = dialog ? worldNote(w.id, dialog.id, dialog.kind) : undefined;
   const sceneWords = dialog ? (learning.byPoint.get(dialog.id) ?? []) : [];
@@ -1099,6 +1106,55 @@ function App({
                     </button>
                   ))}
                 {guideFeedback && <p role="status">{guideFeedback}</p>}
+              </section>
+            )}
+            {(orderLabel || orderFeedback) && (
+              <section
+                className="word-card"
+                aria-label="Đối chiếu nhãn trên phiếu"
+              >
+                <h3>Đối chiếu nhãn trên phiếu</h3>
+                {orderLabel && (
+                  <>
+                    <p>
+                      Bạn hãy chọn nhãn tiếng Trung cho món ghi trên phiếu:{" "}
+                      <strong>{orderLabel.vi}</strong>.
+                    </p>
+                    {orderLabel.choices.map((option) => (
+                      <button
+                        type="button"
+                        className="secondary"
+                        key={option.id}
+                        lang="zh-Hans"
+                        onClick={() => {
+                          const currentLabel = marketQuest.current?.orderAt(
+                            w.id,
+                            dialog.id,
+                          );
+                          if (!currentLabel) return;
+                          const correct = checkMarketOrderLabel(
+                            currentLabel.id,
+                            option.id,
+                          );
+                          if (correct === undefined) return;
+                          setOrderFeedback(
+                            correct
+                              ? `Bạn đã đối chiếu đúng món: ${currentLabel.vi}.`
+                              : "Nhãn này không khớp với món trên phiếu. Bạn hãy thử lại.",
+                          );
+                          signals.current?.answer(
+                            correct ? "correct" : "wrong",
+                            currentLabel.id,
+                            marketOrder.skill,
+                          );
+                        }}
+                      >
+                        {option.zh}
+                      </button>
+                    ))}
+                  </>
+                )}
+                {orderFeedback && <p role="status">{orderFeedback}</p>}
               </section>
             )}
             {weightStage && (
@@ -1738,6 +1794,7 @@ function App({
                     localQuest.canReturnOwner ||
                     localQuest.canGuide ||
                     localQuest.canReweigh ||
+                    localQuest.canPackOrder ||
                     localQuest.status === "active" ||
                     localQuest.status === "completed") && (
                     <section
@@ -1749,11 +1806,30 @@ function App({
                         <p>{localQuest.instruction}</p>
                       )}
                       {localQuest.next && <p>{localQuest.next}</p>}
+                      {localQuest.orderList && (
+                        <ul aria-label="Phiếu hàng">
+                          {localQuest.orderList.map((row) => (
+                            <li key={row.point} data-point={row.point}>
+                              {row.label} (
+                              {worldById
+                                .get(marketOrder.world)
+                                ?.entities.find(
+                                  (entity) => entity.id === row.point,
+                                )?.label ?? row.point}
+                              ){row.checked ? " · Đã đối chiếu" : ""}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                       {localQuest.status === "completed" && (
                         <p role="status">
-                          {localQuest.postcard
-                            ? "Bạn đã hoàn thành nhiệm vụ và nhận một bưu thiếp khu phố."
-                            : "Bạn đã hoàn thành nhiệm vụ. Hành lý chưa nhận được bưu thiếp."}
+                          {localQuest.completedOrder
+                            ? localQuest.postcard
+                              ? "Bạn đã đối chiếu đủ hai món và bàn giao phiếu."
+                              : "Bạn đã bàn giao phiếu. Kết quả chưa được ghi nhận."
+                            : localQuest.postcard
+                              ? "Bạn đã hoàn thành nhiệm vụ và nhận một bưu thiếp khu phố."
+                              : "Bạn đã hoàn thành nhiệm vụ. Hành lý chưa nhận được bưu thiếp."}
                         </p>
                       )}
                       {localQuest.canAccept && (
@@ -1765,6 +1841,20 @@ function App({
                           }
                         >
                           Nhận nhiệm vụ quanh đây
+                        </button>
+                      )}
+                      {localQuest.canPackOrder && (
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() =>
+                            marketQuest.current?.accept(
+                              profile.world,
+                              "pack-order",
+                            )
+                          }
+                        >
+                          Nhận phiếu chuẩn bị hàng
                         </button>
                       )}
                       {localQuest.canReweigh && (
