@@ -1,3 +1,4 @@
+import { withProgressStore } from "./progress-store.ts";
 import {
   tutorialCourtyard,
   usesLayeredCourtyard,
@@ -141,29 +142,6 @@ export function browserSavePosition(world: World, point: Point, query: string) {
   return recoverMarketPosition(indoor, point);
 }
 const profileKey = "lingotrip:profile:v1";
-function store(
-  mode: IDBTransactionMode,
-  operation: (s: IDBObjectStore) => IDBRequest,
-): Promise<unknown> {
-  return new Promise((resolve, reject) => {
-    const open = indexedDB.open("lingotrip", 1);
-    open.onupgradeneeded = () => open.result.createObjectStore("progress");
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-      const db = open.result,
-        tx = db.transaction("progress", mode),
-        r = operation(tx.objectStore("progress"));
-      tx.oncomplete = () => {
-        db.close();
-        resolve(r.result);
-      };
-      tx.onabort = tx.onerror = () => {
-        db.close();
-        reject(tx.error);
-      };
-    };
-  });
-}
 export async function restore(
   id: ExperienceId = "beijing",
   query = typeof location === "undefined" ? "" : location.search,
@@ -190,7 +168,7 @@ export async function restore(
     /* optional fallback */
   }
   try {
-    const saved = (await store("readonly", (s) => s.get(key))) as
+    const saved = (await withProgressStore("readonly", (s) => s.get(key))) as
       | { profile?: Profile; at?: number }
       | undefined;
     const durable = scope(saved?.profile);
@@ -212,7 +190,7 @@ export function persist(profile: Profile, id: ExperienceId = "beijing") {
   } catch {
     /* IDB still attempted */
   }
-  return store("readwrite", (s) => s.put(snapshot, key)).then(
+  return withProgressStore("readwrite", (s) => s.put(snapshot, key)).then(
     () => true,
     () => synchronous,
   );
