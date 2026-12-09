@@ -8,3 +8,5 @@
 - **D06** — RPG giữ checkpoint #68 làm lịch sử; roadmap 00–L thay thế điều phối cũ. Runtime Life chưa được mở.
 
 - **D07** — Chủ dự án bỏ Phase C (MiniMax) và chuyển sang D. Dùng Blender và asset tự tạo; không yêu cầu key, không kết nối API. Theo dõi B song song; gate đồ họa và phát hành vẫn giữ nguyên.
+
+- **D08** — Chủ dự án bổ sung batch Phase D05/D06: Modern Chibi Art đi cùng Game-first UI/UX Redesign. Lab phải chứng minh shell không cuộn trang, HUD nổi, hội thoại nhập vai, thẻ học tại vật thể và học sâu tùy mở. Gate 1 duyệt cả art và UI/UX; Gate 2/3 và quyền production không đổi. Giữ engine, ID và dữ liệu; không dừng các batch art đang làm.
