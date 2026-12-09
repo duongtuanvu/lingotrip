@@ -62,6 +62,7 @@ export type Room = {
   spawn: Point;
   props: Prop[];
   wallHeight?: number;
+  walkable?: NavigationRect[];
 };
 export const rooms: Record<RoomId, Room> = {
   street: {
@@ -70,31 +71,60 @@ export const rooms: Record<RoomId, Room> = {
     width: 10,
     height: 8,
     spawn: { x: 7.25, y: 5.25 },
+    walkable: [
+      { left: 0, top: 1.65, right: 10, bottom: 5.8 },
+      { left: 6.87, top: 5.55, right: 8.7, bottom: 8 },
+    ],
     props: [
       {
         id: "street-building",
-        label: "Mặt tiền tòa nhà",
-        footprint: { left: 1.2, top: 0, right: 4.3, bottom: 1.5 },
-        approach: { x: 3.25, y: 2.25 },
-        height: 88,
+        label: "Tòa nhà văn phòng",
+        footprint: { left: 1.2, top: 0, right: 4.2, bottom: 1.5 },
+        approach: { x: 2.75, y: 2.25 },
+        height: 112,
         artHeight: 174,
+        visualAnchor: { x: 2.7, y: 0.93 },
         assetId: "trial-modern-tower",
+      },
+      {
+        id: "street-cafe",
+        label: "Mặt tiền quán cà phê",
+        footprint: { left: 4.4, top: 0.24, right: 6.75, bottom: 1.5 },
+        approach: { x: 5.75, y: 2.25 },
+        height: 67,
+        artHeight: 118,
+        visualAnchor: { x: 5.575, y: 1.1 },
+        assetId: "trial-street-cafe-frontage",
       },
       {
         id: "street-planter",
         label: "Bồn cây",
-        footprint: { left: 3, top: 3, right: 5.75, bottom: 4.5 },
-        approach: { x: 4.25, y: 5.25 },
-        height: 27,
-        assetId: "street-planter",
+        footprint: { left: 3.4, top: 3.15, right: 5.2, bottom: 4.42 },
+        approach: { x: 4.25, y: 5.0 },
+        height: 48,
+        artHeight: 100,
+        visualAnchor: { x: 4.3, y: 3.79 },
+        assetId: "trial-street-planter",
+      },
+      {
+        id: "street-bike-rack",
+        label: "Giá đỗ xe đạp",
+        footprint: { left: 0.8, top: 4.15, right: 2.25, bottom: 4.86 },
+        approach: { x: 1.45, y: 5.25 },
+        height: 45,
+        artHeight: 80,
+        visualAnchor: { x: 1.525, y: 4.5 },
+        assetId: "trial-street-bicycle-rack",
       },
       {
         id: "street-door",
-        label: "Cửa căn hộ",
+        label: "Cửa sảnh chung cư",
         footprint: { left: 7, top: 0, right: 9.25, bottom: 1.5 },
         approach: { x: 8.25, y: 2.25 },
-        height: 68,
-        assetId: "street-door",
+        height: 74,
+        artHeight: 111,
+        visualAnchor: { x: 8.125, y: 0.94 },
+        assetId: "trial-street-glass-lobby",
         exit: "apartment",
       },
     ],
@@ -180,7 +210,9 @@ export function roomGeometry(room: Room): World {
       y: (footprint.top + footprint.bottom) / 2,
     })),
     navigation: {
-      walkable: [{ left: 0, top: 0, right: room.width, bottom: room.height }],
+      walkable: room.walkable ?? [
+        { left: 0, top: 0, right: room.width, bottom: room.height },
+      ],
       footprints,
       approaches,
     },

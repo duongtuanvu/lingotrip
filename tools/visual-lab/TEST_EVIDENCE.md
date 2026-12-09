@@ -1,5 +1,31 @@
 # Evidence · technical shell, not visual approval
 
+## Modern Street spatial trial v3
+
+The original, local Phase D pack adds four Blender WebPs: glass lobby, café
+frontage, planter and bicycle rack. Ground markings, curbs, sidewalk pavers,
+architecture envelopes and raised frontage plinths are separate layers on top
+of the shared world projection and navigation. The floor is not a flattened
+image. Graphics distinguish sidewalk and crossing from closed traffic lanes.
+The working apartment doorway retains its stable key and destination, and
+the store frontage is now a spatial interaction target. Neither bitmap
+bounds nor a different colour palette alters collision/picking data.
+
+Premium/B now has 11 validated WebPs, totaling `102,892` bytes. A/C still use
+technical vector surfaces/silhouettes only; they are not full art candidates.
+Rear envelopes approximate the original Blender camera and are not yet
+multi-storey interiors. The café is only a frontage, not the playable
+Store & Café E1 zone. Construction of a full modern road scene, camera-matched
+assets, traffic and walking animation QA remain out of scope for this proof.
+
+Two Linux Chromium checks exercise street/apartment geometry on desktop and
+375 px touch emulation: keyboard where available, obstacle detour, blocked
+road click, marked crossing, direct café and lobby interaction, walking atlas,
+round-trip doors and a stable position through palette/lighting changes. The
+tests also assert no outbound requests, no storage writes and no service worker
+in this isolated preview. Screenshots are browser captures and not concept
+images. This is not iPhone/Android hardware, a complete E1 lab, or a gate result.
+
 ## Apartment spatial trial v2
 
 Original, local Phase D authoring work. Runtime still uses the pinned Phaser
@@ -72,3 +98,5 @@ The prototype may not replace existing gameplay production assets.
   consistency, all-direction animation and sustained hardware FPS are unverified.
 
 Actual Playwright captures: [desktop](evidence/desktop-apartment.jpg) and [375px emulated touch](evidence/touch-375-apartment.jpg). These are local technical evidence, not an acceptance submission.
+
+Street Playwright screenshots: [desktop](evidence/desktop-street.jpg), [375px emulated touch](evidence/touch-375-street.jpg). Technical preview only.

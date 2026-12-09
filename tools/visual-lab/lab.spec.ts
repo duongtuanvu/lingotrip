@@ -62,12 +62,27 @@ test("keeps collision and position through style and lighting, then uses the act
   expect(observed.every((p) => canStand(roomGeometry(rooms.street), p))).toBe(
     true,
   );
+  // The asphalt outside the marked crossing is visually present but closed
+  // to pedestrians; tapping the markings is a real, reachable exception.
+  await tap("street", { x: 4.0, y: 6.85 });
+  await expect(page.getByRole("status")).toContainText("không có chỗ đứng");
+  await tap("street", { x: 7.75, y: 7.05 });
+  await expect
+    .poll(
+      async () => {
+        const p = await getPosition(page);
+        return Math.hypot(p.x - 7.75, p.y - 7.05);
+      },
+      { timeout: 8_000 },
+    )
+    .toBeLessThan(0.13);
+  await expect(host).toHaveAttribute("data-floorplan", "street-sidewalk-v2");
   const stop = await host.getAttribute("data-position");
   await page.locator("#style").selectOption("premium");
   await expect(host).toHaveAttribute("data-style", "premium");
   await expect(host).toHaveAttribute(
     "data-rendered-assets",
-    "adult-player,trial-modern-tower",
+    "adult-player,trial-modern-tower,trial-street-cafe-frontage,trial-street-planter,trial-street-bicycle-rack,trial-street-glass-lobby",
   );
   await expect(host).toHaveAttribute("data-position", stop!);
   const evidence = process.env.VISUAL_LAB_EVIDENCE_DIR;
@@ -80,7 +95,12 @@ test("keeps collision and position through style and lighting, then uses the act
   await expect(host).toHaveAttribute("data-lighting", "evening");
   await expect(host).toHaveAttribute("data-position", stop!);
 
-  // Click directly on the upright door body, not the alternate menu control.
+  // The façade and the glass entrance are world targets, not menu shortcuts.
+  await tap("street", { x: 5.55, y: 1.0 }, 36);
+  await expect(page.getByRole("status")).toContainText(
+    "đứng cạnh mặt tiền quán cà phê",
+    { timeout: 8_000 },
+  );
   await tap("street", { x: 8.125, y: 0.9 }, 35);
   await expect(host).toHaveAttribute("data-movement-art", "adult-player-walk");
   await expect(host).toHaveAttribute("data-room", "apartment", {
@@ -122,7 +142,7 @@ test("keeps collision and position through style and lighting, then uses the act
     );
   }
   await expect(page.getByRole("status")).toContainText(
-    "Bạn đã đi qua cửa căn hộ.",
+    "Bạn đã đi qua cửa sảnh chung cư.",
   );
   await expect(host).toHaveAttribute("data-floorplan", "apartment-cutaway-v2");
   const apartment = roomGeometry(rooms.apartment);
