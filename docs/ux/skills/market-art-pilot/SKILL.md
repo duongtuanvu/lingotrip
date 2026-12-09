@@ -18,3 +18,5 @@ References: [MiniMax frontend-dev](https://github.com/MiniMax-AI/skills/tree/mai
 ## Contact pass
 
 If a prop appears to float, inspect the original sprite on a plain background before adding light. Identify each floor-bearing foot or basket rim, and record its normalized position for that specific texture. Use that asset's floor pivot for placement and draw dense contact under each foot with a softer footprint around them. Do not shift a prop's world position or collider to correct its art. Examine a close crop before/after as well as the entire real scene. If the asset changes, re-check its contact coordinates and distinguish skirting or the tabletop from actual supports.
+
+For characters, compare standing and walking frames, including mirrored frames. Ground the pivot at the lowest valid shoe pixels; let a lifted foot leave the contact band. Reuse small contact shadows, keep an unobtrusive ambient shadow and avoid changing speed, collision or animation timing to hide an art issue.
