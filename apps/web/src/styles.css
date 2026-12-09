@@ -751,6 +751,28 @@ dialog::backdrop {
   backdrop-filter: blur(3px);
 }
 
+/* Pilot conversation stays accessible as a native modal without hiding the
+   character's in-world greeting. Other dialogs retain their current layout. */
+dialog.dialog-scene {
+  position: fixed;
+  inset: auto 0 0;
+  margin-block: 0 max(12px, env(safe-area-inset-bottom));
+  width: min(620px, calc(100% - 24px));
+  max-height: min(48dvh, 360px);
+}
+
+dialog.dialog-scene::backdrop {
+  background: rgba(18, 30, 42, 0.16);
+  backdrop-filter: none;
+}
+
+@media (max-width: 640px) {
+  dialog.dialog-scene {
+    width: 100%;
+    margin-block-end: 0;
+  }
+}
+
 .dialog-top {
   display: flex;
   align-items: flex-start;

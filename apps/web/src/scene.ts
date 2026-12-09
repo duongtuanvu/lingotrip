@@ -27,7 +27,10 @@ import {
 } from "./art-direction.ts";
 import { chibiArt, getChibi } from "./chibi-art.ts";
 import {
+  ensureMarketGreetingFrames,
   ensureMarketNpcWalkFrames,
+  marketGreetingAtlas,
+  marketGreetingFrame,
   marketNpcWalkAtlas,
 } from "./npc-walk-art.ts";
 import {
@@ -224,6 +227,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private marketEvent?: ReturnType<typeof createMarketRuleEvent>;
     private marketNpc?: ReturnType<typeof createMarketNpc>;
     private lastNpcActivity?: string;
+    private npcGreetingMs?: number;
     private collision!: World;
     private dynamicTargets: Entity[] = [];
     private dynamicViews = new Map<
@@ -267,7 +271,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       hooks.dynamicTargets?.(this.world.id, [...this.dynamicTargets]);
     }
 
-    private refreshMarketWalker(quiet = false) {
+    private refreshMarketWalker(quiet = false, gesture?: number) {
       const walker = this.runtime?.registry.get(marketWalker.id);
       const view = this.dynamicViews.get(marketWalker.id);
       if (!walker || !view || !this.marketNpc) return;
@@ -279,6 +283,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.surface ? surfaceScale(screen.y, this.surface) : undefined,
         activity === "walking" && !quiet,
         quiet || hooks.get().settings.reducedMotion,
+        gesture,
       );
       const target = this.dynamicTargets.find(
         (entity) => entity.id === walker.id,
@@ -343,6 +348,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.load.image(chibiWalkAtlas.key, chibiWalkAtlas.url);
       if (layered && !this.textures.exists(marketNpcWalkAtlas.key))
         this.load.image(marketNpcWalkAtlas.key, marketNpcWalkAtlas.url);
+      if (layered && !this.textures.exists(marketGreetingAtlas.key))
+        this.load.image(marketGreetingAtlas.key, marketGreetingAtlas.url);
       loadDioramaSprites(this);
       for (const [key, asset] of Object.entries(chibiArt)) {
         if (!this.textures.exists(key)) this.load.image(key, asset.front);
@@ -439,7 +446,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.playerPose;
       this.walkPose = idleWalk;
       this.walkFrames();
-      if (this.layered) ensureMarketNpcWalkFrames(this);
+      this.npcGreetingMs = undefined;
+      if (this.layered) {
+        ensureMarketNpcWalkFrames(this);
+        ensureMarketGreetingFrames(this);
+      }
       delete this.game.canvas.dataset.marketAttendantPose;
       delete this.game.canvas.dataset.frontStallDepth;
       this.surface =
@@ -1184,6 +1195,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.runtime?.interact(e, this.point);
         if (result) {
           this.refreshDynamic();
+          if (
+            this.layered &&
+            e.id === marketWalker.id &&
+            !hooks.get().settings.reducedMotion
+          ) {
+            this.npcGreetingMs = 0;
+            this.refreshMarketWalker(true, 0);
+          }
           hooks.open(result);
         }
       } else hooks.open(e);
@@ -1205,7 +1224,20 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       ) {
         this.refreshMarketWalker();
       }
-      if (
+      if (this.npcGreetingMs !== undefined) {
+        const frame =
+          !hooks.paused() || current.settings.reducedMotion || document.hidden
+            ? undefined
+            : marketGreetingFrame(this.npcGreetingMs);
+        if (frame === undefined) {
+          this.npcGreetingMs = undefined;
+          this.refreshMarketWalker(true);
+        } else {
+          this.npcGreetingMs += Math.max(0, Math.min(delta, 50));
+          if (this.game.canvas.dataset.marketAttendantPose !== "greet:" + frame)
+            this.refreshMarketWalker(true, frame);
+        }
+      } else if (
         this.layered &&
         (hooks.paused() || current.settings.reducedMotion) &&
         this.game.canvas.dataset.marketAttendantPose !== "idle"

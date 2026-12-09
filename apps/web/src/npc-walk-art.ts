@@ -23,3 +23,28 @@ export function ensureMarketNpcWalkFrames(scene: Phaser.Scene) {
     for (const [step, x] of xs.entries())
       texture.add(`${row}:${step}`, 0, x - 56, row * 256, 112, 256);
 }
+
+export const marketGreetingAtlas = {
+  key: "market-attendant-greeting-v1",
+  url: "/art/chibi/market-attendant-greeting-v1.webp",
+  width: 600,
+  height: 300,
+} as const;
+
+export function ensureMarketGreetingFrames(scene: Phaser.Scene) {
+  const { key, width, height } = marketGreetingAtlas;
+  if (!scene.textures.exists(key)) return;
+  const texture = scene.textures.get(key);
+  if (texture.has("0")) return;
+  const image = texture.getSourceImage();
+  if (image.width !== width || image.height !== height) return;
+  for (const [index, center] of [108, 297, 488].entries())
+    texture.add(String(index), 0, center - 68, 0, 136, height);
+}
+
+export function marketGreetingFrame(elapsedMs: number) {
+  if (elapsedMs < 180) return 0;
+  if (elapsedMs < 520) return 1;
+  if (elapsedMs < 700) return 2;
+  return undefined;
+}
