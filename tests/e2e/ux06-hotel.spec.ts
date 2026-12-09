@@ -72,22 +72,42 @@ test("the opt-in lobby is entered through the street door and persists independe
       type: "jpeg",
       quality: 76,
     });
-  const beforeBounds = (await canvas.boundingBox())!;
+  const center = async (name: string) =>
+    Number(await canvas.getAttribute("data-camera-" + name));
+  const tapProjected = async (point: { x: number; y: number }) => {
+    const bounds = (await canvas.boundingBox())!;
+    const z = await center("zoom");
+    const x = bounds.x + bounds.width / 2 + (point.x - (await center("x"))) * z;
+    const y =
+      bounds.y + bounds.height / 2 + (point.y - (await center("y"))) * z;
+    expect(x).toBeGreaterThan(bounds.x);
+    expect(x).toBeLessThan(bounds.x + bounds.width);
+    expect(y).toBeGreaterThan(bounds.y);
+    expect(y).toBeLessThan(bounds.y + bounds.height);
+    await tap(x, y);
+  };
+  // Walk down the empty central aisle rather than relying on the nearby panel.
+  const aisle = { x: 4.55, y: 6.85 };
+  await tapProjected(layerProject(aisle));
+  await expect
+    .poll(async () => {
+      const [x, y] = (await scene.getAttribute("data-position"))!
+        .split(",")
+        .map(Number);
+      return Math.hypot(x - aisle.x, y - aisle.y);
+    })
+    .toBeLessThan(0.18);
+  if (out)
+    await page.screenshot({
+      path: `${out}/${isMobile ? "375" : "desktop"}-aisle.jpg`,
+      type: "jpeg",
+      quality: 78,
+    });
   const lobby = hotelInterior(worldById.get("hotel")!);
   const lift = layerProject(
     lobby.entities.find((e) => e.id === "floor-directory")!,
   );
-  const center = async (name: string) =>
-    Number(await canvas.getAttribute("data-camera-" + name));
-  const z = await center("zoom");
-  await tap(
-    beforeBounds.x +
-      beforeBounds.width / 2 +
-      (lift.x - (await center("x"))) * z,
-    beforeBounds.y +
-      beforeBounds.height / 2 +
-      (lift.y - 40 - (await center("y"))) * z,
-  );
+  await tapProjected({ x: lift.x, y: lift.y - 36 });
   await expect(
     page.getByRole("dialog", { name: "Bảng chỉ dẫn các tầng", exact: true }),
   ).toBeVisible();

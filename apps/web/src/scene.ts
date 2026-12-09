@@ -7,6 +7,7 @@ import {
   hotelInsideDoor,
   hotelPreview,
   hotelProp,
+  hotelFixtureHeight,
   hotelTower,
   isHotelDoor,
   paintHotelInterior,
@@ -952,7 +953,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             .setDepth(p.y - 1);
           tower.setScale((hotelTower.height * scale) / tower.frame.realHeight);
         }
-        const sprite = this.add.image(p.x, p.y, cityLook).setDepth(p.y);
+        const fixtureHeight =
+          hotel && service && cityLook === service.key
+            ? hotelFixtureHeight(entity.id)
+            : 0;
+        const sprite = this.add
+          .image(p.x, p.y - fixtureHeight, cityLook)
+          .setDepth(p.y);
         applyClay(
           sprite,
           cityLook,
@@ -1002,7 +1009,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             sprite.setOrigin(0.5, 0.5);
           sprite.setDepth(0);
         }
-        if (polish || hotel) {
+        if (
+          hotel &&
+          service &&
+          (fixtureHeight || entity.id === "floor-directory")
+        ) {
+          // A built-in lift or an object on a service counter has no floor shadow.
+        } else if (polish || hotel) {
           const foot = this.world.navigation?.footprints[entity.id];
           const spread = foot
             ? this.project({ x: foot.right, y: foot.top }).x -

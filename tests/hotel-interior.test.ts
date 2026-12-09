@@ -50,3 +50,27 @@ test("the opt-in hotel lobby preserves IDs and routes around reception to every 
   ok(canStand(hotel, { x: hotelThreshold.x, y: 10.55 }));
   ok(!canStand(hotel, { x: hotelThreshold.right + 0.5, y: 10.55 }));
 });
+
+test("the lift and service furniture stay at the perimeter of the central aisle", () => {
+  const lobby = hotelInterior(worldById.get("hotel")!);
+  const entity = (id: string) => lobby.entities.find((item) => item.id === id)!;
+  ok(entity("floor-directory").x < 1);
+  ok(entity("wang").y < entity("front-desk").y);
+  ok(entity("lobby-seats").x < entity("hotel-coffee-table").x);
+  ok(entity("hotel-coffee-table").x < entity("hotel-chair-west").x);
+  equal(hotelProp("leaf")?.key, "hotel-lobby-planter");
+
+  for (const id of [
+    "room-assistance",
+    "stay-service-card",
+    "guest-services",
+    "service-phone",
+    "maintenance-desk",
+  ]) {
+    ok(entity(id).x > 10, id);
+    ok(!canStand(lobby, entity(id)), id);
+  }
+  for (let y = 3.5; y <= 9.5; y += 0.25) {
+    ok(canStand(lobby, { x: 4.55, y }), "central aisle blocked at y=" + y);
+  }
+});

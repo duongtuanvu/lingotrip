@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="58" height="83" viewBox="0 0 58 83">
+<title>Chậu cây trong sảnh khách sạn</title>
+<defs>
+  <linearGradient id="pot"><stop stop-color="#c1d1d6"/><stop offset=".46" stop-color="#e2ebec"/><stop offset="1" stop-color="#8ea5ae"/></linearGradient>
+  <linearGradient id="f"><stop stop-color="#588979"/><stop offset="1" stop-color="#204f49"/></linearGradient>
+</defs>
+<path d="M11 55 16 75q13 11 26 0l5-20Z" fill="url(#pot)" stroke="#7b939b"/>
+<ellipse cx="29" cy="55" rx="18" ry="6.2" fill="#e2e9e8"/><ellipse cx="29" cy="55" rx="14.5" ry="4.3" fill="#4b635b"/>
+<path d="M30 56q-1-16-6-28m6 26q6-15 14-21m-15 20q-7-7-15-11" fill="none" stroke="#376b55" stroke-width="2"/>
+<path fill="url(#f)" d="M25 38q-18-4-16-23 15 3 16 23Zm4-5Q20 19 34 5q8 14-5 28Zm7 10q-1-17 18-18-3 15-18 18ZM21 48Q5 50 3 36q12-3 18 12Zm13 4q6-13 19-7-5 10-19 7Z"/>
+</svg>

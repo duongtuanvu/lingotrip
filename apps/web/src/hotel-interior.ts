@@ -39,22 +39,26 @@ export const hotelInsideDoor = {
   ...furniture("open-glass-door", 126),
   origin: restaurantOpenDoor.origin,
 };
-const lift = furniture("elevator", 99),
+const lift = furniture("elevator", 112),
   sofa = furniture("sofa", 64),
   chair = furniture("chair", 45);
 const vanity = furniture("vanity", 63),
   linens = furniture("linens", 52),
   shelf = furniture("shelf", 70);
-const phone = furniture("phone", 37),
-  reader = furniture("key-reader", 34),
-  tray = furniture("form-tray", 31);
-const service = furniture("service-desk", 58),
+const phone = furniture("phone", 23),
+  reader = furniture("key-reader", 25),
+  tray = furniture("form-tray", 21);
+const service = furniture("service-terminal", 22),
   rates = furniture("rate-screen", 39);
+const plant = furniture("lobby-planter", 60);
+const coffeeTable = furniture("coffee-table", 28);
 const lobbyProps: ReadOnlyFallback = {
   counter: shelf,
   "front-desk": hotelDesk,
   "lobby-seats": sofa,
   "hotel-chair-west": chair,
+  "hotel-coffee-table": coffeeTable,
+  leaf: plant,
   "floor-directory": lift,
   "linen-cart": linens,
   "washroom-display": vanity,
@@ -76,6 +80,25 @@ export const hotelAssets = [
 ];
 export const hotelProp = (id: string) =>
   Object.hasOwn(lobbyProps, id) ? lobbyProps[id] : undefined;
+
+const eastCounterFixtures = new Set([
+  "room-assistance",
+  "stay-service-card",
+  "guest-services",
+  "service-phone",
+  "maintenance-desk",
+]);
+const receptionFixtures = new Set([
+  "guest-form",
+  "key-card-stand",
+  "rate-display",
+]);
+const counterHeight = 27;
+export function hotelFixtureHeight(id: string): number {
+  return eastCounterFixtures.has(id) || receptionFixtures.has(id)
+    ? counterHeight
+    : 0;
+}
 
 export const isHotelDoor = (world: string, id: string, query: string) =>
   hotelPreview(query) &&
@@ -102,26 +125,37 @@ export function hotelDoorApproach(
 }
 export function hotelInterior(world: World): World {
   const positions: Record<string, Point> = {
-    "front-desk": { x: 7.1, y: 4.55 },
-    wang: { x: 7.45, y: 3.42 },
-    counter: { x: 9.05, y: 2.6 },
-    "floor-directory": { x: 3.75, y: 4.62 },
-    "lobby-seats": { x: 2.15, y: 7.75 },
+    // West: lift in the side wall, lounge seating gathered around one table.
+    "floor-directory": { x: 0.55, y: 4.62 },
+    "lobby-seats": { x: 1.55, y: 7.92 },
+    leaf: { x: 0.8, y: 9.45 },
     "leave-lobby": { x: hotelThreshold.x, y: hotelThreshold.y },
-    "linen-cart": { x: 1.45, y: 7.1 },
-    "rate-display": { x: 8.62, y: 3.78 },
-    "guest-form": { x: 8.85, y: 4.9 },
-    "washroom-display": { x: 10.4, y: 2.35 },
-    "room-supplies": { x: 10.48, y: 3.67 },
-    "room-assistance": { x: 10.12, y: 7.9 },
-    "guest-services": { x: 8.75, y: 8.82 },
+
+    // Reception: check-in counter and its related guest stations.
+    "front-desk": { x: 7.42, y: 5.18 },
+    wang: { x: 7.48, y: 4.04 },
+    "guest-form": { x: 5.92, y: 5.15 },
+    "key-card-stand": { x: 8.91, y: 5.15 },
+    "rate-display": { x: 5.92, y: 4.34 },
+
+    // North and east perimeter: housekeeping and guest services.
+    "linen-cart": { x: 5.3, y: 1.18 },
+    counter: { x: 7.18, y: 1.03 },
+    "room-supplies": { x: 9.03, y: 1.03 },
+    "washroom-display": { x: 10.81, y: 1.18 },
+    "room-assistance": { x: 10.77, y: 3.43 },
+    "stay-service-card": { x: 10.77, y: 4.55 },
+    "guest-services": { x: 10.77, y: 5.91 },
+    "service-phone": { x: 10.77, y: 7.2 },
+    "maintenance-desk": { x: 10.77, y: 8.53 },
   };
   return spatialNavigation(
     {
       ...world,
       entities: [
         ...world.entities.map((e) => ({ ...e, ...positions[e.id] })),
-        { id: "hotel-chair-west", kind: "building", x: 3.55, y: 6.68 },
+        { id: "hotel-chair-west", kind: "building", x: 3.08, y: 7.65 },
+        { id: "hotel-coffee-table", kind: "building", x: 2.31, y: 7.84 },
       ],
     },
     [
@@ -139,17 +173,24 @@ export function hotelInterior(world: World): World {
       },
     ],
     {
-      counter: { halfX: 1.1, halfY: 0.4 },
+      counter: { halfX: 0.56, halfY: 0.4 },
       "front-desk": { halfX: 1.05, halfY: 0.54 },
       "lobby-seats": { halfX: 0.75, halfY: 0.55 },
       "hotel-chair-west": { halfX: 0.3, halfY: 0.3 },
-      "floor-directory": { halfX: 0.51, halfY: 0.4 },
+      "hotel-coffee-table": { halfX: 0.28, halfY: 0.29 },
+      leaf: { halfX: 0.25, halfY: 0.25 },
+      "floor-directory": { halfX: 0.38, halfY: 0.66 },
       "washroom-display": { halfX: 0.38, halfY: 0.32 },
       "room-supplies": { halfX: 0.44, halfY: 0.33 },
-      "guest-services": { halfX: 0.46, halfY: 0.34 },
+      "guest-services": { halfX: 0.55, halfY: 0.69 },
       "linen-cart": { halfX: 0.45, halfY: 0.36 },
-      "maintenance-desk": { halfX: 0.4, halfY: 0.32 },
-      "guest-form": { halfX: 0.45, halfY: 0.37 },
+      "maintenance-desk": { halfX: 0.55, halfY: 0.69 },
+      "guest-form": { halfX: 0.32, halfY: 0.31 },
+      "key-card-stand": { halfX: 0.33, halfY: 0.31 },
+      "room-assistance": { halfX: 0.55, halfY: 0.65 },
+      "stay-service-card": { halfX: 0.55, halfY: 0.69 },
+      "service-phone": { halfX: 0.55, halfY: 0.68 },
+      "rate-display": { halfX: 0.33, halfY: 0.29 },
     },
   );
 }
@@ -188,6 +229,76 @@ export function paintHotelInterior(scene: Phaser.Scene, world: World) {
         (a.y + b.y) / 2 - 37,
       );
   }
+  // Make the elevator read as a door built into the west wall, not as a cabinet.
+  const leftJamb = layerProject({ x: 0.46, y: 6.03 });
+  const rightJamb = layerProject({ x: 0.46, y: 3.18 });
+  const atHeight = (p: Point, height: number) => ({ x: p.x, y: p.y - height });
+  const shaft = scene.add.graphics().setDepth(-15);
+  shaft
+    .fillStyle(0xa6b8c2)
+    .fillPoints(
+      [leftJamb, rightJamb, atHeight(rightJamb, 103), atHeight(leftJamb, 103)],
+      true,
+    )
+    .lineStyle(2, 0x617d90)
+    .lineBetween(leftJamb.x, leftJamb.y, rightJamb.x, rightJamb.y)
+    .lineBetween(leftJamb.x, leftJamb.y - 103, rightJamb.x, rightJamb.y - 103);
+  const zone = scene.add.graphics().setDepth(-22);
+  const paintZone = (
+    left: number,
+    top: number,
+    right: number,
+    bottom: number,
+    color: number,
+    border: number,
+  ) => {
+    const corners = [
+      { x: left, y: top },
+      { x: right, y: top },
+      { x: right, y: bottom },
+      { x: left, y: bottom },
+    ].map(layerProject);
+    zone
+      .fillStyle(color, 0.58)
+      .fillPoints(corners, true)
+      .lineStyle(1, border, 0.65)
+      .strokePoints(corners, true);
+  };
+  paintZone(0.72, 7.08, 3.47, 8.55, 0x9cbdba, 0x759794);
+  paintZone(5.46, 3.63, 9.4, 5.83, 0xd2c1a7, 0xae977c);
+  paintZone(10.27, 2.97, 11.49, 9.15, 0xc4d7e1, 0xa0b5c2);
+  const counters = scene.add.graphics().setDepth(-11);
+  const paintCounter = (
+    left: number,
+    top: number,
+    right: number,
+    bottom: number,
+    worktop: number,
+  ) => {
+    const [a, b, c, d] = [
+      { x: left, y: top },
+      { x: right, y: top },
+      { x: right, y: bottom },
+      { x: left, y: bottom },
+    ].map(layerProject);
+    const [pa, pb, pc, pd] = [a, b, c, d].map((p) =>
+      atHeight(p, counterHeight),
+    );
+    counters
+      .fillStyle(0x587385)
+      .fillPoints([pa, pd, d, a], true)
+      .fillStyle(0x6f8897)
+      .fillPoints([pd, pc, c, d], true)
+      .fillStyle(worktop)
+      .fillPoints([pa, pb, pc, pd], true)
+      .lineStyle(1, 0x94acba)
+      .strokePoints([pa, pb, pc, pd], true)
+      .lineStyle(2, 0x3e5969, 0.55)
+      .lineBetween(d.x, d.y, c.x, c.y);
+  };
+  paintCounter(10.22, 2.79, 11.32, 9.18, 0xc7d7df);
+  paintCounter(5.55, 4, 6.31, 5.49, 0xe0cdb2);
+  paintCounter(8.57, 4.81, 9.28, 5.49, 0xe0cdb2);
   const band = [
     { x: hotelThreshold.left, y: 5.7 },
     { x: hotelThreshold.right, y: 5.7 },
@@ -197,7 +308,7 @@ export function paintHotelInterior(scene: Phaser.Scene, world: World) {
   scene.add
     .graphics()
     .setDepth(-22)
-    .fillStyle(0x436976, 0.67)
+    .fillStyle(0x436976, 0.55)
     .fillPoints(band, true)
     .lineStyle(1, 0x5d8791, 0.72)
     .strokePoints(band, true);

@@ -18,3 +18,9 @@ Clicking or tapping the elevator doors opens the existing floor-directory lesson
 
 - Revised build, typecheck, lint, 174 unit cases and six local Chromium cases passed (desktop and 375px emulator). The hotel test taps the actual elevator doors on both viewports and verifies the lesson opens. The earlier mobile reload failure did not reproduce after rebuilding before the entire suite.
 - Revised gameplay evidence: [desktop](evidence/desktop-hotel-physical.jpg), [375px emulation](evidence/375-hotel-physical.jpg). The exterior still uses the legacy street composition; the tower and lobby elevator still need architectural integration and a visual review. Physical mobile and WebKit remain unverified.
+
+## Follow-up · lobby organized by purpose
+
+The west wall now has a built-in, projection-aligned lift; next to the entrance is a separate waiting area with a sofa, chair, coffee table, and potted plant. The receptionist's counter keeps check-in fixtures together. Housekeeping items sit along the rear wall and guest-help devices share the east counter instead of sitting individually on the floor. A clear route from the entrance down the center passes between these zones. The changed positions affect only this opt-in lobby; interaction IDs, saved map data, and the legacy renderer are unchanged.
+
+The floor-directory lesson still opens by tapping the lift doors; it does not change floors. Unit checks cover stable IDs, reachability of every existing labeled item, the clear central aisle, and counter collision. Desktop and 375px Chromium evidence: [desktop central aisle](evidence/desktop-hotel-zones.jpg), [mobile central aisle](evidence/375-hotel-zones.jpg).
