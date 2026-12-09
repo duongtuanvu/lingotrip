@@ -71,3 +71,7 @@ Ma trận unit duyệt hết 135 cặp món và 15 cặp quầy, thử 540 nhãn
 ## B18
 
 Unit kiểm tra nhãn sai, tương tác sai đối tượng, điều kiện không chạy chồng, phục hồi tọa độ sau khi chuyển và không chạy lại sự kiện đã xong. E2E desktop/375 px chạm vị trí cũ sau tải lại, dán đúng, tải lại lần nữa rồi chạm vị trí mới để bàn giao.
+
+## B19
+
+Unit kiểm thứ tự và hoàn nguyên vật thể, khóa hiệu ứng đã ghi. Playwright desktop/375 px thử bàn giao trước khi nhặt, tìm phiếu, tải lại, giao đúng vị trí rồi tải lại và xác nhận chỉ một biên nhận trong kho. Không kiểm thử thiết bị vật lý.

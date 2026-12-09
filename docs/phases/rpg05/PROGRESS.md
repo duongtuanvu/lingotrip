@@ -41,3 +41,6 @@
 
 - B17 vào `0f906cf` qua PR #63: mốc 100 biến thể, không tính vào số sự kiện động.
 - B18 thêm sự kiện dán nhãn, với vị trí túi thay đổi sau câu trả lời đúng. Đã ưu tiên theo yêu cầu riêng; RPG06-B01 chưa merge.
+
+- B18 vào `524cafd` qua PR #64: dán nhãn muối làm túi đổi vị trí.
+- B19 thử sự kiện phiếu giao hàng rơi, lần đầu nối phần thưởng sự kiện dữ liệu vào sổ kho.

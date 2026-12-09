@@ -990,3 +990,55 @@ test("the mixed-label event moves its parcel after the right answer and restores
   await nearby(page).click();
   await expect(parcel).toHaveCount(0);
 });
+
+test("returns a dropped market slip at the packing desk and keeps one receipt after reload", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  const slip = page.getByRole("button", {
+    name: "Phiếu giao hàng bị rơi",
+    exact: true,
+  });
+  const receipt = page
+    .getByRole("list", { name: "Vật phẩm mang theo" })
+    .getByText("Biên nhận giao phiếu", { exact: true });
+  async function openPoint(name: string) {
+    await nearby(page).click();
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.getByRole("dialog", { name, exact: true })).toBeVisible();
+  }
+  await openPoint("Cân ở quầy tính tiền");
+  await close(page);
+  await openPoint("Bàn đóng gói");
+  await expect(
+    page.getByRole("region", { name: "Chỉ dẫn nhiệm vụ" }),
+  ).toHaveCount(0);
+  await close(page);
+  await openPoint("Phiếu giao hàng bị rơi");
+  await expect(page.getByRole("dialog")).toContainText("请交到打包处。");
+  await close(page);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toBeVisible();
+  await nearby(page).click();
+  await expect(slip).toHaveCount(0);
+  await close(page);
+  await openPoint("Bàn đóng gói");
+  await expect(
+    page.getByRole("region", { name: "Chỉ dẫn nhiệm vụ" }),
+  ).toContainText("đã bàn giao phiếu và nhận một biên nhận");
+  await close(page);
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  await expect(receipt).toHaveCount(1);
+  await close(page);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toBeVisible();
+  await openPoint("Bàn đóng gói");
+  await expect(
+    page.getByRole("region", { name: "Chỉ dẫn nhiệm vụ" }),
+  ).toHaveCount(0);
+  await close(page);
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  await expect(receipt).toHaveCount(1);
+});

@@ -28,7 +28,8 @@
 | RPG05 / B15 | MERGED | RPG05-B14 đã merge | `feature/rpg05-b15-quest-catalog-coverage` | [PR #61](https://github.com/duongtuanvu/lingotrip/pull/61), merge `70c8fef`, 114 unit / 70 Playwright / 124 Worker Playwright và D1 local đạt. |
 | RPG05 / B16 | MERGED | RPG05-B15 đã merge | `feature/rpg05-b16-market-task-expansion` | [PR #62](https://github.com/duongtuanvu/lingotrip/pull/62), merge `c41043b`, 115 unit / 72 Playwright / 124 Worker Playwright và D1 local đạt. |
 | RPG05 / B17 | MERGED | RPG05-B16 đã merge | `feature/rpg05-b17-100-market-order-variants` | [PR #63](https://github.com/duongtuanvu/lingotrip/pull/63), merge `0f906cf`; 135 biến thể qua ma trận, 116 unit / 74 Playwright / 124 Worker Playwright và D1 local đạt. |
-| RPG05 / B18 | TESTING | RPG05-B17 đã merge | `feature/rpg05-b18-market-event-diversity` | Dán đúng nhãn muối cho túi hàng và nhận lại túi tại vị trí mới. |
+| RPG05 / B18 | MERGED | RPG05-B17 đã merge | `feature/rpg05-b18-market-event-diversity` | [PR #64](https://github.com/duongtuanvu/lingotrip/pull/64), merge `524cafd`, 117 unit / 76 Playwright / 124 Worker Playwright và D1 local đạt. |
+| RPG05 / B19 | TESTING | RPG05-B18 đã merge | `feature/rpg05-b19-dropped-delivery-slip` | Tìm phiếu giao hàng, bàn giao, nhận biên nhận từ kho thật. |
 | RPG05 / các batch sau đến RPG16 | NOT_STARTED | Theo [lộ trình](ROADMAP.md) | Tách từ main ở từng batch | Chưa triển khai. |
 
 Các trạng thái: NOT_STARTED → PLANNED → IN_PROGRESS → TESTING → PR_OPEN → MERGED → COMPLETED; BLOCKED khi thiếu điều kiện. Links/commit sau khi PR tạo được cập nhật ở phần mô tả PR hoặc batch tiếp theo; không dùng SHA tự tham chiếu trong chính commit. Không coi 63 bài unit hay tài liệu là bằng chứng RPG01 đã hoạt động.

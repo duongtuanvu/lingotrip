@@ -216,6 +216,41 @@ export function openAdventureInventory(
       onMarketPurchase?.(actionId, quantity);
       return true;
     },
+    grantMarketEventItem: (item: string, count: number, effectId: string) => {
+      if (
+        experience !== "beijing" ||
+        currentWorld() !== "market" ||
+        count !== 1 ||
+        item !== "delivery-slip-receipt" ||
+        effectId !== "slip-once:effect:reward"
+      )
+        return false;
+      const id = "market-slip-receipt";
+      const result = transactInventory(state.stock, {
+        id,
+        type: "grant",
+        line: {
+          kind: "instance",
+          item: "marketDeliveryReceipt",
+          owner: "player",
+          instanceId: id,
+        },
+      });
+      if (!result.ok)
+        return (
+          result.reason === "duplicate" &&
+          state.stock.lines.some(
+            (line) =>
+              line.kind === "instance" &&
+              line.instanceId === id &&
+              line.owner === "player" &&
+              line.item === "marketDeliveryReceipt",
+          )
+        );
+      state = { ...state, stock: result.state };
+      persist();
+      return true;
+    },
     prepareMarketBags: () => {
       const bags = marketBagOwnership;
       if (experience !== "beijing" || currentWorld() !== bags.world)

@@ -78,3 +78,7 @@ Sáu điểm có sẵn × ba mặt hàng ở mỗi điểm. Hai món phải từ
 ## B18 – Túi hàng bị để lẫn nhãn
 
 Tương tác ở sạp đồ khô làm xuất hiện túi cần dán nhãn. Chọn đường thì túi ở nguyên chỗ; chọn muối thì chương trình định nghĩa di chuyển túi tới khu đóng gói. Bàn giao mới kết thúc và dọn vật phẩm. Dùng cùng hạ tầng sự kiện dữ liệu với thẻ thử trái cây. Hai tình huống không khởi chạy chồng nhau; thoát khu dọn sự kiện tùy chọn chưa hoàn thành.
+
+## B19 – Phiếu giao hàng bị rơi
+
+Điểm cân làm xuất hiện phiếu hướng dẫn bằng tiếng Trung. Sau khi tìm được phiếu, người chơi mang tới bàn đóng gói. Không cấp biên nhận nếu chưa tìm phiếu hoặc ghé nhầm quầy; sau bàn giao, kho đồ nhận đúng một Biên nhận giao phiếu. Ánh xạ mã hiệu ứng vào giao dịch kho cố định và kiểm biên nhận khi khôi phục, nên không thêm lần nữa sau tải lại.

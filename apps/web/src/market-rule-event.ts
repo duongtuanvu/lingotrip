@@ -1,3 +1,4 @@
+import droppedSlip from "../../../content/events/beijing/market-dropped-slip.json" with { type: "json" };
 import tasting from "../../../content/events/beijing/market-tasting.json" with { type: "json" };
 import mixedLabels from "../../../content/events/beijing/market-mixed-labels.json" with { type: "json" };
 import { marketParcelQuestion } from "../../../packages/language/market-parcel-label.ts";
@@ -12,11 +13,12 @@ import type { Entity } from "../../../packages/core/world.ts";
 
 const resources = {
   assets: new Set(["tasting-card", "paper-bag"]),
-  items: new Set<string>(),
+  items: new Set(["delivery-slip-receipt"]),
   exercises: new Set([marketParcelQuestion.id]),
 };
 type Save = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-type Content = typeof tasting | typeof mixedLabels;
+type Content = typeof tasting | typeof mixedLabels | typeof droppedSlip;
+type Grant = (item: string, count: number, effectId: string) => boolean;
 type Run = ReturnType<typeof worldEventRun>;
 
 function program(
@@ -27,13 +29,16 @@ function program(
   session: string,
   instance: string,
   key: string,
+  grant?: Grant,
 ) {
   let run: Run | undefined;
   let tick = 0;
   let durable = Boolean(storage);
+  let completedHandoff = false;
 
   function apply(
     action: NonNullable<ReturnType<Run["view"]>["effect"]>["action"],
+    effectId: string,
   ) {
     switch (action.kind) {
       case "spawn": {
@@ -55,6 +60,8 @@ function program(
         return true;
       case "move":
         return registry.move(action.actor, action.at);
+      case "grant-item":
+        return grant?.(action.item, action.count, effectId) === true;
       case "cleanup":
         action.actorIds.forEach((actor) => registry.despawn(actor));
         return true;
@@ -74,7 +81,10 @@ function program(
         for (const entry of snapshot.journal) {
           const effect =
             entry.kind === "receipt" ? replay.view().effect : undefined;
-          if (!replay.accept(entry) || (effect && !apply(effect.action)))
+          if (
+            !replay.accept(entry) ||
+            (effect && !apply(effect.action, effect.id))
+          )
             throw new Error("Cannot restore market event actors");
           if ("context" in entry) tick = Math.max(tick, entry.context.tick);
         }
@@ -101,7 +111,7 @@ function program(
     for (let i = 0; i < 20; i++) {
       const { status, effect } = run.view();
       if (effect) {
-        if (!apply(effect.action)) {
+        if (!apply(effect.action, effect.id)) {
           if (!run.accept({ kind: "cancel" })) break;
           continue;
         }
@@ -135,7 +145,8 @@ function program(
     },
     interact(entityId: string) {
       if (
-        entityId !== content.note.id ||
+        (entityId !== content.note.id &&
+          (!("handoff" in content) || entityId !== content.handoff)) ||
         !run?.accept({
           kind: "signal",
           signal: "interaction",
@@ -144,7 +155,25 @@ function program(
         })
       )
         return false;
-      return drive();
+      const changed = drive();
+      if (
+        "handoff" in content &&
+        entityId === content.handoff &&
+        run.view().status === "cleanup" &&
+        run.view().cursor === "done"
+      )
+        completedHandoff = true;
+      return changed;
+    },
+    takeHandoff(entityId: string) {
+      if (
+        !("handoff" in content) ||
+        entityId !== content.handoff ||
+        !completedHandoff
+      )
+        return;
+      completedHandoff = false;
+      return "Bạn đã bàn giao phiếu và nhận một biên nhận trong túi đồ.";
     },
     read(entity: Entity): Entity | undefined {
       return entity.id === content.note.id && registry.get(entity.id)
@@ -198,8 +227,15 @@ function program(
 export function createMarketRuleEvent(
   registry: RuntimeEntities,
   storage?: Save,
+  grant?: Grant,
 ) {
   const programs = [
+    {
+      content: droppedSlip,
+      session: "beijing-market-slip-v1",
+      instance: "slip-once",
+      key: "lingotrip:rpg:market-dropped-slip:beijing:v1",
+    },
     {
       content: tasting,
       session: "beijing-market-tasting-v1",
@@ -215,7 +251,18 @@ export function createMarketRuleEvent(
   ].flatMap(({ content, session, instance, key }) => {
     const plan = compileWorldEvent(content, resources);
     return plan
-      ? [program(content, plan, registry, storage, session, instance, key)]
+      ? [
+          program(
+            content,
+            plan,
+            registry,
+            storage,
+            session,
+            instance,
+            key,
+            grant,
+          ),
+        ]
       : [];
   });
 
@@ -230,6 +277,9 @@ export function createMarketRuleEvent(
     },
     read(entity: Entity) {
       return programs.map((event) => event.read(entity)).find(Boolean);
+    },
+    takeHandoff(entityId: string) {
+      return programs.map((event) => event.takeHandoff(entityId)).find(Boolean);
     },
     question(entityId: string) {
       return programs.map((event) => event.question(entityId)).find(Boolean);
