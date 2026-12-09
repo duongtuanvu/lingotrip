@@ -1,5 +1,5 @@
 # Next eligible batch
 
-Phase B / UX06-B03: from current main, add a physically integrated cutaway restaurant entrance. Leave a real navigable gap in the wall and keep the portal IDs, arrival and return points, pickup tray, menu and wrong-meal quest. Test direct desktop mouse and 375px touch, reload both sides, and verify the legacy/default without enabling any preview flags globally.
+Phase B / UX06-B04: audit Dongcheng's existing `to-hotel` and the hotel's `leave-lobby`, then build an opt-in layered lobby with a physical entrance, anchored reception and traversable routes. Retain IDs, default behavior and saves. Verify direct click/touch, correct indoor/outdoor landing, reload and reception conversation. Add guest-room spaces only after the lobby is verified; do not claim the entire hotel completed from a lobby pilot.
 
-Follow with hotel and station in small separate batches, then UX07–UX09 per the [verified Phase A baseline](2D_COMPLETION_BASELINE.md). Market release, WebKit, real-phone and sustained performance checks are still open. Do not turn on a preview by default. No new art integration, runtime Life Simulation, or RPG resume yet; RPG remains at #68.
+The restaurant wall and threshold now have [local evidence](../phases/ux06/RESTAURANT_CUTAWAY.md). Save broader migration for the appropriate UX gates in the [Phase A baseline](2D_COMPLETION_BASELINE.md). Physical-phone testing, WebKit and sustained performance remain open. No new art integration, runtime Life Simulation or RPG resume; RPG remains at #68.

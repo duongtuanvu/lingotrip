@@ -9,6 +9,22 @@ export const restaurantDoor = {
   height: 111,
 } as const;
 
+export const restaurantOpenDoor = {
+  key: "restaurant-open-door-v1",
+  url: "/art/restaurant-open-door-v1.svg",
+  height: 126,
+  origin: [0.5, 0.78],
+} as const;
+
+export const restaurantThreshold = {
+  x: 4.2,
+  y: 10.38,
+  left: 3.15,
+  right: 5.25,
+  back: 10.16,
+  front: 10.65,
+} as const;
+
 export const restaurantService = {
   key: "restaurant-service-v1",
   url: "/art/restaurant-service-v1.svg",
@@ -25,6 +41,7 @@ export const restaurantMenu = {
   height: 57,
 } as const;
 export const restaurantPropAssets = [
+  restaurantOpenDoor,
   restaurantService,
   restaurantPickup,
   restaurantMenu,
@@ -81,10 +98,24 @@ export function restaurantInterior(world: World) {
           ? { ...entity, x: 7.3, y: 6.1 }
           : entity.id === "pickup-tray"
             ? { ...entity, x: 1.6, y: 8.8 }
-            : entity,
+            : entity.id === "leave-food"
+              ? {
+                  ...entity,
+                  x: restaurantThreshold.x,
+                  y: restaurantThreshold.y,
+                }
+              : entity,
       ),
     },
-    [{ left: 0.4, top: 0.4, right: 12.6, bottom: 10.6 }],
+    [
+      { left: 0.4, top: 0.4, right: 12.6, bottom: restaurantThreshold.y },
+      {
+        left: restaurantThreshold.left,
+        top: restaurantThreshold.back,
+        right: restaurantThreshold.right,
+        bottom: restaurantThreshold.front,
+      },
+    ],
     {
       table1: { halfX: 0.85, halfY: 0.62 },
       table2: { halfX: 0.75, halfY: 0.55 },
@@ -141,6 +172,42 @@ export function paintRestaurantInterior(scene: Phaser.Scene, world: World) {
       )
       .lineStyle(2, 0x8c7360)
       .lineBetween(edge[0].x, edge[0].y - 46, edge[1].x, edge[1].y - 46);
+
+  // Keep the opaque south edge low so interior objects remain readable.
+  // Both segments stop where the walkable threshold begins.
+  const entrance = restaurantThreshold;
+  const threshold = [
+    layerProject({ x: entrance.left, y: entrance.back }),
+    layerProject({ x: entrance.right, y: entrance.back }),
+    layerProject({ x: entrance.right, y: entrance.front }),
+    layerProject({ x: entrance.left, y: entrance.front }),
+  ];
+  const front = scene.add.graphics().setDepth(-17);
+  front
+    .fillStyle(0xc4a58d)
+    .fillPoints(threshold, true)
+    .lineStyle(1.4, 0x916f58, 0.75)
+    .lineBetween(
+      threshold[3].x,
+      threshold[3].y,
+      threshold[2].x,
+      threshold[2].y,
+    );
+  for (const [left, right] of [
+    [0.4, entrance.left],
+    [entrance.right, world.width - 0.4],
+  ]) {
+    const a = layerProject({ x: left, y: entrance.y });
+    const b = layerProject({ x: right, y: entrance.y });
+    const lift = (p: Point, n: number) => ({ x: p.x, y: p.y - n });
+    front
+      .fillStyle(0xac8871)
+      .fillPoints([lift(a, 15), lift(b, 15), b, a], true)
+      .fillStyle(0x826651)
+      .fillPoints([lift(a, 4), lift(b, 4), b, a], true)
+      .lineStyle(3, 0xd6b69a)
+      .lineBetween(a.x, a.y - 15, b.x, b.y - 15);
+  }
 }
 
 /** Leave a clear hit area in front of the framed door on the exterior. */

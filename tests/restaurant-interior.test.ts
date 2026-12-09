@@ -4,6 +4,7 @@ import {
   isRestaurantDoor,
   restaurantArrival,
   restaurantInterior,
+  restaurantThreshold,
   usesLayeredRestaurant,
 } from "../apps/web/src/restaurant-interior.ts";
 import { worldById } from "../packages/core/content.ts";
@@ -50,4 +51,18 @@ test("restaurant preview retains the two paired portal IDs and keeps all labeled
     restaurantArrival("hutong", "dine", "restaurant", ""),
     undefined,
   );
+});
+
+test("the cutaway boundary only admits floor movement through the open threshold", () => {
+  const base = worldById.get("restaurant")!;
+  const layered = restaurantInterior(base);
+  const { x, y, left, right, front } = restaurantThreshold;
+  assert.ok(canStand(layered, { x, y: (y + front) / 2 }));
+  assert.ok(!canStand(layered, { x: left - 0.28, y: (y + front) / 2 }));
+  assert.ok(!canStand(layered, { x: right + 0.28, y: (y + front) / 2 }));
+  assert.ok(
+    route(layered, { x: 5.25, y: 8.75 }, { x, y: front - 0.11 }, 0.1).length >
+      0,
+  );
+  assert.equal(base.entities.find((e) => e.id === "leave-food")?.y, 8.2);
 });

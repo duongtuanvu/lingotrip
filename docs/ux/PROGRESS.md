@@ -45,3 +45,5 @@
 
 - [PR #87](https://github.com/duongtuanvu/lingotrip/pull/87) is merged; there is no authored B03 wall implementation in the old historical branch. [PR #123](https://github.com/duongtuanvu/lingotrip/pull/123) is merged into `e9740d8`; all new market visual work remains opt-in.
 - [Reconciled baseline](2D_COMPLETION_BASELINE.md): source, actual public renderer, local desktop/375px evidence, and explicit release gaps. UX06-B03 is the first eligible Phase B candidate. No art rollout, paid service or production change.
+
+- Phase B / UX06-B03: the restaurant preview now connects the open hallway doorway to the front cutaway wall and navigation threshold, preserving exit IDs and save landings. [Implementation and evidence](../phases/ux06/RESTAURANT_CUTAWAY.md). Hotel and station are still legacy and need separate interior pilots.

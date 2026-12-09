@@ -11,6 +11,10 @@ import {
 } from "../../apps/web/src/world-perspective.ts";
 import { worldById } from "../../packages/core/content.ts";
 import { fresh } from "../../packages/core/profile.ts";
+import {
+  restaurantInterior,
+  restaurantThreshold,
+} from "../../apps/web/src/restaurant-interior.ts";
 
 test("restaurant preview enters and exits through painted door bodies and keeps the landing after reload", async ({
   page,
@@ -81,12 +85,14 @@ test("restaurant preview enters and exits through painted door bodies and keeps 
     interiorBox,
     layerProject({ x: 5.25, y: 8.75 }),
   ).zoom;
-  const exit = layerProject(
-    dining.entities.find((e) => e.id === "leave-food")!,
-  );
+  const previewDoor = restaurantInterior(dining).entities.find(
+    (e) => e.id === "leave-food",
+  )!;
+  expect(previewDoor.y).toBe(restaurantThreshold.y);
+  const exit = layerProject(previewDoor);
   await tap(
-    interiorBox.x + interiorBox.width / 2 + (exit.x - cx - 13) * zoom,
-    interiorBox.y + interiorBox.height / 2 + (exit.y - cy - 48) * zoom,
+    interiorBox.x + interiorBox.width / 2 + (exit.x - cx + 32) * zoom,
+    interiorBox.y + interiorBox.height / 2 + (exit.y - cy - 7) * zoom,
   );
   await expect(scene).toHaveAttribute("data-world", "hutong");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
