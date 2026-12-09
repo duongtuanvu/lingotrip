@@ -1,6 +1,7 @@
 const themes = {
   airport: ["street", "Hành lang nhà ga"],
   metro: ["street", "Sảnh tàu điện"],
+  "metro-car": ["interior", "Khoang lên xuống tàu"],
   street: ["street", "Đường phố Đông Thành"],
   hutong: ["courtyard", "Ngõ nhỏ Hutong"],
   hotel: ["interior", "Sảnh đón khách"],

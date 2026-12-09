@@ -66,7 +66,18 @@ import {
   paintStationPlatform,
   stationFurniture,
   stationPlatform,
+  usesLayeredStation,
 } from "./station-platform.ts";
+import {
+  paintStationTrainThreshold,
+  paintStationTrainVestibule,
+  stationTrainArrival,
+  stationTrainBoardArt,
+  stationTrainFurniture,
+  stationTrainIds,
+  stationTrainVestibule,
+  withStationTrainBoarding,
+} from "./station-train-vestibule.ts";
 import { restaurantFurniture } from "./restaurant-furniture.ts";
 import {
   hotelFurnitureImage,
@@ -269,6 +280,7 @@ const view = (x: number, y: number) => project({ x, y });
 const themes: Record<string, [string, number, number]> = {
   airport: ["#a7bfc2", 0xb5c9c5, 0xe6dfbf],
   metro: ["#92acb1", 0x99b2ac, 0xc1c8aa],
+  "metro-car": ["#b3c8cf", 0x819da8, 0xd4e5e9],
   street: ["#b4c1aa", 0xa9b990, 0xddc9a5],
   hutong: ["#b8b6ad", 0xa3b28b, 0xd4bca4],
   hotel: ["#b8aa93", 0xb5ad85, 0xdfcaa4],
@@ -787,6 +799,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         restaurant,
         hotel,
         hotelRoom,
+        trainRoom,
         station,
         airport,
         londonCafe,
@@ -857,37 +870,39 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       // scenery colliders would otherwise block visible floor.
 
       this.world = this.layered
-        ? hotelRoom
-          ? hotelGuestRoom(map)
-          : starterStation
-            ? tutorialStation(map)
-            : palace
-              ? palaceCourtyard(map)
-              : dongcheng
-                ? dongchengStreet(map)
-                : restaurant
-                  ? restaurantInterior(map)
-                  : hotel
-                    ? hotelInterior(map)
-                    : station
-                      ? stationPlatform(map)
-                      : convenience
-                        ? convenienceInterior(map)
-                        : airport
-                          ? airportArrivals(map)
-                          : londonCafe
-                            ? londonCafeInterior(map)
-                            : londonTube
-                              ? londonTubePlatform(map)
-                              : hutong
-                                ? hutongLane(map)
-                                : beihai
-                                  ? beihaiPark(map)
-                                  : courtyard
-                                    ? tutorialCourtyard(map)
-                                    : polish
-                                      ? designMarketFloor(map)
-                                      : marketNavigation(map)
+        ? trainRoom
+          ? stationTrainVestibule(map)
+          : hotelRoom
+            ? hotelGuestRoom(map)
+            : starterStation
+              ? tutorialStation(map)
+              : palace
+                ? palaceCourtyard(map)
+                : dongcheng
+                  ? dongchengStreet(map)
+                  : restaurant
+                    ? restaurantInterior(map)
+                    : hotel
+                      ? hotelInterior(map)
+                      : station
+                        ? withStationTrainBoarding(stationPlatform(map))
+                        : convenience
+                          ? convenienceInterior(map)
+                          : airport
+                            ? airportArrivals(map)
+                            : londonCafe
+                              ? londonCafeInterior(map)
+                              : londonTube
+                                ? londonTubePlatform(map)
+                                : hutong
+                                  ? hutongLane(map)
+                                  : beihai
+                                    ? beihaiPark(map)
+                                    : courtyard
+                                      ? tutorialCourtyard(map)
+                                      : polish
+                                        ? designMarketFloor(map)
+                                        : marketNavigation(map)
         : this.surface
           ? { ...exterior, entities: exterior.entities.filter(actionable) }
           : exterior;
@@ -979,7 +994,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         else if (dongcheng) paintDongchengStreet(this, this.world);
         else if (hotel) paintHotelInterior(this, this.world);
         else if (hotelRoom) paintHotelGuestRoom(this, this.world);
-        else if (station) paintStationPlatform(this, this.world);
+        else if (station) {
+          paintStationPlatform(this, this.world);
+          if (this.entity(stationTrainIds.board))
+            paintStationTrainThreshold(this);
+        } else if (trainRoom) paintStationTrainVestibule(this, this.world);
         else if (convenience) paintConvenienceInterior(this, this.world);
         else if (airport) paintAirportArrivals(this, this.world);
         else if (londonCafe) paintLondonCafe(this, this.world);
@@ -1019,6 +1038,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         (restaurant ||
           hotel ||
           hotelRoom ||
+          trainRoom ||
           station ||
           convenience ||
           airport ||
@@ -1053,7 +1073,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           (courtyard && entity.id === "pond")
         )
           continue;
-        const p = this.project(entity);
+        const p = this.project(
+          station && entity.id === stationTrainIds.board
+            ? stationTrainBoardArt
+            : entity,
+        );
         const look =
           entity.look && this.textures.exists(entity.look)
             ? entity.look
@@ -1132,50 +1156,64 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               : 0;
         const builtGuest =
           hotelRoom || (hotel && entity.id === "to-guest-room");
-        const built = builtGuest
-          ? hotelGuestRoomFurniture.image(this, entity.id, p, 0)
-          : starterStation
-            ? tutorialStationFurniture.image(this, entity.id, p, 0)
-            : palace
-              ? palaceFurniture.image(this, entity.id, p, 0)
-              : dongcheng
-                ? dongchengFurniture.image(this, entity.id, p, 0)
-                : hotel
-                  ? hotelFurnitureImage(this, entity.id, p, fixtureHeight)
-                  : restaurant
-                    ? restaurantFurniture.image(
-                        this,
-                        entity.id,
-                        p,
-                        fixtureHeight,
-                      )
-                    : station
-                      ? stationFurniture.image(this, entity.id, p, 0)
-                      : convenience
-                        ? convenienceFurniture.image(
-                            this,
-                            entity.id,
-                            p,
-                            fixtureHeight,
-                          )
-                        : airport
-                          ? airportFurniture.image(this, entity.id, p, 0)
-                          : londonCafe
-                            ? londonCafeFurniture.image(this, entity.id, p, 0)
-                            : londonTube
-                              ? londonTubeFurniture.image(this, entity.id, p, 0)
-                              : hutong
-                                ? hutongFurniture.image(this, entity.id, p, 0)
-                                : beihai
-                                  ? beihaiFurniture.image(this, entity.id, p, 0)
-                                  : courtyard
-                                    ? courtyardFurniture.image(
+        const builtTrain =
+          trainRoom || (station && entity.id === stationTrainIds.board);
+        const built = builtTrain
+          ? stationTrainFurniture.image(this, entity.id, p, 0)
+          : builtGuest
+            ? hotelGuestRoomFurniture.image(this, entity.id, p, 0)
+            : starterStation
+              ? tutorialStationFurniture.image(this, entity.id, p, 0)
+              : palace
+                ? palaceFurniture.image(this, entity.id, p, 0)
+                : dongcheng
+                  ? dongchengFurniture.image(this, entity.id, p, 0)
+                  : hotel
+                    ? hotelFurnitureImage(this, entity.id, p, fixtureHeight)
+                    : restaurant
+                      ? restaurantFurniture.image(
+                          this,
+                          entity.id,
+                          p,
+                          fixtureHeight,
+                        )
+                      : station
+                        ? stationFurniture.image(this, entity.id, p, 0)
+                        : convenience
+                          ? convenienceFurniture.image(
+                              this,
+                              entity.id,
+                              p,
+                              fixtureHeight,
+                            )
+                          : airport
+                            ? airportFurniture.image(this, entity.id, p, 0)
+                            : londonCafe
+                              ? londonCafeFurniture.image(this, entity.id, p, 0)
+                              : londonTube
+                                ? londonTubeFurniture.image(
+                                    this,
+                                    entity.id,
+                                    p,
+                                    0,
+                                  )
+                                : hutong
+                                  ? hutongFurniture.image(this, entity.id, p, 0)
+                                  : beihai
+                                    ? beihaiFurniture.image(
                                         this,
                                         entity.id,
                                         p,
                                         0,
                                       )
-                                    : undefined;
+                                    : courtyard
+                                      ? courtyardFurniture.image(
+                                          this,
+                                          entity.id,
+                                          p,
+                                          0,
+                                        )
+                                      : undefined;
         const sprite =
           built ??
           this.add.image(p.x, p.y - fixtureHeight, cityLook).setDepth(p.y);
@@ -1244,7 +1282,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           sprite.setDepth(0);
         }
         if (built && !fixtureHeight) {
-          if (builtGuest) {
+          if (builtTrain) {
+            if (entity.kind === "building")
+              stationTrainFurniture.contact(this, entity.id, p);
+          } else if (builtGuest) {
             if (hotelGuestRoomGrounded(entity.id))
               hotelGuestRoomFurniture.contact(this, entity.id, p);
           } else if (starterStation)
@@ -1416,6 +1457,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           if (
             (!hotel &&
               !hotelRoom &&
+              !trainRoom &&
               !station &&
               !convenience &&
               !airport &&
@@ -1475,6 +1517,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               y:
                 (hotel ||
                   hotelRoom ||
+                  trainRoom ||
                   station ||
                   convenience ||
                   airport ||
@@ -2028,7 +2071,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const next = worldById.get(e.target)!;
         hooks.visit(
           next.id,
-          courtyardArrival(this.world.id, next.id, window.location.search) ??
+          (next.id !== stationTrainIds.platform ||
+          usesLayeredStation(next.id, window.location.search)
+            ? stationTrainArrival(this.world.id, e.id, next)
+            : undefined) ??
+            courtyardArrival(this.world.id, next.id, window.location.search) ??
             tutorialStationArrival(
               this.world.id,
               e.id,
@@ -2201,6 +2248,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             const authoredApproach =
               this.world.id === "dongcheng" ||
               this.world.id === "hotel-guest-room" ||
+              this.world.id === stationTrainIds.room ||
+              (this.world.id === stationTrainIds.platform &&
+                this.target === stationTrainIds.board) ||
               (this.world.id === "hotel" && this.target === "to-guest-room")
                 ? this.world.navigation?.approaches[this.target]
                 : undefined;

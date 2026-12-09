@@ -1,3 +1,4 @@
+import stationTrainRoom from "../../content/worlds/beijing/dongzhimen-train-vestibule.json" with { type: "json" };
 import hotelGuestRoom from "../../content/worlds/beijing/hotel-guest-room.json" with { type: "json" };
 import londonTube from "../../content/worlds/london/london-tube.json" with { type: "json" };
 import londonCafe from "../../content/worlds/london/london-cafe.json" with { type: "json" };
@@ -27,7 +28,7 @@ export const chinaWorlds = [
   area9,
 ].map(loadWorld);
 // Side interiors are not additional main-route destinations.
-const beijingInteriorWorlds = [loadWorld(hotelGuestRoom)];
+const beijingInteriorWorlds = [hotelGuestRoom, stationTrainRoom].map(loadWorld);
 export const londonWorlds = [londonTube, londonCafe].map(loadWorld);
 export const isBeijingWorld = (id: string) =>
   chinaWorlds.some((w) => w.id === id) ||

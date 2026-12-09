@@ -16,6 +16,7 @@ import { restaurantInterior } from "../apps/web/src/restaurant-interior.ts";
 import { browserSavePosition, restore } from "../apps/web/src/save.ts";
 import { sceneLayout } from "../apps/web/src/scene-layout.ts";
 import { stationPlatform } from "../apps/web/src/station-platform.ts";
+import { stationTrainVestibule } from "../apps/web/src/station-train-vestibule.ts";
 import { tutorialCourtyard } from "../apps/web/src/tutorial-courtyard.ts";
 import { tutorialStation } from "../apps/web/src/tutorial-station.ts";
 import { worldById, worlds } from "../packages/core/content.ts";
@@ -101,6 +102,7 @@ test("save compatibility matrix accounts for every authored map exactly once", (
     ...transitions.map(([id]) => id),
     "market",
     "hotel-guest-room",
+    "dongzhimen-train-vestibule",
   ];
   assert.deepEqual(explicit.sort(), worlds.map((w) => w.id).sort());
 });
@@ -313,4 +315,25 @@ test("hotel room save is safe in both hotel renderer modes without creating a ne
   assert.equal(restored?.journey?.wallet, 241);
   assert.deepEqual(restored?.interactions, guest.interactions);
   assert.deepEqual(restored?.position, corrected);
+});
+
+test("train room save keeps Beijing ownership and a reachable local position", () => {
+  const base = worldById.get("dongzhimen-train-vestibule")!;
+  const room = stationTrainVestibule(base);
+  const blocked = { x: 0.8, y: 2.9 };
+  assert.ok(!canStand(room, blocked));
+  const corrected = browserSavePosition(base, blocked, "");
+  assert.ok(corrected && canStand(room, corrected));
+  assert.deepEqual(
+    browserSavePosition(base, blocked, "?station=legacy"),
+    corrected,
+  );
+  assert.equal(owner(base.id), "beijing");
+  for (const invalid of boundaryPoints(base))
+    assert.equal(browserSavePosition(base, invalid, ""), null);
+  const profile = scenarioProfile(base, room.spawn);
+  assert.deepEqual(
+    readProfile(profile, (w, p) => browserSavePosition(w, p, "")),
+    profile,
+  );
 });

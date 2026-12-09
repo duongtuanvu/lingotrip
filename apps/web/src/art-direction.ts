@@ -68,6 +68,7 @@ const indoors = new Set([
   "shop",
   "hotel",
   "hotel-room",
+  "metro-car",
   "food",
 ]);
 export const modernTheme = (theme?: string) =>

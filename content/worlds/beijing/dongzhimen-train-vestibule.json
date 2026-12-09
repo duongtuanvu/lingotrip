@@ -1,0 +1,161 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "orientation": "isometric",
+  "renderorder": "right-down",
+  "tilewidth": 64,
+  "tileheight": 32,
+  "width": 7,
+  "height": 6,
+  "infinite": false,
+  "properties": [
+    {
+      "name": "id",
+      "type": "string",
+      "value": "dongzhimen-train-vestibule"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Khoang lên xuống tàu"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "value": "Ga Đông Trực Môn"
+    },
+    {
+      "name": "theme",
+      "type": "string",
+      "value": "metro-car"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "type": "tilelayer",
+      "name": "Ground",
+      "width": 7,
+      "height": 6,
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "id": 2,
+      "type": "objectgroup",
+      "name": "Objects",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 112.0,
+          "y": 141.44,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 2,
+          "name": "station-train-exit",
+          "type": "portal",
+          "x": 112.0,
+          "y": 170.24,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Về sân ga"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "dongzhimen"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "station-train-transfer",
+          "type": "object",
+          "x": 164.8,
+          "y": 89.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bảng chỉ dẫn chuyển tuyến"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Bạn hãy quay lại sân ga và đi theo biển chỉ dẫn để đến lối chuyển tuyến."
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "station-train-gate",
+          "type": "object",
+          "x": 112.0,
+          "y": 42.24,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Cửa ngăn giữa hai toa"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Cửa ngăn đang đóng. Bạn có thể đi ra sân ga qua cửa mà bạn vừa bước vào."
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "station-train-bench",
+          "type": "building",
+          "x": 61.12,
+          "y": 96.96,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 3,
+  "nextobjectid": 6
+}
