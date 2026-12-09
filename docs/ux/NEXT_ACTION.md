@@ -1,7 +1,7 @@
 # Next eligible batches
 
-The approved hotel version merged in PR #126. Shared HUD on all 14 maps merged in PR #127 at `b677da6`. UX06-B05 switches the hotel lobby and its Dongcheng entrance to the default and verifies saved progress before retiring the preview default; `?hotel=legacy` remains available.
+- PR #126 established the approved hotel style. PR #127 set the HUD as the default across 14 maps. PR #128 made the approved hotel the default with save recovery and offline coverage.
+- UX08-B01 rebuilt restaurant furniture and collision using the same floor projection. This is an opt-in restaurant preview (`?interior=restaurant`).
+- Next rollout: validate legacy restaurant saves, access from Hutong/market and offline behavior before making this renderer the default, then proceed to the station. Keep per-map transition and quest verification, distinct art, stable IDs and user progress. See [migration plan](MIGRATION_PLAN.md).
 
-Next: finish restaurant and station entry/interior/exit, then migrate map geometry independently ([migration plan](MIGRATION_PLAN.md)). Reuse projected assets and real wall/floor anchors without copying hotel floor plans or changing stable IDs. Test on desktop and mobile before marking each map migrated.
-
-Physical-device testing, WebKit and sustained performance remain open. No Life Simulation runtime; RPG remains paused at #68.
+Physical device/WebKit and sustained performance remain open. RPG is paused at #68; there is no Life Simulation runtime in this scope.

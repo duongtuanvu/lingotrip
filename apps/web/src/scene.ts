@@ -1,3 +1,4 @@
+import { restaurantFurniture } from "./restaurant-furniture.ts";
 import {
   hotelFurnitureImage,
   paintFurnitureContact,
@@ -73,6 +74,8 @@ import {
   restaurantDoorApproach,
   restaurantExterior,
   restaurantInterior,
+  restaurantFixtureDepth,
+  restaurantFixtureHeight,
   restaurantOpenDoor,
   restaurantPreview,
   restaurantPropAssets,
@@ -958,10 +961,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             .setDepth(p.y - 1);
           tower.setScale((hotelTower.height * scale) / tower.frame.realHeight);
         }
-        const fixtureHeight = hotel ? hotelFixtureHeight(entity.id) : 0;
+        const fixtureHeight = hotel
+          ? hotelFixtureHeight(entity.id)
+          : restaurant
+            ? restaurantFixtureHeight(entity.id)
+            : 0;
         const built = hotel
           ? hotelFurnitureImage(this, entity.id, p, fixtureHeight)
-          : undefined;
+          : restaurant
+            ? restaurantFurniture.image(this, entity.id, p, fixtureHeight)
+            : undefined;
         const sprite =
           built ??
           this.add.image(p.x, p.y - fixtureHeight, cityLook).setDepth(p.y);
@@ -978,6 +987,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           );
         if (hotel && fixtureHeight)
           sprite.setDepth(hotelFixtureDepth(entity.id, p.y));
+        if (restaurant && fixtureHeight)
+          sprite.setDepth(restaurantFixtureDepth(entity.id, p.y));
         const grounded =
           grounds && layeredProp && marketGroundProfile(entity.id, cityLook);
         if (layeredProp) {
@@ -1013,6 +1024,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           );
         }
         if (
+          !built &&
           (!polish || !layeredProp) &&
           entity.kind === "pond" &&
           (!entity.look || ["lake", "luggage"].includes(entity.look))
@@ -1022,10 +1034,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           sprite.setDepth(0);
         }
         if (built && !fixtureHeight) {
-          paintFurnitureContact(this, entity.id, p);
+          if (restaurant) restaurantFurniture.contact(this, entity.id, p);
+          else paintFurnitureContact(this, entity.id, p);
         } else if (
-          hotel &&
-          (fixtureHeight || entity.id === "floor-directory")
+          fixtureHeight ||
+          (hotel && entity.id === "floor-directory")
         ) {
           // A built-in lift or an object on a service counter has no floor shadow.
         } else if (polish || hotel) {
