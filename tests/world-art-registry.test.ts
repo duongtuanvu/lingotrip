@@ -60,3 +60,21 @@ test("low storage props are backed by the new floor and never leak into the old 
     assert.ok(art.height <= 45);
   }
 });
+
+test("the new produce cutout keeps the same collision ID and the raster payload stays small", async () => {
+  const floor = designMarketFloor(worldById.get("market")!);
+  const preview = marketArtForEntity("produce1", true)!;
+  assert.equal(preview.source, "original-polish-raster");
+  assert.equal(preview.contact, "footprint");
+  assert.equal(preview.interaction, "none");
+  assert.ok(floor.navigation?.footprints.produce1);
+  assert.equal(marketArtForEntity("produce1")?.texture, "marketstall");
+  const pixels = await readFile(
+    new URL(
+      "../apps/web/public/art/market/produce-display-v1.webp",
+      import.meta.url,
+    ),
+  );
+  assert.equal(pixels.toString("ascii", 8, 12), "WEBP");
+  assert.ok(pixels.length < 32 * 1024);
+});

@@ -9,7 +9,10 @@ type Art = Readonly<{
   origin: readonly [number, number];
   contact: "footprint" | "approach";
   interaction: "body-and-badge" | "none";
-  source: "existing-project-asset" | "original-ux-vector";
+  source:
+    | "existing-project-asset"
+    | "original-ux-vector"
+    | "original-polish-raster";
 }>;
 
 function asset(
@@ -137,6 +140,17 @@ export const marketPlacements = Object.freeze({
   "back-hutong": "entrance",
 } as const satisfies Record<string, keyof typeof marketArts>);
 
+export const marketProduceDisplay = Object.freeze({
+  texture: "market-produce-display-v1",
+  url: "/art/market/produce-display-v1.webp",
+  category: "stall",
+  height: 88,
+  origin: [0.52, 0.8],
+  contact: "footprint",
+  interaction: "none",
+  source: "original-polish-raster",
+} as const satisfies Art & { url: string });
+
 export const marketFloorPlacements = Object.freeze({
   "market-storage-west": "lowStorage",
   "market-storage-east": "lowStorage",
@@ -146,6 +160,7 @@ export function marketArtForEntity(
   id: string,
   polished = false,
 ): Art | undefined {
+  if (polished && id === "produce1") return marketProduceDisplay;
   if (polished && Object.hasOwn(marketFloorPlacements, id))
     return marketArts[
       marketFloorPlacements[id as keyof typeof marketFloorPlacements]
