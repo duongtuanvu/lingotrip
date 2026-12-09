@@ -101,6 +101,19 @@ export function paintLayeredMarket(scene: Phaser.Scene, world: World) {
       ],
       true,
     );
+  for (const rect of Object.values(world.navigation?.footprints ?? {})) {
+    const border = [
+      layerProject({ x: rect.left, y: rect.top }),
+      layerProject({ x: rect.right, y: rect.top }),
+      layerProject({ x: rect.right, y: rect.bottom }),
+      layerProject({ x: rect.left, y: rect.bottom }),
+    ];
+    scene.add
+      .graphics()
+      .setDepth(-13)
+      .fillStyle(0x987a5a, 0.52)
+      .fillPoints(border, true);
+  }
   const gray = [0xd6d2c1, 0xdbd8c8, 0xe2dece, 0xdcd7c5];
   const buff = [0xcbb89d, 0xcfbda0, 0xd8c7ac, 0xd2bea0];
   const green = [0xa6b895, 0xa2b392, 0xaabda1, 0xa6b999];

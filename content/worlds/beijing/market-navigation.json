@@ -1,0 +1,17 @@
+{
+  "walkable": [{ "left": 0.4, "top": 0.4, "right": 14.6, "bottom": 11.6 }],
+  "footprints": {
+    "produce1": { "halfX": 0.93, "halfY": 0.95 },
+    "produce2": { "halfX": 0.93, "halfY": 0.95 },
+    "fruit-crate": { "halfX": 0.32, "halfY": 0.31 },
+    "vegetable-crate": { "halfX": 0.34, "halfY": 0.29 },
+    "dry-goods": { "halfX": 0.38, "halfY": 0.32 },
+    "market-scale": { "halfX": 0.34, "halfY": 0.31 },
+    "packing-station": { "halfX": 0.42, "halfY": 0.34 },
+    "aromatics": { "halfX": 0.31, "halfY": 0.31 },
+    "seasonal-fruit": { "halfX": 0.33, "halfY": 0.3 },
+    "fruit-sample": { "halfX": 0.3, "halfY": 0.28 },
+    "greens-shelf": { "halfX": 0.32, "halfY": 0.3 },
+    "flour-and-corn": { "halfX": 0.33, "halfY": 0.31 }
+  }
+}

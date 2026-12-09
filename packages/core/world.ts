@@ -17,6 +17,17 @@ export type Entity = Point & {
   look?: string;
   role?: string;
 };
+export type NavigationRect = {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+};
+export type NavigationGeometry = {
+  walkable: readonly NavigationRect[];
+  footprints: Readonly<Record<string, NavigationRect>>;
+  approaches: Readonly<Record<string, Point>>;
+};
 export type World = {
   id: string;
   title: string;
@@ -28,6 +39,7 @@ export type World = {
   tiles: number[];
   spawn: Point;
   entities: Entity[];
+  navigation?: NavigationGeometry;
 };
 const kinds: readonly string[] = [
   "npc",
@@ -180,17 +192,29 @@ export const unproject = ({ x, y }: Point): Point => ({
 });
 export const distance = (a: Point, b: Point) =>
   Math.hypot(a.x - b.x, a.y - b.y);
-type Surface = Pick<World, "width" | "height" | "entities">;
+type Surface = Pick<World, "width" | "height" | "entities" | "navigation">;
 const playerRadius = 0.25;
+function inside(rect: NavigationRect, p: Point, margin = 0) {
+  return (
+    p.x >= rect.left - margin &&
+    p.y >= rect.top - margin &&
+    p.x <= rect.right + margin &&
+    p.y <= rect.bottom + margin
+  );
+}
 export function canStand(w: Surface, p: Point) {
   return (
     p.x >= playerRadius &&
     p.y >= playerRadius &&
     p.x <= w.width - playerRadius &&
     p.y <= w.height - playerRadius &&
-    w.entities.every(
-      (e) => !radius(e.kind) || distance(e, p) >= radius(e.kind) + playerRadius,
-    )
+    (!w.navigation || w.navigation.walkable.some((rect) => inside(rect, p))) &&
+    w.entities.every((e) => {
+      const footprint = w.navigation?.footprints[e.id];
+      return footprint
+        ? !inside(footprint, p, playerRadius)
+        : !radius(e.kind) || distance(e, p) >= radius(e.kind) + playerRadius;
+    })
   );
 }
 export function move(w: Surface, from: Point, delta: Point): Point {
