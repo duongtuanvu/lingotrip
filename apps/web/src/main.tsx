@@ -355,6 +355,7 @@ function App({
     paused = useRef(false),
     timer = useRef<number | undefined>(undefined);
   const section = useRef<HTMLDialogElement>(null),
+    nearbyTrigger = useRef<HTMLButtonElement>(null),
     previous = useRef<HTMLElement | null>(null);
   paused.current = !!(dialog || panel);
   useEffect(() => {
@@ -587,7 +588,15 @@ function App({
     if (panel && el?.open) el.scrollTop = 0;
     if (!panel && !dialog && el?.open) {
       el.close();
-      previous.current?.focus();
+      const target = previous.current;
+      // A nearby actor can move or disappear before the dialogue closes.
+      // Restore the launcher only when it is still usable; otherwise return
+      // the player to the stable Nearby control rather than the document body.
+      if (target?.isConnected && target !== document.body)
+        target.focus({ preventScroll: true });
+      if (document.activeElement === document.body)
+        nearbyTrigger.current?.focus({ preventScroll: true });
+      previous.current = null;
     }
   }, [panel, dialog]);
   useEffect(() => {
@@ -912,9 +921,12 @@ function App({
             BẢN ĐỒ · {visitedWorlds.length}/{experience.worlds.length}
           </small>
         </button>
-        {nearbyEntity && ready && !dialog && !panel && (
+        {/* Native modal inertness prevents interaction without unmounting the
+            contextual launcher (which would discard keyboard focus). */}
+        {nearbyEntity && ready && (
           <button
             type="button"
+            key={nearbyEntity.id}
             className="proximity-chip"
             aria-label={"Mở nhanh: " + nearbyEntity.label}
             onClick={() => interact(nearbyEntity)}
@@ -942,6 +954,7 @@ function App({
           </button>
           <button
             type="button"
+            ref={nearbyTrigger}
             className="explore-btn"
             title="Tương tác quanh đây"
             aria-label="Tương tác quanh đây"
@@ -963,9 +976,10 @@ function App({
       </section>
       <footer className="hud">
         <div className="hints">
-          {nearbyEntity && ready && !dialog && !panel ? (
+          {nearbyEntity && ready ? (
             <button
               type="button"
+              key={nearbyEntity.id}
               className="proximity-chip-inline"
               aria-label={"Mở nhanh: " + nearbyEntity.label}
               onClick={() => interact(nearbyEntity)}

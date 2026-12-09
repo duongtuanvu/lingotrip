@@ -93,3 +93,5 @@
 - [PR #151](https://github.com/duongtuanvu/lingotrip/pull/151) merged at `0e5520a`: Bắc Hải layered default and offline canvas. [PR #152](https://github.com/duongtuanvu/lingotrip/pull/152) at `91c7eec` records the reproducible Chromium market performance baseline. UX08-B23 enables the [tutorial courtyard](../phases/ux08/TUTORIAL_COURTYARD_DEFAULT.md) without changing the new-guest airport start.
 
 - [PR #153](https://github.com/duongtuanvu/lingotrip/pull/153) merged at `502269d`: layered tutorial courtyard defaults, with fresh airport start unchanged. UX08-B24 enables the [layered Palace courtyard](../phases/ux08/PALACE_COURTYARD.md) by default.
+
+- [PR #154](https://github.com/duongtuanvu/lingotrip/pull/154) merged at `2e1820f`: the Palace courtyard is the default. UX09-B02 fixes [keyboard focus restoration](../phases/ux09/GAMEPLAY_ACCESSIBILITY.md) and checks direct touch at 320/375px.
