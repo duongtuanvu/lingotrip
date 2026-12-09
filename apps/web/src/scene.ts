@@ -1,5 +1,6 @@
 import {
   advanceSideFootLock,
+  carrySideSupportPilot,
   restFootLock,
   sideFootLockPilot,
 } from "./side-foot-lock.ts";
@@ -219,6 +220,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private sidePilot = false;
     private footTrace = false;
     private plantFeet = false;
+    private carrySideSupport = false;
     private footLock = restFootLock;
     private marketLayout?: ReturnType<typeof marketFloorPosition>;
 
@@ -573,8 +575,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.footTrace = this.sidePilot && traceSideFeet(window.location.search);
       this.plantFeet =
         this.sidePilot && sideFootLockPilot(window.location.search);
+      this.carrySideSupport =
+        this.plantFeet && carrySideSupportPilot(window.location.search);
       this.footLock = restFootLock;
-      if (this.plantFeet) this.game.canvas.dataset.plantFeet = "side";
+      if (this.plantFeet)
+        this.game.canvas.dataset.plantFeet =
+          this.carrySideSupport && hooks.get().avatar === "traveler-female"
+            ? "side-transfer"
+            : "side";
       else delete this.game.canvas.dataset.plantFeet;
       delete this.game.canvas.dataset.sideFootTrace;
       if (this.sidePilot) this.game.canvas.dataset.walkLab = "side";
@@ -1567,13 +1575,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         data.playerPose
           ? sideSoleMarker(this.playerKey, data.playerPose, left)
           : undefined;
-      if (this.plantFeet)
+      if (this.plantFeet) {
+        const transfer =
+          this.carrySideSupport && this.playerKey === "traveler-female";
+        data.plantFeet = transfer ? "side-transfer" : "side";
         this.footLock = advanceSideFootLock(
           this.footLock,
           p.x,
           sole ? { ...sole, left } : undefined,
           delta,
+          transfer,
         );
+      }
       this.player
         .setPosition(p.x + this.footLock.offset, p.y + bob)
         .setDepth(p.y + 0.2);

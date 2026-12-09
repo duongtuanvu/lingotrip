@@ -22,6 +22,7 @@ export function advanceSideFootLock(
   rootX: number,
   contact: SoleContact | undefined,
   deltaMs: number,
+  carryAcrossSupport = false,
 ): SideFootLock {
   const step = clamp(Number.isFinite(deltaMs) ? deltaMs : 0, 0, 32) * maxRate;
   const slew = (target: number) => {
@@ -32,8 +33,16 @@ export function advanceSideFootLock(
   const raw = rootX + contact.dx;
   const sameSupport =
     previous.support === contact.support && previous.left === contact.left;
+  const carry =
+    carryAcrossSupport &&
+    previous.anchor !== undefined &&
+    previous.left === contact.left
+      ? previous.offset * 0.55
+      : 0;
   const anchor =
-    sameSupport && previous.anchor !== undefined ? previous.anchor : raw;
+    sameSupport && previous.anchor !== undefined
+      ? previous.anchor
+      : raw + carry;
   const requested = clamp(anchor - raw, -maxOffset, maxOffset);
   return {
     anchor,
@@ -44,5 +53,10 @@ export function advanceSideFootLock(
 }
 
 export function sideFootLockPilot(search: string) {
-  return new URLSearchParams(search).get("plantFeet") === "1";
+  const mode = new URLSearchParams(search).get("plantFeet");
+  return mode === "1" || mode === "2";
+}
+
+export function carrySideSupportPilot(search: string) {
+  return new URLSearchParams(search).get("plantFeet") === "2";
 }
