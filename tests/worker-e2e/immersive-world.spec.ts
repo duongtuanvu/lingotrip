@@ -18,7 +18,7 @@ for (const [world, prop, note, theme] of [
     await expect(stage).toHaveAttribute("data-atmosphere", theme);
     await expect(stage.locator("canvas")).toHaveAttribute(
       "data-renderer",
-      "perspective",
+      "layered",
     );
     await stage.screenshot({ path: info.outputPath(world + "-scene.png") });
     await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
@@ -45,7 +45,7 @@ test("street ambience stays off on load, then plays locally and pauses in a dial
   const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
   await expect(stage.locator("canvas")).toHaveAttribute(
     "data-renderer",
-    "perspective",
+    "layered",
   );
   const toggle = page.getByRole("button", { name: "Âm nền", exact: true });
   const audio = page.locator("audio[data-ambient-audio]");

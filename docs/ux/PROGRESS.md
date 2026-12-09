@@ -105,3 +105,5 @@
 - [PR #158](https://github.com/duongtuanvu/lingotrip/pull/158) merged at `17dcbd8`: avoids legacy background requests in layered play. UX09-B05 adds [plain offline guidance](../phases/ux09/OFFLINE_LEARNING_MESSAGE.md) without storing stale published lessons.
 
 - [PR #162](https://github.com/duongtuanvu/lingotrip/pull/162) merged at `101d880`: WebKit host dependencies documented without a Safari PASS claim. UX09-B08 fixes [mixed PWA update revisions](../phases/ux09/PWA_CACHE_UPDATE.md).
+
+- [PR #164](https://github.com/duongtuanvu/lingotrip/pull/164) merged at `21d8085`: Tôn Mỹ choices fit on narrow touch and desktop. UX09-B06 records [the raw and targeted post-migration regression](../phases/ux09/POST_MIGRATION_REGRESSION.md) and keeps live lesson tests in the Worker suite.

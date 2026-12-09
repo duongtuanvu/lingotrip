@@ -183,7 +183,10 @@ test("market fallback isometric navigation uses the live targets and keeps porta
   await expect(
     page.getByRole("button", { name: "Tiểu Hà", exact: true }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: /chợ/i }).click();
+  await page
+    .getByRole("dialog", { name: "Tương tác quanh đây" })
+    .getByRole("button", { name: "Đi chợ địa phương", exact: true })
+    .click();
   await expect(stage(page)).toHaveAttribute("data-world", "market");
   await nearby(page).click();
   await page.getByRole("button", { name: "Tiểu Hà", exact: true }).click();
