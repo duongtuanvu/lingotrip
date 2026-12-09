@@ -27,4 +27,7 @@ Four new cases passed on Chromium desktop and 375 px mobile emulation. Reweighin
 The first six runs failed in the layered renderer. Legacy coordinates put the dropped slip and basket/parcel positions into new furniture footprints; the initial parcel also shared Lâm An's work position. Map just those authored event anchors onto adjacent reachable aisles. Event IDs, saved journals, rules and all positions in the legacy renderer stay unchanged. Replaying a journal maps the same spawn/move effects, so older saves use the same adapter.
 
 Re-run: six Chromium cases PASS, three on desktop and three on emulated 375 px. The complete tasting/refill/invitation, label/weigh/price and dropped slip/misplaced parcel/postcard chains finish. The anchor unit check confirms the mapped points are standable, connected and do not mutate the original positions. No test assertions were removed.
-- Full local verification PASS: lint, format, content validation, typechecked build, 139 unit, 124 Chromium browser, 124 Worker browser, Wrangler dry-run and local D1 integration. CI was not used (billing restriction).
+
+## UX05-B04 — collectible vouchers and ownership
+
+Four browser cases on the layered market passed in Chromium desktop and 375 px emulation. The player collects both vouchers from the correct counters across reload, keeps exactly one of each, and receives one reward. The ownership scenario rejects the blue-ribbon lookalike, then accepts the red-ribbon bag after inspecting both candidates and reloading. Typecheck, lint and format pass. These checks use the accessible interaction list to approach the real in-world targets; direct mouse/touch is covered separately for other layered objects and the gate remains a dedicated check. Test/documentation changes only.
