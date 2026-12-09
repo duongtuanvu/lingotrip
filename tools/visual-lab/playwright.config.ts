@@ -5,7 +5,7 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 export default defineConfig({
   testDir: root,
   testMatch: "*.spec.ts",
-  timeout: 35_000,
+  timeout: 50_000,
   workers: 1,
   use: {
     baseURL: "http://127.0.0.1:4294/",

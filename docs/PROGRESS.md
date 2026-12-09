@@ -25,3 +25,5 @@
 - D04 [four-direction sample in the Lab](../tools/visual-lab/TEST_EVIDENCE.md): 11 scoped Node and 4 actual Chromium cases PASS; frame clock uses movement, four real Blender headings. Visual foot sliding, other animation states and device performance remain separate checks.
 
 - D02 [wardrobe and hair combinations](../tools/visual-lab/authoring/studio-wardrobe/README.md): four original assets for one adult identity; eight Studio Chromium tests PASS on desktop and 375px. Other identities, expressions and views are not complete.
+
+- D03 [café interior](../tools/visual-lab/TEST_EVIDENCE.md): mounted espresso, portal and exact sidewalk return; combined 13 Node / 12 Chromium passed. No E1 gate or release.

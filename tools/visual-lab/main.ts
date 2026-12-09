@@ -33,6 +33,12 @@ import {
   drawStreetProp,
   streetShadow,
 } from "./street-art.ts";
+import {
+  drawCafeFloor,
+  drawCafeWalls,
+  drawCafeProp,
+  drawCafeGroundShadow,
+} from "./cafe-art.ts";
 import "./style.css";
 
 const worldHost = document.querySelector<HTMLDivElement>("#world")!;
@@ -87,9 +93,18 @@ lightingControl.addEventListener("change", () => {
     (game.scene.getScene("visual-lab") as LabScene).applyLighting();
 });
 
-function switchRoom(id: RoomId, notice = `Bạn đã đến ${rooms[id].label}.`) {
+function switchRoom(
+  id: RoomId,
+  notice = `Bạn đã đến ${rooms[id].label}.`,
+  arrival?: Point,
+) {
+  const room = rooms[id];
   roomId = id;
-  position = { ...rooms[id].spawn };
+  position = {
+    ...(arrival && canStand(roomGeometry(room), arrival)
+      ? arrival
+      : room.spawn),
+  };
   roomControl.value = roomId;
   message.textContent = notice;
   launchScene();
@@ -171,6 +186,14 @@ class LabScene extends Phaser.Scene {
         rooms.apartment,
         this.palette,
       );
+    } else if (roomId === "cafe") {
+      drawCafeFloor(floor, rooms.cafe, styleId, this.palette);
+      drawCafeWalls(
+        this.add.graphics().setDepth(-95),
+        rooms.cafe,
+        styleId,
+        this.palette,
+      );
     } else {
       drawStreet(floor, rooms.street, styleId, this.palette);
       drawStreetShell(
@@ -187,13 +210,13 @@ class LabScene extends Phaser.Scene {
     const hasDirectionalAtlas = matchedDirections.every((direction) =>
       this.textureAssets.has(`adult-player-walk-${direction}`),
     );
-    // Model metres share one world tile for this authored comparison.
+    // Preserve the contact model's pixel-to-world scale from the D04 trial.
     const walkingFrameHeight = 304 / 2.478788;
     const actorHeight = hasDirectionalAtlas
       ? walkingFrameHeight * (2.62 / 2.71)
-      : roomId === "apartment"
-        ? 107
-        : 82;
+      : roomId === "street"
+        ? 82
+        : 107;
     this.actorSprite = createPreviewSprite(
       this,
       this.textureAssets,
@@ -257,9 +280,11 @@ class LabScene extends Phaser.Scene {
     });
 
     artStatus.textContent =
-      this.textureAssets.size > 0
-        ? "Đang dùng các tài nguyên đã đóng gói cục bộ. Vật thể chưa có tài nguyên dùng khối thử; chưa duyệt art."
-        : "Tài nguyên khối mẫu chỉ dành cho kiểm tra kỹ thuật.";
+      roomId === "cafe"
+        ? "Nội thất dùng hình vẽ thử nghiệm và tài nguyên mẫu để kiểm tra lối đi; chưa duyệt đồ họa."
+        : this.textureAssets.size > 0
+          ? "Đang dùng các tài nguyên đã đóng gói cục bộ. Vật thể chưa có tài nguyên dùng khối thử; chưa duyệt art."
+          : "Tài nguyên khối mẫu chỉ dành cho kiểm tra kỹ thuật.";
     worldHost.dataset.renderedAssets = [
       ...(this.actorSprite ? [this.actorSprite.asset.id] : []),
       ...this.renderedProps,
@@ -268,7 +293,11 @@ class LabScene extends Phaser.Scene {
       performance.mark("visual-lab:ready");
     worldHost.dataset.room = roomId;
     worldHost.dataset.floorplan =
-      roomId === "apartment" ? "apartment-cutaway-v2" : "street-sidewalk-v2";
+      roomId === "apartment"
+        ? "apartment-cutaway-v2"
+        : roomId === "cafe"
+          ? "cafe-shop-floorplan-v1"
+          : "street-sidewalk-v2";
     worldHost.dataset.style = styleId;
     worldHost.dataset.ready = "true";
   }
@@ -319,22 +348,40 @@ class LabScene extends Phaser.Scene {
       prop.artHeight ?? prop.height * 1.25,
     );
     const ground = this.add.graphics().setDepth(-89);
-    fill(
-      ground,
-      roomId === "street"
-        ? streetShadow(prop.footprint)
-        : [a, b, c, d].map(({ x, y }) => ({ x: x + 2, y: y + 2 })),
-      0x252744,
-      0.25,
-    );
+    if (roomId !== "cafe") {
+      fill(
+        ground,
+        roomId === "street"
+          ? streetShadow(prop.footprint)
+          : [a, b, c, d].map(({ x, y }) => ({ x: x + 2, y: y + 2 })),
+        0x252744,
+        0.25,
+      );
+    }
 
     const marker = this.add.graphics().setDepth(depth);
     if (art) {
+      if (roomId === "cafe") drawCafeGroundShadow(ground, prop.footprint);
       art.sprite.setDepth(depth);
       this.renderedProps.push(prop.assetId);
+      for (const attachment of prop.attachments ?? []) {
+        const at = project(attachment.point);
+        const layer = createPreviewSprite(
+          this,
+          this.textureAssets,
+          attachment.assetId,
+          at.x,
+          at.y - attachment.z,
+          attachment.artHeight,
+        );
+        if (!layer) continue;
+        layer.sprite.setDepth(depth + 0.02);
+        this.renderedProps.push(attachment.assetId);
+      }
     } else if (
       !drawApartmentProp(marker, prop, this.palette) &&
-      !drawStreetProp(marker, prop, this.palette)
+      !drawStreetProp(marker, prop, this.palette) &&
+      !drawCafeProp(marker, ground, prop, styleId)
     ) {
       fill(marker, [b, c, raised[2], raised[1]], this.palette.front);
       fill(marker, [c, d, raised[3], raised[2]], this.palette.side);
@@ -413,6 +460,7 @@ class LabScene extends Phaser.Scene {
       switchRoom(
         prop.exit,
         `Bạn đã đi qua ${prop.label.toLocaleLowerCase("vi")}.`,
+        prop.arrival,
       );
       return;
     }

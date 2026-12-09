@@ -41,7 +41,7 @@ export const palettes = {
   },
 } as const;
 
-export type RoomId = "street" | "apartment";
+export type RoomId = "street" | "apartment" | "cafe";
 export type Prop = {
   id: string;
   label: string;
@@ -51,8 +51,26 @@ export type Prop = {
   assetId: string;
   artHeight?: number;
   visualAnchor?: Point;
-  silhouette?: "sofa" | "table" | "door" | "lamp";
+  silhouette?:
+    | "sofa"
+    | "table"
+    | "door"
+    | "lamp"
+    | "cafe-counter"
+    | "cafe-shelf"
+    | "cafe-banquette"
+    | "cafe-roundtable"
+    | "cafe-chair"
+    | "cafe-glass-door";
+
   exit?: RoomId;
+  arrival?: Point;
+  attachments?: {
+    assetId: string;
+    point: Point;
+    z: number;
+    artHeight: number;
+  }[];
 };
 export type Room = {
   id: RoomId;
@@ -88,13 +106,14 @@ export const rooms: Record<RoomId, Room> = {
       },
       {
         id: "street-cafe",
-        label: "Mặt tiền quán cà phê",
+        label: "Cửa quán cà phê",
         footprint: { left: 4.4, top: 0.24, right: 6.75, bottom: 1.5 },
         approach: { x: 5.75, y: 2.25 },
         height: 67,
         artHeight: 118,
         visualAnchor: { x: 5.575, y: 1.1 },
         assetId: "trial-street-cafe-frontage",
+        exit: "cafe",
       },
       {
         id: "street-planter",
@@ -181,6 +200,96 @@ export const rooms: Record<RoomId, Room> = {
         silhouette: "door",
         assetId: "trial-apartment-door",
         exit: "street",
+      },
+    ],
+  },
+  cafe: {
+    id: "cafe",
+    label: "Cửa hàng & cà phê · Bố cục thử",
+    width: 9,
+    height: 7,
+    spawn: { x: 7.75, y: 1.65 },
+    wallHeight: 112,
+    props: [
+      {
+        id: "cafe-back-shelves",
+        label: "Kệ cốc và cà phê",
+        footprint: { left: 0.5, top: 0, right: 3.48, bottom: 0.45 },
+        approach: { x: 3.75, y: 0.78 },
+        height: 74,
+        silhouette: "cafe-shelf",
+        assetId: "lab-cafe-back-shelves",
+      },
+      {
+        id: "cafe-order-counter",
+        label: "Quầy gọi món",
+        footprint: { left: 0.62, top: 1.3, right: 3.55, bottom: 2.3 },
+        approach: { x: 2.75, y: 2.85 },
+        height: 51,
+        artHeight: 173,
+        visualAnchor: { x: 2.085, y: 1.8 },
+        silhouette: "cafe-counter",
+        assetId: "lab-cafe-order-counter",
+        attachments: [
+          {
+            assetId: "lab-cafe-espresso",
+            point: { x: 1.48, y: 1.66 },
+            z: 51,
+            artHeight: 65,
+          },
+        ],
+      },
+      {
+        id: "cafe-shop-shelves",
+        label: "Kệ bánh và đồ uống",
+        footprint: { left: 0.55, top: 4.1, right: 1.53, bottom: 5.62 },
+        approach: { x: 2.12, y: 4.9 },
+        height: 53,
+        silhouette: "cafe-shelf",
+        assetId: "lab-cafe-shop-shelves",
+      },
+      {
+        id: "cafe-bench",
+        label: "Ghế dài cạnh cửa sổ",
+        footprint: { left: 4.48, top: 0.03, right: 6.5, bottom: 0.88 },
+        approach: { x: 5.45, y: 1.19 },
+        height: 43,
+        silhouette: "cafe-banquette",
+        assetId: "lab-cafe-bench",
+      },
+      {
+        id: "cafe-round-table",
+        label: "Bàn tròn cạnh cửa sổ",
+        footprint: { left: 4.75, top: 1.55, right: 6.1, bottom: 2.76 },
+        approach: { x: 6.57, y: 2.13 },
+        height: 31,
+        artHeight: 68,
+        visualAnchor: { x: 5.425, y: 2.155 },
+        silhouette: "cafe-roundtable",
+        assetId: "lab-cafe-round-table",
+      },
+      {
+        id: "cafe-chair",
+        label: "Ghế tựa",
+        footprint: { left: 5.05, top: 3.12, right: 5.84, bottom: 3.85 },
+        approach: { x: 5.44, y: 4.41 },
+        height: 42,
+        artHeight: 69,
+        visualAnchor: { x: 5.445, y: 3.48 },
+        silhouette: "cafe-chair",
+        assetId: "lab-cafe-chair",
+      },
+      {
+        id: "cafe-door",
+        label: "Cửa ra vỉa hè",
+        footprint: { left: 7.0, top: 0, right: 8.53, bottom: 0.42 },
+        approach: { x: 7.75, y: 1.25 },
+        height: 89,
+        silhouette: "cafe-glass-door",
+        assetId: "lab-cafe-glass-door",
+        exit: "street",
+        // Same authored street approach from which the player enters.
+        arrival: { x: 5.75, y: 2.25 },
       },
     ],
   },
