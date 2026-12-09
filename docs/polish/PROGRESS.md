@@ -30,3 +30,5 @@
 - POLISH05-B01 · `feature/polish05-b01-side-walk-pilot`: eight-frame female side-gait atlas, mirrored by screen direction, hooked to actual movement in a separate lab. Clear-ground direct paths bypass grid stair-stepping, with old pathfinding retained if blocked. This is not the POLISH06 foot-lock fix.
 - POLISH05-B01 verified merged: [PR #101](https://github.com/duongtuanvu/lingotrip/pull/101), main `bfa16c59b348e123d6b0cf6b3435c43699011c5d`.
 - POLISH05-B02 · `feature/polish05-b02-male-side-walk`: both travelers share the eight-frame side-walk contract, select their own alpha atlas at runtime, and revert to older facing/poses when unsupported or when an asset fails.
+- POLISH05-B02 verified merged: [PR #102](https://github.com/duongtuanvu/lingotrip/pull/102), main `162f5c63cdd0a753f4b6cfb68d1d8af5163288f3`.
+- POLISH05-B03 · `feature/polish05-b03-side-contact-measurement`: actual scene samples show that sidewalking still slides under the measured approximation; diagnostics are opt-in and independent of camera panning. This does not change movement or sprite placement.
