@@ -135,7 +135,7 @@ export function browserSavePosition(world: World, point: Point, query: string) {
                           ? palaceCourtyard(world)
                           : world.id === "courtyard"
                             ? tutorialCourtyard(world)
-                          : londonTubePlatform(world);
+                            : londonTubePlatform(world);
     indoorNavigation.set(world, indoor);
   }
   return recoverMarketPosition(indoor, point);
