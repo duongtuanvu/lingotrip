@@ -19,3 +19,5 @@ Opt in with `/?layered=market&marketLayout=polish`. The six focused Chromium tes
 Actual browser stills: [desktop](evidence/desktop-service-floor.jpg) and [375px](evidence/375-service-floor.jpg). Initial renders showed that generic tall storage buildings covered the traveler at 375px; the preview now renders low storage props without altering the reserved geometry or the default market. These props remain scaffolding before POLISH03 art replacement. Physical iPhone Safari, complete event-chain playthroughs for this layout, the new minimap, and polished walk animation are not claimed.
 
 PASS after final implementation: build, lint, format, content validation, 148 Node tests, 156 Chromium Playwright cases, local D1 and Wrangler dry-run with real Worker integration. GitHub Actions is not used as verification because of the previously reported billing issue.
+
+PASS: all 124 local real-Worker browser cases.
