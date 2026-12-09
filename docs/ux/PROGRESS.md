@@ -65,3 +65,5 @@
 - [PR #132](https://github.com/duongtuanvu/lingotrip/pull/132) merged at `0a692d3`: Đông Trực Môn platform is default; direct station links, offline and complete Beijing travel verified. UX08-B05 has a tested [airport concourse preview](../phases/ux08/AIRPORT_ARRIVALS.md); the airport stays on the legacy layout by default pending rollout.
 
 - [PR #133](https://github.com/duongtuanvu/lingotrip/pull/133) merged at `9a0e130`: the Beijing airport concourse preview keeps baggage, Express and Taxi links and restores local progress offline. UX08-B06 adds a verified [convenience store preview](../phases/ux08/CONVENIENCE_STORE.md).
+
+- [PR #135](https://github.com/duongtuanvu/lingotrip/pull/135) merged at `35e8e29`: convenience store preview has its own mounted checkout and physical entry. UX08-B07 adds the [London café](../phases/ux08/LONDON_CAFE.md) as a tested preview.

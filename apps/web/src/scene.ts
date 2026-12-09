@@ -1,4 +1,10 @@
 import {
+  londonCafeInterior,
+  londonCafeFurniture,
+  paintLondonCafe,
+  usesLayeredLondonCafe,
+} from "./london-cafe-interior.ts";
+import {
   airportArrivals,
   airportFurniture,
   paintAirportArrivals,
@@ -486,7 +492,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         usesLayeredHotel(id, window.location.search) ||
         usesLayeredStation(id, window.location.search) ||
         usesLayeredConvenience(id, window.location.search) ||
-        usesLayeredAirport(id, window.location.search);
+        usesLayeredAirport(id, window.location.search) ||
+        usesLayeredLondonCafe(id, window.location.search);
       const surface = layered ? undefined : worldSurface(id);
       const key = surfaceTexture(id);
       for (const existing of this.textures.getTextureKeys()) {
@@ -738,6 +745,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const hotel = usesLayeredHotel(map.id, window.location.search);
       const station = usesLayeredStation(map.id, window.location.search);
       const airport = usesLayeredAirport(map.id, window.location.search);
+      const londonCafe = usesLayeredLondonCafe(map.id, window.location.search);
       const convenience = usesLayeredConvenience(
         map.id,
         window.location.search,
@@ -774,7 +782,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         hotel ||
         station ||
         convenience ||
-        airport;
+        airport ||
+        londonCafe;
       delete this.game.canvas.dataset.cameraX;
       delete this.game.canvas.dataset.cameraY;
       delete this.game.canvas.dataset.cameraZoom;
@@ -814,9 +823,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 ? convenienceInterior(map)
                 : airport
                   ? airportArrivals(map)
-                  : polish
-                    ? designMarketFloor(map)
-                    : marketNavigation(map)
+                  : londonCafe
+                    ? londonCafeInterior(map)
+                    : polish
+                      ? designMarketFloor(map)
+                      : marketNavigation(map)
         : this.surface
           ? { ...exterior, entities: exterior.entities.filter(actionable) }
           : exterior;
@@ -907,6 +918,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         else if (station) paintStationPlatform(this, this.world);
         else if (convenience) paintConvenienceInterior(this, this.world);
         else if (airport) paintAirportArrivals(this, this.world);
+        else if (londonCafe) paintLondonCafe(this, this.world);
         else
           (restaurant ? paintRestaurantInterior : paintLayeredMarket)(
             this,
@@ -941,6 +953,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           station ||
           convenience ||
           airport ||
+          londonCafe ||
           usesMarketAisleLight(polish, window.location.search)) &&
         new URLSearchParams(window.location.search).get("marketActor") !==
           "previous";
@@ -1047,7 +1060,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 ? convenienceFurniture.image(this, entity.id, p, fixtureHeight)
                 : airport
                   ? airportFurniture.image(this, entity.id, p, 0)
-                  : undefined;
+                  : londonCafe
+                    ? londonCafeFurniture.image(this, entity.id, p, 0)
+                    : undefined;
         const sprite =
           built ??
           this.add.image(p.x, p.y - fixtureHeight, cityLook).setDepth(p.y);
@@ -1121,6 +1136,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           else if (convenience)
             convenienceFurniture.contact(this, entity.id, p);
           else if (airport) airportFurniture.contact(this, entity.id, p);
+          else if (londonCafe && entity.kind !== "portal")
+            londonCafeFurniture.contact(this, entity.id, p);
           else paintFurnitureContact(this, entity.id, p);
         } else if (
           fixtureHeight ||
@@ -1194,7 +1211,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         if (
           !built &&
           this.actorContact &&
-          (restaurant || hotel || station || convenience || airport) &&
+          (restaurant ||
+            hotel ||
+            station ||
+            convenience ||
+            airport ||
+            londonCafe) &&
           entity.kind === "npc"
         ) {
           attachMarketActorContact(this, sprite).update();
@@ -1256,7 +1278,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 ? 0x86efac
                 : 0x5eead4;
           const badgeRadius = npc ? 9 : portal ? 7.5 : 6;
-          if ((!hotel && !station && !convenience && !airport) || npc || portal)
+          if (
+            (!hotel && !station && !convenience && !airport && !londonCafe) ||
+            npc ||
+            portal
+          )
             this.add
               .circle(
                 p.x,
@@ -1300,7 +1326,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             badge: {
               x: p.x,
               y:
-                (hotel || station || convenience || airport) && !npc && !portal
+                (hotel || station || convenience || airport || londonCafe) &&
+                !npc &&
+                !portal
                   ? built
                     ? p.y - fixtureHeight - 15
                     : bounds.y + bounds.height * 0.55
