@@ -68,6 +68,7 @@ import { getChibi } from "./chibi-art.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { isBeijingWorld, worldById } from "../../../packages/core/content.ts";
+import { HotelElevatorPanel } from "./HotelElevatorPanel.tsx";
 import { hotelGuestRoomPortal, hotelPreview } from "./hotel-interior.ts";
 import { usesLayeredStation } from "./station-platform.ts";
 import {
@@ -788,6 +789,11 @@ function App({
           : dialogTab;
   const spatialMarket = usesMarketFloor(w.id, window.location.search);
   const offlineLearning = learning.state === "unavailable" && !navigator.onLine;
+  const showHotelFloorSelector =
+    w.id === "hotel" &&
+    dialog?.id === "floor-directory" &&
+    dialog.kind === "object" &&
+    hotelPreview(window.location.search);
   const pointLearningMessage =
     learning.state === "loading"
       ? "Đang kiểm tra học liệu…"
@@ -798,7 +804,9 @@ function App({
             : routeHint
               ? undefined
               : "Bạn đang ngoại tuyến. Hãy kết nối mạng để kiểm tra học liệu tại điểm này."
-          : "Điểm này hiện chỉ để khám phá."));
+          : showHotelFloorSelector
+            ? undefined
+            : "Điểm này hiện chỉ để khám phá."));
   const vendorDock = dialog?.id === "sun" && spatialMarket;
   const conversationCard =
     dialog &&
@@ -1592,6 +1600,25 @@ function App({
                   </button>
                 )}
               </div>
+            )}
+            {showHotelFloorSelector && (
+              <>
+                <p>Chọn tầng để đi đến cửa phòng nghỉ.</p>
+                <HotelElevatorPanel
+                  currentWorldId={w.id}
+                  onChoose={({ from, portalId, target }) => {
+                    if (
+                      current.current.world !== from ||
+                      from !== "hotel" ||
+                      !hotelPreview(window.location.search) ||
+                      portalId !== hotelGuestRoomPortal.id ||
+                      target !== hotelGuestRoomPortal.target
+                    )
+                      return;
+                    interact(hotelGuestRoomPortal);
+                  }}
+                />
+              </>
             )}
             <div className="dialog-stack">
               {(activeDialogTab === "all" || activeDialogTab === "talk") && (
