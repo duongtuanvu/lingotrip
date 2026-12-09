@@ -205,3 +205,49 @@ test("actual layered produce art is used as a direct learning interaction", asyn
     page.getByRole("dialog", { name: "Giỏ trái cây theo mùa", exact: true }),
   ).toBeVisible();
 });
+
+test("layered camera fits after resize and keeps the same scene and location", async ({
+  page,
+  isMobile,
+}) => {
+  const portrait = { width: 375, height: 812 };
+  const landscape = { width: 1280, height: 800 };
+  await page.setViewportSize(isMobile ? portrait : landscape);
+  const profile = fresh("market");
+  profile.settings.reducedMotion = false;
+  await page.addInitScript((value) => {
+    if (!localStorage.getItem("lingotrip:profile:v1"))
+      localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value));
+  }, profile);
+  await page.goto("/?layered=market");
+  const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
+  const canvas = stage.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect(canvas).toHaveAttribute("data-camera-zoom", /\d/);
+  const firstZoom = await canvas.getAttribute("data-camera-zoom");
+  await expect(canvas).toHaveAttribute("data-player-depth", /\d/);
+  const depthBefore = await canvas.getAttribute("data-player-depth");
+  await page.setViewportSize(isMobile ? landscape : portrait);
+  await expect(canvas).not.toHaveAttribute("data-camera-zoom", firstZoom!);
+  await expect
+    .poll(() =>
+      canvas.evaluate((node: HTMLCanvasElement) =>
+        Math.abs(node.width - (node.parentElement?.clientWidth ?? 0)),
+      ),
+    )
+    .toBeLessThanOrEqual(1);
+  await expect(canvas).toHaveAttribute("data-player-depth", depthBefore!);
+  await expect(stage).toHaveAttribute("data-world", "market");
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(isMobile ? landscape.width : portrait.width);
+  await page.setViewportSize(isMobile ? portrait : landscape);
+  await expect(canvas).toHaveAttribute("data-camera-zoom", firstZoom!);
+  const out = process.env.LINGOTRIP_CAMERA_EVIDENCE;
+  if (out)
+    await page.screenshot({
+      path: out + (isMobile ? "/375-refit.jpg" : "/desktop-refit.jpg"),
+      type: "jpeg",
+      quality: 65,
+    });
+});

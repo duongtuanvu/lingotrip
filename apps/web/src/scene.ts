@@ -1,5 +1,6 @@
 import { marketTextureNames } from "./world-art-registry.ts";
 import {
+  followLayerCamera,
   layerCamera,
   layerProject,
   layerUnproject,
@@ -172,17 +173,20 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         : unproject(point);
     }
 
-    private follow(screen: Point, factor = 1) {
+    private follow(screen: Point, factor = 1, delta = 0, snap = true) {
       const cam = this.cameras.main;
       const mid = cam.midPoint;
       if (this.layered) {
         const view = layerCamera(this.world, cam, screen);
-        cam.centerOn(
-          mid.x + (view.x - mid.x) * factor,
-          mid.y + (view.y - mid.y) * factor,
-        );
-        this.game.canvas.dataset.cameraX = cam.midPoint.x.toFixed(1);
-        this.game.canvas.dataset.cameraY = cam.midPoint.y.toFixed(1);
+        const next = followLayerCamera(mid, view, delta, snap);
+        if (next.x !== mid.x || next.y !== mid.y) cam.centerOn(next.x, next.y);
+        const state = this.game.canvas.dataset;
+        const x = next.x.toFixed(1),
+          y = next.y.toFixed(1),
+          zoom = cam.zoom.toFixed(3);
+        if (state.cameraX !== x) state.cameraX = x;
+        if (state.cameraY !== y) state.cameraY = y;
+        if (state.cameraZoom !== zoom) state.cameraZoom = zoom;
       } else if (this.surface) {
         const view = surfaceCamera(
           cam.width,
@@ -357,6 +361,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.layered = usesLayeredMarket(map.id, window.location.search);
       delete this.game.canvas.dataset.cameraX;
       delete this.game.canvas.dataset.cameraY;
+      delete this.game.canvas.dataset.cameraZoom;
       delete this.game.canvas.dataset.playerDepth;
       delete this.game.canvas.dataset.frontStallDepth;
       this.surface =
@@ -658,7 +663,26 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.fit();
       this.follow(p);
       this.scale.on("resize", this.fit, this);
+      // The host can change after Phaser's window resize callback (mobile
+      // rotation, breakpoint or fullscreen layout). Read the final host size.
+      const resize =
+        this.layered && typeof ResizeObserver !== "undefined"
+          ? new ResizeObserver(() => {
+              const width = parent.clientWidth,
+                height = parent.clientHeight;
+              const canvas = this.game.canvas;
+              if (
+                width > 0 &&
+                height > 0 &&
+                (Math.abs(canvas.width - width) > 1 ||
+                  Math.abs(canvas.height - height) > 1)
+              )
+                this.scale.setParentSize(width, height);
+            })
+          : undefined;
+      resize?.observe(parent);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        resize?.disconnect();
         this.scale.off("resize", this.fit, this);
         for (const view of this.dynamicViews.values()) view.destroy();
         this.dynamicViews.clear();
@@ -1216,7 +1240,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const factor = current.settings.reducedMotion
         ? 1
         : Math.min(1, delta / 76);
-      this.follow(p, factor);
+      this.follow(p, factor, delta, current.settings.reducedMotion);
     }
   }
   const game = new Phaser.Game({

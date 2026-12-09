@@ -49,6 +49,26 @@ export function layerCamera(
   };
 }
 
+/** Render-space follow: elapsed-time based, with a subpixel settle threshold. */
+export function followLayerCamera(
+  center: Point,
+  target: Point,
+  deltaMs: number,
+  reducedMotion: boolean,
+  responseMs = 66,
+): Point {
+  if (
+    reducedMotion ||
+    Math.hypot(target.x - center.x, target.y - center.y) <= 0.25
+  )
+    return { x: target.x, y: target.y };
+  const alpha = -Math.expm1(-Math.max(0, Math.min(deltaMs, 80)) / responseMs);
+  return {
+    x: center.x + (target.x - center.x) * alpha,
+    y: center.y + (target.y - center.y) * alpha,
+  };
+}
+
 export const marketProp = marketArtForEntity;
 
 export function paintLayeredMarket(scene: Phaser.Scene, world: World) {
