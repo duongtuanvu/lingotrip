@@ -1,3 +1,8 @@
+import {
+  marketSeamOpacity,
+  marketSeamRuns,
+  marketStone,
+} from "./market-paving.ts";
 import { marketFloorSurface } from "./market-floor-plan.ts";
 import { marketArtForEntity } from "./world-art-registry.ts";
 import type Phaser from "phaser";
@@ -217,18 +222,17 @@ export function paintLayeredMarket(
   const gray = [0xd6d2c1, 0xdbd8c8, 0xe2dece, 0xdcd7c5];
   const buff = [0xcbb89d, 0xcfbda0, 0xd8c7ac, 0xd2bea0];
   const green = [0xa6b895, 0xa2b392, 0xaabda1, 0xa6b999];
-  const exteriorStone = [0xc6bba6, 0xc9bfae, 0xc2b59f, 0xcabda5];
   for (let y = 0; y < world.height; y++)
     for (let x = 0; x < world.width; x++) {
-      const alley = polish
-        ? marketFloorSurface({ x: x + 0.5, y: y + 0.5 }) === "aisle"
-        : (y >= 6 && y <= 8) || (x >= 7 && x <= 8) || x === 2 || x === 12;
+      const surface = polish
+        ? marketFloorSurface({ x: x + 0.5, y: y + 0.5 })
+        : undefined;
+      const alley =
+        (y >= 6 && y <= 8) || (x >= 7 && x <= 8) || x === 2 || x === 12;
       const palette = alley
         ? gray
         : world.tiles[y * world.width + x] === 1
-          ? polish
-            ? exteriorStone
-            : green
+          ? green
           : buff;
       const quad = [
         layerProject({ x, y }),
@@ -237,10 +241,23 @@ export function paintLayeredMarket(
         layerProject({ x, y: y + 1 }),
       ];
       pavement
-        .fillStyle(palette[(x * 13 + y * 9) % palette.length])
+        .fillStyle(
+          surface
+            ? marketStone(x, y, surface)
+            : palette[(x * 13 + y * 9) % palette.length],
+        )
         .fillPoints(quad, true);
-      seams
-        .lineStyle(0.6, 0x776b56, alley ? 0.22 : 0.13)
-        .strokePoints(quad, true);
+      if (surface) {
+        seams.lineStyle(0.55, 0x66584b, marketSeamOpacity(surface));
+        for (const run of marketSeamRuns(x, y, world.width, world.height))
+          seams.strokePoints(
+            run.map((corner) => quad[corner]),
+            false,
+          );
+      } else {
+        seams
+          .lineStyle(0.6, 0x776b56, alley ? 0.22 : 0.13)
+          .strokePoints(quad, true);
+      }
     }
 }
