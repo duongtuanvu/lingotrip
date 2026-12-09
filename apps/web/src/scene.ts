@@ -18,10 +18,7 @@ import {
   restaurantServiceAt,
   usesLayeredRestaurant,
 } from "./restaurant-interior.ts";
-import {
-  marketProduceDisplay,
-  marketTextureNames,
-} from "./world-art-registry.ts";
+import { marketFloorRaster, marketTextureNames } from "./world-art-registry.ts";
 import {
   followLayerCamera,
   layerCamera,
@@ -388,11 +385,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         for (const k of marketTextureNames())
           if (!this.textures.exists(k) && !art.includes(k))
             this.load.svg(k, "/art/" + k + ".svg");
-      if (
-        usesMarketFloor(id, window.location.search) &&
-        !this.textures.exists(marketProduceDisplay.texture)
-      )
-        this.load.image(marketProduceDisplay.texture, marketProduceDisplay.url);
+      if (usesMarketFloor(id, window.location.search))
+        for (const asset of Object.values(marketFloorRaster))
+          if (!this.textures.exists(asset.texture))
+            this.load.image(asset.texture, asset.url);
       if (layered && !this.textures.exists(chibiWalkAtlas.key))
         this.load.image(chibiWalkAtlas.key, chibiWalkAtlas.url);
       if (layered && !this.textures.exists(marketNpcWalkAtlas.key))

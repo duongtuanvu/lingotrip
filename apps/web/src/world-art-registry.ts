@@ -151,6 +151,29 @@ export const marketProduceDisplay = Object.freeze({
   source: "original-polish-raster",
 } as const satisfies Art & { url: string });
 
+const marketFruitCrate = Object.freeze({
+  texture: "market-fruit-crate-raster-v1",
+  url: "/art/market/fruit-crate-v1.webp",
+  category: "produce",
+  height: 48,
+  origin: [0.52, 0.86],
+  contact: "footprint",
+  interaction: "body-and-badge",
+  source: "original-polish-raster",
+} as const satisfies Art & { url: string });
+const marketVegetableCrate = Object.freeze({
+  ...marketFruitCrate,
+  texture: "market-vegetable-crate-raster-v1",
+  url: "/art/market/vegetable-crate-v1.webp",
+  origin: [0.51, 0.86],
+} as const satisfies Art & { url: string });
+
+export const marketFloorRaster = Object.freeze({
+  produce1: marketProduceDisplay,
+  "fruit-crate": marketFruitCrate,
+  "vegetable-crate": marketVegetableCrate,
+});
+
 export const marketFloorPlacements = Object.freeze({
   "market-storage-west": "lowStorage",
   "market-storage-east": "lowStorage",
@@ -160,7 +183,8 @@ export function marketArtForEntity(
   id: string,
   polished = false,
 ): Art | undefined {
-  if (polished && id === "produce1") return marketProduceDisplay;
+  if (polished && Object.hasOwn(marketFloorRaster, id))
+    return marketFloorRaster[id as keyof typeof marketFloorRaster];
   if (polished && Object.hasOwn(marketFloorPlacements, id))
     return marketArts[
       marketFloorPlacements[id as keyof typeof marketFloorPlacements]
