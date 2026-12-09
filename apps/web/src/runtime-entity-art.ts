@@ -1,3 +1,4 @@
+import { attachMarketActorContact } from "./market-actor-contact.ts";
 import { marketContactLight, marketPropContact } from "./market-lighting.ts";
 import type { MarketCastArt } from "./market-cast.ts";
 import type Phaser from "phaser";
@@ -24,6 +25,7 @@ export function renderRuntimeEntity(
   walkArt = false,
   cast?: MarketCastArt,
   marketLight = false,
+  groundActor = false,
 ) {
   const npc = row.kind === "npc";
   const walk =
@@ -45,10 +47,17 @@ export function renderRuntimeEntity(
     sprite.setScale(
       ((npc ? 84 : 43) * projectionScale) / sprite.frame.realHeight,
     );
+  const feet =
+    groundActor && npc && (walkArt || cast)
+      ? attachMarketActorContact(scene, sprite)
+      : undefined;
+  feet?.update();
   const contact = () =>
     marketLight
       ? npc
-        ? marketContactLight.npc
+        ? feet
+          ? { ...marketContactLight.npc, width: 25, height: 8 }
+          : marketContactLight.npc
         : marketPropContact(sprite.displayWidth)
       : {
           dx: 2,
@@ -168,6 +177,7 @@ export function renderRuntimeEntity(
       sprite.setPosition(at.x, at.y).setDepth(at.y);
       if (scale !== undefined)
         sprite.setScale(((npc ? 84 : 43) * scale) / sprite.frame.realHeight);
+      feet?.update();
       if (marketLight) {
         const ground = contact();
         shadow
@@ -196,6 +206,7 @@ export function renderRuntimeEntity(
       symbol?.destroy();
       badge?.destroy();
       shadow?.destroy();
+      feet?.destroy();
       sprite.destroy();
     },
   };
