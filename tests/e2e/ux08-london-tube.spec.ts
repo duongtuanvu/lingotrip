@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { canStand } from "../../packages/core/world.ts";
 import { fresh } from "../../packages/core/profile.ts";
 import { worldById } from "../../packages/core/content.ts";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
@@ -49,9 +50,9 @@ test("London Tube has a physical ticket machine and a working way out to the caf
   await seed(page, { x: 2.25, y: 7.1 });
   const stage = world(page),
     canvas = stage.locator("canvas");
-  await page.goto("/");
+  await page.goto("/?londonTube=legacy");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
-  const flags = "/?londonTube=layered&londonCafe=layered";
+  const flags = "/";
   await page.goto(flags);
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await tap(page, isMobile, e("ticket-kiosk"), { x: 0, y: -29 });
@@ -81,7 +82,7 @@ test("station retains Ellie and saves the guest in the London journey", async ({
   isMobile,
 }) => {
   await seed(page, { x: 6.75, y: 4.55 });
-  await page.goto("/?londonTube=layered");
+  await page.goto("/");
   const stage = world(page),
     canvas = stage.locator("canvas");
   await expect(stage).toHaveAttribute("data-world", "london-tube");
@@ -103,6 +104,36 @@ test("station retains Ellie and saves the guest in the London journey", async ({
   await page.getByRole("button", { name: "Đóng", exact: true }).click();
   await page.reload();
   await expect(stage).toHaveAttribute("data-world", "london-tube");
+  await expect(
+    page.getByRole("button", { name: "Hồ sơ lữ khách" }),
+  ).toContainText("An Nhiên");
+});
+
+test("Tube saves recover from the old rail area and reopen offline", async ({
+  page,
+}) => {
+  test.setTimeout(55000);
+  await seed(page, { x: 3, y: 2.5 });
+  await page.goto("/");
+  const stage = world(page),
+    canvas = stage.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  const landing = (await stage.getAttribute("data-position"))!;
+  const [x, y] = landing.split(",").map(Number);
+  expect(canStand(layout, { x, y })).toBe(true);
+  expect(y).toBeGreaterThan(3.4);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await page.context().setOffline(true);
+  await page.reload();
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect(stage).toHaveAttribute("data-position", landing);
   await expect(
     page.getByRole("button", { name: "Hồ sơ lữ khách" }),
   ).toContainText("An Nhiên");
