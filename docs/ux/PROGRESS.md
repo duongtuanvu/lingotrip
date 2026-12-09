@@ -109,3 +109,9 @@
 - [PR #164](https://github.com/duongtuanvu/lingotrip/pull/164) merged at `21d8085`: Tôn Mỹ choices fit on narrow touch and desktop. UX09-B06 records [the raw and targeted post-migration regression](../phases/ux09/POST_MIGRATION_REGRESSION.md) and keeps live lesson tests in the Worker suite.
 
 - [PR #166](https://github.com/duongtuanvu/lingotrip/pull/166) merged at `dbef6d6`: repeated scene transitions keep a single canvas; heap trend needs attribution. UX09-B13 places the [primary market conversation action](../phases/ux09/MARKET_CONVERSATION_START.md) above secondary activities.
+
+- UX09-B13 [PR #167](https://github.com/duongtuanvu/lingotrip/pull/167) merged at `2f27168`: market intro action fits 1280, 375, and 320 px; actual Worker/Chromium coverage.
+- UX09-B14 [PR #168](https://github.com/duongtuanvu/lingotrip/pull/168) merged at `4d97dca`: [retention attribution](../phases/ux09/SCENE_RETENTION_ATTRIBUTION.md) measured idle, panel and travel; travel-control differential requires follow-up, not a confirmed leak.
+- UX09-B16 [PR #169](https://github.com/duongtuanvu/lingotrip/pull/169) merged at `d7f5582`: [offline asset matrix](../phases/ux09/OFFLINE_ASSET_MATRIX.md) passes 14 default/legacy pairs on a fresh build.
+- UX09-B17 [PR #170](https://github.com/duongtuanvu/lingotrip/pull/170) merged at `c72ff3b`: [startup budget](../phases/ux09/STARTUP_ASSET_BUDGET.md) records shell and scene separately; 224 units and typecheck pass. Byte count is not real-network speed.
+- UX09-B15: [mobile rotation](../phases/ux09/MOBILE_ORIENTATION.md) fixes the obscured action strip and conversation start at 812×375; 4 mobile and 2 desktop Worker-backed Chromium cases pass. Physical device and Safari remain unverified.
