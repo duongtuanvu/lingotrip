@@ -9,9 +9,21 @@ export type ReleaseInput = {
   version: string;
   records: Revision[];
 };
+function assertReleaseCandidate(value: unknown): asserts value is Revision {
+  const errors = validateRevision(value, packsById);
+  if (errors.length)
+    throw new Error("INVALID_CANDIDATE_SCHEMA:" + errors.join(","));
+}
+
 export const releaseInput: ReleaseInput = {
   version: candidates.version,
-  records: [...attachRecordedPilot(bundledContent()), ...candidates.records],
+  records: [
+    ...attachRecordedPilot(bundledContent()),
+    ...candidates.records.map((candidate: unknown) => {
+      assertReleaseCandidate(candidate);
+      return candidate;
+    }),
+  ],
 };
 export async function buildRelease(input: ReleaseInput, at: string) {
   if (!Number.isFinite(Date.parse(at))) throw new Error("INVALID_RELEASE_TIME");

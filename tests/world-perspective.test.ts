@@ -4,6 +4,11 @@ import test from "node:test";
 import { worldById } from "../packages/core/content.ts";
 import { route, distance } from "../packages/core/world.ts";
 import {
+  layerProject,
+  layerUnproject,
+} from "../apps/web/src/layered-market.ts";
+import { sceneLayout } from "../apps/web/src/scene-layout.ts";
+import {
   surfaceCamera,
   surfaceProject,
   surfaceScale,
@@ -11,9 +16,15 @@ import {
   worldSurface,
 } from "../apps/web/src/world-perspective.ts";
 
-test("each world has a real image and an invertible projection within its floor", () => {
-  assert.equal(worldById.size, 14);
-  for (const world of worldById.values()) {
+const guestRoomId = "hotel-guest-room";
+const legacyWorlds = [...worldById.values()].filter(
+  (w) => w.id !== guestRoomId,
+);
+
+test("all fourteen legacy worlds have a real image and invertible projection within their floor", () => {
+  assert.equal(worldById.size, 15);
+  assert.equal(legacyWorlds.length, 14);
+  for (const world of legacyWorlds) {
     const surface = worldSurface(world.id);
     assert.ok(surface && existsSync("apps/web/public" + surface.url), world.id);
     for (let x = 0.25; x < world.width; x += 0.5) {
@@ -41,7 +52,7 @@ test("each world has a real image and an invertible projection within its floor"
 });
 
 test("all hotspots remain reachable and the camera never shows beyond the image", () => {
-  for (const map of worldById.values()) {
+  for (const map of legacyWorlds) {
     const world = { ...map, entities: map.entities.filter((e) => e.label) };
     const surface = worldSurface(world.id)!;
     for (const e of world.entities) {
@@ -66,4 +77,16 @@ test("all hotspots remain reachable and the camera never shows beyond the image"
       }
     }
   }
+});
+
+test("new hotel room uses an invertible layered world without requiring a legacy image", () => {
+  const room = worldById.get(guestRoomId)!;
+  assert.ok(room);
+  assert.equal(worldSurface(room.id), undefined);
+  assert.equal(sceneLayout(room.id, "").hotelRoom, true);
+  assert.equal(sceneLayout(room.id, "?hotel=legacy").hotelRoom, true);
+  for (const worldPoint of [room.spawn, ...room.entities])
+    assert.ok(
+      distance(worldPoint, layerUnproject(layerProject(worldPoint))) < 1e-8,
+    );
 });

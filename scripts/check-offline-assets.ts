@@ -158,9 +158,21 @@ const legacyFlag = {
 };
 assert.deepEqual(
   Object.keys(legacyFlag).sort(),
-  worlds.map((w) => w.id).sort(),
+  worlds
+    .filter((w) => w.id !== "hotel-guest-room")
+    .map((w) => w.id)
+    .sort(),
 );
 for (const { id } of worlds) {
+  if (id === "hotel-guest-room") {
+    assert.ok(sceneLayout(id, "").hotelRoom, "guest room default layered path");
+    assert.ok(
+      sceneLayout(id, "?hotel=legacy").hotelRoom,
+      "guest room remains reachable when returning to legacy lobby",
+    );
+    requireAssets([chibiWalkAtlas.url], id);
+    continue;
+  }
   const flag = legacyFlag[id as keyof typeof legacyFlag];
   assert.ok(
     !sceneLayout(id, "?" + flag + "=legacy").layered,
@@ -227,5 +239,5 @@ for (const path of ambientPaths)
   assert.ok(!intercepts(path), "ambience is on demand: " + path);
 
 console.log(
-  `Offline package PASS: ${worlds.length} layered/legacy pairs, ${new Set(common).size} shared and ${specialist.size} specialist texture URLs, ${publicPaths.size} byte-matching public files, ${precache.size} precache URLs, ${ambientPaths.length} excluded ambience files; API fetch bypass verified in Node.`,
+  `Offline package PASS: ${Object.keys(legacyFlag).length} layered/legacy pairs and 1 layered-only interior, ${new Set(common).size} shared and ${specialist.size} specialist texture URLs, ${publicPaths.size} byte-matching public files, ${precache.size} precache URLs, ${ambientPaths.length} excluded ambience files; API fetch bypass verified in Node.`,
 );

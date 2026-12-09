@@ -20,6 +20,7 @@ export function sceneLayout(id: string, search: string) {
   const locations = {
     restaurant: usesLayeredRestaurant(id, search),
     hotel: usesLayeredHotel(id, search),
+    hotelRoom: id === "hotel-guest-room",
     station: usesLayeredStation(id, search),
     airport: usesLayeredAirport(id, search),
     londonCafe: usesLayeredLondonCafe(id, search),

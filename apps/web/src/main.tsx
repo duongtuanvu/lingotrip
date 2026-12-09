@@ -66,6 +66,7 @@ import { getChibi } from "./chibi-art.ts";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { isBeijingWorld, worldById } from "../../../packages/core/content.ts";
+import { hotelGuestRoomPortal, hotelPreview } from "./hotel-interior.ts";
 import {
   avatars,
   featureFlags,
@@ -612,7 +613,12 @@ function App({
   const marketEventStatus =
     w.id === "market" ? game.current?.marketEventStatus() : undefined;
   const atmosphere = atmosphereFor(w.theme);
-  const note = dialog ? worldNote(w.id, dialog.id, dialog.kind) : undefined;
+  const note = dialog
+    ? (worldNote(w.id, dialog.id, dialog.kind) ??
+      (w.id === "hotel-guest-room" && dialog.kind === "object"
+        ? dialog.message
+        : undefined))
+    : undefined;
   const sceneWords = dialog ? (learning.byPoint.get(dialog.id) ?? []) : [];
   const selectedSceneWord =
     sceneWord && sceneWords.includes(sceneWord) ? sceneWord : sceneWords[0];
@@ -2379,11 +2385,12 @@ function App({
             {panel === "nearby" && (
               <NearbyPanel
                 key={w.id}
-                entities={
-                  runtime?.world === w.id
-                    ? w.entities.concat(runtime.targets)
-                    : w.entities
-                }
+                entities={w.entities.concat(
+                  w.id === "hotel" && hotelPreview(window.location.search)
+                    ? [hotelGuestRoomPortal]
+                    : [],
+                  runtime?.world === w.id ? runtime.targets : [],
+                )}
                 position={profile.position}
                 worldId={w.id}
                 interactions={profile.interactions}

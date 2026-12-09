@@ -1,1 +1,480 @@
-{ "version": "0.2.11", "records": [] }
+{
+  "version": "0.2.12",
+  "records": [
+    {
+      "id": "hotel-room-wardrobe",
+      "version": 1,
+      "kind": "vocabulary",
+      "language": "zh",
+      "locale": "zh-Hans-CN",
+      "curriculumId": "gf0025",
+      "curriculumVersion": "2021",
+      "levelId": null,
+      "status": "PUBLISHED",
+      "topicIds": [],
+      "objectiveIds": [],
+      "register": "neutral",
+      "contextVi": "Nhận biết đồ dùng trong phòng nghỉ khách sạn.",
+      "provenance": "editorial",
+      "sourceRefs": [
+        {
+          "sourceId": "cc-cedict",
+          "sourceVersion": "2026-12-07T06:04:36Z",
+          "field": "payload.details.pinyin",
+          "locator": "Headword 衣柜"
+        }
+      ],
+      "payload": {
+        "lemma": "衣柜",
+        "variants": [],
+        "partOfSpeech": "Danh từ",
+        "senses": [
+          {
+            "id": "hotel-room-sense",
+            "meaningVi": "tủ quần áo",
+            "contextVi": "Đồ dùng trong phòng nghỉ khách sạn."
+          }
+        ],
+        "pronunciations": [],
+        "synonyms": [],
+        "antonyms": [],
+        "collocations": [],
+        "examples": [
+          {
+            "id": "hotel-room-wardrobe-example",
+            "version": 1
+          }
+        ],
+        "details": {
+          "language": "zh",
+          "simplified": "衣柜",
+          "traditional": "衣櫃",
+          "pinyin": "yīguì"
+        }
+      }
+    },
+    {
+      "id": "hotel-room-wardrobe-example",
+      "version": 1,
+      "kind": "example",
+      "language": "zh",
+      "locale": "zh-Hans-CN",
+      "curriculumId": "gf0025",
+      "curriculumVersion": "2021",
+      "levelId": null,
+      "status": "PUBLISHED",
+      "topicIds": [],
+      "objectiveIds": [],
+      "register": "neutral",
+      "contextVi": "Nhận biết đồ dùng trong phòng nghỉ khách sạn.",
+      "provenance": "editorial",
+      "sourceRefs": [],
+      "payload": {
+        "text": "房间里有一个衣柜。",
+        "translationVi": "Trong phòng có một chiếc tủ quần áo.",
+        "vocabulary": [
+          {
+            "id": "hotel-room-wardrobe",
+            "version": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "hotel-room-desk",
+      "version": 1,
+      "kind": "vocabulary",
+      "language": "zh",
+      "locale": "zh-Hans-CN",
+      "curriculumId": "gf0025",
+      "curriculumVersion": "2021",
+      "levelId": null,
+      "status": "PUBLISHED",
+      "topicIds": [],
+      "objectiveIds": [],
+      "register": "neutral",
+      "contextVi": "Nhận biết đồ dùng trong phòng nghỉ khách sạn.",
+      "provenance": "editorial",
+      "sourceRefs": [
+        {
+          "sourceId": "cc-cedict",
+          "sourceVersion": "2026-12-07T06:04:36Z",
+          "field": "payload.details.pinyin",
+          "locator": "Headword 书桌"
+        }
+      ],
+      "payload": {
+        "lemma": "书桌",
+        "variants": [],
+        "partOfSpeech": "Danh từ",
+        "senses": [
+          {
+            "id": "hotel-room-sense",
+            "meaningVi": "bàn viết",
+            "contextVi": "Đồ dùng trong phòng nghỉ khách sạn."
+          }
+        ],
+        "pronunciations": [],
+        "synonyms": [],
+        "antonyms": [],
+        "collocations": [],
+        "examples": [
+          {
+            "id": "hotel-room-desk-example",
+            "version": 1
+          }
+        ],
+        "details": {
+          "language": "zh",
+          "simplified": "书桌",
+          "traditional": "書桌",
+          "pinyin": "shūzhuō"
+        }
+      }
+    },
+    {
+      "id": "hotel-room-desk-example",
+      "version": 1,
+      "kind": "example",
+      "language": "zh",
+      "locale": "zh-Hans-CN",
+      "curriculumId": "gf0025",
+      "curriculumVersion": "2021",
+      "levelId": null,
+      "status": "PUBLISHED",
+      "topicIds": [],
+      "objectiveIds": [],
+      "register": "neutral",
+      "contextVi": "Nhận biết đồ dùng trong phòng nghỉ khách sạn.",
+      "provenance": "editorial",
+      "sourceRefs": [],
+      "payload": {
+        "text": "书桌上有一本书。",
+        "translationVi": "Trên bàn viết có một quyển sách.",
+        "vocabulary": [
+          {
+            "id": "hotel-room-desk",
+            "version": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "hotel-room-desk-lamp",
+      "version": 1,
+      "kind": "vocabulary",
+      "language": "zh",
+      "locale": "zh-Hans-CN",
+      "curriculumId": "gf0025",
+      "curriculumVersion": "2021",
+      "levelId": null,
+      "status": "PUBLISHED",
+      "topicIds": [],
+      "objectiveIds": [],
+      "register": "neutral",
+      "contextVi": "Nhận biết đồ dùng trong phòng nghỉ khách sạn.",
+      "provenance": "editorial",
+      "sourceRefs": [
+        {
+          "sourceId": "cc-cedict",
+          "sourceVersion": "2026-12-07T06:04:36Z",
+          "field": "payload.details.pinyin",
+          "locator": "Headword 台灯"
+        }
+      ],
+      "payload": {
+        "lemma": "台灯",
+        "variants": [],
+        "partOfSpeech": "Danh từ",
+        "senses": [
+          {
+            "id": "hotel-room-sense",
+            "meaningVi": "đèn bàn",
+            "contextVi": "Đồ dùng trong phòng nghỉ khách sạn."
+          }
+        ],
+        "pronunciations": [],
+        "synonyms": [],
+        "antonyms": [],
+        "collocations": [],
+        "examples": [
+          {
+            "id": "hotel-room-desk-lamp-example",
+            "version": 1
+          }
+        ],
+        "details": {
+          "language": "zh",
+          "simplified": "台灯",
+          "traditional": "檯燈",
+          "pinyin": "táidēng"
+        }
+      }
+    },
+    {
+      "id": "hotel-room-desk-lamp-example",
+      "version": 1,
+      "kind": "example",
+      "language": "zh",
+      "locale": "zh-Hans-CN",
+      "curriculumId": "gf0025",
+      "curriculumVersion": "2021",
+      "levelId": null,
+      "status": "PUBLISHED",
+      "topicIds": [],
+      "objectiveIds": [],
+      "register": "neutral",
+      "contextVi": "Nhận biết đồ dùng trong phòng nghỉ khách sạn.",
+      "provenance": "editorial",
+      "sourceRefs": [],
+      "payload": {
+        "text": "这盏台灯很亮。",
+        "translationVi": "Chiếc đèn bàn này rất sáng.",
+        "vocabulary": [
+          {
+            "id": "hotel-room-desk-lamp",
+            "version": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "hotel-room-vanity",
+      "version": 1,
+      "kind": "vocabulary",
+      "language": "zh",
+      "locale": "zh-Hans-CN",
+      "curriculumId": "gf0025",
+      "curriculumVersion": "2021",
+      "levelId": null,
+      "status": "PUBLISHED",
+      "topicIds": [],
+      "objectiveIds": [],
+      "register": "neutral",
+      "contextVi": "Nhận biết đồ dùng trong phòng nghỉ khách sạn.",
+      "provenance": "editorial",
+      "sourceRefs": [
+        {
+          "sourceId": "cc-cedict",
+          "sourceVersion": "2026-12-07T06:04:36Z",
+          "field": "payload.details.pinyin",
+          "locator": "Headword 洗手台"
+        }
+      ],
+      "payload": {
+        "lemma": "洗手台",
+        "variants": [],
+        "partOfSpeech": "Danh từ",
+        "senses": [
+          {
+            "id": "hotel-room-sense",
+            "meaningVi": "bàn đặt chậu rửa",
+            "contextVi": "Đồ dùng trong phòng nghỉ khách sạn."
+          }
+        ],
+        "pronunciations": [],
+        "synonyms": [],
+        "antonyms": [],
+        "collocations": [],
+        "examples": [
+          {
+            "id": "hotel-room-vanity-example",
+            "version": 1
+          }
+        ],
+        "details": {
+          "language": "zh",
+          "simplified": "洗手台",
+          "traditional": "洗手台",
+          "pinyin": "xǐshǒutái"
+        }
+      }
+    },
+    {
+      "id": "hotel-room-vanity-example",
+      "version": 1,
+      "kind": "example",
+      "language": "zh",
+      "locale": "zh-Hans-CN",
+      "curriculumId": "gf0025",
+      "curriculumVersion": "2021",
+      "levelId": null,
+      "status": "PUBLISHED",
+      "topicIds": [],
+      "objectiveIds": [],
+      "register": "neutral",
+      "contextVi": "Nhận biết đồ dùng trong phòng nghỉ khách sạn.",
+      "provenance": "editorial",
+      "sourceRefs": [],
+      "payload": {
+        "text": "洗手台上有一块肥皂。",
+        "translationVi": "Trên bàn đặt chậu rửa có một bánh xà phòng.",
+        "vocabulary": [
+          {
+            "id": "hotel-room-vanity",
+            "version": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "hotel-guest-room-vocabulary",
+      "version": 1,
+      "kind": "lesson",
+      "language": "zh",
+      "locale": "zh-Hans-CN",
+      "curriculumId": "gf0025",
+      "curriculumVersion": "2021",
+      "levelId": null,
+      "status": "PUBLISHED",
+      "topicIds": [],
+      "objectiveIds": [],
+      "register": "neutral",
+      "contextVi": "Nhận biết đồ dùng trong phòng nghỉ khách sạn.",
+      "provenance": "editorial",
+      "sourceRefs": [],
+      "payload": {
+        "locationId": "hotel-guest-room",
+        "units": [
+          {
+            "id": "final-travel-bed",
+            "version": 1
+          },
+          {
+            "id": "hotel-room-wardrobe",
+            "version": 1
+          },
+          {
+            "id": "journey-window",
+            "version": 1
+          },
+          {
+            "id": "hotel-room-desk",
+            "version": 1
+          },
+          {
+            "id": "facilities-chair",
+            "version": 1
+          },
+          {
+            "id": "hotel-room-desk-lamp",
+            "version": 1
+          },
+          {
+            "id": "final-travel-curtain",
+            "version": 1
+          },
+          {
+            "id": "service-aircon",
+            "version": 1
+          },
+          {
+            "id": "hotel-room-vanity",
+            "version": 1
+          }
+        ],
+        "interactions": [
+          {
+            "kind": "object",
+            "sceneId": "hotel-guest-room",
+            "entityId": "guest-room-bed",
+            "units": [
+              {
+                "id": "final-travel-bed",
+                "version": 1
+              }
+            ]
+          },
+          {
+            "kind": "object",
+            "sceneId": "hotel-guest-room",
+            "entityId": "guest-room-wardrobe",
+            "units": [
+              {
+                "id": "hotel-room-wardrobe",
+                "version": 1
+              }
+            ]
+          },
+          {
+            "kind": "object",
+            "sceneId": "hotel-guest-room",
+            "entityId": "guest-room-window",
+            "units": [
+              {
+                "id": "journey-window",
+                "version": 1
+              }
+            ]
+          },
+          {
+            "kind": "object",
+            "sceneId": "hotel-guest-room",
+            "entityId": "guest-room-desk",
+            "units": [
+              {
+                "id": "hotel-room-desk",
+                "version": 1
+              }
+            ]
+          },
+          {
+            "kind": "object",
+            "sceneId": "hotel-guest-room",
+            "entityId": "guest-room-chair",
+            "units": [
+              {
+                "id": "facilities-chair",
+                "version": 1
+              }
+            ]
+          },
+          {
+            "kind": "object",
+            "sceneId": "hotel-guest-room",
+            "entityId": "guest-room-lamp",
+            "units": [
+              {
+                "id": "hotel-room-desk-lamp",
+                "version": 1
+              }
+            ]
+          },
+          {
+            "kind": "object",
+            "sceneId": "hotel-guest-room",
+            "entityId": "guest-room-curtains",
+            "units": [
+              {
+                "id": "final-travel-curtain",
+                "version": 1
+              }
+            ]
+          },
+          {
+            "kind": "object",
+            "sceneId": "hotel-guest-room",
+            "entityId": "guest-room-air-conditioner",
+            "units": [
+              {
+                "id": "service-aircon",
+                "version": 1
+              }
+            ]
+          },
+          {
+            "kind": "object",
+            "sceneId": "hotel-guest-room",
+            "entityId": "guest-room-vanity",
+            "units": [
+              {
+                "id": "hotel-room-vanity",
+                "version": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

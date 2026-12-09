@@ -1,5 +1,5 @@
 import type Phaser from "phaser";
-import type { Point, World } from "../../../packages/core/world.ts";
+import type { Entity, Point, World } from "../../../packages/core/world.ts";
 import { hotelFurnitureSize } from "./hotel-furniture.ts";
 import { layerProject } from "./layered-market.ts";
 import { spatialNavigation } from "./market-navigation.ts";
@@ -117,12 +117,29 @@ export const isHotelDoor = (world: string, id: string, query: string) =>
   ((world === "dongcheng" && id === "to-hotel") ||
     (world === "hotel" && id === "leave-lobby"));
 
+export const hotelGuestRoomPortal: Entity = {
+  id: "to-guest-room",
+  kind: "portal",
+  x: 0.55,
+  y: 1.65,
+  label: "Vào phòng nghỉ",
+  target: "hotel-guest-room",
+};
+export const hotelGuestRoomLobbyLanding: Point = { x: 1.5, y: 1.65 };
+
 export function hotelArrival(
   from: string,
   id: string,
   to: string,
   query: string,
 ): Point | undefined {
+  if (
+    hotelPreview(query) &&
+    from === "hotel-guest-room" &&
+    id === "leave-guest-room" &&
+    to === "hotel"
+  )
+    return { ...hotelGuestRoomLobbyLanding };
   if (!isHotelDoor(from, id, query)) return;
   if (to === "hotel" && from === "dongcheng") return { x: 4.55, y: 9.25 };
   if (to === "dongcheng" && from === "hotel") return { x: 11.35, y: 5.62 };
@@ -166,6 +183,7 @@ export function hotelInterior(world: World): World {
       ...world,
       entities: [
         ...world.entities.map((e) => ({ ...e, ...positions[e.id] })),
+        { ...hotelGuestRoomPortal },
         { id: "hotel-chair-west", kind: "building", x: 0.49, y: 9.23 },
         { id: "hotel-coffee-table", kind: "building", x: 1.64, y: 7.97 },
       ],
@@ -214,6 +232,7 @@ export function hotelInterior(world: World): World {
     ...layout.navigation!.approaches,
     "front-desk": { x: 3.34, y: 1.58 },
     "lobby-seats": { x: 1.36, y: 7.28 },
+    [hotelGuestRoomPortal.id]: { ...hotelGuestRoomLobbyLanding },
   } as Record<string, Point>;
   for (const id of eastCounterFixtures) {
     const item = layout.entities.find((e) => e.id === id)!;

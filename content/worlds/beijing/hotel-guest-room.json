@@ -1,0 +1,316 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "orientation": "isometric",
+  "renderorder": "right-down",
+  "tilewidth": 64,
+  "tileheight": 32,
+  "width": 10,
+  "height": 9,
+  "infinite": false,
+  "properties": [
+    {
+      "name": "id",
+      "type": "string",
+      "value": "hotel-guest-room"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "Phòng nghỉ khách sạn"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "value": "PHÒNG NGHỈ · KHÁCH SẠN"
+    },
+    {
+      "name": "theme",
+      "type": "string",
+      "value": "hotel-room"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "type": "tilelayer",
+      "name": "Ground",
+      "width": 10,
+      "height": 9,
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2,
+        2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2,
+        2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2,
+        2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "id": 2,
+      "type": "objectgroup",
+      "name": "Objects",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 153.6,
+          "y": 238.4,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 2,
+          "name": "leave-guest-room",
+          "type": "portal",
+          "x": 153.6,
+          "y": 257.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Về sảnh khách sạn"
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "value": "hotel"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "guest-room-bed",
+          "type": "object",
+          "x": 54.4,
+          "y": 49.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Giường"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Đây là chiếc giường để khách nghỉ ngơi sau một ngày đi tham quan."
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "guest-room-wardrobe",
+          "type": "object",
+          "x": 267.2,
+          "y": 33.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Tủ quần áo"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Bạn có thể treo áo khoác hoặc cất quần áo trong chiếc tủ này."
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "guest-room-window",
+          "type": "object",
+          "x": 164.8,
+          "y": 17.6,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Cửa sổ"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Bạn có thể nhìn ra ngoài qua cửa sổ của phòng nghỉ."
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "guest-room-desk",
+          "type": "object",
+          "x": 265.6,
+          "y": 128.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bàn viết"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Bạn có thể viết bưu thiếp trên chiếc bàn viết cạnh tường."
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "guest-room-chair",
+          "type": "object",
+          "x": 243.2,
+          "y": 160.96,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Ghế"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Chiếc ghế cạnh bàn viết là chỗ để khách ngồi khi viết."
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "guest-room-lamp",
+          "type": "object",
+          "x": 31.36,
+          "y": 104.0,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Đèn bàn"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Chiếc đèn bàn giúp bạn đọc sách khi phòng thiếu ánh sáng."
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "guest-room-curtains",
+          "type": "object",
+          "x": 192.0,
+          "y": 19.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Rèm cửa sổ"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Bạn có thể kéo rèm cửa sổ để bớt ánh sáng vào phòng."
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "guest-room-air-conditioner",
+          "type": "object",
+          "x": 233.6,
+          "y": 19.2,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Máy điều hòa"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Máy điều hòa giúp bạn điều chỉnh nhiệt độ trong phòng nghỉ."
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "guest-room-vanity",
+          "type": "object",
+          "x": 33.6,
+          "y": 220.8,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bàn đặt chậu rửa"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Bàn đặt chậu rửa là nơi khách có thể rửa tay và rửa mặt."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
