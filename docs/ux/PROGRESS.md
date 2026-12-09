@@ -91,3 +91,5 @@
 - [PR #150](https://github.com/duongtuanvu/lingotrip/pull/150) merged at `1cd025c`: Dongcheng street defaults, with authored doorway arrival. UX08-B22 enables the [layered Bắc Hải park](../phases/ux08/BEIHAI_DEFAULT.md) by default.
 
 - [PR #151](https://github.com/duongtuanvu/lingotrip/pull/151) merged at `0e5520a`: Bắc Hải layered default and offline canvas. [PR #152](https://github.com/duongtuanvu/lingotrip/pull/152) at `91c7eec` records the reproducible Chromium market performance baseline. UX08-B23 enables the [tutorial courtyard](../phases/ux08/TUTORIAL_COURTYARD_DEFAULT.md) without changing the new-guest airport start.
+
+- [PR #153](https://github.com/duongtuanvu/lingotrip/pull/153) merged at `502269d`: layered tutorial courtyard defaults, with fresh airport start unchanged. UX08-B24 enables the [layered Palace courtyard](../phases/ux08/PALACE_COURTYARD.md) by default.

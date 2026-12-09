@@ -4,7 +4,9 @@ async function travel(page: Page, name: string, to: string) {
   await page.getByRole("button", { name: "Bản đồ hành trình" }).click();
   await page.getByRole("button", { name, exact: true }).click();
   // The player walks the full physical route between portals; loading is not instant.
-  await expect(game(page)).toHaveAttribute("data-world", to, { timeout: 15000 });
+  await expect(game(page)).toHaveAttribute("data-world", to, {
+    timeout: 15000,
+  });
   await expect(game(page).locator("canvas")).toHaveAttribute("data-scene", to);
   await expect(game(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
@@ -18,6 +20,7 @@ async function travel(page: Page, name: string, to: string) {
       "hutong",
       "pek-arrivals",
       "beihai",
+      "palace",
     ].includes(to)
       ? "layered"
       : "perspective",

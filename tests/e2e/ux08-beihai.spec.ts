@@ -141,7 +141,7 @@ test("default Beihai works with both Palace renderers and returns through its tw
 }) => {
   test.setTimeout(65_000);
   await seed(page, { x: 11.11, y: 11.25 });
-  await page.goto("/?palace=layered");
+  await page.goto("/");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
   await tap(page, isMobile, e("go-palace"), { x: 0, y: -39 });
   await expect(stage(page)).toHaveAttribute("data-world", "palace");
@@ -158,7 +158,7 @@ test("default Beihai works with both Palace renderers and returns through its tw
   );
   await expect(stage(page)).toHaveAttribute("data-world", "beihai");
   await expect(stage(page)).toHaveAttribute("data-position", "13.86,10.40");
-  await page.goto("/");
+  await page.goto("/?palace=legacy");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
   await tap(page, isMobile, e("go-palace"), { x: 0, y: -39 });
   await expect(stage(page)).toHaveAttribute("data-world", "palace");
