@@ -75,3 +75,5 @@
 - [PR #142](https://github.com/duongtuanvu/lingotrip/pull/142) merged at `749e210`: Hutong preview. UX08-B13 adds [Dongcheng street preview](../phases/ux08/DONGCHENG_STREET.md), preserving all six destinations.
 
 - [PR #143](https://github.com/duongtuanvu/lingotrip/pull/143) merged at `41882c2`: Dongcheng street preview. UX08-B16 adds the [Bắc Hải preview](../phases/ux08/BEIHAI_PARK.md) with a walkable bridge and physical Palace gate.
+
+- [PR #144](https://github.com/duongtuanvu/lingotrip/pull/144) merged at `7fb35fc`: Bắc Hải preview. UX08-B17 [enables Hutong by default](../phases/ux08/HUTONG_DEFAULT.md) with a legacy fallback.

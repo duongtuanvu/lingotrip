@@ -28,7 +28,7 @@ test("default restaurant enters and exits through painted door bodies and keeps 
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value));
   }, initial);
-  await page.goto("/");
+  await page.goto("/?hutong=legacy");
   const scene = page.getByRole("region", { name: "Thế giới trò chơi" });
   const canvas = scene.locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
