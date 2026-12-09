@@ -20,7 +20,7 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
   }, initial);
-  await page.goto("/");
+  await page.goto("/?palace=legacy");
   const stage = region(page);
   const canvas = stage.locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
@@ -112,7 +112,7 @@ test("Cố Cung still plays if its courtyard image is unavailable", async ({
     fresh("palace"),
   );
   await page.route("**/art/chibi/palace.webp", (route) => route.abort());
-  await page.goto("/");
+  await page.goto("/?palace=legacy");
   await expect(region(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
     "isometric",
@@ -130,7 +130,7 @@ test("selecting the guide on the visible paving opens the existing interaction",
     (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
     fresh("palace"),
   );
-  await page.goto("/");
+  await page.goto("/?palace=legacy");
   const canvas = region(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   const box = await canvas.boundingBox();
@@ -149,7 +149,7 @@ test("a second nearby-menu selection replaces an in-flight interaction", async (
     (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
     fresh("palace"),
   );
-  await page.goto("/");
+  await page.goto("/?palace=legacy");
   await expect(region(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
     "perspective",

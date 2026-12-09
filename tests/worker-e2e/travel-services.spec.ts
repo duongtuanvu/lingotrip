@@ -32,7 +32,7 @@ for (const [scene, prop, first, next, phrase] of [
     await page.goto("/");
     await expect(page.locator("canvas")).toHaveAttribute(
       "data-renderer",
-      "perspective",
+      "layered",
     );
     await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
     await page.getByRole("button", { name: prop, exact: true }).click();

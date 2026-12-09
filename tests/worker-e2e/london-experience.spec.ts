@@ -29,7 +29,7 @@ test("London has real independent scenes, English lessons and separate progress"
   await expect(stage).toHaveAttribute("data-world", "london-tube");
   await expect(stage.locator("canvas")).toHaveAttribute(
     "data-renderer",
-    "perspective",
+    "layered",
   );
   await expect(
     page.getByRole("button", { name: "Nhiệm vụ", exact: true }),
@@ -80,7 +80,7 @@ test("London has real independent scenes, English lessons and separate progress"
   );
   await expect(stage.locator("canvas")).toHaveAttribute(
     "data-renderer",
-    "perspective",
+    "layered",
   );
   await stage.screenshot({ path: info.outputPath("london-cafe.png") });
   await openPoint(page, "Sam");

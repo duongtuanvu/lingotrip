@@ -18,7 +18,7 @@ test("the opt-in layered market moves the camera on both axes and preserves a dy
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value));
   }, profile);
-  await page.goto("/?layered=market");
+  await page.goto("/?layered=market&hutong=legacy");
   const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
   const canvas = stage.locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
