@@ -21,3 +21,10 @@ Typecheck, lint, format, content validation and 138 unit tests passed. Source an
 ## UX05-B02 — weighing and order packing
 
 Four new cases passed on Chromium desktop and 375 px mobile emulation. Reweighing requires inspection of the scale (750 g), rejects the wrong expression, then represents 500 g and preserves it after reload. Seeded order tests run two distinct market seeds; reject wrong labels, persist the first result through reload, and award completion only after both products are matched and handed over at the packing desk. The 135 variants were previously geometry/reference checked, not all executed in browsers. This batch changes tests/docs only.
+
+## UX05-B03 — three complete market event chains
+
+The first six runs failed in the layered renderer. Legacy coordinates put the dropped slip and basket/parcel positions into new furniture footprints; the initial parcel also shared Lâm An's work position. Map just those authored event anchors onto adjacent reachable aisles. Event IDs, saved journals, rules and all positions in the legacy renderer stay unchanged. Replaying a journal maps the same spawn/move effects, so older saves use the same adapter.
+
+Re-run: six Chromium cases PASS, three on desktop and three on emulated 375 px. The complete tasting/refill/invitation, label/weigh/price and dropped slip/misplaced parcel/postcard chains finish. The anchor unit check confirms the mapped points are standable, connected and do not mutate the original positions. No test assertions were removed.
+- Full local verification PASS: lint, format, content validation, typechecked build, 139 unit, 124 Chromium browser, 124 Worker browser, Wrangler dry-run and local D1 integration. CI was not used (billing restriction).

@@ -9,6 +9,7 @@ import {
   usesLayeredMarket,
 } from "./layered-market.ts";
 import {
+  layeredMarketEventPoint,
   marketNavigation,
   recoverMarketPosition,
 } from "./market-navigation.ts";
@@ -490,6 +491,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.runtime.registry,
             storage,
             hooks.inventory?.grantMarketEventItem,
+            this.layered ? layeredMarketEventPoint : undefined,
           )
         : undefined;
       this.marketNpc = this.runtime
