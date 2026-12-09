@@ -153,13 +153,20 @@ test("layered market restores an old floor position and approaches the scale fro
     name: "Cân ở quầy tính tiền",
     exact: true,
   });
+  // Recovery starts far from the scale; wait for the real route to finish
+  // instead of using the generic modal timeout as a travel-time requirement.
+  await expect
+    .poll(
+      async () => {
+        const location = (await stage.getAttribute("data-position"))!
+          .split(",")
+          .map(Number);
+        return Math.hypot(location[0] - 9.9, location[1] - 11.2);
+      },
+      { timeout: 12_000 },
+    )
+    .toBeLessThanOrEqual(0.18);
   await expect(dialog).toBeVisible();
-  const location = (await stage.getAttribute("data-position"))!
-    .split(",")
-    .map(Number);
-  expect(Math.hypot(location[0] - 9.9, location[1] - 11.2)).toBeLessThanOrEqual(
-    0.18,
-  );
 });
 
 test("actual layered produce art is used as a direct learning interaction", async ({

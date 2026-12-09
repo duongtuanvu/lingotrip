@@ -182,6 +182,7 @@ export const marketFloorActors = {
   helper: { x: 8.75, y: 10.75 },
   helperReturn: { x: 16.25, y: 12.25 },
   bag: { x: 4.75, y: 10.75 },
-  work: { x: 18.25, y: 13.75 },
-  rest: { x: 16.75, y: 14.25 },
+  // Stay to the east of the packing desk so the worker does not obscure its touch target.
+  work: { x: 19, y: 12.75 },
+  rest: { x: 19.5, y: 13.75 },
 } as const satisfies Record<string, Point>;

@@ -64,3 +64,5 @@
 - POLISH09-B03 · `feature/polish09-b03-compact-market-prompts`: name-only world labels on narrow preview canvases, with full speech in dialogue and desktop world labels unchanged.
 - POLISH09-B03 verified merged: [PR #118](https://github.com/duongtuanvu/lingotrip/pull/118), main `f7856535a3aaf9a015752d1551f0eae232d4e08b`.
 - POLISH09-B04 · `feature/polish09-b04-market-vocabulary-dock`: a compact fruit-shelf vocabulary view with pronunciation, sound control and save near the word; detailed settings remain available.
+- POLISH09-B04 verified merged: [PR #119](https://github.com/duongtuanvu/lingotrip/pull/119), main `f0032f19d2423479b061ee3fa9ac41efef2dc78b`.
+- POLISH10-B01 · `feature/polish10-b01-market-acceptance-evidence`: recorded desktop and 375px live routes; found and corrected a real packing-station occlusion where Lâm An could receive the tap. Assess regression evidence separately from product acceptance.

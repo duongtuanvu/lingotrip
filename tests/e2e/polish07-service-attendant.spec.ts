@@ -19,7 +19,7 @@ test("Lâm An walks between the packing bench and storage and pauses in dialogue
     if (!localStorage.getItem(key))
       localStorage.setItem(
         key,
-        JSON.stringify({ version: 1, position: { x: 17.85, y: 14.1 } }),
+        JSON.stringify({ version: 1, position: { x: 18.8, y: 13.8 } }),
       );
   }, profile);
   await page.goto("/?layered=market&marketLayout=polish");
