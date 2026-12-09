@@ -1,17 +1,21 @@
 import { expect, test } from "@playwright/test";
+import { sideSoleMarker } from "../../apps/web/src/chibi-side-walk.ts";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { fresh } from "../../packages/core/profile.ts";
 
-for (const [avatar, locked] of [
-  ["traveler-female", false],
-  ["traveler-female", true],
-  ["traveler-male", false],
-  ["traveler-male", true],
+for (const [avatar, mode] of [
+  ["traveler-female", 0],
+  ["traveler-female", 1],
+  ["traveler-female", 2],
+  ["traveler-male", 0],
+  ["traveler-male", 1],
+  ["traveler-male", 2],
 ] as const) {
-  test(`measure ${avatar} side sole drift ${locked ? "with correction" : "without correction"}`, async ({
+  test(`measure ${avatar} side sole drift in mode ${mode}`, async ({
     page,
     isMobile,
   }) => {
+    const locked = mode > 0;
     const profile = fresh("market");
     profile.avatar = avatar;
     const start = { x: 9, y: 10.25 },
@@ -30,13 +34,17 @@ for (const [avatar, locked] of [
     );
     await page.goto(
       "/?layered=market&marketLayout=polish&walkLab=side&traceFeet=1" +
-        (locked ? "&plantFeet=1" : ""),
+        (locked ? "&plantFeet=" + mode : ""),
     );
     const canvas = page
       .getByRole("region", { name: "Thế giới trò chơi" })
       .locator("canvas");
     await expect(canvas).toHaveAttribute("data-player-depth", /\d/);
-    if (locked) await expect(canvas).toHaveAttribute("data-plant-feet", "side");
+    if (locked)
+      await expect(canvas).toHaveAttribute(
+        "data-plant-feet",
+        mode === 2 && avatar === "traveler-female" ? "side-transfer" : "side",
+      );
     const traces = await canvas.evaluateHandle((node) => {
       const frames: string[] = [];
       new MutationObserver(() => {
@@ -91,6 +99,7 @@ for (const [avatar, locked] of [
       poses: Set<string>;
       root: number[];
       foot: number[];
+      offset: number[];
     };
     const groups: Group[] = [];
     for (const value of values) {
@@ -98,12 +107,18 @@ for (const [avatar, locked] of [
       const key = direction + support;
       let group = groups.at(-1);
       if (group?.key !== key) {
-        group = { key, poses: new Set(), root: [], foot: [] };
+        group = { key, poses: new Set(), root: [], foot: [], offset: [] };
         groups.push(group);
       }
       group.poses.add(pose);
       group.root.push(Number(root));
       group.foot.push(Number(foot));
+      const marker = sideSoleMarker(
+        avatar,
+        "side:" + pose,
+        direction === "left",
+      )!;
+      group.offset.push(Number(foot) - Number(root) - marker.dx);
     }
     const span = (v: number[]) => Math.max(...v) - Math.min(...v);
     const samples = groups.filter(
@@ -111,14 +126,27 @@ for (const [avatar, locked] of [
     );
     for (const direction of ["left", "right"])
       expect(samples.some((g) => g.key.startsWith(direction))).toBe(true);
+    const transfers = samples.filter(
+      (g, i) => i > 0 && samples[i - 1].key.slice(0, -1) === g.key.slice(0, -1),
+    );
+    const earlyMoves = transfers.map((g) =>
+      span(g.offset.filter((_, i) => Math.abs(g.root[i] - g.root[0]) <= 8)),
+    );
+    const transferMean =
+      earlyMoves.reduce((total, v) => total + v, 0) / earlyMoves.length;
     const max = Math.max(...samples.map((g) => span(g.foot)));
+    if (mode === 2 && avatar === "traveler-female")
+      expect(transferMean).toBeLessThan(4.2);
+    if (mode === 2 && avatar === "traveler-male")
+      expect(transferMean).toBeLessThan(5);
     if (locked)
       expect(max).toBeLessThan(avatar === "traveler-female" ? 16 : 23);
     console.log(
       JSON.stringify({
         avatar,
-        locked,
+        mode,
         max: Number(max.toFixed(2)),
+        transferMean: Number(transferMean.toFixed(2)),
         viewport: isMobile ? "375-emulated" : "desktop",
         groups: samples.map((g) => ({
           direction: g.key,

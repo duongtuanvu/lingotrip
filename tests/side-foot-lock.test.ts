@@ -57,3 +57,21 @@ test("left direction, support changes and idle release are bounded", () => {
   assert.equal(sideFootLockPilot("?walkLab=side"), false);
   assert.equal(sideFootLockPilot("?plantFeet=1"), true);
 });
+
+test("experimental support carry only applies between feet, never after a reversal", () => {
+  const near = { anchor: 56, support: 0, left: false, offset: -10 };
+  const newContact = { support: 1, dx: 6, left: false };
+  const carrying = advanceSideFootLock(near, 55, newContact, 16, true);
+  assert.equal(carrying.anchor, 55.5);
+  assert.ok(Math.abs(carrying.offset - near.offset) <= 4.17);
+  const baseline = advanceSideFootLock(near, 55, newContact, 16);
+  assert.equal(baseline.anchor, 61);
+  const reversal = advanceSideFootLock(
+    near,
+    55,
+    { ...newContact, left: true },
+    16,
+    true,
+  );
+  assert.equal(reversal.anchor, 61);
+});
