@@ -60,3 +60,5 @@
 - POLISH09-B01 · `feature/polish09-b01-vendor-dialogue-dock`: Tôn Mỹ's conversation and scrollable choices use a compact bottom dock in the expanded market, with the world visible and a sticky close control.
 - POLISH09-B01 verified merged: [PR #116](https://github.com/duongtuanvu/lingotrip/pull/116), main `26517b455ead5a69d778190649cba77f1d70a9a6`.
 - POLISH09-B02 · `feature/polish09-b02-market-minimap`: use the actual floor plan, major footprints and accepted world position for the expanded-market minimap. The journey-map button still opens the existing travel map, and non-preview maps retain their renderer.
+- POLISH09-B02 verified merged: [PR #117](https://github.com/duongtuanvu/lingotrip/pull/117), main `cd4bef2490630ebd18ef8c0f91df126f7da5df33`.
+- POLISH09-B03 · `feature/polish09-b03-compact-market-prompts`: name-only world labels on narrow preview canvases, with full speech in dialogue and desktop world labels unchanged.
