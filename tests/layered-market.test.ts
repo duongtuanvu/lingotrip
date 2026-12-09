@@ -3,6 +3,7 @@ import test from "node:test";
 import { worldById } from "../packages/core/content.ts";
 import { distance } from "../packages/core/world.ts";
 import {
+  followLayerCamera,
   layerCamera,
   layerProject,
   layerUnproject,
@@ -44,4 +45,22 @@ test("same world footprints sort by projected ground contact and camera can foll
   const extreme = layerCamera(market, viewport, { x: -1e8, y: -1e8 });
   assert.ok(extreme.x >= -market.height * 31 - 40);
   assert.ok(extreme.y >= -120);
+});
+
+test("layered camera smooths in elapsed time and settles or snaps without overshoot", () => {
+  const initial = { x: -25, y: 180 };
+  const target = { x: 144, y: 358 };
+  const byFrame = (count: number, delta: number) => {
+    let point = initial;
+    for (let i = 0; i < count; i++)
+      point = followLayerCamera(point, target, delta, false);
+    return point;
+  };
+  assert.ok(distance(byFrame(4, 16), byFrame(2, 32)) < 1e-8);
+  assert.deepEqual(followLayerCamera(initial, target, 0, false), initial);
+  assert.deepEqual(followLayerCamera(initial, target, 16, true), target);
+  assert.deepEqual(byFrame(60, 16), target);
+  const afterPause = followLayerCamera(initial, target, 12_000, false);
+  assert.ok(initial.x < afterPause.x && afterPause.x < target.x);
+  assert.ok(initial.y < afterPause.y && afterPause.y < target.y);
 });
