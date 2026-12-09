@@ -1,3 +1,4 @@
+import { palaceCourtyard } from "../../apps/web/src/palace-courtyard.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { worldById } from "../../packages/core/content.ts";
 import { fresh } from "../../packages/core/profile.ts";
@@ -69,7 +70,7 @@ test("Beihai bridge reaches the island and keeps the lake-only shortcuts blocked
 }) => {
   test.setTimeout(55_000);
   await seed(page, { x: 8.88, y: 7.44 });
-  await page.goto("/?beihai=layered");
+  await page.goto("/");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
   await capture(page, isMobile, "lakeside");
   await tap(page, isMobile, { x: 10.9, y: 5.08 });
@@ -83,12 +84,32 @@ test("Beihai bridge reaches the island and keeps the lake-only shortcuts blocked
   await closeTo(page, bridge);
   await tap(page, isMobile, island);
   await closeTo(page, island);
-  await capture(page, isMobile, "island");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
   await page.reload();
   await closeTo(page, island);
-  await page.goto("/");
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await page.context().setOffline(true);
+  await page.reload();
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "layered", {
+    timeout: 12000,
+  });
+  await closeTo(page, island);
+  await capture(page, isMobile, "island");
+  await page.context().setOffline(false);
+  await page.goto("/?beihai=layered");
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+  await page.goto("/?beihai=legacy");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "perspective");
   await expect(stage(page)).toHaveAttribute("data-world", "beihai");
+  const legacy = worldById.get("beihai")!.spawn;
+  await closeTo(page, legacy);
+  await expect(
+    page.getByRole("button", { name: "Hồ sơ lữ khách" }),
+  ).toContainText("An Nhiên");
 });
 test("Beihai's waterfront can open the pier lesson and the walk-through Palace gate", async ({
   page,
@@ -96,7 +117,7 @@ test("Beihai's waterfront can open the pier lesson and the walk-through Palace g
 }) => {
   test.setTimeout(55_000);
   await seed(page, { x: 5.36, y: 8.03 });
-  await page.goto("/?beihai=layered");
+  await page.goto("/");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
   await tap(page, isMobile, e("boat-pier"), { x: 4, y: -7 });
   await expect(
@@ -112,4 +133,52 @@ test("Beihai's waterfront can open the pier lesson and the walk-through Palace g
   }
   await tap(page, isMobile, e("go-palace"), { x: 0, y: -39 });
   await expect(stage(page)).toHaveAttribute("data-world", "palace");
+});
+
+test("default Beihai works with both Palace renderers and returns through its two gates", async ({
+  page,
+  isMobile,
+}) => {
+  test.setTimeout(65_000);
+  await seed(page, { x: 11.11, y: 11.25 });
+  await page.goto("/?palace=layered");
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+  await tap(page, isMobile, e("go-palace"), { x: 0, y: -39 });
+  await expect(stage(page)).toHaveAttribute("data-world", "palace");
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+  await expect(stage(page)).toHaveAttribute("data-position", "7.90,11.86");
+  const gate = palaceCourtyard(worldById.get("palace")!).entities.find(
+    (item) => item.id === "back-palace",
+  )!;
+  await tap(
+    page,
+    isMobile,
+    { x: gate.x - 0.73, y: gate.y + 0.31 },
+    { x: 0, y: -27 },
+  );
+  await expect(stage(page)).toHaveAttribute("data-world", "beihai");
+  await expect(stage(page)).toHaveAttribute("data-position", "13.86,10.40");
+  await page.goto("/");
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+  await tap(page, isMobile, e("go-palace"), { x: 0, y: -39 });
+  await expect(stage(page)).toHaveAttribute("data-world", "palace");
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "perspective");
+  await page
+    .getByRole("button", { name: "Bản đồ hành trình", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Về công viên Bắc Hải", exact: true })
+    .click();
+  await expect(stage(page)).toHaveAttribute("data-position", "13.86,10.40");
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+});
+test("the default park can leave through the Đông Thành gate", async ({
+  page,
+  isMobile,
+}) => {
+  await seed(page, { x: 3.4, y: 11.02 });
+  await page.goto("/");
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+  await tap(page, isMobile, e("back-park"), { x: 0, y: -38 });
+  await expect(stage(page)).toHaveAttribute("data-world", "dongcheng");
 });

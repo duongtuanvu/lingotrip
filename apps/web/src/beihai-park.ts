@@ -183,7 +183,7 @@ export const beihaiFurniture = createFurnitureRenderer(
   0x4e665d,
 );
 export const usesLayeredBeihai = (id: string, query: string) =>
-  id === "beihai" && new URLSearchParams(query).get("beihai") === "layered";
+  id === "beihai" && new URLSearchParams(query).get("beihai") !== "legacy";
 const at: Record<string, Point> = {
   pagoda: { x: 8.74, y: 2.66 },
   "park-tree": { x: 3.1, y: 5.4 },

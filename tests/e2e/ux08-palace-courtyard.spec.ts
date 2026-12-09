@@ -93,7 +93,7 @@ test("Palace opens from Beihai, reloads at the gate and exits by touching its ph
 }) => {
   test.setTimeout(45_000);
   await seed(page, "beihai");
-  await page.goto("/?palace=layered");
+  await page.goto("/?beihai=legacy&palace=layered");
   await expect(stage(page)).toHaveAttribute("data-world", "beihai");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "perspective");
   await page
