@@ -799,6 +799,14 @@ dialog.dialog-vendor-dock:has(.conversation-choices) {
   margin: 0;
 }
 
+.dialog-vendor-dock .conversation-intro {
+  margin-block-end: 10px;
+}
+
+.dialog-vendor-dock .conversation-intro > p {
+  margin: 0;
+}
+
 dialog:is(.dialog-vendor-dock, .dialog-vocab-dock) .dialog-avatar {
   width: 46px;
   height: 46px;

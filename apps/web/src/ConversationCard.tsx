@@ -53,7 +53,10 @@ export function ConversationCard({
 
   if (!turn)
     return (
-      <section className="word-card conversation" aria-label={scenario.title}>
+      <section
+        className="word-card conversation conversation-intro"
+        aria-label={scenario.title}
+      >
         <h3>{scenario.title}</h3>
         <p>{scenario.contextVi}</p>
         <button
