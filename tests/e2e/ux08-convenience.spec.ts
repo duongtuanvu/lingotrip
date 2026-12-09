@@ -63,7 +63,7 @@ test("street door opens the layered convenience shop; interior door returns to t
 }) => {
   test.setTimeout(48000);
   await seed(page, "dongcheng", convenienceDeparture);
-  await page.goto("/?convenience=layered");
+  await page.goto("/");
   const canvas = stage(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   const outer = worldById.get("dongcheng")!,
@@ -114,7 +114,7 @@ test("convenience aisles are walkable and the card terminal is a physical learni
 }) => {
   test.setTimeout(48000);
   await seed(page, "convenience", { x: 4.7, y: 4.7 });
-  await page.goto("/?convenience=layered");
+  await page.goto("/");
   const canvas = stage(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(stage(page)).toHaveAttribute("data-position", "4.70,4.70");
@@ -157,4 +157,40 @@ test("convenience aisles are walkable and the card terminal is a physical learni
   await expect(
     page.getByRole("dialog", { name: "Máy thanh toán và mã QR", exact: true }),
   ).toBeVisible();
+});
+
+test("default convenience layout restores offline and keeps the explicit fallback", async ({
+  page,
+}) => {
+  test.setTimeout(55000);
+  await seed(page, "convenience", { x: 4.7, y: 4.7 });
+  const canvas = stage(page).locator("canvas");
+  await page.goto("/");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect(stage(page)).toHaveAttribute("data-position", "4.70,4.70");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await page.context().setOffline(true);
+  await page.reload();
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect(stage(page)).toHaveAttribute("data-position", "4.70,4.70");
+  await page.context().setOffline(false);
+  await page.goto("/?convenience=layered");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await page.goto("/?convenience=legacy");
+  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
+  await expect(stage(page)).toHaveAttribute("data-world", "convenience");
+  const spawn = worldById.get("convenience")!.spawn;
+  await expect(stage(page)).toHaveAttribute(
+    "data-position",
+    `${spawn.x.toFixed(2)},${spawn.y.toFixed(2)}`,
+  );
+  await expect(
+    page.getByRole("button", { name: "Hồ sơ lữ khách" }),
+  ).toContainText("An Nhiên");
 });
