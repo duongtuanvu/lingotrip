@@ -35,6 +35,10 @@ test("front-facing diagonal frames are bounded and leave other movement sectors 
       );
     assert.equal(
       frontDiagonalFrame("traveler-male", pose, { x: 3, y: 2.1 }),
+      frame.name,
+    );
+    assert.equal(
+      frontDiagonalFrame("player-moss", pose, { x: 3, y: 2.1 }),
       undefined,
     );
   }

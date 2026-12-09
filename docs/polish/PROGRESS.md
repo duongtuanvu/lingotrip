@@ -38,3 +38,5 @@
 - POLISH06-B02 · `feature/polish06-b02-support-transfer`: isolated support-transfer smoothing trial, keyboard start/stop/reversal/pause and matching touch benchmarks. Both travelers keep mode 1; mode 2 smooths the female transition only. The male trial made early recentering worse and is not enabled.
 - POLISH06-B02 verified merged: [PR #105](https://github.com/duongtuanvu/lingotrip/pull/105), main `ad90b3e19d6c38e2a96f70df4c46a4fd15faecf0`. Female early support recentering 5.43→3.07–3.08 px; no benefit for male, so male retains mode 1.
 - POLISH06-B03 · `feature/polish06-b03-female-diagonal-preview`: eight separate toward-camera diagonal poses for the default traveler; mirroring covers both downward diagonals. Horizontal side locking does not influence these poses.
+- POLISH06-B03 verified merged: [PR #106](https://github.com/duongtuanvu/lingotrip/pull/106), main `cb49428a60a22d6c44d8950a932418dbf1db7a84`.
+- POLISH06-B04 · `feature/polish06-b04-male-diagonal-preview`: complete the toward-camera diagonal pilot for the navy-beanie traveler with the same renderer, steady baseline and switch-back rules. Side lock remains horizontal only.
