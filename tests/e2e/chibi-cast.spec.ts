@@ -91,7 +91,7 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
     .click();
   await expect(stage).toHaveAttribute("data-world", "beihai");
   await expect(canvas).toHaveAttribute("data-scene", "beihai");
-  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await map.click();
   await page
     .getByRole("button", { name: "Đến khu Cố Cung", exact: true })

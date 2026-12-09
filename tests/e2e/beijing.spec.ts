@@ -17,6 +17,7 @@ async function travel(page: Page, name: string, to: string) {
       "market",
       "hutong",
       "pek-arrivals",
+      "beihai",
     ].includes(to)
       ? "layered"
       : "perspective",

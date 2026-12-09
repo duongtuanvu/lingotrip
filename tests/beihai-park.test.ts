@@ -15,7 +15,9 @@ const base = worldById.get("beihai")!,
   flag = "?beihai=layered";
 test("Beihai keeps IDs, lessons, and both authored links accessible", () => {
   assert.ok(usesLayeredBeihai(base.id, flag));
-  assert.ok(!usesLayeredBeihai(base.id, ""));
+  assert.ok(usesLayeredBeihai(base.id, ""));
+  assert.ok(!usesLayeredBeihai(base.id, "?beihai=legacy"));
+  assert.ok(!usesLayeredBeihai("palace", ""));
   assert.deepEqual(
     park.entities
       .slice(0, base.entities.length)
@@ -40,7 +42,8 @@ test("Beihai keeps IDs, lessons, and both authored links accessible", () => {
   for (const from of ["dongcheng", "palace"]) {
     const p = beihaiArrival(from, base.id, flag);
     assert.ok(p && canStand(park, p));
-    assert.equal(beihaiArrival(from, base.id, ""), undefined);
+    assert.deepEqual(beihaiArrival(from, base.id, ""), p);
+    assert.equal(beihaiArrival(from, base.id, "?beihai=legacy"), undefined);
   }
 });
 test("the physical bridge connects the island while preventing shortcuts across the water", () => {
@@ -61,6 +64,12 @@ test("the physical bridge connects the island while preventing shortcuts across 
   assert.ok(path.every((p) => canStand(park, p)));
   assert.ok(!canStand(base, island));
   assert.deepEqual(browserSavePosition(base, island, flag), island);
-  assert.deepEqual(browserSavePosition(base, island, ""), base.spawn);
+  assert.deepEqual(browserSavePosition(base, island, ""), island);
+  assert.deepEqual(
+    browserSavePosition(base, island, "?beihai=legacy"),
+    base.spawn,
+  );
+  const old = browserSavePosition(base, base.spawn, "");
+  assert.ok(old && canStand(park, old));
   assert.equal(browserSavePosition(base, { x: 99, y: 99 }, flag), null);
 });
