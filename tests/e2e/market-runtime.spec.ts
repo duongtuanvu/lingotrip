@@ -797,3 +797,42 @@ test("gives the correct directions and takes the real exit to Dongzhimen station
   await quests.click();
   await expect(local).toContainText("nhận một bưu thiếp khu phố");
 });
+
+test("reweighs an apple order to 500 grams and verifies it on the market scale", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
+  const weight = page.getByRole("region", { name: "Cân lại túi táo" });
+  async function openPoint(name: string) {
+    await nearby(page).click();
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.getByRole("dialog", { name, exact: true })).toBeVisible();
+  }
+  await quests.click();
+  await page.getByRole("button", { name: "Nhận nhiệm vụ cân lại táo" }).click();
+  await close(page);
+  await openPoint("Tôn Mỹ");
+  await expect(weight).toHaveCount(0);
+  await close(page);
+  await openPoint("Cân ở quầy tính tiền");
+  await expect(weight).toContainText("750 gam");
+  await close(page);
+  await openPoint("Tôn Mỹ");
+  await weight.getByRole("button", { name: /250 gam táo/ }).click();
+  await expect(weight).toContainText("半斤 là 250 gam");
+  await weight.getByRole("button", { name: /nửa ki-lô-gam táo/ }).click();
+  await expect(weight).toContainText("Tôn Mỹ đã cân lại");
+  await close(page);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toBeVisible();
+  await openPoint("Cân ở quầy tính tiền");
+  await expect(weight).toContainText("500 gam");
+  await close(page);
+  await quests.click();
+  await expect(
+    page.getByRole("region", { name: "Nhiệm vụ quanh đây" }),
+  ).toContainText("nhận một bưu thiếp khu phố");
+});

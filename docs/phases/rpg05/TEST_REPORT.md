@@ -59,3 +59,7 @@ Unit kiểm tra câu sai, sai điểm đến và đích là Hà Bình. Playwrigh
 ## B15 – Kiểm kê kho nhiệm vụ thật
 
 15 định nghĩa trên 5 khu và 12 cơ chế; 8 định nghĩa bắt đầu tại chợ. Unit dùng chính danh mục game: mỗi tuyến được đối chiếu ID và thưởng, thử bằng chứng sai khu hoặc lặp, khôi phục sau từng bước, và chọn theo 256 seed mỗi khu. Seed không tạo thêm tuyến; phép kiểm tra mô hình không thay cho Playwright. Mốc 100 biến thể hợp lệ tại chợ còn thiếu.
+
+## B16
+
+Unit thử đơn vị sai và điểm sai. Playwright desktop/375 px xem cân 750 gam, chọn sai nửa cân, chọn đúng nửa ki-lô-gam, tải lại, kiểm cân hiện 500 gam rồi nhận thưởng.

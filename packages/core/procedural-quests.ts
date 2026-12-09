@@ -33,6 +33,7 @@ export type QuestCandidate = CandidateBase &
     | { kind: "correct-order"; tray: string; scenario: string }
     | { kind: "decode"; note: string; puzzle: string; target: string }
     | { kind: "guide"; portal: string; puzzle: string; targetNpc: string }
+    | { kind: "reweigh"; scale: string; puzzle: string }
     | {
         kind: "return-owner";
         station: string;
@@ -429,6 +430,32 @@ export function buildQuestCatalog(
         npcId: npc.id,
       });
       instruction = `Bạn hãy hỏi ${npc.label} cách nhận ra túi giấy của người ấy, kiểm tra các túi tại ${point.label.toLocaleLowerCase("vi-VN")} rồi trả đúng túi.`;
+    } else if (
+      raw.kind === "reweigh" &&
+      actorId(raw.scale) &&
+      isKey(raw.puzzle) &&
+      resources.puzzles?.[ownerKey(world.id, npc.id)]?.includes(raw.puzzle)
+    ) {
+      const point = targets.find(
+        (entity) => entity.kind === "object" && entity.id === raw.scale,
+      );
+      if (!point?.label || !reachable(world, point)) continue;
+      objectives.push({
+        kind: "interact",
+        world: world.id,
+        entityId: point.id,
+      });
+      objectives.push({
+        kind: "answer",
+        world: world.id,
+        exerciseId: raw.puzzle,
+      });
+      objectives.push({
+        kind: "interact",
+        world: world.id,
+        entityId: point.id,
+      });
+      instruction = `Bạn hãy kiểm tra số trên ${point.label.toLocaleLowerCase("vi-VN")}, nhờ ${npc.label} cân lại khi thấy lệch, rồi xem số mới trên cân.`;
     } else if (
       raw.kind === "decode" &&
       actorId(raw.note) &&

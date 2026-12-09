@@ -31,3 +31,7 @@
 
 - B14 vào `b271327` qua PR #60: chỉ đường tới ga Đông Trực Môn.
 - B15 kiểm kê 15 tuyến, 5 khu, 12 cơ chế; chỉ 8 tuyến bắt đầu ở chợ. Chưa đạt mốc 100.
+
+- B15 vào `70c8fef` qua PR #61.
+- B16: cân ở quầy đọc 750 gam, chọn câu hỏi lại đúng 500 gam, quay lại xác minh; không làm thay đổi ví.
+- Batch kế tiếp hướng tới 100 biến thể bằng danh sách hàng sinh từ nhiều quầy, mỗi tổ hợp phải có đường chơi và mục tiêu ngôn ngữ kiểm chứng được.
