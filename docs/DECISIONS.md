@@ -6,3 +6,5 @@
 - **D04** — Chỉ dùng AI cho sản xuất asset, không gọi từ client, Worker hay gameplay; không thêm phí hoặc cấu hình bí mật khi chưa được phép.
 - **D05** — Quest, nội dung học và save phải ổn định; không khôi phục Language Quality Gate chặn CI.
 - **D06** — RPG giữ checkpoint #68 làm lịch sử; roadmap 00–L thay thế điều phối cũ. Runtime Life chưa được mở.
+
+- **D07** — Chủ dự án bỏ Phase C (MiniMax) và chuyển sang D. Dùng Blender và asset tự tạo; không yêu cầu key, không kết nối API. Theo dõi B song song; gate đồ họa và phát hành vẫn giữ nguyên.
