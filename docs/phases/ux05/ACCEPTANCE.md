@@ -17,3 +17,7 @@ Do not mark UX05 complete or enable the new renderer by default until the requir
 
 Local verification (test/documentation-only batch): four new Chromium cases passed (desktop and 375 px simulated mobile). The previous PR #78 verified the unchanged runtime with the full 110-browser, 124-Worker and D1 suites. Those full suites are not attributed to this batch.
 Typecheck, lint, format, content validation and 138 unit tests passed. Source and fixture hashes for the runtime match the verified main baseline.
+
+## UX05-B02 — weighing and order packing
+
+Four new cases passed on Chromium desktop and 375 px mobile emulation. Reweighing requires inspection of the scale (750 g), rejects the wrong expression, then represents 500 g and preserves it after reload. Seeded order tests run two distinct market seeds; reject wrong labels, persist the first result through reload, and award completion only after both products are matched and handed over at the packing desk. The 135 variants were previously geometry/reference checked, not all executed in browsers. This batch changes tests/docs only.

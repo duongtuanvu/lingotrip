@@ -22,3 +22,5 @@
 - UX04-B04: the attendant greets the player with a brief grounded gesture on opening the existing dialogue. See [batch notes](../phases/ux04/INTERACTION_POSE.md).
 - UX04-B04 [PR #78](https://github.com/duongtuanvu/lingotrip/pull/78) merged at `fe37cd1344d2b1592c711cf1fd8adc234f6ec2ce`: 138 unit / 110 browser / 124 Worker browser and D1 local passed.
 - UX05-B01: verify the live layered market's inventory and quest mechanics independently from legacy renderer coverage. See [evidence matrix](../phases/ux05/ACCEPTANCE.md). Market stays opt-in.
+- UX05-B01 [PR #79](https://github.com/duongtuanvu/lingotrip/pull/79) merged at `1b478f7fa75b705a7c873f8686cf43bc56639771`: four actual layered Chromium cases passed and 138 unit tests passed. Runtime unchanged.
+- UX05-B02: layered weighing and seeded order verification covers the running game, not only static anchors.
