@@ -142,3 +142,4 @@
 - UX06-B09: [interactive hotel-room bathroom fixtures](../phases/ux06/HOTEL_BATHROOM_FIXTURES.md) are connected to the existing safe walk/door route; 19 Node and two Chromium desktop/375 cases passed. Scoped Vietnamese local clues only; no new published-word totals.
 - UX07-B04: [Spatial minimaps for Beijing arrival and indoor routes](../phases/ux07/BEIJING_ARRIVAL_MINIMAPS.md); 10 scoped Node and 6 Chromium cases passed.
 - UX07-B05: [Spatial minimaps for Beijing outdoor routes](../phases/ux07/BEIJING_OUTDOOR_MINIMAPS.md); 10 scoped Node and 8 Chromium cases passed.
+- UX07-B06: [Spatial minimaps for London and tutorial routes](../phases/ux07/LONDON_TUTORIAL_MINIMAPS.md); 9 scoped Node and 8 Chromium cases passed.
