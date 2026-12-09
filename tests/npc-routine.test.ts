@@ -7,6 +7,7 @@ import {
   marketFloorActors,
   marketFloorSurface,
 } from "../apps/web/src/market-floor-plan.ts";
+import { layerProject } from "../apps/web/src/layered-market.ts";
 import { canStand, distance } from "../packages/core/world.ts";
 import { RuntimeEntities } from "../packages/core/runtime-entities.ts";
 import {
@@ -154,6 +155,9 @@ test("preview attendant stays in the service area and resumes the new schedule w
     marketFloorActors,
   )!;
   const view = () => registry.get(marketWalker.id)!;
+  const packing = layerProject(
+    floor.entities.find((e) => e.id === "packing-station")!,
+  );
   assert.equal(npc.activity(), "working");
   assert.equal(distance(view(), marketFloorActors.work), 0);
   assert.match(view().speech ?? "", /bàn đóng gói/);
@@ -169,6 +173,7 @@ test("preview attendant stays in the service area and resumes the new schedule w
     ]) {
       assert.ok(canStand(floor, point));
       assert.equal(marketFloorSurface(point), "service");
+      assert.ok(Math.abs(layerProject(point).x - packing.x) >= 30);
     }
     assert.equal(after.solid, false);
   }
