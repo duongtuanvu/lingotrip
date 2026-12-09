@@ -101,3 +101,5 @@
 - [PR #156](https://github.com/duongtuanvu/lingotrip/pull/156) merged at `04bf552`: all 14 maps now use their tested layered defaults. UX09-B03 adds [six offline cross-map regression cases](../phases/ux09/OFFLINE_DEFAULT_WORLDS.md), without caching API-released lessons.
 
 - [PR #157](https://github.com/duongtuanvu/lingotrip/pull/157) merged at `c1dbce7`: six offline market/Hutong, restaurant and London regression cases. UX09-B04 [aligns Phaser preload with each active renderer](../phases/ux09/LAYERED_PRELOAD.md).
+
+- [PR #158](https://github.com/duongtuanvu/lingotrip/pull/158) merged at `17dcbd8`: avoids legacy background requests in layered play. UX09-B05 adds [plain offline guidance](../phases/ux09/OFFLINE_LEARNING_MESSAGE.md) without storing stale published lessons.

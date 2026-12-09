@@ -766,6 +766,18 @@ function App({
           ? "all"
           : dialogTab;
   const spatialMarket = usesMarketFloor(w.id, window.location.search);
+  const offlineLearning = learning.state === "unavailable" && !navigator.onLine;
+  const pointLearningMessage =
+    learning.state === "loading"
+      ? "Đang kiểm tra học liệu…"
+      : (authoredMessage ??
+        (offlineLearning
+          ? spatialMarket && dialog?.id === "fruit-crate"
+            ? "Bạn đang ngoại tuyến. Hãy kết nối mạng để mở thẻ từ ở sạp trái cây."
+            : routeHint
+              ? undefined
+              : "Bạn đang ngoại tuyến. Hãy kết nối mạng để kiểm tra học liệu tại điểm này."
+          : "Điểm này hiện chỉ để khám phá."));
   const vendorDock = dialog?.id === "sun" && spatialMarket;
   const vocabularyDock =
     spatialMarket &&
@@ -1583,19 +1595,8 @@ function App({
                   ) : (
                     !word &&
                     !conversation &&
-                    !note && (
-                      <p>
-                        {learning.state === "loading"
-                          ? "Đang kiểm tra học liệu…"
-                          : spatialMarket &&
-                              dialog.id === "fruit-crate" &&
-                              learning.state === "unavailable" &&
-                              !navigator.onLine
-                            ? "Bạn đang ngoại tuyến. Hãy kết nối mạng để mở thẻ từ ở sạp trái cây."
-                            : (authoredMessage ??
-                              "Điểm này hiện chỉ để khám phá.")}
-                      </p>
-                    )
+                    !note &&
+                    pointLearningMessage && <p>{pointLearningMessage}</p>
                   )}
                 </>
               )}
