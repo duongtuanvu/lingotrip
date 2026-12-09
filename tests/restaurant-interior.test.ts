@@ -8,11 +8,12 @@ import {
   restaurantThreshold,
   usesLayeredRestaurant,
 } from "../apps/web/src/restaurant-interior.ts";
+import { browserSavePosition } from "../apps/web/src/save.ts";
 import { worldById } from "../packages/core/content.ts";
 import { canStand, distance, route } from "../packages/core/world.ts";
 
 test("restaurant preview retains the two paired portal IDs and keeps all labeled points reachable", () => {
-  const preview = "?interior=restaurant";
+  const preview = "";
   const base = worldById.get("restaurant")!;
   const hutong = worldById.get("hutong")!;
   const dining = restaurantInterior(base);
@@ -25,7 +26,7 @@ test("restaurant preview retains the two paired portal IDs and keeps all labeled
   assert.equal(base.entities.find((e) => e.id === "hot-food-display")?.x, 4.7);
   assert.ok(usesLayeredRestaurant(dining.id, preview));
   assert.ok(!usesLayeredRestaurant(hutong.id, preview));
-  assert.ok(!usesLayeredRestaurant(dining.id, ""));
+  assert.ok(!usesLayeredRestaurant(dining.id, "?restaurant=legacy"));
   assert.ok(isRestaurantDoor(hutong.id, "dine", preview));
   assert.ok(!isRestaurantDoor(hutong.id, "marketside", preview));
   const inAt = restaurantArrival("hutong", "dine", "restaurant", preview)!;
@@ -50,7 +51,7 @@ test("restaurant preview retains the two paired portal IDs and keeps all labeled
     assert.ok(distance(stop, point) < 0.18, e.id);
   }
   assert.equal(
-    restaurantArrival("hutong", "dine", "restaurant", ""),
+    restaurantArrival("hutong", "dine", "restaurant", "?restaurant=legacy"),
     undefined,
   );
 });
@@ -93,4 +94,22 @@ test("restaurant furnishings contact the physical wall without blocking circulat
   }
   for (let y = 2; y <= 9.5; y += 0.25)
     assert.ok(canStand(w, { x: 5.85, y }), y.toString());
+});
+
+test("restaurant recoveries preserve saved positions that are valid only on the active floor", () => {
+  const w = worldById.get("restaurant")!,
+    layer = restaurantInterior(w);
+  const old = { x: 0.55, y: 0.55 },
+    current = { x: 3.85, y: 3.85 };
+  assert.ok(canStand(w, old));
+  assert.ok(!canStand(layer, old));
+  assert.ok(!canStand(w, current));
+  assert.ok(canStand(layer, current));
+  assert.deepEqual(browserSavePosition(w, current, ""), current);
+  assert.deepEqual(
+    browserSavePosition(w, current, "?restaurant=legacy"),
+    w.spawn,
+  );
+  assert.ok(canStand(layer, browserSavePosition(w, old, "")!));
+  assert.equal(browserSavePosition(w, { x: 50, y: 50 }, ""), null);
 });

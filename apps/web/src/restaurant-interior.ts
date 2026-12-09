@@ -65,7 +65,7 @@ export const restaurantServiceAt = (id: string) =>
         : undefined;
 
 export const restaurantPreview = (search: string) =>
-  new URLSearchParams(search).get("interior") === "restaurant";
+  new URLSearchParams(search).get("restaurant") !== "legacy";
 
 export function usesLayeredRestaurant(world: string, search: string) {
   return world === "restaurant" && restaurantPreview(search);

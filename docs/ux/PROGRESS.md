@@ -55,3 +55,5 @@
 - [PR #127](https://github.com/duongtuanvu/lingotrip/pull/127) merged at `b677da6`: modern HUD defaults on all 14 maps (48 Chromium cases across desktop and 375px). UX06-B05 covers the approved hotel's default route and local save recovery; see [default hotel and save compatibility](../phases/ux06/HOTEL_DEFAULT.md).
 
 - [PR #128](https://github.com/duongtuanvu/lingotrip/pull/128) merged at `2c63fe9`: approved hotel is the default and preserves progress when changing indoor renderers. UX08-B01 applies the shared floor projection to the opt-in restaurant; see [restaurant layout](../phases/ux06/RESTAURANT_GROUNDED.md).
+
+- [PR #129](https://github.com/duongtuanvu/lingotrip/pull/129) merged at `c284cc1` with the preview renderer, verified wrong-meal quest and PC/mobile evidence. UX08-B02 makes the restaurant default and preserves local saves; see [default restaurant](../phases/ux06/RESTAURANT_DEFAULT.md).
