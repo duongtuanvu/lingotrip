@@ -4,3 +4,5 @@
 - POLISH01–10: not implemented by this batch. Follow [next action](NEXT_ACTION.md).
 - POLISH00 verified merged: [PR #88](https://github.com/duongtuanvu/lingotrip/pull/88), main `37e10eb52acac09c0f5ef71eea8ed7ea04de7296`.
 - POLISH01 · Branch `feature/polish01-market-art-direction`: visual specification and original [aisle reference](../phases/polish01/evidence/market-aisle-concept.webp). No rendering, navigation, or art in the running game was replaced in this batch.
+- POLISH01 verified merged: [PR #89](https://github.com/duongtuanvu/lingotrip/pull/89), main `09dfa2c25b9ff49973244a6ccbd215f68acb2ca8`.
+- POLISH02-B01 · Branch `feature/polish02-b01-market-floor-plan`: a 22 × 17 candidate with two aisles and cross-links, working/service zones, 15 stable legacy entity IDs, and actual path tests for all 135 existing order variants. Geometry isn't selected by the running scene yet.

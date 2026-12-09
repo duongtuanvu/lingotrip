@@ -1,0 +1,103 @@
+import type {
+  Entity,
+  NavigationRect,
+  Point,
+  World,
+} from "../../../packages/core/world.ts";
+import { spatialNavigation } from "./market-navigation.ts";
+
+/** POLISH02 workspace geometry. Not yet selected by the live scene. */
+export const marketFloor = Object.freeze({
+  width: 22,
+  height: 17,
+  entry: { x: 2.75, y: 9.75 },
+  mainAisle: { left: 1.5, top: 8.75, right: 20.5, bottom: 11.75 },
+  northAisle: { left: 3.5, top: 3.25, right: 19, bottom: 5.75 },
+  westLink: { left: 2.75, top: 4.5, right: 5.25, bottom: 10.75 },
+  eastLink: { left: 17.75, top: 4.5, right: 20.25, bottom: 10.75 },
+  service: { left: 12.25, top: 12.75, right: 20.25, bottom: 15.75 },
+  neighborhoodEdge: { left: 0, top: 0, right: 22, bottom: 2 },
+} satisfies Record<string, number | Point | NavigationRect>);
+
+const placements = {
+  produce1: { x: 6.75, y: 7.25 },
+  produce2: { x: 15.25, y: 7.25 },
+  sun: { x: 7.75, y: 5.75 },
+  "produce-sign": { x: 2.25, y: 8.25 },
+  "back-hutong": { x: 1.75, y: 9.75 },
+  "fruit-crate": { x: 6.75, y: 8.25 },
+  "vegetable-crate": { x: 11.75, y: 8.25 },
+  "greens-shelf": { x: 15.25, y: 8.25 },
+  "dry-goods": { x: 7.75, y: 2.75 },
+  aromatics: { x: 12.75, y: 2.75 },
+  "flour-and-corn": { x: 17.25, y: 2.75 },
+  "seasonal-fruit": { x: 5.75, y: 12.75 },
+  "fruit-sample": { x: 8.75, y: 12.75 },
+  "market-scale": { x: 13.75, y: 12.75 },
+  "packing-station": { x: 17.25, y: 12.75 },
+} satisfies Record<string, Point>;
+
+/** Stable placeholders are geometry only; POLISH03 adds the matching sprites. */
+const serviceFixtures: Entity[] = [
+  { id: "market-storage-west", kind: "building", x: 14.75, y: 15.75 },
+  { id: "market-storage-east", kind: "building", x: 18.75, y: 15.75 },
+  { id: "market-west-planter", kind: "tree", x: 2.25, y: 13.75 },
+];
+const footprints = {
+  produce1: { halfX: 1.05, halfY: 0.55 },
+  produce2: { halfX: 1.05, halfY: 0.55 },
+  "market-storage-west": { halfX: 1.15, halfY: 0.55 },
+  "market-storage-east": { halfX: 1.15, halfY: 0.55 },
+};
+
+const playable: NavigationRect = {
+  left: 1,
+  top: 2.25,
+  right: marketFloor.width - 1,
+  bottom: marketFloor.height - 0.5,
+};
+const inside = ({ x, y }: Point, r: NavigationRect) =>
+  x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+export function marketFloorSurface(at: Point) {
+  if (
+    [
+      marketFloor.mainAisle,
+      marketFloor.northAisle,
+      marketFloor.westLink,
+      marketFloor.eastLink,
+    ].some((r) => inside(at, r))
+  )
+    return "aisle";
+  if (inside(at, marketFloor.service)) return "service";
+  return inside(at, playable) ? "stall" : "neighborhood";
+}
+
+export function designMarketFloor(base: World): World {
+  if (base.id !== "market") return base;
+  const { width, height, entry } = marketFloor;
+  return spatialNavigation(
+    {
+      ...base,
+      width,
+      height,
+      spawn: { ...entry },
+      tiles: Array.from({ length: width * height }, (_, i) =>
+        marketFloorSurface({
+          x: (i % width) + 0.5,
+          y: Math.floor(i / width) + 0.5,
+        }) === "neighborhood"
+          ? 1
+          : 2,
+      ),
+      entities: [
+        ...base.entities.map((e) => ({
+          ...e,
+          ...placements[e.id as keyof typeof placements],
+        })),
+        ...serviceFixtures.map((e) => ({ ...e })),
+      ],
+    },
+    [playable],
+    footprints,
+  );
+}
