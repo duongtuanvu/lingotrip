@@ -107,3 +107,5 @@
 - [PR #162](https://github.com/duongtuanvu/lingotrip/pull/162) merged at `101d880`: WebKit host dependencies documented without a Safari PASS claim. UX09-B08 fixes [mixed PWA update revisions](../phases/ux09/PWA_CACHE_UPDATE.md).
 
 - [PR #164](https://github.com/duongtuanvu/lingotrip/pull/164) merged at `21d8085`: Tôn Mỹ choices fit on narrow touch and desktop. UX09-B06 records [the raw and targeted post-migration regression](../phases/ux09/POST_MIGRATION_REGRESSION.md) and keeps live lesson tests in the Worker suite.
+
+- [PR #166](https://github.com/duongtuanvu/lingotrip/pull/166) merged at `dbef6d6`: repeated scene transitions keep a single canvas; heap trend needs attribution. UX09-B13 places the [primary market conversation action](../phases/ux09/MARKET_CONVERSATION_START.md) above secondary activities.

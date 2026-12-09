@@ -779,6 +779,22 @@ function App({
               : "Bạn đang ngoại tuyến. Hãy kết nối mạng để kiểm tra học liệu tại điểm này."
           : "Điểm này hiện chỉ để khám phá."));
   const vendorDock = dialog?.id === "sun" && spatialMarket;
+  const conversationCard =
+    dialog &&
+    conversation &&
+    (activeDialogTab === "all" || activeDialogTab === "talk") ? (
+      <ConversationCard
+        key={conversation.id + ":" + attempt}
+        scenario={conversation}
+        npcLabel={dialog.role || "Nhân viên"}
+        locale={experience.locale}
+        onComplete={creditQuest}
+        onQuest={() => {
+          close();
+          setPanel("quests");
+        }}
+      />
+    ) : null;
   const vocabularyDock =
     spatialMarket &&
     dialog?.id === "fruit-crate" &&
@@ -1164,6 +1180,9 @@ function App({
                 <Icon name="close" />
               </button>
             </div>
+            {/* The dock opens on the authored conversation; shop and other
+                activities remain below it in the same scroll container. */}
+            {vendorDock && conversationCard}
             {routeHint && (
               <section className="word-card" aria-label="Chỉ dẫn nhiệm vụ">
                 <p>{routeHint}</p>
@@ -1549,19 +1568,7 @@ function App({
               {(activeDialogTab === "all" || activeDialogTab === "talk") && (
                 <>
                   {note && <p className="world-clue">{note}</p>}
-                  {conversation && (
-                    <ConversationCard
-                      key={conversation.id + ":" + attempt}
-                      scenario={conversation}
-                      npcLabel={dialog.role || "Nhân viên"}
-                      locale={experience.locale}
-                      onComplete={creditQuest}
-                      onQuest={() => {
-                        close();
-                        setPanel("quests");
-                      }}
-                    />
-                  )}
+                  {!vendorDock && conversationCard}
                   {releasedDialogue ? (
                     <div className="word-card">
                       <header>
