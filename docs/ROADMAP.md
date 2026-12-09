@@ -5,8 +5,8 @@
 | 00 | — | Nguồn tài liệu chính duy nhất, chuyển tài liệu cũ thành tham chiếu; không xóa lịch sử. |
 | A | 00 | Đối chiếu source/PR/nhánh, bản đồ đang dùng, save và trạng thái kiểm thử với main đã xác minh. |
 | B | A | RC 2.5D: build/type/lint/format/content, Node, Chromium, Worker, WebKit, tài nguyên offline và D1 local. Production được đánh giá riêng. |
-| C | B engineering | Xác minh MiniMax, quyền/chi phí/đầu ra; tích hợp và thử asset có quyền nếu khả thi; pipeline trung lập phục vụ Phaser dù nhà cung cấp bị chặn. |
-| D | C (chuẩn pipeline) | Art Bible và ba hướng đồng đề tài: Soft Cozy Modern / Premium Modern Chibi / Stylized Urban Life; nam/nữ/NPC, môi trường đương đại, animation có chân chạm sàn. |
+| C | — | **SKIPPED** theo quyết định người dùng: bỏ MiniMax, không xin key/không gọi dịch vụ. |
+| D | A; B đang kiểm thử song song | Art Bible và ba hướng đồng đề tài: Soft Cozy Modern / Premium Modern Chibi / Stylized Urban Life; nam/nữ/NPC, môi trường đương đại, animation có chân chạm sàn. |
 | E1 | D | Visual Design Lab độc lập: Character Studio, Modern Street, Apartment, Workplace, Store & Café, Lighting & Camera. Link chơi được, ảnh/video thật và số đo ban đầu; yêu cầu Gate 1. |
 | E2 | Gate 1 | Pilot opt-in trên một khu có NPC, đồ vật, hội thoại, quest, học liệu, cửa, save/reload; so sánh art cũ/mới, giữ ID và dữ liệu; yêu cầu Gate 2. |
 | E3 | Gate 2 **và** Gate 3 | Migrate từng khu, có fallback, cache/asset registry và test quest/save/navigation. Không đồng nghĩa deploy. |
@@ -18,4 +18,4 @@
 | K | J | Mở rộng quốc gia với nội dung, bối cảnh và văn hóa riêng, không chỉ thay texture. |
 | L | Các phần liên quan | Tối ưu trình duyệt và thiết bị thật, production checklist và quyền phát hành riêng. |
 
-F–L là định hướng dài hạn. Chỉ thiết kế, không xây runtime trước các phase và gate đồ họa. Những điều kiện nghiệm thu thiết bị thật của B không chặn C/D/E1 khi B engineering đã đạt.
+F–L là định hướng dài hạn. Chỉ thiết kế, không xây runtime trước các phase và gate đồ họa. Phase D tiếp tục trong lúc RC kỹ thuật B đang chạy. Thiết bị thật vẫn là điều kiện phát hành, không chặn thiết kế hoặc preview độc lập.

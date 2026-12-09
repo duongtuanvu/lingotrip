@@ -4,7 +4,7 @@ LingoTrip là **Life Simulation RPG & Language Learning**. Người chơi tự c
 
 ## Kiến trúc và nguyên tắc
 
-Giữ React/TypeScript, Phaser 2.5D nhiều lớp và một hệ tọa độ; hình học chi phối di chuyển, va chạm, điểm tương tác, che khuất và camera. Tái sử dụng world/registry, quest, event, NPC, inventory, conversation, learning, SRS, profile/save; giữ ID và làm migration rõ ràng nếu buộc đổi schema. Giữ Cloudflare Worker/D1/PWA, local-first; không giả định có R2. MiniMax nếu dùng chỉ thuộc sản xuất asset; không gọi lúc chơi. Không đổi engine tự động.
+Giữ React/TypeScript, Phaser 2.5D nhiều lớp và một hệ tọa độ; hình học chi phối di chuyển, va chạm, điểm tương tác, che khuất và camera. Tái sử dụng world/registry, quest, event, NPC, inventory, conversation, learning, SRS, profile/save; giữ ID và làm migration rõ ràng nếu buộc đổi schema. Giữ Cloudflare Worker/D1/PWA, local-first; không giả định có R2. Phase C (MiniMax) đã bỏ theo quyết định của chủ dự án. Phase D dùng Blender và asset gốc, không yêu cầu API key hoặc gọi dịch vụ lúc chơi. Không đổi engine tự động.
 
 Đồ họa Modern Soft Chibi cho nhân vật trưởng thành, đô thị thế kỷ 20–21, đồ vật nhận dạng được, chân và nội thất bám sàn, ánh sáng và bóng tiếp xúc đồng nhất. Thử độc lập trước; giữ gameplay mặc định. Nội dung học phải tự nhiên, đủ ngữ cảnh/chủ-vị/danh từ/đơn vị khi cần; không khôi phục Language Quality Gate chặn CI.
 
