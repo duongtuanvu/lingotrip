@@ -48,3 +48,31 @@ export function marketGreetingFrame(elapsedMs: number) {
   if (elapsedMs < 700) return 2;
   return undefined;
 }
+
+export const marketPackingAtlas = {
+  key: "market-attendant-packing-v1",
+  url: "/art/chibi/market-attendant-packing-v1.webp",
+  width: 448,
+  height: 240,
+} as const;
+
+export function ensureMarketPackingFrames(scene: Phaser.Scene) {
+  const { key, width, height } = marketPackingAtlas;
+  if (!scene.textures.exists(key)) return false;
+  const texture = scene.textures.get(key);
+  if (texture.has("0")) return true;
+  const image = texture.getSourceImage();
+  if (image.width !== width || image.height !== height) return false;
+  for (let frame = 0; frame < 4; frame++)
+    texture.add(String(frame), 0, frame * 112, 0, 112, height);
+  return true;
+}
+
+export function marketPackingFrame(elapsedMs?: number) {
+  if (elapsedMs === undefined || !Number.isFinite(elapsedMs) || elapsedMs < 0)
+    return;
+  if (elapsedMs < 450) return 0;
+  if (elapsedMs < 1050) return 1;
+  if (elapsedMs < 1650) return 2;
+  return 3;
+}

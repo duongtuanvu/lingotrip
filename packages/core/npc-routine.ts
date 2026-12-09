@@ -125,6 +125,8 @@ export function npcRoutine(
   }
   return {
     view,
+    workElapsed: () =>
+      helping === 0 && clock < spec.workMs ? clock : undefined,
     snapshot: () => ({
       version: 1,
       signature,

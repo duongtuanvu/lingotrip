@@ -4,7 +4,11 @@ import type { RuntimeEntity } from "../../../packages/core/runtime-entities.ts";
 import type { Point } from "../../../packages/core/world.ts";
 import { paintedShadow } from "./art-direction.ts";
 import { advanceWalk, idleWalk } from "./chibi-walk.ts";
-import { marketGreetingAtlas, marketNpcWalkAtlas } from "./npc-walk-art.ts";
+import {
+  marketGreetingAtlas,
+  marketNpcWalkAtlas,
+  marketPackingAtlas,
+} from "./npc-walk-art.ts";
 import { applyClay, type sceneFrames } from "./scene-sprites.ts";
 import { spriteBodyOpaque, type WorldHit } from "./world-hit.ts";
 
@@ -99,6 +103,7 @@ export function renderRuntimeEntity(
       moving = false,
       quiet = false,
       gesture?: number,
+      packing?: number,
     ) {
       if (walk) {
         pose = advanceWalk(
@@ -118,6 +123,15 @@ export function renderRuntimeEntity(
             sprite
               .setTexture(greeting.key, gestureKey)
               .setOrigin(0.5, 0.98)
+              .setScale(78 / sprite.frame.realHeight);
+          sprite.setFlipX(false);
+          frameName = id;
+        } else if (packing !== undefined) {
+          const id = "pack:" + packing;
+          if (frameName !== id)
+            sprite
+              .setTexture(marketPackingAtlas.key, String(packing))
+              .setOrigin(0.5, 0.989)
               .setScale(78 / sprite.frame.realHeight);
           sprite.setFlipX(false);
           frameName = id;
