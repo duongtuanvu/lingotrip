@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="128" viewBox="0 0 100 128">
+<title>Thang máy cửa thép</title>
+
+<defs><linearGradient id="metal" x2="1" y2="0"><stop stop-color="#8c9eae"/><stop offset=".45" stop-color="#d9e1e8"/><stop offset=".52" stop-color="#778f9f"/><stop offset="1" stop-color="#ccdbe4"/></linearGradient></defs>
+<path d="M7 19 74 8l18 11-67 13z" fill="#cbd6de"/><path d="m74 8 18 11v97l-18 6z" fill="#586c7d"/>
+<path d="M7 19 74 8v112L7 126z" fill="#526b81" stroke="#384f63" stroke-width="2"/>
+<path d="M14 43 65 36v79l-51 5z" fill="#dce5ed"/><path d="m17 46 45-6v72l-45 4z" fill="url(#metal)"/>
+<path d="M40 43v72" stroke="#3f5565" stroke-width="1.8"/><path d="M28 23 49 20v11l-21 3z" fill="#20394d"/>
+<path d="m34 29 3-4 3 3" stroke="#74e3d6" stroke-width="1.6" fill="none"/>
+<path d="m69 72 9-2v23l-9 2z" fill="#223e53"/><circle cx="73" cy="77" r="2" fill="#75eadc"/><circle cx="73" cy="86" r="2" fill="#c4d6e2"/>
+<path d="m10 121 63-6 16 3-61 9z" fill="#a8bfcc"/>
+
+</svg>

@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { hotelThreshold } from "../../apps/web/src/hotel-interior.ts";
+import {
+  hotelThreshold,
+  hotelInterior,
+} from "../../apps/web/src/hotel-interior.ts";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
 import {
   surfaceCamera,
@@ -38,6 +41,13 @@ test("the opt-in lobby is entered through the street door and persists independe
     surface,
     surfaceProject(initial.position, street, surface).x,
   );
+  const out = process.env.LINGOTRIP_HOTEL_EVIDENCE;
+  if (out)
+    await page.screenshot({
+      path: `${out}/${isMobile ? "375" : "desktop"}-tower.jpg`,
+      type: "jpeg",
+      quality: 76,
+    });
   const entry = surfaceProject(
     street.entities.find((e) => e.id === "to-hotel")!,
     street,
@@ -53,15 +63,41 @@ test("the opt-in lobby is entered through the street door and persists independe
   await expect(scene).toHaveAttribute("data-world", "hotel");
   await expect(scene).toHaveAttribute("data-position", "4.55,9.25");
   await expect(canvas).toHaveAttribute("data-market-actor-feet", /^[12]$/);
-  const out = process.env.LINGOTRIP_HOTEL_EVIDENCE;
+  await page.reload();
+  await expect(scene).toHaveAttribute("data-position", "4.55,9.25");
+  await expect(canvas).toHaveAttribute("data-market-actor-feet", /^[12]$/);
   if (out)
     await page.screenshot({
       path: `${out}/${isMobile ? "375" : "desktop"}-lobby.jpg`,
       type: "jpeg",
       quality: 76,
     });
-  await page.reload();
-  await expect(scene).toHaveAttribute("data-position", "4.55,9.25");
+  const beforeBounds = (await canvas.boundingBox())!;
+  const lobby = hotelInterior(worldById.get("hotel")!);
+  const lift = layerProject(
+    lobby.entities.find((e) => e.id === "floor-directory")!,
+  );
+  const center = async (name: string) =>
+    Number(await canvas.getAttribute("data-camera-" + name));
+  const z = await center("zoom");
+  await tap(
+    beforeBounds.x +
+      beforeBounds.width / 2 +
+      (lift.x - (await center("x"))) * z,
+    beforeBounds.y +
+      beforeBounds.height / 2 +
+      (lift.y - 40 - (await center("y"))) * z,
+  );
+  await expect(
+    page.getByRole("dialog", { name: "Bảng chỉ dẫn các tầng", exact: true }),
+  ).toBeVisible();
+  if (out)
+    await page.screenshot({
+      path: `${out}/${isMobile ? "375" : "desktop"}-lift.jpg`,
+      type: "jpeg",
+      quality: 76,
+    });
+  await page.getByRole("button", { name: "Đóng", exact: true }).click();
   await page
     .getByRole("button", { name: "Tương tác quanh đây", exact: true })
     .click();

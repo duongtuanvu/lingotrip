@@ -9,3 +9,12 @@ The user identified floating shoes and dated UI on the previous screenshots. The
 - Build, typecheck, lint and 174 Node tests passed; the hotel invariant covers every labeled position and the threshold, checks original IDs, and blocks standing inside the reception desk.
 - Six Chromium cases passed on desktop and 375px emulation with local Worker/D1: hotel entry, reception dialog, return and reload; restaurant door regression; optional HUD, readable controls and nearby-list access. No WebKit or physical device evidence, and no deployments.
 - Real screenshots: [desktop lobby](evidence/desktop-hotel-lobby-modern.jpg), [375px lobby](evidence/375-hotel-lobby-modern.jpg), [375px market HUD](evidence/375-market-hud-modern.jpg). Review the preview before considering global UI changes.
+
+## Follow-up · recognizable modern architecture and objects
+
+The revised preview separates the glass tower façade from the clickable street doorway. Inside, the original learning targets now render as their actual objects rather than repeated information stands: brushed-metal elevator doors, fabric sofa, separate chair, reception desk and accessories, washbasin, and linen storage. A cool stone floor, runner, and ground-contact shadows tie these props to the same projection and walkable geometry. The existing interactable IDs and save schema are unchanged.
+
+Clicking or tapping the elevator doors opens the existing floor-directory lesson. Elevator travel to other floors, guest rooms, and default rollout are not part of this preview.
+
+- Revised build, typecheck, lint, 174 unit cases and six local Chromium cases passed (desktop and 375px emulator). The hotel test taps the actual elevator doors on both viewports and verifies the lesson opens. The earlier mobile reload failure did not reproduce after rebuilding before the entire suite.
+- Revised gameplay evidence: [desktop](evidence/desktop-hotel-physical.jpg), [375px emulation](evidence/375-hotel-physical.jpg). The exterior still uses the legacy street composition; the tower and lobby elevator still need architectural integration and a visual review. Physical mobile and WebKit remain unverified.
