@@ -1,5 +1,7 @@
-# Next eligible batch
+# Next eligible batches
 
-Phase B / UX06-B04: audit Dongcheng's existing `to-hotel` and the hotel's `leave-lobby`, then build an opt-in layered lobby with a physical entrance, anchored reception and traversable routes. Retain IDs, default behavior and saves. Verify direct click/touch, correct indoor/outdoor landing, reload and reception conversation. Add guest-room spaces only after the lobby is verified; do not claim the entire hotel completed from a lobby pilot.
+1. UX07-B01 releases the approved HUD across all maps; legacy renderer and optional `?hud=legacy` remain available. The hotel lobby approved after the wall-aligned revision is the reference for the remaining map layouts. The HUD rollout does not change map geometry.
+2. Verify hotel default rollout: check legacy save positions, direct entry/exit, offline asset availability and reception/lift interactions before changing defaults. Preserve the perspective fallback.
+3. Finish the restaurant and station transitions and migrate map geometry independently (see [migration plan](MIGRATION_PLAN.md)). Reuse projected assets, real wall/floor anchors and clear aisles without copying the hotel's layout or changing stable IDs. Check every map on desktop and mobile before marking its migration complete.
 
-The restaurant wall and threshold now have [local evidence](../phases/ux06/RESTAURANT_CUTAWAY.md). Save broader migration for the appropriate UX gates in the [Phase A baseline](2D_COMPLETION_BASELINE.md). Physical-phone testing, WebKit and sustained performance remain open. No new art integration, runtime Life Simulation or RPG resume; RPG remains at #68.
+Physical-device testing, WebKit and sustained performance remain open. No Life Simulation runtime; RPG stays paused at #68.

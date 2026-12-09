@@ -772,7 +772,7 @@ function App({
       : undefined;
   const isWideDialog = !!dialog || (panel !== null && widePanels.has(panel));
   const modernHud =
-    new URLSearchParams(window.location.search).get("hud") === "modern";
+    new URLSearchParams(window.location.search).get("hud") !== "legacy";
 
   return (
     <main

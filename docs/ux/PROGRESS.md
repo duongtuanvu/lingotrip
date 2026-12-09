@@ -49,3 +49,5 @@
 - Phase B / UX06-B03: the restaurant preview now connects the open hallway doorway to the front cutaway wall and navigation threshold, preserving exit IDs and save landings. [Implementation and evidence](../phases/ux06/RESTAURANT_CUTAWAY.md). Hotel and station are still legacy and need separate interior pilots.
 
 - UX06-B04 candidate: opt-in hotel lobby with a modern glass tower, clearly separated lounge, check-in and service areas, wall-aligned, floor-projected furniture, one player avatar, a receptionist bell and a clear central aisle; matching indoor foot shadows and a separate modern HUD preview. See [test report and screenshots](../phases/ux06/HOTEL_LOBBY.md). Do not count as hotel rooms, UX07 completion, or global visual rollout.
+
+- Approved wall-aligned hotel lobby revision merged in [PR #126](https://github.com/duongtuanvu/lingotrip/pull/126) at `15bf585`. UX07-B01 applies its HUD to all 14 existing areas. This changes the screen chrome, not the underlying map renderer or quest layout. See [shared HUD](../phases/ux07/SHARED_HUD.md).

@@ -73,8 +73,8 @@ test("profile and accessibility settings persist without any horizontal overflow
   await page.getByRole("button", { name: "Đóng", exact: true }).click();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Chào, An Nhiên." }),
-  ).toBeVisible();
+    page.getByRole("button", { name: "Hồ sơ lữ khách" }),
+  ).toContainText("An Nhiên");
   await page.getByRole("button", { name: "Cài đặt" }).click();
   await expect(
     page.getByRole("checkbox", { name: "Giảm chuyển động" }),

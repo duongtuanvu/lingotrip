@@ -31,7 +31,7 @@ test("the gameplay toolbar and conversation stay reachable on narrow screens", a
   for (const size of widths) {
     await page.setViewportSize(size);
     await expect(canvas).toHaveAttribute("data-renderer", "perspective");
-    await expect(primary).toHaveText("Tương tác");
+    await expect(primary).toHaveText("Quanh đây");
     await expect(primary).toBeEnabled();
     const box = await primary.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
