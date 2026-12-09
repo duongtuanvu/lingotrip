@@ -36,3 +36,5 @@
 - UX05-B06: consolidated browser and visual audit; expanded layered dialogue, cross-map delivery, resident search and postpone coverage.
 - UX05-B06 [PR #84](https://github.com/duongtuanvu/lingotrip/pull/84) merged at `73325c5410d4f6274de3faa5909dbacebe271597`: eight browser cases plus the consolidated 38-case run on #83, and a visual audit. Runtime unchanged.
 - UX05-B07: Tiểu Hà has a distinct fruit-packing outfit and matching dialogue portrait in the layered preview; Lâm An keeps her attendant outfit.
+- UX05-B07 [PR #85](https://github.com/duongtuanvu/lingotrip/pull/85) merged at `17b216c7d19b01643d2552a046f3f1031515403e`: new distinct Tiểu Hà artwork; 139 unit, 140 browser, 124 Worker and D1 local passed.
+- UX06-B01: pilot a traversable restaurant door and a geometric interior with both arrival points safely anchored. See [interior pilot](../phases/ux06/RESTAURANT_DOORS.md).

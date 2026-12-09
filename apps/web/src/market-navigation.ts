@@ -10,10 +10,18 @@ import {
 
 export function marketNavigation(base: World): World {
   if (base.id !== "market") return base;
+  return spatialNavigation(base, layout.walkable, layout.footprints);
+}
+
+export function spatialNavigation(
+  base: World,
+  walkable: readonly NavigationRect[],
+  sizes: Record<string, { halfX: number; halfY: number }>,
+): World {
   const footprints: Record<string, NavigationRect> = Object.create(null);
-  for (const [id, size] of Object.entries(layout.footprints)) {
+  for (const [id, size] of Object.entries(sizes)) {
     const item = base.entities.find((entity) => entity.id === id);
-    if (!item) throw new Error("Market footprint has no entity: " + id);
+    if (!item) throw new Error("Navigation footprint has no entity: " + id);
     footprints[id] = {
       left: item.x - size.halfX,
       top: item.y - size.halfY,
@@ -24,7 +32,7 @@ export function marketNavigation(base: World): World {
   const world = {
     ...base,
     navigation: {
-      walkable: layout.walkable,
+      walkable,
       footprints,
       approaches: Object.create(null) as Record<string, Point>,
     },
