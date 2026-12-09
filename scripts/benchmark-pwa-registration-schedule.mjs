@@ -68,7 +68,7 @@ for (const entry of await readdir(root, {
   });
 }
 const manifest =
-  /^const CACHE="(lingotrip-[a-f0-9]+)", FILES=(\[[^\n]+\]);/u.exec(
+  /^const CACHE="(lingotrip-(?:v2-)?[a-f0-9]+)", FILES=(\[[^\n]+\]);/u.exec(
     assets.get("/sw.js")?.payload.toString("utf8") ?? "",
   );
 assert(manifest, "Generated package Service Worker not present");

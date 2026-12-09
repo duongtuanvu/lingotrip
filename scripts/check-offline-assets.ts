@@ -51,9 +51,8 @@ async function filenames(root: string) {
   );
 }
 const sw = await readFile(dist + "/sw.js", "utf8");
-const header = /^const CACHE="lingotrip-[a-f0-9]+", FILES=(\[[^\n]*\]);/u.exec(
-  sw,
-);
+const header =
+  /^const CACHE="lingotrip-(?:v2-)?[a-f0-9]+", FILES=(\[[^\n]*\]);/u.exec(sw);
 assert.ok(header, "Run npm run build to generate the offline worker");
 const paths: string[] = JSON.parse(header[1]);
 const precache = new Set(paths);
