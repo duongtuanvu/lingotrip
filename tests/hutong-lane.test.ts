@@ -15,7 +15,8 @@ const base = worldById.get("hutong")!,
   flag = "?hutong=layered";
 test("Hutong preserves authored targets, portal links and physical access for all quest anchors", () => {
   assert.ok(usesLayeredHutong("hutong", flag));
-  assert.ok(!usesLayeredHutong("hutong", ""));
+  assert.ok(usesLayeredHutong("hutong", ""));
+  assert.ok(!usesLayeredHutong("hutong", "?hutong=legacy"));
   assert.deepEqual(
     lane.entities
       .slice(0, base.entities.length)
@@ -52,7 +53,8 @@ test("Hutong preserves authored targets, portal links and physical access for al
   for (const from of ["dongcheng", "market", "restaurant"]) {
     const p = hutongArrival(from, "hutong", flag);
     assert.ok(p && canStand(lane, p), from);
-    assert.equal(hutongArrival(from, "hutong", ""), undefined);
+    assert.deepEqual(hutongArrival(from, "hutong", ""), p);
+    assert.equal(hutongArrival(from, "hutong", "?hutong=legacy"), undefined);
   }
 });
 test("Hutong retains layered-only saves and recovers safely in legacy mode", () => {
@@ -60,7 +62,7 @@ test("Hutong retains layered-only saves and recovers safely in legacy mode", () 
   assert.ok(canStand(lane, saved));
   assert.ok(!canStand(base, saved));
   assert.deepEqual(browserSavePosition(base, saved, flag), saved);
-  assert.deepEqual(browserSavePosition(base, saved, ""), base.spawn);
+  assert.deepEqual(browserSavePosition(base, saved, "?hutong=legacy"), base.spawn);
   const recovered = browserSavePosition(
     base,
     lane.entities.find((e) => e.id === "court")!,
@@ -68,4 +70,21 @@ test("Hutong retains layered-only saves and recovers safely in legacy mode", () 
   );
   assert.ok(recovered && canStand(lane, recovered));
   assert.equal(browserSavePosition(base, { x: 99, y: 99 }, flag), null);
+});
+
+test("default lane recovers blocked legacy saves, retaining positions of the expanded layer", () => {
+  const base = worldById.get("hutong")!,
+    map = hutongLane(base);
+  const old = { x: 1.65, y: 3.3 },
+    current = { x: 2.75, y: 3.3 };
+  assert.ok(canStand(base, old));
+  assert.ok(!canStand(map, old));
+  assert.ok(canStand(map, browserSavePosition(base, old, "")!));
+  assert.ok(canStand(map, current));
+  assert.ok(!canStand(base, current));
+  assert.deepEqual(browserSavePosition(base, current, ""), current);
+  assert.deepEqual(
+    browserSavePosition(base, current, "?hutong=legacy"),
+    base.spawn,
+  );
 });

@@ -45,7 +45,7 @@ test("Hutong resident and doorbell are physical targets; the lane saves both wor
 }) => {
   test.setTimeout(55_000);
   await seed(page, { x: 5.3, y: 5.85 });
-  await page.goto("/?hutong=layered");
+  await page.goto("/");
   const canvas = view(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   const out = process.env.LINGOTRIP_HUTONG_EVIDENCE;
@@ -86,7 +86,7 @@ test("Hutong resident and doorbell are physical targets; the lane saves both wor
       return Math.hypot(x - waypoint.x, y - waypoint.y);
     })
     .toBeLessThan(0.19);
-  await page.goto("/");
+  await page.goto("/?hutong=legacy");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
 });
 test("Hutong enters and exits the existing restaurant through its physical doors", async ({
@@ -95,7 +95,7 @@ test("Hutong enters and exits the existing restaurant through its physical doors
 }) => {
   test.setTimeout(55_000);
   await seed(page, { x: 9.4, y: 5.06 });
-  await page.goto("/?hutong=layered");
+  await page.goto("/");
   const canvas = view(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   const out = process.env.LINGOTRIP_HUTONG_EVIDENCE;
@@ -116,4 +116,35 @@ test("Hutong enters and exits the existing restaurant through its physical doors
   await tap(page, isMobile, exit, { x: 32, y: -7 });
   await expect(view(page)).toHaveAttribute("data-world", "hutong");
   await expect(view(page)).toHaveAttribute("data-position", "9.57,4.94");
+});
+
+test("default Hutong keeps a layered-only position offline and the legacy switch preserves the guest", async ({
+  page,
+}) => {
+  test.setTimeout(55_000);
+  await seed(page, { x: 2.75, y: 3.3 });
+  await page.goto("/");
+  const stage = view(page),
+    canvas = stage.locator("canvas"),
+    guest = page.getByRole("button", { name: "Hồ sơ lữ khách" });
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect(stage).toHaveAttribute("data-position", "2.75,3.30");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await page.context().setOffline(true);
+  await page.reload();
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect(stage).toHaveAttribute("data-position", "2.75,3.30");
+  await expect(guest).toContainText("An Nhiên");
+  await page.context().setOffline(false);
+  await page.goto("/?hutong=legacy");
+  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
+  await expect(stage).toHaveAttribute("data-world", "hutong");
+  await expect(guest).toContainText("An Nhiên");
 });

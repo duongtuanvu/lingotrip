@@ -238,7 +238,7 @@ export const hutongFurniture = createFurnitureRenderer(
   0x54504d,
 );
 export const usesLayeredHutong = (id: string, query: string) =>
-  id === "hutong" && new URLSearchParams(query).get("hutong") === "layered";
+  id === "hutong" && new URLSearchParams(query).get("hutong") !== "legacy";
 
 const points: Record<string, Point> = {
   court: { x: 2.08, y: 2.1 },
