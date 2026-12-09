@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="106" height="86" viewBox="0 0 106 86">
+<title>Bồn rửa và gương</title>
+
+<path d="m22 6 51-4v47l-51 5z" fill="#a8c8d4" stroke="#678b9d" stroke-width="3"/><path d="M25 10 67 7 28 35z" fill="#e7f6f8" opacity=".67"/>
+<path d="m7 52 64-16 29 18-64 19z" fill="#f7fbfe" stroke="#7791a0" stroke-width="1.5"/>
+<path d="m7 52 28 20v13L7 65zm28 20 65-18v13L35 86z" fill="#8199a6"/>
+<ellipse cx="51" cy="54" rx="18" ry="8" fill="#c5d6dc" stroke="#93aeb9"/>
+<path d="M50 49v-9q0-2 7-2" fill="none" stroke="#5f7283" stroke-width="2.5"/>
+
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="161" height="94" viewBox="0 0 161 94">
+ <title>Quầy lễ tân</title>
+ <path d="M6 27 91 5l63 28-83 29z" fill="#e7cfaa" stroke="#775f49" stroke-width="2"/>
+ <path d="M6 28 72 60v29L6 57z" fill="#927b62"/>
+ <path d="m72 61 82-28v29L72 89z" fill="#705844"/>
+ <path d="m13 37 51 25v15L13 53z" fill="#516765"/>
+ <path d="m81 65 65-23v14L81 79z" fill="#536b67"/>
+ <path d="m110 19 23-7v16l-23 7z" fill="#414349"/>
+ <path d="m113 20 17-5v10l-17 5z" fill="#96b3ac"/>
+ <path d="m36 28 21-6 14 7-20 7z" fill="#f8efdc"/>
+ <path d="m43 29 14-4m-10 6 14-4" stroke="#a39579" stroke-width="1"/>
+ <circle cx="87" cy="24" r="4" fill="#b69158"/>
+</svg>

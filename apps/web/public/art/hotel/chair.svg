@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="82" height="78" viewBox="0 0 82 78">
+<title>Ghế tiếp khách</title>
+
+<path d="M15 45v24m38-9v16m17-28v20m-39-32v23" stroke="#385363" stroke-width="4" stroke-linecap="round"/>
+<path d="m10 15 29-12 11 8-30 12z" fill="#a4c1cd"/><path d="m20 23 30-12v24L20 49z" fill="#628b9a"/>
+<path d="m15 46 33-13 25 14-32 14z" fill="#bad0d9" stroke="#6a919e" stroke-width="2"/>
+<path d="m41 61 32-14v8L40 68 15 54v-8z" fill="#708e9e"/>
+
+</svg>

@@ -1,3 +1,23 @@
+import {
+  hotelFurnitureImage,
+  paintFurnitureContact,
+} from "./hotel-furniture.ts";
+import {
+  hotelArrival,
+  hotelAssets,
+  hotelDoor,
+  hotelDoorApproach,
+  hotelInterior,
+  hotelInsideDoor,
+  hotelPreview,
+  hotelProp,
+  hotelFixtureHeight,
+  hotelFixtureDepth,
+  hotelTower,
+  isHotelDoor,
+  paintHotelInterior,
+  usesLayeredHotel,
+} from "./hotel-interior.ts";
 import { attachMarketActorContact } from "./market-actor-contact.ts";
 import {
   marketContactPatch,
@@ -434,7 +454,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const id = hooks.get().world;
       const layered =
         usesLayeredMarket(id, window.location.search) ||
-        usesLayeredRestaurant(id, window.location.search);
+        usesLayeredRestaurant(id, window.location.search) ||
+        usesLayeredHotel(id, window.location.search);
       const surface = layered ? undefined : worldSurface(id);
       const key = surfaceTexture(id);
       for (const existing of this.textures.getTextureKeys()) {
@@ -490,6 +511,22 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.load.image(cast.key, cast.url);
       if (usesLayeredRestaurant(id, window.location.search))
         for (const asset of restaurantPropAssets)
+          if (!this.textures.exists(asset.key))
+            this.load.svg(asset.key, asset.url);
+      if (
+        hotelPreview(window.location.search) &&
+        id === "dongcheng" &&
+        !this.textures.exists(hotelDoor.key)
+      )
+        this.load.svg(hotelDoor.key, hotelDoor.url);
+      if (
+        hotelPreview(window.location.search) &&
+        id === "dongcheng" &&
+        !this.textures.exists(hotelTower.key)
+      )
+        this.load.svg(hotelTower.key, hotelTower.url);
+      if (usesLayeredHotel(id, window.location.search))
+        for (const asset of hotelAssets)
           if (!this.textures.exists(asset.key))
             this.load.svg(asset.key, asset.url);
       loadDioramaSprites(this);
@@ -661,6 +698,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const map = worldById.get(hooks.get().world)!;
       const texture = surfaceTexture(map.id);
       const restaurant = usesLayeredRestaurant(map.id, window.location.search);
+      const hotel = usesLayeredHotel(map.id, window.location.search);
       const exterior = restaurantExterior(map, window.location.search);
       const polish = usesMarketFloor(map.id, window.location.search);
       this.sidePilot = polish && sideWalkPilot(window.location.search);
@@ -685,7 +723,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (this.sidePilot) this.game.canvas.dataset.walkLab = "side";
       else delete this.game.canvas.dataset.walkLab;
       this.layered =
-        usesLayeredMarket(map.id, window.location.search) || restaurant;
+        usesLayeredMarket(map.id, window.location.search) ||
+        restaurant ||
+        hotel;
       delete this.game.canvas.dataset.cameraX;
       delete this.game.canvas.dataset.cameraY;
       delete this.game.canvas.dataset.cameraZoom;
@@ -717,9 +757,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.world = this.layered
         ? restaurant
           ? restaurantInterior(map)
-          : polish
-            ? designMarketFloor(map)
-            : marketNavigation(map)
+          : hotel
+            ? hotelInterior(map)
+            : polish
+              ? designMarketFloor(map)
+              : marketNavigation(map)
         : this.surface
           ? { ...exterior, entities: exterior.entities.filter(actionable) }
           : exterior;
@@ -806,11 +848,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.game.canvas.dataset.scene = map.id;
       this.frameSet = sceneFrames(this);
       if (this.layered) {
-        (restaurant ? paintRestaurantInterior : paintLayeredMarket)(
-          this,
-          this.world,
-          polish,
-        );
+        if (hotel) paintHotelInterior(this, this.world);
+        else
+          (restaurant ? paintRestaurantInterior : paintLayeredMarket)(
+            this,
+            this.world,
+            polish,
+          );
       } else if (this.surface) {
         this.add
           .image(0, 0, texture)
@@ -834,7 +878,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         height: number;
       }[] = [];
       this.actorContact =
-        usesMarketAisleLight(polish, window.location.search) &&
+        (restaurant ||
+          hotel ||
+          usesMarketAisleLight(polish, window.location.search)) &&
         new URLSearchParams(window.location.search).get("marketActor") !==
           "previous";
       this.playerFeet = undefined;
@@ -866,36 +912,72 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           previewProp && !this.textures.exists(previewProp.texture)
             ? marketProp(entity.id, polish, false)
             : previewProp;
+        const interiorDoor = hotel ? hotelInsideDoor : restaurantOpenDoor;
         const insideDoor =
-          restaurant &&
-          entity.id === "leave-food" &&
-          this.textures.exists(restaurantOpenDoor.key);
+          ((restaurant && entity.id === "leave-food") ||
+            (hotel && entity.id === "leave-lobby")) &&
+          this.textures.exists(interiorDoor.key);
         const door =
           isRestaurantDoor(map.id, entity.id, window.location.search) &&
           this.textures.exists(restaurantDoor.key);
-        const service = restaurant ? restaurantServiceAt(entity.id) : undefined;
+        const outsideHotel =
+          isHotelDoor(map.id, entity.id, window.location.search) &&
+          !hotel &&
+          this.textures.exists(hotelDoor.key);
+        const service = restaurant
+          ? restaurantServiceAt(entity.id)
+          : hotel
+            ? hotelProp(entity.id)
+            : undefined;
         const cityLook = insideDoor
-          ? restaurantOpenDoor.key
-          : door
-            ? restaurantDoor.key
-            : service && this.textures.exists(service.key)
-              ? service.key
-              : layeredProp
-                ? layeredProp.texture
-                : this.world.id === "hutong" &&
-                    look === "siheyuan" &&
-                    this.frameSet.has("streetfront")
-                  ? "streetfront"
-                  : urban
-                    ? (modernProps[look] ?? look)
-                    : look;
-        const sprite = this.add.image(p.x, p.y, cityLook).setDepth(p.y);
-        applyClay(
-          sprite,
-          cityLook,
-          this.frameSet,
-          entity.kind === "building" ? 1.03 : entity.kind === "npc" ? 0.91 : 1,
-        );
+          ? interiorDoor.key
+          : outsideHotel
+            ? hotelDoor.key
+            : door
+              ? restaurantDoor.key
+              : service && this.textures.exists(service.key)
+                ? service.key
+                : layeredProp
+                  ? layeredProp.texture
+                  : this.world.id === "hutong" &&
+                      look === "siheyuan" &&
+                      this.frameSet.has("streetfront")
+                    ? "streetfront"
+                    : urban
+                      ? (modernProps[look] ?? look)
+                      : look;
+        if (
+          outsideHotel &&
+          this.surface &&
+          this.textures.exists(hotelTower.key)
+        ) {
+          const scale = surfaceScale(p.y, this.surface);
+          const tower = this.add
+            .image(p.x, p.y, hotelTower.key)
+            .setOrigin(0.46, 0.96)
+            .setDepth(p.y - 1);
+          tower.setScale((hotelTower.height * scale) / tower.frame.realHeight);
+        }
+        const fixtureHeight = hotel ? hotelFixtureHeight(entity.id) : 0;
+        const built = hotel
+          ? hotelFurnitureImage(this, entity.id, p, fixtureHeight)
+          : undefined;
+        const sprite =
+          built ??
+          this.add.image(p.x, p.y - fixtureHeight, cityLook).setDepth(p.y);
+        if (!built)
+          applyClay(
+            sprite,
+            cityLook,
+            this.frameSet,
+            entity.kind === "building"
+              ? 1.03
+              : entity.kind === "npc"
+                ? 0.91
+                : 1,
+          );
+        if (hotel && fixtureHeight)
+          sprite.setDepth(hotelFixtureDepth(entity.id, p.y));
         const grounded =
           grounds && layeredProp && marketGroundProfile(entity.id, cityLook);
         if (layeredProp) {
@@ -903,26 +985,28 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             .setOrigin(...(grounded ? grounded.pivot : layeredProp.origin))
             .setScale(layeredProp.height / sprite.frame.realHeight);
         }
-        if (service && cityLook === service.key)
+        if (!built && service && cityLook === service.key)
           sprite
             .setOrigin(0.5, 0.97)
             .setScale(service.height / sprite.frame.realHeight);
         if (insideDoor)
           sprite
-            .setOrigin(...restaurantOpenDoor.origin)
-            .setScale(restaurantOpenDoor.height / sprite.frame.realHeight);
+            .setOrigin(...interiorDoor.origin)
+            .setScale(interiorDoor.height / sprite.frame.realHeight);
         else if (door && !this.surface)
           sprite
             .setOrigin(0.5, 0.94)
             .setScale(restaurantDoor.height / sprite.frame.realHeight);
         if (this.surface) {
-          const height = door
-            ? restaurantDoor.height
-            : entity.kind === "npc"
-              ? 84
-              : entity.kind === "object" && entity.look
-                ? 46
-                : 61;
+          const height = outsideHotel
+            ? hotelDoor.height
+            : door
+              ? restaurantDoor.height
+              : entity.kind === "npc"
+                ? 84
+                : entity.kind === "object" && entity.look
+                  ? 46
+                  : 61;
           sprite.setScale(
             (height * surfaceScale(p.y, this.surface)) /
               sprite.frame.realHeight,
@@ -937,7 +1021,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             sprite.setOrigin(0.5, 0.5);
           sprite.setDepth(0);
         }
-        if (polish) {
+        if (built && !fixtureHeight) {
+          paintFurnitureContact(this, entity.id, p);
+        } else if (
+          hotel &&
+          (fixtureHeight || entity.id === "floor-directory")
+        ) {
+          // A built-in lift or an object on a service counter has no floor shadow.
+        } else if (polish || hotel) {
           const foot = this.world.navigation?.footprints[entity.id];
           const spread = foot
             ? this.project({ x: foot.right, y: foot.top }).x -
@@ -1001,6 +1092,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           )
             attachMarketActorContact(this, sprite).update();
         }
+        if (
+          !built &&
+          this.actorContact &&
+          (restaurant || hotel) &&
+          entity.kind === "npc"
+        ) {
+          attachMarketActorContact(this, sprite).update();
+        }
         if (this.layered && entity.id === "produce1") {
           this.game.canvas.dataset.frontStallDepth = sprite.depth.toFixed(1);
           if (polish)
@@ -1041,9 +1140,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           const top =
             p.y -
             (insideDoor
-              ? restaurantOpenDoor.height * 0.62
+              ? interiorDoor.height * 0.62
               : this.surface || this.layered
-                ? sprite.displayHeight + 6
+                ? built
+                  ? 29 + fixtureHeight
+                  : sprite.displayHeight + 6
                 : bob);
           const npc = entity.kind === "npc";
           const portal = entity.kind === "portal";
@@ -1056,15 +1157,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 ? 0x86efac
                 : 0x5eead4;
           const badgeRadius = npc ? 9 : portal ? 7.5 : 6;
-          this.add
-            .circle(
-              p.x,
-              top,
-              this.layered ? badgeRadius * 0.7 : badgeRadius,
-              badgeColor,
-            )
-            .setStrokeStyle(2, 0xf8f5ee)
-            .setDepth(3000);
+          if (!hotel || npc || portal)
+            this.add
+              .circle(
+                p.x,
+                top,
+                this.layered ? badgeRadius * 0.7 : badgeRadius,
+                badgeColor,
+              )
+              .setStrokeStyle(2, 0xf8f5ee)
+              .setDepth(3000);
           if (npc) {
             const speech = this.add.graphics().setDepth(3001);
             speech.fillStyle(0x1c2a36, 1);
@@ -1096,7 +1198,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   opaqueAt: (at: Point) => spriteBodyOpaque(sprite, at),
                 }
               : {}),
-            badge: { x: p.x, y: top },
+            badge: {
+              x: p.x,
+              y:
+                hotel && !npc && !portal
+                  ? built
+                    ? p.y - fixtureHeight - 15
+                    : bounds.y + bounds.height * 0.55
+                  : top,
+            },
             body: {
               x: bounds.x,
               y: bounds.y,
@@ -1597,7 +1707,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.marker.clear();
       const anchor =
         this.world.navigation?.approaches[id] ??
-        restaurantDoorApproach(this.world.id, id, window.location.search);
+        restaurantDoorApproach(this.world.id, id, window.location.search) ??
+        hotelDoorApproach(this.world.id, id, window.location.search);
       if (
         anchor
           ? distance(anchor, this.point) <= 0.18
@@ -1632,7 +1743,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             e.id,
             next.id,
             window.location.search,
-          ) ?? { ...next.spawn },
+          ) ??
+            hotelArrival(
+              this.world.id,
+              e.id,
+              next.id,
+              window.location.search,
+            ) ?? { ...next.spawn },
         );
         this.scene.restart();
       } else if (e.id.startsWith("dyn:")) {

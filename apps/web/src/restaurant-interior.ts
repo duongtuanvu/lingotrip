@@ -130,6 +130,31 @@ export function restaurantInterior(world: World) {
 }
 
 export function paintRestaurantInterior(scene: Phaser.Scene, world: World) {
+  paintInteriorShell(scene, world, restaurantThreshold, [0xe0c6a6, 0xe8d2b8]);
+}
+
+export function paintInteriorShell(
+  scene: Phaser.Scene,
+  world: World,
+  entrance: {
+    left: number;
+    right: number;
+    back: number;
+    front: number;
+    y: number;
+  },
+  colors: readonly [number, number],
+  finish = {
+    grout: 0x886d57,
+    rear: 0xc2aa91,
+    side: 0xd5bca1,
+    edge: 0x8c7360,
+    threshold: 0xc4a58d,
+    trim: 0xac8871,
+    kick: 0x826651,
+    cap: 0xd6b69a,
+  },
+) {
   const floor = scene.add.graphics().setDepth(-23);
   for (let y = 0; y < world.height; y++) {
     for (let x = 0; x < world.width; x++) {
@@ -140,9 +165,9 @@ export function paintRestaurantInterior(scene: Phaser.Scene, world: World) {
         layerProject({ x, y: y + 1 }),
       ];
       floor
-        .fillStyle((x + y) % 2 ? 0xe0c6a6 : 0xe8d2b8)
+        .fillStyle(colors[(x + y) % 2])
         .fillPoints(patch, true)
-        .lineStyle(0.65, 0x886d57, 0.25)
+        .lineStyle(0.65, finish.grout, 0.25)
         .strokePoints(patch, true);
     }
   }
@@ -156,8 +181,8 @@ export function paintRestaurantInterior(scene: Phaser.Scene, world: World) {
   ];
   const walls = scene.add.graphics().setDepth(-18);
   for (const [edge, color] of [
-    [rear, 0xc2aa91],
-    [side, 0xd5bca1],
+    [rear, finish.rear],
+    [side, finish.side],
   ] as const)
     walls
       .fillStyle(color)
@@ -170,12 +195,11 @@ export function paintRestaurantInterior(scene: Phaser.Scene, world: World) {
         ],
         true,
       )
-      .lineStyle(2, 0x8c7360)
+      .lineStyle(2, finish.edge)
       .lineBetween(edge[0].x, edge[0].y - 46, edge[1].x, edge[1].y - 46);
 
   // Keep the opaque south edge low so interior objects remain readable.
   // Both segments stop where the walkable threshold begins.
-  const entrance = restaurantThreshold;
   const threshold = [
     layerProject({ x: entrance.left, y: entrance.back }),
     layerProject({ x: entrance.right, y: entrance.back }),
@@ -184,9 +208,9 @@ export function paintRestaurantInterior(scene: Phaser.Scene, world: World) {
   ];
   const front = scene.add.graphics().setDepth(-17);
   front
-    .fillStyle(0xc4a58d)
+    .fillStyle(finish.threshold)
     .fillPoints(threshold, true)
-    .lineStyle(1.4, 0x916f58, 0.75)
+    .lineStyle(1.4, finish.edge, 0.75)
     .lineBetween(
       threshold[3].x,
       threshold[3].y,
@@ -201,11 +225,11 @@ export function paintRestaurantInterior(scene: Phaser.Scene, world: World) {
     const b = layerProject({ x: right, y: entrance.y });
     const lift = (p: Point, n: number) => ({ x: p.x, y: p.y - n });
     front
-      .fillStyle(0xac8871)
+      .fillStyle(finish.trim)
       .fillPoints([lift(a, 15), lift(b, 15), b, a], true)
-      .fillStyle(0x826651)
+      .fillStyle(finish.kick)
       .fillPoints([lift(a, 4), lift(b, 4), b, a], true)
-      .lineStyle(3, 0xd6b69a)
+      .lineStyle(3, finish.cap)
       .lineBetween(a.x, a.y - 15, b.x, b.y - 15);
   }
 }

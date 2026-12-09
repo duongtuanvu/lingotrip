@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="94" viewBox="0 0 150 94">
+<title>Sofa vải sảnh khách sạn</title>
+
+<defs><linearGradient id="fabric" x2="1" y2="1"><stop stop-color="#84b4b0"/><stop offset="1" stop-color="#447777"/></linearGradient></defs>
+<path d="m23 74 6 2v12l-6-3zm60 8 6-2v12l-6 2zm54-19 6-3v12l-6 3z" fill="#273e49"/>
+<path d="M10 28 88 6q5-2 10 1l18 12-76 26z" fill="#9bc6bd"/>
+<path d="m13 33 20 11v28L13 62z" fill="#4c777b"/><path d="m32 41 81-24v30L33 74z" fill="url(#fabric)"/>
+<path d="m35 57 81-25 31 16-82 30z" fill="#aed0c7" stroke="#5f8c87" stroke-width="1.5"/>
+<path d="m64 78 81-30v15L65 91 34 72V57z" fill="#528182"/>
+<path d="m49 53 27-8 26 14-27 10zm30-9 30-10 25 13-27 10z" fill="#c2dcd4" stroke="#86aaa4" stroke-width="1"/>
+<path d="m20 49 14 7v18l-14-7zM126 34l18 8v18l-18-7z" fill="#75aaa5"/>
+<path d="m44 44 13-6 14 11-17 6z" fill="#dabb83"/>
+
+</svg>

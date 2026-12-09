@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="101" height="105" viewBox="0 0 101 105">
+<title>Kệ đồ dùng phòng</title>
+
+<path d="M7 17 75 5l20 12-68 17z" fill="#b8c9cf"/><path d="M7 17v71l20 15V34z" fill="#70878c"/><path d="m27 34 68-17v69l-68 17z" fill="#576d74"/>
+<path d="m32 40 57-15v15L32 56zm0 22 57-15v15L32 78zm0 22 57-15v15L32 99z" fill="#dfe6e6"/>
+<path d="m39 47 18-4v9l-18 4zm29-9 14-4v9l-14 4zm-28 31 16-4v9l-16 4zm24-8 13-4v9l-13 4zm-26 29 22-5v8l-22 5z" fill="#81a3ac"/>
+
+</svg>

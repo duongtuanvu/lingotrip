@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="142" height="133" viewBox="0 0 142 133">
+ <title>Cửa kính sảnh khách sạn</title>
+ <path d="m9 118 107-12 19 12-105 13z" fill="#a9b6b5"/>
+ <path d="M19 36 117 29v89l-98 9z" fill="#435957" stroke="#344747" stroke-width="2"/>
+ <path d="m27 43 40-4v79l-40 4zm44-4 38-4v79l-38 4z" fill="#7eaaa7"/>
+ <path d="m30 46 34-3v33l-34 5zM74 43l30-3v32l-30 4z" fill="#bad4c9" opacity=".7"/>
+ <path d="M61 76v15m16-17v15" stroke="#f5d59a" stroke-width="2.3"/>
+ <path d="m15 25 105-9 13 10-104 10z" fill="#9a7753"/>
+ <path d="m15 25 14 11 104-10v8L29 45l-14-11z" fill="#674e3e"/>
+ <path d="m56 26 46-4" stroke="#ffe4a4" stroke-width="3" stroke-linecap="round"/>
+</svg>

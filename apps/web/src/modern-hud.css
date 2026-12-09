@@ -1,0 +1,109 @@
+/* Explicit preview only: contemporary travel-game chrome, separate from world art. */
+body:has(.app[data-hud="modern"]) {
+  background:
+    radial-gradient(ellipse at 12% 0%, #e2ecff, transparent 64%), #f1f4f9;
+}
+.app[data-hud="modern"] {
+  --ink: #142039;
+  --ink-muted: #43536d;
+  --surface: #fff;
+  --surface-soft: #edf2fb;
+  --surface-tint: #f5f7fe;
+  --brand: #315dbb;
+  --brand-hover: #234790;
+  --brand-soft: #e7eeff;
+  --border: #d4deef;
+  --border-strong: #b6c5dc;
+  --hud-bg: rgba(14, 25, 51, 0.92);
+  --hud-bg-strong: #101c38;
+  --hud-border: rgba(139, 172, 222, 0.56);
+  --hud-ink: #fff;
+  --hud-muted: #c9d8f1;
+  --shadow-stage: 0 12px 30px rgba(30, 56, 107, 0.15);
+  --shadow-dialog: 0 24px 64px rgba(11, 24, 48, 0.32);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+.app[data-hud="modern"] .top {
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: #fff;
+  padding: 6px 10px;
+}
+.app[data-hud="modern"] .brand small {
+  display: none;
+}
+.app[data-hud="modern"] .brand img {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+.app[data-hud="modern"] .brand strong {
+  font-size: 1.24rem;
+  letter-spacing: -0.038em;
+}
+.app[data-hud="modern"] .intro {
+  margin-block: 8px;
+}
+.app[data-hud="modern"] .intro h1 {
+  font-size: 1.45rem;
+}
+.app[data-hud="modern"] .intro h1 em {
+  font-style: normal;
+  color: var(--ink);
+}
+.app[data-hud="modern"] .eyebrow,
+.app[data-hud="modern"] .location small,
+.app[data-hud="modern"] .map-box small {
+  letter-spacing: 0.055em;
+}
+.app[data-hud="modern"] .location,
+.app[data-hud="modern"] .map-box {
+  border-radius: 10px;
+}
+.app[data-hud="modern"] .location svg {
+  color: #a5c4ff;
+}
+.app[data-hud="modern"] .scene-light {
+  opacity: 0.54;
+}
+.app[data-hud="modern"] .game-controls .explore-btn {
+  background: #315dbb;
+  color: #fff;
+  border-color: #829fec;
+}
+.app[data-hud="modern"] .game-controls .explore-btn:hover:not(:disabled) {
+  background: #254b9c;
+}
+.app[data-hud="modern"] .proximity-chip-inline {
+  background: #eaf0ff;
+  color: #182f62;
+  border-color: #aebfea;
+}
+.app[data-hud="modern"] .tools button[aria-pressed="true"] {
+  color: #244685;
+}
+.app[data-hud="modern"] .stage {
+  border-radius: 14px;
+}
+@media (max-width: 600px) {
+  .app[data-hud="modern"] .intro h1 {
+    font-size: 1.15rem;
+  }
+  .app[data-hud="modern"] .intro p {
+    display: none;
+  }
+  .app[data-hud="modern"] .stage {
+    border-radius: 12px;
+  }
+  .app[data-hud="modern"] .game-controls {
+    background: #101c38;
+  }
+  .app[data-hud="modern"] .tools {
+    border-color: var(--border);
+    border-radius: 12px;
+  }
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="132" viewBox="0 0 100 132">
+<title>Thang máy âm tường với cửa thép</title>
+<defs>
+  <linearGradient id="metal"><stop stop-color="#8fa3b4"/><stop offset=".44" stop-color="#e0e8ed"/><stop offset=".52" stop-color="#98adb9"/><stop offset="1" stop-color="#d5e0e7"/></linearGradient>
+  <linearGradient id="trim"><stop stop-color="#7a919f"/><stop offset="1" stop-color="#bfcdd4"/></linearGradient>
+</defs>
+<!-- Top and sill follow the side wall's 22:31 projection. No freestanding casing. -->
+<path d="M7 70 87 13v60L7 130Z" fill="url(#trim)" stroke="#547082" stroke-width="1.6"/>
+<path d="M12 77 78 30v47l-66 47Z" fill="#334c60"/>
+<path d="M15 78 75 35v44l-60 43Z" fill="url(#metal)"/>
+<path d="m45 57 0 44m-28 20 56-40" fill="none" stroke="#5c7483" stroke-width="1.4"/>
+<path d="m35 57 20-14v7L35 64Z" fill="#293f50"/>
+<path d="m42 57 2-4 2 1" fill="none" stroke="#8bf4e5" stroke-linecap="round"/>
+<path d="m80 48 5-4v16l-5 4Z" fill="#314c5f"/>
+<path d="m82 55 1-1m-1 5 1-1" stroke="#a1efe7" stroke-width="1.2" stroke-linecap="round"/>
+<path d="m11 126 69-49 6 2-70 50Z" fill="#a7b9c1"/>
+</svg>
