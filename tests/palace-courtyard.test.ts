@@ -57,12 +57,17 @@ test("Palace geometry physically connects all original exhibits, docent and park
 });
 test("Beihai link uses a reachable gate landing and stays compatible without preview", () => {
   const entry = park.entities.find((e) => e.target === palace.id)!;
-  assert.equal(usesLayeredPalace(palace.id, ""), false);
+  assert.equal(usesLayeredPalace(palace.id, ""), true);
+  assert.equal(usesLayeredPalace(palace.id, "?palace=legacy"), false);
   assert.equal(usesLayeredPalace(park.id, query), false);
   const at = palaceArrival(park.id, entry.id, palace.id, query)!;
   assert.ok(canStand(world, at));
   assert.deepEqual(at, world.navigation!.approaches["back-palace"]);
-  assert.equal(palaceArrival(park.id, entry.id, palace.id, ""), undefined);
+  assert.deepEqual(palaceArrival(park.id, entry.id, palace.id, ""), at);
+  assert.equal(
+    palaceArrival(park.id, entry.id, palace.id, "?palace=legacy"),
+    undefined,
+  );
   assert.equal(
     world.entities.find((e) => e.id === "back-palace")!.target,
     park.id,
@@ -78,5 +83,20 @@ test("Palace saves retain valid new coordinates and recover old obstructed posit
   assert.notDeepEqual(recovered, blocked);
   assert.ok(canStand(world, recovered));
   assert.equal(browserSavePosition(palace, { x: -1, y: 5 }, query), null);
-  assert.deepEqual(browserSavePosition(palace, blocked, ""), blocked);
+  assert.deepEqual(
+    browserSavePosition(palace, blocked, "?palace=legacy"),
+    blocked,
+  );
+  assert.deepEqual(browserSavePosition(palace, blocked, ""), recovered);
+  const courtyardOnly = { x: 5.5, y: 6.75 };
+  assert.equal(canStand(palace, courtyardOnly), false);
+  assert.ok(canStand(world, courtyardOnly));
+  assert.deepEqual(
+    browserSavePosition(palace, courtyardOnly, ""),
+    courtyardOnly,
+  );
+  assert.deepEqual(
+    browserSavePosition(palace, courtyardOnly, "?palace=legacy"),
+    palace.spawn,
+  );
 });

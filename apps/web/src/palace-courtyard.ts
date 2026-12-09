@@ -187,7 +187,7 @@ export const palaceFurniture = createFurnitureRenderer(
   0x5c5045,
 );
 export const usesLayeredPalace = (id: string, search: string) =>
-  id === "palace" && new URLSearchParams(search).get("palace") === "layered";
+  id === "palace" && new URLSearchParams(search).get("palace") !== "legacy";
 const returnPoint = { x: 7.9, y: 11.86 };
 const positions: Record<string, Point> = {
   "palace-gate": { x: 7.9, y: 1.87 },

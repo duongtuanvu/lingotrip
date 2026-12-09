@@ -1,6 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { beihaiPark } from "../../apps/web/src/beihai-park.ts";
 import { palaceCourtyard } from "../../apps/web/src/palace-courtyard.ts";
+import {
+  surfaceCamera,
+  surfaceProject,
+  surfaceScale,
+  worldSurface,
+} from "../../apps/web/src/world-perspective.ts";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { worldById } from "../../packages/core/content.ts";
 import { fresh } from "../../packages/core/profile.ts";
@@ -36,6 +42,7 @@ async function seed(page: Page, map: string, position?: Point) {
     },
     {
       ...profile,
+      name: "An Nhiên",
       position: position ?? profile.position,
       settings: { ...profile.settings, reducedMotion: true },
     },
@@ -62,7 +69,7 @@ test("Palace courtyard preserves the docent and exhibits with open two-axis expl
 }) => {
   test.setTimeout(45_000);
   await seed(page, "palace", { x: 7.9, y: 7.55 });
-  await page.goto("/?palace=layered");
+  await page.goto("/");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
   await walk(page, isMobile, { x: 7.9, y: 5.5 });
   const out = process.env.LINGOTRIP_PALACE_COURT_EVIDENCE;
@@ -93,7 +100,7 @@ test("Palace opens from Beihai, reloads at the gate and exits by touching its ph
 }) => {
   test.setTimeout(45_000);
   await seed(page, "beihai");
-  await page.goto("/?beihai=legacy&palace=layered");
+  await page.goto("/?beihai=legacy");
   await expect(stage(page)).toHaveAttribute("data-world", "beihai");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "perspective");
   await page
@@ -108,6 +115,7 @@ test("Palace opens from Beihai, reloads at the gate and exits by touching its ph
   await page.reload();
   await expect(stage(page)).toHaveAttribute("data-position", "7.90,11.86");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+  await walk(page, isMobile, { x: 7.9, y: 9.35 });
   const gate = byId("back-palace");
   await input(page, isMobile, { x: gate.x - 0.73, y: gate.y + 0.31 }, 27);
   await expect(stage(page)).toHaveAttribute("data-world", "beihai", {
@@ -115,20 +123,102 @@ test("Palace opens from Beihai, reloads at the gate and exits by touching its ph
   });
 });
 
-test("layered Beihai and Palace connect through both physical gates", async ({ page, isMobile }) => {
+test("layered Beihai and Palace connect through both physical gates", async ({
+  page,
+  isMobile,
+}) => {
   test.setTimeout(45_000);
   const park = beihaiPark(worldById.get("beihai")!);
   const parkGate = park.entities.find((entity) => entity.id === "go-palace")!;
   await seed(page, "beihai", { x: 11.11, y: 11.25 });
-  await page.goto("/?beihai=layered&palace=layered");
+  await page.goto("/");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
   await input(page, isMobile, parkGate, 39);
-  await expect(stage(page)).toHaveAttribute("data-world", "palace", { timeout: 12000 });
+  await expect(stage(page)).toHaveAttribute("data-world", "palace", {
+    timeout: 12000,
+  });
   await expect(stage(page)).toHaveAttribute("data-position", "7.90,11.86");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+  await walk(page, isMobile, { x: 7.9, y: 9.35 });
   const gate = byId("back-palace");
   await input(page, isMobile, { x: gate.x - 0.73, y: gate.y + 0.31 }, 27);
-  await expect(stage(page)).toHaveAttribute("data-world", "beihai", { timeout: 12000 });
+  await expect(stage(page)).toHaveAttribute("data-world", "beihai", {
+    timeout: 12000,
+  });
   await expect(stage(page)).toHaveAttribute("data-position", "13.86,10.40");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+});
+
+test("Palace restores a courtyard-only save offline and keeps the earlier URL and legacy renderer", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(55_000);
+  await seed(page, "palace", { x: 5.5, y: 6.75 });
+  await page.goto("/?palace=layered");
+  const guest = page.getByRole("button", { name: "Hồ sơ lữ khách" });
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+  await expect(stage(page)).toHaveAttribute("data-position", "5.50,6.75");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.goto("/");
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+  await expect(stage(page)).toHaveAttribute("data-world", "palace");
+  await expect(stage(page)).toHaveAttribute("data-position", "5.50,6.75");
+  await expect(guest).toContainText("An Nhiên");
+  await context.setOffline(false);
+  await page.goto("/?palace=legacy");
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "perspective");
+  await expect(stage(page)).toHaveAttribute("data-world", "palace");
+  await expect(stage(page)).toHaveAttribute("data-position", "8.50,9.60");
+  await expect(guest).toContainText("An Nhiên");
+});
+
+test("the original Beihai sign directly opens default Palace and returns to the legacy park landing", async ({
+  page,
+  isMobile,
+}) => {
+  test.setTimeout(45_000);
+  const park = worldById.get("beihai")!;
+  const start = { x: 11, y: 8.5 };
+  const surface = worldSurface(park.id)!;
+  const entrance = park.entities.find((e) => e.id === "go-palace")!;
+  await seed(page, park.id, start);
+  await page.goto("/?beihai=legacy");
+  const c = canvas(page);
+  await expect(c).toHaveAttribute("data-renderer", "perspective");
+  await c.scrollIntoViewIfNeeded();
+  const rect = (await c.boundingBox())!;
+  const camera = surfaceCamera(
+    rect.width,
+    rect.height,
+    surface,
+    surfaceProject(start, park, surface).x,
+  );
+  const p = surfaceProject(entrance, park, surface);
+  const x = rect.x + rect.width / 2 + (p.x - camera.x) * camera.zoom;
+  const y =
+    rect.y +
+    rect.height / 2 +
+    (p.y - 30 * surfaceScale(p.y, surface) - camera.y) * camera.zoom;
+  if (isMobile) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+  await expect(stage(page)).toHaveAttribute("data-world", "palace", {
+    timeout: 12000,
+  });
+  await expect(stage(page)).toHaveAttribute("data-position", "7.90,11.86");
+  await expect(c).toHaveAttribute("data-renderer", "layered");
+  const gate = byId("back-palace");
+  await input(page, isMobile, { x: gate.x - 0.73, y: gate.y + 0.31 }, 27);
+  await expect(stage(page)).toHaveAttribute("data-world", "beihai", {
+    timeout: 12000,
+  });
+  await expect(c).toHaveAttribute("data-renderer", "perspective");
+  await expect(stage(page)).toHaveAttribute("data-position", "7.10,9.10");
 });
