@@ -1,0 +1,177 @@
+{
+  "camera": {
+    "type": "orthographic",
+    "elevationDegrees": 39,
+    "azimuthDegrees": 28
+  },
+  "assets": {
+    "wood-door": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        283.85
+      ],
+      "modelFootprintM": [
+        1.17,
+        0.24
+      ],
+      "modelHeightM": 2.22,
+      "camOrthoScale": 2.79,
+      "purpose": "swing-hinge-left -0.46m; art closed, aperture/swing mechanics not implemented",
+      "file": "wood-door.webp",
+      "bytes": 5216,
+      "sha256": "b31e5278ccf48a73d07fd5b360a418daccd87f5855201b22dc3618557e811b56",
+      "alphaBoundsPx": [
+        82,
+        37,
+        225,
+        310
+      ]
+    },
+    "coffee-table": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        217.67
+      ],
+      "modelFootprintM": [
+        1.23,
+        0.68
+      ],
+      "modelHeightM": 0.544,
+      "camOrthoScale": 1.72,
+      "purpose": "standalone obstacle, feet and table apron rendered; use navigation footprint based on furniture clearance",
+      "file": "coffee-table.webp",
+      "bytes": 6314,
+      "sha256": "78190e72a60541e3de30f5ee6a6630fc36b9580d8c0d15b1b078bf372f027b56",
+      "alphaBoundsPx": [
+        11,
+        61,
+        293,
+        285
+      ]
+    },
+    "tall-window": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        282.73
+      ],
+      "modelFootprintM": [
+        1.44,
+        0.25
+      ],
+      "modelHeightM": 2.356,
+      "camOrthoScale": 3.05,
+      "purpose": "wall-mounted glazing proxy is opaque, allocate floor clearance under sill if world model allows",
+      "file": "tall-window.webp",
+      "bytes": 5718,
+      "sha256": "7399a46dbf7a5270abe411715b5fa667bdc86943e8d603726f99c18f0f24faf6",
+      "alphaBoundsPx": [
+        71,
+        43,
+        232,
+        304
+      ]
+    },
+    "floor-lamp": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        281.06
+      ],
+      "modelFootprintM": [
+        0.373,
+        0.373
+      ],
+      "modelHeightM": 1.62,
+      "camOrthoScale": 2.07,
+      "purpose": "lamp shade visible ground footprint and pole; no baked bloom",
+      "file": "floor-lamp.webp",
+      "bytes": 3998,
+      "sha256": "e6dc9c45861a9cb1f2a6afa6481d043930e7a0ce297008086a78b5527a27f8f7",
+      "alphaBoundsPx": [
+        109,
+        47,
+        193,
+        304
+      ]
+    },
+    "shoe-cabinet": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        254.92
+      ],
+      "modelFootprintM": [
+        1.19,
+        0.54
+      ],
+      "modelHeightM": 1.036,
+      "camOrthoScale": 1.65,
+      "purpose": "backs against wall; expose door approach anchor at front",
+      "file": "shoe-cabinet.webp",
+      "bytes": 7986,
+      "sha256": "08d278462ca53a0ecc7a777d87631fc52318b5d0d1b64b97096559559ea20cf6",
+      "alphaBoundsPx": [
+        16,
+        19,
+        288,
+        310
+      ]
+    },
+    "back-wall": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        267.46
+      ],
+      "modelFootprintM": [
+        2.02,
+        0.17
+      ],
+      "modelHeightM": 2.15,
+      "camOrthoScale": 3.29,
+      "purpose": "static room boundary with skirting; trim connects on the scene grid",
+      "file": "back-wall.webp",
+      "bytes": 4974,
+      "sha256": "2db66c62a0bab6b074834ff0a5cd929f4c1b26a2913f1cc8e1bcad04a9d892bf",
+      "alphaBoundsPx": [
+        54,
+        54,
+        253,
+        302
+      ]
+    },
+    "cutaway-wall": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        207.6
+      ],
+      "modelFootprintM": [
+        2.02,
+        0.17
+      ],
+      "modelHeightM": 0.66,
+      "camOrthoScale": 2.77,
+      "purpose": "same footprint as full panel, visibility alternate only",
+      "file": "cutaway-wall.webp",
+      "bytes": 4240,
+      "sha256": "ae0227a2a9420dfc3d4242765a6209ecc765d1cd261167622a445ac79534538e",
+      "alphaBoundsPx": [
+        36,
+        97,
+        272,
+        249
+      ]
+    }
+  }
+}

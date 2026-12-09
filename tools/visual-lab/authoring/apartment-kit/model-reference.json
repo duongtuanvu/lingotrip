@@ -1,0 +1,107 @@
+{
+  "wood-door": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      283.85
+    ],
+    "modelFootprintM": [
+      1.17,
+      0.24
+    ],
+    "modelHeightM": 2.22,
+    "camOrthoScale": 2.79,
+    "purpose": "swing-hinge-left -0.46m; art closed, aperture/swing mechanics not implemented"
+  },
+  "coffee-table": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      217.67
+    ],
+    "modelFootprintM": [
+      1.23,
+      0.68
+    ],
+    "modelHeightM": 0.544,
+    "camOrthoScale": 1.72,
+    "purpose": "standalone obstacle, feet and table apron rendered; use navigation footprint based on furniture clearance"
+  },
+  "tall-window": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      282.73
+    ],
+    "modelFootprintM": [
+      1.44,
+      0.25
+    ],
+    "modelHeightM": 2.356,
+    "camOrthoScale": 3.05,
+    "purpose": "wall-mounted glazing proxy is opaque, allocate floor clearance under sill if world model allows"
+  },
+  "floor-lamp": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      281.06
+    ],
+    "modelFootprintM": [
+      0.373,
+      0.373
+    ],
+    "modelHeightM": 1.62,
+    "camOrthoScale": 2.07,
+    "purpose": "lamp shade visible ground footprint and pole; no baked bloom"
+  },
+  "shoe-cabinet": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      254.92
+    ],
+    "modelFootprintM": [
+      1.19,
+      0.54
+    ],
+    "modelHeightM": 1.036,
+    "camOrthoScale": 1.65,
+    "purpose": "backs against wall; expose door approach anchor at front"
+  },
+  "back-wall": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      267.46
+    ],
+    "modelFootprintM": [
+      2.02,
+      0.17
+    ],
+    "modelHeightM": 2.15,
+    "camOrthoScale": 3.29,
+    "purpose": "static room boundary with skirting; trim connects on the scene grid"
+  },
+  "cutaway-wall": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      207.6
+    ],
+    "modelFootprintM": [
+      2.02,
+      0.17
+    ],
+    "modelHeightM": 0.66,
+    "camOrthoScale": 2.77,
+    "purpose": "same footprint as full panel, visibility alternate only"
+  }
+}

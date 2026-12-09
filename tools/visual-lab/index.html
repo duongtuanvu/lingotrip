@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>LingoTrip · Phòng thử hình ảnh</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="badge">PHÒNG THỬ KỸ THUẬT · KHÔNG PHẢI BẢN DUYỆT ART</p>
+        <h1>LingoTrip · Phòng thử hình ảnh</h1>
+        <p>
+          Kiểm tra cách di chuyển, điểm tiếp đất và che khuất trên cùng một bố
+          cục 2.5D.
+        </p>
+      </header>
+      <section class="controls" aria-label="Bảng điều khiển">
+        <label
+          >Không gian
+          <select id="room"></select
+        ></label>
+        <label
+          >Màu mẫu
+          <select id="style"></select
+        ></label>
+        <label
+          >Ánh sáng
+          <select id="lighting">
+            <option value="day">Ban ngày</option>
+            <option value="evening">Buổi tối</option>
+          </select></label
+        >
+        <button type="button" id="reset">Về điểm bắt đầu</button>
+      </section>
+      <p id="help">
+        Chạm hoặc bấm mặt sàn để đi. Dùng Tab đến khung cảnh, sau đó dùng các
+        phím mũi tên để đi. Chạm vật thể để đến gần.
+      </p>
+      <div
+        id="world"
+        tabindex="0"
+        aria-label="Khung cảnh thử nghiệm 2.5D"
+        aria-describedby="help"
+      ></div>
+      <section class="feedback" aria-label="Thông tin trong cảnh">
+        <p id="art-status">
+          Tài nguyên khối mẫu chỉ dành cho kiểm tra kỹ thuật.
+        </p>
+        <p id="interaction" role="status">Chưa tương tác với vật thể nào.</p>
+        <div
+          id="object-actions"
+          aria-label="Đến gần vật thể bằng bàn phím"
+        ></div>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
