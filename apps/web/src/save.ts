@@ -19,12 +19,17 @@ import {
   restaurantInterior,
   usesLayeredRestaurant,
 } from "./restaurant-interior.ts";
+import { stationPlatform, usesLayeredStation } from "./station-platform.ts";
 import { recoverMarketPosition } from "./market-navigation.ts";
 
 const indoorNavigation = new WeakMap<World, World>();
 
 export function browserSavePosition(world: World, point: Point, query: string) {
-  if (world.id !== "hotel" && world.id !== "restaurant")
+  if (
+    world.id !== "hotel" &&
+    world.id !== "restaurant" &&
+    world.id !== "dongzhimen"
+  )
     return canStand(world, point) ? point : null;
   // This is a renderer migration, not relaxed validation for synced profiles:
   // only valid in-bounds coordinates in migrated interiors use local recovery.
@@ -39,13 +44,18 @@ export function browserSavePosition(world: World, point: Point, query: string) {
     return null;
   if (
     !usesLayeredHotel(world.id, query) &&
-    !usesLayeredRestaurant(world.id, query)
+    !usesLayeredRestaurant(world.id, query) &&
+    !usesLayeredStation(world.id, query)
   )
     return canStand(world, point) ? point : { ...world.spawn };
   let indoor = indoorNavigation.get(world);
   if (!indoor) {
     indoor =
-      world.id === "hotel" ? hotelInterior(world) : restaurantInterior(world);
+      world.id === "hotel"
+        ? hotelInterior(world)
+        : world.id === "restaurant"
+          ? restaurantInterior(world)
+          : stationPlatform(world);
     indoorNavigation.set(world, indoor);
   }
   return recoverMarketPosition(indoor, point);
