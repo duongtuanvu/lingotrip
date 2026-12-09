@@ -48,6 +48,9 @@ const footprints = {
   produce2: { halfX: 1.05, halfY: 0.55 },
   "fruit-crate": { halfX: 0.35, halfY: 0.31 },
   "vegetable-crate": { halfX: 0.35, halfY: 0.31 },
+  "greens-shelf": { halfX: 0.35, halfY: 0.31 },
+  "dry-goods": { halfX: 0.37, halfY: 0.32 },
+  aromatics: { halfX: 0.33, halfY: 0.31 },
   "market-storage-west": { halfX: 1.15, halfY: 0.55 },
   "market-storage-east": { halfX: 1.15, halfY: 0.55 },
 };

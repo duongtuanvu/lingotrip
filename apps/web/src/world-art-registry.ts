@@ -168,10 +168,21 @@ const marketVegetableCrate = Object.freeze({
   origin: [0.51, 0.86],
 } as const satisfies Art & { url: string });
 
+const marketShelfCutout = (id: string, height: number) =>
+  Object.freeze({
+    ...marketFruitCrate,
+    texture: "market-" + id + "-raster-v1",
+    url: "/art/market/" + id + "-v1.webp",
+    height,
+  } as const satisfies Art & { url: string });
+
 export const marketFloorRaster = Object.freeze({
   produce1: marketProduceDisplay,
   "fruit-crate": marketFruitCrate,
   "vegetable-crate": marketVegetableCrate,
+  "greens-shelf": marketShelfCutout("greens-shelf", 49),
+  "dry-goods": marketShelfCutout("dry-goods", 51),
+  aromatics: marketShelfCutout("aromatics", 45),
 });
 
 export const marketFloorPlacements = Object.freeze({
