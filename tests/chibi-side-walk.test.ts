@@ -35,8 +35,9 @@ test("side pilot walks through eight real atlas cells, with narrow facing and st
     );
     assert.equal(
       sideWalkFrame("traveler-male", pose, { x: 3, y: 0 }),
-      undefined,
+      frame.name,
     );
+    assert.equal(sideWalkFrame("player-moss", pose, { x: 3, y: 0 }), undefined);
   }
   assert.equal(
     sideWalkFrame("traveler-female", idleWalk, { x: 3, y: 0 }),

@@ -1,7 +1,8 @@
 import {
-  chibiSideAtlas,
+  chibiSideAtlases,
   chibiSideFrames,
   clearSidePilotSegment,
+  sideAtlasFor,
   sideWalkFrame,
   sideWalkPilot,
 } from "./chibi-side-walk.ts";
@@ -406,10 +407,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
       if (
         usesMarketFloor(id, window.location.search) &&
-        sideWalkPilot(window.location.search) &&
-        !this.textures.exists(chibiSideAtlas.key)
+        sideWalkPilot(window.location.search)
       )
-        this.load.image(chibiSideAtlas.key, chibiSideAtlas.url);
+        for (const atlas of Object.values(chibiSideAtlases))
+          if (!this.textures.exists(atlas.key))
+            this.load.image(atlas.key, atlas.url);
       if (layered && !this.textures.exists(chibiWalkAtlas.key))
         this.load.image(chibiWalkAtlas.key, chibiWalkAtlas.url);
       if (layered && !this.textures.exists(marketNpcWalkAtlas.key))
@@ -451,17 +453,24 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         texture.add(frame.name, 0, frame.x, frame.y, frame.width, frame.height);
     }
     private sideFrames() {
-      if (!this.sidePilot || !this.textures.exists(chibiSideAtlas.key)) return;
-      const texture = this.textures.get(chibiSideAtlas.key);
-      if (texture.has(chibiSideFrames[0].name)) return;
-      const image = texture.getSourceImage();
-      if (
-        image.width !== chibiSideAtlas.width ||
-        image.height !== chibiSideAtlas.height
-      )
-        return;
-      for (const frame of chibiSideFrames)
-        texture.add(frame.name, 0, frame.x, frame.y, frame.width, frame.height);
+      if (!this.sidePilot) return;
+      for (const atlas of Object.values(chibiSideAtlases)) {
+        if (!this.textures.exists(atlas.key)) continue;
+        const texture = this.textures.get(atlas.key);
+        if (texture.has(chibiSideFrames[0].name)) continue;
+        const image = texture.getSourceImage();
+        if (image.width !== atlas.width || image.height !== atlas.height)
+          continue;
+        for (const frame of chibiSideFrames)
+          texture.add(
+            frame.name,
+            0,
+            frame.x,
+            frame.y,
+            frame.width,
+            frame.height,
+          );
+      }
     }
     private updateWalk(
       dx: number,
@@ -480,7 +489,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const side = this.sidePilot
         ? sideWalkFrame(this.playerKey, this.walkPose, { x: dx, y: dy })
         : undefined;
-      const sideTexture = side && this.textures.get(chibiSideAtlas.key);
+      const atlas = sideAtlasFor(this.playerKey);
+      const sideTexture = side && atlas && this.textures.get(atlas.key);
       const usingSide = Boolean(side && sideTexture && sideTexture.has(side));
       const frame = usingSide
         ? side
@@ -499,7 +509,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         )
           this.player
             .setTexture(texture.key, frame)
-            .setOrigin(0.5, usingSide ? chibiSideAtlas.footOrigin : 0.982)
+            .setOrigin(0.5, usingSide && atlas ? atlas.footOrigin : 0.982)
             .setScale(87 / this.player.frame.realHeight);
       } else {
         const idle = this.playerKey + (this.playerBack ? "-back" : "");
