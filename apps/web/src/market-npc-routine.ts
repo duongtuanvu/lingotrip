@@ -12,6 +12,9 @@ export const marketWalker = {
   rest: { x: 6.25, y: 10.75 },
 } as const;
 
+export const marketNpcSaveKey = "lingotrip:rpg:npc:beijing:market-attendant:v1";
+type Store = Pick<Storage, "getItem" | "setItem">;
+
 const lines: Record<NpcActivity, string> = {
   working: "Tôi đang kiểm tra lối đi để khách qua lại dễ dàng.",
   walking: "Tôi đang đi sang đầu kia của lối đi để kiểm tra các quầy.",
@@ -19,32 +22,73 @@ const lines: Record<NpcActivity, string> = {
   helping: "Quầy thử trái cây vừa có thẻ mới. Bạn có thể đến đó xem nhé.",
 };
 
-export function createMarketNpc(world: World, registry: RuntimeEntities) {
+export function createMarketNpc(
+  world: World,
+  registry: RuntimeEntities,
+  storage?: Store,
+  restoreHelping = true,
+) {
   if (world.id !== "market") return;
-  const routine = npcRoutine(world, {
-    work: marketWalker.work,
-    rest: marketWalker.rest,
-    workMs: 1800,
-    restMs: 2800,
-    tilesPerSecond: 1.15,
-  });
+  let saved: unknown,
+    onDisk: string | null = null,
+    canSave = !!storage;
+  try {
+    onDisk = storage?.getItem(marketNpcSaveKey) ?? null;
+    if (onDisk !== null) saved = JSON.parse(onDisk);
+  } catch {
+    canSave = false;
+  }
+  const routine = npcRoutine(
+    world,
+    {
+      work: marketWalker.work,
+      rest: marketWalker.rest,
+      workMs: 1800,
+      restMs: 2800,
+      tilesPerSecond: 1.15,
+    },
+    saved,
+    restoreHelping,
+  );
+  if (!routine) return;
+  const opening = routine.view();
   if (
-    !routine ||
     !registry.spawn({
       id: marketWalker.id,
       label: marketWalker.label,
-      ...marketWalker.work,
+      ...opening.at,
       kind: "npc",
       asset: "npc",
       visible: true,
       interactive: true,
       solid: false,
-      speech: lines.working,
-      emotion: "calm",
+      speech: lines[opening.activity],
+      emotion: opening.activity === "helping" ? "happy" : "calm",
     })
   )
     return;
-  let applied = routine.view();
+  let applied = opening;
+  let sinceSave = 0;
+  const snapshot = routine.snapshot;
+  function checkpoint() {
+    if (!storage || !canSave) return false;
+    sinceSave = 0;
+    try {
+      const next = JSON.stringify(snapshot());
+      if (storage.getItem(marketNpcSaveKey) !== onDisk) {
+        canSave = false;
+        return false;
+      }
+      if (next !== onDisk) {
+        storage.setItem(marketNpcSaveKey, next);
+        onDisk = next;
+      }
+      return true;
+    } catch {
+      canSave = false;
+      return false;
+    }
+  }
   function apply(
     next: ReturnType<NonNullable<ReturnType<typeof npcRoutine>>["view"]>,
   ) {
@@ -67,9 +111,20 @@ export function createMarketNpc(world: World, registry: RuntimeEntities) {
   }
   return {
     activity: () => applied.activity,
-    tick: (delta: number, blocked: boolean) =>
-      apply(routine.advance(delta, blocked)),
-    tastingOpened: () => apply(routine.react("market-tasting-opened")),
+    checkpoint,
+    tick(delta: number, blocked: boolean) {
+      const changed = apply(routine.advance(delta, blocked));
+      if (!blocked && Number.isFinite(delta) && delta > 0) {
+        sinceSave += Math.min(delta, 100);
+        if (sinceSave >= 2500) checkpoint();
+      }
+      return changed;
+    },
+    tastingOpened() {
+      const changed = apply(routine.react("market-tasting-opened"));
+      checkpoint();
+      return changed;
+    },
     talk(entity: Entity): Entity | undefined {
       return entity.id === marketWalker.id
         ? { ...entity, role: "Nhân viên chợ", message: lines[applied.activity] }
