@@ -114,6 +114,7 @@ async function fixture() {
       redirectRoot = redirected;
     },
     async close() {
+      if (!server.listening) return;
       server.closeAllConnections();
       await new Promise<void>((accept, fail) =>
         server.close((error) => (error ? fail(error) : accept())),
@@ -223,14 +224,29 @@ async function generatedCache(page: Page) {
   expect(matches).toHaveLength(1);
   return matches[0]!;
 }
-async function verifyOffline(page: Page) {
+async function verifyOffline(
+  page: Page,
+  server: Awaited<ReturnType<typeof fixture>>,
+) {
+  const context = page.context();
+  const isWebKit = context.browser()?.browserType().name() === "webkit";
+  if (isWebKit) {
+    // Linux WebKit network emulation can abort navigation before the service
+    // worker intercepts it. Close the actual origin and independently prove a
+    // new network connection is refused before asserting the cached reload.
+    await server.close();
+    await expect(
+      fetch(server.origin, { signal: AbortSignal.timeout(5000) }),
+    ).rejects.toMatchObject({ cause: { code: "ECONNREFUSED" } });
+  } else {
+    await context.setOffline(true);
+  }
   const response = await page.reload();
   expect(response?.ok()).toBe(true);
-  if (page.context().browser()?.browserType().name() === "chromium")
+  if (!isWebKit) {
     expect(response?.fromServiceWorker()).toBe(true);
-  // WebKit does not expose Chromium CDP/worker routing; the network-disabled
-  // reload and activated controller, plus the live world, are required.
-  expect(await page.evaluate(() => navigator.onLine)).toBe(false);
+    expect(await page.evaluate(() => navigator.onLine)).toBe(false);
+  }
   await controller(page);
   await ready(page);
 }
@@ -263,8 +279,7 @@ test("the generated worker installs from clean / when /index.html redirects and 
     expect(server.requests).not.toContain("/index.html");
     await page.reload();
     await controller(page);
-    await context.setOffline(true);
-    await verifyOffline(page);
+    await verifyOffline(page, server);
   } finally {
     await context.setOffline(false);
     await server.close();
@@ -382,8 +397,7 @@ test("a rejected redirected install leaves the old client intact, then a clean u
     await next.goto(server.origin);
     await controller(next);
     await ready(next);
-    await context.setOffline(true);
-    await verifyOffline(next);
+    await verifyOffline(next, server);
     expect(await readSave(next)).toMatchObject({
       name: saved.name,
       position: saved.position,
