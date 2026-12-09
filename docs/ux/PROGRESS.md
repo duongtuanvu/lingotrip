@@ -97,3 +97,5 @@
 - [PR #154](https://github.com/duongtuanvu/lingotrip/pull/154) merged at `2e1820f`: the Palace courtyard is the default. UX09-B02 fixes [keyboard focus restoration](../phases/ux09/GAMEPLAY_ACCESSIBILITY.md) and checks direct touch at 320/375px.
 
 - [PR #155](https://github.com/duongtuanvu/lingotrip/pull/155) merged at `50b1f2f`: restored keyboard focus after dialogue. UX08-B25 makes the [Hoa Giấy tutorial station](../phases/ux08/TUTORIAL_STATION_DEFAULT.md) the default while keeping the legacy renderer and fresh airport entry.
+
+- [PR #156](https://github.com/duongtuanvu/lingotrip/pull/156) merged at `04bf552`: all 14 maps now use their tested layered defaults. UX09-B03 adds [six offline cross-map regression cases](../phases/ux09/OFFLINE_DEFAULT_WORLDS.md), without caching API-released lessons.
