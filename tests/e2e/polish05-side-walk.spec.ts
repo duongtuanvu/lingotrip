@@ -2,13 +2,19 @@ import { expect, test } from "@playwright/test";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { fresh } from "../../packages/core/profile.ts";
 
-for (const reducedMotion of [false, true]) {
-  test(`side gait uses ${reducedMotion ? "steady reduced-motion poses" : "real side frames and mirrors for reversal"}`, async ({
+for (const { avatar, reducedMotion, missing } of [
+  { avatar: "traveler-female", reducedMotion: false, missing: false },
+  { avatar: "traveler-female", reducedMotion: true, missing: false },
+  { avatar: "traveler-male", reducedMotion: false, missing: false },
+  { avatar: "traveler-male", reducedMotion: true, missing: false },
+  { avatar: "traveler-male", reducedMotion: false, missing: true },
+] as const) {
+  test(`side gait for ${avatar} uses ${missing ? "safe missing-asset fallback" : reducedMotion ? "steady reduced-motion poses" : "real side frames and mirrors for reversal"}`, async ({
     page,
     isMobile,
   }) => {
     const profile = fresh("market");
-    profile.avatar = "traveler-female";
+    profile.avatar = avatar;
     profile.settings.reducedMotion = reducedMotion;
     const start = { x: 9, y: 10.25 };
     const rightGoal = { x: 11, y: 8.25 };
@@ -24,8 +30,15 @@ for (const reducedMotion of [false, true]) {
       },
       { seed: profile, point: start },
     );
+    const art = avatar === "traveler-female" ? "female" : "male";
+    if (missing)
+      await page.route("**/male-side-walk-v1.webp", (route) =>
+        route.fulfill({ status: 404, body: "fallback fixture" }),
+      );
     const decoded = page.waitForResponse(
-      (r) => r.url().endsWith("female-side-walk-v1.webp") && r.ok(),
+      (r) =>
+        r.url().endsWith(art + "-side-walk-v1.webp") &&
+        (missing ? r.status() === 404 : r.ok()),
     );
     await page.goto("/?layered=market&marketLayout=polish&walkLab=side");
     await decoded;
@@ -68,10 +81,10 @@ for (const reducedMotion of [false, true]) {
       );
     await click(rightGoal);
     const out = process.env.LINGOTRIP_WALK_PILOT_EVIDENCE;
-    if (!reducedMotion && out) {
+    if (!reducedMotion && !missing && out) {
       await expect(canvas).toHaveAttribute("data-facing", "side-right");
       await page.screenshot({
-        path: `${out}/${isMobile ? "375" : "desktop"}-side-walk.jpg`,
+        path: `${out}/${isMobile ? "375" : "desktop"}-side-walk-${art}.jpg`,
         type: "jpeg",
         quality: 75,
       });
@@ -82,7 +95,7 @@ for (const reducedMotion of [false, true]) {
     await expect.poll(position).toBeLessThan(9.1);
     await expect(canvas).toHaveAttribute("data-player-pose", "idle");
     const frames = await seen.evaluate((data) => [...data]);
-    if (reducedMotion) expect(frames).toEqual([]);
+    if (reducedMotion || missing) expect(frames).toEqual([]);
     else {
       expect(
         frames.filter((f) => f.startsWith("side-right/")).length,

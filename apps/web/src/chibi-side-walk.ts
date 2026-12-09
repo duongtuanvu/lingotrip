@@ -14,6 +14,21 @@ export const chibiSideAtlas = {
   footOrigin: 0.977,
 } as const;
 
+export const chibiSideAtlases = {
+  "traveler-female": chibiSideAtlas,
+  "traveler-male": {
+    ...chibiSideAtlas,
+    key: "chibi-male-side-v1",
+    url: "/art/chibi/male-side-walk-v1.webp",
+  },
+} as const;
+
+export function sideAtlasFor(avatar: string) {
+  return Object.hasOwn(chibiSideAtlases, avatar)
+    ? chibiSideAtlases[avatar as keyof typeof chibiSideAtlases]
+    : undefined;
+}
+
 export const chibiSideFrames = Array.from({ length: 8 }, (_, index) => ({
   name: "side:" + index,
   x: (index % 4) * 96,
@@ -29,7 +44,7 @@ export function sideWalkPilot(search: string) {
 /** Preserve the existing front/rear frame choice on diagonal and vertical steps. */
 export function sideWalkFrame(avatar: string, pose: WalkPose, delta: Point) {
   if (
-    avatar !== "traveler-female" ||
+    !sideAtlasFor(avatar) ||
     pose.frame === undefined ||
     Math.abs(delta.x) <= 0.25 ||
     Math.abs(delta.y) > Math.abs(delta.x) * 0.34
