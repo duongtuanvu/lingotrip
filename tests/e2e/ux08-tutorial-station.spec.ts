@@ -71,7 +71,7 @@ test("layered tutorial station supports walking, ticket-counter learning, guide 
 }) => {
   test.setTimeout(60_000);
   await seed(page, "station", { x: 4.08, y: 4.4 });
-  await page.goto("/?tutorialStation=layered");
+  await page.goto("/?tutorial=legacy&tutorialStation=layered");
   await ready(page, "station", "layered");
   await walk(page, isMobile, { x: 3.7, y: 4.5 });
   const out = process.env.TUTORIAL_STATION_EVIDENCE;
@@ -108,7 +108,7 @@ test("legacy courtyard enters layered station, restores the landing and departs 
 }) => {
   test.setTimeout(60_000);
   await seed(page, "courtyard");
-  await page.goto("/?tutorialStation=layered");
+  await page.goto("/?tutorial=legacy&tutorialStation=layered");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "perspective");
   await stage(page)
     .getByRole("button", { name: "Tương tác quanh đây" })
