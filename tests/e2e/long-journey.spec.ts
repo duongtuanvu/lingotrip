@@ -16,12 +16,12 @@ test("reloading a long guest journey preserves the name and every encounter", as
   }, profile);
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Chào, An Nhiên." }),
-  ).toBeVisible();
+    page.getByRole("button", { name: "Hồ sơ lữ khách" }),
+  ).toContainText("An Nhiên");
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Chào, An Nhiên." }),
-  ).toBeVisible();
+    page.getByRole("button", { name: "Hồ sơ lữ khách" }),
+  ).toContainText("An Nhiên");
   await page.getByRole("button", { name: "Nhật ký", exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText(
     "150 cuộc gặp hoặc vật thể đã khám phá.",
