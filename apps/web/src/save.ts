@@ -9,6 +9,38 @@ import {
   readProfile,
   type Profile,
 } from "../../../packages/core/profile.ts";
+import {
+  canStand,
+  type Point,
+  type World,
+} from "../../../packages/core/world.ts";
+import { hotelInterior, usesLayeredHotel } from "./hotel-interior.ts";
+import { recoverMarketPosition } from "./market-navigation.ts";
+
+const hotelNavigation = new WeakMap<World, World>();
+
+export function browserSavePosition(world: World, point: Point, query: string) {
+  if (world.id !== "hotel") return canStand(world, point) ? point : null;
+  // This is a renderer migration, not relaxed validation for synced profiles:
+  // only valid in-bounds hotel coordinates can use the local recovery path.
+  if (
+    !(
+      point.x >= 0 &&
+      point.y >= 0 &&
+      point.x < world.width &&
+      point.y < world.height
+    )
+  )
+    return null;
+  if (!usesLayeredHotel(world.id, query))
+    return canStand(world, point) ? point : { ...world.spawn };
+  let hotel = hotelNavigation.get(world);
+  if (!hotel) {
+    hotel = hotelInterior(world);
+    hotelNavigation.set(world, hotel);
+  }
+  return recoverMarketPosition(hotel, point);
+}
 const profileKey = "lingotrip:profile:v1";
 function store(
   mode: IDBTransactionMode,
@@ -33,10 +65,15 @@ function store(
     };
   });
 }
-export async function restore(id: ExperienceId = "beijing") {
+export async function restore(
+  id: ExperienceId = "beijing",
+  query = typeof location === "undefined" ? "" : location.search,
+) {
   const key = experienceStorageKey(profileKey, id);
   const scope = (input: unknown) => {
-    const p = readProfile(input);
+    const p = readProfile(input, (world, point) =>
+      browserSavePosition(world, point, query),
+    );
     return p && experienceOwnsWorld(id, p.world)
       ? {
           ...p,

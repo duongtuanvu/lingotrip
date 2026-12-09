@@ -1,5 +1,5 @@
 import { journeyStart, isBeijingWorld, worldById, worlds } from "./content.ts";
-import { canStand, type Point } from "./world.ts";
+import { canStand, type Point, type World } from "./world.ts";
 export const avatars = [
   "player",
   "player-moss",
@@ -49,7 +49,13 @@ export const cleanName = (n: string) =>
 // The browser's saved interaction list grows as the journey expands. Never
 // reject an otherwise intact local profile just because of the history length.
 // The sync API separately limits bytes before it calls this shared reader.
-export function readProfile(input: unknown): Profile | null {
+export function readProfile(
+  input: unknown,
+  resolvePosition: (world: World, point: Point) => Point | null = (
+    world,
+    point,
+  ) => (canStand(world, point) ? point : null),
+): Profile | null {
   if (!input || typeof input !== "object") return null;
   const p = input as Partial<Profile>,
     w = typeof p.world === "string" ? worldById.get(p.world) : null;
@@ -59,7 +65,6 @@ export function readProfile(input: unknown): Profile | null {
     !p.position ||
     !Number.isFinite(p.position.x) ||
     !Number.isFinite(p.position.y) ||
-    !canStand(w, p.position) ||
     !p.settings ||
     (p.journey !== undefined && !validKit(p.journey)) ||
     typeof p.name !== "string" ||
@@ -78,6 +83,8 @@ export function readProfile(input: unknown): Profile | null {
     )
   )
     return null;
+  const position = resolvePosition(w, p.position);
+  if (!position) return null;
   return {
     version: 1,
     ...(p.journey && isBeijingWorld(w.id)
@@ -88,7 +95,7 @@ export function readProfile(input: unknown): Profile | null {
     name: cleanName(p.name),
     avatar: p.avatar,
     world: w.id,
-    position: { x: p.position.x, y: p.position.y },
+    position: { x: position.x, y: position.y },
     visited: [...new Set([...p.visited, w.id])],
     interactions: [...new Set(p.interactions)],
     settings: {
