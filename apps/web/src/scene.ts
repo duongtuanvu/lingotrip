@@ -1,4 +1,9 @@
 import {
+  chibiFrontDiagonalAtlas,
+  chibiFrontDiagonalFrames,
+  frontDiagonalFrame,
+} from "./chibi-diagonal-walk.ts";
+import {
   advanceSideFootLock,
   carrySideSupportPilot,
   restFootLock,
@@ -421,7 +426,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         usesMarketFloor(id, window.location.search) &&
         sideWalkPilot(window.location.search)
       )
-        for (const atlas of Object.values(chibiSideAtlases))
+        for (const atlas of [
+          ...Object.values(chibiSideAtlases),
+          chibiFrontDiagonalAtlas,
+        ])
           if (!this.textures.exists(atlas.key))
             this.load.image(atlas.key, atlas.url);
       if (layered && !this.textures.exists(chibiWalkAtlas.key))
@@ -466,14 +474,19 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     private sideFrames() {
       if (!this.sidePilot) return;
-      for (const atlas of Object.values(chibiSideAtlases)) {
+      for (const [atlas, frames] of [
+        ...Object.values(chibiSideAtlases).map(
+          (atlas) => [atlas, chibiSideFrames] as const,
+        ),
+        [chibiFrontDiagonalAtlas, chibiFrontDiagonalFrames] as const,
+      ]) {
         if (!this.textures.exists(atlas.key)) continue;
         const texture = this.textures.get(atlas.key);
-        if (texture.has(chibiSideFrames[0].name)) continue;
+        if (texture.has(frames[0].name)) continue;
         const image = texture.getSourceImage();
         if (image.width !== atlas.width || image.height !== atlas.height)
           continue;
-        for (const frame of chibiSideFrames)
+        for (const frame of frames)
           texture.add(
             frame.name,
             0,
@@ -504,15 +517,27 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const atlas = sideAtlasFor(this.playerKey);
       const sideTexture = side && atlas && this.textures.get(atlas.key);
       const usingSide = Boolean(side && sideTexture && sideTexture.has(side));
+      const diagonal = this.sidePilot
+        ? frontDiagonalFrame(this.playerKey, this.walkPose, { x: dx, y: dy })
+        : undefined;
+      const diagonalTexture =
+        diagonal && this.textures.get(chibiFrontDiagonalAtlas.key);
+      const usingDiagonal = Boolean(
+        diagonal && diagonalTexture && diagonalTexture.has(diagonal),
+      );
       const frame = usingSide
         ? side
-        : row !== undefined && index !== undefined
-          ? `${row}:${index}`
-          : undefined;
+        : usingDiagonal
+          ? diagonal
+          : row !== undefined && index !== undefined
+            ? `${row}:${index}`
+            : undefined;
       const texture =
         usingSide && sideTexture
           ? sideTexture
-          : this.textures.get(chibiWalkAtlas.key);
+          : usingDiagonal && diagonalTexture
+            ? diagonalTexture
+            : this.textures.get(chibiWalkAtlas.key);
       this.playerBack = this.walkPose.back;
       if (frame && texture.has(frame)) {
         if (
@@ -521,7 +546,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         )
           this.player
             .setTexture(texture.key, frame)
-            .setOrigin(0.5, usingSide && atlas ? atlas.footOrigin : 0.982)
+            .setOrigin(
+              0.5,
+              usingDiagonal
+                ? chibiFrontDiagonalAtlas.footOrigin
+                : usingSide && atlas
+                  ? atlas.footOrigin
+                  : 0.982,
+            )
             .setScale(87 / this.player.frame.realHeight);
       } else {
         const idle = this.playerKey + (this.playerBack ? "-back" : "");
@@ -535,9 +567,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         ? this.walkPose.left
           ? "side-left"
           : "side-right"
-        : this.playerBack
-          ? "back"
-          : "front";
+        : usingDiagonal
+          ? this.walkPose.left
+            ? "front-diagonal-left"
+            : "front-diagonal-right"
+          : this.playerBack
+            ? "back"
+            : "front";
     }
     private playerHeight() {
       const frame = this.player.frame;
