@@ -339,6 +339,7 @@ export function worldEventRun(
     throw new TypeError("Invalid event run");
   let status: Status = "proposed";
   let cursor = def.entry;
+  let outcome: "completed" | "cancelled" | undefined;
   let lastTick = -1;
   let cleaned = false;
   let pending: Effect | undefined;
@@ -407,7 +408,7 @@ export function worldEventRun(
       else if (step.kind === "branch") {
         cursor = input.context.flags.includes(step.flag) ? step.yes : step.no;
         status = "running";
-      } else status = step.outcome;
+      } else status = outcome = step.outcome;
       safe = {
         kind: input.kind,
         context: copyContext(input.context),
@@ -457,7 +458,7 @@ export function worldEventRun(
       (status === "scheduled" || status === "waiting" || status === "running")
     ) {
       pending = undefined;
-      status = "cancelled";
+      status = outcome = "cancelled";
       safe = { kind: "cancel" };
     } else if (
       input.kind === "cleanup" &&
@@ -475,6 +476,7 @@ export function worldEventRun(
     view: () => ({
       status,
       cursor,
+      ...(outcome ? { outcome } : {}),
       effect: pending
         ? structuredClone(pending)
         : status === "cleanup" && !cleaned

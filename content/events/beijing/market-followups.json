@@ -1,0 +1,480 @@
+[
+  {
+    "id": "market-restock-samples",
+    "version": 1,
+    "experience": "beijing",
+    "world": "market",
+    "trigger": "seasonal-fruit",
+    "entry": "reveal",
+    "cooldownTicks": 0,
+    "title": "Bổ sung mẫu thử",
+    "requiredFlag": "market-tasting-done",
+    "actors": [
+      {
+        "id": "dyn:restock-sample-basket",
+        "asset": "paper-bag",
+        "kind": "object",
+        "x": 11.75,
+        "y": 10.75
+      }
+    ],
+    "note": {
+      "id": "dyn:restock-sample-basket",
+      "label": "Giỏ mẫu thử ở chợ",
+      "message": "Quầy thử trái cây đã hết mẫu. Bạn đã tìm thấy giỏ bổ sung ở cạnh lối đóng gói."
+    },
+    "extraNotes": [],
+    "steps": {
+      "reveal": {
+        "kind": "action",
+        "action": {
+          "kind": "spawn",
+          "actor": "dyn:restock-sample-basket"
+        },
+        "next": "find"
+      },
+      "find": {
+        "kind": "wait",
+        "signal": "interaction",
+        "ref": "dyn:restock-sample-basket",
+        "next": "send"
+      },
+      "send": {
+        "kind": "action",
+        "action": {
+          "kind": "move",
+          "actor": "dyn:restock-sample-basket",
+          "at": {
+            "x": 10.75,
+            "y": 7.25
+          }
+        },
+        "next": "put-out"
+      },
+      "put-out": {
+        "kind": "wait",
+        "signal": "interaction",
+        "ref": "dyn:restock-sample-basket",
+        "next": "done"
+      },
+      "done": {
+        "kind": "finish",
+        "outcome": "completed"
+      }
+    },
+    "startMessage": "Quầy thử trái cây đã hết mẫu. Bạn hãy tìm giỏ bổ sung cạnh bàn đóng gói.",
+    "cursorMessages": {
+      "put-out": "Giỏ đã tới cạnh quầy thử trái cây. Bạn đã bày mẫu mới lên quầy."
+    },
+    "hints": {
+      "find": "Tìm giỏ mẫu thử gần khu đóng gói.",
+      "put-out": "Quay lại gần bàn thử vị trái cây để bày mẫu mới."
+    }
+  },
+  {
+    "id": "market-sample-invitation",
+    "version": 1,
+    "experience": "beijing",
+    "world": "market",
+    "trigger": "fruit-sample",
+    "entry": "reveal",
+    "cooldownTicks": 0,
+    "title": "Lời mời thử trái cây",
+    "requiredFlag": "market-restock-samples-done",
+    "actors": [
+      {
+        "id": "dyn:sample-invitation",
+        "asset": "tasting-card",
+        "kind": "object",
+        "x": 8.75,
+        "y": 10.75
+      }
+    ],
+    "note": {
+      "id": "dyn:sample-invitation",
+      "label": "Lời mời thử trái cây",
+      "message": "Tôn Mỹ đã bày mẫu mới và mời bạn thử một miếng trái cây."
+    },
+    "extraNotes": [],
+    "steps": {
+      "reveal": {
+        "kind": "action",
+        "action": {
+          "kind": "spawn",
+          "actor": "dyn:sample-invitation"
+        },
+        "next": "read"
+      },
+      "read": {
+        "kind": "wait",
+        "signal": "interaction",
+        "ref": "dyn:sample-invitation",
+        "next": "answer"
+      },
+      "answer": {
+        "kind": "wait",
+        "signal": "correct-answer",
+        "ref": "market-polite-taste",
+        "next": "done"
+      },
+      "done": {
+        "kind": "finish",
+        "outcome": "completed"
+      }
+    },
+    "startMessage": "Mẫu mới đã sẵn sàng. Bạn hãy đọc lời mời thử trái cây.",
+    "question": "market-polite-taste",
+    "questionActor": "dyn:sample-invitation",
+    "hints": {
+      "read": "Đọc lời mời thử trái cây.",
+      "answer": "Chọn câu tiếng Trung để nhận lời lịch sự."
+    }
+  },
+  {
+    "id": "market-weight-receipt",
+    "version": 1,
+    "experience": "beijing",
+    "world": "market",
+    "trigger": "vegetable-crate",
+    "entry": "reveal",
+    "cooldownTicks": 0,
+    "title": "Khối lượng trên phiếu không khớp",
+    "requiredFlag": "market-mixed-labels-done",
+    "actors": [
+      {
+        "id": "dyn:market-weight-check-card",
+        "asset": "tasting-card",
+        "kind": "object",
+        "x": 8.75,
+        "y": 10.75
+      }
+    ],
+    "note": {
+      "id": "dyn:market-weight-check-card",
+      "label": "Phiếu cân rau củ",
+      "message": "Phiếu đặt ghi 500 gam cà rốt, nhưng bản in của cân ghi 750 gam."
+    },
+    "extraNotes": [],
+    "steps": {
+      "reveal": {
+        "kind": "action",
+        "action": {
+          "kind": "spawn",
+          "actor": "dyn:market-weight-check-card"
+        },
+        "next": "read"
+      },
+      "read": {
+        "kind": "wait",
+        "signal": "interaction",
+        "ref": "dyn:market-weight-check-card",
+        "next": "answer"
+      },
+      "answer": {
+        "kind": "wait",
+        "signal": "correct-answer",
+        "ref": "market-half-kilo-carrots",
+        "next": "check"
+      },
+      "check": {
+        "kind": "wait",
+        "signal": "interaction",
+        "ref": "market-scale",
+        "next": "done"
+      },
+      "done": {
+        "kind": "finish",
+        "outcome": "completed"
+      }
+    },
+    "startMessage": "Một phiếu cân rau củ bị lệch so với đơn đặt. Bạn hãy tìm phiếu cạnh quầy tính tiền.",
+    "question": "market-half-kilo-carrots",
+    "questionActor": "dyn:market-weight-check-card",
+    "handoff": "market-scale",
+    "handoffMessage": "Số trên cân đã được chỉnh lại đúng 500 gam cà rốt.",
+    "hints": {
+      "read": "Xem phiếu cân rau củ.",
+      "answer": "Chọn câu yêu cầu cân lại đúng nửa ki-lô-gam.",
+      "check": "Xác nhận số mới ở cân quầy tính tiền."
+    }
+  },
+  {
+    "id": "market-price-crosscheck",
+    "version": 1,
+    "experience": "beijing",
+    "world": "market",
+    "trigger": "fruit-crate",
+    "entry": "reveal",
+    "cooldownTicks": 0,
+    "title": "Đối chiếu giá của hai quả cam",
+    "requiredFlag": "market-weight-receipt-done",
+    "actors": [
+      {
+        "id": "dyn:market-unit-price-sign",
+        "asset": "tasting-card",
+        "kind": "object",
+        "x": 5.25,
+        "y": 10.75
+      },
+      {
+        "id": "dyn:market-quantity-sign",
+        "asset": "tasting-card",
+        "kind": "object",
+        "x": 6.25,
+        "y": 10.75
+      }
+    ],
+    "note": {
+      "id": "dyn:market-unit-price-sign",
+      "label": "Bảng giá cam",
+      "message": "Bảng giá ghi 每个橙子六块钱。 (Mỗi quả cam giá 6 tệ.)"
+    },
+    "extraNotes": [
+      {
+        "id": "dyn:market-quantity-sign",
+        "label": "Phiếu số lượng cam",
+        "message": "Phiếu ghi 两个橙子。 (Hai quả cam.) Bạn hãy đối chiếu tổng tiền với bảng giá."
+      }
+    ],
+    "steps": {
+      "reveal": {
+        "kind": "action",
+        "action": {
+          "kind": "spawn",
+          "actor": "dyn:market-unit-price-sign"
+        },
+        "next": "reveal-count"
+      },
+      "reveal-count": {
+        "kind": "action",
+        "action": {
+          "kind": "spawn",
+          "actor": "dyn:market-quantity-sign"
+        },
+        "next": "price"
+      },
+      "price": {
+        "kind": "wait",
+        "signal": "interaction",
+        "ref": "dyn:market-unit-price-sign",
+        "next": "count"
+      },
+      "count": {
+        "kind": "wait",
+        "signal": "interaction",
+        "ref": "dyn:market-quantity-sign",
+        "next": "answer"
+      },
+      "answer": {
+        "kind": "wait",
+        "signal": "correct-answer",
+        "ref": "market-orange-total",
+        "next": "done"
+      },
+      "done": {
+        "kind": "finish",
+        "outcome": "completed"
+      }
+    },
+    "startMessage": "Tôn Mỹ nhờ bạn đối chiếu bảng giá và phiếu số lượng cam. Cả hai đang ở phía dưới lối đi.",
+    "question": "market-orange-total",
+    "questionActor": "dyn:market-quantity-sign",
+    "hints": {
+      "price": "Đọc bảng giá cam trước.",
+      "count": "Đọc phiếu số lượng cam.",
+      "answer": "Tính tổng tiền của hai quả cam."
+    }
+  },
+  {
+    "id": "market-wrong-delivery",
+    "version": 1,
+    "experience": "beijing",
+    "world": "market",
+    "trigger": "packing-station",
+    "entry": "reveal",
+    "cooldownTicks": 0,
+    "title": "Túi hàng giao nhầm quầy",
+    "requiredFlag": "market-dropped-slip-done",
+    "actors": [
+      {
+        "id": "dyn:market-crate-dry-goods",
+        "asset": "paper-bag",
+        "kind": "object",
+        "x": 6.25,
+        "y": 10.75
+      }
+    ],
+    "note": {
+      "id": "dyn:market-crate-dry-goods",
+      "label": "Túi đường giao nhầm",
+      "message": "Nhãn ghi 白糖，请交到干货摊。 (Đường trắng, xin giao tới sạp đồ khô.)"
+    },
+    "extraNotes": [],
+    "steps": {
+      "reveal": {
+        "kind": "action",
+        "action": {
+          "kind": "spawn",
+          "actor": "dyn:market-crate-dry-goods"
+        },
+        "next": "find"
+      },
+      "find": {
+        "kind": "wait",
+        "signal": "interaction",
+        "ref": "dyn:market-crate-dry-goods",
+        "next": "pack"
+      },
+      "pack": {
+        "kind": "action",
+        "action": {
+          "kind": "despawn",
+          "actor": "dyn:market-crate-dry-goods"
+        },
+        "next": "handoff"
+      },
+      "handoff": {
+        "kind": "wait",
+        "signal": "interaction",
+        "ref": "dry-goods",
+        "next": "done"
+      },
+      "done": {
+        "kind": "finish",
+        "outcome": "completed"
+      }
+    },
+    "startMessage": "Có một túi hàng nằm nhầm khu. Bạn hãy đọc nhãn để biết cần trả về đâu.",
+    "handoff": "dry-goods",
+    "handoffMessage": "Túi đường trắng đã được trả về đúng sạp đồ khô.",
+    "hints": {
+      "find": "Tìm túi hàng và đọc nhãn tiếng Trung.",
+      "handoff": "Mang túi về sạp đồ khô, nơi bán gạo, muối và đường."
+    }
+  },
+  {
+    "id": "market-courier-thanks",
+    "version": 1,
+    "experience": "beijing",
+    "world": "market",
+    "trigger": "sun",
+    "entry": "reveal",
+    "cooldownTicks": 0,
+    "title": "Bưu thiếp cảm ơn",
+    "requiredFlag": "market-wrong-delivery-done",
+    "actors": [
+      {
+        "id": "dyn:market-thank-you-card",
+        "asset": "tasting-card",
+        "kind": "object",
+        "x": 1.75,
+        "y": 10.75
+      }
+    ],
+    "note": {
+      "id": "dyn:market-thank-you-card",
+      "label": "Bưu thiếp Tôn Mỹ để lại",
+      "message": "谢谢你的帮忙！ (Cảm ơn bạn đã giúp đỡ!) Tôn Mỹ gửi bạn một tấm bưu thiếp."
+    },
+    "extraNotes": [],
+    "steps": {
+      "reveal": {
+        "kind": "action",
+        "action": {
+          "kind": "spawn",
+          "actor": "dyn:market-thank-you-card"
+        },
+        "next": "collect"
+      },
+      "collect": {
+        "kind": "wait",
+        "signal": "interaction",
+        "ref": "dyn:market-thank-you-card",
+        "next": "reward"
+      },
+      "reward": {
+        "kind": "action",
+        "action": {
+          "kind": "grant-item",
+          "item": "market-thanks-postcard",
+          "count": 1
+        },
+        "next": "done"
+      },
+      "done": {
+        "kind": "finish",
+        "outcome": "completed"
+      }
+    },
+    "startMessage": "Tôn Mỹ để lại một tấm bưu thiếp cảm ơn cạnh sạp rau. Bạn có thể tới lấy khi rảnh.",
+    "hints": {
+      "collect": "Nhận bưu thiếp cảm ơn gần sạp rau ở góc chợ."
+    }
+  },
+  {
+    "id": "market-lost-umbrella",
+    "version": 1,
+    "experience": "beijing",
+    "world": "market",
+    "trigger": "aromatics",
+    "entry": "reveal",
+    "cooldownTicks": 0,
+    "title": "Chiếc ô gấp bị bỏ quên",
+    "actors": [
+      {
+        "id": "dyn:market-umbrella-sleeve",
+        "asset": "paper-bag",
+        "kind": "object",
+        "x": 6.25,
+        "y": 10.75
+      }
+    ],
+    "note": {
+      "id": "dyn:market-umbrella-sleeve",
+      "label": "Túi đựng ô bị bỏ quên",
+      "message": "Thẻ tên trên túi ghi 孙美 (Tôn Mỹ). Bạn có thể trả túi cho bà ở sạp trái cây."
+    },
+    "extraNotes": [],
+    "steps": {
+      "reveal": {
+        "kind": "action",
+        "action": {
+          "kind": "spawn",
+          "actor": "dyn:market-umbrella-sleeve"
+        },
+        "next": "find"
+      },
+      "find": {
+        "kind": "wait",
+        "signal": "interaction",
+        "ref": "dyn:market-umbrella-sleeve",
+        "next": "pick-up"
+      },
+      "pick-up": {
+        "kind": "action",
+        "action": {
+          "kind": "despawn",
+          "actor": "dyn:market-umbrella-sleeve"
+        },
+        "next": "return"
+      },
+      "return": {
+        "kind": "wait",
+        "signal": "interaction",
+        "ref": "sun",
+        "next": "done"
+      },
+      "done": {
+        "kind": "finish",
+        "outcome": "completed"
+      }
+    },
+    "startMessage": "Có người để quên túi đựng ô cạnh lối đi. Bạn hãy xem thẻ tên để tìm chủ túi.",
+    "handoff": "sun",
+    "handoffMessage": "Tôn Mỹ đã nhận lại túi đựng ô và cảm ơn bạn.",
+    "hints": {
+      "find": "Xem thẻ tên trên túi đựng ô.",
+      "return": "Trả túi cho Tôn Mỹ."
+    }
+  }
+]

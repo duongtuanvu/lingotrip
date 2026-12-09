@@ -562,6 +562,8 @@ function App({
   const w = worldById.get(profile.world)!;
   const orderLabel = dialog && marketQuest.current?.orderAt(w.id, dialog.id);
   const marketEventQuestion = dialog && game.current?.marketQuestion(dialog.id);
+  const marketEventStatus =
+    w.id === "market" ? game.current?.marketEventStatus() : undefined;
   const atmosphere = atmosphereFor(w.theme);
   const note = dialog ? worldNote(w.id, dialog.id, dialog.kind) : undefined;
   const sceneWords = dialog ? (learning.byPoint.get(dialog.id) ?? []) : [];
@@ -1114,7 +1116,7 @@ function App({
               </section>
             )}
             {(marketEventQuestion || marketEventFeedback) && (
-              <section className="word-card" aria-label="Dán nhãn túi hàng">
+              <section className="word-card" aria-label="Câu hỏi của sự kiện">
                 {marketEventQuestion && (
                   <>
                     <p>{marketEventQuestion.prompt}</p>
@@ -1815,6 +1817,19 @@ function App({
             )}
             {panel === "quests" && (
               <>
+                {marketEventStatus && (
+                  <section className="word-card" aria-label="Sự kiện ở chợ">
+                    <h3>{marketEventStatus.title}</h3>
+                    <p>{marketEventStatus.hint}</p>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => game.current?.cancelMarketEvent()}
+                    >
+                      Để sự kiện này sau
+                    </button>
+                  </section>
+                )}
                 {localQuest &&
                   (localQuest.canAccept ||
                     localQuest.canPractice ||

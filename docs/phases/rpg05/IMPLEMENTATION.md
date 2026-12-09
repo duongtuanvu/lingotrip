@@ -82,3 +82,12 @@ Tương tác ở sạp đồ khô làm xuất hiện túi cần dán nhãn. Ch�
 ## B19 – Phiếu giao hàng bị rơi
 
 Điểm cân làm xuất hiện phiếu hướng dẫn bằng tiếng Trung. Sau khi tìm được phiếu, người chơi mang tới bàn đóng gói. Không cấp biên nhận nếu chưa tìm phiếu hoặc ghé nhầm quầy; sau bàn giao, kho đồ nhận đúng một Biên nhận giao phiếu. Ánh xạ mã hiệu ứng vào giao dịch kho cố định và kiểm biên nhận khi khôi phục, nên không thêm lần nữa sau tải lại.
+
+## B20 – Cụm sự kiện ở chợ
+
+- Thẻ thử trái cây → hết mẫu và bổ sung giỏ → lời mời thử mẫu mới.
+- Túi dán nhầm nhãn → cân lại 500 gam cà rốt → đối chiếu bảng giá với số lượng cam.
+- Phiếu giao hàng bị rơi → trả túi đường về đúng sạp → bưu thiếp cảm ơn.
+- Tình huống độc lập: tìm túi đựng ô và trả cho chủ.
+
+Điều kiện của mỗi phần sau được suy ra từ kết quả thành công trong nhật ký của phần trước. Hủy, đi ra khỏi chợ hoặc mất nhật ký điều kiện không tự mở phần tiếp theo. Trường hợp đang chơi có thể chọn “Để sự kiện này sau” trong bảng Nhiệm vụ; chỉ chạy một sự kiện tại một thời điểm. Vật thể được tạo, di chuyển và dọn trên bản đồ; không giao vật phẩm hai lần khi tải lại.

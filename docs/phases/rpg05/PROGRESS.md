@@ -44,3 +44,6 @@
 
 - B18 vào `524cafd` qua PR #64: dán nhãn muối làm túi đổi vị trí.
 - B19 thử sự kiện phiếu giao hàng rơi, lần đầu nối phần thưởng sự kiện dữ liệu vào sổ kho.
+
+- B19 vào `dcc6a5d` qua PR #65: sự kiện tìm phiếu có biên nhận trong kho.
+- B20 kết nối 10 tình huống ở chợ thành ba chuỗi và một sự kiện độc lập. Mốc pilot này không phải 20 cơ chế hay 100 mẫu sự kiện của toàn hành trình.
