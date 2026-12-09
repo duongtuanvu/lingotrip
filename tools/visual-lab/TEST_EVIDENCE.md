@@ -1,5 +1,31 @@
 # Evidence · technical shell, not visual approval
 
+## Shop & Café spatial previsualization
+
+On top of the D04 directional atlas and separate Studio, the street café
+frontage now connects to a playable shop-and-café room. Exit returns to the
+same façade approach on the sidewalk, at (5.75, 2.25); the neighboring
+residential lobby continues to open the existing apartment. The shared world
+route/footprint model governs the queue/counter, product shelf, tables/chair
+and circulation. A countertop-mounted espresso machine is a separate
+sprite lifted to the counter's top, not a floor object or baked backdrop.
+
+Original local Blender sprites (counter, separate machine, round table and
+chair) use the preview's 45°/30° projection. The cutaway shell, storage shelves,
+banquette and entrance glazing are vector art tests. Only B has the complete
+current set of authored rasters; A/C are technical shape/palette variations.
+No commerce, NPC/work simulation or broader product behavior was added.
+The legacy gameplay entry, Worker, PWA and saves remain untouched.
+
+Local evidence (Linux, Chromium) on desktop 1024×768 and emulated 375×812:
+10/10 combined Lab/Studio Playwright cases in 52.1 s (two end-to-end journeys
+exercise real façade/door clicks, the counter and the table, Café-specific
+landing, then the apartment door/runtime). The combined Node scope passed
+13/13, including two geometry cases checking all seven Café target routes
+and the distinct return point. Build/type/lint passed; the validated Premium
+manifest totals 253,214 texture bytes. These are tech proof results, not
+physical phone performance, completed E1, or Gate 1 approval.
+
 ## Modern Street spatial trial v3
 
 The original, local Phase D pack adds four Blender WebPs: glass lobby, café
@@ -122,3 +148,5 @@ playable. The 4 atlases add 118,160 B, total Premium pack 221,052 B. Frame
 quantization (six frames per cycle), visual planted-foot drift across
 direction changes and performance on physical devices are not established.
 Do not use the mathematical model verification as gameplay anti-slide proof.
+
+Actual browser screenshots: [desktop café](evidence/desktop-cafe.jpg) and [375px emulated touch](evidence/touch-375-cafe.jpg).

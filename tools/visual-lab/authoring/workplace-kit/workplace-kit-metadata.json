@@ -1,0 +1,225 @@
+{
+  "camera": {
+    "type": "orthographic",
+    "elevationDegrees": 30,
+    "azimuthDegrees": 45
+  },
+  "assets": {
+    "service-counter": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        225.623
+      ],
+      "camOrthoScale": 3.09,
+      "modelFootprintM": [
+        2.09,
+        0.839
+      ],
+      "modelHeightM": 1.044,
+      "purpose": "public side -Y; worktop height for espresso machine is 1.044 model metres",
+      "file": "service-counter.webp",
+      "bytes": 6390,
+      "sha256": "72da9b13c1ffca260e2a1ca33a55549711f9136648f0655e91058d886104df32",
+      "alphaBoundsPx": [
+        36,
+        66,
+        268,
+        273
+      ]
+    },
+    "espresso-machine": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        257.466
+      ],
+      "camOrthoScale": 1.16,
+      "modelFootprintM": [
+        0.674,
+        0.457
+      ],
+      "modelHeightM": 0.62,
+      "purpose": "Place at counter top and lift render by projected 1.044 model metres",
+      "file": "espresso-machine.webp",
+      "bytes": 9264,
+      "sha256": "3a26b0e69b5b8f9e6c50197f1a7e3d85dbbd3512f41eb980385861fd8da1c414",
+      "alphaBoundsPx": [
+        28,
+        65,
+        265,
+        309
+      ]
+    },
+    "bistro-table": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        264.954
+      ],
+      "camOrthoScale": 1.22,
+      "modelFootprintM": [
+        0.804,
+        0.804
+      ],
+      "modelHeightM": 0.739,
+      "purpose": "round table, use separate seating and collision geometry",
+      "file": "bistro-table.webp",
+      "bytes": 7704,
+      "sha256": "a206883d99901225bd6f71f1160506dcb62db4eab6246661b907d213af3df15c",
+      "alphaBoundsPx": [
+        35,
+        24,
+        269,
+        305
+      ]
+    },
+    "bistro-chair": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        279.596
+      ],
+      "camOrthoScale": 1.23,
+      "modelFootprintM": [
+        0.503,
+        0.491
+      ],
+      "modelHeightM": 0.83,
+      "purpose": "seat front faces -Y; independent single chair",
+      "file": "bistro-chair.webp",
+      "bytes": 8804,
+      "sha256": "083be68ad1112ab7260b990a2008382dcaaaa376b18a84d98d1e6dab0fd3b702",
+      "alphaBoundsPx": [
+        64,
+        36,
+        240,
+        324
+      ]
+    },
+    "bistro-two-seat": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        227.798
+      ],
+      "camOrthoScale": 2.46,
+      "modelFootprintM": [
+        1.91,
+        0.85
+      ],
+      "modelHeightM": 0.83,
+      "purpose": "two-seat static layout study; do not hardcode gameplay footprints into sprite",
+      "file": "bistro-two-seat.webp",
+      "bytes": 9508,
+      "sha256": "3932f9c211bc1b5038df53e9606ed1b45523380bf7de18fc9eafd5ed5222e674",
+      "alphaBoundsPx": [
+        32,
+        71,
+        267,
+        286
+      ]
+    },
+    "standing-work-desk": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        247.515
+      ],
+      "camOrthoScale": 2.37,
+      "modelFootprintM": [
+        1.58,
+        0.767
+      ],
+      "modelHeightM": 1.118,
+      "purpose": "Desk top height; laptop mounts independently on desk (height 1.118 model metres)",
+      "file": "standing-work-desk.webp",
+      "bytes": 7562,
+      "sha256": "e44b86a55e2033a04b89f84f1ab89e0a877406f0e35d27fa9bd25ac593c4ed73",
+      "alphaBoundsPx": [
+        30,
+        45,
+        273,
+        300
+      ]
+    },
+    "laptop": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        238.221
+      ],
+      "camOrthoScale": 0.73,
+      "modelFootprintM": [
+        0.447,
+        0.37
+      ],
+      "modelHeightM": 0.326,
+      "purpose": "separate laptop with geometric screen, use laptop on counter at world Z height",
+      "file": "laptop.webp",
+      "bytes": 10064,
+      "sha256": "10e9f088a2396d91a71bcfec644fcb92fec325f671470541b93b99cc7446efd7",
+      "alphaBoundsPx": [
+        17,
+        51,
+        281,
+        303
+      ]
+    },
+    "warehouse-rack": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        277.614
+      ],
+      "camOrthoScale": 2.73,
+      "modelFootprintM": [
+        1.145,
+        0.56
+      ],
+      "modelHeightM": 1.836,
+      "purpose": "four shelves; box groups separate, keep aisle clear",
+      "file": "warehouse-rack.webp",
+      "bytes": 12140,
+      "sha256": "23ab33f984dad975e5bd5ea941e88a44bf4756442491cdb8f1aad415cc4b43b4",
+      "alphaBoundsPx": [
+        76,
+        36,
+        230,
+        316
+      ]
+    },
+    "parcel-and-coffee-stock": {
+      "width": 304,
+      "height": 352,
+      "pivotPx": [
+        152.0,
+        233.936
+      ],
+      "camOrthoScale": 1.126,
+      "modelFootprintM": [
+        0.72,
+        0.357
+      ],
+      "modelHeightM": 0.456,
+      "purpose": "place as shelf stock or a small staged work prop",
+      "file": "parcel-and-coffee-stock.webp",
+      "bytes": 6202,
+      "sha256": "d776d54aded631c3949f3d91d4f9e34b30ba5a9cd757c38068c7036b144ea7c8",
+      "alphaBoundsPx": [
+        67,
+        69,
+        249,
+        284
+      ]
+    }
+  }
+}

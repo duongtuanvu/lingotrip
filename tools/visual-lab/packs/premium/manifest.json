@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "packId": "premium-neutral-trial-v4",
-  "budgetBytes": 240000,
+  "packId": "premium-neutral-trial-v5",
+  "budgetBytes": 270000,
   "assets": [
     {
       "id": "adult-player",
@@ -51,14 +51,7 @@
       "animations": [
         {
           "key": "walk-se",
-          "frames": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
+          "frames": [0, 1, 2, 3, 4, 5],
           "frameRate": 10,
           "repeat": -1
         }
@@ -361,6 +354,98 @@
         "license": "Original project asset, internal preview scope",
         "source": "Blender original authoring/directional-walk",
         "version": "grounded-directions-v1"
+      }
+    },
+    {
+      "id": "lab-cafe-order-counter",
+      "texture": "textures/service-counter.webp",
+      "bytes": 6390,
+      "sha256": "72da9b13c1ffca260e2a1ca33a55549711f9136648f0655e91058d886104df32",
+      "frame": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152.0,
+        "y": 225.623
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D workplace/caf\u00e9 kit; matching lab projection 45\u00b0/30\u00b0 / service-counter",
+        "version": "neutral-workplace-kit-v1"
+      }
+    },
+    {
+      "id": "lab-cafe-espresso",
+      "texture": "textures/espresso-machine.webp",
+      "bytes": 9264,
+      "sha256": "3a26b0e69b5b8f9e6c50197f1a7e3d85dbbd3512f41eb980385861fd8da1c414",
+      "frame": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152.0,
+        "y": 257.466
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D workplace/caf\u00e9 kit; matching lab projection 45\u00b0/30\u00b0 / espresso-machine",
+        "version": "neutral-workplace-kit-v1"
+      }
+    },
+    {
+      "id": "lab-cafe-round-table",
+      "texture": "textures/bistro-table.webp",
+      "bytes": 7704,
+      "sha256": "a206883d99901225bd6f71f1160506dcb62db4eab6246661b907d213af3df15c",
+      "frame": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152.0,
+        "y": 264.954
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D workplace/caf\u00e9 kit; matching lab projection 45\u00b0/30\u00b0 / bistro-table",
+        "version": "neutral-workplace-kit-v1"
+      }
+    },
+    {
+      "id": "lab-cafe-chair",
+      "texture": "textures/bistro-chair.webp",
+      "bytes": 8804,
+      "sha256": "083be68ad1112ab7260b990a2008382dcaaaa376b18a84d98d1e6dab0fd3b702",
+      "frame": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152.0,
+        "y": 279.596
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D workplace/caf\u00e9 kit; matching lab projection 45\u00b0/30\u00b0 / bistro-chair",
+        "version": "neutral-workplace-kit-v1"
       }
     }
   ]

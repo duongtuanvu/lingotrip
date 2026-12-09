@@ -95,12 +95,60 @@ test("keeps collision and position through style and lighting, then uses the act
   await expect(host).toHaveAttribute("data-lighting", "evening");
   await expect(host).toHaveAttribute("data-position", stop!);
 
-  // The façade and the glass entrance are world targets, not menu shortcuts.
+  // The café frontage is an actual portal, not a room-picker shortcut.
   await tap("street", { x: 5.55, y: 1.0 }, 36);
+  await expect(host).toHaveAttribute("data-room", "cafe", { timeout: 8_000 });
+  await expect(host).toHaveAttribute(
+    "data-floorplan",
+    "cafe-shop-floorplan-v1",
+  );
+  await expect(host).toHaveAttribute("data-position", "7.750,1.650");
+  await expect(host).toHaveAttribute(
+    "data-rendered-assets",
+    "adult-player,lab-cafe-order-counter,lab-cafe-espresso,lab-cafe-round-table,lab-cafe-chair",
+  );
   await expect(page.getByRole("status")).toContainText(
-    "đứng cạnh mặt tiền quán cà phê",
+    "Bạn đã đi qua cửa quán cà phê.",
+  );
+  await expect(page.locator("#art-status")).toContainText("hình vẽ thử nghiệm");
+  await page.locator("#lighting").selectOption("day");
+
+  const cafe = roomGeometry(rooms.cafe);
+  const counterPath: Point[] = [];
+  // Approach the counter from across the furniture zone, not across tables.
+  await tap("cafe", { x: 2.0, y: 1.99 }, 24);
+  await expect
+    .poll(
+      async () => {
+        counterPath.push(await getPosition(page));
+        return page.getByRole("status").textContent();
+      },
+      { timeout: 8_000, intervals: [60, 90, 130] },
+    )
+    .toContain("đứng cạnh quầy gọi món");
+  expect(counterPath.every((p) => canStand(cafe, p))).toBe(true);
+  expect(counterPath.length).toBeGreaterThan(2);
+  const afterCounter = await getPosition(page);
+  expect(Math.hypot(afterCounter.x - 2.75, afterCounter.y - 2.85)).toBeLessThan(
+    0.13,
+  );
+
+  await tap("cafe", { x: 5.48, y: 2.24 }, 17);
+  await expect(page.getByRole("status")).toContainText(
+    "đứng cạnh bàn tròn cạnh cửa sổ",
     { timeout: 8_000 },
   );
+  if (evidence)
+    await host.screenshot({ path: join(evidence, `${device}-cafe.png`) });
+
+  // Return to the café façade's safe landing, not the street default spawn.
+  await tap("cafe", { x: 7.76, y: 0.16 }, 42);
+  await expect(host).toHaveAttribute("data-room", "street", { timeout: 8_000 });
+  await expect(host).toHaveAttribute("data-position", "5.750,2.250");
+  await expect(page.getByRole("status")).toContainText(
+    "Bạn đã đi qua cửa ra vỉa hè.",
+  );
+  // The existing residential lobby still goes to the original apartment.
   await tap("street", { x: 8.125, y: 0.9 }, 35);
   await expect(host).toHaveAttribute(
     "data-movement-art",
