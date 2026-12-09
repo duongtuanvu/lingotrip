@@ -7,7 +7,7 @@ import {
   restaurantExterior,
   restaurantInterior,
   restaurantPreview,
-  restaurantService,
+  restaurantPropAssets,
   restaurantServiceAt,
   usesLayeredRestaurant,
 } from "./restaurant-interior.ts";
@@ -385,11 +385,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         for (const cast of marketCastAssets)
           if (!this.textures.exists(cast.key))
             this.load.image(cast.key, cast.url);
-      if (
-        usesLayeredRestaurant(id, window.location.search) &&
-        !this.textures.exists(restaurantService.key)
-      )
-        this.load.svg(restaurantService.key, restaurantService.url);
+      if (usesLayeredRestaurant(id, window.location.search))
+        for (const asset of restaurantPropAssets)
+          if (!this.textures.exists(asset.key))
+            this.load.svg(asset.key, asset.url);
       loadDioramaSprites(this);
       for (const [key, asset] of Object.entries(chibiArt)) {
         if (!this.textures.exists(key)) this.load.image(key, asset.front);

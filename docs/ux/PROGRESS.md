@@ -38,3 +38,5 @@
 - UX05-B07: Tiểu Hà has a distinct fruit-packing outfit and matching dialogue portrait in the layered preview; Lâm An keeps her attendant outfit.
 - UX05-B07 [PR #85](https://github.com/duongtuanvu/lingotrip/pull/85) merged at `17b216c7d19b01643d2552a046f3f1031515403e`: new distinct Tiểu Hà artwork; 139 unit, 140 browser, 124 Worker and D1 local passed.
 - UX06-B01: pilot a traversable restaurant door and a geometric interior with both arrival points safely anchored. See [interior pilot](../phases/ux06/RESTAURANT_DOORS.md).
+- UX06-B01 [PR #86](https://github.com/duongtuanvu/lingotrip/pull/86) merged at `1870eb2dbf0b246b52ed6f07a34077316d2c75ba`: 140 unit, 142 browser, 124 Worker and local D1 passed.
+- UX06-B02: separate menu and pickup-counter visuals, clear sightlines, and the actual wrong-meal quest on the layered restaurant. See [service pilot](../phases/ux06/RESTAURANT_SERVICE.md).
