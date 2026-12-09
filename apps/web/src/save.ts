@@ -1,3 +1,7 @@
+import {
+  tutorialCourtyard,
+  usesLayeredCourtyard,
+} from "./tutorial-courtyard.ts";
 import { beihaiPark, usesLayeredBeihai } from "./beihai-park.ts";
 import { palaceCourtyard, usesLayeredPalace } from "./palace-courtyard.ts";
 import { hutongLane, usesLayeredHutong } from "./hutong-lane.ts";
@@ -53,7 +57,8 @@ export function browserSavePosition(world: World, point: Point, query: string) {
     world.id !== "hutong" &&
     world.id !== "dongcheng" &&
     world.id !== "beihai" &&
-    world.id !== "palace"
+    world.id !== "palace" &&
+    world.id !== "courtyard"
   )
     return canStand(world, point) ? point : null;
   // This is a renderer migration, not relaxed validation for synced profiles:
@@ -78,7 +83,8 @@ export function browserSavePosition(world: World, point: Point, query: string) {
     !usesLayeredHutong(world.id, query) &&
     !usesLayeredDongcheng(world.id, query) &&
     !usesLayeredBeihai(world.id, query) &&
-    !usesLayeredPalace(world.id, query)
+    !usesLayeredPalace(world.id, query) &&
+    !usesLayeredCourtyard(world.id, query)
   )
     return canStand(world, point) ? point : { ...world.spawn };
   let indoor = indoorNavigation.get(world);
@@ -104,6 +110,8 @@ export function browserSavePosition(world: World, point: Point, query: string) {
                         ? beihaiPark(world)
                         : world.id === "palace"
                           ? palaceCourtyard(world)
+                          : world.id === "courtyard"
+                            ? tutorialCourtyard(world)
                           : londonTubePlatform(world);
     indoorNavigation.set(world, indoor);
   }

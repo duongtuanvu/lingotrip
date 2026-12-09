@@ -1,4 +1,11 @@
 import {
+  courtyardArrival,
+  courtyardFurniture,
+  paintTutorialCourtyard,
+  tutorialCourtyard,
+  usesLayeredCourtyard,
+} from "./tutorial-courtyard.ts";
+import {
   beihaiArrival,
   beihaiFurniture,
   beihaiPark,
@@ -786,6 +793,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const londonTube = usesLayeredLondonTube(map.id, window.location.search);
       const hutong = usesLayeredHutong(map.id, window.location.search);
       const beihai = usesLayeredBeihai(map.id, window.location.search);
+      const courtyard = usesLayeredCourtyard(map.id, window.location.search);
       const convenience = usesLayeredConvenience(
         map.id,
         window.location.search,
@@ -828,7 +836,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         londonCafe ||
         londonTube ||
         hutong ||
-        dongcheng || beihai || palace;
+        dongcheng || beihai || palace || courtyard;
       delete this.game.canvas.dataset.cameraX;
       delete this.game.canvas.dataset.cameraY;
       delete this.game.canvas.dataset.cameraZoom;
@@ -880,7 +888,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                             ? hutongLane(map)
                             : beihai
                               ? beihaiPark(map)
-                              : polish
+                              : courtyard
+                                ? tutorialCourtyard(map)
+                                : polish
                               ? designMarketFloor(map)
                               : marketNavigation(map)
         : this.surface
@@ -979,6 +989,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         else if (londonTube) paintLondonTube(this, this.world);
         else if (hutong) paintHutongLane(this, this.world);
         else if (beihai) paintBeihaiPark(this, this.world);
+        else if (courtyard) paintTutorialCourtyard(this, this.world);
         else
           (restaurant ? paintRestaurantInterior : paintLayeredMarket)(
             this,
@@ -1038,7 +1049,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.lastQuestTarget = undefined;
       const seenInteractions = new Set(hooks.get().interactions);
       for (const entity of this.world.entities) {
-        if (beihai && entity.id === "large-lake") continue;
+        if (
+          (beihai && entity.id === "large-lake") ||
+          (courtyard && entity.id === "pond")
+        )
+          continue;
         const p = this.project(entity);
         const look =
           entity.look && this.textures.exists(entity.look)
@@ -1143,6 +1158,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                             ? hutongFurniture.image(this, entity.id, p, 0)
                             : beihai
                               ? beihaiFurniture.image(this, entity.id, p, 0)
+                              : courtyard
+                                ? courtyardFurniture.image(this, entity.id, p, 0)
                               : undefined;
         const sprite =
           built ??
@@ -1230,7 +1247,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             entity.kind !== "portal"
           )
             beihaiFurniture.contact(this, entity.id, p);
-          else if (!beihai) paintFurnitureContact(this, entity.id, p);
+          else if (courtyard && entity.kind !== "portal")
+            courtyardFurniture.contact(this, entity.id, p);
+          else if (!beihai && !courtyard)
+            paintFurnitureContact(this, entity.id, p);
         } else if (
           fixtureHeight ||
           (hotel && entity.id === "floor-directory")
@@ -1380,7 +1400,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               !londonCafe &&
               !londonTube &&
               !hutong &&
-              !dongcheng && !beihai && !palace) ||
+              !dongcheng && !beihai && !palace && !courtyard) ||
             npc ||
             portal
           )
@@ -1434,7 +1454,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   londonCafe ||
                   londonTube ||
                   hutong ||
-                  dongcheng || beihai || palace) &&
+                  dongcheng || beihai || palace || courtyard) &&
                 !npc &&
                 !portal
                   ? built
@@ -1977,6 +1997,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const next = worldById.get(e.target)!;
         hooks.visit(
           next.id,
+          courtyardArrival(this.world.id, next.id, window.location.search) ??
           beihaiArrival(this.world.id, next.id, window.location.search) ??
           palaceArrival(this.world.id, e.id, next.id, window.location.search) ??
             hutongArrival(this.world.id, next.id, window.location.search) ??
