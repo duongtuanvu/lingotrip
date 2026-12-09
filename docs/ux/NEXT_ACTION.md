@@ -1,7 +1,7 @@
 # Next eligible batches
 
-- PR #127 delivered the default shared HUD on 14 maps. PR #128 made the hotel default and PR #130 made the grounded restaurant default. Both retain local save compatibility and fallback layouts.
-- UX08-B03 adds an opt-in Đông Trực Môn platform (`?station=layered`) with physical kiosk, card gate, platform and airport/city exits.
-- Next: verify the station's offline/legacy defaults and activate the proven platform. The separate airport asset/layout batch can prepare only its own domain files in parallel; do not edit shared scene wiring or map save routing until the station rollout is merged. Then connect the airport and verify both rail directions with the existing Beijing progression.
+- The approved HUD is the default on all 14 maps (PR #127). Hotel, restaurant and Đông Trực Môn use their new local layouts with save recovery and compatibility flags (PR #128, #130, UX08-B04).
+- UX08-B05 / Beijing airport arrivals can develop alongside the station rollout when confined to airport-specific files. Integrate the terminal preview on the new main after the station rollout is verified. Keep the Airport Express route to Đông Trực Môn, local quest progress, all queue and baggage learning IDs, and stable save/start transitions.
+- Migrate the remaining maps by [migration plan](MIGRATION_PLAN.md), one independently testable change at a time. Keep the legacy renderer until each map is ready.
 
-Other maps follow the [migration plan](MIGRATION_PLAN.md). Preserve stable IDs, original content, map-specific art and local progress. Physical devices/WebKit and sustained performance remain open. RPG stays paused at #68; no Life Simulation runtime.
+Physical devices/WebKit and sustained performance remain open. No Life Simulation runtime; RPG stays paused at #68.

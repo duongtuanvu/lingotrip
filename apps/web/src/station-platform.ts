@@ -146,7 +146,7 @@ export const stationFurniture = createFurnitureRenderer(
 
 export const usesLayeredStation = (id: string, search: string) =>
   id === "dongzhimen" &&
-  new URLSearchParams(search).get("station") === "layered";
+  new URLSearchParams(search).get("station") !== "legacy";
 
 export function stationPlatform(base: World): World {
   const coords: Record<string, Point> = {

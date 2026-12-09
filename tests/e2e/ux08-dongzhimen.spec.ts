@@ -63,7 +63,7 @@ async function close(page: Page) {
   await page.getByRole("button", { name: "Đóng", exact: true }).click();
 }
 
-test("station preview makes the physical ticket kiosk and airport exit tappable", async ({
+test("default station makes the physical ticket kiosk and airport exit tappable", async ({
   page,
   isMobile,
 }) => {
@@ -71,9 +71,9 @@ test("station preview makes the physical ticket kiosk and airport exit tappable"
   await seed(page, { x: 3.4, y: 6.35 });
   const stage = await scene(page),
     canvas = stage.locator("canvas");
-  await page.goto("/");
+  await page.goto("/?station=legacy");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
-  await page.goto("/?station=layered");
+  await page.goto("/");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await tap(page, isMobile, stationPoint("ticket-machine"), 28);
   await expect(
@@ -92,14 +92,27 @@ test("station platform keeps the correct save and connects to the city street", 
 }) => {
   test.setTimeout(48_000);
   await seed(page, { x: 7.5, y: 4.45 });
-  await page.goto("/?station=layered");
+  await page.goto("/");
   const stage = await scene(page),
     canvas = stage.locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(stage).toHaveAttribute("data-position", "7.50,4.45");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await page.context().setOffline(true);
   await page.reload();
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(stage).toHaveAttribute("data-position", "7.50,4.45");
+  await expect(
+    page.getByRole("button", { name: "Hồ sơ lữ khách" }),
+  ).toContainText("An Nhiên");
+  await page.context().setOffline(false);
   const out = process.env.LINGOTRIP_STATION_EVIDENCE;
   if (out)
     await page.screenshot({

@@ -59,3 +59,5 @@
 - [PR #129](https://github.com/duongtuanvu/lingotrip/pull/129) merged at `c284cc1` with the preview renderer, verified wrong-meal quest and PC/mobile evidence. UX08-B02 makes the restaurant default and preserves local saves; see [default restaurant](../phases/ux06/RESTAURANT_DEFAULT.md).
 
 - [PR #130](https://github.com/duongtuanvu/lingotrip/pull/130) merged at `3076e45`: restaurant enabled by default and the full Beijing journey passed on PC and 375px. UX08-B03 pilots the [East Gate station platform](../phases/ux08/DONGZHIMEN_PLATFORM.md).
+
+- [PR #131](https://github.com/duongtuanvu/lingotrip/pull/131) merged at `9cde3a2`: Đông Trực Môn preview renders the platform and preserved exits. UX08-B04 makes it the default after offline and travel-chain regression; see [default station](../phases/ux08/DONGZHIMEN_DEFAULT.md).
