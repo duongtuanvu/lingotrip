@@ -78,3 +78,23 @@ test("the new produce cutout keeps the same collision ID and the raster payload 
   assert.equal(pixels.toString("ascii", 8, 12), "WEBP");
   assert.ok(pixels.length < 32 * 1024);
 });
+
+test("polished fruit and vegetable shelves keep individual learning hits and their valid footprints", async () => {
+  const floor = designMarketFloor(worldById.get("market")!);
+  for (const id of ["fruit-crate", "vegetable-crate"]) {
+    const texture = marketArtForEntity(id, true)!;
+    assert.ok(floor.navigation?.footprints[id]);
+    assert.ok(floor.navigation?.approaches[id]);
+    assert.equal(texture.source, "original-polish-raster");
+    assert.equal(texture.interaction, "body-and-badge");
+    assert.notEqual(texture.texture, marketArtForEntity(id)?.texture);
+    const webp = await readFile(
+      new URL(
+        "../apps/web/public/art/market/" + id + "-v1.webp",
+        import.meta.url,
+      ),
+    );
+    assert.equal(webp.toString("ascii", 8, 12), "WEBP");
+    assert.ok(webp.length < 16 * 1024);
+  }
+});

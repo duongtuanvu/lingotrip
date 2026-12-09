@@ -1,5 +1,5 @@
-# Next action · POLISH03-B02
+# Next action · POLISH03-B03
 
-Verify B01 merged. Use its actual desktop and 375px captures to improve the adjacent interactive fruit and vegetable displays separately; their shapes need to be as readable as the new fixture. Retain six product groups and distinct produce, and check their click/touch hit areas and collision against the map. Avoid replacing the lot with one shared counter or treating lighting polish and animation as done. Then expand into the dry-goods/seasonings and service assets in independent batches.
+After the fruit and vegetable crate batch merges, branch from latest main to make distinct leafy-greens, dry-goods and aromatics displays. Keep the six existing shelf IDs/labels and order paths. Match the first stall's projection, material warmth and opacity at 375px; verify clicking/tapping the body and fallback rather than creating new learning targets. After product displays, update scale, weighing, storage, and packaging before architectural boundaries.
 
-UX remains paused at UX06-B02 (#87, `92c5762088a5dcf4ac2c95e76ecbe3ba80daf154`). RPG remains paused at RPG06-B02 (#68, `f05c749d36f5f5505f68b046bfcf0d605719744a`).
+UX pause: UX06-B02 (#87, `92c5762088a5dcf4ac2c95e76ecbe3ba80daf154`). RPG pause: RPG06-B02 (#68, `f05c749d36f5f5505f68b046bfcf0d605719744a`).
