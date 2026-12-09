@@ -16,3 +16,5 @@
 - UX04-B01: improve two-axis camera follow, resize and reduced-motion behavior in the layered market preview; see [batch notes](../phases/ux04/PROGRESS.md). Character animation remains a separate batch.
 - UX04-B01 [PR #75](https://github.com/duongtuanvu/lingotrip/pull/75) merged at `0a68008b8d72b962d32667b5ee51481198771e07`: 134 unit / 102 browser / 124 Worker browser and D1 local passed.
 - UX04-B02: add distance-driven chibi walk sprites and static reduced-motion poses to the opt-in layered market. See [batch notes](../phases/ux04/WALK_ANIMATION.md).
+- UX04-B02 [PR #76](https://github.com/duongtuanvu/lingotrip/pull/76) merged at `5213338fdac10fad2a48f1661599b16c7cc60981`: 136 unit / 106 browser / 124 Worker browser and local D1 plus an offline movement check passed.
+- UX04-B03: render Lâm An's walk cycle in the layered market without changing the existing NPC routine. See [batch notes](../phases/ux04/NPC_MOTION.md).

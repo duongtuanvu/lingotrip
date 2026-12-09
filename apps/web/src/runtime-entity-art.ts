@@ -2,6 +2,8 @@ import type Phaser from "phaser";
 import type { RuntimeEntity } from "../../../packages/core/runtime-entities.ts";
 import type { Point } from "../../../packages/core/world.ts";
 import { paintedShadow } from "./art-direction.ts";
+import { advanceWalk, idleWalk } from "./chibi-walk.ts";
+import { marketNpcWalkAtlas } from "./npc-walk-art.ts";
 import { applyClay, type sceneFrames } from "./scene-sprites.ts";
 import { spriteBodyOpaque, type WorldHit } from "./world-hit.ts";
 
@@ -13,8 +15,15 @@ export function renderRuntimeEntity(
   projectionScale: number | undefined,
   frames: ReturnType<typeof sceneFrames>,
   reducedMotion: boolean,
+  walkArt = false,
 ) {
   const npc = row.kind === "npc";
+  const walk =
+    walkArt && npc ? scene.textures.get(marketNpcWalkAtlas.key) : undefined;
+  let pose = idleWalk,
+    point = { x: row.x, y: row.y },
+    screen = p;
+  let frameName = "idle";
   const sprite = scene.add.image(p.x, p.y, row.asset).setDepth(p.y);
   applyClay(sprite, row.asset, frames, npc ? 0.91 : 0.86);
   if (projectionScale !== undefined)
@@ -72,7 +81,40 @@ export function renderRuntimeEntity(
       });
   return {
     hit,
-    update(next: RuntimeEntity, at: Point, scale: number | undefined) {
+    walkingFrame: () => frameName,
+    update(
+      next: RuntimeEntity,
+      at: Point,
+      scale: number | undefined,
+      moving = false,
+      quiet = false,
+    ) {
+      if (walk) {
+        pose = advanceWalk(
+          pose,
+          { x: at.x - screen.x, y: at.y - screen.y },
+          moving ? Math.hypot(next.x - point.x, next.y - point.y) : 0,
+          quiet,
+        );
+        point = { x: next.x, y: next.y };
+        screen = at;
+        const shouldWalk = pose.frame !== undefined;
+        const name = `${Number(pose.back)}:${pose.frame}`;
+        if (shouldWalk && walk.has(name)) {
+          if (frameName !== name)
+            sprite
+              .setTexture(walk.key, name)
+              .setOrigin(0.5, 0.961)
+              .setScale(78 / sprite.frame.realHeight);
+          // The atlas front row faces left; the rear row faces right.
+          sprite.setFlipX(pose.back ? pose.left : !pose.left);
+          frameName = name;
+        } else if (frameName !== "idle") {
+          applyClay(sprite, next.asset, frames, 0.91);
+          sprite.setFlipX(false);
+          frameName = "idle";
+        }
+      }
       sprite.setPosition(at.x, at.y).setDepth(at.y);
       if (scale !== undefined)
         sprite.setScale(((npc ? 84 : 43) * scale) / sprite.frame.realHeight);
