@@ -1,0 +1,162 @@
+{
+  "run": {
+    "baseline": "c72ff3b7b2f2a256f5c4f159ef3b5f0a40b28519",
+    "packageId": "lingotrip-3d387b345b5cd8",
+    "browser": "158.0.8127.0",
+    "node": "v24.22.3",
+    "kernel": "6.18.64",
+    "arch": "x64",
+    "cpus": 9,
+    "cases": [
+      {
+        "device": "desktop",
+        "width": 1280,
+        "height": 900,
+        "mobile": false
+      },
+      {
+        "device": "375",
+        "width": 375,
+        "height": 812,
+        "mobile": true
+      }
+    ],
+    "repetitions": 3
+  },
+  "summaries": [
+    {
+      "device": "desktop",
+      "cold": {
+        "documentResponseStartMs": {
+          "median": 4,
+          "min": 2,
+          "max": 8
+        },
+        "shellMs": {
+          "median": 651,
+          "min": 612,
+          "max": 657
+        },
+        "firstDrawMs": {
+          "median": 1218,
+          "min": 1141,
+          "max": 1326
+        },
+        "resources": {
+          "median": 44,
+          "min": 44,
+          "max": 44
+        },
+        "httpCacheResources": {
+          "median": 1,
+          "min": 1,
+          "max": 1
+        },
+        "transferBytes": {
+          "median": 2773905,
+          "min": 2773905,
+          "max": 2773905
+        }
+      },
+      "repeat": {
+        "documentResponseStartMs": {
+          "median": 2,
+          "min": 2,
+          "max": 4
+        },
+        "shellMs": {
+          "median": 593,
+          "min": 567,
+          "max": 1120
+        },
+        "firstDrawMs": {
+          "median": 1159,
+          "min": 1070,
+          "max": 1613
+        },
+        "resources": {
+          "median": 44,
+          "min": 44,
+          "max": 44
+        },
+        "httpCacheResources": {
+          "median": 44,
+          "min": 44,
+          "max": 44
+        },
+        "transferBytes": {
+          "median": 300,
+          "min": 300,
+          "max": 300
+        }
+      }
+    },
+    {
+      "device": "375",
+      "cold": {
+        "documentResponseStartMs": {
+          "median": 4,
+          "min": 2,
+          "max": 6
+        },
+        "shellMs": {
+          "median": 815,
+          "min": 813,
+          "max": 821
+        },
+        "firstDrawMs": {
+          "median": 1269,
+          "min": 1259,
+          "max": 1279
+        },
+        "resources": {
+          "median": 44,
+          "min": 44,
+          "max": 44
+        },
+        "httpCacheResources": {
+          "median": 1,
+          "min": 1,
+          "max": 1
+        },
+        "transferBytes": {
+          "median": 2773905,
+          "min": 2773905,
+          "max": 2773905
+        }
+      },
+      "repeat": {
+        "documentResponseStartMs": {
+          "median": 1,
+          "min": 1,
+          "max": 2
+        },
+        "shellMs": {
+          "median": 592,
+          "min": 584,
+          "max": 656
+        },
+        "firstDrawMs": {
+          "median": 1121,
+          "min": 1046,
+          "max": 1274
+        },
+        "resources": {
+          "median": 44,
+          "min": 44,
+          "max": 44
+        },
+        "httpCacheResources": {
+          "median": 44,
+          "min": 44,
+          "max": 44
+        },
+        "transferBytes": {
+          "median": 300,
+          "min": 300,
+          "max": 300
+        }
+      }
+    }
+  ]
+}
