@@ -11,3 +11,7 @@
 | UX07 | Game-first HUD and spatial minimap | Compact dialogue, playable map, accessible alternative list, mobile safe areas |
 | UX08 | Map migration one batch at a time | Per-map stable IDs, assets, content and regression evidence |
 | UX09 | Performance, accessibility and release verification | Actual device/viewport evidence, offline, memory, repeated scene transitions |
+
+## 2.5D completion + art preview sequence
+
+Current sequence: [Phase A baseline](2D_COMPLETION_BASELINE.md) → Phase B (remaining UX06–UX09) → Phase C (verify MiniMax and small art pipeline trial) → Phase D (Modern Soft Chibi art direction) → Phase E (isolated interactive preview and explicit approval gates). Do not place the new art on default gameplay just because an earlier market improvement was approved. Phase F is design only; no Life Simulation runtime yet.

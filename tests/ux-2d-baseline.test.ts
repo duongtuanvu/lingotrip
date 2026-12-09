@@ -1,0 +1,56 @@
+import { deepEqual, equal, ok } from "node:assert/strict";
+import { test } from "node:test";
+import { usesLayeredMarket } from "../apps/web/src/layered-market.ts";
+import {
+  designMarketFloor,
+  usesMarketFloor,
+} from "../apps/web/src/market-floor-plan.ts";
+import {
+  restaurantArrival,
+  restaurantExterior,
+  restaurantInterior,
+  usesLayeredRestaurant,
+} from "../apps/web/src/restaurant-interior.ts";
+import { worldById } from "../packages/core/content.ts";
+import { canStand, route } from "../packages/core/world.ts";
+
+test("2.5D baseline: previews are explicit and scoped to their own maps", () => {
+  const market = "?layered=market&marketLayout=polish&marketLight=aisle";
+  const dining = "?interior=restaurant";
+  for (const id of worldById.keys()) {
+    equal(usesLayeredMarket(id, ""), false);
+    equal(usesLayeredRestaurant(id, ""), false);
+    equal(usesLayeredMarket(id, market), id === "market");
+    equal(usesMarketFloor(id, market), id === "market");
+    equal(usesLayeredRestaurant(id, dining), id === "restaurant");
+    equal(usesLayeredRestaurant(id, market), false);
+  }
+  equal(usesMarketFloor("market", "?marketLayout=polish"), false);
+});
+
+test("2.5D baseline: market and restaurant preserve authored IDs and landing access", () => {
+  const market = worldById.get("market")!;
+  const hutong = worldById.get("hutong")!;
+  const dining = worldById.get("restaurant")!;
+  const preview = "?interior=restaurant";
+  const originals = structuredClone({ market, hutong, dining });
+  const marketRoom = designMarketFloor(market),
+    diningRoom = restaurantInterior(dining);
+  const ids = (w: typeof market) => w.entities.map((e) => e.id);
+  ok(ids(market).every((id) => ids(marketRoom).includes(id)));
+  deepEqual(ids(diningRoom), ids(dining));
+  deepEqual(ids(restaurantExterior(hutong, preview)), ids(hutong));
+  const there = restaurantArrival("hutong", "dine", "restaurant", preview)!;
+  const back = restaurantArrival(
+    "restaurant",
+    "leave-food",
+    "hutong",
+    preview,
+  )!;
+  ok(there && canStand(diningRoom, there));
+  ok(back && canStand(restaurantExterior(hutong, preview), back));
+  const exit = diningRoom.entities.find((e) => e.id === "leave-food")!;
+  ok(route(diningRoom, there, exit, 1.15).length > 0);
+  equal(restaurantArrival("hutong", "dine", "restaurant", ""), undefined);
+  deepEqual({ market, hutong, dining }, originals);
+});
