@@ -1,5 +1,9 @@
 import { airportArrivals, usesLayeredAirport } from "./airport-arrivals.ts";
 import {
+  convenienceInterior,
+  usesLayeredConvenience,
+} from "./convenience-interior.ts";
+import {
   experiences,
   experienceOwnsWorld,
   experienceStorageKey,
@@ -30,6 +34,7 @@ export function browserSavePosition(world: World, point: Point, query: string) {
     world.id !== "hotel" &&
     world.id !== "restaurant" &&
     world.id !== "dongzhimen" &&
+    world.id !== "convenience" &&
     world.id !== "pek-arrivals"
   )
     return canStand(world, point) ? point : null;
@@ -48,6 +53,7 @@ export function browserSavePosition(world: World, point: Point, query: string) {
     !usesLayeredHotel(world.id, query) &&
     !usesLayeredRestaurant(world.id, query) &&
     !usesLayeredStation(world.id, query) &&
+    !usesLayeredConvenience(world.id, query) &&
     !usesLayeredAirport(world.id, query)
   )
     return canStand(world, point) ? point : { ...world.spawn };
@@ -60,7 +66,9 @@ export function browserSavePosition(world: World, point: Point, query: string) {
           ? restaurantInterior(world)
           : world.id === "dongzhimen"
             ? stationPlatform(world)
-            : airportArrivals(world);
+            : world.id === "convenience"
+              ? convenienceInterior(world)
+              : airportArrivals(world);
     indoorNavigation.set(world, indoor);
   }
   return recoverMarketPosition(indoor, point);
