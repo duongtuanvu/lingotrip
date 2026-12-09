@@ -1,5 +1,10 @@
 import Phaser from "phaser";
 import {
+  createDistanceClock,
+  walkDirection,
+  type WalkDirection,
+} from "./distance-clock.ts";
+import {
   canStand,
   distance,
   move,
@@ -119,6 +124,16 @@ class LabScene extends Phaser.Scene {
   private actor!: Phaser.GameObjects.Container;
   private actorSprite?: ReturnType<typeof createPreviewSprite>;
   private walkingSprite?: ReturnType<typeof createPreviewSprite>;
+  private readonly directedWalk = new Map<
+    WalkDirection,
+    NonNullable<ReturnType<typeof createPreviewSprite>>
+  >();
+  private readonly distanceClock = createDistanceClock({
+    strideWorldUnits: 0.8,
+    frameCount: 6,
+    maxContinuousStep: 0.3,
+  });
+  private distanceFrame = this.distanceClock.reset();
   private renderedProps: string[] = [];
   private shadow!: Phaser.GameObjects.Ellipse;
   private overlay!: Phaser.GameObjects.Graphics;
@@ -142,6 +157,10 @@ class LabScene extends Phaser.Scene {
     this.targetProp = undefined;
     this.actorSprite = undefined;
     this.walkingSprite = undefined;
+    this.directedWalk.clear();
+    this.distanceFrame = this.distanceClock.reset();
+    delete worldHost.dataset.movementFrame;
+    delete worldHost.dataset.movementArt;
     this.renderedProps = [];
 
     const floor = this.add.graphics().setDepth(-100);
@@ -164,7 +183,17 @@ class LabScene extends Phaser.Scene {
     this.overlay = this.add.graphics().setDepth(9999);
     this.shadow = this.add.ellipse(0, 0, 34, 12, 0x161619, 0.38).setDepth(-90);
     this.actor = this.add.container(0, 0);
-    const actorHeight = roomId === "apartment" ? 107 : 82;
+    const matchedDirections = ["ne", "nw", "se", "sw"] as const;
+    const hasDirectionalAtlas = matchedDirections.every((direction) =>
+      this.textureAssets.has(`adult-player-walk-${direction}`),
+    );
+    // Model metres share one world tile for this authored comparison.
+    const walkingFrameHeight = 304 / 2.478788;
+    const actorHeight = hasDirectionalAtlas
+      ? walkingFrameHeight * (2.62 / 2.71)
+      : roomId === "apartment"
+        ? 107
+        : 82;
     this.actorSprite = createPreviewSprite(
       this,
       this.textureAssets,
@@ -185,6 +214,22 @@ class LabScene extends Phaser.Scene {
       );
       if (this.walkingSprite)
         this.actor.add(this.walkingSprite.sprite.setVisible(false));
+      if (hasDirectionalAtlas) {
+        for (const direction of matchedDirections) {
+          const entry = createPreviewSprite(
+            this,
+            this.textureAssets,
+            `adult-player-walk-${direction}`,
+            0,
+            0,
+            walkingFrameHeight,
+          );
+          if (entry) {
+            this.directedWalk.set(direction, entry);
+            this.actor.add(entry.sprite.setVisible(false));
+          }
+        }
+      }
     } else {
       // Deliberately recognizable as a geometry marker, never final art.
       this.actor.add([
@@ -409,8 +454,26 @@ class LabScene extends Phaser.Scene {
       const ratio = Math.min(1, limit / length);
       const next = move(this.world, position, { x: dx * ratio, y: dy * ratio });
       if (distance(next, position) > 0.00001) {
+        const before = position;
         position = next;
         this.placeActor();
+        const direction = walkDirection(before, next);
+        const directional = this.directedWalk.get(direction);
+        if (directional) {
+          this.distanceFrame = this.distanceClock.advance(
+            this.distanceFrame,
+            before,
+            next,
+          );
+          for (const entry of this.directedWalk.values())
+            entry.sprite.setVisible(entry === directional);
+          this.actorSprite?.sprite.setVisible(false);
+          this.walkingSprite?.sprite.setVisible(false);
+          directional.sprite.setFrame(this.distanceFrame.frame);
+          worldHost.dataset.movementArt = directional.asset.id;
+          worldHost.dataset.movementFrame = String(this.distanceFrame.frame);
+          return;
+        }
         const animated = this.walkingSprite ?? this.actorSprite;
         if (animated) {
           const front = dx + dy >= 0;
@@ -435,6 +498,13 @@ class LabScene extends Phaser.Scene {
         this.waypoints = [];
         this.targetProp = undefined;
       }
+    }
+    if (this.directedWalk.size) {
+      for (const entry of this.directedWalk.values())
+        entry.sprite.setVisible(false);
+      this.actorSprite?.sprite.setVisible(true);
+      delete worldHost.dataset.movementFrame;
+      delete worldHost.dataset.movementArt;
     }
     if (this.walkingSprite) {
       this.walkingSprite.sprite.anims.stop();

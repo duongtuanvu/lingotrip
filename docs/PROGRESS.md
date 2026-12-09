@@ -21,3 +21,5 @@
 - D02 [Character Studio separate preview page](../tools/visual-lab/STUDIO_EVIDENCE.md): three adult character assets, opt-in motion, keyboard/touch and reduced motion; 6 local Chromium cases PASS, no production changes.
 
 - D03 [Modern Street technical trial](../tools/visual-lab/TEST_EVIDENCE.md): café frontage, real crossing, lobby entry and exit; combined eight local Chromium cases PASS. No finished store interior or E1 signoff.
+
+- D04 [four-direction sample in the Lab](../tools/visual-lab/TEST_EVIDENCE.md): 11 scoped Node and 4 actual Chromium cases PASS; frame clock uses movement, four real Blender headings. Visual foot sliding, other animation states and device performance remain separate checks.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "packId": "premium-neutral-trial-v3",
-  "budgetBytes": 114688,
+  "packId": "premium-neutral-trial-v4",
+  "budgetBytes": 240000,
   "assets": [
     {
       "id": "adult-player",
@@ -51,7 +51,14 @@
       "animations": [
         {
           "key": "walk-se",
-          "frames": [0, 1, 2, 3, 4, 5],
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
           "frameRate": 10,
           "repeat": -1
         }
@@ -262,6 +269,98 @@
         "license": "Original project asset, internal preview scope",
         "source": "Local Blender D street kit / bicycle-rack",
         "version": "neutral-street-kit-v1"
+      }
+    },
+    {
+      "id": "adult-player-walk-ne",
+      "texture": "textures/actor-walk-ne.webp",
+      "bytes": 27914,
+      "sha256": "85ad3897463750a221a64e4faf7fb6ce36affa93b5d1f5fa7c3dfb9630d116e2",
+      "frame": {
+        "width": 272,
+        "height": 304
+      },
+      "anchor": {
+        "x": 136.0,
+        "y": 247.2053
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original art",
+        "license": "Original project asset, internal preview scope",
+        "source": "Blender original authoring/directional-walk",
+        "version": "grounded-directions-v1"
+      }
+    },
+    {
+      "id": "adult-player-walk-nw",
+      "texture": "textures/actor-walk-nw.webp",
+      "bytes": 27380,
+      "sha256": "f7a134107ab1a50f1f85a92c7d940e8ac087a92ea46703823b69e127eb7d6f0d",
+      "frame": {
+        "width": 272,
+        "height": 304
+      },
+      "anchor": {
+        "x": 136.0,
+        "y": 247.2053
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original art",
+        "license": "Original project asset, internal preview scope",
+        "source": "Blender original authoring/directional-walk",
+        "version": "grounded-directions-v1"
+      }
+    },
+    {
+      "id": "adult-player-walk-se",
+      "texture": "textures/actor-walk-se.webp",
+      "bytes": 31168,
+      "sha256": "ddad659e631a7fb737f2529aa2c7925475aa4b626cbe7b03a805e66e6a8bb614",
+      "frame": {
+        "width": 272,
+        "height": 304
+      },
+      "anchor": {
+        "x": 136.0,
+        "y": 247.2053
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original art",
+        "license": "Original project asset, internal preview scope",
+        "source": "Blender original authoring/directional-walk",
+        "version": "grounded-directions-v1"
+      }
+    },
+    {
+      "id": "adult-player-walk-sw",
+      "texture": "textures/actor-walk-sw.webp",
+      "bytes": 31698,
+      "sha256": "0fa5f03394c5070e554223fa191e409ac85e05fbd1c521eeafbc80e6a03f1f4c",
+      "frame": {
+        "width": 272,
+        "height": 304
+      },
+      "anchor": {
+        "x": 136.0,
+        "y": 247.2053
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original art",
+        "license": "Original project asset, internal preview scope",
+        "source": "Blender original authoring/directional-walk",
+        "version": "grounded-directions-v1"
       }
     }
   ]
