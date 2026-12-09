@@ -62,6 +62,7 @@ import { TripMap } from "./TripMap.tsx";
 import { MarketMiniMap, marketMarkerTransform } from "./MarketMiniMap.tsx";
 import { SpatialInteriorMiniMap } from "./SpatialInteriorMiniMap.tsx";
 import { selectSpatialInteriorMiniMapWorld } from "./spatial-interior-minimap.ts";
+import { selectLondonTutorialMiniMapWorld } from "./spatial-minimap-london-tutorial.ts";
 import { selectBeijingOutdoorMiniMapWorld } from "./spatial-minimap-beijing-outdoor.ts";
 import { selectSpatialBeijingInteriorMiniMapWorld } from "./spatial-minimap-beijing-interiors.ts";
 import { WorldAmbience } from "./WorldAmbience.tsx";
@@ -629,7 +630,8 @@ function App({
     () =>
       selectSpatialInteriorMiniMapWorld(w, layoutQuery) ??
       selectSpatialBeijingInteriorMiniMapWorld(w, layoutQuery) ??
-      selectBeijingOutdoorMiniMapWorld(w, layoutQuery),
+      selectBeijingOutdoorMiniMapWorld(w, layoutQuery) ??
+      selectLondonTutorialMiniMapWorld(w, layoutQuery),
     [w, layoutQuery],
   );
   const orderLabel = dialog && marketQuest.current?.orderAt(w.id, dialog.id);
