@@ -8,3 +8,4 @@
 - Actual gameplay: [desktop](evidence/desktop-attendant.jpg), [375px emulated](evidence/375-attendant.jpg). Four focused browser tests PASS for schedule, displacement, sprite frames, idle, reduced motion and opening the attendant's dialogue. Physical devices not tested.
 - The atten­dant still shares the legacy visual identity with some other NPCs; unique occupational models remain an art-expansion task.
 - Rechecked a legacy mixed-label parcel test after a single failed desktop click on the 4-worker run. No assertion was weakened. Separately fixed alpha sampling for mirrored sprites, so layered NPC clicks follow the artwork rather than an unflipped mask; added a unit regression. Full verification of the new commit is required before merging.
+- Full local verification PASS: lint, format, content validation, typechecked build, 137 unit, 110 Chromium browser, 124 Worker browser, Wrangler dry-run and local D1 integration. CI was not used (billing restriction).
