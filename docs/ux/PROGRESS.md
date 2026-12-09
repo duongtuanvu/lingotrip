@@ -57,3 +57,5 @@
 - [PR #128](https://github.com/duongtuanvu/lingotrip/pull/128) merged at `2c63fe9`: approved hotel is the default and preserves progress when changing indoor renderers. UX08-B01 applies the shared floor projection to the opt-in restaurant; see [restaurant layout](../phases/ux06/RESTAURANT_GROUNDED.md).
 
 - [PR #129](https://github.com/duongtuanvu/lingotrip/pull/129) merged at `c284cc1` with the preview renderer, verified wrong-meal quest and PC/mobile evidence. UX08-B02 makes the restaurant default and preserves local saves; see [default restaurant](../phases/ux06/RESTAURANT_DEFAULT.md).
+
+- [PR #130](https://github.com/duongtuanvu/lingotrip/pull/130) merged at `3076e45`: restaurant enabled by default and the full Beijing journey passed on PC and 375px. UX08-B03 pilots the [East Gate station platform](../phases/ux08/DONGZHIMEN_PLATFORM.md).
