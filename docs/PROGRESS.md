@@ -29,3 +29,5 @@
 - D03 [café interior](../tools/visual-lab/TEST_EVIDENCE.md): mounted espresso, portal and exact sidewalk return; combined 13 Node / 12 Chromium passed. No E1 gate or release.
 
 - D02 [authored expressions and two angles](../tools/visual-lab/authoring/studio-faces/README.md): one supported wardrobe, ten Chromium Studio cases PASS. No release or Gate.
+
+- E1 technical Lighting & Camera: isolated zoom/follow with reduced-motion support, two Node + two Chromium scoped passed. Host-ready and Gate 1 not established.
