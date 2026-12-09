@@ -6,6 +6,13 @@ import {
   usesLayeredBeihai,
 } from "./beihai-park.ts";
 import {
+  palaceArrival,
+  palaceCourtyard,
+  palaceFurniture,
+  paintPalaceCourtyard,
+  usesLayeredPalace,
+} from "./palace-courtyard.ts";
+import {
   hutongArrival,
   hutongFurniture,
   hutongLane,
@@ -522,7 +529,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         usesLayeredAirport(id, window.location.search) ||
         usesLayeredLondonCafe(id, window.location.search) ||
         usesLayeredLondonTube(id, window.location.search) ||
-        usesLayeredDongcheng(id, window.location.search);
+        usesLayeredDongcheng(id, window.location.search) ||
+        usesLayeredPalace(id, window.location.search);
       const surface = layered ? undefined : worldSurface(id);
       const key = surfaceTexture(id);
       for (const existing of this.textures.getTextureKeys()) {
@@ -782,6 +790,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         map.id,
         window.location.search,
       );
+      const palace = usesLayeredPalace(map.id, window.location.search);
       const dongcheng = usesLayeredDongcheng(map.id, window.location.search);
       const exterior = convenienceExterior(
         restaurantExterior(map, window.location.search),
@@ -819,7 +828,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         londonCafe ||
         londonTube ||
         hutong ||
-        dongcheng || beihai;
+        dongcheng || beihai || palace;
       delete this.game.canvas.dataset.cameraX;
       delete this.game.canvas.dataset.cameraY;
       delete this.game.canvas.dataset.cameraZoom;
@@ -849,29 +858,31 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       // scenery colliders would otherwise block visible floor.
 
       this.world = this.layered
-        ? dongcheng
-          ? dongchengStreet(map)
-          : restaurant
-            ? restaurantInterior(map)
-            : hotel
-              ? hotelInterior(map)
-              : station
-                ? stationPlatform(map)
-                : convenience
-                  ? convenienceInterior(map)
-                  : airport
-                    ? airportArrivals(map)
-                    : londonCafe
-                      ? londonCafeInterior(map)
-                      : londonTube
-                        ? londonTubePlatform(map)
-                        : hutong
-                          ? hutongLane(map)
-                          : beihai
-                            ? beihaiPark(map)
-                          : polish
-                            ? designMarketFloor(map)
-                            : marketNavigation(map)
+        ? palace
+          ? palaceCourtyard(map)
+          : dongcheng
+            ? dongchengStreet(map)
+            : restaurant
+              ? restaurantInterior(map)
+              : hotel
+                ? hotelInterior(map)
+                : station
+                  ? stationPlatform(map)
+                  : convenience
+                    ? convenienceInterior(map)
+                    : airport
+                      ? airportArrivals(map)
+                      : londonCafe
+                        ? londonCafeInterior(map)
+                        : londonTube
+                          ? londonTubePlatform(map)
+                          : hutong
+                            ? hutongLane(map)
+                            : beihai
+                              ? beihaiPark(map)
+                              : polish
+                              ? designMarketFloor(map)
+                              : marketNavigation(map)
         : this.surface
           ? { ...exterior, entities: exterior.entities.filter(actionable) }
           : exterior;
@@ -958,7 +969,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.game.canvas.dataset.scene = map.id;
       this.frameSet = sceneFrames(this);
       if (this.layered) {
-        if (dongcheng) paintDongchengStreet(this, this.world);
+        if (palace) paintPalaceCourtyard(this, this.world);
+        else if (dongcheng) paintDongchengStreet(this, this.world);
         else if (hotel) paintHotelInterior(this, this.world);
         else if (station) paintStationPlatform(this, this.world);
         else if (convenience) paintConvenienceInterior(this, this.world);
@@ -1004,6 +1016,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           londonCafe ||
           londonTube ||
           dongcheng ||
+          palace ||
           usesMarketAisleLight(polish, window.location.search)) &&
         new URLSearchParams(window.location.search).get("marketActor") !==
           "previous";
@@ -1103,32 +1116,34 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             : convenience
               ? convenienceFixtureHeight(entity.id)
               : 0;
-        const built = dongcheng
-          ? dongchengFurniture.image(this, entity.id, p, 0)
-          : hotel
-            ? hotelFurnitureImage(this, entity.id, p, fixtureHeight)
-            : restaurant
-              ? restaurantFurniture.image(this, entity.id, p, fixtureHeight)
-              : station
-                ? stationFurniture.image(this, entity.id, p, 0)
-                : convenience
-                  ? convenienceFurniture.image(
-                      this,
-                      entity.id,
-                      p,
-                      fixtureHeight,
-                    )
-                  : airport
-                    ? airportFurniture.image(this, entity.id, p, 0)
-                    : londonCafe
-                      ? londonCafeFurniture.image(this, entity.id, p, 0)
-                      : londonTube
-                        ? londonTubeFurniture.image(this, entity.id, p, 0)
-                        : hutong
-                          ? hutongFurniture.image(this, entity.id, p, 0)
-                          : beihai
-                            ? beihaiFurniture.image(this, entity.id, p, 0)
-                          : undefined;
+        const built = palace
+          ? palaceFurniture.image(this, entity.id, p, 0)
+          : dongcheng
+            ? dongchengFurniture.image(this, entity.id, p, 0)
+            : hotel
+              ? hotelFurnitureImage(this, entity.id, p, fixtureHeight)
+              : restaurant
+                ? restaurantFurniture.image(this, entity.id, p, fixtureHeight)
+                : station
+                  ? stationFurniture.image(this, entity.id, p, 0)
+                  : convenience
+                    ? convenienceFurniture.image(
+                        this,
+                        entity.id,
+                        p,
+                        fixtureHeight,
+                      )
+                    : airport
+                      ? airportFurniture.image(this, entity.id, p, 0)
+                      : londonCafe
+                        ? londonCafeFurniture.image(this, entity.id, p, 0)
+                        : londonTube
+                          ? londonTubeFurniture.image(this, entity.id, p, 0)
+                          : hutong
+                            ? hutongFurniture.image(this, entity.id, p, 0)
+                            : beihai
+                              ? beihaiFurniture.image(this, entity.id, p, 0)
+                              : undefined;
         const sprite =
           built ??
           this.add.image(p.x, p.y - fixtureHeight, cityLook).setDepth(p.y);
@@ -1197,7 +1212,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           sprite.setDepth(0);
         }
         if (built && !fixtureHeight) {
-          if (dongcheng) dongchengFurniture.contact(this, entity.id, p);
+          if (palace) palaceFurniture.contact(this, entity.id, p);
+          else if (dongcheng) dongchengFurniture.contact(this, entity.id, p);
           else if (restaurant) restaurantFurniture.contact(this, entity.id, p);
           else if (station) stationFurniture.contact(this, entity.id, p);
           else if (convenience)
@@ -1293,7 +1309,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             convenience ||
             airport ||
             londonCafe ||
-            dongcheng) &&
+            dongcheng ||
+            palace) &&
           entity.kind === "npc"
         ) {
           attachMarketActorContact(this, sprite).update();
@@ -1363,7 +1380,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               !londonCafe &&
               !londonTube &&
               !hutong &&
-              !dongcheng && !beihai) ||
+              !dongcheng && !beihai && !palace) ||
             npc ||
             portal
           )
@@ -1417,7 +1434,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   londonCafe ||
                   londonTube ||
                   hutong ||
-                  dongcheng || beihai) &&
+                  dongcheng || beihai || palace) &&
                 !npc &&
                 !portal
                   ? built
@@ -1961,6 +1978,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         hooks.visit(
           next.id,
           beihaiArrival(this.world.id, next.id, window.location.search) ??
+          palaceArrival(this.world.id, e.id, next.id, window.location.search) ??
             hutongArrival(this.world.id, next.id, window.location.search) ??
             dongchengArrival(
               this.world.id,
