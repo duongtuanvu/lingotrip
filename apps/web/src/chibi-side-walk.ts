@@ -1,0 +1,58 @@
+import {
+  canStand,
+  distance,
+  type Point,
+  type World,
+} from "../../../packages/core/world.ts";
+import type { WalkPose } from "./chibi-walk.ts";
+
+export const chibiSideAtlas = {
+  key: "chibi-female-side-v1",
+  url: "/art/chibi/female-side-walk-v1.webp",
+  width: 384,
+  height: 352,
+  footOrigin: 0.977,
+} as const;
+
+export const chibiSideFrames = Array.from({ length: 8 }, (_, index) => ({
+  name: "side:" + index,
+  x: (index % 4) * 96,
+  y: Math.floor(index / 4) * 176,
+  width: 96,
+  height: 176,
+}));
+
+export function sideWalkPilot(search: string) {
+  return new URLSearchParams(search).get("walkLab") === "side";
+}
+
+/** Preserve the existing front/rear frame choice on diagonal and vertical steps. */
+export function sideWalkFrame(avatar: string, pose: WalkPose, delta: Point) {
+  if (
+    avatar !== "traveler-female" ||
+    pose.frame === undefined ||
+    Math.abs(delta.x) <= 0.25 ||
+    Math.abs(delta.y) > Math.abs(delta.x) * 0.34
+  )
+    return undefined;
+  // Two side poses per original pose interval, driven by traveled distance.
+  return chibiSideFrames[Math.floor(pose.travel / 0.21)]?.name;
+}
+
+/** Only direct across open ground; retain the standard routed path otherwise. */
+export function clearSidePilotSegment(world: World, from: Point, to: Point) {
+  const length = distance(from, to);
+  if (length > 8 || length < 0.06 || !Number.isFinite(length)) return false;
+  const samples = Math.ceil(length / 0.1);
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples;
+    if (
+      !canStand(world, {
+        x: from.x + (to.x - from.x) * t,
+        y: from.y + (to.y - from.y) * t,
+      })
+    )
+      return false;
+  }
+  return true;
+}
