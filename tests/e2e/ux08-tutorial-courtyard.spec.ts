@@ -9,7 +9,7 @@ const stage = (page: Page) =>
 const canvas = (page: Page) => stage(page).locator("canvas");
 const layout = tutorialCourtyard(worldById.get("courtyard")!);
 const entity = (id: string) => layout.entities.find((p) => p.id === id)!;
-const scene = "/?tutorial=layered";
+
 async function seed(page: Page, position: { x: number; y: number }) {
   const profile = { ...fresh("courtyard"), name: "An Nhiên", position };
   profile.settings.reducedMotion = true;
@@ -70,7 +70,7 @@ test("tutorial courtyard retains Chị Lan, existing learning content and local 
 }) => {
   test.setTimeout(55_000);
   await seed(page, { x: 6.05, y: 7.35 });
-  await page.goto(scene);
+  await page.goto("/");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
   await capture(page, isMobile, "plaza");
   await tap(page, isMobile, entity("lan"), { x: 0, y: -30 });
@@ -88,12 +88,30 @@ test("tutorial courtyard retains Chị Lan, existing learning content and local 
   const target = { x: 5.5, y: 6 };
   await tap(page, isMobile, target);
   await closeTo(page, target);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
   await page.reload();
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await page.context().setOffline(true);
+  await page.reload();
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "layered", {
+    timeout: 12000,
+  });
   await closeTo(page, target);
-  await page.goto("/");
+  await capture(page, isMobile, "offline");
+  await page.context().setOffline(false);
+  await page.goto("/?tutorial=layered");
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+  await page.goto("/?tutorial=legacy");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "perspective");
   await expect(stage(page)).toHaveAttribute("data-world", "courtyard");
   await expect(stage(page)).toHaveAttribute("data-position", "6.50,8.50");
+  await expect(
+    page.getByRole("button", { name: "Hồ sơ lữ khách" }),
+  ).toContainText("An Nhiên");
 });
 test("physical station door leads out of the courtyard and the original return link lands outside", async ({
   page,
@@ -101,7 +119,7 @@ test("physical station door leads out of the courtyard and the original return l
 }) => {
   test.setTimeout(55_000);
   await seed(page, { x: 6.45, y: 4.74 });
-  await page.goto(scene);
+  await page.goto("/");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
   await capture(page, isMobile, "station");
   await tap(page, isMobile, entity("station-door"), { x: 0, y: -35 });
@@ -111,4 +129,27 @@ test("physical station door leads out of the courtyard and the original return l
   await page.getByRole("button", { name: "Về sân ga", exact: true }).click();
   await expect(stage(page)).toHaveAttribute("data-world", "courtyard");
   await expect(stage(page)).toHaveAttribute("data-position", "6.45,4.74");
+});
+
+test("the default courtyard door reaches the opt-in station and returns through its physical gate", async ({
+  page,
+  isMobile,
+}) => {
+  test.setTimeout(60_000);
+  await seed(page, { x: 6.45, y: 4.74 });
+  await page.goto("/?tutorialStation=layered");
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+  await tap(page, isMobile, entity("station-door"), { x: 0, y: -35 });
+  await expect(stage(page)).toHaveAttribute("data-world", "station");
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+  await expect(stage(page)).toHaveAttribute("data-position", "2.10,7.55");
+  await tap(page, isMobile, { x: 1.42, y: 8.81 }, { x: 0, y: -32 });
+  await expect(stage(page)).toHaveAttribute("data-world", "courtyard");
+  await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+  await expect(stage(page)).toHaveAttribute("data-position", "6.45,4.74");
+});
+test("a new guest still begins at the Beijing airport", async ({ page }) => {
+  await page.goto("/");
+  await expect(stage(page)).toHaveAttribute("data-world", "pek-arrivals");
+  await expect(canvas(page)).toHaveAttribute("data-scene", "pek-arrivals");
 });

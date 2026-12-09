@@ -89,3 +89,5 @@
 - [PR #149](https://github.com/duongtuanvu/lingotrip/pull/149) merged at `fc41a3c`: tutorial station preview and two-way layered tutorial transition. UX08-B21 makes [Dongcheng the default](../phases/ux08/DONGCHENG_STREET.md) while keeping the legacy toggle.
 
 - [PR #150](https://github.com/duongtuanvu/lingotrip/pull/150) merged at `1cd025c`: Dongcheng street defaults, with authored doorway arrival. UX08-B22 enables the [layered Bắc Hải park](../phases/ux08/BEIHAI_DEFAULT.md) by default.
+
+- [PR #151](https://github.com/duongtuanvu/lingotrip/pull/151) merged at `0e5520a`: Bắc Hải layered default and offline canvas. [PR #152](https://github.com/duongtuanvu/lingotrip/pull/152) at `91c7eec` records the reproducible Chromium market performance baseline. UX08-B23 enables the [tutorial courtyard](../phases/ux08/TUTORIAL_COURTYARD_DEFAULT.md) without changing the new-guest airport start.

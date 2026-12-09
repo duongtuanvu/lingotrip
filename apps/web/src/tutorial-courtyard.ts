@@ -236,8 +236,7 @@ export const courtyardFurniture = {
   },
 };
 export const usesLayeredCourtyard = (id: string, query: string) =>
-  id === "courtyard" &&
-  new URLSearchParams(query).get("tutorial") === "layered";
+  id === "courtyard" && new URLSearchParams(query).get("tutorial") !== "legacy";
 export function courtyardArrival(from: string, to: string, query: string) {
   return from === "station" && usesLayeredCourtyard(to, query)
     ? { x: 6.45, y: 4.74 }
