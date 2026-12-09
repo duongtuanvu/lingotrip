@@ -125,3 +125,7 @@ and [existing locomotion notes](../polish/CHARACTER_ANIMATION.md). Their prior
 tests do not verify the new look. Use the [comparison](STYLE_COMPARISON.md) for
 the fixed A/B/C design brief and [approval gates](../APPROVAL_GATES.md) for
 the evidence and limits.
+
+## Game-first UI/UX extension
+
+D05/D06 define the integrated Lab HUD and interaction design in [GAME_FIRST_UX.md](GAME_FIRST_UX.md). Keep the comparison HUD identical across A/B/C; E1 must demonstrate both visual style and immersive UX before Gate 1. The default product stays unchanged until the later approvals.
