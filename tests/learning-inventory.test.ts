@@ -5,8 +5,11 @@ import { vocabulary, wordsByPoint } from "../packages/core/vocabulary.ts";
 
 test("the product inventory distinguishes reachable props from NPCs and captured audio from local voice", async () => {
   const report = await inventory();
-  assert.equal(report.linkedTerms, vocabulary.length);
-  assert.equal(report.clickableObjects + report.npcPoints, wordsByPoint.size);
+  assert.equal(report.linkedTerms, vocabulary.length + 4);
+  assert.equal(
+    report.clickableObjects + report.npcPoints,
+    wordsByPoint.size + 9,
+  );
   assert.ok(report.clickableObjects >= 23);
   assert.ok(report.topics >= 20);
   assert.ok(report.pinnedPinyin >= 57);
@@ -17,10 +20,14 @@ test("the product inventory distinguishes reachable props from NPCs and captured
   );
 });
 
-test("P2 release has 500 terms, 150 in-world objects and 20 topics, excluding NPCs and TTS from those counts", async () => {
+test("P2 inventory plus the guest room has 504 terms, 159 in-world objects and 20 topics, excluding NPCs and TTS", async () => {
   const report = await inventory();
-  assert.equal(report.linkedTerms, 500);
-  assert.equal(report.clickableObjects, 150);
+  assert.equal(report.linkedTerms, 504);
+  assert.deepEqual(
+    report.scenes.find((row) => row.scene === "hotel-guest-room"),
+    { scene: "hotel-guest-room", objects: 9, npcs: 0, words: 9 },
+  );
+  assert.equal(report.clickableObjects, 159);
   assert.equal(report.topics, 20);
   assert.equal(report.pinnedPinyin + report.composedPinyin, report.linkedTerms);
   assert.deepEqual(report.remainingToTarget, {
