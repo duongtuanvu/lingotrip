@@ -4,6 +4,8 @@ import type {
   World,
 } from "../../packages/core/world.ts";
 
+import { workplaceRoom } from "./workplace-room.ts";
+
 export type StyleId = "cozy" | "premium" | "urban";
 export const palettes = {
   cozy: {
@@ -41,7 +43,7 @@ export const palettes = {
   },
 } as const;
 
-export type RoomId = "street" | "apartment" | "cafe";
+export type RoomId = "street" | "apartment" | "cafe" | "workplace";
 export type Prop = {
   id: string;
   label: string;
@@ -63,6 +65,8 @@ export type Prop = {
     | "cafe-chair"
     | "cafe-glass-door";
 
+  interactionFrame?: { footprint: NavigationRect; height: number };
+  workplaceKind?: "desk" | "rack" | "parcels" | "door";
   exit?: RoomId;
   arrival?: Point;
   attachments?: {
@@ -96,13 +100,18 @@ export const rooms: Record<RoomId, Room> = {
     props: [
       {
         id: "street-building",
-        label: "Tòa nhà văn phòng",
+        label: "Cửa vào văn phòng logistics",
         footprint: { left: 1.2, top: 0, right: 4.2, bottom: 1.5 },
         approach: { x: 2.75, y: 2.25 },
         height: 112,
         artHeight: 174,
         visualAnchor: { x: 2.7, y: 0.93 },
         assetId: "trial-modern-tower",
+        exit: "workplace",
+        interactionFrame: {
+          footprint: { left: 2.65, top: 0.92, right: 3.46, bottom: 1.22 },
+          height: 28,
+        },
       },
       {
         id: "street-cafe",
@@ -293,6 +302,7 @@ export const rooms: Record<RoomId, Room> = {
       },
     ],
   },
+  workplace: workplaceRoom,
 };
 
 export function roomGeometry(room: Room): World {

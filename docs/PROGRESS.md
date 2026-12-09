@@ -33,3 +33,5 @@
 - E1 technical Lighting & Camera: isolated zoom/follow with reduced-motion support, two Node + two Chromium scoped passed. Host-ready and Gate 1 not established.
 
 - D05/D06 — phạm vi được chủ dự án bổ sung: thiết kế game-first shell và immersive interaction trong Lab, chưa triển khai hoặc kiểm thử. Không làm lại D02–D04; không thay mặc định; Gate 1 duyệt art và UI/UX.
+
+- E1 [isolated logistics Workplace](../tools/visual-lab/WORKPLACE_EVIDENCE.md): 17 Node and 8 latest Chromium scoped cases passed, repeat 6 directional cases. NPC demo/approval remain open.

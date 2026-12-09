@@ -40,6 +40,11 @@ import {
   drawCafeGroundShadow,
 } from "./cafe-art.ts";
 import { fitWithinScene, followCenter } from "./camera-controls.ts";
+import {
+  drawWorkplaceFloor,
+  drawWorkplaceShell,
+  drawWorkplaceProp,
+} from "./workplace-art.ts";
 import "./style.css";
 
 const worldHost = document.querySelector<HTMLDivElement>("#world")!;
@@ -199,6 +204,13 @@ class LabScene extends Phaser.Scene {
         rooms.apartment,
         this.palette,
       );
+    } else if (roomId === "workplace") {
+      drawWorkplaceFloor(floor, rooms.workplace, this.palette);
+      drawWorkplaceShell(
+        this.add.graphics().setDepth(-95),
+        rooms.workplace,
+        this.palette,
+      );
     } else if (roomId === "cafe") {
       drawCafeFloor(floor, rooms.cafe, styleId, this.palette);
       drawCafeWalls(
@@ -308,9 +320,11 @@ class LabScene extends Phaser.Scene {
     worldHost.dataset.floorplan =
       roomId === "apartment"
         ? "apartment-cutaway-v2"
-        : roomId === "cafe"
-          ? "cafe-shop-floorplan-v1"
-          : "street-sidewalk-v2";
+        : roomId === "workplace"
+          ? "workplace-logistics-v1"
+          : roomId === "cafe"
+            ? "cafe-shop-floorplan-v1"
+            : "street-sidewalk-v2";
     worldHost.dataset.style = styleId;
     worldHost.dataset.ready = "true";
   }
@@ -424,7 +438,8 @@ class LabScene extends Phaser.Scene {
     } else if (
       !drawApartmentProp(marker, prop, this.palette) &&
       !drawStreetProp(marker, prop, this.palette) &&
-      !drawCafeProp(marker, ground, prop, styleId)
+      !drawCafeProp(marker, ground, prop, styleId) &&
+      !drawWorkplaceProp(marker, prop, this.palette)
     ) {
       fill(marker, [b, c, raised[2], raised[1]], this.palette.front);
       fill(marker, [c, d, raised[3], raised[2]], this.palette.side);
@@ -432,14 +447,28 @@ class LabScene extends Phaser.Scene {
       marker.lineStyle(1, 0x242e45, 0.5).strokePoints(raised, true);
     }
     // Fixed geometry-derived hit area: swapping palettes/assets cannot move it.
-    // Visible upper faces route to the same authored approach as body clicks.
+    // Narrow the tower's hotspot to the real doorway without changing collision.
+    const frame = prop.interactionFrame;
+    const framePoints = frame
+      ? [
+          { x: frame.footprint.left, y: frame.footprint.top },
+          { x: frame.footprint.right, y: frame.footprint.top },
+          { x: frame.footprint.right, y: frame.footprint.bottom },
+          { x: frame.footprint.left, y: frame.footprint.bottom },
+        ].map(project)
+      : [a, b, c, d];
+    const [fa, fb, fc, fd] = framePoints;
+    const raise = (p: Point) => ({
+      x: p.x,
+      y: p.y - (frame?.height ?? prop.height),
+    });
     const polygon = new Phaser.Geom.Polygon([
-      raised[0],
-      raised[1],
-      b,
-      c,
-      d,
-      raised[3],
+      raise(fa),
+      raise(fb),
+      fb,
+      fc,
+      fd,
+      raise(fd),
     ]);
     const hit = this.add.graphics().setDepth(depth + 0.05);
     hit.setInteractive(polygon, Phaser.Geom.Polygon.Contains);

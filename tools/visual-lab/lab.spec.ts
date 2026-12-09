@@ -257,7 +257,6 @@ test("moves using each directed atlas and idles without a walking frame", async 
   await page.locator("#style").selectOption("premium");
   await page.locator("#room").selectOption("apartment");
   await expect(host).toHaveAttribute("data-ready", "true");
-  const room = rooms.apartment;
   for (const [direction, point] of [
     ["ne", { x: 5.75, y: 4.0 }],
     ["nw", { x: 5.0, y: 4.75 }],
@@ -265,31 +264,65 @@ test("moves using each directed atlas and idles without a walking frame", async 
     ["sw", { x: 5.75, y: 5.55 }],
   ] as const) {
     await page.locator("#reset").click();
+    await expect(host).toHaveAttribute("data-ready", "true");
     await expect(host).toHaveAttribute("data-position", "5.750,4.750");
-    const canvas = await page.locator("canvas").boundingBox();
-    if (!canvas) throw new Error("canvas missing");
-    const camera = previewCamera(room, canvas.width, canvas.height);
-    const screen = project(point);
-    const x = canvas.x + canvas.width / 2 + (screen.x - camera.x) * camera.zoom;
-    const y =
-      canvas.y + canvas.height / 2 + (screen.y - camera.y) * camera.zoom;
-    if (isMobile) await page.touchscreen.tap(x, y);
-    else await page.mouse.click(x, y);
-    await expect(host).toHaveAttribute(
-      "data-movement-art",
-      `adult-player-walk-${direction}`,
+    const surface = host.locator("canvas");
+    await surface.scrollIntoViewIfNeeded();
+    // Phaser applies the active camera's input transform during rendering.
+    await surface.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }),
     );
-    await expect
-      .poll(() => host.getAttribute("data-movement-frame"), {
-        intervals: [15, 25, 45],
-      })
-      .toMatch(/^[1-5]$/);
-    await expect(host).not.toHaveAttribute("data-movement-frame", /^[0-5]$/);
-    await expect
-      .poll(async () => {
-        const p = await getPosition(page);
-        return Math.hypot(p.x - point.x, p.y - point.y);
-      })
-      .toBeLessThan(0.09);
+    const canvas = await surface.boundingBox();
+    if (!canvas) throw new Error("canvas missing");
+    const [cx, cy] = (await host.getAttribute("data-camera"))!
+      .split(",")
+      .map(Number);
+    const zoom = Number(await host.getAttribute("data-camera-zoom"));
+    const screen = project(point);
+    const x = canvas.x + canvas.width / 2 + (screen.x - cx) * zoom;
+    const y = canvas.y + canvas.height / 2 + (screen.y - cy) * zoom;
+    // Record actual renderer transitions before the short route starts. A
+    // browser poll can miss every nonzero frame once the actor is already idle.
+    const trace = await host.evaluateHandle((element) => {
+      const samples: Array<{ art: string | null; frame: string | null }> = [];
+      const observer = new MutationObserver(() =>
+        samples.push({
+          art: element.getAttribute("data-movement-art"),
+          frame: element.getAttribute("data-movement-frame"),
+        }),
+      );
+      observer.observe(element, {
+        attributes: true,
+        attributeFilter: ["data-movement-art", "data-movement-frame"],
+      });
+      return { samples, observer };
+    });
+    try {
+      if (isMobile) await page.touchscreen.tap(x, y);
+      else await page.mouse.click(x, y);
+      await expect
+        .poll(async () => {
+          const p = await getPosition(page);
+          return Math.hypot(p.x - point.x, p.y - point.y);
+        })
+        .toBeLessThan(0.09);
+      await expect(host).not.toHaveAttribute("data-movement-frame", /^[0-5]$/);
+      const samples = await trace.evaluate(({ samples }) => samples);
+      const art = `adult-player-walk-${direction}`;
+      expect(samples).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            art,
+            frame: expect.stringMatching(/^[1-5]$/),
+          }),
+        ]),
+      );
+    } finally {
+      await trace.evaluate(({ observer }) => observer.disconnect());
+      await trace.dispose();
+    }
   }
 });

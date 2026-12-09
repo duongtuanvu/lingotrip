@@ -1,0 +1,137 @@
+{
+  "service-counter": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      225.623
+    ],
+    "camOrthoScale": 3.09,
+    "modelFootprintM": [
+      2.09,
+      0.839
+    ],
+    "modelHeightM": 1.044,
+    "purpose": "public side -Y; worktop height for espresso machine is 1.044 model metres"
+  },
+  "espresso-machine": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      257.466
+    ],
+    "camOrthoScale": 1.16,
+    "modelFootprintM": [
+      0.674,
+      0.457
+    ],
+    "modelHeightM": 0.62,
+    "purpose": "Place at counter top and lift render by projected 1.044 model metres"
+  },
+  "bistro-table": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      264.954
+    ],
+    "camOrthoScale": 1.22,
+    "modelFootprintM": [
+      0.804,
+      0.804
+    ],
+    "modelHeightM": 0.739,
+    "purpose": "round table, use separate seating and collision geometry"
+  },
+  "bistro-chair": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      279.596
+    ],
+    "camOrthoScale": 1.23,
+    "modelFootprintM": [
+      0.503,
+      0.491
+    ],
+    "modelHeightM": 0.83,
+    "purpose": "seat front faces -Y; independent single chair"
+  },
+  "bistro-two-seat": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      227.798
+    ],
+    "camOrthoScale": 2.46,
+    "modelFootprintM": [
+      1.91,
+      0.85
+    ],
+    "modelHeightM": 0.83,
+    "purpose": "two-seat static layout study; do not hardcode gameplay footprints into sprite"
+  },
+  "standing-work-desk": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      247.515
+    ],
+    "camOrthoScale": 2.37,
+    "modelFootprintM": [
+      1.58,
+      0.767
+    ],
+    "modelHeightM": 1.118,
+    "purpose": "Desk top height; laptop mounts independently on desk (height 1.118 model metres)"
+  },
+  "laptop": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      238.221
+    ],
+    "camOrthoScale": 0.73,
+    "modelFootprintM": [
+      0.447,
+      0.37
+    ],
+    "modelHeightM": 0.326,
+    "purpose": "separate laptop with geometric screen, use laptop on counter at world Z height"
+  },
+  "warehouse-rack": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      277.614
+    ],
+    "camOrthoScale": 2.73,
+    "modelFootprintM": [
+      1.145,
+      0.56
+    ],
+    "modelHeightM": 1.836,
+    "purpose": "four shelves; box groups separate, keep aisle clear"
+  },
+  "parcel-and-coffee-stock": {
+    "width": 304,
+    "height": 352,
+    "pivotPx": [
+      152.0,
+      233.936
+    ],
+    "camOrthoScale": 1.126,
+    "modelFootprintM": [
+      0.72,
+      0.357
+    ],
+    "modelHeightM": 0.456,
+    "purpose": "place as shelf stock or a small staged work prop"
+  }
+}
