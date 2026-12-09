@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { worldById } from "../packages/core/content.ts";
 import { npcRoutine } from "../packages/core/npc-routine.ts";
+import {
+  designMarketFloor,
+  marketFloorActors,
+  marketFloorSurface,
+} from "../apps/web/src/market-floor-plan.ts";
 import { canStand, distance } from "../packages/core/world.ts";
 import { RuntimeEntities } from "../packages/core/runtime-entities.ts";
 import {
@@ -131,4 +136,55 @@ test("local schedule restores registry placement and does not overwrite a newer 
   first.tick(100, false);
   assert.equal(first.checkpoint(), false);
   assert.equal(data.get(marketNpcSaveKey), saved);
+});
+
+test("preview attendant stays in the service area and resumes the new schedule without changing gameplay data", () => {
+  const floor = designMarketFloor(world);
+  const registry = new RuntimeEntities("beijing", floor, ["npc"]);
+  const pocket = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => pocket.get(key) ?? null,
+    setItem: (key: string, value: string) => pocket.set(key, value),
+  };
+  const npc = createMarketNpc(
+    floor,
+    registry,
+    storage,
+    true,
+    marketFloorActors,
+  )!;
+  const view = () => registry.get(marketWalker.id)!;
+  assert.equal(npc.activity(), "working");
+  assert.equal(distance(view(), marketFloorActors.work), 0);
+  assert.match(view().speech ?? "", /bàn đóng gói/);
+  const states = new Set<string>();
+  for (let step = 0; step < 120; step++) {
+    states.add(npc.activity());
+    const before = view();
+    npc.tick(100, false);
+    const after = view();
+    for (const point of [
+      after,
+      { x: (before.x + after.x) / 2, y: (before.y + after.y) / 2 },
+    ]) {
+      assert.ok(canStand(floor, point));
+      assert.equal(marketFloorSurface(point), "service");
+    }
+    assert.equal(after.solid, false);
+  }
+  assert.deepEqual([...states], ["working", "walking", "resting"]);
+  assert.equal(npc.tastingOpened(), true);
+  assert.match(view().speech ?? "", /thẻ mới/);
+  assert.equal(pocket.has(marketNpcSaveKey), false);
+  assert.equal(pocket.has(marketNpcSaveKey + ":polish"), true);
+  const second = new RuntimeEntities("beijing", floor, ["npc"]);
+  const restored = createMarketNpc(
+    floor,
+    second,
+    storage,
+    true,
+    marketFloorActors,
+  )!;
+  assert.equal(restored.activity(), "helping");
+  assert.deepEqual(second.get(marketWalker.id), view());
 });

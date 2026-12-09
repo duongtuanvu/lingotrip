@@ -48,3 +48,5 @@
 - POLISH06-B07 · `feature/polish06-b07-vertical-facing-preview`: verified both travelers after a mirrored left stride followed by both straight vertical directions. The central facing no longer inherits the side mirror. The original four-frame vertical rows remain in use.
 - POLISH06-B07 verified merged: [PR #110](https://github.com/duongtuanvu/lingotrip/pull/110), main `8a54a7a7926b2cad39888d2520a99d32c061eb7b`.
 - POLISH07-B01 · `feature/polish07-b01-market-fruit-vendor`: differentiation of Tôn Mỹ with an original sage apron and visor, placement at the fruit display, and direct body-hit interaction. The existing NPC ID, conversation and quest callbacks remain unchanged.
+- POLISH07-B01 verified merged: [PR #111](https://github.com/duongtuanvu/lingotrip/pull/111), main `226ec46b2b6f29579f3f9dfd532f4bef4a211327`. 161 Node tests, final 6 Chromium UI/portrait cases and 10 expanded-market event/order cases passed.
+- POLISH07-B02 · `feature/polish07-b02-market-service-routine`: Lâm An follows a real service-lane route between the packing desk and storage. Existing activity clock, conversation pause, quest references, and tasting reaction preserved.
