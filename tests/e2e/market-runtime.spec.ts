@@ -1202,3 +1202,49 @@ test("an optional market event can be postponed without leaving the market", asy
     page.getByRole("button", { name: "Túi đựng ô bị bỏ quên" }),
   ).toHaveCount(0);
 });
+
+test("market attendant walks without clicks and reacts to the tasting event", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+  await boot(page);
+  const canvas = stage(page).locator("canvas");
+  await expect(canvas).toHaveAttribute(
+    "data-market-attendant-activity",
+    "working",
+  );
+  const start = await canvas.getAttribute("data-market-attendant-position");
+  await expect(canvas).toHaveAttribute(
+    "data-market-attendant-activity",
+    "walking",
+  );
+  await expect(canvas).not.toHaveAttribute(
+    "data-market-attendant-position",
+    start!,
+  );
+  await expect(canvas).toHaveAttribute(
+    "data-market-attendant-activity",
+    "resting",
+  );
+  await marketPoint(page, "Bàn thử vị trái cây");
+  await expect(canvas).toHaveAttribute(
+    "data-market-attendant-activity",
+    "helping",
+  );
+  await close(page);
+  await marketPoint(page, "Lâm An");
+  await expect(
+    page.getByRole("dialog", { name: "Lâm An", exact: true }),
+  ).toContainText("Quầy thử trái cây vừa có thẻ mới.");
+  await close(page);
+  await nearby(page).click();
+  await page
+    .getByRole("button", { name: "Về ngõ Hutong", exact: true })
+    .click();
+  await expect(stage(page)).toHaveAttribute("data-world", "hutong");
+  await expect(canvas).not.toHaveAttribute(
+    "data-market-attendant-activity",
+    /.+/,
+  );
+});

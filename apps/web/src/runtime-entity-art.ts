@@ -70,6 +70,25 @@ export function renderRuntimeEntity(
       });
   return {
     hit,
+    update(next: RuntimeEntity, at: Point, scale: number | undefined) {
+      sprite.setPosition(at.x, at.y).setDepth(at.y);
+      if (scale !== undefined)
+        sprite.setScale(((npc ? 84 : 43) * scale) / sprite.frame.realHeight);
+      shadow
+        ?.setPosition(at.x + 2, at.y + 1)
+        .setDisplaySize(Math.max(16, sprite.displayWidth * 0.9), 9);
+      const y = at.y - sprite.displayHeight - 6;
+      badge?.setPosition(at.x, y);
+      symbol
+        ?.setPosition(at.x, y)
+        .setText(next.emotion === "happy" ? "+" : "…");
+      if (hit) {
+        const box = sprite.getBounds();
+        hit.badge.x = at.x;
+        hit.badge.y = y;
+        hit.body = { x: box.x, y: box.y, width: box.width, height: box.height };
+      }
+    },
     destroy: () => {
       appear?.stop();
       symbol?.destroy();

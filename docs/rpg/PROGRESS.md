@@ -30,9 +30,10 @@
 | RPG05 / B17 | MERGED | RPG05-B16 đã merge | `feature/rpg05-b17-100-market-order-variants` | [PR #63](https://github.com/duongtuanvu/lingotrip/pull/63), merge `0f906cf`; 135 biến thể qua ma trận, 116 unit / 74 Playwright / 124 Worker Playwright và D1 local đạt. |
 | RPG05 / B18 | MERGED | RPG05-B17 đã merge | `feature/rpg05-b18-market-event-diversity` | [PR #64](https://github.com/duongtuanvu/lingotrip/pull/64), merge `524cafd`, 117 unit / 76 Playwright / 124 Worker Playwright và D1 local đạt. |
 | RPG05 / B19 | MERGED | RPG05-B18 đã merge | `feature/rpg05-b19-dropped-delivery-slip` | [PR #65](https://github.com/duongtuanvu/lingotrip/pull/65), merge `dcc6a5d`, 118 unit / 78 Playwright / 124 Worker Playwright và D1 local đạt. |
-| RPG05 / B20 | TESTING | RPG05-B19 đã merge | `feature/rpg05-b20-market-event-chains` | 10 tình huống ở chợ, 3 chuỗi mở khóa và thao tác hoãn tùy chọn. |
+| RPG05 / B20 | MERGED | RPG05-B19 đã merge | `feature/rpg05-b20-market-event-chains` | [PR #66](https://github.com/duongtuanvu/lingotrip/pull/66), merge `94b5fab`, 10 tình huống và 3 chuỗi; 120 unit / 86 Playwright / 124 Worker Playwright và D1 local đạt. |
+| RPG06 / B01 | TESTING | RPG05-B20 đã merge; dừng mở rộng sự kiện theo yêu cầu | `feature/rpg06-b01-scheduled-market-attendant` | NPC Lâm An đi giữa hai vị trí và phản ứng với thẻ thử trái cây. |
 | RPG05 / các batch sau đến RPG16 | NOT_STARTED | Theo [lộ trình](ROADMAP.md) | Tách từ main ở từng batch | Chưa triển khai. |
 
 Các trạng thái: NOT_STARTED → PLANNED → IN_PROGRESS → TESTING → PR_OPEN → MERGED → COMPLETED; BLOCKED khi thiếu điều kiện. Links/commit sau khi PR tạo được cập nhật ở phần mô tả PR hoặc batch tiếp theo; không dùng SHA tự tham chiếu trong chính commit. Không coi 63 bài unit hay tài liệu là bằng chứng RPG01 đã hoạt động.
 
-Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: nối các sự kiện ở chợ thành chuỗi có điều kiện; mốc 100 biến thể đã qua, toàn phase vẫn chưa hoàn tất. Xem [điểm nối phiên](NEXT_ACTION.md).
+Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: xác minh NPC học theo lịch trong game, rồi mở rộng điều phối hành vi và bảo đảm NPC cốt truyện luôn truy cập được. Xem [điểm nối phiên](NEXT_ACTION.md).
