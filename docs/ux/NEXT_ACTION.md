@@ -1,3 +1,3 @@
 # Resume UX work
 
-Verify UX05-B07 merged. Reconcile the final market acceptance and document any residual gaps; do not automatically flip the default. Begin the UX06 interior pilot from current main with one real, traversable door and an exit to the correct exterior point, preserving old routes and saves. The spatial minimap and wider HUD stay UX07 work. RPG remains paused at #68.
+Verify UX06-B01 merged. Continue restaurant interior fidelity and behavior, beginning with counter and food-service assets that visually distinguish the pickup, menu and dining props, and prove the wrong-meal quest on the layered interior. Continue to a hotel/station pilot afterward rather than changing all renderers at once. Keep market and restaurant previews opt-in, no deploy. RPG remains paused at #68.

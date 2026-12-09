@@ -1,0 +1,10 @@
+# UX06-B01 — Hutong restaurant doorway pilot
+
+- Feature branch `feature/ux06-b01-restaurant-doors` based on `17b216c7d19b01643d2552a046f3f1031515403e`.
+- Opt in with `?interior=restaurant`. The Hutong exterior retains its current renderer; the restaurant uses a layered floor, low rear walls, real furniture footprints and reachable per-prop approach points. Controls and depth behavior use the existing shared layer projection.
+- The new authored SVG represents a physical restaurant doorway, not a navigation sign. It reuses existing `dine` and `leave-food` IDs and remains clickable through the visible body. Entry and return use safe points on the correct side instead of the destination's generic spawn.
+- Default behavior and all other maps are unchanged. Old playable positions, quest/entity IDs, save shape and portal connection definitions are preserved. The pilot does not request deployment or turn any new renderer on by default.
+- Scope limit: first interior shell and doorway; dedicated restaurant food/service prop art, wider story checks on the layered restaurant, hotel and station interiors remain separate.
+- Initial direct tests revealed two genuine obstacles: an exterior learning sign covered the door, and an indoor display covered the return face. The independent preview repositions those props, gives the Hutong doorway an explicit reachable approach, and uses a restaurant tray/counter rather than a hotel check-in desk. No legacy coordinates were changed.
+- Actual Chromium: [desktop](evidence/desktop-interior.jpg) and [375px emulated](evidence/375-interior.jpg). Two focused cases pass: click/tap the exterior door body, reload at the indoor landing, reach the menu, click/tap the interior face, and reload at the correct Hutong return point. The geometry test covers every labeled point and a blocked dining-table footprint.
+- The interior is still a cutaway prototype. The doorway operates physically but needs to read as part of the wall in a later art pass; service counters currently share one visual. No production rollout.
