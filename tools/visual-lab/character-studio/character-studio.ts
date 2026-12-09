@@ -35,6 +35,47 @@ const wardrobe: Record<Hair, Record<Outfit, string>> = {
   },
 };
 
+const cameraViews = {
+  original: "Góc 3/4 từ phải",
+  opposite: "Góc 3/4 từ trái",
+};
+const expressions = {
+  neutral: "Thư thái",
+  smile: "Mỉm cười",
+  surprised: "Ngạc nhiên",
+};
+type View = keyof typeof cameraViews;
+type Expression = keyof typeof expressions;
+// Fixed authored renders use real camera positions and expression geometry.
+// The remaining wardrobe combinations only support the default view/pose.
+const facePreviews: Record<View, Record<Expression, string>> = {
+  original: {
+    neutral: wardrobe.tied.office,
+    smile: new URL(
+      "./assets/female-office-original-smile.webp",
+      import.meta.url,
+    ).href,
+    surprised: new URL(
+      "./assets/female-office-original-surprised.webp",
+      import.meta.url,
+    ).href,
+  },
+  opposite: {
+    neutral: new URL(
+      "./assets/female-office-opposite-neutral.webp",
+      import.meta.url,
+    ).href,
+    smile: new URL(
+      "./assets/female-office-opposite-smile.webp",
+      import.meta.url,
+    ).href,
+    surprised: new URL(
+      "./assets/female-office-opposite-surprised.webp",
+      import.meta.url,
+    ).href,
+  },
+};
+
 let studioCount = 0;
 
 /** Owns one preview subtree. Call the returned cleanup when removing the lab. */
@@ -73,6 +114,22 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
         </select>
       </label>
     </div>
+    <div class="lt-character-wardrobe" data-face-options hidden>
+      <label>Góc nhìn
+        <select id="${group}-view">
+          <option value="original">${cameraViews.original}</option>
+          <option value="opposite">${cameraViews.opposite}</option>
+        </select>
+      </label>
+      <label>Biểu cảm
+        <select id="${group}-expression">
+          <option value="neutral">${expressions.neutral}</option>
+          <option value="smile">${expressions.smile}</option>
+          <option value="surprised">${expressions.surprised}</option>
+        </select>
+      </label>
+    </div>
+    <p data-face-note hidden>Để đổi góc nhìn và biểu cảm, hãy chọn tóc buộc cao và áo blazer công sở.</p>
     <figure class="lt-character-figure">
       <div class="lt-character-frame">
         <img class="lt-character-shadow" src="${assets.shadow}" alt="" width="96" height="48">
@@ -97,6 +154,12 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
   const outfitInput = root.querySelector<HTMLSelectElement>(
     `#${group}-outfit`,
   )!;
+  const faceOptions = root.querySelector<HTMLElement>("[data-face-options]")!;
+  const faceNote = root.querySelector<HTMLElement>("[data-face-note]")!;
+  const viewInput = root.querySelector<HTMLSelectElement>(`#${group}-view`)!;
+  const exprInput = root.querySelector<HTMLSelectElement>(
+    `#${group}-expression`,
+  )!;
   const canvas = root.querySelector<HTMLCanvasElement>("canvas")!;
   const ctx = canvas.getContext("2d");
   const caption = root.querySelector<HTMLElement>("figcaption")!;
@@ -107,6 +170,12 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
   let active: Subject = "male";
   let hair: Hair = "tied";
   let outfit: Outfit = "office";
+  let view: View = "original";
+  let expression: Expression = "neutral";
+
+  function supportsFacePreview() {
+    return active === "female" && hair === "tied" && outfit === "office";
+  }
   let error = false;
   let disposed = false;
   let playing = false;
@@ -116,12 +185,20 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
 
   function refresh() {
     portrait.alt = `Nhân vật: ${subjects[active].name}`;
-    const asset = active === "female" ? wardrobe[hair][outfit] : assets[active];
+    const faceSupported = supportsFacePreview();
+    const asset =
+      active === "female"
+        ? faceSupported
+          ? facePreviews[view][expression]
+          : wardrobe[hair][outfit]
+        : assets[active];
+    faceOptions.hidden = !faceSupported;
+    faceNote.hidden = active !== "female" || faceSupported;
     if (portrait.getAttribute("src") !== asset) portrait.src = asset;
     wardrobeOptions.hidden = active !== "female";
     caption.textContent =
       active === "female"
-        ? `Nữ. ${hairstyles[hair]}, ${outfits[outfit].toLowerCase()}.`
+        ? `Nữ. ${hairstyles[hair]}, ${outfits[outfit].toLowerCase()}.${faceSupported ? ` ${cameraViews[view]}. ${expressions[expression]}.` : ""}`
         : `${subjects[active].name}. ${subjects[active].outfit}`;
     portrait.hidden = playing;
     canvas.hidden = !playing;
@@ -165,6 +242,19 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
 
   function onPick(event: Event) {
     const input = event.target;
+    if (input === viewInput || input === exprInput) {
+      if (!supportsFacePreview()) return;
+      if (viewInput.value === "original" || viewInput.value === "opposite")
+        view = viewInput.value;
+      if (
+        exprInput.value === "neutral" ||
+        exprInput.value === "smile" ||
+        exprInput.value === "surprised"
+      )
+        expression = exprInput.value;
+      refresh();
+      return;
+    }
     if (input === hairInput || input === outfitInput) {
       if (active !== "female") return;
       if (hairInput.value === "tied" || hairInput.value === "loose")

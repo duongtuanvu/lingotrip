@@ -187,3 +187,69 @@ test("combines two real wardrobes for one identity without persistence", async (
   await expect(hair).toHaveValue("tied");
   await expect(outfit).toHaveValue("office");
 });
+
+test("decodes both authored angles and all three expressions only on the supported wardrobe", async ({
+  page,
+  isMobile,
+}, testInfo) => {
+  await page.goto("./studio.html");
+  const expression = page.getByRole("combobox", { name: "Biểu cảm" });
+  const camera = page.getByRole("combobox", { name: "Góc nhìn" });
+  await expect(camera).toBeHidden();
+  await expect(expression).toBeHidden();
+  if (isMobile) await page.getByText("Nữ", { exact: true }).tap();
+  else await page.getByRole("radio", { name: "Nữ", exact: true }).check();
+
+  const portrait = page.getByRole("img", { name: "Nhân vật: Nữ" });
+  const hair = page.getByRole("combobox", { name: "Kiểu tóc" });
+  const outfit = page.getByRole("combobox", { name: "Trang phục" });
+  const paths = new Set<string>();
+  for (const angle of ["original", "opposite"]) {
+    await camera.selectOption(angle);
+    for (const face of ["neutral", "smile", "surprised"]) {
+      await expression.selectOption(face);
+      const prefix =
+        angle === "original" && face === "neutral"
+          ? "female-tied-office"
+          : `female-office-${angle}-${face}`;
+      await expect(portrait).toHaveAttribute(
+        "src",
+        new RegExp(`${prefix}-.*\\.webp$`),
+      );
+      const decoded = await portrait.evaluate(async (im: HTMLImageElement) => {
+        await im.decode();
+        return [im.naturalWidth, im.naturalHeight];
+      });
+      expect(decoded).toEqual([272, 304]);
+      paths.add((await portrait.getAttribute("src"))!);
+    }
+  }
+  expect(paths.size).toBe(6);
+  await expect(page.getByText(/Góc 3\/4 từ trái\. Ngạc nhiên\./)).toBeVisible();
+  await page.screenshot({
+    path: testInfo.outputPath("studio-face-options.png"),
+    fullPage: true,
+  });
+
+  await outfit.selectOption("casual");
+  await expect(camera).toBeHidden();
+  await expect(expression).toBeHidden();
+  await expect(hair).toHaveValue("tied");
+  await expect(portrait).toHaveAttribute("src", /female-tied-casual-.*\.webp$/);
+  await expect(page.getByText(/Để đổi góc nhìn và biểu cảm/)).toBeVisible();
+  await hair.selectOption("loose");
+  await expect(outfit).toHaveValue("casual");
+  await expect(portrait).toHaveAttribute(
+    "src",
+    /female-loose-casual-.*\.webp$/,
+  );
+  await outfit.selectOption("office");
+  await expect(camera).toBeHidden();
+  await hair.selectOption("tied");
+  await expect(camera).toHaveValue("opposite");
+  await expect(expression).toHaveValue("surprised");
+  await expect(portrait).toHaveAttribute(
+    "src",
+    /female-office-opposite-surprised-.*\.webp$/,
+  );
+});

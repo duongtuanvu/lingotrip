@@ -1,0 +1,170 @@
+{
+  "female-office-original-neutral": {
+    "view": "original",
+    "azimuthDegrees": 28,
+    "elevationDegrees": 39,
+    "expression": "neutral",
+    "objects": 76,
+    "groundPx": [
+      136,
+      240
+    ],
+    "faceAnchorPx": [
+      121,
+      115
+    ],
+    "file": "female-tied-office.webp",
+    "sizePx": [
+      272,
+      304
+    ],
+    "alphaBoundsPx": [
+      93,
+      48,
+      192,
+      262
+    ],
+    "bytes": 7580,
+    "sha256": "f4c3b9bd01e896e0fceb3d69d1f34dc6754461a389258bd554b11db708e45851"
+  },
+  "female-office-original-smile": {
+    "view": "original",
+    "azimuthDegrees": 28,
+    "elevationDegrees": 39,
+    "expression": "smile",
+    "objects": 78,
+    "groundPx": [
+      136,
+      240
+    ],
+    "faceAnchorPx": [
+      121,
+      115
+    ],
+    "file": "female-office-original-smile.webp",
+    "sizePx": [
+      272,
+      304
+    ],
+    "alphaBoundsPx": [
+      93,
+      48,
+      192,
+      262
+    ],
+    "bytes": 7636,
+    "sha256": "8246e80e3bdbee600c5a653d06d3f95c12726651a7418bd512ef008eddf094f5"
+  },
+  "female-office-original-surprised": {
+    "view": "original",
+    "azimuthDegrees": 28,
+    "elevationDegrees": 39,
+    "expression": "surprised",
+    "objects": 77,
+    "groundPx": [
+      136,
+      240
+    ],
+    "faceAnchorPx": [
+      121,
+      115
+    ],
+    "file": "female-office-original-surprised.webp",
+    "sizePx": [
+      272,
+      304
+    ],
+    "alphaBoundsPx": [
+      93,
+      48,
+      192,
+      262
+    ],
+    "bytes": 7314,
+    "sha256": "e2f2108af0e64614272eede257acec41a79cbf647991fdc8951c0c53cbb5cffc"
+  },
+  "female-office-opposite-neutral": {
+    "view": "opposite",
+    "azimuthDegrees": -42,
+    "elevationDegrees": 39,
+    "expression": "neutral",
+    "objects": 76,
+    "groundPx": [
+      136,
+      240
+    ],
+    "faceAnchorPx": [
+      157,
+      112
+    ],
+    "file": "female-office-opposite-neutral.webp",
+    "sizePx": [
+      272,
+      304
+    ],
+    "alphaBoundsPx": [
+      97,
+      38,
+      177,
+      263
+    ],
+    "bytes": 6400,
+    "sha256": "9c46e99c10742a021b01a00eccf325222b2b653fbaca0c3aa7bfd885bca55ad5"
+  },
+  "female-office-opposite-smile": {
+    "view": "opposite",
+    "azimuthDegrees": -42,
+    "elevationDegrees": 39,
+    "expression": "smile",
+    "objects": 78,
+    "groundPx": [
+      136,
+      240
+    ],
+    "faceAnchorPx": [
+      157,
+      112
+    ],
+    "file": "female-office-opposite-smile.webp",
+    "sizePx": [
+      272,
+      304
+    ],
+    "alphaBoundsPx": [
+      97,
+      38,
+      177,
+      263
+    ],
+    "bytes": 6406,
+    "sha256": "3a7796a6224aa435d633d16f051d15a7ca278c6e4488de64e80b151ae640e921"
+  },
+  "female-office-opposite-surprised": {
+    "view": "opposite",
+    "azimuthDegrees": -42,
+    "elevationDegrees": 39,
+    "expression": "surprised",
+    "objects": 77,
+    "groundPx": [
+      136,
+      240
+    ],
+    "faceAnchorPx": [
+      157,
+      112
+    ],
+    "file": "female-office-opposite-surprised.webp",
+    "sizePx": [
+      272,
+      304
+    ],
+    "alphaBoundsPx": [
+      97,
+      38,
+      177,
+      263
+    ],
+    "bytes": 6402,
+    "sha256": "b75fb3f83ce5face0d94c500da0da2ee5b7652f8b957f697a455fa33fd44eb1e"
+  }
+}
