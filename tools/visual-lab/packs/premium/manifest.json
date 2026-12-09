@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "packId": "premium-neutral-trial-v5",
-  "budgetBytes": 270000,
+  "packId": "premium-neutral-trial-v6",
+  "budgetBytes": 310000,
   "assets": [
     {
       "id": "adult-player",
@@ -51,7 +51,14 @@
       "animations": [
         {
           "key": "walk-se",
-          "frames": [0, 1, 2, 3, 4, 5],
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
           "frameRate": 10,
           "repeat": -1
         }
@@ -375,7 +382,7 @@
         "kind": "original",
         "credit": "LingoTrip internal original asset trial",
         "license": "Original project asset, internal preview scope",
-        "source": "Local Blender D workplace/caf\u00e9 kit; matching lab projection 45\u00b0/30\u00b0 / service-counter",
+        "source": "Local Blender D workplace/café kit; matching lab projection 45°/30° / service-counter",
         "version": "neutral-workplace-kit-v1"
       }
     },
@@ -398,7 +405,7 @@
         "kind": "original",
         "credit": "LingoTrip internal original asset trial",
         "license": "Original project asset, internal preview scope",
-        "source": "Local Blender D workplace/caf\u00e9 kit; matching lab projection 45\u00b0/30\u00b0 / espresso-machine",
+        "source": "Local Blender D workplace/café kit; matching lab projection 45°/30° / espresso-machine",
         "version": "neutral-workplace-kit-v1"
       }
     },
@@ -421,7 +428,7 @@
         "kind": "original",
         "credit": "LingoTrip internal original asset trial",
         "license": "Original project asset, internal preview scope",
-        "source": "Local Blender D workplace/caf\u00e9 kit; matching lab projection 45\u00b0/30\u00b0 / bistro-table",
+        "source": "Local Blender D workplace/café kit; matching lab projection 45°/30° / bistro-table",
         "version": "neutral-workplace-kit-v1"
       }
     },
@@ -444,8 +451,100 @@
         "kind": "original",
         "credit": "LingoTrip internal original asset trial",
         "license": "Original project asset, internal preview scope",
-        "source": "Local Blender D workplace/caf\u00e9 kit; matching lab projection 45\u00b0/30\u00b0 / bistro-chair",
+        "source": "Local Blender D workplace/café kit; matching lab projection 45°/30° / bistro-chair",
         "version": "neutral-workplace-kit-v1"
+      }
+    },
+    {
+      "id": "workplace-standing-work-desk",
+      "texture": "textures/standing-work-desk.webp",
+      "bytes": 7562,
+      "sha256": "e44b86a55e2033a04b89f84f1ab89e0a877406f0e35d27fa9bd25ac593c4ed73",
+      "frame": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152.0,
+        "y": 247.515
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original Art Lab",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original local Blender authoring/workplace-kit",
+        "version": "workplace-kit-v1"
+      }
+    },
+    {
+      "id": "workplace-laptop",
+      "texture": "textures/laptop.webp",
+      "bytes": 10064,
+      "sha256": "10e9f088a2396d91a71bcfec644fcb92fec325f671470541b93b99cc7446efd7",
+      "frame": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152.0,
+        "y": 238.221
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original Art Lab",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original local Blender authoring/workplace-kit",
+        "version": "workplace-kit-v1"
+      }
+    },
+    {
+      "id": "workplace-warehouse-rack",
+      "texture": "textures/warehouse-rack.webp",
+      "bytes": 12140,
+      "sha256": "23ab33f984dad975e5bd5ea941e88a44bf4756442491cdb8f1aad415cc4b43b4",
+      "frame": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152.0,
+        "y": 277.614
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original Art Lab",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original local Blender authoring/workplace-kit",
+        "version": "workplace-kit-v1"
+      }
+    },
+    {
+      "id": "workplace-parcel-and-coffee-stock",
+      "texture": "textures/parcel-and-coffee-stock.webp",
+      "bytes": 6202,
+      "sha256": "d776d54aded631c3949f3d91d4f9e34b30ba5a9cd757c38068c7036b144ea7c8",
+      "frame": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152.0,
+        "y": 233.936
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original Art Lab",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original local Blender authoring/workplace-kit",
+        "version": "workplace-kit-v1"
       }
     }
   ]
