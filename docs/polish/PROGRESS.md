@@ -32,3 +32,5 @@
 - POLISH05-B02 · `feature/polish05-b02-male-side-walk`: both travelers share the eight-frame side-walk contract, select their own alpha atlas at runtime, and revert to older facing/poses when unsupported or when an asset fails.
 - POLISH05-B02 verified merged: [PR #102](https://github.com/duongtuanvu/lingotrip/pull/102), main `162f5c63cdd0a753f4b6cfb68d1d8af5163288f3`.
 - POLISH05-B03 · `feature/polish05-b03-side-contact-measurement`: actual scene samples show that sidewalking still slides under the measured approximation; diagnostics are opt-in and independent of camera panning. This does not change movement or sprite placement.
+- POLISH05-B03 verified merged: [PR #103](https://github.com/duongtuanvu/lingotrip/pull/103), main `0dc6b6d7b0c4fc328af60f91ddeeda446689e983`.
+- POLISH06-B01 · `feature/polish06-b01-side-foot-correction`: bounded visual-only sideways support-foot correction and paired measurements on the same route. Existing gameplay positions and the default remain unchanged. This is a partial improvement, not a fulfilled eight-direction locomotion phase.

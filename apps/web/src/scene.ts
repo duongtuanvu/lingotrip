@@ -1,4 +1,9 @@
 import {
+  advanceSideFootLock,
+  restFootLock,
+  sideFootLockPilot,
+} from "./side-foot-lock.ts";
+import {
   chibiSideAtlases,
   chibiSideFrames,
   clearSidePilotSegment,
@@ -213,6 +218,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private layered = false;
     private sidePilot = false;
     private footTrace = false;
+    private plantFeet = false;
+    private footLock = restFootLock;
     private marketLayout?: ReturnType<typeof marketFloorPosition>;
 
     private saveMove() {
@@ -564,6 +571,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const polish = usesMarketFloor(map.id, window.location.search);
       this.sidePilot = polish && sideWalkPilot(window.location.search);
       this.footTrace = this.sidePilot && traceSideFeet(window.location.search);
+      this.plantFeet =
+        this.sidePilot && sideFootLockPilot(window.location.search);
+      this.footLock = restFootLock;
+      if (this.plantFeet) this.game.canvas.dataset.plantFeet = "side";
+      else delete this.game.canvas.dataset.plantFeet;
       delete this.game.canvas.dataset.sideFootTrace;
       if (this.sidePilot) this.game.canvas.dataset.walkLab = "side";
       else delete this.game.canvas.dataset.walkLab;
@@ -1448,6 +1460,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const gait = this.layered && !!getChibi(this.playerKey);
       if (hooks.paused()) {
         if (this.footTrace) delete this.game.canvas.dataset.sideFootTrace;
+        if (this.plantFeet) {
+          if (this.footLock.offset)
+            this.player.setX(this.project(this.point).x);
+          this.footLock = restFootLock;
+        }
         if (gait) this.updateWalk(0, 0, 0, current.settings.reducedMotion);
         return;
       }
@@ -1541,16 +1558,27 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         !gait && moving && !current.settings.reducedMotion
           ? Math.sin(this.travelAt * 0.022) * 1.7
           : 0;
-      this.player.setPosition(p.x, p.y + bob).setDepth(p.y + 0.2);
-      if (this.layered)
-        this.game.canvas.dataset.playerDepth = this.player.depth.toFixed(1);
+      const data = this.game.canvas.dataset;
+      const left = data.facing === "side-left";
+      const sole =
+        (this.footTrace || this.plantFeet) &&
+        moving &&
+        (left || data.facing === "side-right") &&
+        data.playerPose
+          ? sideSoleMarker(this.playerKey, data.playerPose, left)
+          : undefined;
+      if (this.plantFeet)
+        this.footLock = advanceSideFootLock(
+          this.footLock,
+          p.x,
+          sole ? { ...sole, left } : undefined,
+          delta,
+        );
+      this.player
+        .setPosition(p.x + this.footLock.offset, p.y + bob)
+        .setDepth(p.y + 0.2);
+      if (this.layered) data.playerDepth = this.player.depth.toFixed(1);
       if (this.footTrace) {
-        const data = this.game.canvas.dataset;
-        const left = data.facing === "side-left";
-        const sole =
-          moving && (left || data.facing === "side-right") && data.playerPose
-            ? sideSoleMarker(this.playerKey, data.playerPose, left)
-            : undefined;
         if (sole) {
           data.sideFootTrace = [
             left ? "left" : "right",

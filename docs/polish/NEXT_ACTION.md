@@ -1,5 +1,5 @@
-# Next action · POLISH06-B01
+# Next action · POLISH06-B02
 
-After verifying the contact-measurement PR merged, branch directly from current main. Build an isolated two-sided support-foot correction using the same relative marker and real projected movement. Compare the same click/touch route with and without the correction, report both camera-independent spans, and ensure no snap traps, pose reversals, collision or pause changes. Keep correction optional until tested; diagonal and front/back pose coverage and real-device verification remain open.
+Once B01 is verified on latest main, branch directly from it. Tune the support transfer while the bounded side correction is still an extra opt-in; record what happens immediately before/after the side phase changes and compare player/foot speed. Expand keyboard testing and prove pause/stop/reversal on the same route without unexpected display jumps before raising any preview defaults. Diagonal/front/back atlas work and physical mobile remain open.
 
 UX pause: UX06-B02 (#87, `92c5762088a5dcf4ac2c95e76ecbe3ba80daf154`). RPG pause: RPG06-B02 (#68, `f05c749d36f5f5505f68b046bfcf0d605719744a`).

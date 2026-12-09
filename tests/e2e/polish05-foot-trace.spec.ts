@@ -2,8 +2,13 @@ import { expect, test } from "@playwright/test";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { fresh } from "../../packages/core/profile.ts";
 
-for (const avatar of ["traveler-female", "traveler-male"] as const) {
-  test(`measure ${avatar} side sole drift separately from the camera`, async ({
+for (const [avatar, locked] of [
+  ["traveler-female", false],
+  ["traveler-female", true],
+  ["traveler-male", false],
+  ["traveler-male", true],
+] as const) {
+  test(`measure ${avatar} side sole drift ${locked ? "with correction" : "without correction"}`, async ({
     page,
     isMobile,
   }) => {
@@ -24,12 +29,14 @@ for (const avatar of ["traveler-female", "traveler-male"] as const) {
       { profile, start },
     );
     await page.goto(
-      "/?layered=market&marketLayout=polish&walkLab=side&traceFeet=1",
+      "/?layered=market&marketLayout=polish&walkLab=side&traceFeet=1" +
+        (locked ? "&plantFeet=1" : ""),
     );
     const canvas = page
       .getByRole("region", { name: "Thế giới trò chơi" })
       .locator("canvas");
     await expect(canvas).toHaveAttribute("data-player-depth", /\d/);
+    if (locked) await expect(canvas).toHaveAttribute("data-plant-feet", "side");
     const traces = await canvas.evaluateHandle((node) => {
       const frames: string[] = [];
       new MutationObserver(() => {
@@ -62,6 +69,15 @@ for (const avatar of ["traveler-female", "traveler-male"] as const) {
           )?.position?.x,
       );
     await act(end);
+    const out = process.env.LINGOTRIP_FOOT_LOCK_EVIDENCE;
+    if (locked && out) {
+      await expect(canvas).toHaveAttribute("data-side-foot-trace", /right/);
+      await page.screenshot({
+        path: `${out}/${isMobile ? "375" : "desktop"}-${avatar}.jpg`,
+        type: "jpeg",
+        quality: 75,
+      });
+    }
     await expect.poll(x).toBeGreaterThan(10.9);
     await expect(canvas).not.toHaveAttribute("data-side-foot-trace", /.+/);
     await act(start);
@@ -95,9 +111,14 @@ for (const avatar of ["traveler-female", "traveler-male"] as const) {
     );
     for (const direction of ["left", "right"])
       expect(samples.some((g) => g.key.startsWith(direction))).toBe(true);
+    const max = Math.max(...samples.map((g) => span(g.foot)));
+    if (locked)
+      expect(max).toBeLessThan(avatar === "traveler-female" ? 16 : 23);
     console.log(
       JSON.stringify({
         avatar,
+        locked,
+        max: Number(max.toFixed(2)),
         viewport: isMobile ? "375-emulated" : "desktop",
         groups: samples.map((g) => ({
           direction: g.key,
