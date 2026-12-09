@@ -690,6 +690,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.frontStallDepth;
       delete this.game.canvas.dataset.marketProduceTexture;
       delete this.game.canvas.dataset.marketVendorTexture;
+      delete this.game.canvas.dataset.marketPrompt;
+      delete this.game.canvas.dataset.marketPromptId;
       this.surface =
         !this.layered && this.textures.exists(texture)
           ? worldSurface(map.id)
@@ -1263,6 +1265,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const at = this.project(this.point);
         cam.setZoom(layerCamera(this.world, cam, at).zoom);
         this.follow(at);
+        if (this.marketLayout && this.labelBox) this.refreshLabel();
         return;
       }
       if (this.surface) {
@@ -1397,7 +1400,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const activeId = this.hoveredId ?? this.nearEntityId;
       const entity = activeId ? this.entity(activeId) : undefined;
       const anchor = activeId ? this.badgeAnchors.get(activeId) : undefined;
+      const hud = this.marketLayout ? this.game.canvas.dataset : undefined;
       if (!entity?.label || !anchor) {
+        if (hud) {
+          delete hud.marketPrompt;
+          delete hud.marketPromptId;
+        }
         this.labelBox.setVisible(false);
         this.labelText.setVisible(false);
         return;
@@ -1405,13 +1413,21 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const zoom = Math.max(0.7, this.cameras.main.zoom);
       const scale = 1 / zoom;
       const labelY = anchor.y - 22 * scale;
-      const speech = this.runtime?.registry.get(entity.id)?.speech;
+      const compact = Boolean(hud) && this.scale.width <= 480;
+      const speech = compact
+        ? undefined
+        : this.runtime?.registry.get(entity.id)?.speech;
+      if (hud) {
+        const mode = compact ? "compact" : speech ? "speech" : "label";
+        if (hud.marketPrompt !== mode) hud.marketPrompt = mode;
+        if (hud.marketPromptId !== entity.id) hud.marketPromptId = entity.id;
+      }
       this.labelText
-        .setWordWrapWidth(speech ? 150 : 0)
+        .setWordWrapWidth(compact ? 116 : speech ? 150 : 0)
         .setText(speech ? entity.label + "\n" + speech : entity.label)
         .setScale(scale);
-      const padX = 8 * scale;
-      const padY = 4 * scale;
+      const padX = (compact ? 6 : 8) * scale;
+      const padY = (compact ? 3 : 4) * scale;
       const boxW = this.labelText.displayWidth + padX * 2;
       const boxH = this.labelText.displayHeight + padY * 2;
       const clampedX = this.surface

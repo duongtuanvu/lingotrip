@@ -1,5 +1,5 @@
-# Next action · POLISH09-B03
+# Next action · POLISH09-B04
 
-Verify B02 on main. Reduce automatic mobile speech-bubble clutter in the expanded market: a compact proximity label should not cover a nearby NPC, and explicit dialogue must retain the complete authored line. Keep desktop hover, speech and the nearby accessibility alternative. Verify 375px direct touch, map resize and a legacy-map control. Then run POLISH10 with the full acceptance criteria.
+Verify B03 merged. Add a compact vocabulary dock for ordinary learning at the fruit shelf. Keep the original publication IDs, audio and save-word actions, put optional study controls behind a disclosure, and keep order quests and formal exercises out of the compact path. Verify actual Worker-backed words, pronunciation, examples and saved study state on desktop and 375px. Then move to POLISH10 evidence and acceptance.
 
 UX pause: UX06-B02 (#87, `92c5762088a5dcf4ac2c95e76ecbe3ba80daf154`). RPG pause: RPG06-B02 (#68, `f05c749d36f5f5505f68b046bfcf0d605719744a`).
