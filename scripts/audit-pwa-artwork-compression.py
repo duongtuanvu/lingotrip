@@ -85,7 +85,7 @@ if len(args.probe) > 6 or len(set(args.probe)) != len(args.probe):
     parser.error("Select at most six distinct explicit probe paths")
 dist = args.dist.resolve()
 manifest = re.match(
-    r'const CACHE="(lingotrip-[a-f0-9]+)", FILES=(\[[^\n]+\]);',
+    r'const CACHE="(lingotrip-(?:v2-)?[a-f0-9]+)", FILES=(\[[^\n]+\]);',
     (dist / "sw.js").read_text(encoding="utf-8"),
 )
 if manifest is None:

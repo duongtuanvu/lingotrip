@@ -57,7 +57,7 @@ async function fixture(temp: string, tag: string) {
     cwd: root,
   });
   const sw = await readFile(join(dist, "sw.js"), "utf8");
-  const cache = /^const CACHE="(lingotrip-[a-f0-9]+)"/m.exec(sw)?.[1];
+  const cache = /^const CACHE="(lingotrip-(?:v2-)?[a-f0-9]+)"/m.exec(sw)?.[1];
   if (!cache) throw new Error("Generated cache name missing.");
   return { dist, cache, filename };
 }

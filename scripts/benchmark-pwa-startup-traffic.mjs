@@ -49,7 +49,9 @@ for (const entry of await readdir(dist, {
 }
 const sw = files.get("/sw.js")?.body.toString("utf8");
 const manifest =
-  /^const CACHE="(lingotrip-[a-f0-9]+)", FILES=(\[[^\n]+\]);/u.exec(sw ?? "");
+  /^const CACHE="(lingotrip-(?:v2-)?[a-f0-9]+)", FILES=(\[[^\n]+\]);/u.exec(
+    sw ?? "",
+  );
 assert(manifest, "Use a built dist with the generated PWA precache manifest");
 const [, cacheName, rawFiles] = manifest;
 const precache = JSON.parse(rawFiles);

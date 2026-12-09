@@ -19,7 +19,7 @@ assert(
 const baseline = process.env.LT_COLD_BASELINE ?? "unlabeled";
 const dist = resolve(process.env.LT_COLD_DIST ?? "dist");
 const sw = await readFile(resolve(dist, "sw.js"), "utf8");
-const packageId = /^const CACHE="(lingotrip-[a-f0-9]+)"/u.exec(sw)?.[1];
+const packageId = /^const CACHE="(lingotrip-(?:v2-)?[a-f0-9]+)"/u.exec(sw)?.[1];
 assert.ok(packageId, "Run npm run build before benchmarking");
 const world = "pek-arrivals";
 const cases = [
