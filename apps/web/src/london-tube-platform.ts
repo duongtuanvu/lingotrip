@@ -93,7 +93,7 @@ export const londonTubeFurniture = createFurnitureRenderer(
 );
 export const usesLayeredLondonTube = (id: string, query: string) =>
   id === "london-tube" &&
-  new URLSearchParams(query).get("londonTube") === "layered";
+  new URLSearchParams(query).get("londonTube") !== "legacy";
 
 export function londonTubePlatform(base: World): World {
   const positions: Record<string, Point> = {

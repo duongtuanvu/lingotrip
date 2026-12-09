@@ -131,7 +131,7 @@ test("London café threshold takes the guest back to the Tube and can be entered
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await tap(page, isMobile, fixture("back-tube"), 46, -22);
   await expect(stage(page)).toHaveAttribute("data-world", "london-tube");
-  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await page
     .getByRole("button", { name: "Bản đồ hành trình", exact: true })
     .click();
