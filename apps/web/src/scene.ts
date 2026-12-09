@@ -1,6 +1,7 @@
 import {
-  chibiFrontDiagonalAtlas,
+  chibiFrontDiagonalAtlases,
   chibiFrontDiagonalFrames,
+  frontDiagonalAtlasFor,
   frontDiagonalFrame,
 } from "./chibi-diagonal-walk.ts";
 import {
@@ -428,7 +429,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       )
         for (const atlas of [
           ...Object.values(chibiSideAtlases),
-          chibiFrontDiagonalAtlas,
+          ...Object.values(chibiFrontDiagonalAtlases),
         ])
           if (!this.textures.exists(atlas.key))
             this.load.image(atlas.key, atlas.url);
@@ -478,7 +479,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         ...Object.values(chibiSideAtlases).map(
           (atlas) => [atlas, chibiSideFrames] as const,
         ),
-        [chibiFrontDiagonalAtlas, chibiFrontDiagonalFrames] as const,
+        ...Object.values(chibiFrontDiagonalAtlases).map(
+          (atlas) => [atlas, chibiFrontDiagonalFrames] as const,
+        ),
       ]) {
         if (!this.textures.exists(atlas.key)) continue;
         const texture = this.textures.get(atlas.key);
@@ -520,8 +523,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const diagonal = this.sidePilot
         ? frontDiagonalFrame(this.playerKey, this.walkPose, { x: dx, y: dy })
         : undefined;
+      const diagonalAtlas = frontDiagonalAtlasFor(this.playerKey);
       const diagonalTexture =
-        diagonal && this.textures.get(chibiFrontDiagonalAtlas.key);
+        diagonal && diagonalAtlas && this.textures.get(diagonalAtlas.key);
       const usingDiagonal = Boolean(
         diagonal && diagonalTexture && diagonalTexture.has(diagonal),
       );
@@ -548,8 +552,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             .setTexture(texture.key, frame)
             .setOrigin(
               0.5,
-              usingDiagonal
-                ? chibiFrontDiagonalAtlas.footOrigin
+              usingDiagonal && diagonalAtlas
+                ? diagonalAtlas.footOrigin
                 : usingSide && atlas
                   ? atlas.footOrigin
                   : 0.982,

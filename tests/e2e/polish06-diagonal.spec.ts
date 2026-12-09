@@ -2,13 +2,19 @@ import { expect, test } from "@playwright/test";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { fresh } from "../../packages/core/profile.ts";
 
-for (const direction of ["right", "left"] as const) {
-  test(`female preview uses a dedicated toward-camera ${direction} diagonal and not side-foot lock`, async ({
+for (const [avatar, direction] of [
+  ["traveler-female", "right"],
+  ["traveler-female", "left"],
+  ["traveler-male", "right"],
+  ["traveler-male", "left"],
+] as const) {
+  test(`${avatar} preview uses a dedicated toward-camera ${direction} diagonal and not side-foot lock`, async ({
     page,
     isMobile,
   }) => {
     const profile = fresh("market");
-    profile.avatar = "traveler-female";
+    profile.avatar = avatar;
+    const art = avatar === "traveler-female" ? "female" : "male";
     const start = { x: 9, y: 10.25 };
     const destination =
       direction === "right" ? { x: 11, y: 10.25 } : { x: 9, y: 11.7 };
@@ -23,7 +29,7 @@ for (const direction of ["right", "left"] as const) {
       { profile, start },
     );
     const loaded = page.waitForResponse(
-      (r) => r.url().endsWith("/female-front-diagonal-v1.webp") && r.ok(),
+      (r) => r.url().endsWith("/" + art + "-front-diagonal-v1.webp") && r.ok(),
     );
     await page.goto(
       "/?layered=market&marketLayout=polish&walkLab=side&plantFeet=2&traceFeet=1",
@@ -61,7 +67,7 @@ for (const direction of ["right", "left"] as const) {
     const out = process.env.LINGOTRIP_DIAGONAL_EVIDENCE;
     if (out)
       await page.screenshot({
-        path: `${out}/${isMobile ? "375" : "desktop"}-diagonal-${direction}.jpg`,
+        path: `${out}/${isMobile ? "375" : "desktop"}-diagonal-${direction}-${art}.jpg`,
         type: "jpeg",
         quality: 75,
       });
