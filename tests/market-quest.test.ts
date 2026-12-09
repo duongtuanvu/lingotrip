@@ -509,3 +509,38 @@ test("guiding to a station needs the correct utterance, portal and station agent
   journey.interact("he");
   assert.equal(rewards, 1);
 });
+
+test("reweighing needs the actual scale, correct unit, and final confirmation", () => {
+  const journey = createJourneySignals("beijing", "reweigh");
+  let rewards = 0;
+  const quest = createMarketQuest(
+    undefined,
+    () => "reweigh",
+    () => {
+      rewards++;
+      return true;
+    },
+    () => {},
+  );
+  journey.subscribe(quest.observe);
+  journey.visit("market", fresh("market").position);
+  assert.ok(quest.accept("market", "reweigh"));
+  journey.interact("sun");
+  assert.equal(quest.weightAt("market", "market-scale"), "initial");
+  journey.interact("market-scale");
+  assert.equal(quest.weightAt("market", "sun"), "correct");
+  journey.answer("wrong", "market-correct-apple-weight", "weight-and-quantity");
+  journey.interact("market-scale");
+  assert.equal(rewards, 0);
+  journey.answer(
+    "correct",
+    "market-correct-apple-weight",
+    "weight-and-quantity",
+  );
+  assert.equal(quest.weightAt("market", "market-scale"), "final");
+  journey.interact("fruit-sample");
+  assert.equal(rewards, 0);
+  journey.interact("market-scale");
+  journey.interact("market-scale");
+  assert.equal(rewards, 1);
+});

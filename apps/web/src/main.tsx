@@ -41,6 +41,10 @@ import {
   stationGuidance,
   interpretStationGuidance,
 } from "../../../packages/language/station-guidance.ts";
+import {
+  marketWeight,
+  interpretMarketWeight,
+} from "../../../packages/language/market-weight.ts";
 import { ConversationCard } from "./ConversationCard.tsx";
 import { findConversation } from "../../../packages/language/conversation-registry.ts";
 import { NearbyPanel } from "./NearbyPanel.tsx";
@@ -264,6 +268,10 @@ function App({
   const [bagMark, setBagMark] = useState<"ask" | "inspect" | "return">();
   const [bagFeedback, setBagFeedback] = useState("");
   const [guideFeedback, setGuideFeedback] = useState("");
+  const [weightStage, setWeightStage] = useState<
+    "initial" | "correct" | "final"
+  >();
+  const [weightFeedback, setWeightFeedback] = useState("");
   const [runtime, setRuntime] = useState<{
     world: string;
     targets: Entity[];
@@ -455,7 +463,9 @@ function App({
             setClueFeedback("");
             setBagFeedback("");
             setGuideFeedback("");
+            setWeightFeedback("");
             const p = current.current;
+            setWeightStage(marketQuest.current?.weightAt(p.world, entity.id));
             const mark = marketQuest.current?.bagAt(p.world, entity.id);
             setBagMark(mark);
             if (
@@ -1091,6 +1101,57 @@ function App({
                 {guideFeedback && <p role="status">{guideFeedback}</p>}
               </section>
             )}
+            {weightStage && (
+              <section className="word-card" aria-label="Cân lại túi táo">
+                {weightStage !== "correct" ? (
+                  <p>
+                    Cân đang hiển thị{" "}
+                    <strong>
+                      {weightStage === "initial"
+                        ? marketWeight.initialGrams
+                        : marketWeight.targetGrams}{" "}
+                      gam
+                    </strong>{" "}
+                    táo.
+                  </p>
+                ) : (
+                  <>
+                    <p>
+                      Túi táo đang nặng 750 gam. Bạn sẽ nhờ Tôn Mỹ cân lại đúng
+                      500 gam bằng câu nào?
+                    </p>
+                    {marketQuest.current?.weightAt(w.id, dialog.id) ===
+                      "correct" &&
+                      marketWeight.options.map((option) => (
+                        <button
+                          type="button"
+                          className="secondary"
+                          key={option.id}
+                          onClick={() => {
+                            if (
+                              marketQuest.current?.weightAt(w.id, dialog.id) !==
+                              "correct"
+                            )
+                              return;
+                            const result = interpretMarketWeight(option.id);
+                            if (!result) return;
+                            setWeightFeedback(result.feedback);
+                            signals.current?.answer(
+                              result.correct ? "correct" : "wrong",
+                              marketWeight.id,
+                              marketWeight.skill,
+                            );
+                          }}
+                        >
+                          <span lang="zh-Hans">{option.zh}</span>
+                          <small>{option.vi}</small>
+                        </button>
+                      ))}
+                    {weightFeedback && <p role="status">{weightFeedback}</p>}
+                  </>
+                )}
+              </section>
+            )}
             {bagMark && (
               <section className="word-card" aria-label="Hai túi giấy">
                 {bagMark !== "inspect" && (
@@ -1676,6 +1737,7 @@ function App({
                     localQuest.canDecode ||
                     localQuest.canReturnOwner ||
                     localQuest.canGuide ||
+                    localQuest.canReweigh ||
                     localQuest.status === "active" ||
                     localQuest.status === "completed") && (
                     <section
@@ -1703,6 +1765,20 @@ function App({
                           }
                         >
                           Nhận nhiệm vụ quanh đây
+                        </button>
+                      )}
+                      {localQuest.canReweigh && (
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() =>
+                            marketQuest.current?.accept(
+                              profile.world,
+                              "reweigh",
+                            )
+                          }
+                        >
+                          Nhận nhiệm vụ cân lại táo
                         </button>
                       )}
                       {localQuest.canGuide && (

@@ -66,3 +66,7 @@ Nhiệm vụ dùng lời hỏi tiếng Trung của Lý Văn ở Đông Thành. C
 ## B15 – Kiểm kê và kiểm thử danh mục
 
 Bảng ánh xạ chế độ thay điều kiện lồng dài trong hàm chọn nhiệm vụ, giữ nguyên điều kiện kho và nhiệm vụ tìm túi. Test sử dụng đúng danh mục khi game nạp, không dùng bộ dữ liệu giả riêng để đếm tuyến.
+
+## B16 – Cân lại táo
+
+Dùng cân thật trong bản đồ. Nhật ký lưu bằng chứng xem số cân, chọn câu yêu cầu cân lại 500 gam và kiểm số mới. Âm lượng, tiền và hàng của cửa hàng không bị thay đổi.

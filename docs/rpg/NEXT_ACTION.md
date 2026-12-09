@@ -25,7 +25,8 @@
 | RPG05 / B12 | MERGED | RPG05-B11 đã merge | `feature/rpg05-b12-decode-clue` | [PR #58](https://github.com/duongtuanvu/lingotrip/pull/58), merge `2384da8`, 109 unit / 66 Playwright / 124 Worker Playwright và D1 local đạt. |
 | RPG05 / B13 | MERGED | RPG05-B12 đã merge | `feature/rpg05-b13-mistaken-ownership` | [PR #59](https://github.com/duongtuanvu/lingotrip/pull/59), merge `ba95380`, 110 unit / 68 Playwright / 124 Worker Playwright và D1 local đạt. |
 | RPG05 / B14 | MERGED | RPG05-B13 đã merge | `feature/rpg05-b14-guide-to-station` | [PR #60](https://github.com/duongtuanvu/lingotrip/pull/60), merge `b271327`, 111 unit / 70 Playwright / 124 Worker Playwright và D1 local đạt. |
-| RPG05 / B15 | TESTING | RPG05-B14 đã merge | `feature/rpg05-b15-quest-catalog-coverage` | Kiểm kê danh mục thật, đối chiếu bằng chứng, lưu và phát lại từng tuyến. |
+| RPG05 / B15 | MERGED | RPG05-B14 đã merge | `feature/rpg05-b15-quest-catalog-coverage` | [PR #61](https://github.com/duongtuanvu/lingotrip/pull/61), merge `70c8fef`, 114 unit / 70 Playwright / 124 Worker Playwright và D1 local đạt. |
+| RPG05 / B16 | TESTING | RPG05-B15 đã merge | `feature/rpg05-b16-market-task-expansion` | Đọc cân ở chợ, đối chiếu số lượng đặt và nhờ chỉnh bằng tiếng Trung. |
 | RPG05 / các batch sau đến RPG16 | NOT_STARTED | Theo [lộ trình](ROADMAP.md) | Tách từ main ở từng batch | Chưa triển khai. |
 
 Các trạng thái: NOT_STARTED → PLANNED → IN_PROGRESS → TESTING → PR_OPEN → MERGED → COMPLETED; BLOCKED khi thiếu điều kiện. Links/commit sau khi PR tạo được cập nhật ở phần mô tả PR hoặc batch tiếp theo; không dùng SHA tự tham chiếu trong chính commit. Không coi 63 bài unit hay tài liệu là bằng chứng RPG01 đã hoạt động.

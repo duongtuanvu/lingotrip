@@ -161,5 +161,16 @@
     "targetNpc": "he",
     "puzzle": "guide-dongzhimen-station",
     "hint": "Tôi muốn đến ga Đông Trực Môn. Bạn hãy nói cho tôi biết nên đi lối nào nhé."
+  },
+  {
+    "id": "market-reweigh-apples",
+    "version": 1,
+    "world": "market",
+    "npc": "sun",
+    "skill": "weight-and-quantity",
+    "kind": "reweigh",
+    "scale": "market-scale",
+    "puzzle": "market-correct-apple-weight",
+    "hint": "Bạn đã nhờ tôi chuẩn bị 500 gam táo. Bạn hãy xem số trên cân ở quầy tính tiền để kiểm tra nhé."
   }
 ]
