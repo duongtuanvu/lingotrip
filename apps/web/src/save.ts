@@ -15,14 +15,19 @@ import {
   type World,
 } from "../../../packages/core/world.ts";
 import { hotelInterior, usesLayeredHotel } from "./hotel-interior.ts";
+import {
+  restaurantInterior,
+  usesLayeredRestaurant,
+} from "./restaurant-interior.ts";
 import { recoverMarketPosition } from "./market-navigation.ts";
 
-const hotelNavigation = new WeakMap<World, World>();
+const indoorNavigation = new WeakMap<World, World>();
 
 export function browserSavePosition(world: World, point: Point, query: string) {
-  if (world.id !== "hotel") return canStand(world, point) ? point : null;
+  if (world.id !== "hotel" && world.id !== "restaurant")
+    return canStand(world, point) ? point : null;
   // This is a renderer migration, not relaxed validation for synced profiles:
-  // only valid in-bounds hotel coordinates can use the local recovery path.
+  // only valid in-bounds coordinates in migrated interiors use local recovery.
   if (
     !(
       point.x >= 0 &&
@@ -32,14 +37,18 @@ export function browserSavePosition(world: World, point: Point, query: string) {
     )
   )
     return null;
-  if (!usesLayeredHotel(world.id, query))
+  if (
+    !usesLayeredHotel(world.id, query) &&
+    !usesLayeredRestaurant(world.id, query)
+  )
     return canStand(world, point) ? point : { ...world.spawn };
-  let hotel = hotelNavigation.get(world);
-  if (!hotel) {
-    hotel = hotelInterior(world);
-    hotelNavigation.set(world, hotel);
+  let indoor = indoorNavigation.get(world);
+  if (!indoor) {
+    indoor =
+      world.id === "hotel" ? hotelInterior(world) : restaurantInterior(world);
+    indoorNavigation.set(world, indoor);
   }
-  return recoverMarketPosition(hotel, point);
+  return recoverMarketPosition(indoor, point);
 }
 const profileKey = "lingotrip:profile:v1";
 function store(

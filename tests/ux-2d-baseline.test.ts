@@ -38,7 +38,8 @@ test("2.5D baseline: market and restaurant preserve authored IDs and landing acc
     diningRoom = restaurantInterior(dining);
   const ids = (w: typeof market) => w.entities.map((e) => e.id);
   ok(ids(market).every((id) => ids(marketRoom).includes(id)));
-  deepEqual(ids(diningRoom), ids(dining));
+  deepEqual(ids(diningRoom).slice(0, dining.entities.length), ids(dining));
+  ok(diningRoom.entities.slice(dining.entities.length).every((e) => !e.label));
   deepEqual(ids(restaurantExterior(hutong, preview)), ids(hutong));
   const there = restaurantArrival("hutong", "dine", "restaurant", preview)!;
   const back = restaurantArrival(

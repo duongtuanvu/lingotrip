@@ -4,6 +4,7 @@ import {
   isRestaurantDoor,
   restaurantArrival,
   restaurantInterior,
+  restaurantFixtureHeight,
   restaurantThreshold,
   usesLayeredRestaurant,
 } from "../apps/web/src/restaurant-interior.ts";
@@ -17,9 +18,10 @@ test("restaurant preview retains the two paired portal IDs and keeps all labeled
   const dining = restaurantInterior(base);
   assert.equal(base.navigation, undefined);
   assert.deepEqual(
-    dining.entities.map((e) => e.id),
+    dining.entities.slice(0, base.entities.length).map((e) => e.id),
     base.entities.map((e) => e.id),
   );
+  assert.ok(dining.entities.slice(base.entities.length).every((e) => !e.label));
   assert.equal(base.entities.find((e) => e.id === "hot-food-display")?.x, 4.7);
   assert.ok(usesLayeredRestaurant(dining.id, preview));
   assert.ok(!usesLayeredRestaurant(hutong.id, preview));
@@ -65,4 +67,30 @@ test("the cutaway boundary only admits floor movement through the open threshold
       0,
   );
   assert.equal(base.entities.find((e) => e.id === "leave-food")?.y, 8.2);
+});
+
+test("restaurant furnishings contact the physical wall without blocking circulation", () => {
+  const w = restaurantInterior(worldById.get("restaurant")!);
+  const f = w.navigation!.footprints;
+  for (const id of ["place-setting", "pickup-tray"])
+    assert.ok(Math.abs(f[id]!.left) < 1e-5, id);
+  for (const id of [
+    "hot-food-display",
+    "rice-board",
+    "bill-tray",
+    "tea-cart",
+    "tea-cups",
+    "table-service",
+  ])
+    assert.ok(Math.abs(f[id]!.top) < 1e-5, id);
+  for (const id of ["menu", "flavor-board", "dietary-card"]) {
+    assert.equal(restaurantFixtureHeight(id), 30);
+    assert.equal(f[id], undefined);
+  }
+  for (const id of ["restaurant-seat-1", "restaurant-seat-2"]) {
+    const chair = w.entities.find((e) => e.id === id)!;
+    assert.ok(!canStand(w, chair), id);
+  }
+  for (let y = 2; y <= 9.5; y += 0.25)
+    assert.ok(canStand(w, { x: 5.85, y }), y.toString());
 });

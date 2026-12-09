@@ -1,8 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
-  layerCamera,
-  layerProject,
-} from "../../apps/web/src/layered-market.ts";
+import { layerProject } from "../../apps/web/src/layered-market.ts";
 import {
   surfaceCamera,
   surfaceProject,
@@ -77,23 +74,43 @@ test("restaurant preview enters and exits through painted door bodies and keeps 
   await page.getByRole("button", { name: "Thực đơn", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Thực đơn" })).toBeVisible();
   await page.getByRole("button", { name: "Đóng", exact: true }).click();
-  const interiorBox = (await canvas.boundingBox())!;
-  const cx = Number(await canvas.getAttribute("data-camera-x"));
-  const cy = Number(await canvas.getAttribute("data-camera-y"));
-  const zoom = layerCamera(
-    dining,
-    interiorBox,
-    layerProject({ x: 5.25, y: 8.75 }),
-  ).zoom;
+  async function tapIndoor(
+    point: { x: number; y: number },
+    offset = { x: 0, y: 0 },
+  ) {
+    const at = layerProject(point),
+      area = (await canvas.boundingBox())!;
+    const cx = Number(await canvas.getAttribute("data-camera-x"));
+    const cy = Number(await canvas.getAttribute("data-camera-y"));
+    const z = Number(await canvas.getAttribute("data-camera-zoom"));
+    const x = area.x + area.width / 2 + (at.x + offset.x - cx) * z;
+    const y = area.y + area.height / 2 + (at.y + offset.y - cy) * z;
+    expect(x).toBeGreaterThan(area.x);
+    expect(x).toBeLessThan(area.x + area.width);
+    expect(y).toBeGreaterThan(area.y);
+    expect(y).toBeLessThan(area.y + area.height);
+    await tap(x, y);
+  }
+  for (const p of [
+    { x: 8.1, y: 3.2 },
+    { x: 6.4, y: 6.4 },
+    { x: 5.25, y: 8.75 },
+  ]) {
+    await tapIndoor(p);
+    await expect
+      .poll(async () => {
+        const [x, y] = (await scene.getAttribute("data-position"))!
+          .split(",")
+          .map(Number);
+        return Math.hypot(x - p.x, y - p.y);
+      })
+      .toBeLessThan(0.18);
+  }
   const previewDoor = restaurantInterior(dining).entities.find(
     (e) => e.id === "leave-food",
   )!;
   expect(previewDoor.y).toBe(restaurantThreshold.y);
-  const exit = layerProject(previewDoor);
-  await tap(
-    interiorBox.x + interiorBox.width / 2 + (exit.x - cx + 32) * zoom,
-    interiorBox.y + interiorBox.height / 2 + (exit.y - cy - 7) * zoom,
-  );
+  await tapIndoor(previewDoor, { x: 32, y: -7 });
   await expect(scene).toHaveAttribute("data-world", "hutong");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await expect(scene).toHaveAttribute("data-position", "9.00,7.90");

@@ -2,6 +2,7 @@ import type { Point, World } from "../../../packages/core/world.ts";
 import type Phaser from "phaser";
 import { layerProject } from "./layered-market.ts";
 import { spatialNavigation } from "./market-navigation.ts";
+import { restaurantFurniture } from "./restaurant-furniture.ts";
 
 export const restaurantDoor = {
   key: "restaurant-door-v1",
@@ -89,26 +90,62 @@ export function restaurantArrival(
   if (from === "restaurant" && to === "hutong") return { x: 9, y: 7.9 };
 }
 
+const restaurantFixtures: Record<string, Point> = {
+  table1: { x: 3.2, y: 4.75 },
+  table2: { x: 8.65, y: 5.25 },
+  gao: { x: 9.85, y: 3.3 },
+  menu: { x: 8.88, y: 0.4 },
+  "rice-board": { x: 3.55, y: 0.325 },
+  "flavor-board": { x: 6.9, y: 0.43 },
+  "table-service": { x: 10.03, y: 0.36 },
+  "protein-table": { x: 5.12, y: 0.36 },
+  "seasoning-tray": { x: 4.5, y: 0.31 },
+  "dietary-card": { x: 5.12, y: 0.36 },
+  "hot-food-display": { x: 6.45, y: 0.46 },
+  "bill-tray": { x: 8.91, y: 0.38 },
+  "tea-cart": { x: 2.46, y: 0.335 },
+  "place-setting": { x: 0.54, y: 6.46 },
+  "pickup-tray": { x: 0.675, y: 8.55 },
+  "tea-cups": { x: 1.22, y: 0.335 },
+  "leave-food": { x: restaurantThreshold.x, y: restaurantThreshold.y },
+};
+const raisedRestaurantFixtures: Record<string, string> = {
+  menu: "bill-tray",
+  "flavor-board": "hot-food-display",
+  "dietary-card": "protein-table",
+};
+export const restaurantFixtureHeight = (id: string) =>
+  raisedRestaurantFixtures[id] ? 30 : 0;
+export function restaurantFixtureDepth(id: string, at: number) {
+  const supports = restaurantFixtures[raisedRestaurantFixtures[id]];
+  return supports ? Math.max(at, layerProject(supports).y) + 0.25 : at;
+}
 export function restaurantInterior(world: World) {
+  const entities = [
+    ...world.entities.map((entity) => ({
+      ...entity,
+      ...restaurantFixtures[entity.id],
+    })),
+    { id: "restaurant-seat-1", kind: "building" as const, x: 3.2, y: 3.6 },
+    { id: "restaurant-seat-2", kind: "building" as const, x: 8.65, y: 4.1 },
+  ];
+  const footprints = Object.fromEntries(
+    entities.flatMap((entity) => {
+      const size = restaurantFurniture.size(entity.id);
+      return size && !restaurantFixtureHeight(entity.id)
+        ? [[entity.id, size] as const]
+        : [];
+    }),
+  );
   return spatialNavigation(
-    {
-      ...world,
-      entities: world.entities.map((entity) =>
-        entity.id === "hot-food-display"
-          ? { ...entity, x: 7.3, y: 6.1 }
-          : entity.id === "pickup-tray"
-            ? { ...entity, x: 1.6, y: 8.8 }
-            : entity.id === "leave-food"
-              ? {
-                  ...entity,
-                  x: restaurantThreshold.x,
-                  y: restaurantThreshold.y,
-                }
-              : entity,
-      ),
-    },
+    { ...world, entities },
     [
-      { left: 0.4, top: 0.4, right: 12.6, bottom: restaurantThreshold.y },
+      {
+        left: 0.4,
+        top: 0.4,
+        right: world.width - 0.4,
+        bottom: restaurantThreshold.y,
+      },
       {
         left: restaurantThreshold.left,
         top: restaurantThreshold.back,
@@ -116,21 +153,21 @@ export function restaurantInterior(world: World) {
         bottom: restaurantThreshold.front,
       },
     ],
-    {
-      table1: { halfX: 0.85, halfY: 0.62 },
-      table2: { halfX: 0.75, halfY: 0.55 },
-      "protein-table": { halfX: 0.35, halfY: 0.28 },
-      "pickup-tray": { halfX: 0.48, halfY: 0.3 },
-      "hot-food-display": { halfX: 0.48, halfY: 0.28 },
-      "bill-tray": { halfX: 0.36, halfY: 0.28 },
-      "tea-cart": { halfX: 0.33, halfY: 0.3 },
-      "table-service": { halfX: 0.44, halfY: 0.28 },
-    },
+    footprints,
   );
 }
 
 export function paintRestaurantInterior(scene: Phaser.Scene, world: World) {
-  paintInteriorShell(scene, world, restaurantThreshold, [0xe0c6a6, 0xe8d2b8]);
+  paintInteriorShell(scene, world, restaurantThreshold, [0xe8d8c8, 0xefe1d0], {
+    grout: 0x927d70,
+    rear: 0xc59d8b,
+    side: 0xd4b5a5,
+    edge: 0x8d675c,
+    threshold: 0xd1b8a5,
+    trim: 0xbc9783,
+    kick: 0x856858,
+    cap: 0xe2c2aa,
+  });
 }
 
 export function paintInteriorShell(
