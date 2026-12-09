@@ -1,3 +1,4 @@
+import { marketContactLight, marketPropContact } from "./market-lighting.ts";
 import type { MarketCastArt } from "./market-cast.ts";
 import type Phaser from "phaser";
 import type { RuntimeEntity } from "../../../packages/core/runtime-entities.ts";
@@ -22,6 +23,7 @@ export function renderRuntimeEntity(
   reducedMotion: boolean,
   walkArt = false,
   cast?: MarketCastArt,
+  marketLight = false,
 ) {
   const npc = row.kind === "npc";
   const walk =
@@ -43,13 +45,26 @@ export function renderRuntimeEntity(
     sprite.setScale(
       ((npc ? 84 : 43) * projectionScale) / sprite.frame.realHeight,
     );
+  const contact = () =>
+    marketLight
+      ? npc
+        ? marketContactLight.npc
+        : marketPropContact(sprite.displayWidth)
+      : {
+          dx: 2,
+          dy: 1,
+          width: Math.max(16, sprite.displayWidth * 0.9),
+          height: 9,
+        };
+  const initial = contact();
   const shadow = paintedShadow(
     scene,
-    p.x + 2,
-    p.y + 1,
-    Math.max(16, sprite.displayWidth * 0.9),
-    9,
+    p.x + initial.dx,
+    p.y + initial.dy,
+    initial.width,
+    initial.height,
     -12,
+    marketLight ? "market" : "legacy",
   );
   const top = p.y - sprite.displayHeight - 6;
   const badge = row.interactive
@@ -153,9 +168,16 @@ export function renderRuntimeEntity(
       sprite.setPosition(at.x, at.y).setDepth(at.y);
       if (scale !== undefined)
         sprite.setScale(((npc ? 84 : 43) * scale) / sprite.frame.realHeight);
-      shadow
-        ?.setPosition(at.x + 2, at.y + 1)
-        .setDisplaySize(Math.max(16, sprite.displayWidth * 0.9), 9);
+      if (marketLight) {
+        const ground = contact();
+        shadow
+          ?.setPosition(at.x + ground.dx, at.y + ground.dy)
+          .setDisplaySize(ground.width, ground.height);
+      } else {
+        shadow
+          ?.setPosition(at.x + 2, at.y + 1)
+          .setDisplaySize(Math.max(16, sprite.displayWidth * 0.9), 9);
+      }
       const y = at.y - sprite.displayHeight - 6;
       badge?.setPosition(at.x, y);
       symbol

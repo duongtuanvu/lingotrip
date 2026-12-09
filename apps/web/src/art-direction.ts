@@ -1,3 +1,4 @@
+import { marketContactLight } from "./market-lighting.ts";
 import type Phaser from "phaser";
 import {
   project,
@@ -431,16 +432,25 @@ export function paintedShadow(
   w: number,
   h: number,
   depth: number,
+  light: "legacy" | "market" = "legacy",
 ) {
-  const key = "soft-contact-shadow";
+  const market = light === "market";
+  const key = market ? marketContactLight.texture : "soft-contact-shadow";
   if (!scene.textures.exists(key)) {
     const tex = scene.textures.createCanvas(key, 96, 64);
     if (!tex) return;
     const c = tex.getContext(),
-      g = c.createRadialGradient(48, 32, 2, 48, 32, 30);
-    g.addColorStop(0, "#21332bb0");
-    g.addColorStop(0.45, "#23352a77");
-    g.addColorStop(1, "#253b2900");
+      g = c.createRadialGradient(
+        48,
+        32,
+        2,
+        market ? 52 : 48,
+        market ? 35 : 32,
+        30,
+      );
+    g.addColorStop(0, market ? "#4735279c" : "#21332bb0");
+    g.addColorStop(0.45, market ? "#5b47385e" : "#23352a77");
+    g.addColorStop(1, market ? "#6a534100" : "#253b2900");
     c.fillStyle = g;
     c.fillRect(0, 0, 96, 64);
     tex.refresh();

@@ -54,3 +54,5 @@
 - POLISH07-B03 · `feature/polish07-b03-market-packing-gesture`: give Lâm An a four-pose paper-bag preparation action tied to her existing work window, without a second clock or additional quest state.
 - POLISH07-B03 verified merged: [PR #113](https://github.com/duongtuanvu/lingotrip/pull/113), main `312e9fe2a6059467cc1fa6f6e162eb5e633be2ec`.
 - POLISH08-B01 · `feature/polish08-b01-market-paving`: softened the preview market's hard diagonal color pattern, distinguished service paving, and stopped drawing the same joint twice. Collision, architecture and legacy rendering are unchanged.
+- POLISH08-B01 verified merged: [PR #114](https://github.com/duongtuanvu/lingotrip/pull/114), main `ecd9c7706f688d1d2109bc71128a3a5d62833e48`.
+- POLISH08-B02 · `feature/polish08-b02-market-contact-shadows`: shared warm contact shadows for the expanded market, fixed under character ground positions while props use projected footprint widths. No extra shadow draw for an entity.
