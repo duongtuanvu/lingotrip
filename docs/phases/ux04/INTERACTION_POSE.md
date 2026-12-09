@@ -7,3 +7,4 @@
 - Only the pilot NPC has a dedicated greeting. This is not a universal interaction animation library or UX05 acceptance.
 - The early capture showed the full backdrop and central modal completely hiding the gesture. The pilot conversation now uses a compact native dialog at the bottom with a lightly dimmed, unblurred world. Native focus, close and Escape still use the existing dialog. Scope is Lâm An on the opt-in market only.
 - Actual gameplay: [desktop](evidence/desktop-greeting.jpg) and [375px emulated](evidence/375-greeting.jpg). The four focused Chromium cases passed, including hand pose, no movement while speaking, and no greeting animation when reduced motion is active. Physical mobile not verified.
+- Full local verification PASS: lint, format, content validation, typechecked build, 138 unit, 110 Chromium browser, 124 Worker browser, Wrangler dry-run and local D1 integration. CI was not used (billing restriction).
