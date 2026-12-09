@@ -24,3 +24,5 @@
 - POLISH04-B01 · `feature/polish04-b01-hutong-market-edge`: covered the old green margin with street-connected stone planes; added a closed-front hutong facade, low north plinth and a real arch at the existing Hutong portal. The northern aisle stays explorable. Rest of neighborhood / signage still to do.
 - POLISH04-B01 verified merged: [PR #98](https://github.com/duongtuanvu/lingotrip/pull/98), main `795eb86d8ab5a4ca297da04f86a342f4775c5d10`.
 - POLISH04-B02 · `feature/polish04-b02-market-streetscape`: added side/apron detail, planted boxes, a street bike, delivery cart, and actual `蔬果区` sign replacing the generic arrow. Default and earlier preview remain unchanged.
+- POLISH04-B02 verified merged: [PR #99](https://github.com/duongtuanvu/lingotrip/pull/99), main `0a5ef61bd6d9945bd02499ed4d611e9d65da5440`.
+- POLISH04-B03 · `feature/polish04-b03-perimeter-walkthrough`: distant roofline and edge strips complete the initial perimeter pass. A walkthrough visits four camera positions, retains the existing playable geometry and verifies reload at the service area. Production visual acceptance is still gated on later POLISH10.
