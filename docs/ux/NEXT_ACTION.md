@@ -1,5 +1,7 @@
 # Next eligible batches
 
+> **SUPERSEDED — Hồ sơ lịch sử.** Chỉ dẫn bên dưới không còn điều phối công việc. Xem [Next Action chính thức](../NEXT_ACTION.md) cho trạng thái hiện tại.
+
 - All 14 existing maps now use their layered world layouts by default; the shared HUD remains, and renderer-specific legacy parameters and authored IDs remain supported. Players starting a fresh Beijing journey still enter at the airport.
 - UX06: [playable hotel guest room](../phases/ux06/HOTEL_GUEST_ROOM.md) adds a side interior without changing the ten main Beijing destinations. The [station boarding route](../phases/ux06/DONGZHIMEN_BOARDING.md) adds a walkable vestibule with real doors, safe return and blocked tracks. The [hotel floor chooser](../phases/ux06/HOTEL_FLOOR_CHOOSER.md) and [bathroom](../phases/ux06/HOTEL_BATHROOM_FIXTURES.md) are playable. Keep the original paths and saved-progress behavior.
 - UX07: the authored Market view and the [layered interior](../phases/ux07/SPATIAL_INTERIOR_MINIMAP.md), [arrival](../phases/ux07/BEIJING_ARRIVAL_MINIMAPS.md), [outdoor](../phases/ux07/BEIJING_OUTDOOR_MINIMAPS.md) and [London/tutorial](../phases/ux07/LONDON_TUTORIAL_MINIMAPS.md) adapters cover all 16 current active map layouts. Eligible short interactions across layered maps use a [compact dialogue](../phases/ux07/COMPACT_GEOGRAPHY_DIALOGUE.md); the Market dock, larger learning and assessment views remain separate.

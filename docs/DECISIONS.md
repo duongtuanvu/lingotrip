@@ -1,0 +1,8 @@
+# Quyết định · ACTIVE
+
+- **D01** — Một nguồn điều phối: `docs/NEXT_ACTION.md`; các checkpoint cũ chỉ dùng để tra cứu.
+- **D02** — Tách engineering khỏi production. Máy thật chưa chạy không chặn thiết kế/preview sau khi engineering đạt.
+- **D03** — Giữ Phaser và 2.5D nhiều lớp; art mới ở môi trường độc lập trước. Không tái triển khai hệ thống đã có.
+- **D04** — Chỉ dùng AI cho sản xuất asset, không gọi từ client, Worker hay gameplay; không thêm phí hoặc cấu hình bí mật khi chưa được phép.
+- **D05** — Quest, nội dung học và save phải ổn định; không khôi phục Language Quality Gate chặn CI.
+- **D06** — RPG giữ checkpoint #68 làm lịch sử; roadmap 00–L thay thế điều phối cũ. Runtime Life chưa được mở.

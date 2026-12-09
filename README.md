@@ -1,12 +1,9 @@
-# LingoTrip
+# LingoTrip · Nhật ký viễn du
 
-> Ưu tiên hiện tại: [Immersive World Design UX00–UX09](docs/ux/MASTER_PLAN.md). RPG tạm dừng tại RPG06-B02 (#68); xem [điểm nối](docs/rpg/NEXT_ACTION.md).
+**Định hướng:** Life Simulation RPG & Language Learning. Tạo nhân vật, xây dựng cuộc sống ở một quốc gia mới và dùng ngoại ngữ để đi lại, làm việc và kết bạn. Các hệ thống cuộc sống là roadmap, chưa phải tính năng đang phát hành.
 
+**Hiện có:** 14 bản đồ gốc dùng renderer 2.5D nhiều lớp mặc định và hai nội thất đi vào được; khám phá Bắc Kinh/London, hội thoại, nhiệm vụ, học từ và lưu tiến độ theo hành trình. Chạm sàn để đi; chạm nhân vật hoặc đồ vật để tiếp cận và tương tác. Quanh đây là lối tương tác thay thế. PWA cần tải tài nguyên trước khi chơi offline; học liệu cần xác minh online không tự động dùng bản lưu cũ.
 
-Game du lịch học ngoại ngữ. Main hiện có 10 khu Bắc Kinh, hai cảnh London và hai cảnh hướng dẫn, cùng hội thoại, thẻ từ, luyện tập, nhiệm vụ cố định và lưu tiến độ máy. Đây chưa phải bản RPG có NPC động và tuyến truyện chính.
+Node 24: `npm ci && npm run dev`. Kiểm tra game: `npm run build && npm run test:e2e`; Worker/D1 local: `npm run db:local && npm run test:integration`. Không dùng cấu hình test để deploy.
 
-Node 24: `npm ci && npm run dev`. Bấm/chạm sàn để đi; bấm/chạm người hoặc đồ vật để đến gần và mở. Nút Khám phá là một cách tương tác khác. Sổ từ, lịch ôn và vị trí tách theo hành trình; bản PWA cần tải dữ liệu cần thiết trước khi chơi ngoại tuyến.
-
-`npm run build && npm run test:e2e` kiểm tra game; `npm run test:integration` kiểm tra Worker/D1 local. Không deploy với cấu hình kiểm thử.
-
-[Kế hoạch RPG](docs/rpg/MASTER_PLAN.md) · [Audit hiện trạng](docs/rpg/BASELINE_AUDIT.md) · [Tiến độ RPG](docs/rpg/PROGRESS.md) · [Lộ trình P0–P8 trước đây](ROADMAP.md)
+[Master Plan](docs/MASTER_PLAN.md) · [Roadmap](docs/ROADMAP.md) · [Tiến độ](docs/PROGRESS.md) · [Việc tiếp theo](docs/NEXT_ACTION.md) · [Các bước duyệt](docs/APPROVAL_GATES.md).

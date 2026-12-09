@@ -1,4 +1,7 @@
 # Immersive World Design · UX00–UX09
+
+> **SUPERSEDED — Hồ sơ lịch sử.** Chỉ dẫn bên dưới không còn điều phối công việc. Xem [Next Action chính thức](../NEXT_ACTION.md) cho trạng thái hiện tại.
+
 Priority: move LingoTrip from authored panoramas with overlay targets to a playable 2.5D world built from geometry, independently rendered layers and real objects. Use React, TypeScript and Phaser; retain Cloudflare Worker/D1, PWA, local-first saves and zero runtime LLM calls.
 
 ## Constraints

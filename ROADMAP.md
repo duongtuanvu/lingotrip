@@ -1,5 +1,7 @@
 # Lộ trình nghiệm thu P0–P8 (lịch sử)
 
+> **SUPERSEDED — Hồ sơ lịch sử.** Chỉ dẫn bên dưới không còn điều phối công việc. Xem [Next Action chính thức](docs/NEXT_ACTION.md) cho trạng thái hiện tại.
+
 > Ưu tiên hiện tại: [Immersive World Design UX00–UX09](docs/ux/MASTER_PLAN.md). RPG tạm dừng tại RPG06-B02 (#68); xem [điểm nối](docs/rpg/NEXT_ACTION.md).
 
 
