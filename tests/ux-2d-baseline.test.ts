@@ -14,11 +14,16 @@ import {
 import { worldById } from "../packages/core/content.ts";
 import { canStand, route } from "../packages/core/world.ts";
 
-test("2.5D baseline: the default restaurant and opt-in market are scoped to their own maps", () => {
+test("2.5D baseline: the default restaurant and market are scoped to their own maps", () => {
   const market = "?layered=market&marketLayout=polish&marketLight=aisle";
   const dining = "?interior=restaurant";
   for (const id of worldById.keys()) {
-    equal(usesLayeredMarket(id, ""), false);
+    equal(usesLayeredMarket(id, ""), id === "market");
+    equal(usesMarketFloor(id, ""), id === "market");
+    equal(
+      usesMarketFloor(id, "?market=legacy&layered=market&marketLayout=polish"),
+      false,
+    );
     equal(usesLayeredRestaurant(id, ""), id === "restaurant");
     equal(usesLayeredRestaurant(id, "?restaurant=legacy"), false);
     equal(usesLayeredMarket(id, market), id === "market");
@@ -27,6 +32,7 @@ test("2.5D baseline: the default restaurant and opt-in market are scoped to thei
     equal(usesLayeredRestaurant(id, market), id === "restaurant");
   }
   equal(usesMarketFloor("market", "?marketLayout=polish"), false);
+  equal(usesMarketFloor("market", "?layered=market"), false);
 });
 
 test("2.5D baseline: market and restaurant preserve authored IDs and landing access", () => {

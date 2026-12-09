@@ -65,7 +65,7 @@ test("layered market helper has her own sprite and directly tappable portrait-li
     "data-market-helper-look",
     "market-helper-v1",
   );
-  await page.goto("/");
+  await page.goto("/?market=legacy");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await expect(canvas).not.toHaveAttribute(
     "data-market-helper-look",

@@ -147,13 +147,20 @@ export function designMarketFloor(base: World): World {
   );
 }
 
-export function usesMarketFloor(world: string, search: string) {
+export function marketRenderMode(
+  world: string,
+  search: string,
+): "legacy" | "layered" | "floor" {
+  if (world !== "market") return "legacy";
   const flags = new URLSearchParams(search);
-  return (
-    world === "market" &&
-    flags.get("layered") === "market" &&
-    flags.get("marketLayout") === "polish"
-  );
+  if (flags.get("market") === "legacy") return "legacy";
+  if (flags.get("layered") === "market")
+    return flags.get("marketLayout") === "polish" ? "floor" : "layered";
+  // The historical partial preview flag never enabled the spatial renderer.
+  return flags.has("marketLayout") ? "legacy" : "floor";
+}
+export function usesMarketFloor(world: string, search: string) {
+  return marketRenderMode(world, search) === "floor";
 }
 
 const eventAnchors = {

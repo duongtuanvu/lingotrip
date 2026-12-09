@@ -67,7 +67,7 @@ test("the opt-in layered market moves the camera on both axes and preserves a dy
     .click();
   await expect(stage).toHaveAttribute("data-world", "market");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
-  await page.goto("/");
+  await page.goto("/?market=legacy");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
 });
 

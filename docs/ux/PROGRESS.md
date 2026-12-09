@@ -79,3 +79,5 @@
 - [PR #144](https://github.com/duongtuanvu/lingotrip/pull/144) merged at `7fb35fc`: Bắc Hải preview. UX08-B17 [enables Hutong by default](../phases/ux08/HUTONG_DEFAULT.md) with a legacy fallback.
 
 - [PR #145](https://github.com/duongtuanvu/lingotrip/pull/145) merged at `17be07f`: Hutong defaults to the layered lane. UX08-B18 adds the [Palace preview](../phases/ux08/PALACE_COURTYARD.md).
+
+- [PR #146](https://github.com/duongtuanvu/lingotrip/pull/146) merged at `80b896f`: Cố Cung preview with physical return to Bắc Hải. UX08-B15 enables the tested [expanded market by default](../phases/ux08/MARKET_DEFAULT.md).

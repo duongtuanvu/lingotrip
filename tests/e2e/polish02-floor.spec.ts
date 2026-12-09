@@ -5,7 +5,7 @@ import { fresh } from "../../packages/core/profile.ts";
 const preview = "/?layered=market&marketLayout=polish";
 const coordinateKey = "lingotrip:preview:beijing:market-floor-position:v1";
 
-test("polished floor moves to the east service counter and restores without replacing the old profile", async ({
+test("default expanded floor moves to the east service counter and restores without replacing the old profile", async ({
   page,
   isMobile,
 }) => {
@@ -17,7 +17,7 @@ test("polished floor moves to the east service counter and restores without repl
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value));
   }, profile);
-  await page.goto(preview);
+  await page.goto("/");
   const canvas = page
     .getByRole("region", { name: "Thế giới trò chơi" })
     .locator("canvas");
@@ -77,6 +77,15 @@ test("polished floor moves to the east service counter and restores without repl
   await page.goto("/?layered=market");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).not.toHaveAttribute("data-market-layout", "polish");
+  await expect.poll(location).toEqual(far);
+  // Roll back all the way to the legacy perspective, then resume the same
+  // local expanded checkpoint. The 22 × 17 coordinate never enters the old profile.
+  await page.goto("/?market=legacy");
+  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
+  await expect(canvas).not.toHaveAttribute("data-market-layout", "polish");
+  await expect.poll(location).toEqual(far);
+  await page.goto("/");
+  await expect(canvas).toHaveAttribute("data-market-layout", "polish");
   await expect.poll(location).toEqual(far);
 });
 

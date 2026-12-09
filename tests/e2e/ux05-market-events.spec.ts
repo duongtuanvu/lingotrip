@@ -14,10 +14,8 @@ async function boot(page: Page) {
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(data));
   }, p);
-  const polished = process.env.LINGOTRIP_MARKET_POLISH === "1";
-  await page.goto(
-    polished ? "/?layered=market&marketLayout=polish" : "/?layered=market",
-  );
+  const polished = process.env.LINGOTRIP_MARKET_POLISH !== "0";
+  await page.goto(polished ? "/" : "/?layered=market");
   if (polished)
     await expect(stage(page).locator("canvas")).toHaveAttribute(
       "data-market-layout",

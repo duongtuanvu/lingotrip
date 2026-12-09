@@ -12,6 +12,7 @@ async function travel(page: Page, name: string, to: string) {
       "restaurant",
       "dongzhimen",
       "convenience",
+      "market",
       "hutong",
       "pek-arrivals",
     ].includes(to)

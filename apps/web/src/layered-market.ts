@@ -3,7 +3,7 @@ import {
   marketSeamRuns,
   marketStone,
 } from "./market-paving.ts";
-import { marketFloorSurface } from "./market-floor-plan.ts";
+import { marketFloorSurface, marketRenderMode } from "./market-floor-plan.ts";
 import { marketArtForEntity } from "./world-art-registry.ts";
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
@@ -17,10 +17,7 @@ const xBasis = 31;
 const yBasis = 22;
 
 export function usesLayeredMarket(worldId: string, search: string) {
-  return (
-    worldId === "market" &&
-    new URLSearchParams(search).get("layered") === "market"
-  );
+  return marketRenderMode(worldId, search) !== "legacy";
 }
 
 export const layerProject = ({ x, y }: Point): Point => ({

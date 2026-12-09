@@ -26,7 +26,9 @@ async function boot(page: Page, initialWorld = world.id) {
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
     }
   }, p);
-  await page.goto("/");
+  // This suite keeps the original presentation and pixel projection under test.
+  // The expanded default runs its own market floor, quest and event cases.
+  await page.goto("/?market=legacy");
 }
 async function tapBadge(page: Page, touch: boolean, at: Point, height: number) {
   const canvas = stage(page).locator("canvas");

@@ -14,7 +14,11 @@ async function boot(page: Page) {
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(data));
   }, p);
-  await page.goto("/?layered=market");
+  await page.goto("/");
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-market-layout",
+    "polish",
+  );
   await expect(stage(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
     "layered",
