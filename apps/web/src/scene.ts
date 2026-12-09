@@ -1,3 +1,11 @@
+import {
+  layerCamera,
+  layerProject,
+  layerUnproject,
+  marketProp,
+  paintLayeredMarket,
+  usesLayeredMarket,
+} from "./layered-market.ts";
 import { createMarketNpc, marketWalker } from "./market-npc-routine.ts";
 import { createMarketRuleEvent } from "./market-rule-event.ts";
 import Phaser from "phaser";
@@ -23,6 +31,7 @@ import {
 import { applyClay, loadDioramaSprites, sceneFrames } from "./scene-sprites.ts";
 import { worldById } from "../../../packages/core/content.ts";
 import {
+  canStand,
   distance,
   move,
   project,
@@ -142,14 +151,17 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private floor!: Phaser.GameObjects.Graphics;
     private point!: Point;
     private surface: ReturnType<typeof worldSurface>;
+    private layered = false;
 
     private project(point: Point) {
+      if (this.layered) return layerProject(point);
       return this.surface
         ? surfaceProject(point, this.world, this.surface)
         : project(point);
     }
 
     private ground(point: Point) {
+      if (this.layered) return layerUnproject(point);
       return this.surface
         ? surfaceUnproject(point, this.world, this.surface)
         : unproject(point);
@@ -158,7 +170,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private follow(screen: Point, factor = 1) {
       const cam = this.cameras.main;
       const mid = cam.midPoint;
-      if (this.surface) {
+      if (this.layered) {
+        const view = layerCamera(this.world, cam, screen);
+        cam.centerOn(
+          mid.x + (view.x - mid.x) * factor,
+          mid.y + (view.y - mid.y) * factor,
+        );
+        this.game.canvas.dataset.cameraX = cam.midPoint.x.toFixed(1);
+        this.game.canvas.dataset.cameraY = cam.midPoint.y.toFixed(1);
+      } else if (this.surface) {
         const view = surfaceCamera(
           cam.width,
           cam.height,
@@ -278,7 +298,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     preload() {
       const id = hooks.get().world;
-      const surface = worldSurface(id);
+      const layered = usesLayeredMarket(id, window.location.search);
+      const surface = layered ? undefined : worldSurface(id);
       const key = surfaceTexture(id);
       for (const existing of this.textures.getTextureKeys()) {
         if (existing.startsWith("walkable-scene:") && existing !== key)
@@ -288,6 +309,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.load.image(key, surface.url);
       for (const k of art)
         if (!this.textures.exists(k)) this.load.svg(k, "/art/" + k + ".svg");
+      if (layered)
+        for (const k of [
+          "market-fruit-crate",
+          "market-vegetable-crate",
+          "market-dry-sacks",
+          "market-scale-prop",
+        ])
+          if (!this.textures.exists(k)) this.load.svg(k, "/art/" + k + ".svg");
       loadDioramaSprites(this);
       for (const [key, asset] of Object.entries(chibiArt)) {
         if (!this.textures.exists(key)) this.load.image(key, asset.front);
@@ -324,9 +353,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       scene = this;
       const map = worldById.get(hooks.get().world)!;
       const texture = surfaceTexture(map.id);
-      this.surface = this.textures.exists(texture)
-        ? worldSurface(map.id)
-        : undefined;
+      this.layered = usesLayeredMarket(map.id, window.location.search);
+      delete this.game.canvas.dataset.cameraX;
+      delete this.game.canvas.dataset.cameraY;
+      this.surface =
+        !this.layered && this.textures.exists(texture)
+          ? worldSurface(map.id)
+          : undefined;
       // Each surface covers a clear corridor in the artwork. The old hidden
       // scenery colliders would otherwise block visible floor.
 
@@ -391,12 +424,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.point = hooks.get().position;
       this.path = [];
       this.target = undefined;
-      this.game.canvas.dataset.renderer = this.surface
-        ? "perspective"
-        : "isometric";
+      this.game.canvas.dataset.renderer = this.layered
+        ? "layered"
+        : this.surface
+          ? "perspective"
+          : "isometric";
       this.game.canvas.dataset.scene = map.id;
       this.frameSet = sceneFrames(this);
-      if (this.surface) {
+      if (this.layered) {
+        paintLayeredMarket(this, this.world);
+      } else if (this.surface) {
         this.add
           .image(0, 0, texture)
           .setOrigin(0)
@@ -421,10 +458,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             ? entity.look
             : entity.kind;
         const urban = modernTheme(this.world.theme);
-        const cityLook =
-          this.world.id === "hutong" &&
-          look === "siheyuan" &&
-          this.frameSet.has("streetfront")
+        const layeredProp = this.layered && marketProp(entity.id);
+        const cityLook = layeredProp
+          ? layeredProp.art
+          : this.world.id === "hutong" &&
+              look === "siheyuan" &&
+              this.frameSet.has("streetfront")
             ? "streetfront"
             : urban
               ? (modernProps[look] ?? look)
@@ -436,6 +475,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.frameSet,
           entity.kind === "building" ? 1.03 : entity.kind === "npc" ? 0.91 : 1,
         );
+        if (layeredProp) {
+          sprite
+            .setOrigin(0.5, 0.94)
+            .setScale(layeredProp.height / sprite.frame.realHeight);
+        }
         if (this.surface) {
           const height =
             entity.kind === "npc"
@@ -481,7 +525,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   ? 68
                   : 83
                 : 61;
-          const top = p.y - (this.surface ? sprite.displayHeight + 6 : bob);
+          const top =
+            p.y -
+            (this.surface || this.layered ? sprite.displayHeight + 6 : bob);
           const npc = entity.kind === "npc";
           const portal = entity.kind === "portal";
           const seen = seenInteractions.has(this.world.id + "-" + entity.id);
@@ -494,7 +540,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 : 0x5eead4;
           const badgeRadius = npc ? 9 : portal ? 7.5 : 6;
           this.add
-            .circle(p.x, top, badgeRadius, badgeColor)
+            .circle(
+              p.x,
+              top,
+              this.layered ? badgeRadius * 0.7 : badgeRadius,
+              badgeColor,
+            )
             .setStrokeStyle(2, 0xf8f5ee)
             .setDepth(3000);
           if (npc) {
@@ -614,7 +665,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         }
         const goal = this.ground(screen);
         this.cancelNavigation();
-        if (!goal) return;
+        if (!goal || (this.layered && !canStand(this.collision, goal))) {
+          if (this.layered) hooks.blocked();
+          return;
+        }
         this.path = route(this.collision, this.point, goal);
         for (const step of this.path.slice(0, -1)) {
           const wp = this.project(step);
@@ -732,6 +786,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     private fit() {
       const width = this.scale.width;
+      if (this.layered) {
+        const cam = this.cameras.main;
+        const at = this.project(this.point);
+        cam.setZoom(layerCamera(this.world, cam, at).zoom);
+        this.follow(at);
+        return;
+      }
       if (this.surface) {
         const cam = this.cameras.main;
         cam.setZoom(
@@ -1017,7 +1078,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.marker.clear();
         const d = this.surface
           ? { x: ax, y: ay * 1.38 }
-          : unproject({ x: ax * 32, y: ay * 23 });
+          : this.layered
+            ? layerUnproject({ x: ax * 31, y: ay * 22 })
+            : unproject({ x: ax * 32, y: ay * 23 });
         const l = Math.max(1, Math.hypot(d.x, d.y));
         this.point = move(this.collision, this.point, {
           x: (d.x * step) / l,

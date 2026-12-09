@@ -3,3 +3,6 @@
 - RPG06-B02 [PR #68](https://github.com/duongtuanvu/lingotrip/pull/68) is the last RPG merge, `f05c749d36f5f5505f68b046bfcf0d605719744a`. Existing B03 branch has no authored implementation to merge at transition. RPG stays paused.
 - UX00: source audit and baseline measured; branch `feature/ux00-world-design-audit`. Legacy gameplay remains active.
 - UX01–UX09 are not complete; see [next action](NEXT_ACTION.md).
+
+- UX00 audit [PR #70](https://github.com/duongtuanvu/lingotrip/pull/70) merged at `4aa9d091c2380ef56b597dc947fc10044ec0228e`. The baseline and concept plan are checked in.
+- UX01-B01: playable opt-in layered Phaser market preview; 2-axis camera and independent world props in the existing map. Not UX05 acceptance. See [evidence and limitations](../phases/ux01/PROGRESS.md).
