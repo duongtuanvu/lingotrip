@@ -15,3 +15,5 @@
 [Xem hồ sơ UX](ux/PROGRESS.md) · [RPG](rpg/PROGRESS.md) · [Language](language/PROGRESS.md) · [Tiến độ trước chuyển hướng](../PROGRESS.md).
 
 - D03 apartment authoring: [Phaser local evidence](../tools/visual-lab/TEST_EVIDENCE.md), 7 asset-pack tests and 2 Chromium desktop/375px; isolated from normal game. No actual phone or E1 acceptance.
+
+- D04 [distance-driven walk sample](../tools/visual-lab/authoring/distance-walk/README.md): original six-frame Blender output, four geometry unit tests PASS. Browser planted-foot behavior and additional directions remain unverified; current player animation unchanged.
