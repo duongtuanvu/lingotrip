@@ -12,6 +12,9 @@ for (const [id, expected] of [
   ["greens-shelf", "Sạp cà tím, cải bó xôi và cải thảo"],
   ["dry-goods", "Sạp gạo, muối và đường"],
   ["aromatics", "Rổ hành, gừng và tỏi"],
+  ["seasonal-fruit", "Giỏ trái cây theo mùa"],
+  ["market-scale", "Cân ở quầy tính tiền"],
+  ["packing-station", "Bàn đóng gói"],
 ] as const) {
   test(`polished ${id} opens the existing learning interaction from its rendered body`, async ({
     page,

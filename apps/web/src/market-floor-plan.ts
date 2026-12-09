@@ -51,6 +51,9 @@ const footprints = {
   "greens-shelf": { halfX: 0.35, halfY: 0.31 },
   "dry-goods": { halfX: 0.37, halfY: 0.32 },
   aromatics: { halfX: 0.33, halfY: 0.31 },
+  "seasonal-fruit": { halfX: 0.35, halfY: 0.33 },
+  "market-scale": { halfX: 0.36, halfY: 0.32 },
+  "packing-station": { halfX: 0.44, halfY: 0.36 },
   "market-storage-west": { halfX: 1.15, halfY: 0.55 },
   "market-storage-east": { halfX: 1.15, halfY: 0.55 },
 };
