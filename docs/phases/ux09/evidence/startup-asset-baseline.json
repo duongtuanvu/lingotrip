@@ -1,0 +1,34 @@
+{
+  "shell": {
+    "bytes": 598687,
+    "gzipBytes": 180597,
+    "files": [
+      {
+        "path": "assets/index-BG9EawUW.js",
+        "bytes": 565258,
+        "gzipBytes": 172781
+      },
+      {
+        "path": "assets/index-BgDcD-1I.css",
+        "bytes": 32714,
+        "gzipBytes": 7395
+      },
+      {
+        "path": "index.html",
+        "bytes": 715,
+        "gzipBytes": 421
+      }
+    ]
+  },
+  "deferredScene": {
+    "bytes": 1299737,
+    "gzipBytes": 361988,
+    "files": [
+      {
+        "path": "assets/scene-UpP7Z0XX.js",
+        "bytes": 1299737,
+        "gzipBytes": 361988
+      }
+    ]
+  }
+}
