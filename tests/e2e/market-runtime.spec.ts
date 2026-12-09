@@ -624,12 +624,18 @@ test("corrects the wrong meal only after inspecting the pickup tray", async ({
   page,
   isMobile,
 }) => {
+  test.setTimeout(60_000);
   if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
   await boot(page, "restaurant");
+  await expect(stage(page)).toHaveAttribute("data-world", "restaurant");
+  await expect(nearby(page)).toBeEnabled({ timeout: 12_000 });
   async function openPoint(name: string) {
     await nearby(page).click();
     await page.getByRole("button", { name, exact: true }).click();
-    await expect(page.getByRole("dialog", { name, exact: true })).toBeVisible();
+    // The physical pickup counter is across the new dining room from Cao Giai.
+    await expect(page.getByRole("dialog", { name, exact: true })).toBeVisible({
+      timeout: 10_000,
+    });
   }
   const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
   const card = page.getByRole("region", { name: "Nhờ đổi món phục vụ nhầm" });
