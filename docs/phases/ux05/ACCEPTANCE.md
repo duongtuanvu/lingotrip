@@ -1,0 +1,19 @@
+# UX05-B01 — Layered market acceptance evidence
+
+Base: `fe37cd1344d2b1592c711cf1fd8adc234f6ec2ce` (PR #78). The market uses `/?layered=market` in this batch; it is not the default. Physical mobile has not been verified.
+
+| Mechanism | Evidence available on the layered build |
+| --- | --- |
+| Spatial navigation | Real browser: camera on both axes, stall occlusion, safe scale anchor, direct produce click and tap, Hutong portal transition. |
+| Dynamic runtime | Real browser: fruit-tasting event and dynamic card; Lâm An schedule, walking, dialogue and reduced motion. |
+| Lost paper bag | Real browser: initiate quest, pick up in world, reload, hand off, and issue one postcard. |
+| Purchase quest | New layered browser regression covers one-item and two-item purchases, inventory, wallet debit, one reward and reload. |
+| 135 generated orders | All static interaction references and projected approach paths checked in unit tests. Not 135 played browser runs. |
+| Other gameplay | Legacy browser coverage exists. Layered collection, ownership, weighing, procedural completion and all event chains still need dedicated evidence. |
+| Art and exits | Pilot stalls and learning props are independently rendered; some destinations still use sign-style portals and some NPCs reuse a character look. |
+| Technical constraints | Browser mobile viewport verified; physical phone, long-run memory and broad map migration remain unverified. |
+
+Do not mark UX05 complete or enable the new renderer by default until the required checks are closed. Follow up with procedural orders, weighing, remaining event chains and actual entrances.
+
+Local verification (test/documentation-only batch): four new Chromium cases passed (desktop and 375 px simulated mobile). The previous PR #78 verified the unchanged runtime with the full 110-browser, 124-Worker and D1 suites. Those full suites are not attributed to this batch.
+Typecheck, lint, format, content validation and 138 unit tests passed. Source and fixture hashes for the runtime match the verified main baseline.
