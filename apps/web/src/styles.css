@@ -2188,7 +2188,8 @@ form input,
   flex: none;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 720px),
+  (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
   .stage:not(:fullscreen) {
     --action-dock-height: 57px;
     height: clamp(360px, 60svh, 640px);
@@ -2231,7 +2232,9 @@ form input,
     outline-color: #f5c77a;
     outline-offset: -4px;
   }
+}
 
+@media (max-width: 720px) {
   .stage .location strong {
     font-size: 0.9rem;
   }
@@ -2304,5 +2307,16 @@ form input,
 @media (max-width: 720px) and (max-height: 500px) and (orientation: landscape) {
   .stage:not(:fullscreen) {
     height: 300px;
+  }
+}
+
+/* A rotated handset can exceed the portrait mobile width breakpoint. */
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .stage:not(:fullscreen) {
+    height: min(300px, calc(100dvh - 88px - env(safe-area-inset-bottom, 0px)));
+  }
+
+  dialog.dialog-vendor-dock:has(.conversation-intro) {
+    max-height: min(68dvh, 274px);
   }
 }
