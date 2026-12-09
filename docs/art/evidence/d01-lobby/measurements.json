@@ -1,0 +1,79 @@
+{
+  "camera": {
+    "projection": "orthographic",
+    "elevation": 39,
+    "azimuth": 28,
+    "orthoScale": 4.27,
+    "target": [
+      -0.02,
+      0.41,
+      0.83
+    ]
+  },
+  "sampling": "CPU Cycles, 40 samples, Blender 4.3.2, no denoising",
+  "files": {
+    "a": {
+      "name": "SOFT COZY MODERN",
+      "sourceDimensions": [
+        746,
+        576
+      ],
+      "sourceSha256": "a0d004bb4dd896da95577ad238a944f7ad6acb4b15fcaab65c08b0500fe95e4e",
+      "sourceBytes": 783831,
+      "jpgBytes": 94941,
+      "meanRgb": [
+        164.5,
+        159.5,
+        152.7
+      ]
+    },
+    "b": {
+      "name": "PREMIUM MODERN CHIBI",
+      "sourceDimensions": [
+        746,
+        576
+      ],
+      "sourceSha256": "be64be3732058d30ae80e5fbc34c77d17ac46438206bf654d1d6837cb6f27bdc",
+      "sourceBytes": 795075,
+      "jpgBytes": 107194,
+      "meanRgb": [
+        151.7,
+        157.3,
+        160.6
+      ]
+    },
+    "c": {
+      "name": "STYLIZED URBAN LIFE",
+      "sourceDimensions": [
+        746,
+        576
+      ],
+      "sourceSha256": "a5cdaeb678ac5418c068f87252e61145813f544e854564c4352bfa690877fac6",
+      "sourceBytes": 783257,
+      "jpgBytes": 100174,
+      "meanRgb": [
+        155.4,
+        161.3,
+        160.9
+      ]
+    }
+  },
+  "meanCloselyMatchedPixelDifferenceRgb": {
+    "ab": [
+      13.88,
+      10.01,
+      13.64
+    ],
+    "ac": [
+      10.2,
+      7.05,
+      10.05
+    ],
+    "bc": [
+      7.4,
+      6.63,
+      5.67
+    ]
+  },
+  "scope": "Offline concept renders, not browser or runtime performance"
+}
