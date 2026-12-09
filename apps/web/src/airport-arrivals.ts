@@ -203,7 +203,7 @@ export const airportFurniture = createFurnitureRenderer(
 
 export const usesLayeredAirport = (id: string, search: string) =>
   id === "pek-arrivals" &&
-  new URLSearchParams(search).get("airport") === "layered";
+  new URLSearchParams(search).get("airport") !== "legacy";
 
 const positions: Readonly<Record<string, Point>> = {
   terminal: { x: 4.28, y: 0.63 },

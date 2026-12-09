@@ -4,11 +4,7 @@ import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { worldById } from "../../packages/core/content.ts";
 import { fresh } from "../../packages/core/profile.ts";
 
-async function openAirport(
-  page: Page,
-  isMobile: boolean,
-  query = "/?airport=layered",
-) {
+async function openAirport(page: Page, isMobile: boolean, query = "/") {
   const base = worldById.get("pek-arrivals")!;
   const world = airportArrivals(base);
   const seed = fresh("pek-arrivals");
@@ -58,7 +54,7 @@ async function openAirport(
   await expect(stage).toHaveAttribute("data-world", base.id);
   await expect(canvas).toHaveAttribute(
     "data-renderer",
-    query === "/" ? "perspective" : "layered",
+    query.includes("airport=legacy") ? "perspective" : "layered",
   );
   return { stage, canvas, shot, walk, tap, byId };
 }
@@ -103,9 +99,36 @@ test("the taxi doorway leads to Dongcheng and preserves the destination on reloa
   await expect(stage).toHaveAttribute("data-world", "dongcheng");
 });
 
-test("PEK retains the perspective airport without the opt-in flag", async ({
+test("explicit legacy mode retains the perspective airport", async ({
   page,
   isMobile,
 }) => {
-  await openAirport(page, isMobile, "/");
+  await openAirport(page, isMobile, "/?airport=legacy");
+});
+
+test("the earlier layered airport URL remains supported", async ({
+  page,
+  isMobile,
+}) => {
+  await openAirport(page, isMobile, "/?airport=layered");
+});
+
+test("new guests can tap Lý Mai in the default airport before taking the baggage lesson", async ({
+  page,
+  isMobile,
+}) => {
+  const { byId, walk, tap } = await openAirport(page, isMobile);
+  await walk({ x: 8.04, y: 5.8 });
+  const mai = layerProject(byId("mei"));
+  await tap({ x: mai.x, y: mai.y - 41 });
+  const dialog = page.getByRole("dialog", { name: "Lý Mai", exact: true });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Nhân viên sân bay");
+  await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
+  await walk({ x: 8.04, y: 5.35 });
+  const reclaim = layerProject(byId("bags-info"));
+  await tap({ x: reclaim.x, y: reclaim.y - 44 });
+  await expect(
+    page.getByRole("dialog", { name: "Biển nhận hành lý", exact: true }),
+  ).toBeVisible();
 });

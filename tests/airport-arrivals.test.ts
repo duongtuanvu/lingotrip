@@ -1,3 +1,4 @@
+import { browserSavePosition } from "../apps/web/src/save.ts";
 import { deepEqual, equal, ok } from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -8,10 +9,11 @@ import {
 import { worldById } from "../packages/core/content.ts";
 import { canStand, distance, route } from "../packages/core/world.ts";
 
-test("the airport trial preserves three NPCs, all named learning targets and both onward routes", () => {
+test("the default airport preserves three NPCs, all named learning targets and both onward routes", () => {
   const base = worldById.get("pek-arrivals")!;
   const world = airportArrivals(base);
-  equal(usesLayeredAirport(base.id, ""), false);
+  equal(usesLayeredAirport(base.id, ""), true);
+  equal(usesLayeredAirport(base.id, "?airport=legacy"), false);
   equal(usesLayeredAirport("dongzhimen", "?airport=layered"), false);
   equal(usesLayeredAirport(base.id, "?airport=layered"), true);
   deepEqual(world.spawn, base.spawn);
@@ -76,4 +78,24 @@ test("the clear airport aisle includes the old check-in footprint", () => {
   const position = { x: 8.04, y: 5.6 };
   equal(canStand(base, position), false);
   equal(canStand(airportArrivals(base), position), true);
+});
+
+test("airport default preserves new-only positions, recovers old blocked spots and rejects corrupt data", () => {
+  const base = worldById.get("pek-arrivals")!;
+  const layout = airportArrivals(base);
+  const newOnly = { x: 8.04, y: 5.6 };
+  const legacyOnly = { x: 4.13, y: 2.6 };
+  equal(canStand(base, legacyOnly), true);
+  equal(canStand(layout, legacyOnly), false);
+  deepEqual(browserSavePosition(base, newOnly, ""), newOnly);
+  deepEqual(browserSavePosition(base, newOnly, "?airport=layered"), newOnly);
+  deepEqual(
+    browserSavePosition(base, legacyOnly, "?airport=legacy"),
+    legacyOnly,
+  );
+  deepEqual(browserSavePosition(base, newOnly, "?airport=legacy"), base.spawn);
+  const recovered = browserSavePosition(base, legacyOnly, "")!;
+  ok(canStand(layout, recovered));
+  ok(distance(recovered, legacyOnly) < 1.5);
+  equal(browserSavePosition(base, { x: 99, y: 0 }, ""), null);
 });
