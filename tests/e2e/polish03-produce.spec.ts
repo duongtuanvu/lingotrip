@@ -9,6 +9,9 @@ const market = designMarketFloor(worldById.get("market")!);
 for (const [id, expected] of [
   ["fruit-crate", "Sạp trái cây"],
   ["vegetable-crate", "Sạp rau củ"],
+  ["greens-shelf", "Sạp cà tím, cải bó xôi và cải thảo"],
+  ["dry-goods", "Sạp gạo, muối và đường"],
+  ["aromatics", "Rổ hành, gừng và tỏi"],
 ] as const) {
   test(`polished ${id} opens the existing learning interaction from its rendered body`, async ({
     page,

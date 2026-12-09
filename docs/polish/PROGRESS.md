@@ -14,3 +14,5 @@
 - POLISH03-B01 · Branch `feature/polish03-b01-market-stall-asset`: original textured fruit/greens display in the expanded playable preview; existing footprint and default art unchanged. A 404 uses the original texture instead of an empty sprite.
 - POLISH03-B01 verified merged: [PR #93](https://github.com/duongtuanvu/lingotrip/pull/93), main `9d77bd2b8af4dea030b0b5180d627a326ba5cbc1`.
 - POLISH03-B02 · `feature/polish03-b02-produce-learning-art`: two different original learning-crate sprites in the opt-in preview, with the existing vocab and collision IDs. Desktop and mobile tests use the actual opaque sprite body.
+- POLISH03-B02 verified merged: [PR #94](https://github.com/duongtuanvu/lingotrip/pull/94), main `217237a857ee9737db24a4d9d22283e95ce526e3`.
+- POLISH03-B03 · `feature/polish03-b03-market-greens-dry-spices`: three separately rendered and tappable market shelves (greens, pantry staples, aromatics), alpha corrected before integration. Existing gameplay remains on the same IDs and defaults.
