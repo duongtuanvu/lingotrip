@@ -28,3 +28,5 @@
 - UX05-B03: verify all three existing market event chains in the layered renderer with actual player interactions.
 - UX05-B02 [PR #80](https://github.com/duongtuanvu/lingotrip/pull/80) merged at `530825a1fe6a41654be58c56b33047bde4b060de`: four real browser cases covering reweighing and two seeded orders passed. Runtime unchanged.
 - UX05-B03: repaired three event actor placements that overlapped furniture or the market attendant in the layered layout; all three full chains rechecked.
+- UX05-B03 [PR #81](https://github.com/duongtuanvu/lingotrip/pull/81) merged at `c1eea720bc12be989b7cf96339a5944e7448a8a8`: 139 unit, 124 Chromium browser, 124 Worker browser and local D1 passed.
+- UX05-B04: verify two distinct vouchers and ownership of the correct bag on the layered scene after reload.
