@@ -774,12 +774,12 @@ dialog.dialog-scene::backdrop {
 }
 
 /* The dock keeps the speaker and close control visible while choices scroll. */
-dialog.dialog-vendor-dock {
+dialog:is(.dialog-vendor-dock, .dialog-vocab-dock) {
   padding: 12px 16px 16px;
   scroll-padding-block-start: 62px;
 }
 
-dialog.dialog-vendor-dock .dialog-top {
+dialog:is(.dialog-vendor-dock, .dialog-vocab-dock) .dialog-top {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -789,24 +789,56 @@ dialog.dialog-vendor-dock .dialog-top {
   margin-bottom: 10px;
 }
 
-dialog.dialog-vendor-dock .dialog-avatar {
+dialog:is(.dialog-vendor-dock, .dialog-vocab-dock) .dialog-avatar {
   width: 46px;
   height: 46px;
   border-radius: 12px;
 }
 
-dialog.dialog-vendor-dock .dialog-hero {
+dialog:is(.dialog-vendor-dock, .dialog-vocab-dock) .dialog-hero {
   gap: 10px;
 }
 
-dialog.dialog-vendor-dock h2 {
+dialog:is(.dialog-vendor-dock, .dialog-vocab-dock) h2 {
   font-size: 1.16rem;
 }
 
 @media (max-width: 640px) {
-  dialog.dialog-vendor-dock {
+  dialog:is(.dialog-vendor-dock, .dialog-vocab-dock) {
     padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
   }
+}
+
+.dialog-vocab-dock .word-card.compact-word {
+  padding: 11px 12px;
+}
+
+.compact-word .hanzi {
+  font-size: clamp(1.85rem, 5vw, 2.35rem);
+}
+
+.compact-word-primary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-block: 8px;
+}
+
+.compact-word-primary .word-actions {
+  margin: 0;
+}
+
+.compact-word-more {
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.compact-word-more summary {
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
 }
 
 .dialog-top {

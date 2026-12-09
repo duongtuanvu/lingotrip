@@ -757,6 +757,13 @@ function App({
           : dialogTab;
   const spatialMarket = usesMarketFloor(w.id, window.location.search);
   const vendorDock = dialog?.id === "sun" && spatialMarket;
+  const vocabularyDock =
+    spatialMarket &&
+    dialog?.id === "fruit-crate" &&
+    Boolean(word) &&
+    !orderLabel &&
+    !marketEventQuestion &&
+    activeDialogTab !== "exercise";
   const dialoguePortraitUrl = vendorDock
     ? marketFloorRaster.sun.url
     : dialog && usesLayeredMarket(w.id, window.location.search)
@@ -1074,12 +1081,14 @@ function App({
         className={
           vendorDock
             ? "dialog-scene dialog-vendor-dock"
-            : dialog?.id === "dyn:market-attendant" &&
-                usesLayeredMarket(w.id, window.location.search)
-              ? "dialog-scene"
-              : isWideDialog
-                ? "dialog-wide"
-                : undefined
+            : vocabularyDock
+              ? "dialog-scene dialog-vocab-dock"
+              : dialog?.id === "dyn:market-attendant" &&
+                  usesLayeredMarket(w.id, window.location.search)
+                ? "dialog-scene"
+                : isWideDialog
+                  ? "dialog-wide"
+                  : undefined
         }
         onCancel={(e) => {
           e.preventDefault();
@@ -1586,6 +1595,7 @@ function App({
                       key={word.id}
                       word={word}
                       entry={study[word.id]}
+                      compact={vocabularyDock}
                       onSave={() => studyChange(word.id, "save")}
                       onReview={(known) =>
                         studyChange(word.id, known ? "known" : "review")
