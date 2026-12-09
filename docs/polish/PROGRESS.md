@@ -20,3 +20,5 @@
 - POLISH03-B04 · `feature/polish03-b04-seasonal-service-assets`: the sixth learning display plus physical scales and packing at their existing handoff points. All six original order groups now have original preview sprites.
 - POLISH03-B04 verified merged: [PR #96](https://github.com/duongtuanvu/lingotrip/pull/96), main `30ab9c5aa80c6dbb4ef33ef322abecec5f8db79c`.
 - POLISH03-B05 · `feature/polish03-b05-market-fixture-finish`: textured canopy, open tasting desk and low storage; the canopy contributes visually opaque hit-blocking only where the sprite has pixels. Keep open gaps and old asset fallback. Actual event and order tests cover the expanded layout.
+- POLISH03-B05 verified merged: [PR #97](https://github.com/duongtuanvu/lingotrip/pull/97), main `2c17ce4c571644b0981ce19d7cd262367f6d20c6`.
+- POLISH04-B01 · `feature/polish04-b01-hutong-market-edge`: covered the old green margin with street-connected stone planes; added a closed-front hutong facade, low north plinth and a real arch at the existing Hutong portal. The northern aisle stays explorable. Rest of neighborhood / signage still to do.

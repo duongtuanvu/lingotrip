@@ -105,3 +105,16 @@ test("all 135 existing order variants have reachable seller, shelves and packing
     "Longest tested order route: " + longest.toFixed(2) + " world units",
   );
 });
+
+test("the physical north edge blocks its own fixtures without cutting the trading aisle", () => {
+  const edge = floor.entities.filter((e) => e.id.startsWith("market-north-"));
+  assert.equal(edge.length, 10);
+  for (const e of edge) {
+    assert.ok(floor.navigation?.footprints[e.id], e.id);
+    assert.equal(canStand(floor, e), false, e.id);
+    assert.ok(!original.entities.some((old) => old.id === e.id), e.id);
+  }
+  segment({ x: 4.25, y: 4.75 }, { x: 18.75, y: 4.75 });
+  segment(floor.spawn, approach("dry-goods"));
+  segment(floor.spawn, approach("back-hutong"));
+});

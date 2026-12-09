@@ -6,7 +6,7 @@ import type {
 } from "../../../packages/core/world.ts";
 import { spatialNavigation } from "./market-navigation.ts";
 
-/** POLISH02 workspace geometry. Not yet selected by the live scene. */
+/** World-space geometry for the expanded market preview. */
 export const marketFloor = Object.freeze({
   width: 22,
   height: 17,
@@ -23,7 +23,7 @@ const placements = {
   produce1: { x: 6.75, y: 7.25 },
   produce2: { x: 15.25, y: 7.25 },
   sun: { x: 7.75, y: 5.75 },
-  "produce-sign": { x: 2.25, y: 8.25 },
+  "produce-sign": { x: 4.85, y: 8.35 },
   "back-hutong": { x: 1.75, y: 9.75 },
   "fruit-crate": { x: 6.75, y: 8.25 },
   "vegetable-crate": { x: 11.75, y: 8.25 },
@@ -37,13 +37,36 @@ const placements = {
   "packing-station": { x: 17.25, y: 12.75 },
 } satisfies Record<string, Point>;
 
-/** Stable placeholders are geometry only; POLISH03 adds the matching sprites. */
+/** Stable service props shared by navigation and presentation. */
 const serviceFixtures: Entity[] = [
   { id: "market-storage-west", kind: "building", x: 14.75, y: 15.75 },
   { id: "market-storage-east", kind: "building", x: 18.75, y: 15.75 },
   { id: "market-west-planter", kind: "tree", x: 2.25, y: 13.75 },
 ];
+export const marketStreetEdge: readonly Entity[] = [
+  { id: "market-north-front-west", kind: "building", x: 6.5, y: 0.92 },
+  { id: "market-north-front-east", kind: "building", x: 15.75, y: 0.92 },
+  ...[1.9, 4.4, 6.9, 9.4, 11.9, 14.4, 16.9, 19.4].map(
+    (x, i): Entity => ({
+      id: `market-north-wall-${i + 1}`,
+      kind: "fence",
+      x,
+      y: 1.94,
+    }),
+  ),
+];
+
+const edgeFootprints = Object.fromEntries(
+  marketStreetEdge.map(({ id, kind }) => [
+    id,
+    kind === "building"
+      ? { halfX: 1.5, halfY: 0.67 }
+      : { halfX: 1.18, halfY: 0.14 },
+  ]),
+);
+
 const footprints = {
+  ...edgeFootprints,
   produce1: { halfX: 1.05, halfY: 0.55 },
   produce2: { halfX: 1.05, halfY: 0.55 },
   "fruit-crate": { halfX: 0.35, halfY: 0.31 },
@@ -104,6 +127,7 @@ export function designMarketFloor(base: World): World {
           ...placements[e.id as keyof typeof placements],
         })),
         ...serviceFixtures.map((e) => ({ ...e })),
+        ...marketStreetEdge.map((e) => ({ ...e })),
       ],
     },
     [playable],

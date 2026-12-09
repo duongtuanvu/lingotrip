@@ -193,8 +193,37 @@ const marketStorage = Object.freeze({
   interaction: "none",
 } as const satisfies Art & { url: string });
 
+const marketStreetFront = Object.freeze({
+  ...marketShelfCutout("hutong-front", 147, "stall"),
+  origin: [0.53, 0.87],
+  interaction: "none",
+} as const satisfies Art & { url: string });
+
+const marketBrickEdge = Object.freeze({
+  ...marketShelfCutout("brick-edge", 61, "equipment"),
+  origin: [0.5, 0.81],
+  interaction: "none",
+} as const satisfies Art & { url: string });
+
+const marketHutongArch = Object.freeze({
+  ...marketShelfCutout("market-arch", 117, "entrance"),
+  origin: [0.5, 0.86],
+  contact: "approach",
+} as const satisfies Art & { url: string });
+
 export const marketFloorRaster = Object.freeze({
   produce1: marketProduceDisplay,
+  "back-hutong": marketHutongArch,
+  "market-north-front-west": marketStreetFront,
+  "market-north-front-east": marketStreetFront,
+  "market-north-wall-1": marketBrickEdge,
+  "market-north-wall-2": marketBrickEdge,
+  "market-north-wall-3": marketBrickEdge,
+  "market-north-wall-4": marketBrickEdge,
+  "market-north-wall-5": marketBrickEdge,
+  "market-north-wall-6": marketBrickEdge,
+  "market-north-wall-7": marketBrickEdge,
+  "market-north-wall-8": marketBrickEdge,
   produce2: marketCanopy,
   "market-storage-west": marketStorage,
   "market-storage-east": marketStorage,
