@@ -83,6 +83,9 @@ import {
 import { chibiArt, getChibi } from "./chibi-art.ts";
 import {
   ensureMarketGreetingFrames,
+  ensureMarketPackingFrames,
+  marketPackingAtlas,
+  marketPackingFrame,
   ensureMarketNpcWalkFrames,
   marketGreetingAtlas,
   marketGreetingFrame,
@@ -297,6 +300,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private marketNpc?: ReturnType<typeof createMarketNpc>;
     private lastNpcActivity?: string;
     private npcGreetingMs?: number;
+    private npcPackingReady = false;
     private collision!: World;
     private dynamicTargets: Entity[] = [];
     private dynamicViews = new Map<
@@ -344,19 +348,27 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       hooks.dynamicTargets?.(this.world.id, [...this.dynamicTargets]);
     }
 
+    private packingPose(quiet: boolean) {
+      return this.npcPackingReady && !quiet && !document.hidden
+        ? marketPackingFrame(this.marketNpc?.workElapsed())
+        : undefined;
+    }
+
     private refreshMarketWalker(quiet = false, gesture?: number) {
       const walker = this.runtime?.registry.get(marketWalker.id);
       const view = this.dynamicViews.get(marketWalker.id);
       if (!walker || !view || !this.marketNpc) return;
       const screen = this.project(walker);
       const activity = this.marketNpc.activity();
+      const reduced = quiet || hooks.get().settings.reducedMotion;
       view.update(
         walker,
         screen,
         this.surface ? surfaceScale(screen.y, this.surface) : undefined,
         activity === "walking" && !quiet,
-        quiet || hooks.get().settings.reducedMotion,
+        reduced,
         gesture,
+        this.packingPose(reduced || hooks.paused()),
       );
       const target = this.dynamicTargets.find(
         (entity) => entity.id === walker.id,
@@ -420,6 +432,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           if (!this.textures.exists(k) && !art.includes(k))
             this.load.svg(k, "/art/" + k + ".svg");
       if (usesMarketFloor(id, window.location.search)) {
+        if (!this.textures.exists(marketPackingAtlas.key))
+          this.load.image(marketPackingAtlas.key, marketPackingAtlas.url);
         if (!this.textures.exists(marketDistantRoofs.key))
           this.load.image(marketDistantRoofs.key, marketDistantRoofs.url);
         for (const asset of new Set(Object.values(marketFloorRaster))) {
@@ -659,6 +673,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.walkFrames();
       this.sideFrames();
       this.npcGreetingMs = undefined;
+      this.npcPackingReady = polish && ensureMarketPackingFrames(this);
       if (this.layered) {
         ensureMarketNpcWalkFrames(this);
         ensureMarketGreetingFrames(this);
@@ -1521,6 +1536,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.game.canvas.dataset.marketAttendantPose !== "idle"
       )
         this.refreshMarketWalker(true);
+      if (this.npcPackingReady && this.npcGreetingMs === undefined) {
+        const quiet =
+          hooks.paused() || current.settings.reducedMotion || document.hidden;
+        const pose = this.packingPose(quiet);
+        const rendered = this.game.canvas.dataset.marketAttendantPose;
+        if (
+          pose !== undefined
+            ? rendered !== "pack:" + pose
+            : rendered?.startsWith("pack:")
+        )
+          this.refreshMarketWalker(quiet);
+      }
       const closest = this.nearest();
       const activeNear =
         closest && distance(closest, this.point) <= 1.35 ? closest : undefined;

@@ -50,3 +50,5 @@
 - POLISH07-B01 · `feature/polish07-b01-market-fruit-vendor`: differentiation of Tôn Mỹ with an original sage apron and visor, placement at the fruit display, and direct body-hit interaction. The existing NPC ID, conversation and quest callbacks remain unchanged.
 - POLISH07-B01 verified merged: [PR #111](https://github.com/duongtuanvu/lingotrip/pull/111), main `226ec46b2b6f29579f3f9dfd532f4bef4a211327`. 161 Node tests, final 6 Chromium UI/portrait cases and 10 expanded-market event/order cases passed.
 - POLISH07-B02 · `feature/polish07-b02-market-service-routine`: Lâm An follows a real service-lane route between the packing desk and storage. Existing activity clock, conversation pause, quest references, and tasting reaction preserved.
+- POLISH07-B02 verified merged: [PR #112](https://github.com/duongtuanvu/lingotrip/pull/112), main `acab71762b8719c02cafc88c28f2cc42bf08108a`. Includes 8 additional pre-existing attendant browser regressions.
+- POLISH07-B03 · `feature/polish07-b03-market-packing-gesture`: give Lâm An a four-pose paper-bag preparation action tied to her existing work window, without a second clock or additional quest state.

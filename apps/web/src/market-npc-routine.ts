@@ -121,6 +121,7 @@ export function createMarketNpc(
   }
   return {
     activity: () => applied.activity,
+    workElapsed: routine.workElapsed,
     checkpoint,
     tick(delta: number, blocked: boolean) {
       const changed = apply(routine.advance(delta, blocked));
