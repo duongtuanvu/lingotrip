@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { worldById } from "../../../packages/core/content.ts";
 import {
   distance,
@@ -30,7 +30,9 @@ export function NearbyPanel({
   onChoose: (entity: Entity) => void;
   arrow: ReactNode;
 }) {
+  const instanceId = useId();
   const [query, setQuery] = useState("");
+  const [searchEngaged, setSearchEngaged] = useState(false);
   const normalized = normalizeWordSearch(query);
   const visited = new Set(interactions);
   const targets = entities
@@ -47,26 +49,35 @@ export function NearbyPanel({
       normalized,
     ),
   );
+  const statusText = !matching.length
+    ? normalized
+      ? "Không tìm thấy điểm phù hợp. Bạn hãy thử từ khác."
+      : "Khu này chưa có điểm tương tác."
+    : normalized
+      ? `${matching.length} điểm phù hợp.`
+      : searchEngaged
+        ? `${matching.length} điểm tương tác.`
+        : "";
   return (
     <>
-      {targets.length >= 6 && (
+      {(targets.length >= 6 || searchEngaged) && (
         <label className="filter-word study-search">
           Tìm điểm quanh đây
           <input
             type="search"
             value={query}
             placeholder="Tên điểm hoặc vai trò nhân vật"
-            onChange={(e) => setQuery(e.target.value)}
+            onFocus={() => setSearchEngaged(true)}
+            onChange={(e) => {
+              setSearchEngaged(true);
+              setQuery(e.target.value);
+            }}
           />
         </label>
       )}
-      {!matching.length && (
-        <p role="status">
-          {normalized
-            ? "Không tìm thấy điểm phù hợp. Bạn hãy thử từ khác."
-            : "Khu này chưa có điểm tương tác."}
-        </p>
-      )}
+      <p role="status" className={matching.length ? "sr-audio" : undefined}>
+        {statusText}
+      </p>
       {groups.map(([kind, title]) => {
         const entries = matching.filter((entity) => entity.kind === kind);
         if (!entries.length) return null;
@@ -74,9 +85,9 @@ export function NearbyPanel({
           <section
             key={kind}
             className="nearby-section"
-            aria-labelledby={"nearby-" + kind}
+            aria-labelledby={`${instanceId}-${kind}`}
           >
-            <h3 id={"nearby-" + kind}>{title}</h3>
+            <h3 id={`${instanceId}-${kind}`}>{title}</h3>
             <ul className="nearby">
               {entries.map((entity) => {
                 const isQuest = entity.id === questNpcId;
@@ -94,17 +105,24 @@ export function NearbyPanel({
                     : kind === "portal"
                       ? "Đi qua"
                       : "Xem";
+                const rowId = `${instanceId}-${kind}-${encodeURIComponent(entity.id)}`;
+                const actionId = `${rowId}-action`;
+                const metaId =
+                  subtitle || isQuest || seen ? `${rowId}-meta` : undefined;
                 return (
                   <li key={entity.id}>
                     <button
                       type="button"
                       aria-label={entity.label}
+                      aria-describedby={
+                        metaId ? `${actionId} ${metaId}` : actionId
+                      }
                       onClick={() => onChoose(entity)}
                     >
                       <span className="nearby-row-text">
                         <span className="nearby-row-title">{entity.label}</span>
-                        {(subtitle || isQuest || seen) && (
-                          <span className="nearby-row-meta">
+                        {metaId && (
+                          <span id={metaId} className="nearby-row-meta">
                             {subtitle && <span>{subtitle}</span>}
                             {isQuest && (
                               <span className="nearby-tag quest">Mục tiêu</span>
@@ -115,7 +133,7 @@ export function NearbyPanel({
                           </span>
                         )}
                       </span>
-                      <span className="nearby-action" aria-hidden="true">
+                      <span id={actionId} className="nearby-action">
                         {action}
                         {arrow}
                       </span>
