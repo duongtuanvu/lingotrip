@@ -1,3 +1,7 @@
+import {
+  londonCafeInterior,
+  usesLayeredLondonCafe,
+} from "./london-cafe-interior.ts";
 import { airportArrivals, usesLayeredAirport } from "./airport-arrivals.ts";
 import {
   convenienceInterior,
@@ -35,7 +39,8 @@ export function browserSavePosition(world: World, point: Point, query: string) {
     world.id !== "restaurant" &&
     world.id !== "dongzhimen" &&
     world.id !== "convenience" &&
-    world.id !== "pek-arrivals"
+    world.id !== "pek-arrivals" &&
+    world.id !== "london-cafe"
   )
     return canStand(world, point) ? point : null;
   // This is a renderer migration, not relaxed validation for synced profiles:
@@ -54,7 +59,8 @@ export function browserSavePosition(world: World, point: Point, query: string) {
     !usesLayeredRestaurant(world.id, query) &&
     !usesLayeredStation(world.id, query) &&
     !usesLayeredConvenience(world.id, query) &&
-    !usesLayeredAirport(world.id, query)
+    !usesLayeredAirport(world.id, query) &&
+    !usesLayeredLondonCafe(world.id, query)
   )
     return canStand(world, point) ? point : { ...world.spawn };
   let indoor = indoorNavigation.get(world);
@@ -68,7 +74,9 @@ export function browserSavePosition(world: World, point: Point, query: string) {
             ? stationPlatform(world)
             : world.id === "convenience"
               ? convenienceInterior(world)
-              : airportArrivals(world);
+              : world.id === "pek-arrivals"
+                ? airportArrivals(world)
+                : londonCafeInterior(world);
     indoorNavigation.set(world, indoor);
   }
   return recoverMarketPosition(indoor, point);
