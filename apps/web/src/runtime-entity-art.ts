@@ -1,3 +1,4 @@
+import type { MarketCastArt } from "./market-cast.ts";
 import type Phaser from "phaser";
 import type { RuntimeEntity } from "../../../packages/core/runtime-entities.ts";
 import type { Point } from "../../../packages/core/world.ts";
@@ -16,6 +17,7 @@ export function renderRuntimeEntity(
   frames: ReturnType<typeof sceneFrames>,
   reducedMotion: boolean,
   walkArt = false,
+  cast?: MarketCastArt,
 ) {
   const npc = row.kind === "npc";
   const walk =
@@ -28,6 +30,11 @@ export function renderRuntimeEntity(
   let frameName = "idle";
   const sprite = scene.add.image(p.x, p.y, row.asset).setDepth(p.y);
   applyClay(sprite, row.asset, frames, npc ? 0.91 : 0.86);
+  if (cast && scene.textures.exists(cast.key))
+    sprite
+      .setTexture(cast.key)
+      .setOrigin(0.5, cast.foot)
+      .setScale(cast.height / sprite.frame.realHeight);
   if (projectionScale !== undefined)
     sprite.setScale(
       ((npc ? 84 : 43) * projectionScale) / sprite.frame.realHeight,
@@ -83,6 +90,7 @@ export function renderRuntimeEntity(
       });
   return {
     hit,
+    visualKey: sprite.texture.key,
     walkingFrame: () => frameName,
     update(
       next: RuntimeEntity,

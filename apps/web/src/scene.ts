@@ -17,7 +17,12 @@ import { createMarketNpc, marketWalker } from "./market-npc-routine.ts";
 import { createMarketRuleEvent } from "./market-rule-event.ts";
 import Phaser from "phaser";
 import type { ExperienceId } from "../../../packages/core/experiences.ts";
-import { createMarketPilot, type MarketStep } from "./market-pilot.ts";
+import {
+  createMarketPilot,
+  marketBagActors,
+  type MarketStep,
+} from "./market-pilot.ts";
+import { getMarketCastArt, marketCastAssets } from "./market-cast.ts";
 import { renderRuntimeEntity } from "./runtime-entity-art.ts";
 import { spriteBodyOpaque, worldHit, type WorldHit } from "./world-hit.ts";
 import {
@@ -238,6 +243,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private dynamicHits: WorldHit[] = [];
 
     private refreshDynamic() {
+      delete this.game.canvas.dataset.marketHelperLook;
       for (const view of this.dynamicViews.values()) view.destroy();
       for (const hit of this.dynamicHits) this.badgeAnchors.delete(hit.id);
       this.dynamicViews.clear();
@@ -257,7 +263,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.frameSet,
           hooks.get().settings.reducedMotion,
           this.layered && item.id === marketWalker.id,
+          this.layered ? getMarketCastArt(item.id) : undefined,
         );
+        if (this.layered && item.id === marketBagActors.helper.id)
+          this.game.canvas.dataset.marketHelperLook = view.visualKey;
         this.dynamicViews.set(item.id, view);
         if (view.hit) {
           this.dynamicHits.push(view.hit);
@@ -351,6 +360,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.load.image(marketNpcWalkAtlas.key, marketNpcWalkAtlas.url);
       if (layered && !this.textures.exists(marketGreetingAtlas.key))
         this.load.image(marketGreetingAtlas.key, marketGreetingAtlas.url);
+      if (layered)
+        for (const cast of marketCastAssets)
+          if (!this.textures.exists(cast.key))
+            this.load.image(cast.key, cast.url);
       loadDioramaSprites(this);
       for (const [key, asset] of Object.entries(chibiArt)) {
         if (!this.textures.exists(key)) this.load.image(key, asset.front);

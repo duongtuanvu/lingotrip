@@ -34,3 +34,5 @@
 - UX05-B05: direct clicks and taps on the actual gate art open Hutong and preserve the transition on reload.
 - UX05-B05 [PR #83](https://github.com/duongtuanvu/lingotrip/pull/83) merged at `9b0c80065c03b5af5fe21c2b6368481af7de4a3f`. Two direct-gate browser cases passed; runtime unchanged.
 - UX05-B06: consolidated browser and visual audit; expanded layered dialogue, cross-map delivery, resident search and postpone coverage.
+- UX05-B06 [PR #84](https://github.com/duongtuanvu/lingotrip/pull/84) merged at `73325c5410d4f6274de3faa5909dbacebe271597`: eight browser cases plus the consolidated 38-case run on #83, and a visual audit. Runtime unchanged.
+- UX05-B07: Tiểu Hà has a distinct fruit-packing outfit and matching dialogue portrait in the layered preview; Lâm An keeps her attendant outfit.

@@ -42,3 +42,10 @@ Two Chromium cases passed: click on desktop and touch on 375px emulation hit the
 - Review found two visually identical women: Tiểu Hà and Lâm An reuse the same outfit and silhouette. Their independent roles matter to quests. The dot-only minimap also does not show blocked counters or the walkable path; defer the map redesign to its UX07 scope. Do not change the default while reviewing the remaining market gates.
 - New browser coverage: successful and rejected seller dialogue branches; visiting the correct Hutong resident; transfer of apples on the receiving side including recovery from a partially persisted transfer; postponing an optional event without leaving the market.
 - [Local timing sample](../../ux/PERFORMANCE_REPORT.md#ux05-layered-market-sample) is bounded and not physical-device verification. All 135 generated orders are validated by placement and game-rule tests, but only two seeded orders have been played in the layered browser suite so far.
+
+## UX05-B07 — remove duplicate NPC appearance
+
+Tiểu Hà now wears a cream apron and rust shirt; Lâm An remains in her navy uniform. This replaces a shared character look that made the two roles hard to identify. Art is an original generated 123 × 360 transparent WebP (~14 KB) composed for this game, loaded into Phaser only on the layered market. The asset is shared by the sprite and portrait, with the same foot anchoring, existing NPC ID, quest ownership, journal and old renderer unchanged. Runtime does not call an image service.
+
+Actual gameplay: [desktop](evidence/desktop-cast.jpg) and [375 px emulated](evidence/375-cast.jpg). Two targeted browser cases hit Tiểu Hà's actual body rather than the interaction list or badge; the matching portrait decodes, appearance persists after reload, and the default legacy renderer stays unaffected.
+- Full local verification PASS: lint, format, content validation, typechecked build, 139 unit, 140 Chromium browser, 124 Worker browser, Wrangler dry-run and local D1 integration. CI was not used (billing restriction).

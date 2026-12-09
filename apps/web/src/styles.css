@@ -850,6 +850,11 @@ dialog p.small {
   border-radius: 16px;
 }
 
+.market-cast-portrait {
+  object-fit: cover;
+  object-position: center top;
+}
+
 .chibi-portrait {
   display: block;
   object-fit: contain;
