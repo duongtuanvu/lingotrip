@@ -110,7 +110,42 @@ export function paintLayeredMarket(
         ],
         true,
       );
-  for (const rect of Object.values(world.navigation?.footprints ?? {})) {
+  if (polish) {
+    const strip = (
+      left: number,
+      top: number,
+      right: number,
+      bottom: number,
+      color: number,
+    ) => {
+      base.fillStyle(color).fillPoints(
+        [
+          { x: left, y: top },
+          { x: right, y: top },
+          { x: right, y: bottom },
+          { x: left, y: bottom },
+        ].map(layerProject),
+        true,
+      );
+    };
+    strip(-12, -12, world.width + 12, world.height + 12, 0xb9ad97);
+    strip(-4, -4, world.width + 4, 2, 0xaaa596);
+    strip(-2.6, 1.6, 1.25, world.height + 4, 0xc7bba4);
+    strip(-3.5, 8.4, 3, 11.35, 0xd3c6ae);
+    // The raised plinth makes the north limit visible between the short
+    // brick panels: this is a service edge, not an invisible walking exit.
+    const curb = scene.add.graphics().setDepth(-14);
+    const a = layerProject({ x: 0.72, y: 2.06 });
+    const b = layerProject({ x: world.width - 0.65, y: 2.06 });
+    const c = layerProject({ x: world.width - 0.65, y: 2.28 });
+    const d = layerProject({ x: 0.72, y: 2.28 });
+    const raised = (pt: Point) => ({ x: pt.x, y: pt.y - 8 });
+    curb.fillStyle(0x8b7966).fillPoints([raised(d), raised(c), c, d], true);
+    curb.fillStyle(0xc2b29a).fillPoints([a, b, c, d].map(raised), true);
+  }
+  for (const rect of polish
+    ? []
+    : Object.values(world.navigation?.footprints ?? {})) {
     const border = [
       layerProject({ x: rect.left, y: rect.top }),
       layerProject({ x: rect.right, y: rect.top }),
@@ -126,6 +161,7 @@ export function paintLayeredMarket(
   const gray = [0xd6d2c1, 0xdbd8c8, 0xe2dece, 0xdcd7c5];
   const buff = [0xcbb89d, 0xcfbda0, 0xd8c7ac, 0xd2bea0];
   const green = [0xa6b895, 0xa2b392, 0xaabda1, 0xa6b999];
+  const exteriorStone = [0xc6bba6, 0xc9bfae, 0xc2b59f, 0xcabda5];
   for (let y = 0; y < world.height; y++)
     for (let x = 0; x < world.width; x++) {
       const alley = polish
@@ -134,7 +170,9 @@ export function paintLayeredMarket(
       const palette = alley
         ? gray
         : world.tiles[y * world.width + x] === 1
-          ? green
+          ? polish
+            ? exteriorStone
+            : green
           : buff;
       const quad = [
         layerProject({ x, y }),
