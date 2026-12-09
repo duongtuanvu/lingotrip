@@ -17,12 +17,15 @@ test("London café proportions preserve learning objects, Sam and the Tube doorw
     e.kind,
     e.target,
   ]);
-  assert.equal(usesLayeredLondonCafe(original.id, ""), false);
+  assert.equal(usesLayeredLondonCafe(original.id, ""), true);
   assert.equal(usesLayeredLondonCafe(original.id, "?londonCafe=layered"), true);
   assert.equal(
     usesLayeredLondonCafe("london-tube", "?londonCafe=layered"),
     false,
   );
+  assert.equal(usesLayeredLondonCafe(original.id, "?londonCafe=legacy"), false);
+  assert.equal(usesLayeredLondonCafe(original.id, "?londonCafe=other"), true);
+  assert.equal(usesLayeredLondonCafe("restaurant", ""), false);
   assert.deepEqual(
     next.entities
       .slice(0, legacy.length)

@@ -143,7 +143,7 @@ export const londonCafeFurniture = createFurnitureRenderer(
 );
 export const usesLayeredLondonCafe = (id: string, search: string) =>
   id === "london-cafe" &&
-  new URLSearchParams(search).get("londonCafe") === "layered";
+  new URLSearchParams(search).get("londonCafe") !== "legacy";
 
 const entrance = {
   x: 2.7,
