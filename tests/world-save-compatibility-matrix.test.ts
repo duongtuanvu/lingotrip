@@ -4,6 +4,7 @@ import { airportArrivals } from "../apps/web/src/airport-arrivals.ts";
 import { beihaiPark } from "../apps/web/src/beihai-park.ts";
 import { convenienceInterior } from "../apps/web/src/convenience-interior.ts";
 import { dongchengStreet } from "../apps/web/src/dongcheng-street.ts";
+import { hotelGuestRoom } from "../apps/web/src/hotel-guest-room.ts";
 import { hotelInterior } from "../apps/web/src/hotel-interior.ts";
 import { hutongLane } from "../apps/web/src/hutong-lane.ts";
 import { londonCafeInterior } from "../apps/web/src/london-cafe-interior.ts";
@@ -96,7 +97,11 @@ function scenarioProfile(base: World, position: Point): Profile {
 }
 
 test("save compatibility matrix accounts for every authored map exactly once", () => {
-  const explicit = [...transitions.map(([id]) => id), "market"];
+  const explicit = [
+    ...transitions.map(([id]) => id),
+    "market",
+    "hotel-guest-room",
+  ];
   assert.deepEqual(explicit.sort(), worlds.map((w) => w.id).sort());
 });
 
@@ -288,4 +293,24 @@ test("restore validates journey ownership and preserves the correct profile via 
       Object.defineProperty(globalThis, "localStorage", descriptor);
     else Reflect.deleteProperty(globalThis, "localStorage");
   }
+});
+
+test("hotel room save is safe in both hotel renderer modes without creating a new journey", () => {
+  const raw = worldById.get("hotel-guest-room")!;
+  const room = hotelGuestRoom(raw);
+  const bed = room.entities.find((item) => item.id === "guest-room-bed")!;
+  const guest = scenarioProfile(raw, bed);
+  assert.equal(owner(room.id), "beijing");
+  assert.ok(!canStand(room, bed));
+  const corrected = browserSavePosition(raw, bed, "");
+  assert.ok(corrected && canStand(room, corrected));
+  assert.deepEqual(browserSavePosition(raw, corrected, ""), corrected);
+  assert.deepEqual(browserSavePosition(raw, bed, "?hotel=legacy"), corrected);
+  for (const invalid of boundaryPoints(raw))
+    assert.equal(browserSavePosition(raw, invalid, ""), null);
+  const restored = readProfile(guest, (w, p) => browserSavePosition(w, p, ""));
+  assert.equal(restored?.world, room.id);
+  assert.equal(restored?.journey?.wallet, 241);
+  assert.deepEqual(restored?.interactions, guest.interactions);
+  assert.deepEqual(restored?.position, corrected);
 });

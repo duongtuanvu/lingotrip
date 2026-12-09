@@ -62,7 +62,14 @@ const concourse: Palette = {
   grout: "#9eafb8",
   flower: "#ffe08b",
 };
-const indoors = new Set(["airport", "metro", "shop", "hotel", "food"]);
+const indoors = new Set([
+  "airport",
+  "metro",
+  "shop",
+  "hotel",
+  "hotel-room",
+  "food",
+]);
 export const modernTheme = (theme?: string) =>
   !!theme &&
   (indoors.has(theme) || ["street", "market", "hutong"].includes(theme));

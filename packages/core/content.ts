@@ -1,3 +1,4 @@
+import hotelGuestRoom from "../../content/worlds/beijing/hotel-guest-room.json" with { type: "json" };
 import londonTube from "../../content/worlds/london/london-tube.json" with { type: "json" };
 import londonCafe from "../../content/worlds/london/london-cafe.json" with { type: "json" };
 import area0 from "../../content/worlds/beijing/pek-arrivals.json" with { type: "json" };
@@ -25,15 +26,19 @@ export const chinaWorlds = [
   area8,
   area9,
 ].map(loadWorld);
+// Side interiors are not additional main-route destinations.
+const beijingInteriorWorlds = [loadWorld(hotelGuestRoom)];
 export const londonWorlds = [londonTube, londonCafe].map(loadWorld);
 export const isBeijingWorld = (id: string) =>
-  chinaWorlds.some((w) => w.id === id);
+  chinaWorlds.some((w) => w.id === id) ||
+  beijingInteriorWorlds.some((w) => w.id === id);
 export const journeyStart = chinaWorlds[0];
 export const worlds = [
   loadWorld(courtyard),
   loadWorld(station),
   ...chinaWorlds,
   ...londonWorlds,
+  ...beijingInteriorWorlds,
 ];
 validateWorlds(worlds);
 export const worldById = new Map(worlds.map((w) => [w.id, w]));

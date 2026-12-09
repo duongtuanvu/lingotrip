@@ -1,4 +1,5 @@
 # UX progress
+
 - Prior UI shell improvement [PR #69](https://github.com/duongtuanvu/lingotrip/pull/69) merged at `39faa14358fe59ecc6304806b8d812f3bd90e25c`, local 125 unit / 92 Chromium browser / 124 Worker browser + D1 passed; not a layered renderer or UX07 completion.
 - RPG06-B02 [PR #68](https://github.com/duongtuanvu/lingotrip/pull/68) is the last RPG merge, `f05c749d36f5f5505f68b046bfcf0d605719744a`. Existing B03 branch has no authored implementation to merge at transition. RPG stays paused.
 - UX00: source audit and baseline measured; branch `feature/ux00-world-design-audit`. Legacy gameplay remains active.
@@ -133,3 +134,4 @@
 - UX09-B32: [Nearby search and descriptions](../phases/ux09/NEARBY_ACCESSIBLE_RESULTS.md) preserve visible gameplay controls while providing accessible action/role/destination and search result feedback. 245 Node and 14 focused Chromium cases passed, with two existing touch-only desktop exclusions. This is separate from B29's full Chromium run.
 - UX09-B32 [PR #186](https://github.com/duongtuanvu/lingotrip/pull/186) merged at `fba3580`. UX09-B34 repeated the static checks on that exact SHA (245 Node passed; typecheck, lint, format, validate, build, offline package and Worker/D1 local passed). The duplicate full Chromium replay was stopped; client output is incomplete and browser Worker did not run. No full browser totals for this SHA.
 - UX09-B36 adds a [physical device test card](../phases/ux09/PHYSICAL_DEVICE_ACCEPTANCE.md). Reviewed against the current source; device, VoiceOver and hardware performance results are still unverified.
+- UX06-B06: [playable hotel guest room](../phases/ux06/HOTEL_GUEST_ROOM.md) adds a physical lobby door, interactive furniture, Mandarin targets, local save and warm offline return. Local: 33 Node, four new client Chromium, four unchanged lobby Chromium, and two Worker-backed Chromium cases pass. No change to existing journey IDs or release policy. Continue the station boarding gameplay gap without restarting RPG or repeating the full main suite.

@@ -153,6 +153,9 @@ export function loadWorld(input: unknown): World {
         ...(["npc", "object", "portal"].includes(kind)
           ? { label: label(p.label) }
           : {}),
+        ...(kind === "object" && p.message !== undefined
+          ? { message: label(p.message, 240) }
+          : {}),
         ...(p.look === undefined ? {} : { look: idOf(p.look) }),
         ...(p.role === undefined ? {} : { role: label(p.role) }),
         ...(kind === "portal" ? { target: idOf(p.target) } : {}),

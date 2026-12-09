@@ -4,6 +4,7 @@ const themes = {
   street: ["street", "Đường phố Đông Thành"],
   hutong: ["courtyard", "Ngõ nhỏ Hutong"],
   hotel: ["interior", "Sảnh đón khách"],
+  "hotel-room": ["interior", "Phòng nghỉ khách sạn"],
   food: ["dining", "Không gian bàn ăn"],
   market: ["dining", "Gian hàng khu chợ"],
   shop: ["interior", "Lối đi giữa các kệ"],

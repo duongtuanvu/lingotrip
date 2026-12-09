@@ -1,4 +1,4 @@
-import { chinaWorlds, londonWorlds } from "./content.ts";
+import { chinaWorlds, isBeijingWorld, londonWorlds } from "./content.ts";
 
 export const experiences = {
   beijing: {
@@ -31,10 +31,9 @@ export function experienceId(value: unknown): ExperienceId {
   return value === "london" ? "london" : "beijing";
 }
 export function experienceOwnsWorld(id: ExperienceId, world: string) {
-  return (
-    experiences[id].worlds.some((candidate) => candidate.id === world) ||
-    (id === "beijing" && (world === "courtyard" || world === "station"))
-  );
+  return id === "beijing"
+    ? isBeijingWorld(world) || world === "courtyard" || world === "station"
+    : experiences.london.worlds.some((candidate) => candidate.id === world);
 }
 
 export function experienceStorageKey(legacy: string, id: ExperienceId) {
