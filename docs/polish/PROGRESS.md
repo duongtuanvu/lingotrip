@@ -42,3 +42,5 @@
 - POLISH06-B04 · `feature/polish06-b04-male-diagonal-preview`: complete the toward-camera diagonal pilot for the navy-beanie traveler with the same renderer, steady baseline and switch-back rules. Side lock remains horizontal only.
 - POLISH06-B04 verified merged: [PR #107](https://github.com/duongtuanvu/lingotrip/pull/107), main `f267d2f9874a5dad30a45def2d06caba495f9b08`.
 - POLISH06-B05 · `feature/polish06-b05-female-rear-diagonal-preview`: dedicated rear three-quarter poses for the female traveler in the market opt-in, with direct mouse/touch verification for both mirrors. Male and straight vertical poses still use fallback.
+- POLISH06-B05 verified merged: [PR #108](https://github.com/duongtuanvu/lingotrip/pull/108), main `524841daca2a04267589d9ab1c0c87ef34b34cbe`. Also passed 22 local Chromium side-walk and sole-trace regression cases.
+- POLISH06-B06 · `feature/polish06-b06-male-rear-diagonal-preview`: add both mirrored rear diagonals for the male traveler and exercise the previous gait on an HTTP 404. The two straight vertical directions remain on the existing four-frame walk rows.

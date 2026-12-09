@@ -35,7 +35,7 @@ test("rear-facing diagonal frames are bounded and leave other movement sectors a
       );
     assert.equal(
       rearDiagonalFrame("traveler-male", pose, { x: 3, y: -2.1 }),
-      undefined,
+      frame.name,
     );
     assert.equal(
       rearDiagonalFrame("player-moss", pose, { x: 3, y: -2.1 }),
