@@ -739,12 +739,13 @@ function App({
         : dialogTab === "exercise" && !hasExerciseSection
           ? "all"
           : dialogTab;
-  const dialoguePortraitUrl =
-    dialog?.id === "sun" && usesMarketFloor(w.id, window.location.search)
-      ? marketFloorRaster.sun.url
-      : dialog && usesLayeredMarket(w.id, window.location.search)
-        ? getMarketCastArt(dialog.id)?.url
-        : undefined;
+  const vendorDock =
+    dialog?.id === "sun" && usesMarketFloor(w.id, window.location.search);
+  const dialoguePortraitUrl = vendorDock
+    ? marketFloorRaster.sun.url
+    : dialog && usesLayeredMarket(w.id, window.location.search)
+      ? getMarketCastArt(dialog.id)?.url
+      : undefined;
   const isWideDialog = !!dialog || (panel !== null && widePanels.has(panel));
 
   return (
@@ -1046,12 +1047,14 @@ function App({
       <dialog
         ref={section}
         className={
-          dialog?.id === "dyn:market-attendant" &&
-          usesLayeredMarket(w.id, window.location.search)
-            ? "dialog-scene"
-            : isWideDialog
-              ? "dialog-wide"
-              : undefined
+          vendorDock
+            ? "dialog-scene dialog-vendor-dock"
+            : dialog?.id === "dyn:market-attendant" &&
+                usesLayeredMarket(w.id, window.location.search)
+              ? "dialog-scene"
+              : isWideDialog
+                ? "dialog-wide"
+                : undefined
         }
         onCancel={(e) => {
           e.preventDefault();
