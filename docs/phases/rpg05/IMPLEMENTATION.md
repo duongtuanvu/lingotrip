@@ -74,3 +74,7 @@ Dùng cân thật trong bản đồ. Nhật ký lưu bằng chứng xem số câ
 ## B17 – Bộ sinh phiếu hàng
 
 Sáu điểm có sẵn × ba mặt hàng ở mỗi điểm. Hai món phải từ hai quầy khác nhau: 15 cặp quầy × 9 cặp món = 135 biến thể. Không đếm thứ tự đảo, seed, tên mới hay màu khác. Phiếu dùng mục từ đã có trong game, và mỗi nhãn đúng cần được xác nhận khi người chơi thật sự tới quầy đó. Kiểm đường đi từ NPC qua hai quầy tới bàn đóng gói bằng route engine. Lưu được giữa chừng. Mỗi phiếu chỉ hoàn thành một lần; bưu thiếp chung của cơ chế chỉ cấp một lần để không làm đầy kho. Đây là đối chiếu nhãn và bàn giao phiếu, không trừ tiền hay giả lập mua hàng.
+
+## B18 – Túi hàng bị để lẫn nhãn
+
+Tương tác ở sạp đồ khô làm xuất hiện túi cần dán nhãn. Chọn đường thì túi ở nguyên chỗ; chọn muối thì chương trình định nghĩa di chuyển túi tới khu đóng gói. Bàn giao mới kết thúc và dọn vật phẩm. Dùng cùng hạ tầng sự kiện dữ liệu với thẻ thử trái cây. Hai tình huống không khởi chạy chồng nhau; thoát khu dọn sự kiện tùy chọn chưa hoàn thành.

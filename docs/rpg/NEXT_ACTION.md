@@ -27,9 +27,10 @@
 | RPG05 / B14 | MERGED | RPG05-B13 đã merge | `feature/rpg05-b14-guide-to-station` | [PR #60](https://github.com/duongtuanvu/lingotrip/pull/60), merge `b271327`, 111 unit / 70 Playwright / 124 Worker Playwright và D1 local đạt. |
 | RPG05 / B15 | MERGED | RPG05-B14 đã merge | `feature/rpg05-b15-quest-catalog-coverage` | [PR #61](https://github.com/duongtuanvu/lingotrip/pull/61), merge `70c8fef`, 114 unit / 70 Playwright / 124 Worker Playwright và D1 local đạt. |
 | RPG05 / B16 | MERGED | RPG05-B15 đã merge | `feature/rpg05-b16-market-task-expansion` | [PR #62](https://github.com/duongtuanvu/lingotrip/pull/62), merge `c41043b`, 115 unit / 72 Playwright / 124 Worker Playwright và D1 local đạt. |
-| RPG05 / B17 | TESTING | RPG05-B16 đã merge | `feature/rpg05-b17-100-market-order-variants` | Sinh 135 phiếu hai món ở sáu quầy, kiểm chứng 135 đường hoàn thành và hồi quy giao diện. |
+| RPG05 / B17 | MERGED | RPG05-B16 đã merge | `feature/rpg05-b17-100-market-order-variants` | [PR #63](https://github.com/duongtuanvu/lingotrip/pull/63), merge `0f906cf`; 135 biến thể qua ma trận, 116 unit / 74 Playwright / 124 Worker Playwright và D1 local đạt. |
+| RPG05 / B18 | TESTING | RPG05-B17 đã merge | `feature/rpg05-b18-market-event-diversity` | Dán đúng nhãn muối cho túi hàng và nhận lại túi tại vị trí mới. |
 | RPG05 / các batch sau đến RPG16 | NOT_STARTED | Theo [lộ trình](ROADMAP.md) | Tách từ main ở từng batch | Chưa triển khai. |
 
 Các trạng thái: NOT_STARTED → PLANNED → IN_PROGRESS → TESTING → PR_OPEN → MERGED → COMPLETED; BLOCKED khi thiếu điều kiện. Links/commit sau khi PR tạo được cập nhật ở phần mô tả PR hoặc batch tiếp theo; không dùng SHA tự tham chiếu trong chính commit. Không coi 63 bài unit hay tài liệu là bằng chứng RPG01 đã hoạt động.
 
-Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: xác minh mốc 100 biến thể ở chợ rồi bổ sung mẫu gameplay khác; không tính seed thành nhiệm vụ mới. Xem [điểm nối phiên](NEXT_ACTION.md).
+Đã làm: đối chiếu latest main, thống kê bản đồ, review các workspace, nhìn lại lỗi E2E và lên ranh giới engine. Tiếp theo: bổ sung cơ chế sự kiện khác ở chợ; mốc 100 biến thể đã qua, toàn phase vẫn chưa hoàn tất. Xem [điểm nối phiên](NEXT_ACTION.md).
