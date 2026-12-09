@@ -192,6 +192,47 @@ const lobbyDoor: FurnitureAsset = {
   ),
 };
 
+const shower: FurnitureAsset = {
+  w: 0.96,
+  d: 1.04,
+  parts: [
+    // Rear glazed tile and a stepped shower tray, open to the aisle.
+    slab(0.06, 0.025, 0.84, 0.055, 2, 61, glazing),
+    slab(0, 0, 0.96, 1.04, 0, 4, ceramic),
+    slab(0.1, 0.11, 0.76, 0.81, 4, 1, sky),
+    slab(0.43, 0.69, 0.13, 0.13, 5, 0.7, navy),
+    slab(0.04, 0.08, 0.05, 0.85, 4, 35, glazing),
+    slab(0.06, 0.045, 0.05, 0.055, 4, 61, steel),
+    slab(0.85, 0.045, 0.05, 0.055, 4, 61, steel),
+    slab(0.095, 0.05, 0.755, 0.045, 63, 2, steel),
+    // The metal riser and overhead head make the fixture legible from above.
+    slab(0.53, 0.112, 0.065, 0.075, 16, 56, steel),
+    slab(0.53, 0.135, 0.065, 0.32, 70, 3, steel),
+    slab(0.42, 0.42, 0.28, 0.21, 66, 6, ceramic),
+    slab(0.47, 0.475, 0.17, 0.11, 65, 1, navy),
+    slab(0.44, 0.143, 0.22, 0.09, 19, 3, brass),
+    slab(0.04, 0.93, 0.875, 0.085, 4, 3, ceramic),
+  ],
+};
+
+const toilet: FurnitureAsset = {
+  w: 0.68,
+  d: 0.84,
+  parts: [
+    // Cistern first, then the stepped bowl and a contrasting recessed seat.
+    slab(0.035, 0.013, 0.63, 0.28, 3, 26, ceramic),
+    slab(0.017, 0.01, 0.66, 0.29, 29, 3, pillow),
+    slab(0.41, 0.077, 0.13, 0.085, 32, 1.1, steel),
+    slab(0.18, 0.23, 0.34, 0.53, 0, 10, ceramic),
+    slab(0.06, 0.24, 0.58, 0.49, 10, 6, ceramic),
+    slab(0.13, 0.71, 0.44, 0.1, 10, 6, ceramic),
+    slab(0.08, 0.3, 0.54, 0.43, 16, 2, pillow),
+    slab(0.14, 0.71, 0.42, 0.08, 16, 2, pillow),
+    slab(0.2, 0.39, 0.3, 0.29, 18, 0.6, navy),
+    slab(0.235, 0.43, 0.23, 0.21, 18.6, 0.45, glazing),
+  ],
+};
+
 const bathroomScreen: FurnitureAsset = {
   w: 0.2,
   d: 0.88,
@@ -211,6 +252,8 @@ export const hotelGuestRoomAssets: Readonly<Record<string, FurnitureAsset>> = {
   "guest-room-curtains": curtains,
   "guest-room-air-conditioner": airConditioner,
   "guest-room-vanity": vanity,
+  "guest-room-shower": shower,
+  "guest-room-toilet": toilet,
   "leave-guest-room": doorway,
   "to-guest-room": lobbyDoor,
   "guest-room-bath-screen": bathroomScreen,
@@ -234,6 +277,8 @@ const grounded = [
   "guest-room-chair",
   "guest-room-lamp",
   "guest-room-vanity",
+  "guest-room-shower",
+  "guest-room-toilet",
   "guest-room-bath-screen",
 ];
 export const hotelGuestRoomGrounded = (id: string) => grounded.includes(id);
@@ -242,6 +287,14 @@ export const hotelGuestRoomPaintHeight = (id: string) =>
     0,
     ...(hotelGuestRoomProp(id)?.parts.map(({ z, h }) => z + h) ?? []),
   );
+
+export const hotelGuestBathroomTiles = {
+  left: 0,
+  top: 5.35,
+  size: 0.54,
+  columns: 5,
+  rows: 5,
+} as const;
 
 export const hotelGuestRoomThreshold = {
   x: 4.8,
@@ -262,6 +315,8 @@ const approaches: Readonly<Record<string, Point>> = {
   "guest-room-curtains": { x: 6.02, y: 1.4 },
   "guest-room-air-conditioner": { x: 6.88, y: 1.48 },
   "guest-room-vanity": { x: 1.55, y: 6.1 },
+  "guest-room-shower": { x: 1.33, y: 5.78 },
+  "guest-room-toilet": { x: 1.54, y: 5.86 },
   "leave-guest-room": { x: 4.8, y: 7.64 },
 };
 export function hotelGuestRoomApproach(id: string): Point | undefined {
@@ -385,13 +440,14 @@ export function paintHotelGuestRoom(scene: Phaser.Scene, world: World) {
   // wash area without adding an invisible wall through the walkway.
   zone(0.52, 0.42, 3.08, 3.54, 0xa2b8b0, 0x819f98, 0.9);
   zone(0.6, 0.52, 2.92, 3.34, 0xb8ccc0, 0x91a7a0, 0.63);
-  for (let row = 0; row < 5; row++)
-    for (let col = 0; col < 5; col++)
+  const bath = hotelGuestBathroomTiles;
+  for (let row = 0; row < bath.rows; row++)
+    for (let col = 0; col < bath.columns; col++)
       zone(
-        col * 0.54,
-        5.35 + row * 0.54,
-        0.54,
-        0.54,
+        bath.left + col * bath.size,
+        bath.top + row * bath.size,
+        bath.size,
+        bath.size,
         (row + col) % 2 ? 0xc2d3d2 : 0xd8e1de,
         0xa2b9b8,
       );

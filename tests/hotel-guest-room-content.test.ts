@@ -39,6 +39,23 @@ const previous = [
   "london-cafe",
 ];
 
+const bathroomClues = [
+  [
+    "guest-room-shower",
+    0.48,
+    5.87,
+    "Vòi sen",
+    "Bạn có thể dùng vòi sen để tắm trong khoang này.",
+  ],
+  [
+    "guest-room-toilet",
+    2.35,
+    5.77,
+    "Bồn cầu",
+    "Bạn có thể xả nước bằng nút trên két nước của bồn cầu.",
+  ],
+] as const;
+
 const roomFixtures = [
   ["guest-room-bed", 1.7, 1.55, "final-travel-bed", "床"],
   ["guest-room-wardrobe", 8.35, 1.05, "hotel-room-wardrobe", "衣柜"],
@@ -97,8 +114,11 @@ test("the finite room seeds exact anchors, local clue messages and the lobby ret
       y: 8.05,
     },
   );
-  assert.equal(room.entities.length, 10);
-  for (const [id, x, y] of roomFixtures) {
+  assert.equal(
+    room.entities.length,
+    roomFixtures.length + bathroomClues.length + 1,
+  );
+  for (const [id, x, y] of [...roomFixtures, ...bathroomClues]) {
     const target = room.entities.find((entity) => entity.id === id)!;
     assert.deepEqual(
       { kind: target.kind, x: target.x, y: target.y },
@@ -107,6 +127,11 @@ test("the finite room seeds exact anchors, local clue messages and the lobby ret
     assert.ok(target.label);
     assert.match(target.message ?? "", /^.+[.!?]$/u);
     assert.doesNotMatch(target.message ?? "", /\p{Script=Han}/u);
+  }
+  for (const [id, , , label, message] of bathroomClues) {
+    const fixture = room.entities.find((e) => e.id === id)!;
+    assert.equal(fixture.label, label);
+    assert.equal(fixture.message, message);
   }
   assert.equal(
     room.entities.find((e) => e.id === "guest-room-bed")?.message,
@@ -156,4 +181,6 @@ test("all nine room fixtures resolve one reviewed-scope Mandarin word and linked
     locatePointRelease(release, "zh-Hans-CN", roomId, "leave-guest-room"),
     [],
   );
+  for (const [id] of bathroomClues)
+    assert.deepEqual(locatePointRelease(release, "zh-Hans-CN", roomId, id), []);
 });
