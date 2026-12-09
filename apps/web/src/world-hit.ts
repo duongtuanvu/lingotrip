@@ -61,8 +61,10 @@ export function spriteBodyOpaque(sprite: Phaser.GameObjects.Image, at: Point) {
   const bounds = sprite.getBounds();
   if (bounds.width <= 0 || bounds.height <= 0) return false;
   const frame = sprite.frame;
-  const x = Math.floor(((at.x - bounds.x) / bounds.width) * frame.realWidth);
-  const y = Math.floor(((at.y - bounds.y) / bounds.height) * frame.realHeight);
+  const sx = Math.floor(((at.x - bounds.x) / bounds.width) * frame.realWidth);
+  const sy = Math.floor(((at.y - bounds.y) / bounds.height) * frame.realHeight);
+  const x = sprite.flipX ? frame.realWidth - 1 - sx : sx;
+  const y = sprite.flipY ? frame.realHeight - 1 - sy : sy;
   const alpha = sprite.scene.textures.getPixelAlpha(
     x,
     y,
