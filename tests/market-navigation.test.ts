@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  layeredMarketEventPoint,
   marketNavigation,
   recoverMarketPosition,
 } from "../apps/web/src/market-navigation.ts";
@@ -95,4 +96,23 @@ test("legacy save position is recovered without touching world IDs, and the dyna
     canStand(entities.collisionSurface(), { x: 6.7, y: 9.9 }),
     false,
   );
+});
+
+test("legacy event anchors adapt onto reachable layered aisles without mutating the saved points", () => {
+  const samples = [
+    ["dyn:market-dropped-slip", { x: 9.25, y: 6.25 }],
+    ["dyn:restock-sample-basket", { x: 11.75, y: 10.75 }],
+    ["dyn:market-label-parcel", { x: 11.75, y: 10.75 }],
+    ["dyn:market-label-parcel", { x: 4.75, y: 10.75 }],
+  ] as const;
+  for (const [id, old] of samples) {
+    const snapshot = { ...old };
+    const adapted = layeredMarketEventPoint(id, old);
+    assert.notDeepEqual(adapted, old);
+    assert.deepEqual(old, snapshot);
+    assert.ok(canStand(market, adapted));
+    reach(market.spawn, adapted);
+  }
+  const other = { x: 9.25, y: 6.25 };
+  assert.equal(layeredMarketEventPoint("dyn:other-event", other), other);
 });

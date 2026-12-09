@@ -24,3 +24,7 @@
 - UX05-B01: verify the live layered market's inventory and quest mechanics independently from legacy renderer coverage. See [evidence matrix](../phases/ux05/ACCEPTANCE.md). Market stays opt-in.
 - UX05-B01 [PR #79](https://github.com/duongtuanvu/lingotrip/pull/79) merged at `1b478f7fa75b705a7c873f8686cf43bc56639771`: four actual layered Chromium cases passed and 138 unit tests passed. Runtime unchanged.
 - UX05-B02: layered weighing and seeded order verification covers the running game, not only static anchors.
+- UX05-B02 [PR #80](https://github.com/duongtuanvu/lingotrip/pull/80) merged at `530825a1fe6a41654be58c56b33047bde4b060de`: four real weighing/packing browser cases, typecheck, lint and format passed. Runtime unchanged.
+- UX05-B03: verify all three existing market event chains in the layered renderer with actual player interactions.
+- UX05-B02 [PR #80](https://github.com/duongtuanvu/lingotrip/pull/80) merged at `530825a1fe6a41654be58c56b33047bde4b060de`: four real browser cases covering reweighing and two seeded orders passed. Runtime unchanged.
+- UX05-B03: repaired three event actor placements that overlapped furniture or the market attendant in the layered layout; all three full chains rechecked.

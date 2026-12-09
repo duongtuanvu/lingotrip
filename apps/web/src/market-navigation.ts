@@ -69,3 +69,18 @@ export function recoverMarketPosition(world: World, point: Point): Point {
   }
   return { ...world.spawn };
 }
+
+/** Project legacy event anchors onto the authored layered layout. The event
+ * engine keeps its original journal positions; only runtime actor placement
+ * is adapted, including replay after a reload. */
+export function layeredMarketEventPoint(id: string, at: Point): Point {
+  if (id === "dyn:market-dropped-slip" && at.x === 9.25 && at.y === 6.25)
+    return { x: 9.25, y: 7.25 };
+  if (id === "dyn:market-label-parcel" && at.x === 4.75 && at.y === 10.75)
+    return { x: 3.75, y: 10.75 };
+  if (at.x === 11.75 && at.y === 10.75) {
+    if (id === "dyn:market-label-parcel") return { x: 11.25, y: 11.25 };
+    if (id === "dyn:restock-sample-basket") return { x: 11.25, y: 10.75 };
+  }
+  return at;
+}

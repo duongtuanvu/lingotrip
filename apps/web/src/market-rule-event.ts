@@ -1,3 +1,4 @@
+import type { Point } from "../../../packages/core/world.ts";
 import followups from "../../../content/events/beijing/market-followups.json" with { type: "json" };
 import { marketEventQuestions } from "../../../packages/language/market-event-questions.ts";
 import droppedSlip from "../../../content/events/beijing/market-dropped-slip.json" with { type: "json" };
@@ -35,6 +36,7 @@ type Content = {
   hints?: Record<string, string | undefined>;
 };
 type Grant = (item: string, count: number, effectId: string) => boolean;
+type Place = (id: string, point: Point) => Point;
 type Run = ReturnType<typeof worldEventRun>;
 
 function program(
@@ -47,6 +49,7 @@ function program(
   key: string,
   grant: Grant | undefined,
   knownFlags: ReadonlySet<string>,
+  place?: Place,
 ) {
   let run: Run | undefined;
   let tick = 0;
@@ -75,6 +78,7 @@ function program(
           (Boolean(registry.get(row.id)) ||
             registry.spawn({
               ...row,
+              ...(place?.(row.id, row) ?? {}),
               label: notes.get(row.id)?.label ?? content.note.label,
               visible: true,
               interactive: true,
@@ -86,7 +90,10 @@ function program(
         registry.despawn(action.actor);
         return true;
       case "move":
-        return registry.move(action.actor, action.at);
+        return registry.move(
+          action.actor,
+          place?.(action.actor, action.at) ?? action.at,
+        );
       case "grant-item":
         return grant?.(action.item, action.count, effectId) === true;
       case "cleanup":
@@ -282,6 +289,7 @@ export function createMarketRuleEvent(
   registry: RuntimeEntities,
   storage?: Save,
   grant?: Grant,
+  place?: Place,
 ) {
   const restoredFlags = new Set<string>();
   const programs = [
@@ -331,6 +339,7 @@ export function createMarketRuleEvent(
       key,
       grant,
       restoredFlags,
+      place,
     );
     if (restored.completed()) restoredFlags.add(plan.id + "-done");
     return [restored];
