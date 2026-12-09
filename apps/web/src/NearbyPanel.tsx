@@ -8,8 +8,8 @@ import {
 import { normalizeWordSearch } from "../../../packages/language/search.ts";
 
 const groups = [
-  ["object", "Điểm khám phá"],
   ["npc", "Nhân vật"],
+  ["object", "Điểm khám phá"],
   ["portal", "Lối sang khu khác"],
 ] as const;
 
@@ -37,7 +37,11 @@ export function NearbyPanel({
     .filter(
       (entity) => entity.label && groups.some(([kind]) => kind === entity.kind),
     )
-    .sort((a, b) => distance(a, position) - distance(b, position));
+    .sort(
+      (a, b) =>
+        Number(b.id === questNpcId) - Number(a.id === questNpcId) ||
+        distance(a, position) - distance(b, position),
+    );
   const matching = targets.filter(({ label, role }) =>
     normalizeWordSearch([label, role].filter(Boolean).join(" ")).includes(
       normalized,
@@ -84,6 +88,12 @@ export function NearbyPanel({
                     ? worldById.get(entity.target)?.title
                     : undefined;
                 const subtitle = entity.role || destination;
+                const action =
+                  kind === "npc"
+                    ? "Nói chuyện"
+                    : kind === "portal"
+                      ? "Đi qua"
+                      : "Xem";
                 return (
                   <li key={entity.id}>
                     <button
@@ -105,7 +115,10 @@ export function NearbyPanel({
                           </span>
                         )}
                       </span>
-                      {arrow}
+                      <span className="nearby-action" aria-hidden="true">
+                        {action}
+                        {arrow}
+                      </span>
                     </button>
                   </li>
                 );

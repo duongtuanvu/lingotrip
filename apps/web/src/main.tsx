@@ -138,6 +138,7 @@ function ClayPortrait({
 
 function Icon({ name, size = 19 }: { name: string; size?: number }) {
   const paths: Record<string, string> = {
+    chat: "M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 6v2h10v-2H7Z",
     compass: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20Zm4 6-2 6-6 2 2-6 6-2Z",
     profile:
       "M20 21H4v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2ZM12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8Z",
@@ -869,7 +870,7 @@ function App({
           <button
             type="button"
             className="explore-btn"
-            title="Tương tác gần đây"
+            title="Tương tác quanh đây"
             aria-label="Tương tác quanh đây"
             disabled={!ready}
             onClick={() => {
@@ -878,7 +879,7 @@ function App({
             }}
           >
             <Icon name="compass" />
-            <span>Khám phá</span>
+            <span>Tương tác</span>
           </button>
         </div>
         {notice && (
@@ -897,15 +898,31 @@ function App({
               onClick={() => interact(nearbyEntity)}
             >
               <Icon
-                name={nearbyEntity.kind === "portal" ? "arrow" : "compass"}
-                size={15}
+                name={
+                  nearbyEntity.kind === "npc"
+                    ? "chat"
+                    : nearbyEntity.kind === "portal"
+                      ? "arrow"
+                      : "compass"
+                }
+                size={18}
               />
-              <span>Gần bạn: {nearbyEntity.label}</span>
+              <span className="quick-action-copy">
+                <strong>
+                  {nearbyEntity.kind === "npc"
+                    ? "Nói chuyện"
+                    : nearbyEntity.kind === "portal"
+                      ? "Đi qua"
+                      : "Xem điểm này"}
+                </strong>
+                <span>{nearbyEntity.label}</span>
+              </span>
+              <Icon name="arrow" size={16} />
             </button>
           ) : (
             <>
               <span className="touch-tip">
-                Chạm sàn để đi · Chạm người hoặc đồ vật để mở
+                Chạm sàn để đi. Chạm nhân vật hoặc đồ vật để tương tác.
               </span>
               <span className="mouse-tip">
                 <kbd>WASD</kbd> / bấm sàn để đi · <kbd>E</kbd> mở điểm gần nhất
