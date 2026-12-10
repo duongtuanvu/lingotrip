@@ -8,6 +8,7 @@ import { workplaceRoom } from "./workplace-room.ts";
 
 import { annexEntry, apartmentAnnex } from "./apartment-annex.ts";
 
+import { parkRoom } from "./park-room.ts";
 import { metroRoom } from "./metro-room.ts";
 
 export type StyleId = "cozy" | "premium" | "urban";
@@ -54,7 +55,8 @@ export type RoomId =
   | "workplace"
   | "store"
   | "annex"
-  | "metro";
+  | "metro"
+  | "park";
 export type Prop = {
   id: string;
   label: string;
@@ -106,6 +108,7 @@ export type Room = {
   dividers?: readonly NavigationRect[];
 };
 export const rooms: Record<RoomId, Room> = {
+  park: parkRoom,
   metro: metroRoom,
   street: {
     id: "street",

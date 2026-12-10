@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "packId": "park-modern-trial-v1",
+  "budgetBytes": 65000,
+  "assets": [
+    {
+      "id": "park-slat-bench",
+      "texture": "textures/park-slat-bench.webp",
+      "bytes": 14806,
+      "sha256": "394f4138cc49faf37073ebf8acb7183ac8855548d9312cc912e004071b9b28a0",
+      "frame": {
+        "width": 384,
+        "height": 384
+      },
+      "anchor": {
+        "x": 192.0,
+        "y": 255.6191
+      },
+      "collisionFootprint": {
+        "x": -0.955,
+        "y": -0.32,
+        "width": 1.91,
+        "depth": 0.656
+      },
+      "interactionFootprint": {
+        "x": -0.36,
+        "y": 0.83,
+        "width": 0.72,
+        "depth": 0.35
+      },
+      "provenance": {
+        "kind": "original",
+        "credit": "Original LingoTrip local Blender modern urban park trial",
+        "license": "Original project asset; internal preview scope",
+        "source": "Local Blender; no external operator branding, textures or font",
+        "version": "park-local-v1"
+      }
+    },
+    {
+      "id": "park-flowering-planter",
+      "texture": "textures/park-flowering-planter.webp",
+      "bytes": 13366,
+      "sha256": "a0bfc4aee6d002faf2d9e52045f974b87f3f1bd41bc09f308d97637a041a1f2b",
+      "frame": {
+        "width": 384,
+        "height": 384
+      },
+      "anchor": {
+        "x": 192.0,
+        "y": 257.477
+      },
+      "collisionFootprint": {
+        "x": -0.77,
+        "y": -0.405,
+        "width": 1.54,
+        "depth": 0.81
+      },
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "Original LingoTrip local Blender modern urban park trial",
+        "license": "Original project asset; internal preview scope",
+        "source": "Local Blender; no external operator branding, textures or font",
+        "version": "park-local-v1"
+      }
+    },
+    {
+      "id": "park-courtyard-tree",
+      "texture": "textures/park-courtyard-tree.webp",
+      "bytes": 8416,
+      "sha256": "475d9725f76af5ad9d53d615026952bd35a4e08d4295002a53952a0e339bff4a",
+      "frame": {
+        "width": 384,
+        "height": 384
+      },
+      "anchor": {
+        "x": 192.0,
+        "y": 338.7149
+      },
+      "collisionFootprint": {
+        "x": -0.615,
+        "y": -0.615,
+        "width": 1.23,
+        "depth": 1.23
+      },
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "Original LingoTrip local Blender modern urban park trial",
+        "license": "Original project asset; internal preview scope",
+        "source": "Local Blender; no external operator branding, textures or font",
+        "version": "park-local-v1"
+      }
+    },
+    {
+      "id": "park-path-light",
+      "texture": "textures/park-path-light.webp",
+      "bytes": 4688,
+      "sha256": "4a822b81d0e7676d705f13c76cfb5e750c4f79291e823a8915f72967b4e7e991",
+      "frame": {
+        "width": 384,
+        "height": 384
+      },
+      "anchor": {
+        "x": 192.0,
+        "y": 321.1936
+      },
+      "collisionFootprint": {
+        "x": -0.19,
+        "y": -0.19,
+        "width": 0.38,
+        "depth": 0.38
+      },
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "Original LingoTrip local Blender modern urban park trial",
+        "license": "Original project asset; internal preview scope",
+        "source": "Local Blender; no external operator branding, textures or font",
+        "version": "park-local-v1"
+      }
+    }
+  ]
+}

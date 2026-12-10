@@ -84,6 +84,7 @@ import {
   drawAnnexPortal,
 } from "./apartment-annex-art.ts";
 
+import { drawParkFloor, drawParkShell } from "./park-art.ts";
 import { drawMetroFloor, drawMetroShell } from "./metro-art.ts";
 import { platformSprites } from "./metro-room.ts";
 
@@ -95,6 +96,8 @@ const streetMotionControl = document.querySelector<HTMLElement>(
   "#street-motion-control",
 )!;
 const worldHost = document.querySelector<HTMLDivElement>("#world")!;
+const parkExperiment =
+  new URLSearchParams(location.search).get("park-study") === "1";
 const metroExperiment =
   new URLSearchParams(location.search).get("metro-study") === "1";
 const sofaExperiment =
@@ -134,13 +137,20 @@ const artStatus = document.querySelector<HTMLElement>("#art-status")!;
 const actions = document.querySelector<HTMLDivElement>("#object-actions")!;
 
 for (const room of Object.values(rooms))
-  if (room.id !== "metro" || metroExperiment)
+  if (
+    (room.id !== "metro" || metroExperiment) &&
+    (room.id !== "park" || parkExperiment)
+  )
     roomControl.add(new Option(room.label, room.id));
 for (const [id, palette] of Object.entries(palettes))
   styleControl.add(new Option(palette.label, id));
 
-let roomId: RoomId = metroExperiment ? "metro" : "street";
-let styleId: StyleId = metroExperiment ? "premium" : "cozy";
+let roomId: RoomId = parkExperiment
+  ? "park"
+  : metroExperiment
+    ? "metro"
+    : "street";
+let styleId: StyleId = parkExperiment || metroExperiment ? "premium" : "cozy";
 let position: Point = { ...rooms[roomId].spawn };
 roomControl.value = roomId;
 styleControl.value = styleId;
@@ -311,6 +321,10 @@ class LabScene extends Phaser.Scene {
       for (const [id, asset] of queuePreviewPack(this, "sofa-study"))
         this.textureAssets.set(id, asset);
     }
+    if (roomId === "park") {
+      for (const [id, asset] of queuePreviewPack(this, "park"))
+        this.textureAssets.set(id, asset);
+    }
     if (roomId === "metro") {
       for (const [id, asset] of queuePreviewPack(this, "metro"))
         this.textureAssets.set(id, asset);
@@ -408,6 +422,9 @@ class LabScene extends Phaser.Scene {
         rooms.annex,
         this.palette,
       );
+    } else if (roomId === "park") {
+      drawParkFloor(floor, this.palette);
+      drawParkShell(this.add.graphics().setDepth(-95));
     } else if (roomId === "metro") {
       drawMetroFloor(floor, rooms.metro, this.palette);
       drawMetroShell(this.add.graphics().setDepth(-95), this.palette);
@@ -608,17 +625,19 @@ class LabScene extends Phaser.Scene {
     });
 
     artStatus.textContent =
-      roomId === "metro"
-        ? "Bạn có thể xem máy bán vé, đi vòng qua cổng đang đóng và đến gần dải gờ nổi. Ga thử nghiệm không bán vé hoặc đón tàu."
-        : roomId === "annex"
-          ? "Khu căn hộ dùng bốn vật dụng có mô hình riêng. Đây là bố cục xem thử."
-          : roomId === "store"
-            ? "Cửa hàng chỉ thử bố cục, lối đi và điểm tương tác; chưa có mua bán."
-            : roomId === "cafe"
-              ? "Nội thất dùng hình vẽ thử nghiệm và tài nguyên mẫu để kiểm tra lối đi; chưa duyệt đồ họa."
-              : this.textureAssets.size > 0
-                ? "Đang dùng các tài nguyên đã đóng gói cục bộ. Vật thể chưa có tài nguyên dùng khối thử; chưa duyệt art."
-                : "Tài nguyên khối mẫu chỉ dành cho kiểm tra kỹ thuật.";
+      roomId === "park"
+        ? "Hãy đi theo lối lát đá quanh bồn cây để khám phá ghế dài, bồn hoa và đèn đọc sách."
+        : roomId === "metro"
+          ? "Bạn có thể xem máy bán vé, đi vòng qua cổng đang đóng và đến gần dải gờ nổi. Ga thử nghiệm không bán vé hoặc đón tàu."
+          : roomId === "annex"
+            ? "Khu căn hộ dùng bốn vật dụng có mô hình riêng. Đây là bố cục xem thử."
+            : roomId === "store"
+              ? "Cửa hàng chỉ thử bố cục, lối đi và điểm tương tác; chưa có mua bán."
+              : roomId === "cafe"
+                ? "Nội thất dùng hình vẽ thử nghiệm và tài nguyên mẫu để kiểm tra lối đi; chưa duyệt đồ họa."
+                : this.textureAssets.size > 0
+                  ? "Đang dùng các tài nguyên đã đóng gói cục bộ. Vật thể chưa có tài nguyên dùng khối thử; chưa duyệt art."
+                  : "Tài nguyên khối mẫu chỉ dành cho kiểm tra kỹ thuật.";
     worldHost.dataset.renderedAssets = [
       ...(this.actorSprite ? [this.actorSprite.asset.id] : []),
       ...this.renderedProps,
@@ -627,19 +646,21 @@ class LabScene extends Phaser.Scene {
       performance.mark("visual-lab:ready");
     worldHost.dataset.room = roomId;
     worldHost.dataset.floorplan =
-      roomId === "metro"
-        ? "metro-station-art-v1"
-        : roomId === "apartment"
-          ? "apartment-cutaway-v2"
-          : roomId === "annex"
-            ? "apartment-annex-v1"
-            : roomId === "workplace"
-              ? "workplace-logistics-v1"
-              : roomId === "cafe"
-                ? "cafe-shop-floorplan-v1"
-                : roomId === "store"
-                  ? "store-aisle-floorplan-v1"
-                  : "street-sidewalk-v2";
+      roomId === "park"
+        ? "park-courtyard-art-v1"
+        : roomId === "metro"
+          ? "metro-station-art-v1"
+          : roomId === "apartment"
+            ? "apartment-cutaway-v2"
+            : roomId === "annex"
+              ? "apartment-annex-v1"
+              : roomId === "workplace"
+                ? "workplace-logistics-v1"
+                : roomId === "cafe"
+                  ? "cafe-shop-floorplan-v1"
+                  : roomId === "store"
+                    ? "store-aisle-floorplan-v1"
+                    : "street-sidewalk-v2";
     worldHost.dataset.style = styleId;
     this.initialized = true;
     worldHost.dataset.ready = "true";
