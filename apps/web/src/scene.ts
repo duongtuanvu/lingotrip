@@ -434,12 +434,21 @@ import {
   moveBeihaiWalker,
 } from "./life-beihai-weekend-motion.ts";
 
+type MarketFoodScene = {
+  world: World;
+  player: Point;
+  actors: (Point & { id: string; kind: string; visible: boolean })[];
+  navigating: boolean;
+  approach?: Point;
+};
+
 type BeihaiPresence = { player: Point; actor: Point };
 
 type Hooks = {
   experience: ExperienceId;
   isolatedWalk?: boolean;
   lifeAmbientPreview?: boolean;
+  lifeMarketFoodPreview?: boolean;
   lifeBeihaiReady?: () => void;
   lifeRainCardReady?: (ready: boolean) => void;
   lifeStationDeparture?: (view: LifeStationDeparture | undefined) => void;
@@ -502,6 +511,7 @@ type SceneWithHooks = Phaser.Scene & {
   refreshPlaceHours: () => void;
   refreshStationDemo: () => void;
   getMarketUrgentPoint: () => Point | undefined;
+  getMarketFoodScene: (id: string) => MarketFoodScene | undefined;
   setMarketUrgentTag: (mode?: "active" | "ready") => void;
   getTransitPresence: () =>
     | { board: boolean; agent: boolean; layered: boolean }
@@ -681,6 +691,45 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
     >();
     private publishedHours?: LifePlaceHoursView;
+    private foodSunSprites: Phaser.GameObjects.Image[] = [];
+    private foodMarketReady = false;
+
+    getMarketFoodScene(id: string): MarketFoodScene | undefined {
+      if (
+        !hooks.lifeMarketFoodPreview ||
+        !this.foodMarketReady ||
+        this.world.id !== "market" ||
+        !this.layered ||
+        document.hidden
+      )
+        return;
+      const sun = this.world.entities.find(({ id }) => id === "sun");
+      const approach = this.world.navigation?.approaches[id];
+      return {
+        world: this.world,
+        player: { ...this.point },
+        actors: sun
+          ? this.foodSunSprites.map((sprite) => ({
+              id: sun.id,
+              kind: sun.kind,
+              x: sun.x,
+              y: sun.y,
+              visible: sprite.active && sprite.visible,
+            }))
+          : [],
+        approach: approach ? { ...approach } : undefined,
+        navigating:
+          !!this.target ||
+          this.path.length > 0 ||
+          Object.entries(this.controls ?? {}).some(
+            ([key, button]) =>
+              ["W", "A", "S", "D", "UP", "DOWN", "LEFT", "RIGHT"].includes(
+                key.toUpperCase(),
+              ) && button.isDown,
+          ),
+      };
+    }
+
     private marketUrgentParcel?: ReturnType<typeof createLogisticsParcel>;
     private marketUrgentMode?: "active" | "ready";
 
@@ -2920,6 +2969,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.officeWork = undefined;
       delete this.game.canvas.dataset.lifeOfficeWorkPose;
       this.factoryNpc = undefined;
+      this.foodSunSprites = [];
+      this.foodMarketReady = false;
       this.rainActor = undefined;
       this.resetBeihaiWalker();
       delete this.game.canvas.dataset.lifeRainActorPosition;
@@ -3661,6 +3712,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const sprite =
           built ??
           this.add.image(p.x, p.y - fixtureHeight, cityLook).setDepth(p.y);
+        if (
+          hooks.lifeMarketFoodPreview &&
+          map.id === "market" &&
+          entity.id === "sun" &&
+          entity.kind === "npc"
+        )
+          this.foodSunSprites.push(sprite);
         if (!built)
           applyClay(
             sprite,
@@ -4362,6 +4420,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.officeWork = undefined;
         delete this.game.canvas.dataset.lifeOfficeWorkPose;
         this.factoryNpc = undefined;
+        this.foodSunSprites = [];
+        this.foodMarketReady = false;
         this.rainActor = undefined;
         this.resetBeihaiWalker();
         this.marketUrgentParcel = undefined;
@@ -4575,6 +4635,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const e = this.nearest();
         if (e) this.interact(e.id);
       });
+      this.foodMarketReady = this.world.id === "market" && this.layered;
       hooks.ready(this.marketLayout ? this.point : undefined);
     }
     private addScenery() {
@@ -5512,6 +5573,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       scene?.updateFactoryDuty();
     },
     getMarketUrgentPoint: () => scene?.getMarketUrgentPoint(),
+    getMarketFoodScene: (id: string) => scene?.getMarketFoodScene(id),
     setMarketUrgentTag: (mode?: "active" | "ready") =>
       scene?.setMarketUrgentTag(mode),
     getTransitPresence: () => scene?.getTransitPresence(),

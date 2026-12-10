@@ -107,7 +107,42 @@ import {
   LifeWaterCheckout,
   type LifeWaterCheckoutStatus,
 } from "./LifeWaterCheckout.tsx";
-import { loadLifeWallet, writeLifeWallet } from "./life-wallet-storage.ts";
+import {
+  loadLifeWallet,
+  writeLifeWallet,
+  type LifeFoodPaymentPresence,
+} from "./life-wallet-storage.ts";
+import { LifeMarketFoodPanel } from "./LifeMarketFoodPanel.tsx";
+import {
+  atLifeMarketFoodStation,
+  advanceLifeMarketFoodCart,
+  emptyLifeMarketFoodCart,
+  quoteLifeMarketFoodCart,
+  type LifeMarketFoodCart,
+} from "./life-market-food-cart.ts";
+import type { LifeFoodBasketQuote } from "../../../packages/core/life-food-basket.ts";
+import {
+  readLifeFoodReceipt,
+  type LifeFoodReceipt,
+} from "../../../packages/core/life-food-purchase.ts";
+
+type MarketFoodTarget =
+  | "fruit-crate"
+  | "market-scale"
+  | "packing-station"
+  | "sun";
+const marketFoodTargets = new Set<string>([
+  "fruit-crate",
+  "market-scale",
+  "packing-station",
+  "sun",
+]);
+type MarketFoodOptions = {
+  at: MarketFoodTarget;
+  cart: LifeMarketFoodCart;
+  quote?: LifeFoodBasketQuote;
+  receipt?: LifeFoodReceipt;
+};
 import {
   getLifeWaterQuote,
   readLifeWaterReceipt,
@@ -486,6 +521,36 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [character] = useState(() => loadLifeCharacter(destination, storage));
   const host = useRef<HTMLDivElement>(null);
   const previewEpoch = useRef(0);
+  const marketFoodPreview =
+    destination === "china" &&
+    new URLSearchParams(window.location.search).get("life-market-food") ===
+      "preview";
+  const [foodPanel, setFoodPanel] = useState<MarketFoodOptions>();
+  const [foodPending, setFoodPending] = useState(false);
+  const [foodError, setFoodError] = useState("");
+  const foodRegion = useRef<HTMLDivElement>(null);
+  const revealFood = useRef(false);
+  useEffect(() => {
+    if (foodPanel && revealFood.current && foodRegion.current) {
+      revealFood.current = false;
+      foodRegion.current.focus({ preventScroll: true });
+      foodRegion.current.scrollIntoView({ block: "nearest" });
+    }
+  }, [foodPanel]);
+  const foodAction = useRef<
+    | ((
+        action:
+          | "select"
+          | "weigh"
+          | "pack"
+          | "pay"
+          | "cancel"
+          | "close"
+          | "logistics",
+        quantity?: number,
+      ) => void)
+    | undefined
+  >(undefined);
   const [stationDeparture, setStationDeparture] =
     useState<LifeStationDeparture>();
   const [placeHours, setPlaceHours] = useState<LifePlaceHoursDisplay>();
@@ -910,6 +975,222 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       position: initial.position,
     };
     const experience = lifeDestinations[destination].experience;
+    let foodCart = emptyLifeMarketFoodCart();
+    let foodAt: MarketFoodTarget | undefined;
+    let foodQuote: LifeFoodBasketQuote | undefined;
+    let foodReceipt: LifeFoodReceipt | undefined;
+    let foodEpoch = 0;
+    let committingFood = false;
+    const foodScope = { destination: "china", world: "market" } as const;
+    const foodContext = { mode: "life", ...foodScope } as const;
+    function liveFood(target: MarketFoodTarget) {
+      if (
+        !active ||
+        walk.readOnly ||
+        !marketFoodPreview ||
+        current.world !== "market" ||
+        trainingLock.current ||
+        overheardBlocked.current
+      )
+        return;
+      const scene = currentGame?.getMarketFoodScene(target);
+      if (!scene) return;
+      return {
+        ...scene,
+        mode: "life" as const,
+        destination: "china" as const,
+        active: true,
+        layered: true,
+        target,
+      };
+    }
+    function showFood() {
+      if (foodAt)
+        setFoodPanel({
+          at: foodAt,
+          cart: foodCart,
+          quote: foodQuote,
+          receipt: foodReceipt,
+        });
+    }
+    function closeFood(reset = false) {
+      foodEpoch++;
+      foodAt = undefined;
+      foodQuote = undefined;
+      foodReceipt = undefined;
+      revealFood.current = false;
+      if (reset) foodCart = emptyLifeMarketFoodCart();
+      setFoodPanel(undefined);
+      setFoodPending(false);
+      setFoodError("");
+    }
+    function lastFoodReceipt() {
+      const wallet = loadLifeWallet(foodScope, storage);
+      if (wallet.state !== "saved") return;
+      for (let i = wallet.inventory.wallet.length - 1; i >= 0; i--) {
+        const id = wallet.inventory.wallet[i].id;
+        if (!id.startsWith("j01-food-v1-")) continue;
+        const receipt = readLifeFoodReceipt(foodContext, wallet.inventory, id);
+        if (receipt) return receipt;
+      }
+    }
+    function openMarketWork(at: "sun" | "market-scale" | "packing-station") {
+      if (c.role !== "logistics" || current.world !== logisticsTargets.world)
+        return;
+      if (
+        at === logisticsDestinationTargets.manager ||
+        at === logisticsDestinationTargets.bench
+      ) {
+        const progress = inspectLogisticsDestination(
+          { destination, world: current.world, role: c.role },
+          storage,
+        );
+        setDestinationOffer(
+          progress.state === "offered" || progress.state === "active",
+        );
+      }
+      setLogisticsPanel((prev) => ({
+        at,
+        revision: (prev?.revision ?? 0) + 1,
+      }));
+    }
+    function openFood(target: MarketFoodTarget) {
+      if (committingFood) return false;
+      const view = liveFood(target);
+      if (!atLifeMarketFoodStation(view, target)) return false;
+      const receipt =
+        target === "sun" && foodCart.state === "empty"
+          ? lastFoodReceipt()
+          : undefined;
+      if (target !== "fruit-crate" && foodCart.state === "empty" && !receipt)
+        return false;
+      foodEpoch++;
+      foodAt = target;
+      foodReceipt = receipt;
+      foodQuote = undefined;
+      revealFood.current = true;
+      setFoodError("");
+      setLogisticsPanel(undefined);
+      setDestinationPanel(undefined);
+      setDestinationOffer(false);
+      closeUrgentPanel.current?.();
+      if (target === "sun" && foodCart.state === "packed") {
+        const wallet = loadLifeWallet(foodScope, storage);
+        if (wallet.state === "saved")
+          foodQuote = quoteLifeMarketFoodCart(foodCart, wallet.revision, view);
+        if (!foodQuote)
+          setFoodError("Bạn hãy mở Ví Life để kiểm tra số dư trước khi mua.");
+      }
+      showFood();
+      return true;
+    }
+    foodAction.current = async (action, quantity) => {
+      const target = foodAt;
+      if (!target || committingFood) return;
+      if (action === "close") {
+        closeFood();
+        return;
+      }
+      if (action === "cancel") {
+        closeFood(true);
+        return;
+      }
+      const view = liveFood(target);
+      if (!atLifeMarketFoodStation(view, target)) {
+        setFoodError("Bạn hãy đến đúng điểm tương tác rồi thử lại.");
+        return;
+      }
+      if (action === "logistics" && target !== "fruit-crate") {
+        closeFood();
+        if (
+          previewClock &&
+          (target === "sun" || target === "packing-station")
+        ) {
+          urgentAt = target;
+          revealUrgent.current = true;
+          setUrgentError("");
+          setUrgentWrong(false);
+          refreshUrgent();
+        }
+        openMarketWork(target);
+        return;
+      }
+      if (action === "select" || action === "weigh" || action === "pack") {
+        const next = advanceLifeMarketFoodCart(
+          foodCart,
+          action === "select"
+            ? { type: "select", quantity: quantity ?? 0 }
+            : { type: action },
+          view,
+        );
+        if (next === foodCart) return;
+        foodCart = next;
+        foodQuote = undefined;
+        showFood();
+        return;
+      }
+      if (
+        action !== "pay" ||
+        target !== "sun" ||
+        foodCart.state !== "packed" ||
+        !foodQuote
+      )
+        return;
+      const quote = foodQuote;
+      const epoch = foodEpoch;
+      committingFood = true;
+      setFoodPending(true);
+      setFoodError("");
+      function getPaymentPresence(): LifeFoodPaymentPresence | undefined {
+        if (epoch !== foodEpoch || foodAt !== "sun") return;
+        const state = liveFood("sun");
+        if (!state) return;
+        return { ...state, world: "market", sceneEpoch: foodEpoch };
+      }
+      try {
+        const result = await writeLifeWallet(
+          foodScope,
+          {
+            kind: "purchase-food",
+            quote,
+            sceneEpoch: epoch,
+            getPresence: getPaymentPresence,
+          },
+          storage,
+          navigator.locks,
+        );
+        if (!active || epoch !== foodEpoch) return;
+        const receipt =
+          result.state === "saved"
+            ? readLifeFoodReceipt(foodContext, result.inventory, quote.orderId)
+            : undefined;
+        if (receipt) {
+          foodCart = emptyLifeMarketFoodCart();
+          foodQuote = undefined;
+          foodReceipt = receipt;
+          setWalletRevision((n) => n + 1);
+          showFood();
+        } else if (result.state === "rejected" && result.reason === "balance") {
+          setFoodError("Ví Life không đủ tiền. Bạn chưa bị trừ tiền.");
+        } else if (
+          result.state === "rejected" &&
+          result.reason === "out-of-stock"
+        ) {
+          setFoodError(
+            "Quầy không còn đủ số quả chuối bạn chọn. Bạn chưa bị trừ tiền.",
+          );
+        } else {
+          foodQuote = undefined;
+          setFoodError(
+            "Chưa xác nhận được. Bạn hãy gặp Tôn Mỹ để kiểm tra lại giá và số dư.",
+          );
+          showFood();
+        }
+      } finally {
+        committingFood = false;
+        if (active && epoch === foodEpoch) setFoodPending(false);
+      }
+    };
     let beihaiAt:
       | typeof beihaiWeekend.npc
       | typeof beihaiWeekend.lookout
@@ -1392,6 +1673,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           experience,
           isolatedWalk: true,
           lifeAmbientPreview: previewClock,
+          lifeMarketFoodPreview: marketFoodPreview && !walk.readOnly,
           lifeBeihaiReady: refreshBeihai,
           lifeRainCardReady: (ready) => {
             if (!active) return;
@@ -1446,6 +1728,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             current.position = p;
             favorPosition.current = { ...p, world: current.world };
             showPosition();
+            if (foodAt && !committingFood) {
+              const a = currentGame?.getMarketFoodScene(foodAt)?.approach;
+              if (!a || Math.hypot(a.x - p.x, a.y - p.y) > 0.48) closeFood();
+            }
             if (beihaiAt === beihaiWeekend.lookout) refreshBeihai();
             if (
               beihaiAt === beihaiWeekend.npc &&
@@ -1478,6 +1764,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             if (!lifeWorldById(destination, world)) return;
             previewEpoch.current++;
             closeBeihaiPanel.current?.();
+            closeFood(true);
             closeUrgentPanel.current?.();
             currentGame?.setMarketUrgentTag(undefined);
             waterDraft.current = undefined;
@@ -1531,6 +1818,14 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               }
             }
             if (beihaiAt) closeBeihaiPanel.current?.();
+            if (
+              marketFoodTargets.has(entity.id) &&
+              openFood(entity.id as MarketFoodTarget)
+            ) {
+              setHint(entity.label ?? entity.id);
+              return;
+            }
+            if (foodAt) closeFood();
             if (
               previewClock &&
               current.world === marketUrgent.world &&
@@ -1924,6 +2219,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       });
     return () => {
       active = false;
+      foodAction.current = undefined;
       beihaiAction.current = undefined;
       closeBeihaiPanel.current = undefined;
       rainCardAction.current = undefined;
@@ -1947,6 +2243,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     syncParcel,
     syncQuarantine,
     previewClock,
+    marketFoodPreview,
   ]);
 
   if (character.state !== "saved")
@@ -2123,6 +2420,37 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             error={urgentError}
             onIntent={(intent) => urgentAction.current?.(intent)}
             onClose={() => closeUrgentPanel.current?.()}
+          />
+        </div>
+      )}
+      {zone === "market" && foodPanel && (
+        <div ref={foodRegion} tabIndex={-1}>
+          <LifeMarketFoodPanel
+            at={foodPanel.at}
+            stage={foodPanel.cart.state}
+            quantity={
+              "quantity" in foodPanel.cart ? foodPanel.cart.quantity : undefined
+            }
+            weightGrams={
+              "weightGrams" in foodPanel.cart
+                ? foodPanel.cart.weightGrams
+                : undefined
+            }
+            quote={foodPanel.quote}
+            receipt={foodPanel.receipt}
+            pending={foodPending}
+            error={foodError}
+            onAdd={(quantity) => foodAction.current?.("select", quantity)}
+            onWeigh={() => foodAction.current?.("weigh")}
+            onPack={() => foodAction.current?.("pack")}
+            onPay={() => foodAction.current?.("pay")}
+            onAbandon={() => foodAction.current?.("cancel")}
+            onClose={() => foodAction.current?.("close")}
+            onLogistics={
+              c.role === "logistics" && foodPanel.at !== "fruit-crate"
+                ? () => foodAction.current?.("logistics")
+                : undefined
+            }
           />
         </div>
       )}

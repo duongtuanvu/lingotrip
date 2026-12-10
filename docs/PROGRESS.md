@@ -452,3 +452,7 @@ Dùng sổ Life hiện có, tồn thử hữu hạn, một lần trừ tiền v�
 ## J01-B01C: Cùng khóa ví Life, không ghi lại khi thử lại
 
 Đã thêm lệnh mua kiểm tra lại vị trí người chơi và Tôn Mỹ bên trong khóa; xác minh đúng revision, ghi một lần và không đụng Travel. [Hồ sơ](phases/j01/WALLET_LOCK.md). Chưa có nút mua và chưa nghiệm thu giao dịch qua giao diện.
+
+## J01-B01D: Luồng mua chuối chơi được trong bản thử
+
+Sạp trái cây, cân, bàn đóng gói và Tôn Mỹ dùng cùng cảnh chợ. Hủy, thiếu tiền hoặc đổi tab không làm trừ thêm; biên nhận tồn tại qua tải lại và Travel/G09 giữ nguyên. [Luồng kiểm thử và ảnh](phases/j01/BEIJING_BANANA_PILOT.md). Chuối là lát cắt đầu tiên, chưa hoàn thành J01. Tiếp theo giỏ nhiều món với cà chua và gạo.

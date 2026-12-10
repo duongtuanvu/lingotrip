@@ -175,7 +175,11 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J01-B01A: quy tắc báo giá mô phỏng và mã giỏ tại sạp chuối; chưa thu tiền. [Đặc tả](phases/j01/BANANA_QUOTE.md).
   - [x] J01-B01B: tính tồn kho chuối, giao dịch nguyên tử và biên nhận trong bộ nhớ. [Hồ sơ](phases/j01/BANANA_INVENTORY.md).
   - [x] J01-B01C: lệnh ghi ví theo khóa hiện có, xác minh vị trí sống sau khóa. [Hồ sơ](phases/j01/WALLET_LOCK.md).
-  - [ ] J01-B01D: nối luồng thật từ sạp tới cân, đóng gói và thanh toán trong bản thử.
+  - [x] J01-B01D: luồng mua chuối thật trong bản thử, giữ dữ liệu hiện có. [Hồ sơ](phases/j01/BEIJING_BANANA_PILOT.md).
+  - [ ] J01-B02: mở rộng giỏ thực phẩm theo quả và theo khối lượng, giao dịch nhiều món và kiểm chứng.
+    - [ ] J01-B02A: hợp đồng giỏ v2; cà chua và gạo theo vật thể/đơn vị thật; biên nhận v1 vẫn đọc được.
+    - [ ] J01-B02B: nhiều dòng hàng và một lần trừ, khóa ví/biên nhận nguyên tử.
+    - [ ] J01-B02C: nối sạp, cân, đóng gói thật; mở rộng danh mục còn thiếu và nghiệm thu J01.
 - [ ] J02: nấu ăn, bày món, ăn và dọn tại nhà; thao tác vật thể và nguyên liệu thật trong game.
 - [ ] J03: sinh hoạt cá nhân, thay đồ, tắm/giặt/ngủ với tương tác và animation phù hợp.
 - [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
