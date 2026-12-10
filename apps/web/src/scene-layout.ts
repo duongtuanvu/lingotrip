@@ -1,3 +1,4 @@
+import { lifeBistro } from "../../../packages/core/life-bistro-world.ts";
 import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
 import { lifeFactory } from "../../../packages/core/life-factory-world.ts";
 import { lifeOffice } from "../../../packages/core/life-office-world.ts";
@@ -26,6 +27,7 @@ export function sceneLayout(id: string, search: string) {
     hotel: usesLayeredHotel(id, search),
     apartment: id === lifeHome.world,
     lifeCafeRoom: id === lifeCafe.world,
+    lifeBistroRoom: id === lifeBistro.world,
     office: id === lifeOffice.world,
     factory: id === lifeFactory.world,
     hotelRoom: id === "hotel-guest-room",

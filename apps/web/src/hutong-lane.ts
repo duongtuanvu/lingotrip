@@ -1,3 +1,4 @@
+import { lifeBistro } from "../../../packages/core/life-bistro-world.ts";
 import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
 import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
@@ -457,16 +458,36 @@ export function hutongArrival(from: string, to: string, query: string) {
   return usesLayeredHutong(to, query) ? arrivals[from] : undefined;
 }
 
-export function hutongLane(base: World, cafe = false): World {
+export function hutongLane(base: World, cafe = false, bistro = false): World {
   const frontage = {
     x: (lifeCafe.facade.left + lifeCafe.facade.right) / 2,
     y: (lifeCafe.facade.top + lifeCafe.facade.bottom) / 2,
+  };
+  const bistroCenter = {
+    x: (lifeBistro.facade.left + lifeBistro.facade.right) / 2,
+    y: (lifeBistro.facade.top + lifeBistro.facade.bottom) / 2,
   };
   const entities = [
     ...base.entities.map((e) => ({ ...e, ...points[e.id] })),
     ...["hutong-home", "hutong-restaurant-front", "hutong-entry-planter"].map(
       (id) => ({ id, kind: "building" as const, ...points[id] }),
     ),
+    ...(bistro
+      ? [
+          {
+            id: lifeBistro.facadeId,
+            kind: "building" as const,
+            ...bistroCenter,
+          },
+          {
+            id: lifeBistro.door,
+            kind: "portal" as const,
+            ...lifeBistro.entrance,
+            label: "Vào quán ăn tối Đông Ngõ",
+            target: lifeBistro.world,
+          },
+        ]
+      : []),
     ...(cafe
       ? [
           { id: lifeCafe.facadeId, kind: "building" as const, ...frontage },
@@ -491,19 +512,25 @@ export function hutongLane(base: World, cafe = false): World {
                 halfX: (lifeCafe.facade.right - lifeCafe.facade.left) / 2,
                 halfY: (lifeCafe.facade.bottom - lifeCafe.facade.top) / 2,
               }
-            : hutongFurniture.size(e.id);
+            : e.id === lifeBistro.facadeId
+              ? {
+                  halfX: (lifeBistro.facade.right - lifeBistro.facade.left) / 2,
+                  halfY: (lifeBistro.facade.bottom - lifeBistro.facade.top) / 2,
+                }
+              : hutongFurniture.size(e.id);
         return size && e.kind !== "portal" ? [[e.id, size] as const] : [];
       }),
     ),
   );
-  if (!cafe || !layout.navigation) return layout;
+  if ((!cafe && !bistro) || !layout.navigation) return layout;
   return {
     ...layout,
     navigation: {
       ...layout.navigation,
       approaches: {
         ...layout.navigation.approaches,
-        [lifeCafe.door]: lifeCafe.doorstep,
+        ...(cafe ? { [lifeCafe.door]: lifeCafe.doorstep } : {}),
+        ...(bistro ? { [lifeBistro.door]: lifeBistro.doorstep } : {}),
       },
     },
   };

@@ -1,0 +1,81 @@
+import type { World } from "./world.ts";
+
+export const lifeBistro = {
+  world: "beijing-life-bistro",
+  street: "hutong",
+  facadeId: "life-bistro-frontage",
+  door: "life-bistro-door",
+  exit: "life-bistro-exit",
+  host: "life-bistro-host",
+  counter: "life-bistro-counter",
+  tray: "life-bistro-tea-tray",
+  table: "life-bistro-table",
+  playerChair: "life-bistro-player-chair",
+  guestChair: "life-bistro-guest-chair",
+  lamp: "life-bistro-lamp",
+  facade: { left: 12.15, top: 7.46, right: 13.49, bottom: 8.46 },
+  entrance: { x: 12.82, y: 8.5 },
+  doorstep: { x: 12.82, y: 9.04 },
+  threshold: {
+    x: 4.9,
+    y: 8.45,
+    left: 4.18,
+    right: 5.62,
+    back: 8.05,
+    front: 8.72,
+  },
+  tableApproach: { x: 6.55, y: 4.6 },
+} as const;
+
+/** Separate Beijing Life room. Its door and gameplay availability are guarded outside this data. */
+export const lifeBistroWorld: World = {
+  id: lifeBistro.world,
+  title: "Quán ăn tối Đông Ngõ",
+  subtitle: "Một quán nhỏ với bàn ăn chung và trà không cồn",
+  width: 11,
+  height: 9,
+  tiles: Array<number>(99).fill(0),
+  spawn: { x: 4.9, y: 7.55 },
+  entities: [
+    {
+      id: lifeBistro.exit,
+      kind: "portal",
+      x: lifeBistro.threshold.x,
+      y: lifeBistro.threshold.y,
+      label: "Về ngõ Hutong",
+      target: lifeBistro.street,
+    },
+    {
+      id: lifeBistro.host,
+      kind: "npc",
+      x: 8.55,
+      y: 2.02,
+      label: "Từ An",
+      role: "Nhân viên đón khách tại quán ăn tối",
+    },
+    { id: lifeBistro.counter, kind: "building", x: 8.35, y: 0.92 },
+    {
+      id: lifeBistro.tray,
+      kind: "object",
+      x: 2,
+      y: 1.35,
+      label: "Quầy trà nóng",
+    },
+    {
+      id: lifeBistro.table,
+      kind: "object",
+      x: 5.1,
+      y: 4.6,
+      label: "Bàn ăn chung",
+    },
+    {
+      id: lifeBistro.playerChair,
+      kind: "object",
+      x: 5.1,
+      y: 3.37,
+      label: "Ghế cạnh bàn ăn chung",
+    },
+    { id: lifeBistro.guestChair, kind: "building", x: 5.1, y: 5.83 },
+    { id: lifeBistro.lamp, kind: "lamp", x: 2, y: 5.15 },
+  ],
+};

@@ -234,6 +234,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] J05-B05A: xác minh và lưu đồng ý/từ chối; đối chiếu đúng khoản trả Life. [Hồ sơ](phases/j05/ITEMIZED_BILL_CONSENT.md).
     - [x] J05-B05B: hiện thỏa thuận và hai khoản món, kiểm chứng xuyên cảnh. [Hồ sơ](phases/j05/ITEMIZED_DINNER_JOURNEY.md).
   - [ ] J05-B06: địa điểm ăn tối riêng, có đồ uống không cồn; không bật rượu bia nếu chưa có điều kiện phù hợp cho nhân vật trưởng thành.
+    - [x] J05-B06A: cửa thật và phòng riêng ở Đông Ngõ, ghi và phục hồi vị trí. [Hồ sơ](phases/j05/EAST_HUTONG_BISTRO.md).
+    - [ ] J05-B06B: phục vụ món/đồ uống không cồn, biên lai Life riêng và kiểm thử hết giờ/ra cửa.
 - [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.
 - [ ] J07: điện thoại trong game, tin nhắn, lời mời, lịch và ghi chú học tập.
 - [ ] J08: gia đình và quan hệ xã hội, lựa chọn tự nguyện theo hoàn cảnh.
