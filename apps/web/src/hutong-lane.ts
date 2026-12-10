@@ -232,13 +232,185 @@ const assets: Record<string, FurnitureAsset> = {
   },
 };
 
-export const hutongFurniture = createFurnitureRenderer(
+const standardFurniture = createFurnitureRenderer(
   "hutong-lane-v1-",
   assets,
   0x54504d,
 );
 export const usesLayeredHutong = (id: string, query: string) =>
   id === "hutong" && new URLSearchParams(query).get("hutong") !== "legacy";
+
+export function usesHutongCartoon(id: string, query: string) {
+  const flags = new URLSearchParams(query);
+  return (
+    usesLayeredHutong(id, query) &&
+    flags.get("hutongArt") !== "original" &&
+    (flags.get("hutongArt") === "cartoon" ||
+      flags.get("visual-style") === "cartoon")
+  );
+}
+const preview = () =>
+  usesHutongCartoon("hutong", globalThis.location?.search ?? "");
+
+const limewashedBrick = ["#faf4e4", "#e1d0b9", "#bcaa92"] as const;
+const courtyardRoof = ["#6b8490", "#536d79", "#3e5966"] as const;
+const terracottaTrim = ["#c2755f", "#a75346", "#814238"] as const;
+const paintedEvergreen = ["#9cc0ad", "#659382", "#497769"] as const;
+const blueGlass = ["#d6f3f2", "#a9d5d7", "#6c9fa5"] as const;
+const honeyOak = ["#e2b78b", "#c3956b", "#a66f50"] as const;
+const bronze = ["#f0cf95", "#c79861", "#916840"] as const;
+const treetop = ["#bbc980", "#92af67", "#668955"] as const;
+
+function courtyardFront(
+  base: FurnitureAsset,
+  kind: "courtyard" | "house" | "restaurant",
+): FurnitureAsset {
+  const { w, d } = base;
+  const restaurant = kind === "restaurant";
+  const trim = kind === "courtyard" ? terracottaTrim : paintedEvergreen;
+  const frame = kind === "house" ? honeyOak : trim;
+  const windowCount = kind === "courtyard" ? 3 : 2;
+  const bays = (w - 0.35) / windowCount;
+  return {
+    w,
+    d,
+    parts: [
+      slab(0, 0, w, d, 0, 7, stone),
+      slab(0.02, 0, w - 0.04, d - 0.02, 7, 55, limewashedBrick),
+      slab(0, 0, w, d, 61, 4, trim),
+      slab(0, 0, w, d, 65, 4, courtyardRoof),
+      // Three short, inset tile courses evoke the courtyard roofline.
+      ...[0.17, 0.45, 0.73].map((row, index) =>
+        slab(0.07, d * row, w - 0.14, d * 0.22, 69, 2 + index, courtyardRoof),
+      ),
+      slab(0.04, d - 0.035, w - 0.08, 0.025, 13, 1, bronze),
+      ...Array.from({ length: windowCount }, (_, index) => {
+        const x = 0.23 + bays * index,
+          width = bays - 0.16,
+          sill = restaurant ? 33 : 34;
+        return [
+          slab(x, d - 0.05, width, 0.056, sill, 24, frame),
+          slab(
+            x + 0.043,
+            d - 0.024,
+            width - 0.086,
+            0.045,
+            sill + 2,
+            20,
+            blueGlass,
+          ),
+          slab(
+            x + width / 2 - 0.017,
+            d + 0.021,
+            0.034,
+            0.018,
+            sill + 2,
+            20,
+            frame,
+          ),
+          slab(
+            x + 0.043,
+            d + 0.019,
+            width - 0.086,
+            0.022,
+            sill + 13,
+            1.4,
+            frame,
+          ),
+          slab(
+            x - 0.012,
+            d - 0.01,
+            width + 0.025,
+            0.065,
+            sill - 1,
+            2,
+            limewashedBrick,
+          ),
+        ];
+      }).flat(),
+      ...(restaurant
+        ? [
+            // Jade storefront band with a broad warm wooden fascia, distinct
+            // from the neighboring private homes and the separate playable door.
+            slab(0.24, d - 0.064, w - 0.48, 0.074, 21, 10, honeyOak),
+            slab(0.36, d + 0.01, w - 0.72, 0.018, 24, 3, limewashedBrick),
+            ...[0.31, w - 0.41].map((x) =>
+              slab(x, d - 0.06, 0.1, 0.08, 0, 21, paintedEvergreen),
+            ),
+          ]
+        : [
+            slab(0.38, d - 0.07, 0.86, 0.09, 1, 28, frame),
+            slab(
+              0.45,
+              d - 0.004,
+              0.72,
+              0.045,
+              2,
+              25,
+              kind === "courtyard" ? terracottaTrim : paintedEvergreen,
+            ),
+            slab(0.48, d + 0.044, 0.66, 0.02, 8, 12, frame),
+            slab(0.98, d + 0.058, 0.04, 0.016, 12, 3, bronze),
+          ]),
+    ],
+  };
+}
+
+const cartoonAssets: Record<string, FurnitureAsset> = {
+  court: courtyardFront(assets.court, "courtyard"),
+  "hutong-home": courtyardFront(assets["hutong-home"], "house"),
+  "hutong-restaurant-front": courtyardFront(
+    assets["hutong-restaurant-front"],
+    "restaurant",
+  ),
+  dine: {
+    ...assets.dine,
+    parts: [
+      slab(0, 0.03, 1.28, 0.18, 0, 3, limewashedBrick),
+      slab(0.01, 0.04, 1.26, 0.085, 3, 27, paintedEvergreen),
+      slab(0.075, 0.13, 0.5, 0.031, 5, 22, blueGlass),
+      slab(0.705, 0.13, 0.5, 0.031, 5, 22, blueGlass),
+      slab(0.075, 0.158, 0.5, 0.023, 11, 1.5, paintedEvergreen),
+      slab(0.705, 0.158, 0.5, 0.023, 11, 1.5, paintedEvergreen),
+      slab(0.53, 0.162, 0.036, 0.016, 13, 5, bronze),
+      slab(0.715, 0.162, 0.036, 0.016, 13, 5, bronze),
+      slab(0.02, 0.12, 1.25, 0.085, 29, 3, honeyOak),
+    ],
+  },
+  "garden-pot": {
+    ...pot,
+    parts: [
+      slab(0.11, 0.09, 0.5, 0.5, 0, 13, terracottaTrim),
+      slab(0.06, 0.05, 0.6, 0.58, 13, 4, limewashedBrick),
+      slab(0.125, 0.115, 0.47, 0.45, 17, 1, wood),
+      slab(0.19, 0.15, 0.33, 0.39, 18, 11, paintedEvergreen),
+      slab(0.16, 0.11, 0.42, 0.4, 26, 10, treetop),
+      slab(0.22, 0.19, 0.27, 0.26, 34, 8, treetop),
+    ],
+  },
+};
+cartoonAssets["hutong-entry-planter"] = cartoonAssets["garden-pot"];
+
+const cartoonFurniture = createFurnitureRenderer(
+  "hutong-lane-cartoon-v1-",
+  cartoonAssets,
+  0x685949,
+);
+
+/** Collision dimensions and interaction anchors always come from the standard map. */
+export const hutongFurniture: typeof standardFurniture = {
+  size: standardFurniture.size,
+  contact: standardFurniture.contact,
+  image(scene, id, at, lift) {
+    return (
+      (preview() && cartoonFurniture.image(scene, id, at, lift)) ||
+      standardFurniture.image(scene, id, at, lift)
+    );
+  },
+};
+
+// Public to the scoped geometry test; no map or profile references are exposed.
+export const hutongCartoonFootprint = cartoonFurniture.size;
 
 const points: Record<string, Point> = {
   court: { x: 2.08, y: 2.1 },
@@ -295,7 +467,38 @@ export function hutongLane(base: World): World {
   );
 }
 
+const cartoonPaving: Partial<Record<number, number>> = {
+  0x97a5a0: 0xbec9b8,
+  0xd8d5ca: 0xe5ddcb,
+  0xe0ddd3: 0xece3d2,
+  0xa29e91: 0xab9a87,
+  0xa69f93: 0xb9ad9e,
+  0x8b8378: 0xa59684,
+  0xb4afa2: 0xd0c0ad,
+  0x858779: 0xae9c87,
+  0xdad5c6: 0xf6ead8,
+  0xcac5b8: 0xe4d5be,
+  0xc7c5b3: 0xd8cfb8,
+  0x9fa693: 0xaaa58d,
+  0xb7c7bf: 0xb6ccbc,
+  0x97aaa2: 0x7d9b91,
+  0x9daf98: 0xa8bf9a,
+};
+
 export function paintHutongLane(scene: Phaser.Scene, world: World) {
+  const cartoon = usesHutongCartoon(
+    world.id,
+    globalThis.location?.search ?? "",
+  );
+  if (cartoon) scene.game.canvas.dataset.hutongArt = "cartoon";
+  else delete scene.game.canvas.dataset.hutongArt;
+  if (cartoon) {
+    scene.events.once("shutdown", () => {
+      delete scene.game.canvas.dataset.hutongArt;
+    });
+  }
+  const material = (standard: number) =>
+    (cartoon ? cartoonPaving[standard] : undefined) ?? standard;
   const floor = scene.add.graphics().setDepth(-22);
   const patch = (
     x: number,
@@ -311,8 +514,8 @@ export function paintHutongLane(scene: Phaser.Scene, world: World) {
       { x: x + w, y: y + h },
       { x, y: y + h },
     ].map(layerProject);
-    floor.fillStyle(color).fillPoints(p, true);
-    if (line) floor.lineStyle(0.75, line, 0.38).strokePoints(p, true);
+    floor.fillStyle(material(color)).fillPoints(p, true);
+    if (line) floor.lineStyle(0.75, material(line), 0.38).strokePoints(p, true);
   };
   patch(0, 0, world.width, world.height, 0x97a5a0);
   for (let x = 0; x < world.width; x++)
@@ -326,6 +529,12 @@ export function paintHutongLane(scene: Phaser.Scene, world: World) {
   patch(1.49, 8.0, 1.2, 3.02, 0xc7c5b3, 0x9fa693);
   patch(10.52, 8.33, 1.27, 2.05, 0xc7c5b3, 0x9fa693);
   patch(8.06, 3.55, 3.18, 1.1, 0xb7c7bf, 0x97aaa2);
+  if (cartoon) {
+    // Tactile stone strips sit on the surface beside the existing doorway.
+    for (let x = 8.8; x < 10.4; x += 0.18) {
+      patch(x, 4.31, 0.1, 0.16, 0xe8d3a7);
+    }
+  }
   patch(0.02, 0.08, 0.34, 12.8, 0x9daf98);
   patch(13.6, 0.08, 0.34, 12.8, 0x9daf98);
 }
