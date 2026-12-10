@@ -1,3 +1,4 @@
+import { retailTargets } from "./life-retail.ts";
 import { worldById } from "./content.ts";
 import type { LifeCharacter, LifeDestination } from "./life-character.ts";
 import type { Point } from "./world.ts";
@@ -47,8 +48,17 @@ const scenarios = {
 export function resolveLifeStart(
   destination: LifeDestination,
   beginning: LifeCharacter["beginning"],
+  role?: LifeCharacter["role"],
 ): LifeStartScenario {
-  const scenario = scenarios[destination][beginning];
+  const scenario =
+    destination === "china" && beginning === "settling" && role === "retail"
+      ? {
+          world: retailTargets.world,
+          title: "Ca đầu tại cửa hàng tiện lợi Bắc Kinh",
+          intro:
+            "Bạn đang ở cửa hàng tiện lợi. Hãy gặp Kiều Tân để nhận yêu cầu chuẩn bị hàng.",
+        }
+      : scenarios[destination][beginning];
   const world = worldById.get(scenario.world);
   if (!world) throw new Error(`Missing Life start world: ${scenario.world}`);
   return { ...scenario, position: { ...world.spawn } };

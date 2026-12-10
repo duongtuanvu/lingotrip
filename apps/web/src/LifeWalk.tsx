@@ -73,6 +73,11 @@ import {
   legacyLogisticsKey,
   logisticsKey,
 } from "./life-logistics-storage.ts";
+import {
+  retailTargets,
+  type RetailSpot,
+} from "../../../packages/core/life-retail.ts";
+import { LifeRetailPanel } from "./LifeRetailPanel.tsx";
 import "./life-walk.css";
 
 const storage = {
@@ -222,6 +227,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const parcel = useRef<LogisticsProduct | undefined>(undefined);
   const [logisticsPanel, setLogisticsPanel] = useState<{
     at: LogisticsSpot;
+    revision: number;
+  }>();
+  const [retailPanel, setRetailPanel] = useState<{
+    at: RetailSpot;
     revision: number;
   }>();
   const [error, setError] = useState("");
@@ -408,7 +417,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     let currentGame: ReturnType<typeof createGame> | undefined;
     let active = true;
     const c = character.value.character;
-    const start = resolveLifeStart(destination, c.beginning);
+    const start = resolveLifeStart(destination, c.beginning, c.role);
     const search = window.location.search;
     const walk = openLifeWalk(destination, search, storage);
     const initial = walk.saved ?? start;
@@ -485,6 +494,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               setHotelNote(undefined);
               setApartmentPanel(undefined);
               setLogisticsPanel(undefined);
+              setRetailPanel(undefined);
             }
             showPosition();
             storePosition();
@@ -494,6 +504,22 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             setHint(entity.label ?? entity.id);
             setHotelNote(undefined);
             setNoteError(false);
+            if (
+              destination === "china" &&
+              current.world === retailTargets.world &&
+              c.role === "retail" &&
+              (entity.id === retailTargets.manager ||
+                entity.id === retailTargets.shelf ||
+                entity.id === retailTargets.counter)
+            ) {
+              const at = entity.id;
+              setRetailPanel((prev) => ({
+                at,
+                revision: (prev?.revision ?? 0) + 1,
+              }));
+              return;
+            }
+            setRetailPanel(undefined);
             if (
               destination === "china" &&
               current.world === logisticsTargets.world &&
@@ -633,7 +659,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       </main>
     );
   const c = character.value.character;
-  const start = resolveLifeStart(destination, c.beginning);
+  const start = resolveLifeStart(destination, c.beginning, c.role);
   return (
     <main className="life-walk">
       <header className="life-walk-header">
@@ -673,6 +699,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           </div>
         )}
       </section>
+      {retailPanel && (
+        <LifeRetailPanel
+          key={retailPanel.revision}
+          at={retailPanel.at}
+          context={{ destination, world: zone, role: c.role }}
+          storage={storage}
+          close={() => setRetailPanel(undefined)}
+        />
+      )}
       {logisticsPanel && (
         <LifeLogisticsPanel
           key={logisticsPanel.revision}
@@ -827,6 +862,14 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           </>
         )}
       </dialog>
+      {destination === "china" &&
+        c.role === "retail" &&
+        zone !== retailTargets.world && (
+          <p>
+            Nơi làm việc của bạn là cửa hàng tiện lợi ở phố Đông Thành. Trong ca
+            làm, hãy gặp Kiều Tân để nhận yêu cầu của khách.
+          </p>
+        )}
       {error && <p role="alert">{error}</p>}
       {(!zone || zone === start.world) && <p>{start.intro}</p>}
       {destination === "china" &&

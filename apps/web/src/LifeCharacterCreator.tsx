@@ -9,7 +9,7 @@ import {
   lifeDestinations,
   lifeGoals,
   lifeLooks,
-  lifeRoles,
+  lifeRolesFor,
   type LifeCharacter,
   type LifeDestination,
 } from "../../../packages/core/life-character.ts";
@@ -209,7 +209,7 @@ export function LifeCharacterCreator({
                   update("role", e.currentTarget.value as LifeCharacter["role"])
                 }
               >
-                <Options values={lifeRoles} />
+                <Options values={lifeRolesFor(c.destination)} />
               </select>
             </label>
             <label>
