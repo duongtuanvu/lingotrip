@@ -1,0 +1,102 @@
+{
+  "dining-stone-table": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0001,
+      260.5056
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 45.20867533992169
+    },
+    "orthoScaleM": 2.33,
+    "displaySizePx": 102.1486,
+    "minGroundZM": 0.0,
+    "maxModelZM": 1.123,
+    "collisionWorldM": {
+      "left": -0.93,
+      "right": 0.93,
+      "top": -0.6075,
+      "bottom": 0.6075
+    },
+    "preferredApproachWorldM": null
+  },
+  "dining-oak-chair-north": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0001,
+      275.4997
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 45.20867533992169
+    },
+    "orthoScaleM": 1.62,
+    "displaySizePx": 71.0218,
+    "minGroundZM": 0.0,
+    "maxModelZM": 0.8902,
+    "collisionWorldM": {
+      "left": -0.329994,
+      "right": 0.329994,
+      "top": -0.31299299999999997,
+      "bottom": 0.306708
+    },
+    "preferredApproachWorldM": null
+  },
+  "dining-oak-chair-south": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0001,
+      275.4997
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 45.20867533992169
+    },
+    "orthoScaleM": 1.62,
+    "displaySizePx": 71.0218,
+    "minGroundZM": 0.0,
+    "maxModelZM": 0.8902,
+    "collisionWorldM": {
+      "left": -0.329994,
+      "right": 0.329994,
+      "top": -0.306708,
+      "bottom": 0.31299299999999997
+    },
+    "preferredApproachWorldM": null
+  },
+  "dining-service-counter": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0001,
+      259.6347
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 45.20867533992169
+    },
+    "orthoScaleM": 2.08,
+    "displaySizePx": 91.1885,
+    "minGroundZM": 0.0,
+    "maxModelZM": 1.1189,
+    "collisionWorldM": {
+      "left": -0.674958,
+      "right": 0.674958,
+      "top": -0.41634000000000004,
+      "bottom": 0.46362800000000004
+    },
+    "preferredApproachWorldM": null
+  }
+}
