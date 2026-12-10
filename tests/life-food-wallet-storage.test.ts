@@ -10,6 +10,9 @@ import {
   type InventoryState,
 } from "../packages/core/inventory.ts";
 import { quoteLifeFoodBasket } from "../packages/core/life-food-basket.ts";
+import { quoteLifeFoodBasketV2 } from "../packages/core/life-food-basket-v2.ts";
+import { readLifeFoodReceiptV2 } from "../packages/core/life-food-purchase-v2.ts";
+
 import {
   readLifeFoodReceipt,
   lifeFoodStockId,
@@ -273,4 +276,71 @@ test("balance rejection, missing lock, damaged save, or duplicate lacking receip
   assert.deepEqual(await pay(), { state: "rejected", reason: "duplicate" });
   assert.equal(records.get(key), json(fake.state));
   assert.deepEqual(writes, []);
+});
+
+test("mixed checkout shares the lock with G09 and persists only one exact debit on retry", async () => {
+  const { io, lock, next, requests, inventory, writes, records } = setup(1200);
+  const waterScope = { ...convenience, mode: "life" };
+  const water = getLifeWaterQuote(waterScope, inventory);
+  assert.ok(water);
+  const foods = [
+    { item: "rice", quantity: 5 },
+    { item: "tomato", quantity: 2 },
+  ];
+  const prepare = (revision: number) => {
+    const quote = quoteLifeFoodBasketV2(initial, revision, foods);
+    assert.ok(quote);
+    return {
+      kind: "purchase-food",
+      quote,
+      sceneEpoch: initial.sceneEpoch,
+      getPresence: () => initial,
+    } as const;
+  };
+  const waterPending = writeLifeWallet(
+    convenience,
+    { kind: "purchase-water", quote: water },
+    io,
+    lock,
+  );
+  const stale = writeLifeWallet(
+    market,
+    prepare(inventory.applied.length),
+    io,
+    lock,
+  );
+  next();
+  const first = await waterPending;
+  assert.equal(first.state, "saved");
+  next();
+  assert.deepEqual(await stale, { state: "changed" });
+  assert.deepEqual(writes, [key]);
+  if (first.state !== "saved") return;
+
+  const approved = prepare(first.revision);
+  const mixed = writeLifeWallet(market, approved, io, lock);
+  const retry = writeLifeWallet(market, approved, io, lock);
+  assert.deepEqual(requests, [key, key, key, key]);
+  next();
+  const paid = await mixed;
+  assert.equal(paid.state, "saved");
+  next();
+  assert.deepEqual(await retry, paid);
+  if (paid.state !== "saved") return;
+  assert.deepEqual(writes, [key, key]);
+  assert.equal(
+    readLifeWaterReceipt(waterScope, paid.inventory, water.orderId)?.afterFen,
+    900,
+  );
+  assert.equal(
+    readLifeFoodReceiptV2(initial, paid.inventory, approved.quote.orderId)
+      ?.afterFen,
+    200,
+  );
+  assert.deepEqual(
+    paid.inventory.wallet.filter((row) => row.id.startsWith("j01-food-v2-")),
+    [{ id: approved.quote.orderId, deltaFen: -700, afterFen: 200 }],
+  );
+  assert.equal(records.get(travelKey), "unchanged Travel");
+  assert.equal(records.get(careerKey), "unchanged career");
 });

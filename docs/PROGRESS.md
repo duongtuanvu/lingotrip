@@ -460,3 +460,7 @@ Sạp trái cây, cân, bàn đóng gói và Tôn Mỹ dùng cùng cảnh chợ.
 ## J01-B02A: Báo giá nhiều dòng, tách giá theo quả và theo khối lượng
 
 Cà chua theo quả và gạo theo bước 100 g, liên kết đúng vật thể/từ vựng, mã v2 kiểm tra độc lập và biên nhận v1 giữ nguyên. [Hồ sơ](phases/j01/MIXED_BASKET_V2.md). Chưa bật giao dịch hay UI cho giỏ v2.
+
+## J01-B02B: Giỏ nhiều món tính một lần trừ và ghi chung khóa ví
+
+Tồn chuối dùng chung với v1, cà chua theo quả và gạo theo phần 100 g. Giao dịch không rò tồn khi giỏ thất bại, và biên nhận v2 khóa đúng tổng từ lịch sử. [Hồ sơ](phases/j01/MIXED_BASKET_PAYMENT.md). UI v2 chưa nối; không bật mặc định hoặc deploy.
