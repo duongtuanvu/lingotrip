@@ -25,8 +25,12 @@ const wait = (page: Page) =>
 const read = (page: Page, keys: string[]) =>
   page.evaluate((keys) => keys.map((key) => localStorage.getItem(key)), keys);
 
-async function seed(page: Page, ending: boolean) {
-  const elapsedMinutes = ending ? 19 * 60 + 45 : 7 * 60 + 45;
+async function seed(
+  page: Page,
+  ending: boolean,
+  option?: { role: "retail" | "hospitality"; corrupt: boolean },
+) {
+  const elapsedMinutes = option ? 20 * 60 : ending ? 19 * 60 + 45 : 7 * 60 + 45;
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(
     (records) => {
@@ -42,7 +46,7 @@ async function seed(page: Page, ending: boolean) {
           destination: "china",
           look: "traveler-male",
           // Monday has no hospitality shift boundary at 08:00 or 20:00.
-          role: "hospitality",
+          role: option?.role ?? "hospitality",
           beginning: "settling",
           goal: "career",
           name: "Lữ khách An",
@@ -57,7 +61,7 @@ async function seed(page: Page, ending: boolean) {
       [clockKey]: {
         version: 1,
         destination: "china",
-        clock: { version: 1, elapsedMinutes },
+        clock: { version: option?.corrupt ? 99 : 1, elapsedMinutes },
       },
       [heritage[2]]: "unchanged-travel",
     },
@@ -108,6 +112,13 @@ test("the preview convenience sign opens at 08:00 and reflects the actual door",
   await expect(output(page)).toContainText("07:45");
   await expect(sign(page)).toContainText(/chưa mở cửa|đang đóng cửa/i);
   await expect(sign(page)).toContainText("08:00");
+  await tap(page, isMobile, exterior);
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "Bạn có thể dạo phố Đông Thành" }),
+  ).toBeVisible();
+  await expect(canvas(page)).toHaveAttribute("data-scene", exterior);
   await wait(page).click();
   await expect(output(page)).toContainText("08:00");
   await expect(sign(page)).toContainText(/đang mở cửa/i);
@@ -137,9 +148,34 @@ test("closing hours never trap a customer inside after an actual reload", async 
   await expect(canvas(page)).toHaveAttribute("data-scene", exterior);
   await expect(sign(page)).toContainText(/đang đóng cửa|đã đóng cửa/i);
   await expect(sign(page)).toContainText("08:00");
-  // The public-hours sign is informational in this batch, not a portal gate.
   await tap(page, isMobile, exterior);
-  await expect(canvas(page)).toHaveAttribute("data-scene", shop);
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "Bạn có thể dạo phố Đông Thành" }),
+  ).toBeVisible();
+  await expect(canvas(page)).toHaveAttribute("data-scene", exterior);
   expect(await read(page, [clockKey])).toEqual(closedClock);
   expect(await read(page, heritage)).toEqual(stable);
 });
+
+for (const option of [
+  { role: "retail", corrupt: false },
+  { role: "hospitality", corrupt: true },
+] as const) {
+  test(`${option.corrupt ? "unreadable clock" : "retail worker access"} does not block the real door`, async ({
+    page,
+    isMobile,
+  }) => {
+    await seed(page, false, option);
+    await page.goto(preview);
+    await expect(canvas(page)).toHaveAttribute("data-scene", exterior);
+    await expect(sign(page)).toContainText(
+      option.corrupt ? "Chưa xác định giờ mở cửa" : "Cửa hàng đang đóng cửa",
+    );
+    const before = await read(page, [clockKey, ...heritage]);
+    await tap(page, isMobile, exterior);
+    await expect(canvas(page)).toHaveAttribute("data-scene", shop);
+    expect(await read(page, [clockKey, ...heritage])).toEqual(before);
+  });
+}

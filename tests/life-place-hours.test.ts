@@ -7,6 +7,7 @@ import {
 import {
   lifeConvenienceHours,
   readLifePlaceHours,
+  resolveLifeShopEntry,
   type LifePlaceHoursScope,
 } from "../packages/core/life-place-hours.ts";
 import { worldById } from "../packages/core/content.ts";
@@ -96,4 +97,27 @@ test("the real convenience entrance has an independent return to Dongcheng", () 
     ?.entities.find(({ id }) => id === "back-shop");
   assert.equal(outbound?.target, shop.target);
   assert.equal(back?.target, shop.world);
+});
+
+test("only known-closed customer ingress is denied; staff and unknown hours pass", () => {
+  assert.deepEqual(resolveLifeShopEntry(hours(479), false), {
+    allowed: false,
+    nextOpening: { day: 1, minuteOfDay: 480, minutesUntil: 1 },
+  });
+  assert.deepEqual(resolveLifeShopEntry(hours(479), true), { allowed: true });
+  assert.deepEqual(resolveLifeShopEntry(hours(480), false), { allowed: true });
+  assert.deepEqual(
+    resolveLifeShopEntry(readLifePlaceHours(shop, undefined), false),
+    { allowed: true },
+  );
+  assert.deepEqual(
+    resolveLifeShopEntry(
+      readLifePlaceHours(
+        { ...shop, world: "convenience" },
+        createLifeClock(1380),
+      ),
+      false,
+    ),
+    { allowed: true },
+  );
 });

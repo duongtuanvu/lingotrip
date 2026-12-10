@@ -823,6 +823,13 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           experience,
           isolatedWalk: true,
           lifeAmbientPreview: previewClock,
+          lifeRetailStaff: c.role === "retail",
+          lifeShopClosed: () => {
+            if (active)
+              setHint(
+                "Cửa hàng đang đóng cửa. Bạn có thể dạo phố Đông Thành và quay lại khi cửa hàng mở.",
+              );
+          },
           lifePlaceHours: (view) => {
             if (active) setPlaceHours(view);
           },

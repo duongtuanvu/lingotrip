@@ -65,3 +65,13 @@ export function readLifePlaceHours(
     },
   };
 }
+
+/** A confirmed closed window only restricts customer ingress, never recovery or work. */
+export function resolveLifeShopEntry(
+  hours: LifePlaceHoursView,
+  staff: boolean,
+): Readonly<{ allowed: true } | { allowed: false; nextOpening: Opening }> {
+  return !staff && hours.state === "closed"
+    ? { allowed: false, nextOpening: hours.nextOpening }
+    : { allowed: true };
+}
