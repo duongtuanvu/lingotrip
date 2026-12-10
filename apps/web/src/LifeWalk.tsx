@@ -1294,10 +1294,13 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         data-position={position}
       >
         <div className="world" ref={host} />
-        {zone === "dongcheng" &&
+        {(zone === "dongcheng" || zone === "hutong") &&
           placeHours &&
           placeHours.state !== "unsupported" && (
-            <LifeConvenienceHoursSign view={placeHours} />
+            <LifeConvenienceHoursSign
+              view={placeHours}
+              restaurant={zone === "hutong"}
+            />
           )}
         {overheard && zone === "pek-arrivals" && (
           <LifeAirportOverheard
