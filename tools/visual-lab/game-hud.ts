@@ -1,4 +1,5 @@
 import "./game-hud.css";
+import { mountMinimap } from "./game-minimap.ts";
 
 const panels = [
   {
@@ -9,7 +10,15 @@ const panels = [
     toggle: document.querySelector<HTMLButtonElement>("#hud-nearby")!,
     panel: document.querySelector<HTMLElement>("#nearby-panel")!,
   },
+  {
+    toggle: document.querySelector<HTMLButtonElement>("#hud-minimap")!,
+    panel: document.querySelector<HTMLElement>("#minimap-panel")!,
+  },
 ];
+mountMinimap(
+  document.querySelector<HTMLElement>("#minimap-panel")!,
+  document.querySelector<HTMLElement>("#world")!,
+);
 type Panel = (typeof panels)[number];
 let active: Panel | undefined;
 
