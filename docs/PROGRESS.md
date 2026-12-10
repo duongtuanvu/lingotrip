@@ -480,3 +480,7 @@ SKU tỏi, kho hữu hạn và một lần trừ cho toàn bộ giỏ đã nối
 ## J01-B03C: Mua tỏi chơi được trong bản thử
 
 Mua hai củ tỏi cùng 500 g gạo qua hai sạp thật, cân, đóng gói và Tôn Mỹ. V3 trừ đúng 640 fen một lần, giữ biên nhận sau tải lại và lịch sử v1/v2/G09/Travel. [Hồ sơ](phases/j01/GARLIC_SHOPPING_PILOT.md). Tiếp theo đưa vật thể trứng và thịt vào cảnh; chưa hoàn thành J01 hoặc deploy.
+
+## J01-B03D: Khay trứng và tủ thịt trong cảnh chợ
+
+Hai vật thể có hình, điểm tiếp cận và tương tác riêng trong bản thử. Kiểm tra đường đi đến cân, bàn đóng gói và Tôn Mỹ; không phát sinh giao dịch khi xem. 8 Node và 6 Chromium desktop/375 px theo phạm vi. [Hồ sơ và ảnh gameplay](phases/j01/EGG_AND_MEAT_IN_SCENE.md). Chưa mở bán, chưa deploy.

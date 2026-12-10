@@ -271,6 +271,11 @@ import {
 } from "./restaurant-interior.ts";
 import { marketFloorRaster, marketTextureNames } from "./world-art-registry.ts";
 import {
+  marketFreshFurniture,
+  marketFreshFixtureLooks,
+  type MarketFreshFixtureId,
+} from "./market-fresh-fixture-assets.ts";
+import {
   followLayerCamera,
   layerCamera,
   layerProject,
@@ -2971,6 +2976,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.factoryNpc = undefined;
       this.foodSunSprites = [];
       this.foodMarketReady = false;
+      delete this.game.canvas.dataset.lifeFreshEggBadge;
+      delete this.game.canvas.dataset.lifeFreshMeatBadge;
       this.rainActor = undefined;
       this.resetBeihaiWalker();
       delete this.game.canvas.dataset.lifeRainActorPosition;
@@ -3613,94 +3620,111 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           : office
             ? officeFurniture
             : lifeApartmentFurniture;
-        const built = builtHome
-          ? homeFurniture.image(this, entity.id, p, 0)
-          : builtTrain
-            ? stationTrainFurniture.image(this, entity.id, p, 0)
-            : builtGuest
-              ? ((cartoonGuest
-                  ? guestRoomCartoonImage(this, entity.id, p)
-                  : undefined) ??
-                hotelGuestRoomFurniture.image(this, entity.id, p, 0))
-              : starterStation
-                ? tutorialStationFurniture.image(this, entity.id, p, 0)
-                : palace
-                  ? palaceFurniture.image(this, entity.id, p, 0)
-                  : dongcheng
-                    ? dongchengFurniture.image(this, entity.id, p, 0)
-                    : hotel
-                      ? ((cartoonHotel
-                          ? hotelCartoonImage(this, entity.id, p)
-                          : undefined) ??
-                        hotelFurnitureImage(this, entity.id, p, fixtureHeight))
-                      : restaurant
-                        ? ((premiumRestaurant
-                            ? restaurantPilotProp(
-                                this,
-                                entity.id,
-                                p,
-                                fixtureHeight,
-                              )
+        const builtFresh =
+          map.id === "market" &&
+          this.layered &&
+          hooks.isolatedWalk &&
+          hooks.lifeMarketFoodPreview &&
+          Object.hasOwn(marketFreshFixtureLooks, entity.id);
+        const built = builtFresh
+          ? marketFreshFurniture.image(this, entity.id, p, 0)
+          : builtHome
+            ? homeFurniture.image(this, entity.id, p, 0)
+            : builtTrain
+              ? stationTrainFurniture.image(this, entity.id, p, 0)
+              : builtGuest
+                ? ((cartoonGuest
+                    ? guestRoomCartoonImage(this, entity.id, p)
+                    : undefined) ??
+                  hotelGuestRoomFurniture.image(this, entity.id, p, 0))
+                : starterStation
+                  ? tutorialStationFurniture.image(this, entity.id, p, 0)
+                  : palace
+                    ? palaceFurniture.image(this, entity.id, p, 0)
+                    : dongcheng
+                      ? dongchengFurniture.image(this, entity.id, p, 0)
+                      : hotel
+                        ? ((cartoonHotel
+                            ? hotelCartoonImage(this, entity.id, p)
                             : undefined) ??
-                          diningFurniture.image(
+                          hotelFurnitureImage(
                             this,
                             entity.id,
                             p,
                             fixtureHeight,
                           ))
-                        : station
-                          ? stationFurniture.image(this, entity.id, p, 0)
-                          : convenience
-                            ? convenienceFurniture.image(
-                                this,
-                                entity.id,
-                                p,
-                                fixtureHeight,
-                              )
-                            : airport
-                              ? ((cartoonAirport
-                                  ? airportCartoonImage(this, entity.id, p)
-                                  : undefined) ??
-                                airportFurniture.image(this, entity.id, p, 0))
-                              : londonCafe
-                                ? ((cartoonCafe
-                                    ? londonCafeCartoonImage(this, entity.id, p)
+                        : restaurant
+                          ? ((premiumRestaurant
+                              ? restaurantPilotProp(
+                                  this,
+                                  entity.id,
+                                  p,
+                                  fixtureHeight,
+                                )
+                              : undefined) ??
+                            diningFurniture.image(
+                              this,
+                              entity.id,
+                              p,
+                              fixtureHeight,
+                            ))
+                          : station
+                            ? stationFurniture.image(this, entity.id, p, 0)
+                            : convenience
+                              ? convenienceFurniture.image(
+                                  this,
+                                  entity.id,
+                                  p,
+                                  fixtureHeight,
+                                )
+                              : airport
+                                ? ((cartoonAirport
+                                    ? airportCartoonImage(this, entity.id, p)
                                     : undefined) ??
-                                  londonCafeFurniture.image(
-                                    this,
-                                    entity.id,
-                                    p,
-                                    0,
-                                  ))
-                                : londonTube
-                                  ? londonTubeFurniture.image(
+                                  airportFurniture.image(this, entity.id, p, 0))
+                                : londonCafe
+                                  ? ((cartoonCafe
+                                      ? londonCafeCartoonImage(
+                                          this,
+                                          entity.id,
+                                          p,
+                                        )
+                                      : undefined) ??
+                                    londonCafeFurniture.image(
                                       this,
                                       entity.id,
                                       p,
                                       0,
-                                    )
-                                  : hutong
-                                    ? hutongFurniture.image(
+                                    ))
+                                  : londonTube
+                                    ? londonTubeFurniture.image(
                                         this,
                                         entity.id,
                                         p,
                                         0,
                                       )
-                                    : beihai
-                                      ? beihaiFurniture.image(
+                                    : hutong
+                                      ? hutongFurniture.image(
                                           this,
                                           entity.id,
                                           p,
                                           0,
                                         )
-                                      : courtyard
-                                        ? courtyardFurniture.image(
+                                      : beihai
+                                        ? beihaiFurniture.image(
                                             this,
                                             entity.id,
                                             p,
                                             0,
                                           )
-                                        : undefined;
+                                        : courtyard
+                                          ? courtyardFurniture.image(
+                                              this,
+                                              entity.id,
+                                              p,
+                                              0,
+                                            )
+                                          : undefined;
         const meetingActor =
           entity.id === marketAppointment.npc ? this.marketMeeting : undefined;
         const factoryNpc =
@@ -3796,7 +3820,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           meetingActor.contact = attachMarketActorContact(this, sprite);
           meetingActor.contact.update();
         } else if (built && !fixtureHeight) {
-          if (builtHome) {
+          if (builtFresh) marketFreshFurniture.contact(this, entity.id, p);
+          else if (builtHome) {
             if (entity.kind !== "portal")
               homeFurniture.contact(this, entity.id, p);
           } else if (builtTrain) {
@@ -4048,9 +4073,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   ? 68
                   : 83
                 : 61;
-          const fixtureBadge = premiumRestaurant
-            ? restaurantPilotBadge(entity.id, p, fixtureHeight)
-            : undefined;
+          const fixtureBadge = builtFresh
+            ? {
+                x: p.x,
+                y:
+                  p.y -
+                  marketFreshFixtureLooks[entity.id as MarketFreshFixtureId]
+                    .height *
+                    0.58,
+              }
+            : premiumRestaurant
+              ? restaurantPilotBadge(entity.id, p, fixtureHeight)
+              : undefined;
           const badgeX = fixtureBadge?.x ?? p.x;
           const top =
             fixtureBadge?.y ??
@@ -4193,6 +4227,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             },
           };
           hitTargets.push(hit);
+          if (builtFresh) {
+            const d = this.game.canvas.dataset;
+            const badge = `${hit.badge.x},${hit.badge.y}`;
+            if (entity.id === "market-egg-tray") d.lifeFreshEggBadge = badge;
+            if (entity.id === "market-meat-case") d.lifeFreshMeatBadge = badge;
+          }
           if (beihaiWalker) {
             beihaiWalker.sprite = sprite;
             beihaiWalker.hit = hit;
@@ -4422,6 +4462,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.factoryNpc = undefined;
         this.foodSunSprites = [];
         this.foodMarketReady = false;
+        delete this.game.canvas.dataset.lifeFreshEggBadge;
+        delete this.game.canvas.dataset.lifeFreshMeatBadge;
         this.rainActor = undefined;
         this.resetBeihaiWalker();
         this.marketUrgentParcel = undefined;

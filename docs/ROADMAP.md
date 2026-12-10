@@ -184,7 +184,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] J01-B03A: báo giá tỏi v3 và đường đi rổ gia vị. [Hồ sơ](phases/j01/GARLIC_QUOTE.md).
     - [x] J01-B03B: nối ví/túi và biên nhận v3, giữ nguyên lịch sử cũ. [Hồ sơ](phases/j01/GARLIC_WALLET.md).
     - [x] J01-B03C: tỏi chơi được trong giỏ hỗn hợp ở bản thử. [Hồ sơ](phases/j01/GARLIC_SHOPPING_PILOT.md).
-    - [ ] J01-B03D: khay trứng/tủ thịt nhận diện được, thật trong cảnh, đường đi và từ vựng.
+    - [x] J01-B03D: khay trứng/tủ thịt có hình, vùng chạm và đường đi riêng; chưa bán. [Hồ sơ](phases/j01/EGG_AND_MEAT_IN_SCENE.md).
+    - [ ] J01-B03E: từ vựng, đơn vị và báo giá mới; sau đó nối thanh toán và nghiệm thu chợ.
 - [ ] J02: nấu ăn, bày món, ăn và dọn tại nhà; thao tác vật thể và nguyên liệu thật trong game.
 - [ ] J03: sinh hoạt cá nhân, thay đồ, tắm/giặt/ngủ với tương tác và animation phù hợp.
 - [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
