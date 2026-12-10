@@ -316,3 +316,7 @@ Tôn Mỹ tự thao tác với gói giấy trong ca logistics. 4 Chromium deskto
 ## I05-B01: Quy tắc hội thoại sân bay
 
 Bốn lượt NPC, một câu hỏi tự chọn của người chơi, phạm vi nghe, phiên hữu hạn và tạm dừng. 4 Node test qua; chưa hiển thị trên cảnh. [Chi tiết](phases/i05/AIRPORT_OVERHEARD_CORE.md).
+
+## I05-B02: Hội thoại xuất hiện trong sân bay
+
+Bong bóng theo đúng NPC, bảng ba dòng, hỏi thêm tự chọn và giọng đọc cục bộ nếu có. 2 Chromium desktop/375px mô phỏng qua; không bật mặc định. [Bằng chứng](phases/i05/AIRPORT_OVERHEARD_PREVIEW.md). Tiếp kiểm tra dừng/tiếp tục.

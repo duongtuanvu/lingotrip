@@ -1,4 +1,8 @@
 import {
+  LifeAirportOverheard,
+  type AirportConversationView,
+} from "./LifeAirportOverheard.tsx";
+import {
   findLifeShiftBoundary,
   type LifeShiftBoundary,
 } from "../../../packages/core/life-shift-boundary.ts";
@@ -429,6 +433,11 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [character] = useState(() => loadLifeCharacter(destination, storage));
   const host = useRef<HTMLDivElement>(null);
   const previewEpoch = useRef(0);
+  const [overheard, setOverheard] = useState<AirportConversationView>();
+  const overheardActions = useRef<
+    { join: () => void; dismiss: () => void } | undefined
+  >(undefined);
+  const overheardBlocked = useRef(false);
   const ambientUpdate = useRef<(() => void) | undefined>(undefined);
   const previewClock =
     destination === "china" &&
@@ -513,6 +522,14 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const waterDraft = useRef<LifeWaterQuote | undefined>(undefined);
   const payingWater = useRef(false);
   const [waterOpen, setWaterOpen] = useState(false);
+  useLayoutEffect(() => {
+    overheardBlocked.current = !!(
+      training ||
+      waterOpen ||
+      lodgingMode ||
+      hotelNote
+    );
+  }, [training, waterOpen, lodgingMode, hotelNote]);
   const [waterStatus, setWaterStatus] = useState<LifeWaterCheckoutStatus>({
     state: "idle",
   });
@@ -803,6 +820,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           experience,
           isolatedWalk: true,
           lifeAmbientPreview: previewClock,
+          lifeOverheard: (view) => {
+            if (active) setOverheard(view);
+          },
+          lifeOverheardBlocked: () => overheardBlocked.current,
           lifeFactoryClock: previewClock ? readAmbientClock : undefined,
           lifeLogisticsPanelOpen: () => logisticsPanelOpen.current,
           lifeOfficePanelOpen: () => officePanelOpen.current,
@@ -1123,6 +1144,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               );
           },
         });
+        overheardActions.current = {
+          join: currentGame.joinOverheard,
+          dismiss: currentGame.dismissOverheard,
+        };
         if (previewClock) {
           ambientUpdate.current = () => {
             const clock = readAmbientClock();
@@ -1152,6 +1177,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     return () => {
       active = false;
       window.removeEventListener("storage", syncFromTab);
+      overheardActions.current = undefined;
       ambientUpdate.current = undefined;
       currentGame?.destroy();
     };
@@ -1254,6 +1280,13 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         data-position={position}
       >
         <div className="world" ref={host} />
+        {overheard && zone === "pek-arrivals" && (
+          <LifeAirportOverheard
+            view={overheard}
+            join={() => overheardActions.current?.join()}
+            dismiss={() => overheardActions.current?.dismiss()}
+          />
+        )}
         {!ready && !error && (
           <div className="loading" role="status">
             Đang mở khu đi thử…
