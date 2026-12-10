@@ -584,3 +584,7 @@ Bản thử: tương tác ghế, gọi món, ăn và trả một lần bằng v�
 ## J05-B02A: Lời mời ăn tối từ Tôn Mỹ
 
 Sau cuộc gặp I08 thật, người chơi có thể nhận, từ chối hoặc hủy lời mời ăn tối lúc 18:30 ngay tại chợ. Tải lại giữ nguyên lựa chọn; không tiêu tiền hoặc tự đổi giờ. [Bằng chứng](phases/j05/DINNER_INVITATION.md). Chưa có Tôn Mỹ trong nhà hàng trước B02B.
+
+## J05-B02B: Gặp Tôn Mỹ tại bàn 1
+
+Trong bản thử, Tôn Mỹ xuất hiện cạnh ghế đối diện khi đã nhận lời và tới trong khung giờ hẹn. Bấm ghế của người chơi rồi trò chuyện ngay bên cạnh bàn. [Bằng chứng trình duyệt](phases/j05/DINNER_COMPANION.md). Chưa có tư thế ngồi riêng và chưa ghi ký ức bữa ăn chung; cả hai thuộc B02C.
