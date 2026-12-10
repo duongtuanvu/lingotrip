@@ -379,4 +379,8 @@ Mô hình nắng/mây/mưa theo giờ và mùa trong game, dùng chung giữa c�
 
 ## I09-B02A: Mưa nhìn thấy được ở Đông Thành
 
-Nhãn chữ, lớp ánh sáng nhẹ và tối đa 24 vệt mưa; giảm chuyển động thì không có vệt động. Giữ cổng ra vào, dữ liệu và thời tiết sau tải lại. [Hồ sơ và ảnh gameplay](phases/i09/DONGCHENG_WEATHER_VISUAL.md). Còn âm nền tùy chọn và NPC trú mưa.
+Nhãn chữ, lớp ánh sáng nhẹ và tối đa 24 vệt mưa; giảm chuyển động thì không có vệt động. Giữ cổng ra vào, dữ liệu và thời tiết sau tải lại. [Hồ sơ và ảnh gameplay](phases/i09/DONGCHENG_WEATHER_VISUAL.md). Đã merge [#358](https://github.com/duongtuanvu/lingotrip/pull/358), `171bbb2`. 6 Node và 10 Chromium desktop/375px đạt.
+
+## I09-B02B: Âm nền phố và mưa
+
+Tự chọn bật, đổi nguồn theo thời tiết, không tải trước và dừng trong nhà. [Hồ sơ](phases/i09/DONGCHENG_WEATHER_AUDIO.md). B03 còn cho NPC trú mưa.

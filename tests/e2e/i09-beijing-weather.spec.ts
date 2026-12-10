@@ -181,3 +181,72 @@ test("invalid saved clock does not show weather or overwrite the save", async ({
   expect(await canvas(page).getAttribute("data-life-weather")).toBeNull();
   expect(await read(page, [clockKey])).toEqual(saved);
 });
+
+test("weather audio loads only after consent and stops on indoor entry", async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  const requests: string[] = [];
+  context.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/audio/ambience/")) requests.push(path);
+  });
+  const toggle = page.getByRole("button", { name: "Âm nền", exact: true });
+  const media = page.locator("audio[data-ambient-audio]");
+  const view = canvas(page);
+  const playing = () =>
+    media.evaluate((el) => {
+      const audio = el as HTMLAudioElement;
+      return !audio.paused && audio.readyState >= 2;
+    });
+  await seed(page, "no-preference");
+  await page.goto(normal);
+  await expect(view).toHaveAttribute("data-scene", lifeOffice.street);
+  await expect(toggle).toHaveCount(0);
+  expect(requests).toEqual([]);
+  await page.goto(preview);
+  await expect(weather(page)).toHaveText("Trời quang.");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(media).toHaveCount(0);
+  expect(requests).toEqual([]);
+  await toggle.click();
+  await expect(media).toHaveCount(1);
+  await expect(media).toHaveAttribute("data-ambient-audio", "street");
+  await expect.poll(playing).toBe(true);
+  expect(requests).toContain("/audio/ambience/street.mp3");
+  expect(requests).not.toContain("/audio/ambience/rain.mp3");
+  await page.getByRole("button", { name: "Chờ 15 phút", exact: true }).click();
+  await page.getByRole("button", { name: "Xác nhận chờ", exact: true }).click();
+  await expect(weather(page)).toHaveText("Trời đang mưa.");
+  await expect(media).toHaveCount(1);
+  await expect(media).toHaveAttribute("data-ambient-audio", "rain");
+  await expect.poll(playing).toBe(true);
+  expect(requests).toContain("/audio/ambience/rain.mp3");
+  expect([...new Set(requests)].sort()).toEqual([
+    "/audio/ambience/rain.mp3",
+    "/audio/ambience/street.mp3",
+  ]);
+  const previous = await media.elementHandle();
+  await tap(page, isMobile, lifeOffice.street);
+  await expect(view).toHaveAttribute("data-scene", lifeOffice.world);
+  await expect(media).toHaveCount(0);
+  expect(
+    await previous?.evaluate((el) => (el as HTMLAudioElement).paused),
+  ).toBe(true);
+  await previous?.dispose();
+  await tap(page, isMobile, lifeOffice.world);
+  await expect(view).toHaveAttribute("data-scene", lifeOffice.street);
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(media).toHaveCount(0);
+  await toggle.click();
+  await expect(media).toHaveAttribute("data-ambient-audio", "rain");
+  await expect.poll(playing).toBe(true);
+  const rested = await media.elementHandle();
+  await toggle.click();
+  await expect(media).toHaveCount(0);
+  expect(await rested?.evaluate((el) => (el as HTMLAudioElement).paused)).toBe(
+    true,
+  );
+  await rested?.dispose();
+});

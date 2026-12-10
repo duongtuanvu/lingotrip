@@ -172,3 +172,15 @@
   font-size: 0.86rem;
   line-height: 1.4;
 }
+
+.life-weather-audio button {
+  min-height: 44px;
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #91afb8;
+  border-radius: 8px;
+  background: #e9f3f4;
+  color: #1c3b50;
+}

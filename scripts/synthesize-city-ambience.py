@@ -1,4 +1,5 @@
 """Generate original, circular ambient beds. No recordings or speech are used."""
+import argparse
 import io
 from pathlib import Path
 import subprocess
@@ -40,6 +41,12 @@ def track(kind, seed):
         for at, frequency in [(1.6, 960), (4.8, 1240), (8, 1150), (10.3, 860)]:
             bed += 0.017 * envelope(at, .045) * np.sin(2 * np.pi * frequency * time)
             bed += 0.009 * envelope(at, .03) * band(900, 2500)
+    elif kind == "rain":
+        # A soft, continuous patter. The filtered circular noise and envelopes
+        # are synthesized from scratch; no field recording or thunder sample.
+        bed = 0.010 * band(290, 930) + 0.013 * band(850, 3050)
+        for at, width in [(1.3, .12), (3.6, .092), (6.2, .13), (8.4, .11), (10.88, .086)]:
+            bed += 0.012 * envelope(at, width) * band(1000, 4500)
     else:
         bed = 0.010 * band(55, 230) + 0.004 * band(260, 760)
         for at in [3.5, 4, 9.1, 9.5]:
@@ -48,9 +55,16 @@ def track(kind, seed):
 
 
 if __name__ == "__main__":
-    target = Path(__file__).resolve().parents[1] / "apps/web/public/audio/ambience"
+    tracks = ["street", "courtyard", "dining", "interior", "rain"]
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--track", choices=tracks, action="append")
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
+    target = args.out or Path(__file__).resolve().parents[1] / "apps/web/public/audio/ambience"
     target.mkdir(parents=True, exist_ok=True)
-    for i, name in enumerate(["street", "courtyard", "dining", "interior"]):
+    for i, name in enumerate(tracks):
+        if args.track and name not in args.track:
+            continue
         container = io.BytesIO()
         with wave.open(container, "wb") as wav:
             wav.setparams((1, 2, sample_rate, 0, "NONE", "not compressed"))
