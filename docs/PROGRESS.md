@@ -540,3 +540,7 @@ Quy tắc 20 phút trong game, tách khỏi lệnh vệ sinh, chỉ trong lượ
 ## J03-B03B: Tương tác thật với rổ và giàn phơi
 
 Có thể chọn giặt/phơi 20 phút, không trừ tiền hoặc đổi bộ đang mặc. Tùy chọn chỉ có trong lượt thuê còn hiệu lực. [Hồ sơ và ảnh](phases/j03/LAUNDRY_IN_APARTMENT.md). Chưa nghiệm thu vòng nghỉ và thức dậy cùng các hoạt động.
+
+## J03-B04: Sinh hoạt từ buổi tối tới sáng cùng một nhân vật
+
+Đổi đồ, tắm, giặt/phơi, ngủ và thức dậy 08:00 hôm sau; tải lại vẫn giữ đủ bộ đồ, vị trí, món cũ và ví. Hai Chromium desktop/375 và một WPE WebKit Linux 375 đạt. [Hồ sơ và ảnh](phases/j03/EVENING_TO_MORNING.md). J03 đạt trong bản thử; tiếp theo J04.

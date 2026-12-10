@@ -1,6 +1,6 @@
 # Phase J — Complete Life Journey & Daily Activities
 
-Trạng thái: IN_PROGRESS. J01 và J02 đã đạt kỹ thuật trong bản thử; J03 tiếp theo. Dựa trên H và I đã nghiệm thu kỹ thuật; checklist ở [ROADMAP](../../ROADMAP.md#phase-j-checklist-batch). Tận dụng nhà, ví, nghề, event, quan hệ, lịch, các map hiện có. Bắc Kinh là hành trình tích hợp đầu tiên; không cố định player phải là logistics, không coi vài nhiệm vụ rời là mô phỏng hoàn chỉnh. Các giá và lịch là mô phỏng, không phải quy định ngoài đời.
+Trạng thái: IN_PROGRESS. J01–J03 đã đạt kỹ thuật trong bản thử; J04 tiếp theo. Dựa trên H và I đã nghiệm thu kỹ thuật; checklist ở [ROADMAP](../../ROADMAP.md#phase-j-checklist-batch). Tận dụng nhà, ví, nghề, event, quan hệ, lịch, các map hiện có. Bắc Kinh là hành trình tích hợp đầu tiên; không cố định player phải là logistics, không coi vài nhiệm vụ rời là mô phỏng hoàn chỉnh. Các giá và lịch là mô phỏng, không phải quy định ngoài đời.
 
 ## J01 — Mua thực phẩm và nguyên liệu
 
@@ -15,6 +15,8 @@ Chợ/cửa hàng: chọn rau, thịt, trứng, gạo, gia vị, nước theo v�
 Bếp có điểm tương tác, chọn công thức phù hợp văn hóa, lấy nguyên liệu, sơ chế/nấu, bày món và ăn tại bàn bằng animation/đồ vật thấy được. Học từ vựng nguyên liệu, dụng cụ, thao tác và số lượng. Tiêu hao nguyên liệu đúng một lần, món ăn lưu được; không yêu cầu minigame phức tạp hoặc phạt sinh tồn nặng. Chứng minh vòng mua → nấu → ăn → dọn trong game thật, không chỉ đổi chỉ số.
 
 ## J03 — Sinh hoạt cá nhân
+
+[Nghiệm thu kỹ thuật J03](../j03/EVENING_TO_MORNING.md). Chưa phát hành production.
 
 Thức dậy, vệ sinh, tắm, thay đồ, giặt/quần áo, nghỉ ngơi và ngủ với điểm tương tác thực, tư thế/animation phù hợp, đồng hồ tiến hợp lý. Hành vi tự chọn, không ép click nhiều lần, ưu tiên riêng tư (tắm thể hiện qua cửa/hiệu ứng kín đáo). Không tạo hàng loạt thanh nhu cầu hoặc phạt chết đói; nhu cầu nhẹ nếu thực sự có ý nghĩa học tập.
 
