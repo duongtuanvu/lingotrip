@@ -1,3 +1,4 @@
+import { transactHomePlant } from "../../../packages/core/life-home-plant-ownership.ts";
 import {
   confirmHomeLaundry,
   type HomeLaundryQuote,
@@ -89,6 +90,7 @@ type Problem = "invalid" | "unavailable" | "unsupported";
 type Rejection =
   | Extract<InventoryResult, { ok: false }>["reason"]
   | "ingredients"
+  | "out-of-reach"
   | "out-of-stock"
   | "active-stay";
 
@@ -400,7 +402,8 @@ export type LifeHomeMealPresence = Readonly<{
     | HomeMealStep["target"]
     | typeof lifeHome.wardrobe
     | typeof lifeHome.careDoor
-    | typeof lifeHome.laundry;
+    | typeof lifeHome.laundry
+    | typeof lifeHome.leaseDesk;
   player: Point;
   objects: readonly (Point & { id: string; kind: string; visible: boolean })[];
 }>;
@@ -688,6 +691,80 @@ async function applyHomeRoutine<Quote extends HomeCareQuote | HomeLaundryQuote>(
           }),
         );
         return { state: "saved", clock: result.clock };
+      }),
+    );
+  } catch {
+    return { state: "unavailable" };
+  }
+}
+
+type DecorInput = Readonly<{
+  command: Parameters<typeof transactHomePlant>[4];
+  sceneEpoch: number;
+  getPresence: () => LifeHomeMealPresence | undefined;
+}>;
+
+/** Save a hosted apartment's decoration from a visibly reached rental desk. */
+export async function writeLifeHomePlant(
+  scope: Scope,
+  input: DecorInput,
+  storage: StorageIO,
+  locks: Locks | undefined,
+): Promise<LifeWalletWrite> {
+  if (
+    scope.destination !== "china" ||
+    scope.world !== lifeHome.world ||
+    !input?.command ||
+    !Number.isSafeInteger(input.sceneEpoch) ||
+    input.sceneEpoch < 0
+  )
+    return { state: "invalid" };
+  const clockKey = lifeClockStorageKey(scope);
+  if (!clockKey || !locks) return { state: "unavailable" };
+  const key = route(scope);
+  const command = { ...input.command };
+  const { sceneEpoch, getPresence } = input;
+  try {
+    return await locks.request(clockKey, () =>
+      locks.request(key, (): LifeWalletWrite => {
+        const clock = loadLifeClock(homeMealScope, storage);
+        const current = read(key, storage);
+        if (current.state !== "saved") return current;
+        if (clock.state === "unavailable" || clock.state === "invalid")
+          return { state: clock.state };
+        if (
+          clock.state !== "saved" ||
+          !canReachHomeMeal(
+            { target: lifeHome.leaseDesk },
+            sceneEpoch,
+            getPresence(),
+          )
+        )
+          return { state: "changed" };
+        const base = lifeWorldById("china", lifeHome.world);
+        if (!base) return { state: "invalid" };
+        const result = transactHomePlant(
+          homeMealScope,
+          current.inventory,
+          clock.clock,
+          lifeApartmentLayout(base, true, true),
+          command,
+        );
+        if (!result.ok) {
+          if (result.reason === "changed" || result.reason === "invalid")
+            return { state: result.reason };
+          return { state: "rejected", reason: result.reason };
+        }
+        if (!result.applied) return current;
+        storage.setItem(
+          key,
+          JSON.stringify({
+            version: 1,
+            destination: "china",
+            inventory: result.state,
+          }),
+        );
+        return saved(result.state);
       }),
     );
   } catch {

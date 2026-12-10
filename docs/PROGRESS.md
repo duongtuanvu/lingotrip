@@ -552,3 +552,7 @@ Tạo bố cục xem trước tách khỏi dữ liệu lưu, kiểm tra không c
 ## J04-B01B1: Mua một lần, đổi chỗ hoặc cất chậu
 
 Giá mô phỏng ¥8,00, chỉ trừ một lần; dời/cất không trừ tiền và giữ quyền sở hữu. Từ chối nếu hết thuê hoặc vị trí chặn đường. 15 Node ở phạm vi kiểm tra đạt. [Hồ sơ](phases/j04/PLANT_OWNERSHIP.md). Chưa nối gameplay.
+
+## J04-B01B2: Khóa ghi mua/đặt cây và quyền thuê
+
+Cùng hai yêu cầu chỉ mua một lần; việc đặt không trừ thêm và cần đứng thật cạnh bàn, còn thuê. 16 Node đạt theo phạm vi. [Hồ sơ](phases/j04/PLANT_WALLET_LOCK.md). Chưa có giao diện hoặc cây trong cảnh.

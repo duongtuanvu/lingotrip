@@ -6,6 +6,7 @@ import {
   writeLifeHomeOutfit,
   writeLifeHomeCare,
   writeLifeHomeLaundry,
+  writeLifeHomePlant,
   writeLifeWallet,
   type LifeHomeMealPresence,
 } from "../apps/web/src/life-wallet-storage.ts";
@@ -398,4 +399,71 @@ test("laundry uses its own physical target while reusing the same clock lock", a
   );
   assert.deepEqual(f.writes, [clockKey]);
   assert.equal(f.records.get(walletKey), oldWallet);
+});
+
+test("two checkouts from the decoration desk create just one debit and a later placement stays free", async () => {
+  const f = fixture();
+  const desk = {
+    ...live,
+    target: lifeHome.leaseDesk,
+    player: { x: 2.56, y: 6.42 },
+    objects: [
+      {
+        id: lifeHome.leaseDesk,
+        kind: "object",
+        visible: true,
+        x: 1.61,
+        y: 6.42,
+      },
+    ],
+  } as const satisfies LifeHomeMealPresence;
+  const originalClock = f.records.get(clockKey);
+  const quote = {
+    sceneEpoch: live.sceneEpoch,
+    getPresence: () => desk,
+    command: {
+      action: "buy",
+      priceFen: 800,
+      expectedRevision: 2,
+      expectedLeaseId: lease,
+    },
+  } as const;
+  assert.deepEqual(
+    await writeLifeHomePlant(
+      scope,
+      { ...quote, getPresence: () => live },
+      f.storage,
+      f.locks,
+    ),
+    { state: "changed" },
+  );
+  assert.deepEqual(f.writes, []);
+  const [paid, replayed] = await Promise.all([
+    writeLifeHomePlant(scope, quote, f.storage, f.locks),
+    writeLifeHomePlant(scope, quote, f.storage, f.locks),
+  ]);
+  assert.equal(paid.state, "saved");
+  assert.deepEqual(replayed, paid);
+  assert.deepEqual(f.writes, [walletKey]);
+  if (paid.state !== "saved") return;
+  const applied = await writeLifeHomePlant(
+    scope,
+    {
+      ...quote,
+      command: {
+        action: "place",
+        slot: "kitchen-edge",
+        expectedRevision: paid.revision,
+        expectedLeaseId: lease,
+      },
+    },
+    f.storage,
+    f.locks,
+  );
+  assert.ok(applied.state === "saved");
+  assert.equal(applied.inventory.fen, 5700);
+  assert.deepEqual(applied.inventory.wallet, paid.inventory.wallet);
+  assert.deepEqual(f.writes, [walletKey, walletKey]);
+  assert.equal(f.records.get(clockKey), originalClock);
+  assert.equal(f.records.get(travelKey), "Do not touch");
 });
