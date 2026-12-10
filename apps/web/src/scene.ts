@@ -78,7 +78,10 @@ import {
   stationTrainVestibule,
   withStationTrainBoarding,
 } from "./station-train-vestibule.ts";
-import { restaurantFurniture } from "./restaurant-furniture.ts";
+import {
+  restaurantFurniture,
+  restaurantPremiumFurniture,
+} from "./restaurant-furniture.ts";
 import {
   hotelFurnitureImage,
   paintFurnitureContact,
@@ -163,6 +166,7 @@ import {
   restaurantOpenDoor,
   restaurantPreview,
   restaurantPropAssets,
+  usesRestaurantPremiumPilot,
   restaurantServiceAt,
 } from "./restaurant-interior.ts";
 import { marketFloorRaster, marketTextureNames } from "./world-art-registry.ts";
@@ -987,6 +991,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           ? "perspective"
           : "isometric";
       this.game.canvas.dataset.scene = map.id;
+      const premiumRestaurant = usesRestaurantPremiumPilot(
+        map.id,
+        window.location.search,
+      );
+      const diningFurniture = premiumRestaurant
+        ? restaurantPremiumFurniture
+        : restaurantFurniture;
+      if (premiumRestaurant)
+        this.game.canvas.dataset.visualPilot = "restaurant-b";
+      else delete this.game.canvas.dataset.visualPilot;
       this.frameSet = sceneFrames(this);
       if (this.layered) {
         if (starterStation) paintTutorialStation(this, this.world);
@@ -1006,12 +1020,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         else if (hutong) paintHutongLane(this, this.world);
         else if (beihai) paintBeihaiPark(this, this.world);
         else if (courtyard) paintTutorialCourtyard(this, this.world);
-        else
-          (restaurant ? paintRestaurantInterior : paintLayeredMarket)(
-            this,
-            this.world,
-            polish,
-          );
+        else if (restaurant)
+          paintRestaurantInterior(this, this.world, premiumRestaurant);
+        else paintLayeredMarket(this, this.world, polish);
       } else if (this.surface) {
         this.add
           .image(0, 0, texture)
@@ -1171,12 +1182,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   : hotel
                     ? hotelFurnitureImage(this, entity.id, p, fixtureHeight)
                     : restaurant
-                      ? restaurantFurniture.image(
-                          this,
-                          entity.id,
-                          p,
-                          fixtureHeight,
-                        )
+                      ? diningFurniture.image(this, entity.id, p, fixtureHeight)
                       : station
                         ? stationFurniture.image(this, entity.id, p, 0)
                         : convenience
@@ -1292,7 +1298,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             tutorialStationFurniture.contact(this, entity.id, p);
           else if (palace) palaceFurniture.contact(this, entity.id, p);
           else if (dongcheng) dongchengFurniture.contact(this, entity.id, p);
-          else if (restaurant) restaurantFurniture.contact(this, entity.id, p);
+          else if (restaurant) diningFurniture.contact(this, entity.id, p);
           else if (station) stationFurniture.contact(this, entity.id, p);
           else if (convenience)
             convenienceFurniture.contact(this, entity.id, p);

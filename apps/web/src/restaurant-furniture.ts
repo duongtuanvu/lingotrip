@@ -2,6 +2,7 @@ import {
   createFurnitureRenderer,
   slab,
   type FurnitureAsset,
+  type Slab,
 } from "./projected-furniture.ts";
 
 const oak = ["#f1dbc4", "#bf9070", "#9d6b52"] as const;
@@ -108,4 +109,30 @@ export const restaurantFurniture = createFurnitureRenderer(
   "restaurant-geo-v1-",
   assets,
   0x6e554a,
+);
+
+// Modern Soft Chibi B: cool upholstery, a pale stone worktop and navy frames.
+const premiumTint = new Map<Slab["paint"], Slab["paint"]>([
+  [oak, ["#d8bf9f", "#a58166", "#755b56"]],
+  [clay, ["#a7bbcd", "#708ba4", "#506578"]],
+  [jade, ["#aed3cc", "#759f9e", "#527883"]],
+  [ivory, ["#f4efe4", "#cfcdca", "#aba9a6"]],
+  [ink, ["#71859d", "#4a6179", "#37495e"]],
+]);
+const premiumAssets = Object.fromEntries(
+  Object.entries(assets).map(([id, item]) => [
+    id,
+    {
+      ...item,
+      parts: item.parts.map((part) => ({
+        ...part,
+        paint: premiumTint.get(part.paint) ?? part.paint,
+      })),
+    },
+  ]),
+);
+export const restaurantPremiumFurniture = createFurnitureRenderer(
+  "restaurant-geo-premium-pilot-",
+  premiumAssets,
+  0x465064,
 );

@@ -2,9 +2,15 @@
 
 | Gate | Trạng thái | Bằng chứng phải gửi | Chỉ mở khóa |
 |---|---|---|---|
-| 1 — Art Direction + UI/UX | PENDING | Link E1 độc lập; screenshot và video gameplay thật; A/B/C cùng chủ đề, ưu/nhược điểm, pipeline, giới hạn, phép đo ban đầu; D05 HUD theo viewport, D06 hội thoại NPC, thẻ đồ vật, học sâu và bằng chứng desktop/mobile/touch/keyboard | E2 pilot, không đổi default toàn app |
+| 1 — Art Direction + UI/UX | APPROVED — B, E2 only | Link E1 độc lập; screenshot và video gameplay thật; A/B/C cùng chủ đề, ưu/nhược điểm, pipeline, giới hạn, phép đo ban đầu; D05 HUD theo viewport, D06 hội thoại NPC, thẻ đồ vật, học sâu và bằng chứng desktop/mobile/touch/keyboard | E2 pilot, không đổi default toàn app |
 | 2 — Gameplay Pilot | PENDING | Link E2 chơi thật; so art, animation, UI/UX, tương tác, quest, learning, save và performance | Chốt chất lượng pilot; không tự mở E3 |
 | 3 — Global Rollout | PENDING | Người dùng nói rõ cho phép áp dụng toàn app, với phạm vi và fallback | E3 từng map, không deploy |
 | Production | PENDING | Quyền phát hành rõ ràng và checklist kỹ thuật/thiết bị thật | Chỉ phát hành bản và phạm vi đã duyệt |
 
 Mỗi lần duyệt ghi người duyệt, nguyên văn phản hồi hoặc liên kết, thời điểm, phiên bản preview, SHA, phạm vi. Im lặng, test PASS hoặc thích một ảnh không phải phê duyệt. Thay đổi đáng kể phải xin duyệt lại.
+
+## Gate 1 — quyết định đã ghi nhận
+
+- Chủ dự án: Dương Tuấn Vũ. Phản hồi: “Duyệt B cho E2”, lúc 08:35:37 ICT, ngày 2026-12-10.
+- Bản xem riêng được duyệt: E1 #242, commit `16af9440c536b9131a4df9a32e7a6437fd9081f8`; [hồ sơ #243](../tools/visual-lab/review/gate/GATE_1_REVIEW.md).
+- Phạm vi: thử **B · Tinh tế** trên một khu vực gameplay hiện có. Không đổi đồ họa mặc định, không mở E3, không phát hành.

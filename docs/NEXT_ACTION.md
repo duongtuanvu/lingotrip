@@ -1,10 +1,10 @@
 # Next Action · ACTIVE
 
-- **Phase / batch:** D02–D06 và E1 riêng. Kiểm thử Phase B đã kết thúc trên `c5f1510` (Worker Chromium 145 đạt/3 skip; client bù 213 đạt/3 skip/2 lỗi chạy riêng không tái hiện). Không có kết quả một lượt client xanh; chưa nghiệm thu production.
-- **Batch mới nhất:** Bản Lab #242 đã đóng băng riêng cho chủ dự án, [hồ sơ Gate 1](../tools/visual-lab/review/gate/GATE_1_REVIEW.md) đã đủ để gửi xem; Gate 1 PENDING. Chờ chủ dự án trước E2.
-- **Last verified source checkpoint:** PR #201 / `c5f1510` là mốc runtime đang kiểm thử; #203 / `9b4c940` đã chốt bỏ C, bắt đầu D. Không lấy pass từ SHA khác.
-- **Next eligible action:** Đã có [so sánh A/B/C trên cùng căn hộ chạy thật](../tools/visual-lab/authoring/style-packs/touch-375-matched-runtime.jpg), chưa nghiệm thu Gate 1. [Căn hộ kỹ thuật](../tools/visual-lab/TEST_EVIDENCE.md) đã qua PC/375px mô phỏng. Đã qua luồng phố/lối qua đường/cửa kính, đã có quán thử; đã có [văn phòng logistics](../tools/visual-lab/WORKPLACE_EVIDENCE.md), còn kiểm thử tích hợp cửa hàng và NPC làm việc và mở rộng lựa chọn trong Character Studio, mở rộng biến thể/animation; không dùng đầu hình làm bằng chứng Gate 1. Dùng asset tự tạo, kiểm tra chân chạm sàn, lưng nội thất tựa tường, scale và che khuất. Sau D dựng E1 riêng, chạy browser thực tế và chuẩn bị hồ sơ Gate 1. Kết quả RC B cập nhật song song; không lặp full suite do merge tài liệu.
-- **Phạm vi D bổ sung (quyết định chủ dự án):** D05 Game-first UI Redesign và D06 Immersive Interaction UX theo [spec](art/GAME_FIRST_UX.md). Giữ batch D02/D03/D04 đang triển khai; phối hợp D05/D06 sau hoặc song song nếu độc lập, không ghi đè nhánh đang làm. Hoàn thành cả hai trong Lab trước E1/Gate 1; Gate 1 duyệt art + UI/UX. Không đổi gameplay/HUD mặc định.
+- **Phase / batch:** E2-01 · bản thử B tại nhà hàng Bắc Kinh, giữ nguyên luồng đổi món, hội thoại, học và dữ liệu lưu.
+- **Branch:** `feature/e2-restaurant-style-b`, từ main #243.
+- **Last verified checkpoint:** hồ sơ E1 #243 / `364a01364e66c758e9bccd819bf32fb0bcd37b85`, bản chơi thử E1 #242.
+- **Next eligible action:** E2-01 có nền vật liệu B và kiểm thử luồng. Tiếp E2-02: nội thất Blender theo đúng phép chiếu 31×22, kiểm tra chiều sâu, sau đó làm bản riêng so sánh hai chế độ và chuẩn bị Gate 2. Xem [E2-01](phases/e2/RESTAURANT_PILOT.md).
+- **Approval:** Gate 1 đã duyệt B riêng cho E2. Gate 2/3 và Production PENDING.
+
 - **Phase C đã bỏ:** Không tích hợp MiniMax, không cần key, không chờ quota hay nhà cung cấp. Có thể dùng tiện ích asset trung lập phục vụ trực tiếp D/E1.
 - **Blockers:** Kiểm thử máy thật / VoiceOver / GPU-FPS vẫn BLOCKING_RELEASE, không chặn D. Xem [BLOCKERS](BLOCKERS.md).
-- **Approval:** Gate 1/2/3 và Production PENDING. Không đưa art mới vào mặc định hoặc triển khai RPG/Life runtime thay roadmap.
