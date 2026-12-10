@@ -1,0 +1,831 @@
+{
+  "measurement": {
+    "referenceSourceSha256": "afeb6842eb0a4f9e7755a4397dfbf204ed6b74656ae4df8a9a88a1f0be591634",
+    "styleSourceSha256": "fa76b89dc29bb27c534f44b6272953e83889c6d5c2123e845d8fc1d3df715573",
+    "framePx": [
+      272,
+      304
+    ],
+    "framesPerDirection": 6,
+    "cam": [
+      45,
+      30
+    ],
+    "strideMetres": 0.8,
+    "result": {
+      "a": {
+        "ne": {
+          "groundPivotPx": [
+            136.0,
+            247.2053
+          ],
+          "nativeForward": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "projectedGroundDeltaPx": [
+            79.32123,
+            -39.66058
+          ],
+          "labGroundDeltaPx": [
+            32.0,
+            -16.0
+          ],
+          "assetPixelsPerLabLogicalPxAtUnitScale": 2.478788,
+          "maxAnalyticPlantedFootProjectedDriftPx": 1.53e-05
+        },
+        "nw": {
+          "groundPivotPx": [
+            136.0,
+            247.2053
+          ],
+          "nativeForward": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "projectedGroundDeltaPx": [
+            -79.32119,
+            -39.6606
+          ],
+          "labGroundDeltaPx": [
+            -32.0,
+            -16.0
+          ],
+          "assetPixelsPerLabLogicalPxAtUnitScale": 2.478788,
+          "maxAnalyticPlantedFootProjectedDriftPx": 1.53e-05
+        },
+        "se": {
+          "groundPivotPx": [
+            136.0,
+            247.2053
+          ],
+          "nativeForward": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "projectedGroundDeltaPx": [
+            79.32121,
+            39.66061
+          ],
+          "labGroundDeltaPx": [
+            32.0,
+            16.0
+          ],
+          "assetPixelsPerLabLogicalPxAtUnitScale": 2.478788,
+          "maxAnalyticPlantedFootProjectedDriftPx": 1.53e-05
+        },
+        "sw": {
+          "groundPivotPx": [
+            136.0,
+            247.2053
+          ],
+          "nativeForward": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "projectedGroundDeltaPx": [
+            -79.32121,
+            39.66061
+          ],
+          "labGroundDeltaPx": [
+            -32.0,
+            16.0
+          ],
+          "assetPixelsPerLabLogicalPxAtUnitScale": 2.478788,
+          "maxAnalyticPlantedFootProjectedDriftPx": 7.6e-06
+        }
+      },
+      "c": {
+        "ne": {
+          "groundPivotPx": [
+            136.0,
+            247.2053
+          ],
+          "nativeForward": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "projectedGroundDeltaPx": [
+            79.32123,
+            -39.66058
+          ],
+          "labGroundDeltaPx": [
+            32.0,
+            -16.0
+          ],
+          "assetPixelsPerLabLogicalPxAtUnitScale": 2.478788,
+          "maxAnalyticPlantedFootProjectedDriftPx": 1.53e-05
+        },
+        "nw": {
+          "groundPivotPx": [
+            136.0,
+            247.2053
+          ],
+          "nativeForward": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "projectedGroundDeltaPx": [
+            -79.32119,
+            -39.6606
+          ],
+          "labGroundDeltaPx": [
+            -32.0,
+            -16.0
+          ],
+          "assetPixelsPerLabLogicalPxAtUnitScale": 2.478788,
+          "maxAnalyticPlantedFootProjectedDriftPx": 1.53e-05
+        },
+        "se": {
+          "groundPivotPx": [
+            136.0,
+            247.2053
+          ],
+          "nativeForward": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "projectedGroundDeltaPx": [
+            79.32121,
+            39.66061
+          ],
+          "labGroundDeltaPx": [
+            32.0,
+            16.0
+          ],
+          "assetPixelsPerLabLogicalPxAtUnitScale": 2.478788,
+          "maxAnalyticPlantedFootProjectedDriftPx": 1.53e-05
+        },
+        "sw": {
+          "groundPivotPx": [
+            136.0,
+            247.2053
+          ],
+          "nativeForward": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "projectedGroundDeltaPx": [
+            -79.32121,
+            39.66061
+          ],
+          "labGroundDeltaPx": [
+            -32.0,
+            16.0
+          ],
+          "assetPixelsPerLabLogicalPxAtUnitScale": 2.478788,
+          "maxAnalyticPlantedFootProjectedDriftPx": 7.6e-06
+        }
+      }
+    }
+  },
+  "atlasPx": [
+    816,
+    608
+  ],
+  "styles": {
+    "a": {
+      "nw": {
+        "file": "actor-walk-a-nw.webp",
+        "bytes": 26378,
+        "sha256": "3915d42d9edd41031d193ae783c3c05880fd16493957b149d96f904ae379be9e",
+        "maxAlphaBoundsDeltaFromBPx": 0,
+        "groundPivotPx": [
+          136.0,
+          247.2053
+        ],
+        "frames": [
+          {
+            "index": 0,
+            "phase": 0.0,
+            "distanceM": 0.0,
+            "atlasRect": [
+              0,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 1,
+            "phase": 0.16666667,
+            "distanceM": 0.13333333,
+            "atlasRect": [
+              272,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 2,
+            "phase": 0.33333333,
+            "distanceM": 0.26666667,
+            "atlasRect": [
+              544,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 3,
+            "phase": 0.5,
+            "distanceM": 0.4,
+            "atlasRect": [
+              0,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 4,
+            "phase": 0.66666667,
+            "distanceM": 0.53333333,
+            "atlasRect": [
+              272,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 5,
+            "phase": 0.83333333,
+            "distanceM": 0.66666667,
+            "atlasRect": [
+              544,
+              304,
+              272,
+              304
+            ]
+          }
+        ]
+      },
+      "ne": {
+        "file": "actor-walk-a-ne.webp",
+        "bytes": 27278,
+        "sha256": "83831d0c32728836aa047518f6f2957ff9475b6ef9d14928362f06f334777ff1",
+        "maxAlphaBoundsDeltaFromBPx": 0,
+        "groundPivotPx": [
+          136.0,
+          247.2053
+        ],
+        "frames": [
+          {
+            "index": 0,
+            "phase": 0.0,
+            "distanceM": 0.0,
+            "atlasRect": [
+              0,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 1,
+            "phase": 0.16666667,
+            "distanceM": 0.13333333,
+            "atlasRect": [
+              272,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 2,
+            "phase": 0.33333333,
+            "distanceM": 0.26666667,
+            "atlasRect": [
+              544,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 3,
+            "phase": 0.5,
+            "distanceM": 0.4,
+            "atlasRect": [
+              0,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 4,
+            "phase": 0.66666667,
+            "distanceM": 0.53333333,
+            "atlasRect": [
+              272,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 5,
+            "phase": 0.83333333,
+            "distanceM": 0.66666667,
+            "atlasRect": [
+              544,
+              304,
+              272,
+              304
+            ]
+          }
+        ]
+      },
+      "sw": {
+        "file": "actor-walk-a-sw.webp",
+        "bytes": 30620,
+        "sha256": "0ab88d3648f6f62f3e3c591dd2d29f72ff561d6b89b391c15e675089d91167b4",
+        "maxAlphaBoundsDeltaFromBPx": 0,
+        "groundPivotPx": [
+          136.0,
+          247.2053
+        ],
+        "frames": [
+          {
+            "index": 0,
+            "phase": 0.0,
+            "distanceM": 0.0,
+            "atlasRect": [
+              0,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 1,
+            "phase": 0.16666667,
+            "distanceM": 0.13333333,
+            "atlasRect": [
+              272,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 2,
+            "phase": 0.33333333,
+            "distanceM": 0.26666667,
+            "atlasRect": [
+              544,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 3,
+            "phase": 0.5,
+            "distanceM": 0.4,
+            "atlasRect": [
+              0,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 4,
+            "phase": 0.66666667,
+            "distanceM": 0.53333333,
+            "atlasRect": [
+              272,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 5,
+            "phase": 0.83333333,
+            "distanceM": 0.66666667,
+            "atlasRect": [
+              544,
+              304,
+              272,
+              304
+            ]
+          }
+        ]
+      },
+      "se": {
+        "file": "actor-walk-a-se.webp",
+        "bytes": 30148,
+        "sha256": "0f0aeed6d50bbfa4d5c605fbc1d34d751ff4a26efbaa0226a621b04b0980e8d0",
+        "maxAlphaBoundsDeltaFromBPx": 0,
+        "groundPivotPx": [
+          136.0,
+          247.2053
+        ],
+        "frames": [
+          {
+            "index": 0,
+            "phase": 0.0,
+            "distanceM": 0.0,
+            "atlasRect": [
+              0,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 1,
+            "phase": 0.16666667,
+            "distanceM": 0.13333333,
+            "atlasRect": [
+              272,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 2,
+            "phase": 0.33333333,
+            "distanceM": 0.26666667,
+            "atlasRect": [
+              544,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 3,
+            "phase": 0.5,
+            "distanceM": 0.4,
+            "atlasRect": [
+              0,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 4,
+            "phase": 0.66666667,
+            "distanceM": 0.53333333,
+            "atlasRect": [
+              272,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 5,
+            "phase": 0.83333333,
+            "distanceM": 0.66666667,
+            "atlasRect": [
+              544,
+              304,
+              272,
+              304
+            ]
+          }
+        ]
+      }
+    },
+    "c": {
+      "nw": {
+        "file": "actor-walk-c-nw.webp",
+        "bytes": 28206,
+        "sha256": "0fc837939eb0b731c128e10ea94144cd2c03928d09457ec22b558b61dba069ee",
+        "maxAlphaBoundsDeltaFromBPx": 0,
+        "groundPivotPx": [
+          136.0,
+          247.2053
+        ],
+        "frames": [
+          {
+            "index": 0,
+            "phase": 0.0,
+            "distanceM": 0.0,
+            "atlasRect": [
+              0,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 1,
+            "phase": 0.16666667,
+            "distanceM": 0.13333333,
+            "atlasRect": [
+              272,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 2,
+            "phase": 0.33333333,
+            "distanceM": 0.26666667,
+            "atlasRect": [
+              544,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 3,
+            "phase": 0.5,
+            "distanceM": 0.4,
+            "atlasRect": [
+              0,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 4,
+            "phase": 0.66666667,
+            "distanceM": 0.53333333,
+            "atlasRect": [
+              272,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 5,
+            "phase": 0.83333333,
+            "distanceM": 0.66666667,
+            "atlasRect": [
+              544,
+              304,
+              272,
+              304
+            ]
+          }
+        ]
+      },
+      "ne": {
+        "file": "actor-walk-c-ne.webp",
+        "bytes": 28674,
+        "sha256": "9ec0c9b1dd173a7d5336066c18cf229afb3b1f48080480d998097a372e345039",
+        "maxAlphaBoundsDeltaFromBPx": 0,
+        "groundPivotPx": [
+          136.0,
+          247.2053
+        ],
+        "frames": [
+          {
+            "index": 0,
+            "phase": 0.0,
+            "distanceM": 0.0,
+            "atlasRect": [
+              0,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 1,
+            "phase": 0.16666667,
+            "distanceM": 0.13333333,
+            "atlasRect": [
+              272,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 2,
+            "phase": 0.33333333,
+            "distanceM": 0.26666667,
+            "atlasRect": [
+              544,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 3,
+            "phase": 0.5,
+            "distanceM": 0.4,
+            "atlasRect": [
+              0,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 4,
+            "phase": 0.66666667,
+            "distanceM": 0.53333333,
+            "atlasRect": [
+              272,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 5,
+            "phase": 0.83333333,
+            "distanceM": 0.66666667,
+            "atlasRect": [
+              544,
+              304,
+              272,
+              304
+            ]
+          }
+        ]
+      },
+      "sw": {
+        "file": "actor-walk-c-sw.webp",
+        "bytes": 32294,
+        "sha256": "797b954f5545e0a57a1f8ffc18840145b8c65d293430a88e12f2785760793314",
+        "maxAlphaBoundsDeltaFromBPx": 0,
+        "groundPivotPx": [
+          136.0,
+          247.2053
+        ],
+        "frames": [
+          {
+            "index": 0,
+            "phase": 0.0,
+            "distanceM": 0.0,
+            "atlasRect": [
+              0,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 1,
+            "phase": 0.16666667,
+            "distanceM": 0.13333333,
+            "atlasRect": [
+              272,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 2,
+            "phase": 0.33333333,
+            "distanceM": 0.26666667,
+            "atlasRect": [
+              544,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 3,
+            "phase": 0.5,
+            "distanceM": 0.4,
+            "atlasRect": [
+              0,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 4,
+            "phase": 0.66666667,
+            "distanceM": 0.53333333,
+            "atlasRect": [
+              272,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 5,
+            "phase": 0.83333333,
+            "distanceM": 0.66666667,
+            "atlasRect": [
+              544,
+              304,
+              272,
+              304
+            ]
+          }
+        ]
+      },
+      "se": {
+        "file": "actor-walk-c-se.webp",
+        "bytes": 31650,
+        "sha256": "6fe844a3f5b753222f624736b888c5dd9b9ec24604f96f850ed2df81ed5efb2e",
+        "maxAlphaBoundsDeltaFromBPx": 0,
+        "groundPivotPx": [
+          136.0,
+          247.2053
+        ],
+        "frames": [
+          {
+            "index": 0,
+            "phase": 0.0,
+            "distanceM": 0.0,
+            "atlasRect": [
+              0,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 1,
+            "phase": 0.16666667,
+            "distanceM": 0.13333333,
+            "atlasRect": [
+              272,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 2,
+            "phase": 0.33333333,
+            "distanceM": 0.26666667,
+            "atlasRect": [
+              544,
+              0,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 3,
+            "phase": 0.5,
+            "distanceM": 0.4,
+            "atlasRect": [
+              0,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 4,
+            "phase": 0.66666667,
+            "distanceM": 0.53333333,
+            "atlasRect": [
+              272,
+              304,
+              272,
+              304
+            ]
+          },
+          {
+            "index": 5,
+            "phase": 0.83333333,
+            "distanceM": 0.66666667,
+            "atlasRect": [
+              544,
+              304,
+              272,
+              304
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "browserFootSlide": "UNVERIFIED",
+  "actualUniqueRenderedFrames": 48,
+  "bytesByStyle": {
+    "a": 114424,
+    "c": 120824
+  },
+  "bUnchanged": 118160
+}

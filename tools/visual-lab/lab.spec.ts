@@ -20,7 +20,9 @@ test("keeps collision and position through style and lighting, then uses the act
   const host = page.locator("#world");
   await expect(host).toHaveAttribute("data-ready", "true");
   await expect(host).toHaveAttribute("data-position", "7.250,5.250");
-  await expect(page.locator("#art-status")).toContainText("kiểm tra kỹ thuật");
+  await expect(page.locator("#art-status")).toContainText(
+    "tài nguyên đã đóng gói cục bộ",
+  );
 
   if (!isMobile) {
     await host.focus();
@@ -221,7 +223,10 @@ test("keeps collision and position through style and lighting, then uses the act
   await page.locator("#style").selectOption("cozy");
   await expect(host).toHaveAttribute("data-style", "cozy");
   await expect(host).toHaveAttribute("data-position", sofaPosition!);
-  await expect(host).toHaveAttribute("data-rendered-assets", "");
+  await expect(host).toHaveAttribute(
+    "data-rendered-assets",
+    "adult-player,trial-apartment-sofa,trial-apartment-coffee-table,trial-apartment-floor-lamp,trial-apartment-door",
+  );
   await page.locator("#style").selectOption("premium");
   await expect(host).toHaveAttribute("data-style", "premium");
   // Exit again via the visible apartment door. No menu shortcut used.

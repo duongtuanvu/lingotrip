@@ -1,0 +1,26 @@
+{
+  "male": {
+    "exactModelCameraHash": "0bc7c65217e137fc54212ca0388826d37238971167d2bd8afad3940c77bb4a07",
+    "sourceModelSha256": "0a045c01ac2fb04c4812da38f28a02e55a6666ddc8a47dbae12b9f651c82c9cf"
+  },
+  "female": {
+    "exactModelCameraHash": "f9194a7eb8194371d59a1e780b7d343d8744cc3ea38bda4d3ea33dacd79f7cbb",
+    "sourceModelSha256": "0a045c01ac2fb04c4812da38f28a02e55a6666ddc8a47dbae12b9f651c82c9cf"
+  },
+  "npc": {
+    "exactModelCameraHash": "f6445d638151d9fb167b0287b735f6fbf95a340e6a35c04db83796825aee4831",
+    "sourceModelSha256": "0a045c01ac2fb04c4812da38f28a02e55a6666ddc8a47dbae12b9f651c82c9cf"
+  },
+  "sofa": {
+    "exactModelCameraHash": "0104825baf1847b5bb91636ba32fd33795eef733952873bf5ec5eecc33c7060d",
+    "sourceModelSha256": "0a045c01ac2fb04c4812da38f28a02e55a6666ddc8a47dbae12b9f651c82c9cf"
+  },
+  "wood-door": {
+    "exactModelCameraHash": "58e145afb8aa7297c2866cf4277ef99a96a6ff75328a0688e834ab95c26fb2d7",
+    "sourceModelSha256": "afcda24481e421cfb375f68d871c2d537a7fcf3371db90d4fd9fa311c5411b84"
+  },
+  "cafe-frontage": {
+    "exactModelCameraHash": "4ef915c3a0e36274833fec454c2d7963b2271b2a816ec1e757f91529dd34febc",
+    "sourceModelSha256": "c663a145caefea032d79f13eceef2443fbc76f866b775ac0394dff4498dc9b4c"
+  }
+}
