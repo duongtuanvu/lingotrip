@@ -45,7 +45,7 @@ const supported = (scope: LogisticsContext) =>
   scope.world === "market" &&
   scope.role === "logistics";
 const marketWallet = { destination: "china", world: "market" } as const;
-function clockFor(scope: LogisticsContext, io: IO) {
+export function readLogisticsClock(scope: LogisticsContext, io: IO) {
   if (scope.destination !== "china") return;
   const record = loadLifeClock(
     { destination: "china", world: scope.world },
@@ -294,7 +294,7 @@ export async function claimLogisticsWage(
 }
 
 export function inspectLogistics(scope: LogisticsContext, io: IO) {
-  const day = logisticsDay(scope, clockFor(scope, io));
+  const day = logisticsDay(scope, readLogisticsClock(scope, io));
   if (!day) return { state: "closed" } as const;
   try {
     const record = read(io);
@@ -335,7 +335,7 @@ export async function applyLogistics(
   try {
     return await locks.request(clockKey, () =>
       locks.request(legacyLogisticsKey, () => {
-        const time = clockFor(scope, io);
+        const time = readLogisticsClock(scope, io);
         if (logisticsDay(scope, time) !== expectedDay)
           return { state: "closed" } as const;
         const prev = read(io);

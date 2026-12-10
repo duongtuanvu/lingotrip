@@ -7,7 +7,7 @@ type Step = (typeof tomatoEggSupper.steps)[number];
 type Action = Step["action"];
 type Stage = Step["to"];
 type State = Readonly<{ base: number; stage: Stage }>;
-type Journal = Readonly<{ current?: State }>;
+type Journal = Readonly<{ current?: State; everServed: boolean }>;
 const maxRevision = 4096;
 const scope = {
   mode: "life",
@@ -31,6 +31,7 @@ const apartmentWallet = (inventory: unknown) => {
 function journal(state: InventoryState): Journal | undefined {
   if (state.wallet.some(({ id }) => id.startsWith(prefix))) return;
   let current: State | undefined;
+  let everServed = false;
   for (const [index, id] of state.applied.entries()) {
     if (!id.startsWith(prefix)) continue;
     const match = idGrammar.exec(id);
@@ -47,16 +48,29 @@ function journal(state: InventoryState): Journal | undefined {
       );
       if (!step) return;
       current = Object.freeze({ base, stage: step.to });
+      if (step.to === "served") everServed = true;
     }
   }
-  return Object.freeze(current ? { current } : {});
+  return Object.freeze(current ? { current, everServed } : { everServed });
 }
 
 /** Returns undefined on an invalid journal, not an empty meal. */
 export function readLifeHomeMeal(context: MealContext, inventory: unknown) {
   if (!ownsScope(context)) return;
   const state = apartmentWallet(inventory);
-  return state && journal(state);
+  const scanned = state && journal(state);
+  if (!scanned) return;
+  return Object.freeze(scanned.current ? { current: scanned.current } : {});
+}
+
+/** Historic story evidence; only a complete valid journal can prove a meal reached the table. */
+export function hasLifeHomeMealBeenServed(
+  context: MealContext,
+  inventory: unknown,
+) {
+  if (!ownsScope(context)) return false;
+  const state = apartmentWallet(inventory);
+  return !!state && journal(state)?.everServed === true;
 }
 
 type Result =

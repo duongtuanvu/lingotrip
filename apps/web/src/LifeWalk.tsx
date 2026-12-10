@@ -103,6 +103,7 @@ import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
 import { lifeBistro } from "../../../packages/core/life-bistro-world.ts";
 import { LifeBistroPanel, LifeCafePanel } from "./LifeCafePanel.tsx";
 import { LifePhone } from "./LifePhone.tsx";
+import { LifeStoryPlan } from "./LifeStoryPlan.tsx";
 import { lifeOffice } from "../../../packages/core/life-office-world.ts";
 import {
   LifeOfficeFriendshipPanel,
@@ -764,6 +765,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [character, setCharacter] = useState(() =>
     loadLifeCharacter(destination, storage),
   );
+  const savedRole =
+    character.state === "saved" ? character.value.character.role : undefined;
+  const query = new URLSearchParams(window.location.search);
+  const previewClock =
+    destination === "china" && query.get("life-clock") === "preview";
+  const storyPreview =
+    previewClock &&
+    query.get("life-story") === "preview" &&
+    (savedRole === "logistics" || savedRole === "office");
   const host = useRef<HTMLDivElement>(null);
   const previewEpoch = useRef(0);
   const diningStage = useRef<HTMLElement>(null);
@@ -861,9 +871,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       ) => void)
     | undefined
   >(undefined);
-  const marketFoodMode = new URLSearchParams(window.location.search).get(
-    "life-market-food",
-  );
+  const supportingHomePreview = storyPreview && savedRole === "logistics";
+  const marketFoodMode =
+    query.get("life-market-food") ??
+    (supportingHomePreview ? "mixed-preview" : null);
   const mixedFoodPreview =
     destination === "china" && marketFoodMode === "mixed-preview";
   const marketFoodPreview =
@@ -871,8 +882,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     (destination === "china" && marketFoodMode === "preview");
   const homeMealPreview =
     destination === "china" &&
-    new URLSearchParams(window.location.search).get("life-home-meal") ===
-      "preview";
+    (query.get("life-home-meal") ??
+      (supportingHomePreview ? "preview" : null)) === "preview";
   const homeCleaningPreview =
     destination === "china" &&
     new URLSearchParams(window.location.search).get("life-home-cleaning") ===
@@ -980,12 +991,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const meetingPresence = useRef<
     (() => MarketMeetingPresence | undefined) | undefined
   >(undefined);
-  const previewClock =
-    destination === "china" &&
-    new URLSearchParams(window.location.search).get("life-clock") === "preview";
   const friendshipPreview =
     previewClock &&
-    new URLSearchParams(window.location.search).get("life-friendship") ===
+    (query.get("life-friendship") ??
+      (storyPreview && savedRole === "logistics" ? "preview" : null)) ===
       "preview";
   const weeklyPayPreview =
     previewClock &&
@@ -1011,9 +1020,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   >(undefined);
   const officeFriendshipPreview =
     previewClock &&
-    new URLSearchParams(window.location.search).get(
-      "life-office-friendship",
-    ) === "preview";
+    (query.get("life-office-friendship") ??
+      (storyPreview && savedRole === "office" ? "preview" : null)) ===
+      "preview";
   const [officeFriendPanel, setOfficeFriendPanel] = useState<{
     at: string;
     state: LifeOfficeFriendshipAvailable["state"];
@@ -1238,6 +1247,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   >(undefined);
   const haltPhoneNavigation = useRef<(() => void) | undefined>(undefined);
   const [phoneOpen, setPhoneOpen] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
+  const storyPaused = useRef(false);
   const phoneTrigger = useRef<HTMLButtonElement>(null);
   const phonePaused = useRef(false);
   useLayoutEffect(() => {
@@ -1257,9 +1268,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       waterOpen ||
       lodgingMode ||
       hotelNote ||
-      phoneOpen
+      phoneOpen ||
+      storyOpen
     );
-  }, [training, waterOpen, lodgingMode, hotelNote, phoneOpen]);
+  }, [training, waterOpen, lodgingMode, hotelNote, phoneOpen, storyOpen]);
   const [waterStatus, setWaterStatus] = useState<LifeWaterCheckoutStatus>({
     state: "idle",
   });
@@ -4682,7 +4694,11 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               refreshBeihai();
             }
           },
-          paused: () => !active || trainingLock.current || phonePaused.current,
+          paused: () =>
+            !active ||
+            trainingLock.current ||
+            phonePaused.current ||
+            storyPaused.current,
           blocked: () => {
             if (active)
               setHint(
@@ -4933,6 +4949,26 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               Điện thoại
             </button>
           )}
+          {storyPreview && (
+            <LifeStoryPlan
+              character={c}
+              storage={storage}
+              disabled={
+                !ready ||
+                !!training ||
+                waterOpen ||
+                !!lodgingMode ||
+                !!hotelNote ||
+                phoneOpen
+              }
+              refreshToken={careerRevision + clockRevision + walletRevision}
+              onOpenChange={(open) => {
+                if (open) haltPhoneNavigation.current?.();
+                storyPaused.current = open;
+                setStoryOpen(open);
+              }}
+            />
+          )}
           <a href={`/?life=create&destination=${destination}`}>
             Chỉnh nhân vật
           </a>
@@ -4962,6 +4998,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         suspended={Boolean(
           training ||
             phoneOpen ||
+            storyOpen ||
             waterOpen ||
             lodgingMode ||
             hotelNote ||
