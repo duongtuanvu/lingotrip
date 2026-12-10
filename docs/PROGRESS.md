@@ -532,3 +532,7 @@ Rửa mặt 5 phút, tắm 15 phút mô phỏng. Luồng từ chối thao tác c
 ## J03-B02B: Rửa mặt và tắm sau cửa riêng
 
 Cửa đặt ở tường căn hộ, chạm và đi đến được. Rửa mặt cộng 5 phút, tắm cộng 15 phút mô phỏng; chỉ đồng hồ đổi, hết thuê không ghi. [Hồ sơ và ảnh](phases/j03/PRIVATE_HOME_CARE.md). Tiếp theo giặt/phơi; chưa phát hành.
+
+## J03-B03A: Thời gian tùy chọn cho giặt/phơi đồ
+
+Quy tắc 20 phút trong game, tách khỏi lệnh vệ sinh, chỉ trong lượt thuê còn đủ giờ. 27 Node theo phạm vi đạt. [Hồ sơ](phases/j03/LAUNDRY_CLOCK.md). Chưa nối vật thể hoặc ghi dữ liệu từ gameplay.
