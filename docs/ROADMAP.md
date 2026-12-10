@@ -225,10 +225,10 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] J05-B02C: ngồi cùng bạn và ghi nhận bữa ăn dựa trên hành động và biên lai đã xác minh.
       - [x] J05-B02C1: kiểm chứng đủ điều kiện và lưu ký ức đúng một lần, không tính thêm. [Hồ sơ](phases/j05/DINNER_MEMORY_PROOF.md).
       - [x] J05-B02C2: nối tư thế ngồi, hội thoại, biên lai và câu chào ở chợ; [kiểm chứng cả lượt chơi](phases/j05/SHARED_DINNER_JOURNEY.md).
-  - [ ] J05-B03: café Bắc Kinh, dùng lại cơ chế ví Life.
+  - [x] J05-B03: café Bắc Kinh, dùng lại cơ chế ví Life.
     - [x] J05-B03A: lối vào từ Hutong, quầy pha chế và nội thất; kiểm thử vào, tải lại và ra. [Hồ sơ](phases/j05/BEIJING_CAFE_ROOM.md).
     - [x] J05-B03B: lượt gọi nước và thanh toán café qua ví Life, hóa đơn tách biệt. [Hồ sơ](phases/j05/CAFE_SETTLEMENT.md).
-    - [ ] J05-B03C: liên kết cả vòng gọi, nhận, uống, thanh toán và tải lại trên trình duyệt.
+    - [x] J05-B03C: liên kết cả vòng gọi, nhận, uống, thanh toán và tải lại trên trình duyệt. [Hồ sơ](phases/j05/BEIJING_CAFE_JOURNEY.md).
   - [ ] J05-B04: địa điểm buổi tối có lựa chọn không cồn; dùng lại cơ chế đã kiểm chứng.
 - [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.
 - [ ] J07: điện thoại trong game, tin nhắn, lời mời, lịch và ghi chú học tập.
