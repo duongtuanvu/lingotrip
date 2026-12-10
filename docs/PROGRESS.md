@@ -8,7 +8,7 @@
 | B production | UNVERIFIED / BLOCKING_RELEASE | [Checklist máy thật](phases/ux09/PHYSICAL_DEVICE_ACCEPTANCE.md), chưa nghiệm thu. |
 | C | SKIPPED | Chủ dự án yêu cầu bỏ vì MiniMax cần quyền/key. Không tích hợp, không gọi API và không có chi phí. |
 | D | IN_PROGRESS | D00 Art Bible; D01 có [bộ concept A/B/C](art/evidence/d01-lobby/matched-style-comparison.jpg) cùng bố cục. D02/D03/D04 đang làm; D05/D06 đang tích hợp và kiểm chứng ([spec](art/GAME_FIRST_UX.md)), chưa phê duyệt; ảnh concept không thay bằng chứng gameplay. |
-| E1 | In progress | [Bản riêng #229](../tools/visual-lab/review/verified/PREVIEW_229.md), 36 lượt đo và clip browser; chưa yêu cầu Gate 1. |
+| E1 | Ready for owner review | [Hồ sơ đúng bản #242](../tools/visual-lab/review/gate/GATE_1_REVIEW.md): 6 luồng A/B/C, hai video thật, số đo loopback. Chưa duyệt Gate 1. |
 | E2/E3 | Waiting for gates | Không thay asset mặc định, không triển khai pilot trước Gate 1. |
 | F–L | Future | Chỉ chuẩn bị thiết kế Life Simulation trước các gates đồ họa. |
 
@@ -89,3 +89,5 @@
 - D04 [cử chỉ hội thoại trên NPC thật](../tools/visual-lab/authoring/attendant-talk/RUNTIME-HANDOFF.md): 5 tư thế trên cùng sprite, không tự đồng bộ khẩu hình và không đọc dữ liệu; 4 ca riêng, 3 hội thoại gốc, 6 Chromium menu trên bản ghép; 375/320 đều là mô phỏng.
 
 - D06 [Học sâu tại quầy café](../tools/visual-lab/DEEP_LESSON_EVIDENCE.md): bài học/đáp án rõ nghĩa, không lưu điểm, trở về quầy và giữ focus/vị trí. 4 Chromium trên bản ghép talk + deep desktop/375, 8 scoped và 42 Node ở staging, không tuyên bố máy thật.
+
+- Bản E1 review #242 độc lập; hồ sơ khép các mẫu Talk và Học sâu. Chờ quyết định, chưa mở E2/E3 hoặc phát hành.
