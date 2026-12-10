@@ -1,5 +1,5 @@
 import { LifeCharacterCreator } from "./LifeCharacterCreator.tsx";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { lifeHome, lifeWorldById } from "../../../packages/core/life-worlds.ts";
 import { fresh, type Profile } from "../../../packages/core/profile.ts";
 import {
@@ -64,6 +64,7 @@ import {
 } from "./LifeApartmentPanel.tsx";
 import { logisticsTargets } from "../../../packages/core/life-logistics-shift.ts";
 import { LifeLogisticsPanel } from "./LifeLogisticsPanel.tsx";
+import { inspectLogistics, logisticsKey } from "./life-logistics-storage.ts";
 import "./life-walk.css";
 
 const storage = {
@@ -88,10 +89,12 @@ function LifeWalkClock({
   ready,
   role,
   refreshToken,
+  onClockChanged,
 }: {
   scope: LifeClockScope;
   ready: boolean;
   refreshToken: number;
+  onClockChanged: () => void;
   role: LifeCharacter["role"];
 }) {
   const [record, setRecord] = useState(() => loadLifeClock(scope, storage));
@@ -155,6 +158,7 @@ function LifeWalkClock({
         setNotice("Không lưu được thời gian chờ. Đồng hồ chưa thay đổi.");
       } else {
         setRecord(result);
+        if (result.state === "saved") onClockChanged();
       }
     } finally {
       pending.current = false;
@@ -207,6 +211,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     mode: ApartmentPanelMode;
     revision: number;
   }>();
+  const parcel = useRef(false);
   const [logisticsPanel, setLogisticsPanel] = useState<{
     at: "sun" | "packing-station";
     revision: number;
@@ -374,6 +379,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     setTraining(false);
   }
 
+  const syncParcel = useCallback(
+    (world: string) => {
+      if (character.state !== "saved") return;
+      const state = inspectLogistics(
+        { destination, world, role: character.value.character.role },
+        storage,
+      );
+      parcel.current = state.state === "open" && state.phase === "labeled";
+    },
+    [character, destination],
+  );
+
   useEffect(() => {
     if (character.state !== "saved" || !host.current) return;
     let currentGame: ReturnType<typeof createGame> | undefined;
@@ -419,12 +436,23 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         setError("Không lưu được vị trí khu đi thử.");
     }
     showPosition();
+    syncParcel(current.world);
+    function syncFromTab(event: StorageEvent) {
+      if (
+        event.key === null ||
+        event.key === logisticsKey ||
+        event.key === `lingotrip:life:clock:v1:${destination}`
+      )
+        syncParcel(current.world);
+    }
+    window.addEventListener("storage", syncFromTab);
     void import("./scene.ts")
       .then(({ createGame }) => {
         if (!active || !host.current) return;
         currentGame = createGame(host.current, {
           experience,
           isolatedWalk: true,
+          lifeLogisticsParcel: () => parcel.current,
           lifeAppearance: resolveLifeWalkArt(c.look, c.hair, c.outfit),
           get: () => current,
           move: (p, persist = true) => {
@@ -436,6 +464,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             if (!lifeWorldById(destination, world)) return;
             waterDraft.current = undefined;
             current.world = world;
+            syncParcel(world);
             current.position = p;
             if (active) {
               setReady(false);
@@ -573,9 +602,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       });
     return () => {
       active = false;
+      window.removeEventListener("storage", syncFromTab);
       currentGame?.destroy();
     };
-  }, [character, destination]);
+  }, [character, destination, syncParcel]);
 
   if (character.state !== "saved")
     return (
@@ -614,6 +644,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         ready={ready}
         role={c.role}
         refreshToken={clockRevision}
+        onClockChanged={() => syncParcel(zone)}
       />
       <section
         className="stage life-walk-stage"
@@ -635,6 +666,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           scope={{ destination, world: zone, role: c.role }}
           storage={storage}
           close={() => setLogisticsPanel(undefined)}
+          onProgress={() => syncParcel(zone)}
         />
       )}
       {apartmentPanel && (

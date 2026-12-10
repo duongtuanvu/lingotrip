@@ -12,11 +12,13 @@ export function LifeLogisticsPanel({
   scope,
   storage,
   close,
+  onProgress,
 }: {
   at: "sun" | "packing-station";
   scope: LogisticsContext;
   storage: Pick<Storage, "getItem" | "setItem">;
   close: () => void;
+  onProgress: () => void;
 }) {
   const [shift, setShift] = useState(() => inspectLogistics(scope, storage));
   const [notice, setNotice] = useState("");
@@ -36,6 +38,7 @@ export function LifeLogisticsPanel({
         navigator.locks,
       );
       setShift(inspectLogistics(scope, storage));
+      onProgress();
       setNotice(
         result.state === "wrong-label"
           ? marketParcelQuestion.wrongFeedback
