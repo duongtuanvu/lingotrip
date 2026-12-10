@@ -50,6 +50,11 @@ import {
   paintLondonCafe,
 } from "./london-cafe-interior.ts";
 import {
+  airportCartoonImage,
+  loadAirportCartoonArt,
+  usesAirportCartoon,
+} from "./airport-cartoon.ts";
+import {
   airportArrivals,
   airportFurniture,
   paintAirportArrivals,
@@ -566,6 +571,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
       if (surface && !this.textures.exists(key))
         this.load.image(key, surface.url);
+      if (usesAirportCartoon(id, search)) loadAirportCartoonArt(this);
       for (const k of art)
         if (!this.textures.exists(k)) this.load.svg(k, "/art/" + k + ".svg");
       if (market)
@@ -1000,6 +1006,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         map.id,
         window.location.search,
       );
+      const cartoonAirport = usesAirportCartoon(map.id, window.location.search);
+      if (cartoonAirport) this.game.canvas.dataset.airportArt = "cartoon";
+      else delete this.game.canvas.dataset.airportArt;
       const diningFurniture = premiumRestaurant
         ? restaurantPremiumFurniture
         : restaurantFurniture;
@@ -1019,7 +1028,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             paintStationTrainThreshold(this);
         } else if (trainRoom) paintStationTrainVestibule(this, this.world);
         else if (convenience) paintConvenienceInterior(this, this.world);
-        else if (airport) paintAirportArrivals(this, this.world);
+        else if (airport)
+          paintAirportArrivals(this, this.world, cartoonAirport);
         else if (londonCafe) paintLondonCafe(this, this.world);
         else if (londonTube) paintLondonTube(this, this.world);
         else if (hutong) paintHutongLane(this, this.world);
@@ -1206,7 +1216,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                               fixtureHeight,
                             )
                           : airport
-                            ? airportFurniture.image(this, entity.id, p, 0)
+                            ? ((cartoonAirport
+                                ? airportCartoonImage(this, entity.id, p)
+                                : undefined) ??
+                              airportFurniture.image(this, entity.id, p, 0))
                             : londonCafe
                               ? londonCafeFurniture.image(this, entity.id, p, 0)
                               : londonTube
