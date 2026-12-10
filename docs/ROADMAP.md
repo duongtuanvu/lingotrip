@@ -122,7 +122,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I03-B06: nhường người chơi đứng chắn lối, đi tiếp khi thông lối. [Kiểm thử](phases/i03/FACTORY_NPC_YIELD.md).
 - [ ] I04: NPC thực hiện công việc thật theo nghề, player thao tác vật thể, nghỉ trưa/tan ca.
   - [x] I04-B01: Lâm tự kiểm tra nhãn mẫu trong ca. [Bằng chứng](phases/i04/FACTORY_LABEL_WORK.md).
-  - [ ] I04-B02/B03: thao tác thật tại văn phòng và logistics, tách theo vai trò.
+  - [x] I04-B02: Lý Mai kiểm tra phiếu lịch họp, giữ H20. [Bằng chứng](phases/i04/OFFICE_AGENDA_WORK.md).
+  - [ ] I04-B03: thao tác thật tại logistics và bài thử người chơi bàn giao.
 - [ ] I05: hội thoại NPC–NPC nhiều lượt theo ngữ cảnh, player nghe/tham gia tùy chọn.
 - [ ] I06: giờ mở/đóng cửa, đổi ca, đường ra và phương án gặp lại.
 - [ ] I07: quan hệ xã hội và ký ức hai chiều dựa vào hành động.

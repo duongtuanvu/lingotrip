@@ -28,8 +28,19 @@ export function pulseFactoryWork(
   previous: FactoryWorkFrame | undefined,
   input: FactoryWorkPulse,
 ): FactoryWorkFrame {
-  if (input.activity !== "factory-checking-labels" || !input.settledAtWork)
-    return reset;
+  return pulseWorkProp(
+    previous,
+    input.activity === "factory-checking-labels",
+    input,
+  );
+}
+
+export function pulseWorkProp(
+  previous: FactoryWorkFrame | undefined,
+  onDuty: boolean,
+  input: Omit<FactoryWorkPulse, "activity">,
+): FactoryWorkFrame {
+  if (!onDuty || !input.settledAtWork) return reset;
   const last =
     previous &&
     Number.isFinite(previous.elapsedMs) &&
