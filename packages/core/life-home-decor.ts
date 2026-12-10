@@ -12,6 +12,7 @@ export const lifeHomeDecorSlots = Object.freeze({
   "kitchen-edge": Object.freeze({ label: "Góc bếp phía ngoài", x: 8, y: 2.55 }),
   "kitchen-wall": Object.freeze({ label: "Ven tường bếp", x: 7.8, y: 1.75 }),
 } as const);
+export type LifeHomeDecorSlot = keyof typeof lifeHomeDecorSlots;
 export const lifeHomePlant = Object.freeze({
   id: "life-home-decor-plant",
   label: "Chậu cây nhỏ",

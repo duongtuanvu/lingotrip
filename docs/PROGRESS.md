@@ -548,3 +548,7 @@ Có thể chọn giặt/phơi 20 phút, không trừ tiền hoặc đổi bộ �
 ## J04-B01A: Chọn hai vị trí chậu an toàn
 
 Tạo bố cục xem trước tách khỏi dữ liệu lưu, kiểm tra không chồng đồ, không chặn cửa/giường hoặc các điểm sinh hoạt có bật. 10 Node đạt theo phạm vi. [Hồ sơ](phases/j04/SAFE_PLANT_PLACEMENT.md). Chưa mua được hoặc đặt vật thể trong game.
+
+## J04-B01B1: Mua một lần, đổi chỗ hoặc cất chậu
+
+Giá mô phỏng ¥8,00, chỉ trừ một lần; dời/cất không trừ tiền và giữ quyền sở hữu. Từ chối nếu hết thuê hoặc vị trí chặn đường. 15 Node ở phạm vi kiểm tra đạt. [Hồ sơ](phases/j04/PLANT_OWNERSHIP.md). Chưa nối gameplay.
