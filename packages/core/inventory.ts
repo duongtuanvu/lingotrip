@@ -143,7 +143,7 @@ export type InventoryAction =
     }
   | { id: string; type: "use"; item: Selection }
   | { id: string; type: "grant"; line: InventoryLine }
-  | { id: string; type: "credit"; fen: number };
+  | { id: string; type: "credit" | "debit"; fen: number };
 
 export type InventoryResult =
   | { ok: true; state: InventoryState }
@@ -433,11 +433,12 @@ export function transactInventory(
     if (!line || line.item === "passport" || line.item === "travelBag")
       return fail("invalid");
     if (!add(next, line)) return fail("capacity");
-  } else if (action.type === "credit") {
+  } else if (action.type === "credit" || action.type === "debit") {
     if (source !== "beijing" || !whole(action.fen, 1, maxFen))
       return fail("invalid");
-    if (next.fen + action.fen > maxFen) return fail("balance");
-    next.fen += action.fen;
+    const delta = action.type === "debit" ? -action.fen : action.fen;
+    if (!whole(next.fen + delta, 0, maxFen)) return fail("balance");
+    next.fen += delta;
   } else if (
     action.type === "move" ||
     action.type === "buy" ||

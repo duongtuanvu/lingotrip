@@ -120,14 +120,26 @@ export function restaurantFixtureDepth(id: string, at: number) {
   const supports = restaurantFixtures[raisedRestaurantFixtures[id]];
   return supports ? Math.max(at, layerProject(supports).y) + 0.25 : at;
 }
-export function restaurantInterior(world: World) {
+export function restaurantInterior(world: World, pilot = false) {
   const entities = [
     ...world.entities.map((entity) => ({
       ...entity,
       ...restaurantFixtures[entity.id],
     })),
-    { id: "restaurant-seat-1", kind: "building" as const, x: 3.2, y: 3.6 },
-    { id: "restaurant-seat-2", kind: "building" as const, x: 8.65, y: 4.1 },
+    {
+      id: "restaurant-seat-1",
+      kind: "building" as const,
+      x: 3.2,
+      y: 3.6,
+      ...(pilot ? { label: "Ghế cạnh bàn 1" } : {}),
+    },
+    {
+      id: "restaurant-seat-2",
+      kind: "building" as const,
+      x: 8.65,
+      y: 4.1,
+      ...(pilot ? { label: "Ghế cạnh bàn 2" } : {}),
+    },
   ];
   const footprints = Object.fromEntries(
     entities.flatMap((entity) => {
@@ -158,10 +170,34 @@ export function restaurantInterior(world: World) {
 }
 
 export function usesRestaurantPremiumPilot(world: string, search: string) {
+  if (!usesLayeredRestaurant(world, search)) return false;
+  const flags = new URLSearchParams(search);
+  const pilot = flags.get("visual-pilot");
+  // An explicit restaurant-specific Original or existing pilot selection wins.
   return (
-    usesLayeredRestaurant(world, search) &&
-    new URLSearchParams(search).get("visual-pilot") === "restaurant-b"
+    pilot === "restaurant-b" ||
+    (pilot !== "restaurant-original" && flags.get("visual-style") === "cartoon")
   );
+}
+
+/**
+ * The court stays on the exact same 31×22 projection as the fixtures and
+ * collision mesh. Only camera distance and how much room leads the player vary.
+ */
+export function restaurantDaylightFraming(view: {
+  width: number;
+  height: number;
+}) {
+  const portrait = view.width < 540;
+  return portrait
+    ? {
+        zoom: Math.min(
+          0.88,
+          Math.max(view.width >= 340 ? 0.84 : 0.78, view.width / 438),
+        ),
+        leadY: 34,
+      }
+    : { zoom: Math.min(1.64, Math.max(0.96, view.width / 740)), leadY: 51 };
 }
 
 export function paintRestaurantInterior(
@@ -174,18 +210,19 @@ export function paintRestaurantInterior(
       scene,
       world,
       restaurantThreshold,
-      [0xe8d8c8, 0xefe1d0],
+      [0xeee3d5, 0xf5eadc],
       {
-        grout: 0x927d70,
-        rear: 0x8daead,
-        side: 0xc8d9d5,
-        edge: 0x547b80,
-        threshold: 0xd1b8a5,
-        trim: 0xa5bdb9,
-        kick: 0x637f80,
-        cap: 0xd2e4de,
+        grout: 0xae997f,
+        rear: 0x9dbfb4,
+        side: 0xe9dfcc,
+        edge: 0x537870,
+        threshold: 0xcfaf91,
+        trim: 0x8cad9f,
+        kick: 0x526e64,
+        cap: 0xe4e3cd,
       },
     );
+    paintRestaurantDaylight(scene, world);
     return;
   }
   paintInteriorShell(scene, world, restaurantThreshold, [0xe8d8c8, 0xefe1d0], {
@@ -198,6 +235,112 @@ export function paintRestaurantInterior(
     kick: 0x856858,
     cap: 0xe2c2aa,
   });
+}
+
+/** Painted light, inset windows and skirting are world layers, not a backdrop. */
+function paintRestaurantDaylight(scene: Phaser.Scene, world: World) {
+  const light = scene.add.graphics().setDepth(-22);
+  const pane = scene.add.graphics().setDepth(-17.5);
+  const corners = (x1: number, y1: number, x2: number, y2: number) =>
+    [
+      { x: x1, y: y1 },
+      { x: x2, y: y1 },
+      { x: x2, y: y2 },
+      { x: x1, y: y2 },
+    ].map(layerProject);
+
+  // Short translucent bands give the skirting a contact shadow. The
+  // brightest bands fall into the room from the two visible window bays.
+  for (let i = 0; i < 9; i++) {
+    const outer = i * 0.071,
+      inner = outer + 0.074;
+    const alpha = 0.09 * ((9 - i) / 9) ** 2;
+    light.fillStyle(0x5e5447, alpha);
+    light.fillPoints(corners(0, outer, world.width, inner), true);
+    light.fillPoints(corners(outer, 0, inner, world.height), true);
+  }
+  function wall(x: number, y: number, z: number) {
+    const p = layerProject({ x, y });
+    return { x: p.x, y: p.y - z };
+  }
+  function sideBand(
+    y1: number,
+    y2: number,
+    bottom: number,
+    top: number,
+    color: number,
+  ) {
+    pane
+      .fillStyle(color)
+      .fillPoints(
+        [
+          wall(0.014, y1, bottom),
+          wall(0.014, y2, bottom),
+          wall(0.014, y2, top),
+          wall(0.014, y1, top),
+        ],
+        true,
+      );
+  }
+  function rearBand(bottom: number, top: number, color: number) {
+    pane
+      .fillStyle(color)
+      .fillPoints(
+        [
+          wall(0, 0.014, bottom),
+          wall(world.width, 0.014, bottom),
+          wall(world.width, 0.014, top),
+          wall(0, 0.014, top),
+        ],
+        true,
+      );
+  }
+  sideBand(0, world.height, 0, 9, 0xbba38a);
+  sideBand(0, world.height, 9, 11, 0xf3e2c3);
+  rearBand(0, 9, 0x688e80);
+  rearBand(9, 11, 0xd2daca);
+  rearBand(42, 45, 0xcddecf);
+
+  for (const [start, end] of [
+    [1.6, 3.44],
+    [4.16, 6.0],
+  ]) {
+    sideBand(start, end, 14, 40, 0x876951);
+    sideBand(start + 0.08, end - 0.08, 16, 38, 0xb2d1d1);
+    sideBand(start + 0.09, end - 0.09, 18, 29, 0xdde7da);
+    sideBand(start + 0.12, start + 0.24, 17, 37, 0xf4f3df);
+    sideBand(
+      (start + end) / 2 - 0.037,
+      (start + end) / 2 + 0.037,
+      15,
+      39,
+      0xb5916d,
+    );
+    sideBand(start - 0.06, end + 0.06, 13, 16, 0xe7c7a0);
+    light
+      .fillStyle(0xffebba, 0.22)
+      .fillPoints(
+        [
+          layerProject({ x: 0.02, y: start + 0.15 }),
+          layerProject({ x: 0.02, y: end - 0.1 }),
+          layerProject({ x: 3.1, y: end + 1.05 }),
+          layerProject({ x: 3.1, y: start + 1.05 }),
+        ],
+        true,
+      );
+    light
+      .fillStyle(0xfff6d9, 0.14)
+      .fillPoints(
+        [
+          layerProject({ x: 0.06, y: start + 0.35 }),
+          layerProject({ x: 0.06, y: end - 0.31 }),
+          layerProject({ x: 2.44, y: end + 0.64 }),
+          layerProject({ x: 2.44, y: start + 0.84 }),
+        ],
+        true,
+      );
+  }
+  scene.game.canvas.dataset.restaurantFinish = "daylight";
 }
 
 export function paintInteriorShell(

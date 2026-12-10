@@ -1,3 +1,28 @@
+import { restaurantMealOverlay } from "./restaurant-meal-overlay.ts";
+import { RestaurantMealDock } from "./RestaurantMealDock.tsx";
+import { RestaurantGreetingDock } from "./RestaurantGreetingDock.tsx";
+import {
+  applyRestaurantGreeting,
+  createGreetingState,
+  restaurantGreetingNpc,
+  type GreetingAction,
+} from "./restaurant-greeting.ts";
+import {
+  advanceRestaurantMeal,
+  createRestaurantMeal,
+  readRestaurantMeal,
+  restaurantMealBill,
+  restaurantMealStorageKey,
+  type RestaurantMeal,
+  type RestaurantMealAction,
+  type RestaurantMealBill,
+  type RestaurantMealPaymentResult,
+} from "./restaurant-meal.ts";
+import type { PilotSeatId } from "./restaurant-seat.ts";
+import {
+  defaultRestaurantZoom,
+  restaurantZoomSteps,
+} from "./restaurant-pilot-controls.ts";
 import { marketBagOwnership } from "./market-bag-ownership.ts";
 import { marketAppleOffer, marketAppleStock } from "./market-shop.ts";
 import { createMarketQuest } from "./market-quest.ts";
@@ -369,13 +394,131 @@ function App({
   const current = useRef(profile),
     host = useRef<HTMLDivElement>(null),
     stage = useRef<HTMLElement>(null),
+    mealAnchor = useRef(""),
+    mealViewport = useRef({ width: 0, height: 0, stageHeight: 0 }),
     game = useRef<ReturnType<typeof createGame> | null>(null),
     paused = useRef(false),
     timer = useRef<number | undefined>(undefined);
   const section = useRef<HTMLDialogElement>(null),
     nearbyTrigger = useRef<HTMLButtonElement>(null),
     previous = useRef<HTMLElement | null>(null);
-  paused.current = !!(dialog || panel);
+  const [pilotControls, setPilotControls] = useState({
+    zoom: defaultRestaurantZoom,
+    running: false,
+  });
+  const [pilotSeat, setPilotSeat] = useState<PilotSeatId>();
+  const [pilotMeal, setPilotMeal] = useState<RestaurantMeal>();
+  const pilotMealRef = useRef<RestaurantMeal>(undefined);
+  const [mealStorageFailed, setMealStorageFailed] = useState(false);
+  const [paymentError, setPaymentError] =
+    useState<Exclude<RestaurantMealPaymentResult, "paid">>();
+  const [showGreeting, setShowGreeting] = useState(false);
+  const [greeting, setGreeting] = useState(createGreetingState);
+  const greetingRef = useRef(greeting);
+  paused.current = !!(dialog || panel || showGreeting);
+
+  function savePilotMeal(next: RestaurantMeal) {
+    try {
+      localStorage.setItem(restaurantMealStorageKey, JSON.stringify(next));
+      pilotMealRef.current = next;
+      setPilotMeal(next);
+      setMealStorageFailed(false);
+      return true;
+    } catch {
+      setMealStorageFailed(true);
+      return false;
+    }
+  }
+
+  function beginOrResumeMeal() {
+    try {
+      const raw = localStorage.getItem(restaurantMealStorageKey);
+      const saved = raw ? readRestaurantMeal(JSON.parse(raw)) : undefined;
+      if (raw && !saved) {
+        setMealStorageFailed(true);
+        setPilotMeal(undefined);
+        pilotMealRef.current = undefined;
+        return;
+      }
+      if (saved) {
+        setPilotMeal(saved);
+        pilotMealRef.current = saved;
+        const bill = restaurantMealBill(saved);
+        if (
+          saved.phase === "bill" &&
+          bill &&
+          shop.current?.restaurantReceipt(bill.id, bill.amountFen)
+        ) {
+          savePilotMeal(
+            advanceRestaurantMeal(saved, { type: "payment-confirmed" }),
+          );
+        }
+      } else {
+        savePilotMeal(createRestaurantMeal(crypto.randomUUID()));
+      }
+    } catch {
+      setMealStorageFailed(true);
+    }
+  }
+
+  function performMealAction(action: RestaurantMealAction) {
+    const previous = pilotMealRef.current;
+    if (!pilotSeat || !previous || action.type === "payment-confirmed") return;
+    const next = advanceRestaurantMeal(previous, action);
+    if (next === previous || !savePilotMeal(next)) return;
+    if (action.type === "eat") game.current?.pilotEat();
+  }
+
+  function payPilotBill(bill: RestaurantMealBill) {
+    const previous = pilotMealRef.current;
+    if (!pilotSeat || !previous || previous.phase !== "bill") return;
+    const expected = restaurantMealBill(previous);
+    if (
+      !expected ||
+      expected.id !== bill.id ||
+      expected.amountFen !== bill.amountFen
+    )
+      return;
+    try {
+      const raw = localStorage.getItem(restaurantMealStorageKey);
+      const saved = raw ? readRestaurantMeal(JSON.parse(raw)) : undefined;
+      if (saved?.id !== previous.id || saved.phase !== "bill") {
+        setPaymentError("unavailable");
+        return;
+      }
+    } catch {
+      setPaymentError("unavailable");
+      return;
+    }
+    const result = shop.current?.payRestaurantMeal(expected) ?? "unavailable";
+    if (result !== "paid") setPaymentError(result);
+    else {
+      setPaymentError(undefined);
+      savePilotMeal(
+        advanceRestaurantMeal(previous, { type: "payment-confirmed" }),
+      );
+    }
+  }
+
+  function openPilotGreeting(open: boolean) {
+    greetingRef.current = createGreetingState();
+    setGreeting(greetingRef.current);
+    setShowGreeting(open);
+  }
+
+  function performGreeting(action: GreetingAction) {
+    const previous = greetingRef.current;
+    const next = applyRestaurantGreeting(previous, action, {
+      npcId: restaurantGreetingNpc.id,
+      nearby: game.current?.pilotGreetingNear() ?? false,
+      handsFree: !pilotSeat,
+    });
+    if (next === previous) return;
+    if (next.gesture) game.current?.pilotGesture(next.gesture);
+    greetingRef.current = next;
+    setGreeting(next);
+  }
+
   useEffect(() => {
     let valid = true;
     void restore(experience.id).then((p) => {
@@ -478,6 +621,52 @@ function App({
             }, world),
           get: () => current.current,
           paused: () => paused.current,
+          pilotControls: setPilotControls,
+          pilotGreeting: openPilotGreeting,
+          pilotMealAnchor: (width, height, x, y, zoom) => {
+            const world = stage.current;
+            if (!world) return;
+            const viewport = mealViewport.current;
+            if (viewport.width !== width || viewport.height !== height) {
+              // Mobile already reserves a strip below the Phaser canvas.
+              // Lay out the card against the whole stage, not the shorter canvas.
+              mealViewport.current = {
+                width,
+                height,
+                stageHeight: world.clientHeight,
+              };
+            }
+            const point = restaurantMealOverlay(
+              width,
+              mealViewport.current.stageHeight,
+              x,
+              y,
+              zoom,
+            );
+            const values = [point.x, point.y, point.width, point.height].map(
+              Math.round,
+            );
+            const key = [...values, point.above].join(":");
+            if (key === mealAnchor.current) return;
+            mealAnchor.current = key;
+            ["x", "y", "w", "h"].forEach((part, i) =>
+              world.style.setProperty(`--meal-${part}`, `${values[i]}px`),
+            );
+            world.style.setProperty(
+              "--meal-offset",
+              point.above ? "-100%" : "0%",
+            );
+            world.dataset.mealAnchor = "ready";
+          },
+          pilotSeat: (seat) => {
+            if (!seat && stage.current) {
+              delete stage.current.dataset.mealAnchor;
+              mealAnchor.current = "";
+            }
+            setPilotSeat(seat);
+            setPaymentError(undefined);
+            if (seat) beginOrResumeMeal();
+          },
           questTarget: () => questTargetRef.current,
           nearby: (entity) => {
             journey.near(entity);
@@ -624,6 +813,22 @@ function App({
   }, [notice]);
   const w = worldById.get(profile.world)!;
   const layoutQuery = window.location.search;
+  useEffect(() => {
+    const phase = pilotMeal?.phase;
+    const plate = !pilotSeat
+      ? undefined
+      : phase === "served" && pilotMeal && "dishId" in pilotMeal
+        ? pilotMeal.dishId
+        : phase === "eaten" || phase === "bill" || phase === "paid"
+          ? pilotMeal &&
+            "dishId" in pilotMeal &&
+            pilotMeal.dishId === "beefNoodles"
+            ? "noodles-empty"
+            : "empty"
+          : undefined;
+    game.current?.pilotPlate(plate);
+  }, [pilotSeat, pilotMeal]);
+
   const interiorMiniMapWorld = useMemo(
     () =>
       selectSpatialInteriorMiniMapWorld(w, layoutQuery) ??
@@ -990,6 +1195,106 @@ function App({
         data-position={`${profile.position.x.toFixed(2)},${profile.position.y.toFixed(2)}`}
       >
         <div className="world" ref={host} />
+        {ready &&
+          !dialog &&
+          !panel &&
+          usesRestaurantPremiumPilot(w.id, layoutQuery) && (
+            <div
+              className="pilot-action-bar"
+              role="group"
+              aria-label="Góc nhìn và di chuyển"
+            >
+              <button
+                type="button"
+                aria-label="Thu nhỏ"
+                disabled={pilotControls.zoom === 0}
+                onClick={() => game.current?.pilotCommand("out")}
+              >
+                −
+              </button>
+              <button
+                type="button"
+                aria-label="Phóng to"
+                disabled={pilotControls.zoom === restaurantZoomSteps.length - 1}
+                onClick={() => game.current?.pilotCommand("in")}
+              >
+                +
+              </button>
+              <button
+                type="button"
+                disabled={!!pilotSeat || showGreeting}
+                aria-pressed={pilotControls.running}
+                onClick={() => game.current?.pilotCommand("run")}
+              >
+                Chạy
+              </button>
+              <button
+                type="button"
+                disabled={!!pilotSeat || showGreeting}
+                onClick={() => game.current?.pilotCommand("jump")}
+              >
+                Nhảy
+              </button>
+            </div>
+          )}
+        {ready &&
+          !dialog &&
+          !panel &&
+          !showGreeting &&
+          !pilotSeat &&
+          usesRestaurantPremiumPilot(w.id, layoutQuery) && (
+            <div
+              className="pilot-life-actions"
+              role="group"
+              aria-label="Tương tác đời sống"
+            >
+              <button
+                type="button"
+                onClick={() => game.current?.pilotFindSeat()}
+              >
+                Tìm ghế ngồi
+              </button>
+              <button
+                type="button"
+                onClick={() => game.current?.pilotVisitGreeting()}
+              >
+                Chào Cao Giai
+              </button>
+            </div>
+          )}
+        {ready && pilotSeat && !dialog && !panel && (
+          <div className="pilot-meal-overlay">
+            {pilotMeal && (
+              <RestaurantMealDock
+                state={pilotMeal}
+                balanceFen={inventory?.fen}
+                paymentError={paymentError}
+                onAction={performMealAction}
+                onPay={payPilotBill}
+                onStand={() => game.current?.pilotStand()}
+                onRestart={
+                  pilotMeal.phase === "paid" && !mealStorageFailed
+                    ? () =>
+                        savePilotMeal(createRestaurantMeal(crypto.randomUUID()))
+                    : undefined
+                }
+              />
+            )}
+            {mealStorageFailed && (
+              <div className="pilot-meal-storage" role="alert">
+                Không lưu được bữa ăn trên thiết bị.
+                {!pilotMeal && (
+                  <button
+                    type="button"
+                    onClick={() => game.current?.pilotStand()}
+                  >
+                    Đứng dậy
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
         {atmosphere && <div className="scene-light" aria-hidden="true" />}
         {!ready && (
           <div className="loading" role="status">
@@ -1084,6 +1389,20 @@ function App({
           </div>
         )}
       </section>
+      {usesRestaurantPremiumPilot(w.id, layoutQuery) &&
+        !dialog &&
+        !panel &&
+        showGreeting && (
+          <div className="pilot-life-dock">
+            <RestaurantGreetingDock
+              npc={restaurantGreetingNpc.id}
+              state={greeting}
+              onAction={performGreeting}
+              onClose={() => openPilotGreeting(false)}
+            />
+          </div>
+        )}
+
       <footer className="hud">
         <div className="hints">
           {nearbyEntity && ready ? (
