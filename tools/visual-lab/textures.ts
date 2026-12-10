@@ -36,13 +36,18 @@ function localTexturePath(path: string) {
   );
 }
 
-export function queuePreviewPack(scene: Phaser.Scene, style: string) {
+export function queuePreviewPack(
+  scene: Phaser.Scene,
+  style: string,
+  required?: ReadonlySet<string>,
+) {
   const directory = `./packs/${style}/`;
   const pack = packs[`${directory}validated.json`];
   const queued = new Map<string, LoadDescriptor>();
   if (pack?.schemaVersion !== 1) return queued;
 
   for (const asset of pack.assets) {
+    if (required && !required.has(asset.id)) continue;
     if (!localTexturePath(asset.path)) continue;
     const url = urls[`${directory}${asset.path}`];
     if (!url || queued.has(asset.id)) continue;

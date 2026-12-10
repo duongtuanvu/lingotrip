@@ -179,7 +179,18 @@ class LabScene extends Phaser.Scene {
   }
 
   preload() {
-    this.textureAssets = queuePreviewPack(this, styleId);
+    const required = new Set([
+      "adult-player",
+      "adult-player-walk",
+      ...["ne", "nw", "se", "sw"].map(
+        (direction) => `adult-player-walk-${direction}`,
+      ),
+      ...rooms[roomId].props.flatMap((item) => [
+        item.assetId,
+        ...(item.attachments ?? []).map((asset) => asset.assetId),
+      ]),
+    ]);
+    this.textureAssets = queuePreviewPack(this, styleId, required);
   }
 
   create() {

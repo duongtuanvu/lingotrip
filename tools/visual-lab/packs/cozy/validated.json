@@ -1,0 +1,636 @@
+{
+  "schemaVersion": 1,
+  "packId": "modern-soft-chibi-cozy-comparison-v1",
+  "budgetBytes": 393216,
+  "totalTextureBytes": 284414,
+  "totalTexturePixels": 4333824,
+  "assets": [
+    {
+      "id": "adult-player",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:adult-player",
+      "path": "textures/male.webp",
+      "bytes": 5982,
+      "sha256": "d4e9d45335af909354b88c9797afd0ea165d5b5bca47d47561a246a7f433aa08",
+      "width": 272,
+      "height": 304,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7894736842105263
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original Blender matched A/C render: a-male.webp",
+        "version": "matched-geometry-camera-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "adult-player-walk",
+      "type": "spritesheet",
+      "key": "modern-soft-chibi-cozy-comparison-v1:adult-player-walk",
+      "path": "textures/walk-sheet.webp",
+      "bytes": 28402,
+      "sha256": "52d65309ddcdfb2f0e93e6f86d2cf87408d5cc788c354ae42cd3dea63366dda2",
+      "width": 816,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 6,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7894736842105263
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender original asset trial / walk-sheet",
+        "version": "neutral-trial-v1"
+      },
+      "animations": [
+        {
+          "key": "modern-soft-chibi-cozy-comparison-v1:adult-player-walk:walk-se",
+          "frames": [
+            {
+              "key": "modern-soft-chibi-cozy-comparison-v1:adult-player-walk",
+              "frame": 0
+            },
+            {
+              "key": "modern-soft-chibi-cozy-comparison-v1:adult-player-walk",
+              "frame": 1
+            },
+            {
+              "key": "modern-soft-chibi-cozy-comparison-v1:adult-player-walk",
+              "frame": 2
+            },
+            {
+              "key": "modern-soft-chibi-cozy-comparison-v1:adult-player-walk",
+              "frame": 3
+            },
+            {
+              "key": "modern-soft-chibi-cozy-comparison-v1:adult-player-walk",
+              "frame": 4
+            },
+            {
+              "key": "modern-soft-chibi-cozy-comparison-v1:adult-player-walk",
+              "frame": 5
+            }
+          ],
+          "frameRate": 10,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "trial-apartment-sofa",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:trial-apartment-sofa",
+      "path": "textures/sofa.webp",
+      "bytes": 5646,
+      "sha256": "768d7d85fd62dba16a53a02b4cb2a8fd2dc9e2a98dcd8941d8c3ac22da9ea7ed",
+      "width": 272,
+      "height": 304,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5986842105263158
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original Blender matched A/C render: a-sofa.webp",
+        "version": "matched-geometry-camera-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-modern-tower",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:trial-modern-tower",
+      "path": "textures/tower.webp",
+      "bytes": 8416,
+      "sha256": "e7cab78ddf290e09c9744b6031f9d5bb52e9d0ab98e1a522451370f4f675a56d",
+      "width": 272,
+      "height": 304,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7598684210526315
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender original asset trial / tower",
+        "version": "neutral-trial-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-apartment-coffee-table",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:trial-apartment-coffee-table",
+      "path": "textures/coffee-table.webp",
+      "bytes": 6314,
+      "sha256": "78190e72a60541e3de30f5ee6a6630fc36b9580d8c0d15b1b078bf372f027b56",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.6183806818181817
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D apartment kit / coffee-table (geometry & anchor independent)",
+        "version": "neutral-apartment-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-apartment-door",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:trial-apartment-door",
+      "path": "textures/wood-door.webp",
+      "bytes": 5262,
+      "sha256": "9dc597dc7fe6712ea65c510b5de96e927aeb13578fa1a6eea057dbcee28338e0",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8063920454545456
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original Blender matched A/C render: a-wood-door.webp",
+        "version": "matched-geometry-camera-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-apartment-floor-lamp",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:trial-apartment-floor-lamp",
+      "path": "textures/floor-lamp.webp",
+      "bytes": 3998,
+      "sha256": "e6dc9c45861a9cb1f2a6afa6481d043930e7a0ce297008086a78b5527a27f8f7",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7984659090909091
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D apartment kit / floor-lamp (geometry & anchor independent)",
+        "version": "neutral-apartment-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-street-glass-lobby",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:trial-street-glass-lobby",
+      "path": "textures/glass-lobby-entrance.webp",
+      "bytes": 9244,
+      "sha256": "7708b4e02aefd7d36fd4af5fbf3310d0c9b7c1147fe71624378bff89ca6c8797",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.799090909090909
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D street kit / glass-lobby-entrance",
+        "version": "neutral-street-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-street-cafe-frontage",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:trial-street-cafe-frontage",
+      "path": "textures/cafe-frontage.webp",
+      "bytes": 9754,
+      "sha256": "052ac727b7bed538702552d0df5f71400fe5e37953fe63260a30612b85e84cfd",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7560795454545454
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original Blender matched A/C render: a-cafe-frontage.webp",
+        "version": "matched-geometry-camera-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-street-planter",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:trial-street-planter",
+      "path": "textures/planter.webp",
+      "bytes": 8146,
+      "sha256": "3c53793891de84a0ca0c7d82d15d6c1fa0688a4fae3fc81b1437a98b1543acdb",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7017045454545454
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D street kit / planter",
+        "version": "neutral-street-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "trial-street-bicycle-rack",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:trial-street-bicycle-rack",
+      "path": "textures/bicycle-rack.webp",
+      "bytes": 10696,
+      "sha256": "5821a59c82f36a0e438f875008bf54b4e4d2c0fa4a33284f45e40fa39f9290fe",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.6782102272727273
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D street kit / bicycle-rack",
+        "version": "neutral-street-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "adult-player-walk-ne",
+      "type": "spritesheet",
+      "key": "modern-soft-chibi-cozy-comparison-v1:adult-player-walk-ne",
+      "path": "textures/actor-walk-ne.webp",
+      "bytes": 27278,
+      "sha256": "83831d0c32728836aa047518f6f2957ff9475b6ef9d14928362f06f334777ff1",
+      "width": 816,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 6,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original art",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original Blender matched A/C render: actor-walk-a-ne.webp",
+        "version": "matched-geometry-camera-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "adult-player-walk-nw",
+      "type": "spritesheet",
+      "key": "modern-soft-chibi-cozy-comparison-v1:adult-player-walk-nw",
+      "path": "textures/actor-walk-nw.webp",
+      "bytes": 26378,
+      "sha256": "3915d42d9edd41031d193ae783c3c05880fd16493957b149d96f904ae379be9e",
+      "width": 816,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 6,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original art",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original Blender matched A/C render: actor-walk-a-nw.webp",
+        "version": "matched-geometry-camera-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "adult-player-walk-se",
+      "type": "spritesheet",
+      "key": "modern-soft-chibi-cozy-comparison-v1:adult-player-walk-se",
+      "path": "textures/actor-walk-se.webp",
+      "bytes": 30148,
+      "sha256": "0f0aeed6d50bbfa4d5c605fbc1d34d751ff4a26efbaa0226a621b04b0980e8d0",
+      "width": 816,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 6,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original art",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original Blender matched A/C render: actor-walk-a-se.webp",
+        "version": "matched-geometry-camera-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "adult-player-walk-sw",
+      "type": "spritesheet",
+      "key": "modern-soft-chibi-cozy-comparison-v1:adult-player-walk-sw",
+      "path": "textures/actor-walk-sw.webp",
+      "bytes": 30620,
+      "sha256": "0ab88d3648f6f62f3e3c591dd2d29f72ff561d6b89b391c15e675089d91167b4",
+      "width": 816,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 6,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original art",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original Blender matched A/C render: actor-walk-a-sw.webp",
+        "version": "matched-geometry-camera-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "lab-cafe-order-counter",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:lab-cafe-order-counter",
+      "path": "textures/service-counter.webp",
+      "bytes": 6390,
+      "sha256": "72da9b13c1ffca260e2a1ca33a55549711f9136648f0655e91058d886104df32",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.6409744318181818
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D workplace/café kit; matching lab projection 45°/30° / service-counter",
+        "version": "neutral-workplace-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "lab-cafe-espresso",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:lab-cafe-espresso",
+      "path": "textures/espresso-machine.webp",
+      "bytes": 9264,
+      "sha256": "3a26b0e69b5b8f9e6c50197f1a7e3d85dbbd3512f41eb980385861fd8da1c414",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7314375000000001
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D workplace/café kit; matching lab projection 45°/30° / espresso-machine",
+        "version": "neutral-workplace-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "lab-cafe-round-table",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:lab-cafe-round-table",
+      "path": "textures/bistro-table.webp",
+      "bytes": 7704,
+      "sha256": "a206883d99901225bd6f71f1160506dcb62db4eab6246661b907d213af3df15c",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7527102272727273
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D workplace/café kit; matching lab projection 45°/30° / bistro-table",
+        "version": "neutral-workplace-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "lab-cafe-chair",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:lab-cafe-chair",
+      "path": "textures/bistro-chair.webp",
+      "bytes": 8804,
+      "sha256": "083be68ad1112ab7260b990a2008382dcaaaa376b18a84d98d1e6dab0fd3b702",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7943068181818181
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original asset trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender D workplace/café kit; matching lab projection 45°/30° / bistro-chair",
+        "version": "neutral-workplace-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "workplace-standing-work-desk",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:workplace-standing-work-desk",
+      "path": "textures/standing-work-desk.webp",
+      "bytes": 7562,
+      "sha256": "e44b86a55e2033a04b89f84f1ab89e0a877406f0e35d27fa9bd25ac593c4ed73",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7031676136363636
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original Art Lab",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original local Blender authoring/workplace-kit",
+        "version": "workplace-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "workplace-laptop",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:workplace-laptop",
+      "path": "textures/laptop.webp",
+      "bytes": 10064,
+      "sha256": "10e9f088a2396d91a71bcfec644fcb92fec325f671470541b93b99cc7446efd7",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.6767642045454546
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original Art Lab",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original local Blender authoring/workplace-kit",
+        "version": "workplace-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "workplace-warehouse-rack",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:workplace-warehouse-rack",
+      "path": "textures/warehouse-rack.webp",
+      "bytes": 12140,
+      "sha256": "23ab33f984dad975e5bd5ea941e88a44bf4756442491cdb8f1aad415cc4b43b4",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7886761363636363
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original Art Lab",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original local Blender authoring/workplace-kit",
+        "version": "workplace-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "workplace-parcel-and-coffee-stock",
+      "type": "image",
+      "key": "modern-soft-chibi-cozy-comparison-v1:workplace-parcel-and-coffee-stock",
+      "path": "textures/parcel-and-coffee-stock.webp",
+      "bytes": 6202,
+      "sha256": "d776d54aded631c3949f3d91d4f9e34b30ba5a9cd757c38068c7036b144ea7c8",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.6645909090909091
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original Art Lab",
+        "license": "Original project asset, internal preview scope",
+        "source": "Original local Blender authoring/workplace-kit",
+        "version": "workplace-kit-v1"
+      },
+      "animations": []
+    }
+  ]
+}

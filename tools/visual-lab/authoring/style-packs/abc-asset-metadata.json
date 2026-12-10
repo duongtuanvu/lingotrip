@@ -1,0 +1,306 @@
+{
+  "layoutMatches": {
+    "male": {
+      "exactModelCameraHash": "0bc7c65217e137fc54212ca0388826d37238971167d2bd8afad3940c77bb4a07",
+      "sourceModelSha256": "0a045c01ac2fb04c4812da38f28a02e55a6666ddc8a47dbae12b9f651c82c9cf"
+    },
+    "female": {
+      "exactModelCameraHash": "f9194a7eb8194371d59a1e780b7d343d8744cc3ea38bda4d3ea33dacd79f7cbb",
+      "sourceModelSha256": "0a045c01ac2fb04c4812da38f28a02e55a6666ddc8a47dbae12b9f651c82c9cf"
+    },
+    "npc": {
+      "exactModelCameraHash": "f6445d638151d9fb167b0287b735f6fbf95a340e6a35c04db83796825aee4831",
+      "sourceModelSha256": "0a045c01ac2fb04c4812da38f28a02e55a6666ddc8a47dbae12b9f651c82c9cf"
+    },
+    "sofa": {
+      "exactModelCameraHash": "0104825baf1847b5bb91636ba32fd33795eef733952873bf5ec5eecc33c7060d",
+      "sourceModelSha256": "0a045c01ac2fb04c4812da38f28a02e55a6666ddc8a47dbae12b9f651c82c9cf"
+    },
+    "wood-door": {
+      "exactModelCameraHash": "58e145afb8aa7297c2866cf4277ef99a96a6ff75328a0688e834ab95c26fb2d7",
+      "sourceModelSha256": "afcda24481e421cfb375f68d871c2d537a7fcf3371db90d4fd9fa311c5411b84"
+    },
+    "cafe-frontage": {
+      "exactModelCameraHash": "4ef915c3a0e36274833fec454c2d7963b2271b2a816ec1e757f91529dd34febc",
+      "sourceModelSha256": "c663a145caefea032d79f13eceef2443fbc76f866b775ac0394dff4498dc9b4c"
+    }
+  },
+  "assets": {
+    "male": {
+      "framePx": [
+        272,
+        304
+      ],
+      "groundPivotPx": [
+        136,
+        240
+      ],
+      "maxAlphaBoundsDeltaPx": 0,
+      "meanRgbDeltasOnOpaqueOverlap": {
+        "ab": [
+          16.26,
+          14.83,
+          8.32
+        ],
+        "ac": [
+          10.67,
+          5.3,
+          10.35
+        ],
+        "bc": [
+          8.18,
+          11.84,
+          14.29
+        ]
+      },
+      "options": {
+        "a": {
+          "file": "a-male.webp",
+          "bytes": 5982,
+          "sha256": "d4e9d45335af909354b88c9797afd0ea165d5b5bca47d47561a246a7f433aa08"
+        },
+        "b": {
+          "file": "b-male.webp",
+          "bytes": 6098,
+          "sha256": "77bcd7c65906acf66a4f0c185c7b4b371643e12cfe171307736632f9686d6891"
+        },
+        "c": {
+          "file": "c-male.webp",
+          "bytes": 6320,
+          "sha256": "dc6d179e7d8289c487cb408dc13139abfa6ee61d0ffcaeedfc248d2236d00856"
+        }
+      }
+    },
+    "female": {
+      "framePx": [
+        272,
+        304
+      ],
+      "groundPivotPx": [
+        136,
+        240
+      ],
+      "maxAlphaBoundsDeltaPx": 0,
+      "meanRgbDeltasOnOpaqueOverlap": {
+        "ab": [
+          16.34,
+          13.31,
+          7.29
+        ],
+        "ac": [
+          9.51,
+          5.77,
+          4.68
+        ],
+        "bc": [
+          11.69,
+          9.64,
+          7.87
+        ]
+      },
+      "options": {
+        "a": {
+          "file": "a-female.webp",
+          "bytes": 6336,
+          "sha256": "ca1fd0f59bdce6f37a47094d6e5f49224fadcb952553c9068afd93a0c8120a80"
+        },
+        "b": {
+          "file": "b-female.webp",
+          "bytes": 6510,
+          "sha256": "934d90c6538bdc7d7ce49e95d52121f74bf5303e51b98be5bb2e62c8d7846f4d"
+        },
+        "c": {
+          "file": "c-female.webp",
+          "bytes": 6634,
+          "sha256": "6a5093b76d170b7d26af4881ab61acf86c1b6a416a299d39eea7978da0f0dc43"
+        }
+      }
+    },
+    "npc": {
+      "framePx": [
+        272,
+        304
+      ],
+      "groundPivotPx": [
+        136,
+        240
+      ],
+      "maxAlphaBoundsDeltaPx": 0,
+      "meanRgbDeltasOnOpaqueOverlap": {
+        "ab": [
+          16.7,
+          14.19,
+          11.11
+        ],
+        "ac": [
+          9.5,
+          5.75,
+          6.24
+        ],
+        "bc": [
+          8.76,
+          14.9,
+          14.5
+        ]
+      },
+      "options": {
+        "a": {
+          "file": "a-npc.webp",
+          "bytes": 6136,
+          "sha256": "a7cee1ae5bc78a05a076095d32d86d299d428292a145c83e5cb9b198e18a2520"
+        },
+        "b": {
+          "file": "b-npc.webp",
+          "bytes": 6118,
+          "sha256": "448758533dfa0bdfa5dc5167464b143ee1a8afe63a8bb29a4ebe15d00740c7a6"
+        },
+        "c": {
+          "file": "c-npc.webp",
+          "bytes": 6348,
+          "sha256": "c7012b4d53e4b6cee50124b9e3d3e1efd7360b17be3b867b94d214cf40eaf89b"
+        }
+      }
+    },
+    "sofa": {
+      "framePx": [
+        272,
+        304
+      ],
+      "groundPivotPx": [
+        136,
+        182
+      ],
+      "maxAlphaBoundsDeltaPx": 0,
+      "meanRgbDeltasOnOpaqueOverlap": {
+        "ab": [
+          20.76,
+          15.85,
+          6.4
+        ],
+        "ac": [
+          10.14,
+          4.67,
+          7.6
+        ],
+        "bc": [
+          10.85,
+          13.35,
+          9.86
+        ]
+      },
+      "options": {
+        "a": {
+          "file": "a-sofa.webp",
+          "bytes": 5646,
+          "sha256": "768d7d85fd62dba16a53a02b4cb2a8fd2dc9e2a98dcd8941d8c3ac22da9ea7ed"
+        },
+        "b": {
+          "file": "b-sofa.webp",
+          "bytes": 6282,
+          "sha256": "e854dd62d780e9c373ae8692578a9d2484f98f6c6df6536f7ce5bfe0d6e68d9a"
+        },
+        "c": {
+          "file": "c-sofa.webp",
+          "bytes": 6142,
+          "sha256": "2ababba1193867aa4e74736f6e3e0a547d1b7d4a5957f22ef7cdd51e40f22939"
+        }
+      }
+    },
+    "wood-door": {
+      "framePx": [
+        304,
+        352
+      ],
+      "groundPivotPx": [
+        152.0,
+        283.85
+      ],
+      "maxAlphaBoundsDeltaPx": 0,
+      "meanRgbDeltasOnOpaqueOverlap": {
+        "ab": [
+          12.87,
+          10.22,
+          9.39
+        ],
+        "ac": [
+          6.14,
+          4.06,
+          4.29
+        ],
+        "bc": [
+          7.75,
+          7.09,
+          8.22
+        ]
+      },
+      "options": {
+        "a": {
+          "file": "a-wood-door.webp",
+          "bytes": 5262,
+          "sha256": "9dc597dc7fe6712ea65c510b5de96e927aeb13578fa1a6eea057dbcee28338e0"
+        },
+        "b": {
+          "file": "b-wood-door.webp",
+          "bytes": 5216,
+          "sha256": "b31e5278ccf48a73d07fd5b360a418daccd87f5855201b22dc3618557e811b56"
+        },
+        "c": {
+          "file": "c-wood-door.webp",
+          "bytes": 5400,
+          "sha256": "9c839f59579ebfb3b0e2eb088e272721e9c793432cf738ff310de23bfbdeef6b"
+        }
+      }
+    },
+    "cafe-frontage": {
+      "framePx": [
+        304,
+        352
+      ],
+      "groundPivotPx": [
+        152.0,
+        266.14
+      ],
+      "maxAlphaBoundsDeltaPx": 0,
+      "meanRgbDeltasOnOpaqueOverlap": {
+        "ab": [
+          25.18,
+          20.46,
+          13.39
+        ],
+        "ac": [
+          18.7,
+          12.72,
+          7.6
+        ],
+        "bc": [
+          8.17,
+          9.84,
+          7.83
+        ]
+      },
+      "options": {
+        "a": {
+          "file": "a-cafe-frontage.webp",
+          "bytes": 9754,
+          "sha256": "052ac727b7bed538702552d0df5f71400fe5e37953fe63260a30612b85e84cfd"
+        },
+        "b": {
+          "file": "b-cafe-frontage.webp",
+          "bytes": 10080,
+          "sha256": "1ab50500a8bf11f4c15b49b36b7d563e86563d6e80430a3f8cd31da9935f36f5"
+        },
+        "c": {
+          "file": "c-cafe-frontage.webp",
+          "bytes": 10256,
+          "sha256": "0c8ca550e41d3b9a03867139b965314f657cba3a76b9471336514e486a283285"
+        }
+      }
+    }
+  },
+  "scope": "Local A/C swaps with unchanged B outputs. No browser or runtime verification.",
+  "bytesPerOption": {
+    "a": 39116,
+    "b": 40304,
+    "c": 41100
+  }
+}
