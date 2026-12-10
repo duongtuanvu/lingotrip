@@ -1,0 +1,138 @@
+{
+  "dining-stone-table": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      276.209
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 2.33,
+    "artHeightLabPx": 105.4438,
+    "minGroundZM": 0.0,
+    "maxModelZM": 1.123,
+    "collisionWorldM": {
+      "left": -0.93,
+      "right": 0.93,
+      "top": -0.6075,
+      "bottom": 0.6075
+    },
+    "preferredApproachWorldM": null,
+    "validatedContactCount": 4,
+    "boundsAlpha16Px": [
+      16,
+      70,
+      368,
+      340
+    ],
+    "bytes": 10156,
+    "sha256": "9599fc8a5fc2de231829b6c9809bca2226be2adfc699d29566398575e696ce41"
+  },
+  "dining-oak-chair-north": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      306.6738
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 1.45,
+    "artHeightLabPx": 65.6195,
+    "minGroundZM": 0.0,
+    "maxModelZM": 0.9882,
+    "collisionWorldM": {
+      "left": -0.243,
+      "right": 0.243,
+      "top": -0.249,
+      "bottom": 0.244
+    },
+    "preferredApproachWorldM": null,
+    "validatedContactCount": 4,
+    "boundsAlpha16Px": [
+      109,
+      81,
+      274,
+      346
+    ],
+    "bytes": 8746,
+    "sha256": "bd16facd8acb7d4fbfa18f6a2901717d238198ae55b06fd272c5d0d8aa531afe"
+  },
+  "dining-oak-chair-south": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      306.6738
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 1.45,
+    "artHeightLabPx": 65.6195,
+    "minGroundZM": 0.0,
+    "maxModelZM": 0.9882,
+    "collisionWorldM": {
+      "left": -0.243,
+      "right": 0.243,
+      "top": -0.244,
+      "bottom": 0.249
+    },
+    "preferredApproachWorldM": null,
+    "validatedContactCount": 4,
+    "boundsAlpha16Px": [
+      110,
+      48,
+      275,
+      346
+    ],
+    "bytes": 10148,
+    "sha256": "65c79b0f55e432c1f7f43773c6921bfd19ff583a9b0c494a740e730e931ecf04"
+  },
+  "dining-service-counter": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      264.1473
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 2.95,
+    "artHeightLabPx": 133.5018,
+    "minGroundZM": 0.0,
+    "maxModelZM": 1.3645,
+    "collisionWorldM": {
+      "left": -1.38,
+      "right": 1.38,
+      "top": -0.405,
+      "bottom": 0.451
+    },
+    "preferredApproachWorldM": null,
+    "validatedContactCount": 4,
+    "boundsAlpha16Px": [
+      25,
+      69,
+      353,
+      331
+    ],
+    "bytes": 9670,
+    "sha256": "8f3ab3dedd6f13c0976b65ed0cfc81117a6ca95925284feeb4b77cac50ec8c2f"
+  }
+}

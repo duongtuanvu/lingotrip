@@ -81,3 +81,5 @@
 - D04 [động tác xem điện thoại](../tools/visual-lab/authoring/phone/RUNTIME-HANDOFF.md): 4 Chromium desktop/375 trên bản ghép công viên, build/typecheck và Node scoped; 12 ca desk/parcel/NPC ở staging. Ba lớp ảnh, cơ chế giảm chuyển động tĩnh; không có dữ liệu, API hay tính năng liên lạc.
 
 - E1 menu **Mẫu thử** mở đúng năm mẫu thực và cảnh mặc định: 6 Chromium đường dẫn thật + 6 phạm vi HUD, gồm 320/375 giả lập, menu cuộn hẹp và khôi phục focus. Không thay các liên kết cũ hoặc mở Gate 1.
+
+- D03 [nhà hàng thử riêng](../tools/visual-lab/RESTAURANT_EVIDENCE.md): 3 Chromium trên bản ghép menu desktop/375/320 và 2 Node; build/typecheck, giữ tầm nhìn nhân vật ở bàn và quầy. WebKit #237 riêng: 5 ca qua, 1 trang tự đóng trước tương tác và cùng ca đó chạy lại 3/3 đạt; giữ kết quả gốc, chưa thử iPhone thật.
