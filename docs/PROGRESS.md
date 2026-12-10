@@ -411,4 +411,8 @@ Chỉ phát sinh sau khi tự ghim chuyến và giờ đã qua, xác nhận chuy
 
 ## I10-B04B: Lỡ chuyến và hỏi nhân viên tại ga
 
-Ghim chuyến tại bảng, nếu lỡ thì gặp Hà, chọn lại khi sai, xác nhận và tải lại. Rời ga đóng lần ghim, không mua vé hay ghi Travel. [Hồ sơ và ảnh](phases/i10/DONGZHIMEN_MISSED_DEPARTURE_PLAY.md). 10 Node và 6 Chromium desktop/375px đạt.
+Ghim chuyến tại bảng, nếu lỡ thì gặp Hà, chọn lại khi sai, xác nhận và tải lại. Rời ga đóng lần ghim, không mua vé hay ghi Travel. [Hồ sơ và ảnh](phases/i10/DONGZHIMEN_MISSED_DEPARTURE_PLAY.md). Đã merge [#366](https://github.com/duongtuanvu/lingotrip/pull/366), `7284c95`. 10 Node và 6 Chromium desktop/375px đạt.
+
+## I10-B03B: Chuẩn bị kiện hàng thứ hai trong cảnh chợ
+
+Tôn Mỹ giao việc tùy chọn, bàn đóng gói có hộp thực, chọn đúng nhãn rồi bàn giao; có tải lại, từ chối an toàn và giữ H16/tiền công. [Hồ sơ](phases/i10/MARKET_URGENT_PARCEL_PLAY.md). I10 đã có ba lát cắt kỹ thuật trong bản thử; không phải nghiệm thu production.
