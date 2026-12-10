@@ -260,3 +260,7 @@ Chạy/tạm dừng/chỉnh tốc độ, chỉ cộng khi tab hoạt động, gi
 ## I01-B03: Ánh sáng ngày–đêm
 
 Life Bắc Kinh trong bản thử lấy pha ánh sáng từ đồng hồ v1; kiểm ảnh canvas thật và thao tác trong cảnh. [Bằng chứng](phases/i01/LIFE_AMBIENT_LIGHT.md).
+
+## I01-B04: Bảo vệ mốc ca
+
+Bản thử dừng trước lúc tan ca và cần xác nhận nếu chờ sẽ kết thúc hoặc bỏ qua ca. [Bằng chứng](phases/i01/SHIFT_BOUNDARY.md). Giữ cách chờ của bản mặc định.
