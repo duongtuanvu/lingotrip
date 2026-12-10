@@ -1,6 +1,6 @@
 # Phase I — Living World & NPC Simulation
 
-Trạng thái: IN_PROGRESS. [I01 đạt kỹ thuật trong bản thử](../i01/PREVIEW_ACCEPTANCE.md); I02 đã hiển thị lịch của hai NPC trong bản thử; chuyển I03. Không phải nghiệm thu production. Checklist điều phối ở [ROADMAP](../../ROADMAP.md#phase-i-checklist-batch), điểm nối ở [NEXT_ACTION](../../NEXT_ACTION.md). Không ghi đã hoàn thành chỉ vì từng có demo Lab/RPG hoặc có nhiều nhiệm vụ H. Hoàn tất phạm vi H đã cam kết trước I01; công việc I/J độc lập có thể chuẩn bị thiết kế, không mở runtime sai thứ tự.
+Trạng thái: IN_PROGRESS. [I01 đạt kỹ thuật trong bản thử](../i01/PREVIEW_ACCEPTANCE.md); I02 hiển thị lịch hai NPC; I03 đạt kỹ thuật trên tuyến nhà máy ↔ Đông Thành trong bản thử; chuyển I04. Không phải nghiệm thu production. Checklist điều phối ở [ROADMAP](../../ROADMAP.md#phase-i-checklist-batch), điểm nối ở [NEXT_ACTION](../../NEXT_ACTION.md). Không ghi đã hoàn thành chỉ vì từng có demo Lab/RPG hoặc có nhiều nhiệm vụ H. Hoàn tất phạm vi H đã cam kết trước I01; công việc I/J độc lập có thể chuẩn bị thiết kế, không mở runtime sai thứ tự.
 
 ## Mục tiêu và nền tảng
 
@@ -18,6 +18,8 @@ Thành phố vận hành ngay cả khi người chơi không click NPC: người
 Định nghĩa lịch theo NPC/role, ngày thường/cuối tuần, nơi ở/nơi làm/ăn trưa/nghỉ. Một nguồn world clock và trạng thái thực, không dựng NPC trùng. Có lịch ngoại lệ xác định; NPC nhiệm vụ chính luôn có cách hẹn lại/thay ca/hướng dẫn vị trí. Kiểm tra chuyển hoạt động đúng biên giờ, reload và NPC ngoài ca.
 
 ## I03 — Di chuyển NPC giữa các khu vực
+
+Đã xác minh tuyến xưởng ↔ Đông Thành, gồm [hai hướng qua cửa](../i03/FACTORY_NPC_PORTALS.md) và [nhường đường](../i03/FACTORY_NPC_YIELD.md). Không phải nghiệm thu mọi NPC hoặc production.
 
 Pathfinding theo hình học, collision, cửa và tuyến giao thông hiện có; NPC đi bộ, chờ, nhường, ra/vào cửa với animation bám sàn, không trượt hay xuất hiện giữa tường. Mô phỏng ngoài map bằng vị trí/lịch logic nhẹ; chỉ render NPC cần thấy, không tính mọi pixel cả thành phố. Kiểm thử thấy NPC tự đi qua hai khu, không nhân đôi, không chặn đường/cửa lâu, khôi phục sau reload và fallback khi tuyến bị chặn.
 
