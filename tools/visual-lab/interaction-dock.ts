@@ -1,4 +1,4 @@
-import attendantPortrait from "./packs/premium/textures/attendant-upright-idle.webp?url";
+import attendantPortrait from "./authoring/attendant/coordination-attendant-portrait.webp?url";
 import thanksAudio from "./context-audio/thanks.mp3?url";
 import teaAudio from "./context-audio/tea.mp3?url";
 import "./interaction-dock.css";

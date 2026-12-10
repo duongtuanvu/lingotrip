@@ -51,3 +51,5 @@
 - D05 [sơ đồ theo hình học thật](../tools/visual-lab/MINIMAP_EVIDENCE.md): ba ca mô hình, hai Chromium theo chân nhân vật qua cửa, sáu viewport HUD và hai ca đổi phòng/màu đang tải đã qua. Không thay trạng thái sản phẩm.
 
 - D06 [học tại chỗ và NPC riêng](../tools/visual-lab/CONTEXT_DOCK.md): ghế sofa/quầy café/nhân viên điều phối; câu tiếng Trung, pinyin, tiếng Việt, phản hồi và audio phát theo yêu cầu có nguồn. 9 Chromium desktop/375/320 và 4 ca liên kết sơ đồ/nạp phòng, typecheck/build đạt; không ghi tiến độ thật.
+
+- D06 [diện mạo riêng cho NPC điều phối](../tools/visual-lab/authoring/attendant/README.md): hướng 45°/30°, hai chân giữ tiếp xúc sàn. Không thay vị trí hoặc sprite gõ phím. 3 ca Chromium NPC desktop/375/320, typecheck/build và ngân sách texture đạt.

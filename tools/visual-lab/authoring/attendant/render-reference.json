@@ -1,0 +1,24 @@
+{
+  "framePx": [
+    272,
+    304
+  ],
+  "camera": {
+    "azimuth": 45,
+    "elevation": 30,
+    "orthoScale": 2.71
+  },
+  "groundPivotPx": [
+    136.0,
+    247.2053
+  ],
+  "modelSoleZ": [
+    0.0,
+    0.0
+  ],
+  "rootWorld": [
+    0,
+    0,
+    0
+  ]
+}

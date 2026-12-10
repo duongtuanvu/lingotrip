@@ -212,6 +212,7 @@ class LabScene extends Phaser.Scene {
     if (roomId === "workplace" && styleId === "premium") {
       required.add("workplace-desk-action");
       required.add("workplace-desk-idle");
+      required.add(attendant.assetId);
     }
     if (styleId === "premium" && roomId === "apartment")
       required.add("lab-door-open-wood");

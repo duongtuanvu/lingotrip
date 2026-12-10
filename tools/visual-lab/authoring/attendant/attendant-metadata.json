@@ -1,0 +1,46 @@
+{
+  "framePx": [
+    272,
+    304
+  ],
+  "camera": {
+    "azimuth": 45,
+    "elevation": 30,
+    "orthoScale": 2.71
+  },
+  "groundPivotPx": [
+    136.0,
+    247.2053
+  ],
+  "modelSoleZ": [
+    0.0,
+    0.0
+  ],
+  "rootWorld": [
+    0,
+    0,
+    0
+  ],
+  "boundsAlpha16Px": [
+    96,
+    44,
+    180,
+    264
+  ],
+  "portraitCropPx": [
+    90,
+    39,
+    188,
+    137
+  ],
+  "sprite": {
+    "bytes": 6202,
+    "sha256": "58b9ca533aedf5e1a7b00f6ab9d0b73c3c6fe7a12d5509377bf0afc0ca79c8d9"
+  },
+  "portrait": {
+    "bytes": 6234,
+    "sha256": "be7d6fdc943ceea98c7de761a67d74e72c580eccf776e72a7eee5566526fb881"
+  },
+  "spriteAlphaMatchesOriginalPNG": true,
+  "sceneShadowOnly": true
+}
