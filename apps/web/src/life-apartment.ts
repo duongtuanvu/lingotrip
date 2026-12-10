@@ -28,6 +28,17 @@ const entry: FurnitureAsset = {
   ],
 };
 const assets: Record<string, FurnitureAsset> = {
+  [lifeHome.careDoor]: {
+    w: 0.34,
+    d: 1.14,
+    parts: [
+      slab(0, 0, 0.32, 1.14, 0, 56, graphite),
+      slab(0.27, 0.12, 0.07, 0.9, 4, 47, sage),
+      slab(0.32, 0.2, 0.04, 0.72, 31, 15, glass),
+      slab(0.32, 0.79, 0.1, 0.15, 23, 2, cream),
+      slab(0.13, 0.03, 0.3, 1.12, 0, 2, cream),
+    ],
+  },
   [lifeHome.door]: entry,
   [lifeHome.exit]: entry,
   [lifeHome.leaseDesk]: {
@@ -93,37 +104,52 @@ const threshold = {
   back: 7.0,
   front: 7.55,
 };
+export const lifeCareDoorApproach = Object.freeze({ x: 1.45, y: 4.45 });
+const careDoor = Object.freeze({
+  id: lifeHome.careDoor,
+  kind: "object",
+  x: 0.62,
+  y: 4.45,
+  label: "Cửa khu vệ sinh",
+} as const);
 let nav: World | undefined;
-export function lifeApartmentLayout(world: World) {
+let careNav: World | undefined;
+export function lifeApartmentLayout(world: World, withCare = false) {
   if (world.id !== lifeHome.world) return world;
-  if (!nav) {
-    const sizes = Object.fromEntries(
-      world.entities.flatMap(({ id, kind }) => {
-        const size = lifeApartmentFurniture.size(id);
-        return kind !== "portal" && size ? [[id, size] as const] : [];
-      }),
-    );
-    nav = spatialNavigation(
-      world,
-      [
-        { left: 0.28, top: 0.28, right: 8.72, bottom: 7.18 },
-        {
-          left: threshold.left,
-          right: threshold.right,
-          top: threshold.back,
-          bottom: threshold.front,
-        },
-      ],
-      sizes,
-    );
-    const approaches = {
-      ...nav.navigation!.approaches,
-      "life-home-bed": { x: 1.9, y: 3.55 },
-      "life-home-wardrobe": { x: 4.26, y: 2.48 },
-    };
-    nav.navigation = { ...nav.navigation!, approaches };
-  }
-  return nav;
+  const cached = withCare ? careNav : nav;
+  if (cached) return cached;
+  const source = withCare
+    ? { ...world, entities: [...world.entities, careDoor] }
+    : world;
+  const sizes = Object.fromEntries(
+    source.entities.flatMap(({ id, kind }) => {
+      const size = lifeApartmentFurniture.size(id);
+      return kind !== "portal" && size ? [[id, size] as const] : [];
+    }),
+  );
+  const layout = spatialNavigation(
+    source,
+    [
+      { left: 0.28, top: 0.28, right: 8.72, bottom: 7.18 },
+      {
+        left: threshold.left,
+        right: threshold.right,
+        top: threshold.back,
+        bottom: threshold.front,
+      },
+    ],
+    sizes,
+  );
+  const approaches = {
+    ...layout.navigation!.approaches,
+    [lifeHome.bed]: { x: 1.9, y: 3.55 },
+    [lifeHome.wardrobe]: { x: 4.26, y: 2.48 },
+    ...(withCare ? { [lifeHome.careDoor]: lifeCareDoorApproach } : {}),
+  };
+  layout.navigation = { ...layout.navigation!, approaches };
+  if (withCare) careNav = layout;
+  else nav = layout;
+  return layout;
 }
 export function paintLifeApartment(scene: Phaser.Scene, world: World) {
   paintInteriorShell(scene, world, threshold, [0xe8dac5, 0xf2e6d4], {

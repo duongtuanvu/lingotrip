@@ -1,3 +1,8 @@
+import {
+  confirmHomeCare,
+  type HomeCareQuote,
+} from "../../../packages/core/life-apartment-care.ts";
+import type { LifeClockWrite } from "./life-clock-storage.ts";
 import { saveLifeOutfitAcrossTabs } from "./life-character-save.ts";
 import {
   advanceLifeHomeMeal,
@@ -387,7 +392,10 @@ export type LifeHomeMealPresence = Readonly<{
   layered: boolean;
   navigating: boolean;
   sceneEpoch: number;
-  target: HomeMealStep["target"] | typeof lifeHome.wardrobe;
+  target:
+    | HomeMealStep["target"]
+    | typeof lifeHome.wardrobe
+    | typeof lifeHome.careDoor;
   player: Point;
   objects: readonly (Point & { id: string; kind: string; visible: boolean })[];
 }>;
@@ -417,7 +425,10 @@ function canReachHomeMeal(
     !Array.isArray(view.objects)
   )
     return false;
-  const world = lifeApartmentLayout(lifeWorldById("china", lifeHome.world)!);
+  const world = lifeApartmentLayout(
+    lifeWorldById("china", lifeHome.world)!,
+    step.target === lifeHome.careDoor,
+  );
   const at = world.navigation?.approaches[step.target];
   const expected = world.entities.find(
     (e) => e.kind === "object" && e.id === step.target,
@@ -572,6 +583,72 @@ export async function writeLifeHomeOutfit(
           },
         ),
       ),
+    );
+  } catch {
+    return { state: "unavailable" };
+  }
+}
+
+/** Apply one optional hygiene step to the shared clock, never the wallet. */
+export async function writeLifeHomeCare(
+  scope: Scope,
+  input: Readonly<{
+    quote: HomeCareQuote;
+    sceneEpoch: number;
+    getPresence: () => LifeHomeMealPresence | undefined;
+  }>,
+  storage: StorageIO,
+  locks: Locks | undefined,
+): Promise<LifeClockWrite> {
+  if (
+    scope.destination !== "china" ||
+    scope.world !== lifeHome.world ||
+    !input?.quote ||
+    !Number.isSafeInteger(input.sceneEpoch) ||
+    input.sceneEpoch < 0
+  )
+    return { state: "invalid" };
+  const clockKey = lifeClockStorageKey(scope);
+  if (!locks || !clockKey) return { state: "unavailable" };
+  const walletKey = route(scope);
+  const approved = { ...input.quote };
+  const { sceneEpoch, getPresence } = input;
+  try {
+    return await locks.request(clockKey, () =>
+      locks.request(walletKey, (): LifeClockWrite => {
+        const clock = loadLifeClock(homeMealScope, storage);
+        const wallet = read(walletKey, storage);
+        if (clock.state === "unavailable" || wallet.state === "unavailable")
+          return { state: "unavailable" };
+        if (clock.state === "invalid" || wallet.state === "invalid")
+          return { state: "invalid" };
+        if (
+          clock.state !== "saved" ||
+          wallet.state !== "saved" ||
+          !canReachHomeMeal(
+            { target: lifeHome.careDoor },
+            sceneEpoch,
+            getPresence(),
+          )
+        )
+          return { state: "changed" };
+        const result = confirmHomeCare(
+          homeMealScope,
+          wallet.inventory,
+          clock.clock,
+          approved,
+        );
+        if (!result.ok) return { state: "changed" };
+        storage.setItem(
+          clockKey,
+          JSON.stringify({
+            version: 1,
+            destination: "china",
+            clock: result.clock,
+          }),
+        );
+        return { state: "saved", clock: result.clock };
+      }),
     );
   } catch {
     return { state: "unavailable" };

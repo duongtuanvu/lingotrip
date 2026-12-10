@@ -199,9 +199,10 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [ ] J03: sinh hoạt cá nhân, thay đồ, tắm/giặt/ngủ với tương tác và animation phù hợp.
   - [x] J03-B01A: chọn bộ đồ đã có mà không ghi đè hồ sơ. [Hồ sơ](phases/j03/WARDROBE_SAVE.md).
   - [x] J03-B01B: tủ quần áo thực tế với thay đồ an toàn trong bản thử căn hộ. [Hồ sơ](phases/j03/WARDROBE_IN_APARTMENT.md).
-  - [ ] J03-B02: vệ sinh/tắm ở khu riêng và bảo toàn đồng hồ, tiến trình căn hộ.
+  - [x] J03-B02: vệ sinh/tắm ở khu riêng và bảo toàn đồng hồ, tiến trình căn hộ.
     - [x] J03-B02A: thời lượng và kiểm tra ranh giới thuê. [Hồ sơ](phases/j03/CARE_CLOCK.md).
-    - [ ] J03-B02B: cửa riêng, đồng hồ và kiểm tra có mặt trong bản thử.
+    - [x] J03-B02B: cửa riêng, đồng hồ và kiểm tra có mặt trong bản thử. [Hồ sơ](phases/j03/PRIVATE_HOME_CARE.md).
+  - [ ] J03-B03: giặt/phơi đồ và thử cùng trang phục, đồng hồ, giữ nghỉ qua đêm.
 - [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
 - [ ] J05: nhà hàng/café/quán nhậu, gặp bạn, gọi món/ăn/uống/trò chuyện/thanh toán Life.
 - [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.
