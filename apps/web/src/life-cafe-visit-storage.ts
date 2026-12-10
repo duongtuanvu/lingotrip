@@ -2,10 +2,13 @@ import {
   lifeCafe,
   lifeCafeWorld,
 } from "../../../packages/core/life-cafe-world.ts";
+import { lifeClockStorageKey, loadLifeClock } from "./life-clock-storage.ts";
 import { distance, type Point } from "../../../packages/core/world.ts";
 import { lifeCafeInterior } from "./life-cafe-interior.ts";
 import {
   advanceLifeCafeVisit,
+  canOrderLifeCafeDrink,
+  isLifeCafeEveningDrink,
   createLifeCafeVisit,
   inspectLifeCafeSettlement,
   lifeCafeBill,
@@ -42,13 +45,22 @@ export type LifeCafeIntent = Readonly<{ sceneEpoch: number }> &
         expectedId: string;
         expectedPhase: LifeCafeVisit["phase"];
         action: LifeCafeVisitAction;
+        eveningPreview?: boolean;
       }
     | { kind: "pay"; expectedId: string; billId: string; amountFen: number }
     | { kind: "restart"; expectedId: string; newId?: string }
   );
 type Result =
   | { state: "saved"; visit: LifeCafeVisit }
-  | { state: "empty" | "changed" | "invalid" | "unavailable" | "insufficient" };
+  | {
+      state:
+        | "empty"
+        | "changed"
+        | "invalid"
+        | "unavailable"
+        | "insufficient"
+        | "closed";
+    };
 
 function rightScope(scope: Scope | undefined) {
   return (
@@ -130,111 +142,124 @@ export async function writeLifeCafeVisit(
     storage.setItem(lifeCafeVisitStorageKey, JSON.stringify(visit));
     return { state: "saved", visit };
   };
-  try {
-    return await locks.request(
-      lifeCafeVisitStorageKey,
-      async (): Promise<Result> => {
-        if (!authorize()) return { state: "changed" };
-        const loaded = loadLifeCafeVisit(lifeCafeScope, storage);
-        const wallet = loadLifeWallet(lifeCafeScope, storage);
-        if (wallet.state === "invalid" || wallet.state === "unavailable")
-          return { state: wallet.state };
-        if (loaded.state === "empty" && ticket.kind === "open") {
-          const next = createLifeCafeVisit(
-            lifeCafeScope,
-            ticket.newId ?? crypto.randomUUID(),
-          );
-          if (
-            !next ||
-            (wallet.state === "saved" &&
-              inspectLifeCafeSettlement(lifeCafeScope, next, wallet.inventory)
-                .state !== "not-billed")
-          )
-            return { state: "invalid" };
-          return save(next);
-        }
-        if (loaded.state !== "saved") return loaded;
-        const visit = loaded.visit;
-        if (ticket.kind !== "open" && ticket.expectedId !== visit.id)
-          return { state: "changed" };
-        const bill = lifeCafeBill(lifeCafeScope, visit);
+  const eveningOrder =
+    ticket.kind === "act" &&
+    ticket.action.type === "order" &&
+    isLifeCafeEveningDrink(ticket.action.drinkId);
+  const run = () =>
+    locks.request(lifeCafeVisitStorageKey, async (): Promise<Result> => {
+      if (!authorize()) return { state: "changed" };
+      const loaded = loadLifeCafeVisit(lifeCafeScope, storage);
+      const wallet = loadLifeWallet(lifeCafeScope, storage);
+      if (wallet.state === "invalid" || wallet.state === "unavailable")
+        return { state: wallet.state };
+      if (loaded.state === "empty" && ticket.kind === "open") {
+        const next = createLifeCafeVisit(
+          lifeCafeScope,
+          ticket.newId ?? crypto.randomUUID(),
+        );
         if (
-          ticket.kind === "pay" &&
-          (!bill ||
-            bill.billId !== ticket.billId ||
-            bill.amountFen !== ticket.amountFen)
-        )
-          return { state: "changed" };
-        const settled =
-          wallet.state === "saved"
-            ? inspectLifeCafeSettlement(lifeCafeScope, visit, wallet.inventory)
-            : undefined;
-        if (
-          settled?.state === "inconsistent" ||
-          (visit.phase === "paid" && !settled)
+          !next ||
+          (wallet.state === "saved" &&
+            inspectLifeCafeSettlement(lifeCafeScope, next, wallet.inventory)
+              .state !== "not-billed")
         )
           return { state: "invalid" };
-        if (ticket.kind === "act") {
-          if (visit.phase !== ticket.expectedPhase) return { state: "changed" };
-          const next = advanceLifeCafeVisit(
-            lifeCafeScope,
-            visit,
-            ticket.action,
-          );
-          return next ? save(next) : { state: "changed" };
-        }
-        if (settled?.state === "recoverable") return save(settled.visit);
-        if (ticket.kind === "open") return loaded;
-        if (ticket.kind === "restart") {
-          if (settled?.state !== "paid" || wallet.state !== "saved")
-            return { state: "changed" };
-          const next = createLifeCafeVisit(
-            lifeCafeScope,
-            ticket.newId ?? crypto.randomUUID(),
-          );
+        return save(next);
+      }
+      if (loaded.state !== "saved") return loaded;
+      const visit = loaded.visit;
+      if (ticket.kind !== "open" && ticket.expectedId !== visit.id)
+        return { state: "changed" };
+      const bill = lifeCafeBill(lifeCafeScope, visit);
+      if (
+        ticket.kind === "pay" &&
+        (!bill ||
+          bill.billId !== ticket.billId ||
+          bill.amountFen !== ticket.amountFen)
+      )
+        return { state: "changed" };
+      const settled =
+        wallet.state === "saved"
+          ? inspectLifeCafeSettlement(lifeCafeScope, visit, wallet.inventory)
+          : undefined;
+      if (
+        settled?.state === "inconsistent" ||
+        (visit.phase === "paid" && !settled)
+      )
+        return { state: "invalid" };
+      if (ticket.kind === "act") {
+        if (visit.phase !== ticket.expectedPhase) return { state: "changed" };
+        if (eveningOrder && ticket.action.type === "order") {
+          const clock = loadLifeClock(lifeCafeScope, storage);
           if (
-            !next ||
-            next.id === visit.id ||
-            inspectLifeCafeSettlement(lifeCafeScope, next, wallet.inventory)
-              .state !== "not-billed"
+            !canOrderLifeCafeDrink(
+              ticket.action.drinkId,
+              ticket.eveningPreview,
+              clock.state === "saved" ? clock.clock : undefined,
+            )
           )
-            return { state: "invalid" };
-          return save(next);
+            return { state: "closed" };
         }
-        if (ticket.kind !== "pay") return { state: "invalid" };
-        if (settled?.state === "paid") return loaded;
-        if (wallet.state !== "saved") return { state: "insufficient" };
-        if (settled?.state !== "due") return { state: "changed" };
-        const paid = await writeLifeCafeDebit(
+        const next = advanceLifeCafeVisit(lifeCafeScope, visit, ticket.action);
+        return next ? save(next) : { state: "changed" };
+      }
+      if (settled?.state === "recoverable") return save(settled.visit);
+      if (ticket.kind === "open") return loaded;
+      if (ticket.kind === "restart") {
+        if (settled?.state !== "paid" || wallet.state !== "saved")
+          return { state: "changed" };
+        const next = createLifeCafeVisit(
           lifeCafeScope,
-          visit,
-          authorize,
-          storage,
-          locks,
+          ticket.newId ?? crypto.randomUUID(),
         );
-        if (paid.state === "rejected")
-          return {
-            state: paid.reason === "balance" ? "insufficient" : "invalid",
-          };
-        if (paid.state !== "saved")
-          return {
-            state:
-              paid.state === "empty"
-                ? "insufficient"
-                : paid.state === "unsupported"
-                  ? "invalid"
-                  : paid.state,
-          };
-        const next = inspectLifeCafeSettlement(
-          lifeCafeScope,
-          visit,
-          paid.inventory,
-        );
-        return next.state === "recoverable"
-          ? save(next.visit)
-          : { state: "invalid" };
-      },
-    );
+        if (
+          !next ||
+          next.id === visit.id ||
+          inspectLifeCafeSettlement(lifeCafeScope, next, wallet.inventory)
+            .state !== "not-billed"
+        )
+          return { state: "invalid" };
+        return save(next);
+      }
+      if (ticket.kind !== "pay") return { state: "invalid" };
+      if (settled?.state === "paid") return loaded;
+      if (wallet.state !== "saved") return { state: "insufficient" };
+      if (settled?.state !== "due") return { state: "changed" };
+      const paid = await writeLifeCafeDebit(
+        lifeCafeScope,
+        visit,
+        authorize,
+        storage,
+        locks,
+      );
+      if (paid.state === "rejected")
+        return {
+          state: paid.reason === "balance" ? "insufficient" : "invalid",
+        };
+      if (paid.state !== "saved")
+        return {
+          state:
+            paid.state === "empty"
+              ? "insufficient"
+              : paid.state === "unsupported"
+                ? "invalid"
+                : paid.state,
+        };
+      const next = inspectLifeCafeSettlement(
+        lifeCafeScope,
+        visit,
+        paid.inventory,
+      );
+      return next.state === "recoverable"
+        ? save(next.visit)
+        : { state: "invalid" };
+    });
+  try {
+    if (!eveningOrder) return await run();
+    const key = lifeClockStorageKey(lifeCafeScope);
+    if (!key) return { state: "closed" };
+    return await locks.request(key, run);
   } catch {
     return { state: "unavailable" };
   }

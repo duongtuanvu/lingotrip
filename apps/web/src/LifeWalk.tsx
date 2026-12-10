@@ -109,6 +109,7 @@ import {
 } from "./life-cafe-visit-storage.ts";
 import {
   lifeCafeScope,
+  isLifeCafeEveningOpen,
   lifeCafeVisitStorageKey,
   type LifeCafeVisit,
   type LifeCafeVisitAction,
@@ -706,12 +707,19 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const cafeRoomPreview =
     destination === "china" &&
     new URLSearchParams(window.location.search).get("life-cafe") === "preview";
+  const cafeEveningPreview =
+    cafeRoomPreview &&
+    new URLSearchParams(window.location.search).get("life-cafe-evening") ===
+      "preview";
+  const refreshCafeEvening = useRef<(() => void) | undefined>(undefined);
   const [cafePanel, setCafePanel] = useState<{
     at: LifeCafeTarget;
     visit?: LifeCafeVisit;
     balanceFen?: number;
     pending?: boolean;
     notice?: string;
+    eveningPreview?: boolean;
+    eveningOpen?: boolean;
   }>();
   const cafeInteract = useRef<
     | ((
@@ -1315,6 +1323,17 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         saved.state === "saved" ? saved.visit : undefined,
       );
     }
+    function cafeEveningOpen() {
+      if (!cafeEveningPreview) return false;
+      const time = loadLifeClock(lifeCafeScope, storage);
+      return time.state === "saved" && isLifeCafeEveningOpen(time.clock);
+    }
+    refreshCafeEvening.current = () => {
+      if (!active || !cafeEveningPreview || current.world !== lifeCafe.world)
+        return;
+      currentGame?.setLifeCafeEvening(cafeEveningOpen());
+      if (cafeAt) showCafe();
+    };
     function showCafe(notice?: string) {
       if (!active || !cafeAt) return;
       const wallet = loadLifeWallet(lifeCafeScope, storage);
@@ -1324,6 +1343,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         balanceFen: wallet.state === "saved" ? wallet.inventory.fen : undefined,
         pending: cafePending,
         notice,
+        eveningPreview: cafeEveningPreview,
+        eveningOpen: cafeEveningOpen(),
       });
     }
     async function runCafe(intent: LifeCafeIntent) {
@@ -1362,7 +1383,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         showCafe(
           result.state === "insufficient"
             ? "Ví Life chưa đủ tiền. Hóa đơn vẫn chưa thanh toán."
-            : "Chưa lưu được. Bạn hãy đứng đúng quầy và kiểm tra trạng thái lượt gọi.",
+            : result.state === "closed"
+              ? "Thực đơn buổi tối chỉ mở từ 18:00 đến trước 21:00."
+              : "Chưa lưu được. Bạn hãy đứng đúng quầy và kiểm tra trạng thái lượt gọi.",
         );
     }
     function openCafe(at: LifeCafeTarget) {
@@ -1389,6 +1412,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           ...base,
           kind: "act",
           expectedPhase: cafeVisit.phase,
+          eveningPreview: cafeEveningPreview,
           action,
         });
     };
@@ -3036,6 +3060,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     syncParcel(current.world);
     syncQuarantine(current.world);
     function syncFromTab(event: StorageEvent) {
+      if (event.key === null || event.key === "lingotrip:life:clock:v1:china")
+        refreshCafeEvening.current?.();
       if (
         cafeRoomPreview &&
         current.world === lifeCafe.world &&
@@ -3809,6 +3835,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             if (active) {
               setReady(true);
               loadCafeVisual();
+              refreshCafeEvening.current?.();
               refreshMeal();
               refreshCompanion.current?.();
               refreshUrgent();
@@ -3895,6 +3922,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       repairAction.current = undefined;
       diningAction.current = undefined;
       cafeInteract.current = undefined;
+      refreshCafeEvening.current = undefined;
       companionAction.current = undefined;
       refreshCompanion.current = undefined;
       beihaiAction.current = undefined;
@@ -3932,6 +3960,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     diningPreview,
     companionPreview,
     cafeRoomPreview,
+    cafeEveningPreview,
   ]);
 
   if (character.state !== "saved")
@@ -4051,6 +4080,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           ambientUpdate.current?.();
           refreshCareer();
           refreshCompanion.current?.();
+          refreshCafeEvening.current?.();
           syncParcel(zone);
           syncQuarantine(zone);
         }}
