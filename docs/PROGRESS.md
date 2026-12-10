@@ -19,7 +19,7 @@
 | G             | MERGED CHECKLIST                | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
 | H             | ENGINEERING_COMPLETE (Bắc Kinh) | Bảy tuyến H22 đã được kiểm thử liền mạch; không phải nghiệm thu production.                                                                                                                                                                                                        |
 | I             | IN_PROGRESS: I02                | I01 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                    |
-| J             | IN_PROGRESS: J04                | J01–J03 đã đạt kỹ thuật trong bản thử; J04 đã có chậu cây, lau bàn và sửa ghế; tiếp theo kiểm chứng một lượt chơi. [J01–J11](phases/j/LIFE_JOURNEY.md).                                                                                                                            |
+| J             | IN_PROGRESS: J05                | J01–J04 đạt kỹ thuật trong bản thử Bắc Kinh. [Vòng J04](phases/j04/HOME_MAINTENANCE_JOURNEY.md); tiếp theo bữa ăn solo tại nhà hàng với ví Life.                                                                                                                                   |
 | K–L           | Future                          | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
 ## Các batch E3 sau v4
@@ -568,3 +568,7 @@ Thao tác tại bàn thật trong bản thử, mất 5 phút mô phỏng, không
 ## J04-B03: Sửa vỏ đệm ghế sofa
 
 Thao tác tại ghế thật trong căn hộ. Hình dáng đệm thay đổi ngay trong cảnh, không phải đổi map; trạng thái giữ khi tải lại. Lượt thuê hợp lệ, không đổi footprint, số dư, đồng hồ hay bữa ăn. [Hồ sơ kiểm thử](phases/j04/SOFA_REPAIR.md).
+
+## J04-B04: Vòng chăm sóc căn hộ trên một hồ sơ
+
+Trên cùng hồ sơ, đã nấu món, mua và đặt chậu, sửa vỏ đệm, lau bàn, bày món và tải lại. Chỉ chậu trừ ¥8,00 mô phỏng; lau bàn cộng 5 phút; khi bàn có món thì không thể lau. [Bằng chứng](phases/j04/HOME_MAINTENANCE_JOURNEY.md). J04 đạt nghiệm thu kỹ thuật trong bản thử, chưa phát hành.

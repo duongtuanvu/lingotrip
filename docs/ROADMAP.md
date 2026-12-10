@@ -206,7 +206,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] J03-B03A: quy tắc giặt/phơi và thời gian dưới cùng lượt thuê. [Hồ sơ](phases/j03/LAUNDRY_CLOCK.md).
     - [x] J03-B03B: vật thể giặt/phơi, ghi đồng hồ và kiểm thử trình duyệt. [Hồ sơ](phases/j03/LAUNDRY_IN_APARTMENT.md).
   - [x] J03-B04: vòng sinh hoạt cùng một hồ sơ, gồm nghỉ và thức dậy. [Hồ sơ](phases/j03/EVENING_TO_MORNING.md).
-- [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
+- [x] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save trong bản thử. [Kiểm chứng](phases/j04/HOME_MAINTENANCE_JOURNEY.md).
   - [x] J04-B01A: hai vị trí đặt chậu an toàn theo lưới căn hộ. [Hồ sơ](phases/j04/SAFE_PLANT_PLACEMENT.md).
   - [x] J04-B01B: quyền sở hữu, một lần mua, di chuyển/tháo chậu và tải lại trong cơ chế lưu.
     - [x] J04-B01B1: nhật ký mua/dời/cất chậu trong bộ nhớ. [Hồ sơ](phases/j04/PLANT_OWNERSHIP.md).
@@ -214,8 +214,11 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J04-B01C: chậu hiện trong cảnh và thao tác đặt qua trình duyệt. [Hồ sơ](phases/j04/PLANT_IN_APARTMENT.md).
   - [x] J04-B02: dọn tùy chọn tại bàn thật, bảo toàn bữa ăn. [Hồ sơ](phases/j04/WIPE_THE_TABLE.md).
   - [x] J04-B03: sửa vỏ đệm ghế sofa thật, lưu trạng thái và giữ nguyên collision. [Hồ sơ](phases/j04/SOFA_REPAIR.md).
-  - [ ] J04-B04: kiểm chứng chậu cây, dọn bàn, sửa ghế và bữa ăn trong một lượt chơi.
+  - [x] J04-B04: kiểm chứng chậu cây, dọn bàn, sửa ghế và bữa ăn trong một lượt chơi.
 - [ ] J05: nhà hàng/café/quán nhậu, gặp bạn, gọi món/ăn/uống/trò chuyện/thanh toán Life.
+  - [ ] J05-B01: bữa solo ở nhà hàng thật; ví Life trả một lần; tải lại vẫn có biên lai, ví Travel và v7 không đổi.
+  - [ ] J05-B02: hẹn bạn nếu đồng ý; ngồi cùng, trò chuyện và ghi nhận kết quả thật.
+  - [ ] J05-B03/B04: café và địa điểm buổi tối có lựa chọn không cồn; dùng lại cơ chế đã kiểm chứng.
 - [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.
 - [ ] J07: điện thoại trong game, tin nhắn, lời mời, lịch và ghi chú học tập.
 - [ ] J08: gia đình và quan hệ xã hội, lựa chọn tự nguyện theo hoàn cảnh.
