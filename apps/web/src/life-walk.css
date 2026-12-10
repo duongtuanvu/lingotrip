@@ -134,3 +134,10 @@
   padding-top: 0.45rem;
   border-top: 1px solid #d9e4df;
 }
+
+.life-overheard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.2rem;
+}

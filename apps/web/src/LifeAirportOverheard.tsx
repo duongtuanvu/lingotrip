@@ -6,17 +6,31 @@ import { LocalListening } from "./LocalListening.tsx";
 
 export type AirportConversationView =
   | NonNullable<ReturnType<typeof airportOverheardView>>
-  | { joined: true };
+  | { joined: true }
+  | { paused: true };
 
 export function LifeAirportOverheard({
   view,
   join,
   dismiss,
+  toggle,
 }: {
   view: AirportConversationView;
   join: () => void;
   dismiss: () => void;
+  toggle: () => void;
 }) {
+  if ("paused" in view)
+    return (
+      <section
+        className="life-overheard-dock"
+        aria-label="Trò chuyện ở sảnh đến"
+      >
+        <button type="button" onClick={toggle}>
+          Hiện lại hội thoại
+        </button>
+      </section>
+    );
   if ("joined" in view)
     return (
       <section
@@ -51,9 +65,14 @@ export function LifeAirportOverheard({
           <strong>
             {line.speaker === "liu" ? "Lưu Dương" : "Trương Ninh"}
           </strong>
-          <button type="button" onClick={dismiss}>
-            Bỏ qua
-          </button>
+          <span className="life-overheard-actions">
+            <button type="button" onClick={toggle}>
+              Tạm ẩn hội thoại
+            </button>
+            <button type="button" onClick={dismiss}>
+              Bỏ qua
+            </button>
+          </span>
         </div>
         <p lang="zh-CN">{line.zh}</p>
         <p>{line.pinyin}</p>

@@ -435,7 +435,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const previewEpoch = useRef(0);
   const [overheard, setOverheard] = useState<AirportConversationView>();
   const overheardActions = useRef<
-    { join: () => void; dismiss: () => void } | undefined
+    { join: () => void; dismiss: () => void; toggle: () => void } | undefined
   >(undefined);
   const overheardBlocked = useRef(false);
   const ambientUpdate = useRef<(() => void) | undefined>(undefined);
@@ -1147,6 +1147,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         overheardActions.current = {
           join: currentGame.joinOverheard,
           dismiss: currentGame.dismissOverheard,
+          toggle: currentGame.toggleOverheard,
         };
         if (previewClock) {
           ambientUpdate.current = () => {
@@ -1285,6 +1286,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             view={overheard}
             join={() => overheardActions.current?.join()}
             dismiss={() => overheardActions.current?.dismiss()}
+            toggle={() => overheardActions.current?.toggle()}
           />
         )}
         {!ready && !error && (
