@@ -39,3 +39,5 @@
 - E1 technical [live A/B/C art comparison](../tools/visual-lab/authoring/style-packs/README.md): same geometry and camera, distinct original mapped assets; 17 Node and 8 Chromium scoped pass. Some props shared, Gate 1 pending.
 
 - E1 [separate Store](../tools/visual-lab/TEST_EVIDENCE.md): real storefront and cashier/shelves, Café/Workplace still separate; latest A/B/C scope real four Chromium cases pass. No commerce or gate approval.
+
+- Visual Lab fixes latest room/style while a previous room is loading. 2 exact Chromium delayed-texture cases pass. Separate engineering RC c5f1510: initial client interrupted at started case 307 (retain existing failing apple case), resumed only remaining 218 with per-test ledger; no full rerun or pass claimed.

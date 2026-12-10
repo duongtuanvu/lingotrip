@@ -129,8 +129,8 @@ function switchRoom(
 }
 
 function launchScene() {
-  if (!game.scene.isActive("visual-lab")) return;
   worldHost.dataset.ready = "false";
+  if (!game.scene.isActive("visual-lab")) return;
   heldKeys.clear();
   game.scene.stop("visual-lab");
   game.scene.start("visual-lab");
@@ -171,6 +171,9 @@ class LabScene extends Phaser.Scene {
   private shadow!: Phaser.GameObjects.Ellipse;
   private overlay!: Phaser.GameObjects.Graphics;
   private center: Point = { x: 0, y: 0 };
+  private loadedRoom?: RoomId;
+  private loadedStyle?: StyleId;
+  private initialized = false;
   private textureAssets = new Map<string, never>() as ReturnType<
     typeof queuePreviewPack
   >;
@@ -180,6 +183,9 @@ class LabScene extends Phaser.Scene {
   }
 
   preload() {
+    this.initialized = false;
+    this.loadedRoom = roomId;
+    this.loadedStyle = styleId;
     const required = new Set([
       "adult-player",
       "adult-player-walk",
@@ -195,6 +201,15 @@ class LabScene extends Phaser.Scene {
   }
 
   create() {
+    if (this.loadedRoom !== roomId || this.loadedStyle !== styleId) {
+      // A setting changed after Phaser queued the last room's assets. Finish
+      // that load, then start only the current request without drawing a
+      // scene assembled from the wrong textures.
+      this.game.events.once(Phaser.Core.Events.POST_STEP, () => {
+        if (this.sys.isActive()) launchScene();
+      });
+      return;
+    }
     this.world = roomGeometry(rooms[roomId]);
     this.props = rooms[roomId].props;
     this.palette = palettes[styleId];
@@ -350,6 +365,7 @@ class LabScene extends Phaser.Scene {
               ? "store-aisle-floorplan-v1"
               : "street-sidewalk-v2";
     worldHost.dataset.style = styleId;
+    this.initialized = true;
     worldHost.dataset.ready = "true";
   }
 
@@ -572,6 +588,7 @@ class LabScene extends Phaser.Scene {
   }
 
   update(_now: number, delta: number) {
+    if (!this.initialized) return;
     if (followControl.value === "on") this.updateCamera(delta);
     const limit = Math.min(65, delta) * 0.00335;
     const keyDirection: Point = { x: 0, y: 0 };
