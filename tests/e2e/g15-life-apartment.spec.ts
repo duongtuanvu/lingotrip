@@ -113,3 +113,89 @@ test("walk through the Dongcheng apartment door, reload inside and return withou
     ),
   ).toEqual(baselines);
 });
+
+test("rent the apartment once, sleep through the next morning and restore the lease", async ({
+  page,
+  isMobile,
+}) => {
+  test.setTimeout(55000);
+  await page.addInitScript(
+    ({ world, keys }) => {
+      const record = (key: string, value: unknown) => {
+        if (!localStorage.getItem(key))
+          localStorage.setItem(key, JSON.stringify(value));
+      };
+      record("lingotrip:life:character:v1:china", {
+        version: 1,
+        revision: 1,
+        character: {
+          destination: "china",
+          name: "An",
+          role: "logistics",
+          goal: "career",
+          beginning: "settling",
+          look: "traveler-male",
+        },
+      });
+      record("lingotrip:life:walk:v1:china", {
+        version: 1,
+        walk: { world, position: { x: 4.5, y: 6.4 } },
+      });
+      record(keys[0], {
+        version: 1,
+        destination: "china",
+        inventory: {
+          version: 1,
+          journey: "beijing",
+          openingFen: 0,
+          fen: 4800,
+          applied: ["life-wage-test"],
+          lines: [],
+          wallet: [{ id: "life-wage-test", deltaFen: 4800, afterFen: 4800 }],
+        },
+      });
+      record(keys[2], "travel-unchanged");
+    },
+    { world: lifeHome.world, keys: sessionKeys },
+  );
+  await page.goto("/?life=walk&destination=china");
+  const canvas = life(page).locator("canvas");
+  await expect(canvas).toHaveAttribute("data-scene", lifeHome.world);
+  const key = sessionKeys[0];
+  const saved = () => page.evaluate((k) => localStorage.getItem(k), key);
+  const initial = await saved();
+  const wallet = page.getByRole("region", { name: "Ví Life" });
+  const lease = page.getByRole("region", { name: "Thuê căn hộ Đông Thành" });
+  const rest = page.getByRole("region", { name: "Nghỉ tại căn hộ" });
+  await tapAt(page, isMobile, { x: 1.61, y: 6.42 }, 15);
+  await expect(lease).toContainText("14 đêm giá 35 CNY");
+  await expect(lease).toContainText("12:00 ngày 15");
+  expect(await saved()).toBe(initial);
+  await lease.getByRole("button", { name: "Xác nhận thuê 14 đêm" }).click();
+  await expect(lease).toContainText("Bạn đã thuê căn hộ");
+  await expect(
+    wallet.getByRole("status", { name: "Số dư ví Life" }),
+  ).toHaveText("13,00 CNY");
+  const paid = await saved();
+  expect(JSON.parse(paid!).inventory.wallet.at(-1).deltaFen).toBe(-3500);
+  await lease.getByRole("button", { name: "Đóng" }).click();
+  await tapAt(page, isMobile, { x: 1.85, y: 1.61 }, 15);
+  const sleep = rest.getByRole("button", { name: "Nghỉ qua đêm ở căn hộ" });
+  await expect(sleep).toBeEnabled();
+  await sleep.click();
+  await expect(rest).toContainText("08:00 ngày 2");
+  await page.reload();
+  await expect(canvas).toHaveAttribute("data-scene", lifeHome.world);
+  await expect(page.getByLabel("Thời gian trong game")).toHaveText(
+    /Ngày 2.*08:00/,
+  );
+  await tapAt(page, isMobile, { x: 1.61, y: 6.42 }, 15);
+  await expect(lease).toContainText("Lượt thuê có hiệu lực đến 12:00 ngày 15.");
+  await expect(
+    lease.getByRole("button", { name: "Xác nhận thuê 14 đêm" }),
+  ).toHaveCount(0);
+  expect(await saved()).toBe(paid);
+  expect(
+    await page.evaluate((k) => localStorage.getItem(k), sessionKeys[2]),
+  ).toBe('"travel-unchanged"');
+});

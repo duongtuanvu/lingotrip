@@ -58,6 +58,10 @@ import {
   hotelNoteTarget,
 } from "./life-hotel-note.ts";
 import { usesLayeredDongcheng } from "./dongcheng-street.ts";
+import {
+  LifeApartmentPanel,
+  type ApartmentPanelMode,
+} from "./LifeApartmentPanel.tsx";
 import "./life-walk.css";
 
 const storage = {
@@ -197,6 +201,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [hotelNote, setHotelNote] =
     useState<ReturnType<typeof findHotelNote>>();
   const [noteError, setNoteError] = useState(false);
+  const [apartmentPanel, setApartmentPanel] = useState<{
+    mode: ApartmentPanelMode;
+    revision: number;
+  }>();
   const [error, setError] = useState("");
   const [walletRevision, setWalletRevision] = useState(0);
   const [training, setTraining] = useState(false);
@@ -427,6 +435,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               setReady(false);
               setHint("");
               setHotelNote(undefined);
+              setApartmentPanel(undefined);
             }
             showPosition();
             storePosition();
@@ -436,6 +445,21 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             setHint(entity.label ?? entity.id);
             setHotelNote(undefined);
             setNoteError(false);
+            if (destination === "china" && current.world === lifeHome.world) {
+              if (
+                entity.id === lifeHome.leaseDesk ||
+                entity.id === lifeHome.bed
+              ) {
+                const mode =
+                  entity.id === lifeHome.leaseDesk ? "lease" : "rest";
+                setApartmentPanel((value) => ({
+                  mode,
+                  revision: (value?.revision ?? 0) + 1,
+                }));
+                return;
+              }
+            }
+            setApartmentPanel(undefined);
             if (destination === "china") {
               const scope = { destination, world: current.world };
               if (
@@ -582,6 +606,17 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           </div>
         )}
       </section>
+      {apartmentPanel && (
+        <LifeApartmentPanel
+          key={apartmentPanel.revision}
+          mode={apartmentPanel.mode}
+          scope={{ destination, world: zone }}
+          storage={storage}
+          onClose={() => setApartmentPanel(undefined)}
+          onWallet={() => setWalletRevision((value) => value + 1)}
+          onClock={() => setClockRevision((value) => value + 1)}
+        />
+      )}
       {hotelNote && (
         <section
           className="life-walk-clock life-hotel-note"
@@ -722,8 +757,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         )}
       {zone === lifeHome.world && (
         <p>
-          Bạn đang xem căn hộ mẫu. Lượt xem này không mất phí và chưa phải là
-          đặt thuê.
+          Bạn có thể xem hồ sơ thuê trong căn hộ. Lượt xem này không mất phí.
         </p>
       )}
       {zone === lifeHotelTrainingTarget.world && c.role === "hospitality" && (

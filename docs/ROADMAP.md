@@ -65,4 +65,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] G13: xác minh hành trình tích hợp Life qua nhiều ngày từ thao tác thật. [Chi tiết](phases/g13/BEIJING_LIFE_LOOP.md).
 - [x] G14: chỗ nghỉ theo tuần, có hạn và chi phí xác nhận rõ; giữ chỗ nghỉ một đêm và dữ liệu cũ. [Chi tiết](phases/g14/WEEKLY_STAY.md).
 - [x] G15: căn hộ mẫu Life có cửa tại phố Đông Thành, độc lập với khách sạn và Travel. [Chi tiết](phases/g15/DONGCHENG_APARTMENT.md).
-- [ ] G16: thoả thuận thuê căn hộ theo kỳ trong Life, giá và hạn rõ trước xác nhận, không tự gia hạn; có tác dụng lên hành vi sử dụng căn hộ.
+- [x] G16: thuê căn hộ theo kỳ trong Life, có giá/hạn và nghỉ ở nhà khi còn hạn. [Chi tiết](phases/g16/APARTMENT_LEASE.md).
+
+### Phase H: checklist batch
+
+- [ ] H01: công việc logistics đầu tiên trong Life Bắc Kinh, dùng lịch, vật thể bàn giao, hội thoại chuyên ngành và phản hồi rõ ràng.
