@@ -61,4 +61,5 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] G09: chọn và trả tiền mua 1 chai nước bằng ví Life, nhận đồ vào túi. [Chi tiết](phases/g09/LIFE_SHOP_WATER.md).
 - [x] G10: đặt một đêm ở khách sạn Bắc Kinh, xác nhận trả theo ngày và nghỉ tại giường. [Chi tiết](phases/g10/LIFE_LODGING.md).
 - [x] G11: Vương Lệ ghi nhớ buổi thực hành có nhận công; không tính điểm từ lời chào. [Chi tiết](phases/g11/LIFE_NPC_MEMORY.md).
-- [ ] G12: sự kiện cá nhân đầu tiên dựa trên đồng hồ và ký ức Life.
+- [x] G12: lời nhắn thực hành ngày sau từ Vương Lệ, mở qua vật thể trong Life Bắc Kinh. [Chi tiết](phases/g12/FOLLOW_UP_NOTE.md).
+- [ ] G13: xác minh hành trình tích hợp Life qua nhiều ngày từ thao tác thật; đối chiếu phạm vi G trước khi mở Phase H.
