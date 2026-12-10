@@ -140,6 +140,9 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I07-B02: lời nhắn đúng NPC sau ngày làm, không lặp khi đã đọc. [Bằng chứng](phases/i07/MARKET_ACQUAINTANCE_NOTE.md).
   - [x] I07-B03: giúp lấy một cuộn băng dính hoặc từ chối, không phạt/không thưởng tiền. [Bằng chứng](phases/i07/MARKET_TAPE_FAVOR.md).
 - [ ] I08: lời mời đi ăn/café/tụ tập, hẹn/đổi giờ/từ chối và gặp thật.
+  - [x] I08-B01: khung hẹn tự chọn và điều kiện gặp thực. [Chi tiết](phases/i08/MARKET_APPOINTMENT_CORE.md).
+  - [ ] I08-B02: lưu, đổi giờ, hủy hoặc từ chối trong lời mời thật.
+  - [ ] I08-B03: đúng NPC đi tới điểm hẹn và trò chuyện khi gặp.
 - [ ] I09: thời tiết và môi trường động, phản ứng NPC và tối ưu hiệu năng.
 - [ ] I10: sự kiện bất ngờ có điều kiện, seed/cooldown, lựa chọn và hậu quả.
 - [ ] I11: ngày nghỉ/cuối tuần, hoạt động công cộng và NPC tham gia.
