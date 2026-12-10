@@ -375,4 +375,8 @@ NPC hiện có đi bộ tới sạp, giữ đúng vùng bấm/va chạm, chỉ m
 
 ## I09-B01: Quy tắc thời tiết Bắc Kinh
 
-Mô hình nắng/mây/mưa theo giờ và mùa trong game, dùng chung giữa các khu ngoài trời. Không tác động nội thất hoặc Travel. [Hồ sơ](phases/i09/BEIJING_WEATHER.md). Chưa nối hiệu ứng hay NPC.
+Mô hình nắng/mây/mưa theo giờ và mùa trong game, dùng chung giữa các khu ngoài trời. Không tác động nội thất hoặc Travel. [Hồ sơ](phases/i09/BEIJING_WEATHER.md). Đã merge [#357](https://github.com/duongtuanvu/lingotrip/pull/357), `74a5480`.
+
+## I09-B02A: Mưa nhìn thấy được ở Đông Thành
+
+Nhãn chữ, lớp ánh sáng nhẹ và tối đa 24 vệt mưa; giảm chuyển động thì không có vệt động. Giữ cổng ra vào, dữ liệu và thời tiết sau tải lại. [Hồ sơ và ảnh gameplay](phases/i09/DONGCHENG_WEATHER_VISUAL.md). Còn âm nền tùy chọn và NPC trú mưa.
