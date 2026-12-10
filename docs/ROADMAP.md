@@ -213,7 +213,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] J04-B01B2: khóa ví, quyền thuê và kiểm tra có mặt trong tầng ghi. [Hồ sơ](phases/j04/PLANT_WALLET_LOCK.md).
   - [x] J04-B01C: chậu hiện trong cảnh và thao tác đặt qua trình duyệt. [Hồ sơ](phases/j04/PLANT_IN_APARTMENT.md).
   - [x] J04-B02: dọn tùy chọn tại bàn thật, bảo toàn bữa ăn. [Hồ sơ](phases/j04/WIPE_THE_TABLE.md).
-  - [ ] J04-B03: sửa đồ nội thất thật, lưu trạng thái và giữ nguyên collision.
+  - [x] J04-B03: sửa vỏ đệm ghế sofa thật, lưu trạng thái và giữ nguyên collision. [Hồ sơ](phases/j04/SOFA_REPAIR.md).
+  - [ ] J04-B04: kiểm chứng chậu cây, dọn bàn, sửa ghế và bữa ăn trong một lượt chơi.
 - [ ] J05: nhà hàng/café/quán nhậu, gặp bạn, gọi món/ăn/uống/trò chuyện/thanh toán Life.
 - [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.
 - [ ] J07: điện thoại trong game, tin nhắn, lời mời, lịch và ghi chú học tập.

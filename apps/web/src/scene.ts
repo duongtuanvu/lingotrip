@@ -357,10 +357,12 @@ import {
   officeLayout,
   paintLifeOffice,
 } from "./life-office-layout.ts";
+import { homeSofaRepair } from "../../../packages/core/life-home-sofa-repair.ts";
 import { lifeHome, lifeWorldById } from "../../../packages/core/life-worlds.ts";
 import {
   lifeApartmentFurniture,
   lifeApartmentLayout,
+  lifeApartmentSofaAppearance,
   paintLifeApartment,
 } from "./life-apartment.ts";
 import {
@@ -468,6 +470,7 @@ type Hooks = {
   lifeMarketFoodPreview?: boolean;
   lifeHomeMealPreview?: boolean;
   lifeHomeCleaningPreview?: boolean;
+  getLifeHomeSofaRepaired?: () => boolean;
   lifeHomeWardrobePreview?: boolean;
   lifeHomeCarePreview?: boolean;
   lifeHomeLaundryPreview?: boolean;
@@ -538,6 +541,7 @@ type SceneWithHooks = Phaser.Scene & {
   getHomeMealScene: (id: string) => HomeMealScene | undefined;
   renderHomeMeal: () => void;
   refreshHomeDecor: () => void;
+  refreshHomeSofa: () => void;
   setMarketUrgentTag: (mode?: "active" | "ready") => void;
   getTransitPresence: () =>
     | { board: boolean; agent: boolean; layered: boolean }
@@ -738,8 +742,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               ? hooks.lifeHomeLaundryPreview
               : id === lifeHome.leaseDesk
                 ? !!hooks.getLifeHomeDecorSlot
-                : hooks.lifeHomeMealPreview ||
-                  (id === lifeHome.table && hooks.lifeHomeCleaningPreview)) ||
+                : id === homeSofaRepair.target
+                  ? !!hooks.getLifeHomeSofaRepaired
+                  : hooks.lifeHomeMealPreview ||
+                    (id === lifeHome.table && hooks.lifeHomeCleaningPreview)) ||
         !this.homeMealReady ||
         !this.layered ||
         document.hidden
@@ -771,6 +777,32 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     refreshHomeDecor() {
       if (hooks.getLifeHomeDecorSlot && this.world?.id === lifeHome.world)
         this.scene.restart();
+    }
+
+    refreshHomeSofa() {
+      if (
+        !hooks.getLifeHomeSofaRepaired ||
+        !this.homeMealReady ||
+        this.world.id !== lifeHome.world
+      )
+        return;
+      const sprite = this.homeMealObjects.find(
+        ({ entity }) => entity.id === homeSofaRepair.target,
+      )?.sprite;
+      if (!sprite?.active) return;
+      const repaired = hooks.getLifeHomeSofaRepaired();
+      const state = repaired ? "repaired" : "needs-repair";
+      if (this.game.canvas.dataset.lifeHomeSofaState === state) return;
+      const rendered = lifeApartmentFurniture.image(
+        this,
+        lifeApartmentSofaAppearance(repaired),
+        { x: sprite.x, y: sprite.y },
+        0,
+      );
+      if (!rendered) return;
+      sprite.setTexture(rendered.texture.key);
+      rendered.destroy();
+      this.game.canvas.dataset.lifeHomeSofaState = state;
     }
 
     renderHomeMeal() {
@@ -826,6 +858,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.lifeHomeDish;
       delete this.game.canvas.dataset.lifeHomeKitchenBadge;
       delete this.game.canvas.dataset.lifeHomeTableBadge;
+      delete this.game.canvas.dataset.lifeHomeSofaBadge;
+      delete this.game.canvas.dataset.lifeHomeSofaState;
       delete this.game.canvas.dataset.lifeHomeWardrobeBadge;
       delete this.game.canvas.dataset.lifeHomeCareDoorBadge;
       delete this.game.canvas.dataset.lifeHomeLaundryBadge;
@@ -2570,7 +2604,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           hooks.lifeHomeWardrobePreview ||
           hooks.lifeHomeCarePreview ||
           hooks.lifeHomeLaundryPreview ||
-          hooks.getLifeHomeDecorSlot) &&
+          hooks.getLifeHomeDecorSlot ||
+          hooks.getLifeHomeSofaRepaired) &&
         this.world?.id === lifeHome.world &&
         cam.width < 600
       )
@@ -3787,6 +3822,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           : office
             ? officeFurniture
             : lifeApartmentFurniture;
+        const repairPreview =
+          apartment && entity.id === homeSofaRepair.target
+            ? hooks.getLifeHomeSofaRepaired
+            : undefined;
+        const sofaRepaired = repairPreview?.();
+        const fixtureId =
+          sofaRepaired === undefined
+            ? entity.id
+            : lifeApartmentSofaAppearance(sofaRepaired);
         const builtFresh =
           map.id === "market" &&
           this.layered &&
@@ -3796,7 +3840,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const built = builtFresh
           ? marketFreshFurniture.image(this, entity.id, p, 0)
           : builtHome
-            ? homeFurniture.image(this, entity.id, p, 0)
+            ? homeFurniture.image(this, fixtureId, p, 0)
             : builtTrain
               ? stationTrainFurniture.image(this, entity.id, p, 0)
               : builtGuest
@@ -4453,6 +4497,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               this.game.canvas.dataset.lifeHomeKitchenBadge = badge;
             else this.game.canvas.dataset.lifeHomeTableBadge = badge;
           }
+          if (sofaRepaired !== undefined) {
+            this.homeMealObjects.push({ entity, sprite });
+            this.game.canvas.dataset.lifeHomeSofaBadge = `${hit.badge.x},${hit.badge.y}`;
+            this.game.canvas.dataset.lifeHomeSofaState = sofaRepaired
+              ? "repaired"
+              : "needs-repair";
+          }
           if (builtFresh) {
             const d = this.game.canvas.dataset;
             const badge = `${hit.badge.x},${hit.badge.y}`;
@@ -4912,7 +4963,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           hooks.lifeHomeWardrobePreview ||
           hooks.lifeHomeCarePreview ||
           hooks.lifeHomeLaundryPreview ||
-          hooks.getLifeHomeDecorSlot
+          hooks.getLifeHomeDecorSlot ||
+          hooks.getLifeHomeSofaRepaired
         ) &&
         this.world.id === lifeHome.world &&
         this.layered;
@@ -5857,6 +5909,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     getMarketFoodScene: (id: string) => scene?.getMarketFoodScene(id),
     getHomeMealScene: (id: string) => scene?.getHomeMealScene(id),
     refreshHomeDecor: () => scene?.refreshHomeDecor(),
+    refreshHomeSofa: () => scene?.refreshHomeSofa(),
     setHomeMealStage: (stage: HomeMealStage | undefined) => {
       homeMealStage = stage;
       scene?.renderHomeMeal();

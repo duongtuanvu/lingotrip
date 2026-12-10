@@ -24,7 +24,7 @@ Thức dậy, vệ sinh, tắm, thay đồ, giặt/quần áo, nghỉ ngơi và 
 
 Dọn dẹp, sửa vật dụng, chọn/đặt đồ nội thất trong phạm vi nhà đã thuê/sở hữu mô phỏng. Vật thể có footprint, không chặn cửa/giường; save vị trí, giá và quyền sở hữu qua ledger chung, có reset/fallback. Tận dụng G15/G16, không xây lại bản đồ.
 
-Đã thử [mua/đặt/cất chậu cây](../j04/PLANT_IN_APARTMENT.md) và [lau bàn](../j04/WIPE_THE_TABLE.md). Tiếp theo là sửa đồ nội thất và bằng chứng liền mạch của J04.
+Đã thử [mua/đặt/cất chậu cây](../j04/PLANT_IN_APARTMENT.md) và [lau bàn](../j04/WIPE_THE_TABLE.md). Đã thử [sửa vỏ đệm ghế sofa](../j04/SOFA_REPAIR.md). Tiếp theo là kiểm chứng liền mạch trong một hồ sơ.
 
 ## J05 — Nhà hàng, café, quán nhậu
 

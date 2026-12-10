@@ -29,6 +29,11 @@ import {
   planLifeHomeCleaning,
   type HomeCleaningTerms,
 } from "../../../packages/core/life-home-cleaning.ts";
+import {
+  homeSofaRepair,
+  inspectHomeSofaRepair,
+  type HomeSofaRepairQuote,
+} from "../../../packages/core/life-home-sofa-repair.ts";
 import { LifeHomeMealPanel } from "./LifeHomeMealPanel.tsx";
 import { LifeStationDepartureSign } from "./LifeStationDepartureSign.tsx";
 import { LifeTransitRecoveryPanel } from "./LifeTransitRecoveryPanel.tsx";
@@ -144,6 +149,7 @@ import {
   writeLifeWallet,
   writeLifeHomeMeal,
   writeLifeHomeCleaning,
+  writeLifeHomeSofaRepair,
   writeLifeHomeOutfit,
   writeLifeHomeCare,
   writeLifeHomeLaundry,
@@ -677,6 +683,19 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     destination === "china" &&
     new URLSearchParams(window.location.search).get("life-home-laundry") ===
       "preview";
+  const homeRepairPreview =
+    destination === "china" &&
+    new URLSearchParams(window.location.search).get("life-home-repair") ===
+      "preview";
+  const [repairPanel, setRepairPanel] = useState<{
+    repaired: boolean;
+    canAct: boolean;
+    pending: boolean;
+    notice: string;
+  }>();
+  const repairAction = useRef<
+    ((action: "repair" | "close") => void) | undefined
+  >(undefined);
   const homeDecorPreview =
     destination === "china" &&
     new URLSearchParams(window.location.search).get("life-home-decor") ===
@@ -1172,6 +1191,98 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       destination: "china",
       world: lifeHome.world,
     } as const;
+    let repairEpoch = 0;
+    let repairOpen = false;
+    let repairPending = false;
+    let repairDraft: HomeSofaRepairQuote | undefined;
+    function closeRepair() {
+      repairEpoch++;
+      repairOpen = false;
+      repairDraft = undefined;
+      if (active) setRepairPanel(undefined);
+    }
+    function inspectSofa() {
+      const wallet = loadLifeWallet(homeScope, storage);
+      const clock = loadLifeClock(homeScope, storage);
+      return wallet.state === "saved" && clock.state === "saved"
+        ? inspectHomeSofaRepair(homeScope, wallet.inventory, clock.clock)
+        : undefined;
+    }
+    function liveRepair(epoch: number): LifeHomeMealPresence | undefined {
+      if (
+        !active ||
+        !repairOpen ||
+        repairEpoch !== epoch ||
+        current.world !== lifeHome.world ||
+        walk.readOnly ||
+        trainingLock.current
+      )
+        return;
+      const view = currentGame?.getHomeMealScene(homeSofaRepair.target);
+      if (
+        !view?.approach ||
+        view.navigating ||
+        Math.hypot(
+          view.player.x - view.approach.x,
+          view.player.y - view.approach.y,
+        ) > 0.42
+      )
+        return;
+      return {
+        ...view,
+        ...homeScope,
+        active: true,
+        layered: true,
+        sceneEpoch: epoch,
+        target: homeSofaRepair.target,
+      };
+    }
+    function showRepair(notice = "") {
+      if (!active || !repairOpen) return;
+      const view = inspectSofa();
+      repairDraft = repairPending ? undefined : view?.quote;
+      setRepairPanel({
+        repaired: Boolean(view?.repaired),
+        canAct: Boolean(repairDraft),
+        pending: repairPending,
+        notice:
+          notice ||
+          (view?.repaired
+            ? "Vỏ đệm ghế đã được sửa."
+            : !view?.quote && !repairPending
+              ? "Bạn cần lượt thuê còn hiệu lực và dữ liệu căn hộ hợp lệ để sửa ghế."
+              : ""),
+      });
+    }
+    repairAction.current = async (action) => {
+      if (action === "close") {
+        closeRepair();
+        return;
+      }
+      const quote = repairDraft,
+        epoch = repairEpoch;
+      if (!quote || repairPending || !liveRepair(epoch)) return;
+      repairPending = true;
+      showRepair();
+      const result = await writeLifeHomeSofaRepair(
+        homeScope,
+        { quote, sceneEpoch: epoch, getPresence: () => liveRepair(epoch) },
+        storage,
+        navigator.locks,
+      );
+      repairPending = false;
+      if (!active) return;
+      if (result.state === "saved") {
+        setWalletRevision((n) => n + 1);
+        currentGame?.refreshHomeSofa();
+      }
+      if (repairEpoch === epoch)
+        showRepair(
+          result.state === "saved"
+            ? "Bạn đã sửa vỏ đệm ghế sofa."
+            : "Chưa lưu được. Bạn hãy kiểm tra lượt thuê và vị trí.",
+        );
+    };
     let plantEpoch = 0;
     let plantOpen = false;
     let plantPending = false;
@@ -2434,6 +2545,16 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     syncQuarantine(current.world);
     function syncFromTab(event: StorageEvent) {
       if (
+        homeRepairPreview &&
+        current.world === lifeHome.world &&
+        (event.key === null ||
+          event.key === `lingotrip:life:wallet:v1:${destination}` ||
+          event.key === `lingotrip:life:clock:v1:${destination}`)
+      ) {
+        currentGame?.refreshHomeSofa();
+        showRepair();
+      }
+      if (
         event.key === null ||
         event.key === lifeMarketUrgentKey ||
         event.key === marketAppointmentKey ||
@@ -2512,6 +2633,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           lifeMarketFoodPreview: marketFoodPreview && !walk.readOnly,
           lifeHomeMealPreview: homeMealPreview && !walk.readOnly,
           lifeHomeCleaningPreview: homeCleaningPreview && !walk.readOnly,
+          getLifeHomeSofaRepaired:
+            homeRepairPreview && !walk.readOnly
+              ? () => inspectSofa()?.repaired === true
+              : undefined,
           lifeHomeWardrobePreview: homeWardrobePreview && !walk.readOnly,
           lifeHomeCarePreview: homeCarePreview && !walk.readOnly,
           lifeHomeLaundryPreview: homeLaundryPreview && !walk.readOnly,
@@ -2580,6 +2705,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               const a = currentGame?.getMarketFoodScene(foodAt)?.approach;
               if (!a || Math.hypot(a.x - p.x, a.y - p.y) > 0.48) closeFood();
             }
+            if (repairOpen && !liveRepair(repairEpoch)) closeRepair();
             if (plantOpen && !livePlant(plantEpoch)) closePlant();
             if (careOpen && !liveCare(careEpoch)) closeCare();
             if (wardrobeOpen && !liveWardrobe(wardrobeEpoch)) closeWardrobe();
@@ -2624,6 +2750,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             closeWardrobe();
             closeCare();
             closePlant();
+            closeRepair();
             closeUrgentPanel.current?.();
             currentGame?.setMarketUrgentTag(undefined);
             waterDraft.current = undefined;
@@ -2892,6 +3019,24 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             setLogisticsPanel(undefined);
             if (destination === "china" && current.world === lifeHome.world) {
               if (
+                homeRepairPreview &&
+                !walk.readOnly &&
+                entity.id === homeSofaRepair.target
+              ) {
+                repairEpoch++;
+                repairOpen = true;
+                if (liveRepair(repairEpoch)) {
+                  closePlant();
+                  closeCare();
+                  closeWardrobe();
+                  closeMeal();
+                  setApartmentPanel(undefined);
+                  showRepair();
+                  return;
+                }
+              }
+              if (repairOpen) closeRepair();
+              if (
                 homeDecorPreview &&
                 !walk.readOnly &&
                 entity.id === lifeHome.leaseDesk
@@ -3157,6 +3302,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       wardrobeAction.current = undefined;
       homeCareAction.current = undefined;
       plantAction.current = undefined;
+      repairAction.current = undefined;
       beihaiAction.current = undefined;
       closeBeihaiPanel.current = undefined;
       rainCardAction.current = undefined;
@@ -3188,6 +3334,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     homeCarePreview,
     homeLaundryPreview,
     homeDecorPreview,
+    homeRepairPreview,
   ]);
 
   if (character.state !== "saved")
@@ -3661,6 +3808,31 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               : undefined
           }
         />
+      )}
+      {repairPanel && (
+        <section
+          className="life-walk-clock life-hotel-note"
+          aria-label="Sửa ghế sofa"
+          aria-busy={repairPanel.pending}
+        >
+          <h2>Ghế sofa</h2>
+          {!repairPanel.repaired && (
+            <p>
+              Vỏ đệm bị tuột đường may. Bạn có thể sửa lại mà không tốn tiền.
+            </p>
+          )}
+          {repairPanel.notice && <p role="status">{repairPanel.notice}</p>}
+          <button
+            type="button"
+            disabled={!repairPanel.canAct || repairPanel.pending}
+            onClick={() => repairAction.current?.("repair")}
+          >
+            Sửa vỏ đệm ghế sofa
+          </button>
+          <button type="button" onClick={() => repairAction.current?.("close")}>
+            Quay lại căn hộ
+          </button>
+        </section>
       )}
       {plantPanel && (
         <section
