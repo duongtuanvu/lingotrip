@@ -4,6 +4,15 @@ import {
   marketOrderGrams,
   marketOrderPacking,
 } from "./market-order.ts";
+import {
+  nextStationTicket,
+  stationTicketGate,
+  stationTicketMachine,
+  stationTicketNotice,
+  stationTicketPreview,
+  type StationTicketAction,
+  type StationTicketState,
+} from "./station-ticket.ts";
 import { drawPracticeScale } from "./practice-scale.ts";
 import {
   physicalSeatApproach,
@@ -313,6 +322,8 @@ import { avatars, type Profile } from "../../../packages/core/profile.ts";
 
 type Hooks = {
   experience: ExperienceId;
+  stationTicket?: (state: StationTicketState) => void;
+  stationTicketBlocked?: (notice: string) => void;
   inventory?: {
     loadMarket: () => unknown;
     advanceMarket: (step: MarketStep) => boolean;
@@ -356,6 +367,7 @@ type SceneWithHooks = Phaser.Scene & {
   togglePracticeLamp: () => boolean;
   interact: (id: string) => void;
   cancelNavigation: () => void;
+  stationTicketAction: (action: StationTicketAction) => boolean;
   sitAt: (id: string) => boolean;
   standFromSeat: () => void;
   pilotFindSeat: () => void;
@@ -734,6 +746,40 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         .setDepth(anchor.y + 0.28);
       this.game.canvas.dataset.physicalSeatTexture = this.player.texture.key;
       this.follow(anchor, 1, delta, quiet);
+      return true;
+    }
+
+    private ticketPractice: StationTicketState = "idle";
+
+    private hasStationTicketPreview() {
+      return (
+        this.layered &&
+        stationTicketPreview(this.world.id, window.location.search)
+      );
+    }
+
+    private publishStationTicket() {
+      const state = this.game.canvas.dataset;
+      if (this.hasStationTicketPreview())
+        state.stationTicketState = this.ticketPractice;
+      else delete state.stationTicketState;
+      hooks.stationTicket?.(this.ticketPractice);
+    }
+
+    stationTicketAction(action: StationTicketAction) {
+      if (
+        !this.hasStationTicketPreview() ||
+        !hooks.paused() ||
+        action === "board"
+      )
+        return false;
+      const id = action === "scan" ? stationTicketGate : stationTicketMachine;
+      const point = this.world.navigation?.approaches[id];
+      if (!point || distance(this.point, point) > 0.22) return false;
+      const next = nextStationTicket(this.ticketPractice, action);
+      if (next === this.ticketPractice) return false;
+      this.ticketPractice = next;
+      this.publishStationTicket();
       return true;
     }
 
@@ -1632,6 +1678,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           ? "perspective"
           : "isometric";
       this.game.canvas.dataset.scene = map.id;
+      this.publishStationTicket();
       const premiumRestaurant = usesRestaurantPremiumPilot(
         map.id,
         window.location.search,
@@ -2924,6 +2971,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         return;
       }
       if (e.kind === "portal" && e.target) {
+        if (e.id === stationTrainIds.board && this.hasStationTicketPreview()) {
+          if (this.ticketPractice !== "validated") {
+            hooks.stationTicketBlocked?.(
+              stationTicketNotice(this.ticketPractice),
+            );
+            return;
+          }
+          this.ticketPractice = nextStationTicket(this.ticketPractice, "board");
+          this.publishStationTicket();
+        }
         this.marketEvent?.leave();
         const next = worldById.get(e.target)!;
         hooks.visit(
@@ -3297,6 +3354,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     showOrderScale: (quantity: number) => scene?.showOrderScale(quantity),
     showPackedApples: (visible: boolean) => scene?.showPackedApples(visible),
     togglePracticeLamp: () => scene?.togglePracticeLamp() ?? false,
+    stationTicketAction: (action: StationTicketAction) =>
+      scene?.stationTicketAction(action) ?? false,
     sitAt: (id: string) => scene?.sitAt(id) ?? false,
     standFromSeat: () => scene?.standFromSeat(),
     pilotFindSeat: () => scene?.pilotFindSeat(),
