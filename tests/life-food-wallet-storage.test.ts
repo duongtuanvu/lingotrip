@@ -1,3 +1,5 @@
+import { quoteLifeFoodBasketV4 } from "../packages/core/life-food-basket-v4.ts";
+import { readLifeFoodReceiptV4 } from "../packages/core/life-food-purchase-v4.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -389,4 +391,38 @@ test("a v3 garlic basket uses the Life writer lock and a replay is read-only", a
   );
   assert.equal(records.get(travelKey), "unchanged Travel");
   assert.equal(records.get(careerKey), "unchanged career");
+});
+
+test("v4 retry shares the wallet write and reports the historical fresh basket receipt", async () => {
+  const { inventory, io, lock, next, requests, writes } = setup(1600);
+  const quote = quoteLifeFoodBasketV4(initial, inventory.applied.length, [
+    { item: "egg", quantity: 2 },
+    { item: "chicken-pack", quantity: 1 },
+  ]);
+  assert.ok(quote);
+  const approved = {
+    kind: "purchase-food",
+    quote,
+    sceneEpoch: initial.sceneEpoch,
+    getPresence: () => initial,
+  } as const;
+  const purchase = writeLifeWallet(market, approved, io, lock);
+  const duplicate = writeLifeWallet(market, approved, io, lock);
+  assert.deepEqual(requests, [key, key]);
+  next();
+  const paid = await purchase;
+  next();
+  assert.deepEqual(await duplicate, paid);
+  assert.equal(paid.state, "saved");
+  if (paid.state !== "saved") return;
+  assert.deepEqual(writes, [key]);
+  assert.deepEqual(
+    readLifeFoodReceiptV4(initial, paid.inventory, quote.orderId),
+    { ...quote, afterFen: 200 },
+  );
+  assert.deepEqual(paid.inventory.wallet.at(-1), {
+    id: quote.orderId,
+    deltaFen: -1400,
+    afterFen: 200,
+  });
 });

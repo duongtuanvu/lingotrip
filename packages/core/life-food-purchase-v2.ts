@@ -20,7 +20,16 @@ import {
   type LifeFoodBasketV3Quote,
 } from "./life-food-basket-v3.ts";
 
-type MultiQuote = LifeFoodBasketV2Quote | LifeFoodBasketV3Quote;
+import {
+  decodeLifeFoodBasketV4OrderId,
+  parseLifeFoodBasketV4Quote,
+  type LifeFoodBasketV4Quote,
+} from "./life-food-basket-v4.ts";
+
+type MultiQuote =
+  | LifeFoodBasketV2Quote
+  | LifeFoodBasketV3Quote
+  | LifeFoodBasketV4Quote;
 type MultiLine = MultiQuote["lines"][number];
 
 const stocks = Object.freeze({
@@ -43,6 +52,16 @@ const stocks = Object.freeze({
     code: "a",
     id: "j01-food-v3-stock-sun-garlic",
     count: 16,
+  }),
+  egg: Object.freeze({
+    code: "e",
+    id: "j01-food-v4-stock-sun-egg",
+    count: 12,
+  }),
+  "chicken-pack": Object.freeze({
+    code: "c",
+    id: "j01-food-v4-stock-sun-chicken-pack",
+    count: 6,
   }),
 } as const);
 
@@ -214,3 +233,12 @@ const v3 = createLifeFoodMultiPayment(
 );
 export const confirmLifeFoodPurchaseV3 = v3.confirm;
 export const readLifeFoodReceiptV3 = v3.receipt;
+
+export type LifeFoodReceiptV4 = MultiReceipt<LifeFoodBasketV4Quote>;
+export type LifeFoodPurchaseV4Result = MultiResult<LifeFoodBasketV4Quote>;
+const v4 = createLifeFoodMultiPayment(
+  parseLifeFoodBasketV4Quote,
+  decodeLifeFoodBasketV4OrderId,
+);
+export const confirmLifeFoodPurchaseV4 = v4.confirm;
+export const readLifeFoodReceiptV4 = v4.receipt;

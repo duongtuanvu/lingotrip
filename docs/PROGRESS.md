@@ -488,3 +488,7 @@ Hai vật thể có hình, điểm tiếp cận và tương tác riêng trong b�
 ## J01-B03E: Câu mẫu và báo giá trứng, thịt gà đóng khay
 
 Giỏ có món mới dùng v4, giữ v1–v3 cho giỏ cũ. Trứng tính theo quả; thịt gà mua nguyên khay 300 g. Typecheck, lint/format phạm vi và 44 Node đạt. [Hồ sơ](phases/j01/FRESH_FOOD_QUOTE.md). Chưa nối giao diện/thu tiền hay deploy.
+
+## J01-B03F: Tồn kho và thanh toán trứng, thịt gà
+
+v4 dùng khóa ví Life và một lần trừ cho cả giỏ; thiếu tiền/hàng không ghi một phần, biên nhận đọc lại sau tải. 49 Node theo phạm vi và 4 Chromium desktop/375 px ở tầng ghi ví dùng Web Locks và LocalStorage thật; chưa nối giao diện chọn hàng. [Hồ sơ](phases/j01/FRESH_FOOD_PAYMENT.md). Không deploy.

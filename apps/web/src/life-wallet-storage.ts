@@ -45,6 +45,14 @@ import {
   confirmLifeFoodPurchaseV3,
   readLifeFoodReceiptV3,
 } from "../../../packages/core/life-food-purchase-v3.ts";
+import {
+  parseLifeFoodBasketV4Quote,
+  type LifeFoodBasketV4Quote,
+} from "../../../packages/core/life-food-basket-v4.ts";
+import {
+  confirmLifeFoodPurchaseV4,
+  readLifeFoodReceiptV4,
+} from "../../../packages/core/life-food-purchase-v4.ts";
 import { distance, type Point } from "../../../packages/core/world.ts";
 
 import type { LifeClock } from "../../../packages/core/life-clock.ts";
@@ -90,7 +98,11 @@ export type LifeFoodPaymentPresence = Readonly<{
 
 type FoodPayment = Readonly<{
   kind: "purchase-food";
-  quote: LifeFoodBasketQuote | LifeFoodBasketV2Quote | LifeFoodBasketV3Quote;
+  quote:
+    | LifeFoodBasketQuote
+    | LifeFoodBasketV2Quote
+    | LifeFoodBasketV3Quote
+    | LifeFoodBasketV4Quote;
   sceneEpoch: number;
   getPresence: () => LifeFoodPaymentPresence | undefined;
 }>;
@@ -217,7 +229,8 @@ export async function writeLifeWallet(
             quote:
               parseLifeFoodBasketQuote(lifeFoodContext, command.quote) ??
               parseLifeFoodBasketV2Quote(lifeFoodContext, command.quote) ??
-              parseLifeFoodBasketV3Quote(lifeFoodContext, command.quote),
+              parseLifeFoodBasketV3Quote(lifeFoodContext, command.quote) ??
+              parseLifeFoodBasketV4Quote(lifeFoodContext, command.quote),
           }
         : undefined;
     if (checkout && (scope.world !== lifeFoodContext.world || !checkout.quote))
@@ -272,45 +285,24 @@ export async function writeLifeWallet(
           return { state: "changed" };
         const approved = checkout.quote;
         if (!approved) return { state: "invalid" };
-        const result =
-          approved.version === 3
-            ? confirmLifeFoodPurchaseV3(
-                lifeFoodContext,
-                current.inventory,
-                approved,
-              )
-            : approved.version === 2
-              ? confirmLifeFoodPurchaseV2(
-                  lifeFoodContext,
-                  current.inventory,
-                  approved,
-                )
-              : confirmLifeFoodPurchase(
-                  lifeFoodContext,
-                  current.inventory,
-                  approved,
-                );
+        const purchase = {
+          1: confirmLifeFoodPurchase,
+          2: confirmLifeFoodPurchaseV2,
+          3: confirmLifeFoodPurchaseV3,
+          4: confirmLifeFoodPurchaseV4,
+        }[approved.version];
+        const readReceipt = {
+          1: readLifeFoodReceipt,
+          2: readLifeFoodReceiptV2,
+          3: readLifeFoodReceiptV3,
+          4: readLifeFoodReceiptV4,
+        }[approved.version];
+        const result = purchase(lifeFoodContext, current.inventory, approved);
         if (!result.ok) {
           if (result.reason === "changed") return { state: "changed" };
           if (
             result.reason === "duplicate" &&
-            (approved.version === 3
-              ? readLifeFoodReceiptV3(
-                  lifeFoodContext,
-                  current.inventory,
-                  approved.orderId,
-                )
-              : approved.version === 2
-                ? readLifeFoodReceiptV2(
-                    lifeFoodContext,
-                    current.inventory,
-                    approved.orderId,
-                  )
-                : readLifeFoodReceipt(
-                    lifeFoodContext,
-                    current.inventory,
-                    approved.orderId,
-                  ))
+            readReceipt(lifeFoodContext, current.inventory, approved.orderId)
           )
             return current;
           return { state: "rejected", reason: result.reason };
