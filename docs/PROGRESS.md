@@ -9,11 +9,13 @@
 | C | SKIPPED | Chủ dự án yêu cầu bỏ vì MiniMax cần quyền/key. Không tích hợp, không gọi API và không có chi phí. |
 | D | IN_PROGRESS | D00 Art Bible; D01 có [bộ concept A/B/C](art/evidence/d01-lobby/matched-style-comparison.jpg) cùng bố cục. D02/D03/D04 đang làm; D05/D06 đang tích hợp và kiểm chứng ([spec](art/GAME_FIRST_UX.md)), chưa phê duyệt; ảnh concept không thay bằng chứng gameplay. |
 | E1 | Gate 1 approved (B) | [Hồ sơ đúng bản #242](../tools/visual-lab/review/gate/GATE_1_REVIEW.md): 6 luồng A/B/C, hai video thật, số đo loopback. Đã duyệt B cho E2 riêng. |
-| E2 | Ready for owner review | [E2-01](phases/e2/RESTAURANT_PILOT.md): vật liệu B opt-in; E2-02 nội thất 3D đúng góc chiếu, 6 ca Chromium phạm vi B; [E2-04: bản thử 3D cartoon nền sáng](phases/e2/CARTOON_REVIEW.md); chưa duyệt Gate 2. |
-| E3 | Waiting for Gate 3 | Không mở rộng khi mới duyệt E2. |
+| E2 | Gate 2 APPROVED (nhà hàng v7) | [Hồ sơ duyệt](phases/e2/CARTOON_REVIEW.md#v7--kết-quả-duyệt); bản thử riêng đã xác minh. Code v7 chưa vào main. |
+| E3 | PR_OPEN (16 map) | [Bảng PR và kiểm thử](phases/e3/STATUS.md), giữ bản cũ, chưa merge hoặc phát hành. |
 | F–L | Future | Chỉ chuẩn bị thiết kế Life Simulation trước các gates đồ họa. |
 
 [Xem hồ sơ UX](ux/PROGRESS.md) · [RPG](rpg/PROGRESS.md) · [Language](language/PROGRESS.md) · [Tiến độ trước chuyển hướng](../PROGRESS.md).
+
+> Các mục dưới đây là nhật ký của những lần kiểm tra trước. Dùng bảng trên và [NEXT_ACTION.md](NEXT_ACTION.md) để xác định trạng thái hiện tại.
 
 - D03 apartment authoring: [Phaser local evidence](../tools/visual-lab/TEST_EVIDENCE.md), 7 asset-pack tests and 2 Chromium desktop/375px; isolated from normal game. No actual phone or E1 acceptance.
 

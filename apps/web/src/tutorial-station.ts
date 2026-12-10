@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
 import { layerProject } from "./layered-market.ts";
+import { tutorialStationCartoonAssets } from "./tutorial-station-cartoon-assets.ts";
 import { spatialNavigation } from "./market-navigation.ts";
 import {
   createFurnitureRenderer,
@@ -145,7 +146,7 @@ const assets: Record<string, FurnitureAsset> = {
   "station-seating-a": bench,
   "station-seating-b": bench,
 };
-export const tutorialStationFurniture = createFurnitureRenderer(
+const standardFurniture = createFurnitureRenderer(
   "tutorial-station-v1-",
   assets,
   0x334c59,
@@ -153,6 +154,38 @@ export const tutorialStationFurniture = createFurnitureRenderer(
 export const usesLayeredTutorialStation = (id: string, query: string) =>
   id === "station" &&
   new URLSearchParams(query).get("tutorialStation") !== "legacy";
+export function usesTutorialStationCartoon(id: string, search: string) {
+  if (!usesLayeredTutorialStation(id, search)) return false;
+  const params = new URLSearchParams(search);
+  const local = params.get("tutorialStationArt");
+  return (
+    local === "cartoon" ||
+    (local !== "original" && params.get("visual-style") === "cartoon")
+  );
+}
+
+const cartoonFurniture = createFurnitureRenderer(
+  "tutorial-station-cartoon-v1-",
+  tutorialStationCartoonAssets,
+  0x586561,
+);
+const cartoonScenes = new WeakSet<Phaser.Scene>();
+
+export const tutorialStationFurniture: typeof standardFurniture = {
+  size: standardFurniture.size,
+  image: (scene, id, at, lift) =>
+    (cartoonScenes.has(scene)
+      ? cartoonFurniture.image(scene, id, at, lift)
+      : undefined) ?? standardFurniture.image(scene, id, at, lift),
+  contact: (scene, id, at) => {
+    if (cartoonScenes.has(scene) && cartoonFurniture.size(id)) {
+      cartoonFurniture.contact(scene, id, at);
+    } else {
+      standardFurniture.contact(scene, id, at);
+    }
+  },
+};
+
 export const tutorialStationEntry = { x: 2.1, y: 7.55 };
 
 export function tutorialStationArrival(
@@ -212,7 +245,22 @@ export function tutorialStation(base: World): World {
   );
 }
 
-export function paintTutorialStation(scene: Phaser.Scene, world: World) {
+export function paintTutorialStation(
+  scene: Phaser.Scene,
+  world: World,
+  search = globalThis.location?.search ?? "",
+) {
+  const cartoon = usesTutorialStationCartoon(world.id, search);
+  if (cartoon) {
+    cartoonScenes.add(scene);
+    scene.game.canvas.dataset.tutorialStationArt = "cartoon";
+    scene.events.once("shutdown", () => {
+      cartoonScenes.delete(scene);
+      delete scene.game.canvas.dataset.tutorialStationArt;
+    });
+  } else {
+    cartoonScenes.delete(scene);
+  }
   const g = scene.add.graphics().setDepth(-20);
   const rect = (
     x: number,
@@ -231,7 +279,7 @@ export function paintTutorialStation(scene: Phaser.Scene, world: World) {
     g.fillStyle(color).fillPoints(p, true);
     if (edge !== undefined) g.lineStyle(0.65, edge, 0.5).strokePoints(p, true);
   };
-  rect(0, 0, world.width, 1.88, 0x455a65);
+  rect(0, 0, world.width, 1.88, cartoon ? 0x4e6575 : 0x455a65);
   for (let x = 0; x < world.width; x += 0.52)
     rect(x, 0.42, 0.14, 1.12, 0x637983);
   rect(0, 0.63, world.width, 0.045, 0xaabec0);
@@ -243,15 +291,25 @@ export function paintTutorialStation(scene: Phaser.Scene, world: World) {
         y,
         Math.min(0.975, 10.38 - x),
         Math.min(0.83, 9.34 - y),
-        Math.round(x / 0.975 + y / 0.83) % 2 ? 0xe7e4db : 0xe0e5de,
-        0x8fa4a5,
+        cartoon
+          ? [0xf4e8d3, 0xeedec7, 0xf0e3cf, 0xf8edda][
+              (Math.round(x * 11) ^ Math.round(y * 7)) & 3
+            ]
+          : Math.round(x / 0.975 + y / 0.83) % 2
+            ? 0xe7e4db
+            : 0xe0e5de,
+        cartoon ? 0xb9a994 : 0x8fa4a5,
       );
   rect(0.63, 1.73, 9.75, 0.15, 0xcba565);
   rect(0.63, 3.05, 3.45, 1.48, 0xb4cbc6, 0x829e9b);
   rect(5.74, 3.13, 3.1, 1.08, 0xc3d4d0, 0x92adaa);
   rect(8.04, 4.61, 2.34, 1.15, 0xd9cbb9, 0xbaa794);
-  rect(1.33, 8.2, 1.54, 1.14, 0xafc9cb);
-  rect(7.93, 8.2, 1.54, 1.14, 0x9cc6af);
+  rect(1.33, 8.2, 1.54, 1.14, cartoon ? 0xb5c9d7 : 0xafc9cb);
+  rect(7.93, 8.2, 1.54, 1.14, cartoon ? 0xe4b8a0 : 0x9cc6af);
+  if (cartoon) {
+    for (let x = 0.72; x < 10.25; x += 0.24)
+      rect(x, 1.77, 0.056, 0.046, 0xf4dc9b);
+  }
   // An accessible spine marks the connection from entry to the departure portal.
   rect(1.33, 6.7, 8.14, 0.13, 0xb78f4d);
   rect(1.33, 6.7, 0.13, 1.5, 0xb78f4d);
