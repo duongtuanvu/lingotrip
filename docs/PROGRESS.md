@@ -142,3 +142,4 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 - G03: màn Đi thử Life có đồng hồ 08:00 ban đầu và nút Chờ 15 phút; qua ngày/tuần theo thao tác, tách theo điểm đến, giữ nguyên Travel.
 - G04: có lịch theo cả ba vai trò trong Đi thử Life. Không tự đi làm, thay đổi giờ hay phát lương.
 - G05: hỗ trợ ghi lương/chi theo mã phát sinh trên bộ tính ví Bắc Kinh; chưa nối vào gameplay và không đổi ví Travel.
+- G06: ví Life Bắc Kinh có nơi lưu riêng, từ chối giao dịch lỗi/lặp và giữ nguyên ví Travel. Chưa có UI hay giao dịch tự động.

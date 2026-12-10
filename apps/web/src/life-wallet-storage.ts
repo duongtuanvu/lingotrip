@@ -1,0 +1,137 @@
+import { worldById } from "../../../packages/core/content.ts";
+import { experienceOwnsWorld } from "../../../packages/core/experiences.ts";
+import {
+  readInventory,
+  type InventoryResult,
+  type InventoryState,
+} from "../../../packages/core/inventory.ts";
+import type { LifeDestination } from "../../../packages/core/life-character.ts";
+import {
+  postLifeWalletEntry,
+  type LifeWalletEntry,
+} from "../../../packages/core/life-wallet.ts";
+
+type StorageIO = Pick<Storage, "getItem" | "setItem">;
+type Locks = Pick<LockManager, "request">;
+type Scope = Readonly<{ destination: LifeDestination; world: string }>;
+type Problem = "invalid" | "unavailable" | "unsupported";
+type Rejection = Extract<InventoryResult, { ok: false }>["reason"];
+
+export type LifeWalletRead =
+  | { state: "saved"; inventory: InventoryState; revision: number }
+  | { state: "empty" | Problem };
+
+export type LifeWalletWrite =
+  | LifeWalletRead
+  | { state: "changed" }
+  | { state: "rejected"; reason: Rejection };
+
+type Command =
+  | { kind: "initialize" }
+  | { kind: "transact"; expectedRevision: number; entry: LifeWalletEntry };
+
+function route(scope: Scope) {
+  if (scope.destination !== "china")
+    return scope.destination === "uk" ? "unsupported" : "invalid";
+  if (
+    !worldById.has(scope.world) ||
+    !experienceOwnsWorld("beijing", scope.world)
+  )
+    return "invalid";
+  // One independent Life wallet per destination, shared by its valid maps.
+  return "lingotrip:life:wallet:v1:china";
+}
+
+function saved(inventory: InventoryState): LifeWalletRead {
+  return { state: "saved", inventory, revision: inventory.applied.length };
+}
+
+function read(key: string, storage: StorageIO): LifeWalletRead {
+  let raw: string | null;
+  try {
+    raw = storage.getItem(key);
+  } catch {
+    return { state: "unavailable" };
+  }
+  if (raw === null) return { state: "empty" };
+  try {
+    const envelope = JSON.parse(raw);
+    if (envelope?.version !== 1 || envelope.destination !== "china")
+      return { state: "invalid" };
+    const inventory = readInventory(envelope.inventory, "beijing");
+    // Opening funds are always zero: future funds must be an explicit,
+    // idempotent wallet entry, not a hidden grant in initialization or migration.
+    return inventory && inventory.openingFen === 0
+      ? saved(inventory)
+      : { state: "invalid" };
+  } catch {
+    return { state: "invalid" };
+  }
+}
+
+/** Inspect without creating a slot or ever consulting a Travel save. */
+export function loadLifeWallet(
+  scope: Scope,
+  storage: StorageIO,
+): LifeWalletRead {
+  const key = route(scope);
+  if (key === "invalid" || key === "unsupported") return { state: key };
+  return read(key, storage);
+}
+
+/**
+ * An explicit initialize creates an empty inventory with zero simulated fen.
+ * Apply one future gameplay command at a time to the exact loaded revision.
+ * The inventory journal defines the revision and the engine owns all
+ * arithmetic, validation and exactly-once transaction IDs.
+ */
+export async function writeLifeWallet(
+  scope: Scope,
+  command: Command,
+  storage: StorageIO,
+  locks: Locks | undefined,
+): Promise<LifeWalletWrite> {
+  const key = route(scope);
+  if (key === "invalid" || key === "unsupported") return { state: key };
+  if (!locks) return { state: "unavailable" };
+  try {
+    return await locks.request(key, () => {
+      const current = read(key, storage);
+      if (current.state !== "saved" && current.state !== "empty")
+        return current;
+      let inventory: InventoryState;
+      if (command.kind === "initialize") {
+        if (current.state !== "empty") return { state: "changed" };
+        inventory = {
+          version: 1,
+          journey: "beijing",
+          fen: 0,
+          openingFen: 0,
+          wallet: [],
+          lines: [],
+          applied: [],
+        };
+      } else {
+        if (
+          current.state !== "saved" ||
+          current.revision !== command.expectedRevision
+        )
+          return { state: "changed" };
+        const next = postLifeWalletEntry(
+          scope.destination,
+          current.inventory,
+          command.entry,
+        );
+        if (!next.ok) return { state: "rejected", reason: next.reason };
+        inventory = next.state;
+      }
+      storage.setItem(
+        key,
+        JSON.stringify({ version: 1, destination: "china", inventory }),
+      );
+      return saved(inventory);
+    });
+  } catch {
+    return { state: "unavailable" };
+  }
+}
