@@ -9,7 +9,18 @@ import {
   type LifeOutfit,
   type LifeWardrobeLook,
 } from "../../../packages/core/life-wardrobe.ts";
+import { lifeWardrobeArt } from "./life-wardrobe-art.ts";
 import "./life-wardrobe.css";
+
+const previewViews = {
+  front: { label: "Chân dung", row: -1 },
+  "game-front": { label: "Chính diện", row: 0 },
+  "front-diagonal": { label: "Chéo trước", row: 1 },
+  side: { label: "Nhìn ngang", row: 2 },
+  "rear-diagonal": { label: "Chéo sau", row: 3 },
+  back: { label: "Nhìn từ sau", row: 4 },
+} as const;
+type PreviewView = keyof typeof previewViews;
 
 const bases = {
   "traveler-female": "female",
@@ -44,6 +55,11 @@ export function LifeWardrobePreview({
   const [failedSources, setFailedSources] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
+  const [view, setView] = useState<PreviewView>("front");
+  const { label: angleLabel, row } = previewViews[view];
+  const atlas = lifeWardrobeArt(look, hair, outfit);
+  const atlasFailed = row >= 0 && failedSources.has(atlas.url);
+  const showingAtlas = row >= 0 && !atlasFailed;
   const failed = failedSources.has(src);
   const visibleSrc = failed ? baseSrc : src;
   const unavailable = failedSources.has(visibleSrc);
@@ -56,7 +72,42 @@ export function LifeWardrobePreview({
       <legend>Tóc và trang phục</legend>
       <div className="life-wardrobe-view">
         <div className="life-wardrobe-frame">
-          {unavailable ? (
+          {showingAtlas ? (
+            <div
+              className="life-wardrobe-sprite"
+              role="img"
+              aria-label={`${angleLabel}: ${hairstyle?.label}, ${lifeOutfits[choice.outfit].toLowerCase()}`}
+              data-wardrobe-atlas={`${bases[look]}-${choice.hair}-${choice.outfit}`}
+              data-wardrobe-row={row}
+            >
+              <img
+                src={atlas.url}
+                alt=""
+                width={atlas.frameWidth * atlas.framesPerRow}
+                height={atlas.frameHeight * atlas.rows}
+                decoding="async"
+                style={{
+                  inlineSize: `${atlas.framesPerRow * 100}%`,
+                  insetBlockStart: `${-100 * row}%`,
+                }}
+                onLoad={({ currentTarget: image }) => {
+                  if (
+                    image.naturalWidth !==
+                      atlas.frameWidth * atlas.framesPerRow ||
+                    image.naturalHeight !== atlas.frameHeight * atlas.rows
+                  )
+                    setFailedSources(
+                      (previous) => new Set([...previous, atlas.url]),
+                    );
+                }}
+                onError={() =>
+                  setFailedSources(
+                    (previous) => new Set([...previous, atlas.url]),
+                  )
+                }
+              />
+            </div>
+          ) : unavailable ? (
             <span className="life-wardrobe-placeholder">
               Không có ảnh xem trước
             </span>
@@ -77,6 +128,23 @@ export function LifeWardrobePreview({
           )}
         </div>
         <div className="life-wardrobe-options">
+          <label>
+            Góc xem nhân vật
+            <select
+              value={view}
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+                if (Object.hasOwn(previewViews, value))
+                  setView(value as PreviewView);
+              }}
+            >
+              {Object.entries(previewViews).map(([value, { label }]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
           <label>
             Kiểu tóc
             <select
@@ -112,9 +180,11 @@ export function LifeWardrobePreview({
         </div>
       </div>
       <p className="life-wardrobe-note">
-        {failed
-          ? "Không tải được ảnh của bộ đồ này. Lựa chọn của bạn vẫn được giữ."
-          : "Đây là hình xem trước. Nhân vật khi di chuyển vẫn dùng tạo hình cơ bản."}
+        {atlasFailed
+          ? "Chưa tải được góc xem này. Bạn vẫn có thể lưu bộ đồ đã chọn."
+          : failed && !showingAtlas
+            ? "Không tải được chân dung. Lựa chọn của bạn vẫn được giữ."
+            : "Chọn góc xem để thấy bộ đồ trên nhân vật trong khu đi thử."}
       </p>
     </fieldset>
   );

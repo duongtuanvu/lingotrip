@@ -44,3 +44,4 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] F03-B01: gắn atlas theo tóc/trang phục Life đã lưu vào luồng Đi thử Life, giữ nguyên avatar du lịch và NPC.
   - Xác minh trên ứng viên chính xác ở Bắc Kinh và London: nhân vật đứng/đi theo hướng, qua cổng, tải lại và mở lại offline. Kiểm tra desktop, 375 px giả lập và chế độ giảm chuyển động.
   - Nếu thiếu một ảnh bắt buộc, dùng cả bộ ảnh gốc thay vì đổi ngoại hình giữa các khung. Không gộp pose ngồi/ăn hoặc Phase G vào batch này. Bản Studio riêng không thay kiểm thử tích hợp.
+- [x] F04: xem tám bộ tóc/trang phục từ năm góc của sprite thật; giữ chân dung dự phòng và hồ sơ cũ. Xem [bằng chứng](phases/f04/CHARACTER_VIEWS.md).

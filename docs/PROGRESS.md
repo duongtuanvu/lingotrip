@@ -126,3 +126,8 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 - D06 [Học sâu tại quầy café](../tools/visual-lab/DEEP_LESSON_EVIDENCE.md): bài học/đáp án rõ nghĩa, không lưu điểm, trở về quầy và giữ focus/vị trí. 4 Chromium trên bản ghép talk + deep desktop/375, 8 scoped và 42 Node ở staging, không tuyên bố máy thật.
 
 - Bản E1 review #242 độc lập; hồ sơ khép các mẫu Talk và Học sâu. Chờ quyết định, chưa mở E2/E3 hoặc phát hành.
+
+### Phase F: kiểm tra bản đang phục vụ và bổ sung góc xem
+
+- F03: web công khai đã phục vụ `index-SnK6znDE.js`, khớp bản build của [#274](https://github.com/duongtuanvu/lingotrip/pull/274) (`fc3b3b1`); trang gốc dựng được canvas.
+- F04: bổ sung [góc xem ngoại hình](phases/f04/CHARACTER_VIEWS.md), tái dùng tám atlas và không đổi dữ liệu lưu. Build, 8 Node và 8 Chromium desktop/375 px đạt.
