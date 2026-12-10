@@ -234,7 +234,9 @@ function LifeWalkClock({
   const canAdvance = (minutes: number) =>
     clock.elapsedMinutes <= Number.MAX_SAFE_INTEGER - minutes;
   const schedule =
-    valid && role === "hospitality" ? readLifeSchedule(role, clock) : undefined;
+    valid && (role === "hospitality" || (preview && role === "factory"))
+      ? readLifeSchedule(role, clock)
+      : undefined;
   const nextShift =
     schedule && schedule.dayStatus !== "active" ? schedule.minutesUntilNext : 0;
 
@@ -777,10 +779,22 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     void import("./scene.ts")
       .then(({ createGame }) => {
         if (!active || !host.current) return;
+        const readAmbientClock = () => {
+          const saved = loadLifeClock(
+            { destination, world: current.world },
+            storage,
+          );
+          return saved.state === "saved"
+            ? saved.clock
+            : saved.state === "empty"
+              ? createLifeClock(480)
+              : undefined;
+        };
         currentGame = createGame(host.current, {
           experience,
           isolatedWalk: true,
           lifeAmbientPreview: previewClock,
+          lifeFactoryClock: previewClock ? readAmbientClock : undefined,
           lifeFactoryPanelOpen: () => factoryPanelOpen.current,
           lifeLogisticsParcel: () => parcel.current,
           lifeFactoryQuarantine: () => heldCarton.current,
@@ -1100,16 +1114,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         });
         if (previewClock) {
           ambientUpdate.current = () => {
-            const saved = loadLifeClock(
-              { destination, world: current.world },
-              storage,
-            );
-            const clock =
-              saved.state === "saved"
-                ? saved.clock
-                : saved.state === "empty"
-                  ? createLifeClock(480)
-                  : undefined;
+            const clock = readAmbientClock();
             currentGame?.setLifeLight(
               clock ? readLifeDayPhase(clock) : undefined,
             );
@@ -1125,6 +1130,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             currentGame?.setFactoryLunch(
               route.state === "ready" && route.activity.code === "lunch-break",
             );
+            currentGame?.setFactoryClock(clock);
           };
           ambientUpdate.current();
         }

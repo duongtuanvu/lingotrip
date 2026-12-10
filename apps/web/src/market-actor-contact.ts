@@ -126,7 +126,7 @@ export function attachMarketActorContact(
         sprite.setOrigin(sprite.originX, contact.floor);
       feet.forEach((shadow, i) => {
         const shoe = contact?.soles[i];
-        if (!shoe || !contact) {
+        if (!sprite.visible || !shoe || !contact) {
           shadow?.setVisible(false);
           return;
         }
