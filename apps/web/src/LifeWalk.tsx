@@ -92,6 +92,11 @@ import {
   type StudentOrientationAction,
 } from "../../../packages/core/life-student-orientation.ts";
 import { LifeCareerJournal } from "./LifeCareerJournal.tsx";
+import { LifeOfficeShift } from "./LifeOfficeShift.tsx";
+import {
+  officeShiftTargets,
+  type OfficeShiftAction,
+} from "../../../packages/core/life-office-shift.ts";
 import { LifeLogisticsDestinationPanel } from "./LifeLogisticsDestinationPanel.tsx";
 import { inspectLogisticsDestination } from "./life-logistics-destination-storage.ts";
 import {
@@ -252,6 +257,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   }>();
   const [retailPanel, setRetailPanel] = useState<{
     at: RetailSpot;
+    revision: number;
+  }>();
+  const [officePanel, setOfficePanel] = useState<{
+    at: OfficeShiftAction["at"];
     revision: number;
   }>();
   const [studentPanel, setStudentPanel] = useState<{
@@ -550,6 +559,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               setRetailPanel(undefined);
               setRestaurantWorkPanel(undefined);
               setStudentPanel(undefined);
+              setOfficePanel(undefined);
               setDestinationPanel(undefined);
               setDestinationOffer(false);
             }
@@ -563,6 +573,21 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             setNoteError(false);
             setDestinationPanel(undefined);
             setDestinationOffer(false);
+            if (
+              destination === "china" &&
+              c.role === "office" &&
+              current.world === officeShiftTargets.world &&
+              (entity.id === officeShiftTargets.coworker ||
+                entity.id === officeShiftTargets.board)
+            ) {
+              const at = entity.id;
+              setOfficePanel((previous) => ({
+                at,
+                revision: (previous?.revision ?? 0) + 1,
+              }));
+              return;
+            }
+            setOfficePanel(undefined);
             if (
               studentOrientation &&
               current.world === studentOrientationTargets.world &&
@@ -845,6 +870,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           Buổi tập trung tân sinh viên diễn ra tại Sân ga mùa hạ. Hãy gặp chị
           Lan trong giờ học.
         </p>
+      )}
+      {officePanel && (
+        <LifeOfficeShift
+          key={officePanel.revision}
+          at={officePanel.at}
+          scope={{ mode: "life", destination, world: zone, role: c.role }}
+          storage={storage}
+          close={() => setOfficePanel(undefined)}
+        />
       )}
       {studentPanel && (
         <LifeStudentOrientation

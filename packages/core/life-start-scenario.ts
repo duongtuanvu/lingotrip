@@ -1,6 +1,7 @@
 import { restaurantWorkTargets } from "./life-restaurant-work.ts";
 import { retailTargets } from "./life-retail.ts";
-import { worldById } from "./content.ts";
+import { lifeOfficeWorld } from "./life-office-world.ts";
+import { lifeWorldById } from "./life-worlds.ts";
 import type { LifeCharacter, LifeDestination } from "./life-character.ts";
 import type { Point } from "./world.ts";
 
@@ -51,6 +52,14 @@ export function resolveLifeStart(
   beginning: LifeCharacter["beginning"],
   role?: LifeCharacter["role"],
 ): LifeStartScenario {
+  if (destination === "china" && beginning === "settling" && role === "office")
+    return {
+      world: lifeOfficeWorld.id,
+      position: { ...lifeOfficeWorld.spawn },
+      title: "Ngày đầu tại văn phòng Đông Thành",
+      intro:
+        "Bạn đang ở văn phòng. Hãy gặp Lý Mai để nhận yêu cầu đổi lịch họp.",
+    };
   const scenario =
     destination === "china" && beginning === "settling" && role === "retail"
       ? {
@@ -69,7 +78,7 @@ export function resolveLifeStart(
               "Bạn đang ở nhà hàng. Hãy gặp Cao Giai để nhận phiếu gọi món.",
           }
         : scenarios[destination][beginning];
-  const world = worldById.get(scenario.world);
+  const world = lifeWorldById(destination, scenario.world);
   if (!world) throw new Error(`Missing Life start world: ${scenario.world}`);
   return { ...scenario, position: { ...world.spawn } };
 }
