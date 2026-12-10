@@ -4,6 +4,7 @@ import {
 } from "../../../packages/core/life-wardrobe.ts";
 import {
   readLifeCharacter,
+  lifeGoals,
   type LifeCharacter,
   type LifeDestination,
 } from "../../../packages/core/life-character.ts";
@@ -122,6 +123,43 @@ export async function saveLifeOutfitAcrossTabs(
         return newest;
       return saveLifeCharacter(
         { ...character, outfit },
+        expectedRevision,
+        storage,
+      );
+    });
+  } catch {
+    return { state: "unavailable" };
+  }
+}
+
+/** Update only the existing China Life goal; use the same lock as creator and wardrobe. */
+export async function saveLifeGoalAcrossTabs(
+  destination: LifeDestination,
+  goal: unknown,
+  expectedRevision: number,
+  storage: StorageIO,
+  locks: Pick<LockManager, "request"> | undefined,
+  canApply: () => boolean,
+): Promise<LifeLoad | { state: "changed" }> {
+  if (
+    destination !== "china" ||
+    typeof goal !== "string" ||
+    !Object.hasOwn(lifeGoals, goal) ||
+    !Number.isSafeInteger(expectedRevision) ||
+    expectedRevision < 1
+  )
+    return { state: "invalid" };
+  if (!locks) return { state: "unavailable" };
+  try {
+    return await locks.request(key(destination), () => {
+      const newest = loadLifeCharacter(destination, storage);
+      if (newest.state !== "saved") return newest;
+      if (newest.value.revision !== expectedRevision || canApply() !== true)
+        return { state: "changed" } as const;
+      const { character } = newest.value;
+      if (character.goal === goal) return newest;
+      return saveLifeCharacter(
+        { ...character, goal: goal as LifeCharacter["goal"] },
         expectedRevision,
         storage,
       );

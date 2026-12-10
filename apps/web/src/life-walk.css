@@ -350,3 +350,45 @@
 .life-story-note {
   margin: 0.5rem 0 0;
 }
+
+.life-story-edit {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.55rem;
+  border: 1px solid #abc0c7;
+  border-radius: 10px;
+  background: #f5f9f8;
+}
+.life-story-edit label {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.life-story-edit select {
+  min-height: 44px;
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid #7494a3;
+  border-radius: 8px;
+}
+.life-story-edit p {
+  margin: 0;
+}
+.life-story-edit-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.life-story-edit-button,
+.life-story-edit-actions button {
+  min-height: 44px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #7494a3;
+  border-radius: 8px;
+  background: #e9f3f4;
+  color: #1c3b50;
+}
+.life-story-edit-button:disabled,
+.life-story-edit-actions button:disabled {
+  opacity: 0.6;
+}

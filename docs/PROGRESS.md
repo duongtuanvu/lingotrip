@@ -19,7 +19,7 @@
 | G             | MERGED CHECKLIST                | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
 | H             | ENGINEERING_COMPLETE (Bắc Kinh) | Bảy tuyến H22 đã được kiểm thử liền mạch; không phải nghiệm thu production.                                                                                                                                                                                                        |
 | I             | ENGINEERING_COMPLETE            | I01–I12 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                |
-| J             | IN_PROGRESS: J10-B02            | J01–J09 đạt kỹ thuật trong bản thử Bắc Kinh. J10-B01 có [kế hoạch theo hồ sơ](phases/j10/PROFILE_STORY_PLAN.md) cho logistics và văn phòng, đọc cột mốc đã xác minh.                                                                                                               |
+| J             | IN_PROGRESS: J10-B03            | J01–J09 đạt kỹ thuật trong bản thử Bắc Kinh. J10-B01 có kế hoạch hai nghề, J10-B02 [đổi mục tiêu không mất cột mốc](phases/j10/CHANGE_LIFE_GOAL.md).                                                                                                                               |
 | K–L           | Future                          | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
 ## Các batch E3 sau v4
@@ -676,3 +676,7 @@ Tôn Mỹ cho xem các ngày làm thật đã hoàn tất nhưng chưa lĩnh tro
 ## J10-B01: Kế hoạch cuộc sống cho hai nghề
 
 Mục tiêu và hoàn cảnh nhân vật điều chỉnh tuyến gợi ý. Chỉ đọc bằng chứng từ gameplay; không đánh dấu hoàn thành khi mở bảng và không thay dữ liệu ngoài phạm vi. [Hồ sơ thử nghiệm](phases/j10/PROFILE_STORY_PLAN.md). Tiếp theo J10-B02 để đổi mục tiêu mà không mất cột mốc.
+
+## J10-B02: Đổi mục tiêu trong kế hoạch
+
+Người chơi chọn, xem lại và tự lưu mục tiêu. Cùng hồ sơ và khóa với Studio, chỉ thay đúng trường mục tiêu, không bố trí lại cảnh đang đi và không thay cột mốc. Bản sửa cũ không được ghi đè thông tin từ tab khác. [Hồ sơ](phases/j10/CHANGE_LIFE_GOAL.md). Tiếp theo J10-B03.
