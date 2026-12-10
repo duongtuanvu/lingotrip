@@ -465,6 +465,10 @@ const modernProps: Record<string, string> = {
   fence: "city-railing",
   lamp: "city-lamp",
 };
+const chibiPlayerHeight = 81;
+const chibiPlayerSizeRatio = chibiPlayerHeight / 87;
+const perspectiveChibiPlayerHeight = 87;
+
 export function createGame(parent: HTMLElement, hooks: Hooks) {
   let scene!: SceneWithHooks;
   const densityEnabled =
@@ -841,8 +845,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           .setTexture(seat.texture)
           .setOrigin(0.43, 0.972)
           .setFlipX(false);
-        this.player.setScale(87 / this.player.frame.realHeight);
+        this.player.setScale(chibiPlayerHeight / this.player.frame.realHeight);
       }
+      this.reportPlayerHeight();
       this.playerShadow?.setVisible(false);
       this.player
         .setPosition(
@@ -1011,20 +1016,21 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             .setOrigin(0.43, 0.972)
             .setFlipX(false)
             .setDisplaySize(
-              (87 * this.textures.getFrame(key).realWidth) /
+              (chibiPlayerHeight * this.textures.getFrame(key).realWidth) /
                 this.textures.getFrame(key).realHeight,
-              87,
+              chibiPlayerHeight,
             );
       } else {
         // The classic avatar has no separate seated sprite in this review.
         this.player.setDisplaySize(
-          this.player.width * (87 / this.player.height),
-          87 - t * 16,
+          this.player.width * (chibiPlayerHeight / this.player.height),
+          chibiPlayerHeight - t * 16 * chibiPlayerSizeRatio,
         );
       }
       this.player
         .setPosition(from.x + (at.x - from.x) * t, from.y + (at.y - from.y) * t)
         .setDepth(chair.y + 0.28);
+      this.reportPlayerHeight();
       this.playerShadow?.setVisible(false);
       this.game.canvas.dataset.pilotSeat = seat.id;
       this.game.canvas.dataset.pilotAction = eat ? "eat" : "sit";
@@ -1443,10 +1449,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           .setOrigin(art.originX, art.originY)
           .setScale(art.displayHeight / this.player.frame.realHeight);
       this.player.setFlipX(next.state.flip);
+      this.reportPlayerHeight();
       const data = this.game.canvas.dataset;
       if (data.playerPose !== next.pose) data.playerPose = next.pose;
       if (data.facing !== next.state.facing) data.facing = next.state.facing;
       return true;
+    }
+    private standingChibiHeight() {
+      // The opt-in side-walk lab measures an 87px sprite against authored
+      // sole markers. Keep its historical calibration, not the game default.
+      return this.sidePilot ? 87 : chibiPlayerHeight;
     }
     private updateWalk(
       dx: number,
@@ -1515,7 +1527,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   ? atlas.footOrigin
                   : 0.982,
             )
-            .setScale(87 / this.player.frame.realHeight);
+            .setScale(
+              this.standingChibiHeight() / this.player.frame.realHeight,
+            );
       } else {
         const idle = this.playerKey + (this.playerBack ? "-back" : "");
         if (this.player.texture.key !== idle) this.applyPlayer();
@@ -1542,9 +1556,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const frame = this.player.frame;
       if (this.surface) {
         this.player.setScale(
-          (93 * surfaceScale(this.player.y, this.surface)) / frame.realHeight,
+          ((getChibi(this.playerKey) ? perspectiveChibiPlayerHeight : 93) *
+            surfaceScale(this.player.y, this.surface)) /
+            frame.realHeight,
         );
       }
+      this.reportPlayerHeight();
+    }
+    private reportPlayerHeight() {
+      const data = this.game.canvas.dataset;
+      const height = this.player.displayHeight.toFixed(1);
+      if (data.playerDisplayHeight !== height)
+        data.playerDisplayHeight = height;
     }
     private applyPlayer() {
       if (this.showLifePose(0, 0, 0, false)) return;
@@ -1552,7 +1575,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const key = this.playerKey + (asset && this.playerBack ? "-back" : "");
       if (asset && this.textures.exists(key)) {
         this.player.setTexture(key).setOrigin(0.5, 0.97);
-        this.player.setScale(87 / this.player.frame.realHeight);
+        this.player.setScale(
+          this.standingChibiHeight() / this.player.frame.realHeight,
+        );
       } else {
         applyClay(
           this.player,

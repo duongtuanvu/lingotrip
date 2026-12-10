@@ -37,6 +37,7 @@ for (const { label, hair, outfit, id } of [
     await expect(canvas).toHaveAttribute("data-life-appearance", id, {
       timeout: 15_000,
     });
+    await expect(canvas).toHaveAttribute("data-player-display-height", "97.0");
     const dimensions = await page.evaluate(async (name) => {
       const img = new Image();
       img.src = `/art/life-wardrobe-walk-hd/${name}.webp`;
@@ -52,6 +53,10 @@ for (const { label, hair, outfit, id } of [
       try {
         await expect(canvas).toHaveAttribute("data-facing", direction);
         await expect(canvas).toHaveAttribute("data-player-pose", /^walk:/);
+        await expect(canvas).toHaveAttribute(
+          "data-player-display-height",
+          "97.0",
+        );
       } finally {
         await page.keyboard.up(key);
       }
@@ -59,5 +64,6 @@ for (const { label, hair, outfit, id } of [
     }
     await page.reload();
     await expect(canvas).toHaveAttribute("data-life-appearance", id);
+    await expect(canvas).toHaveAttribute("data-player-display-height", "97.0");
   });
 }
