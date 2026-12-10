@@ -150,7 +150,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I09-B03: Lý Văn cầm ô đi tới nhà chờ và quay lại khi tạnh. [Hồ sơ](phases/i09/DONGCHENG_RAIN_WALK.md).
 - [ ] I10: sự kiện bất ngờ có điều kiện, seed/cooldown, lựa chọn và hậu quả.
   - [x] I10-B01: luật và bài đọc sự kiện thẻ chỉ đường, qua engine sự kiện hiện có. [Hồ sơ](phases/i10/LIFE_RAIN_ROUTE_CARD_RULES.md).
-  - [ ] I10-B02: thẻ thật trong cảnh, đọc/trả lời/bàn giao, hủy và khôi phục phiên qua tải lại.
+  - [x] I10-B02A: lưu nhật ký riêng, khóa ghi, đọc lại vị trí, nhận hiệu ứng một lần. [Hồ sơ](phases/i10/LIFE_RAIN_ROUTE_CARD_SESSION.md).
+  - [ ] I10-B02B: thẻ thật trong cảnh, đọc/trả lời/bàn giao, hủy và khôi phục phiên qua tải lại.
 - [ ] I11: ngày nghỉ/cuối tuần, hoạt động công cộng và NPC tham gia.
 - [ ] I12: nghiệm thu thế giới sống tích hợp qua ngày làm/ngày nghỉ, save/reload và browser thật.
 

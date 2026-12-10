@@ -65,12 +65,18 @@ export function readLifeRainCardContext(input: Live) {
   };
 }
 
+export function restoreLifeRainCardJournal(saved: unknown) {
+  return definition
+    ? restoreWorldEvent(definition, lifeRainCard.session, saved)
+    : undefined;
+}
+
 export function openLifeRainCard(input: Live, saved?: unknown) {
   if (!definition) return;
   const eligible = readLifeRainCardContext(input);
   if (!eligible) return;
   if (saved !== undefined) {
-    const restored = restoreWorldEvent(definition, lifeRainCard.session, saved);
+    const restored = restoreLifeRainCardJournal(saved);
     if (restored?.snapshot().instance === eligible.instance)
       return { run: restored, ...eligible };
     return;
