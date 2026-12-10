@@ -154,3 +154,35 @@ test("wrong-owner and out-of-bounds saves cannot be replaced by new valid positi
     assert.equal(data.get(key), raw);
   }
 });
+
+test("student orientation reloads its own location without replacing the regular Beijing walk", () => {
+  const { data, port } = setup();
+  const courtyard = worldById.get("courtyard")!;
+  assert.equal(
+    persistLifeWalk(
+      { world: beijing.id, position: beijing.spawn },
+      "china",
+      look,
+      port,
+    ),
+    true,
+  );
+  const before = data.get("lingotrip:life:walk:v1:china");
+  assert.equal(
+    persistLifeWalk(
+      { world: courtyard.id, position: courtyard.spawn },
+      "china",
+      look,
+      port,
+      true,
+    ),
+    true,
+  );
+  assert.equal(
+    openLifeWalk("china", look, port, true).saved?.world,
+    courtyard.id,
+  );
+  assert.equal(openLifeWalk("china", look, port).saved?.world, beijing.id);
+  assert.equal(data.get("lingotrip:life:walk:v1:china"), before);
+  assert.equal(data.get("lingotrip:profile:v1"), "travel-save");
+});

@@ -83,5 +83,9 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] H10: xử lý phiếu đổi món tại nhà hàng, đối chiếu món/số bát/ghi chú và báo bếp hủy phiếu cũ. [Chi tiết](phases/h10/RESTAURANT_AMENDMENT.md).
 - [x] H11: xử lý tình huống hết hàng ở cửa hàng tiện lợi; xác nhận với khách trước khi chuẩn bị và bàn giao. [Chi tiết](phases/h11/RETAIL_SUBSTITUTE.md).
 - [x] H12: xử lý yêu cầu trả phòng muộn tại khách sạn qua Bảng dịch vụ; xác nhận giới hạn và không gia hạn thuê phòng của người chơi. [Chi tiết](phases/h12/HOTEL_LATE_CHECKOUT.md).
-- [ ] H13: mở tuyến học tập có nơi thực hành hoạt động trong game, lịch học và tình huống giao tiếp đầu tiên. Nếu bản đồ chưa có cơ sở phù hợp, xây khu học tập Life tách khỏi Travel trước khi mở nhiệm vụ.
-- [ ] Mở rộng nghề ở nơi đã có bản đồ phù hợp; chưa đưa nghề chỉ có tên vào Studio.
+- [x] H13: định hướng tân sinh viên Life ở Sân ga mùa hạ, đọc giờ, nhận tài liệu, điểm danh và về vị trí trước đó. [Chi tiết](phases/h13/STUDENT_ORIENTATION.md).
+- [ ] H14: văn phòng Đông Thành, bố trí đi được và tác vụ đổi lịch họp; chưa mở nghề tới khi tích hợp xong.
+- [ ] H15: tình huống kiểm tra nhãn trong khu thực hành nhà máy; thử mẫu trước khi đưa vào map.
+- [ ] H16: tiếp nối logistics H08, kiểm nhãn nơi nhận, di chuyển tới xe chở hàng và xác nhận với Tôn Mỹ.
+- [ ] H17: nhật ký nghề đọc tiến độ thực đã lưu và cho biết bước tiếp theo; không ghi thêm thành tích.
+- [ ] Mở rộng tiếp ở nơi có bản đồ và tình huống học phù hợp; chưa đưa nghề chỉ có tên vào Studio.

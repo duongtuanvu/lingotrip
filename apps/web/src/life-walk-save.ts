@@ -8,8 +8,8 @@ import { recoverMarketPosition } from "./market-navigation.ts";
 import type { Point, World } from "../../../packages/core/world.ts";
 
 export type LifeWalk = { world: string; position: Point };
-const key = (destination: LifeDestination) =>
-  `lingotrip:life:walk:v1:${destination}`;
+const key = (destination: LifeDestination, orientation: boolean) =>
+  `lingotrip:life:walk:v1:${destination}${orientation ? ":student-orientation" : ""}`;
 type StorageIO = Pick<Storage, "getItem" | "setItem">;
 const lifeStreetLayouts = new WeakMap<World, World>();
 function lifeStreetLayout(world: World) {
@@ -64,12 +64,13 @@ export function openLifeWalk(
   destination: LifeDestination,
   search: string,
   storage: StorageIO,
+  orientation = false,
 ): {
   saved?: LifeWalk;
   readOnly: boolean;
 } {
   try {
-    const raw = storage.getItem(key(destination));
+    const raw = storage.getItem(key(destination, orientation));
     if (raw === null) return { readOnly: false };
     const row = JSON.parse(raw);
     const saved =
@@ -85,13 +86,15 @@ export function persistLifeWalk(
   destination: LifeDestination,
   search: string,
   storage: StorageIO,
+  orientation = false,
 ): boolean {
-  if (openLifeWalk(destination, search, storage).readOnly) return false;
+  if (openLifeWalk(destination, search, storage, orientation).readOnly)
+    return false;
   const safe = readPoint(walk, destination, search);
   if (!safe) return false;
   try {
     storage.setItem(
-      key(destination),
+      key(destination, orientation),
       JSON.stringify({ version: 1, walk: safe }),
     );
     return true;
