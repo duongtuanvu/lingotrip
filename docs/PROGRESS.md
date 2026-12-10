@@ -415,4 +415,8 @@ Ghim chuyến tại bảng, nếu lỡ thì gặp Hà, chọn lại khi sai, xá
 
 ## I10-B03B: Chuẩn bị kiện hàng thứ hai trong cảnh chợ
 
-Tôn Mỹ giao việc tùy chọn, bàn đóng gói có hộp thực, chọn đúng nhãn rồi bàn giao; có tải lại, từ chối an toàn và giữ H16/tiền công. [Hồ sơ](phases/i10/MARKET_URGENT_PARCEL_PLAY.md). I10 đã có ba lát cắt kỹ thuật trong bản thử; không phải nghiệm thu production.
+Tôn Mỹ giao việc tùy chọn, bàn đóng gói có hộp thực, chọn đúng nhãn rồi bàn giao; có tải lại, từ chối an toàn và giữ H16/tiền công. [Hồ sơ](phases/i10/MARKET_URGENT_PARCEL_PLAY.md). I10 đã có ba lát cắt kỹ thuật trong bản thử; không phải nghiệm thu production. Đã merge [#367](https://github.com/duongtuanvu/lingotrip/pull/367), `dea9d2a`: 10 Node và 8 Chromium desktop/375px mô phỏng đạt.
+
+## I11-B01: Luật dạo hồ Bắc Hải cuối tuần
+
+Lời mời tùy chọn theo lịch Life, không trùng ca. Chỉ xác nhận khi đúng Marta và người chơi tới điểm ngắm hồ thật. [Hồ sơ](phases/i11/BEIHAI_WEEKEND_WALK_RULES.md). Chưa nối màn hình hay NPC trong cảnh.

@@ -159,6 +159,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] I10-B04A: luật ghim/lỡ chuyến, xác nhận giờ mới và từ chối qua engine sự kiện. [Hồ sơ](phases/i10/DONGZHIMEN_MISSED_DEPARTURE_RULES.md).
     - [x] I10-B04B: bảng và nhân viên thật, lưu phiên/đóng khi rời ga, kiểm thử trình duyệt. [Hồ sơ](phases/i10/DONGZHIMEN_MISSED_DEPARTURE_PLAY.md).
 - [ ] I11: ngày nghỉ/cuối tuần, hoạt động công cộng và NPC tham gia.
+  - [x] I11-B01: luật dạo hồ với Marta, giờ mở và vị trí hợp lệ. [Hồ sơ](phases/i11/BEIHAI_WEEKEND_WALK_RULES.md).
+  - [ ] I11-B02: lời mời, đường đi và điểm hẹn thật trong cảnh, lưu/khôi phục, browser.
 - [ ] I12: nghiệm thu thế giới sống tích hợp qua ngày làm/ngày nghỉ, save/reload và browser thật.
 
 ### Phase J: checklist batch
