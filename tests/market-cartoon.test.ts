@@ -6,11 +6,13 @@ import {
   marketCartoonProps,
   marketCartoonStone,
   usesMarketCartoon,
+  usesMarketPavingDetail,
 } from "../apps/web/src/market-cartoon.ts";
 import {
   designMarketFloor,
   marketCartoonNorthEdge,
 } from "../apps/web/src/market-floor-plan.ts";
+import { marketPavingSeam } from "../apps/web/src/market-paving.ts";
 import { worldById } from "../packages/core/content.ts";
 import { distance, interactionRoute } from "../packages/core/world.ts";
 import {
@@ -101,5 +103,37 @@ test("all six order shelves remain reachable from the entry and lead to packing"
       finish && distance(finish, packing) <= 1.12,
       `Cannot pack from ${id}`,
     );
+  }
+});
+
+test("paving-clarity preview only changes the existing Cartoon market seam", () => {
+  assert(!usesMarketPavingDetail("market", ""));
+  assert(usesMarketPavingDetail("market", "?market-clarity=paving"));
+  assert(
+    !usesMarketPavingDetail(
+      "market",
+      "?market-clarity=paving&visual-style=classic",
+    ),
+  );
+  assert(
+    !usesMarketPavingDetail(
+      "market",
+      "?market-clarity=paving&marketLayout=legacy",
+    ),
+  );
+  assert(!usesMarketPavingDetail("beijing-hotel", "?market-clarity=paving"));
+  for (const surface of [
+    "aisle",
+    "service",
+    "stall",
+    "neighborhood",
+  ] as const) {
+    const standard = marketPavingSeam(surface);
+    const detailed = marketPavingSeam(surface, true);
+    assert.equal(standard.width, 0.55);
+    assert(detailed.width > standard.width);
+    assert(detailed.opacity > standard.opacity);
+    assert.equal(detailed.color, standard.color);
+    assert(detailed.width < 1);
   }
 });

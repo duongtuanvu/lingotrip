@@ -15,8 +15,14 @@ export function marketStone(x: number, y: number, surface: Surface) {
   return stone[surface][(hash >>> 20) & 3];
 }
 
-export function marketSeamOpacity(surface: Surface) {
-  return surface === "aisle" ? 0.25 : surface === "service" ? 0.22 : 0.19;
+export function marketPavingSeam(surface: Surface, detailed = false) {
+  const opacity =
+    surface === "aisle" ? 0.25 : surface === "service" ? 0.22 : 0.19;
+  // Avoid adding a texture or more draw calls. Paint the same projected grout
+  // with a wider stroke so it holds up at the market's minimum camera zoom.
+  return detailed
+    ? { width: 0.92, color: 0x66584b, opacity: opacity + 0.07 }
+    : { width: 0.55, color: 0x66584b, opacity };
 }
 
 /** Vertex indices in the projected NW, NE, SE, SW tile quad. Draw each seam once. */

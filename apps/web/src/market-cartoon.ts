@@ -9,6 +9,14 @@ export function usesMarketCartoon(world: string, search: string): boolean {
   return usesMarketFloor(world, search) && useCartoonArt(search);
 }
 
+/** Isolated, explicit preview: no change to the approved default art. */
+export function usesMarketPavingDetail(world: string, search: string): boolean {
+  return (
+    usesMarketCartoon(world, search) &&
+    new URLSearchParams(search).get("market-clarity") === "paving"
+  );
+}
+
 function prop(id: string, height: number, origin: readonly [number, number]) {
   return {
     texture: `market-cartoon:${id}`,
