@@ -1,0 +1,588 @@
+{
+  "label": "CANDIDATE · CHƯA DUYỆT",
+  "build": "lingo-e1-combined-gate-candidate",
+  "distSha256": "6a412931e68f6ac927aa230977d5f185918981cf12089089572136840001ac63",
+  "bundles": [
+    "lab-CDeqot6m.css",
+    "lab-CKJPZhgS.js"
+  ],
+  "browser": "158.0.8127.0",
+  "host": {
+    "kernel": "6.18.64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "visibleCPUs": 9
+  },
+  "timingLimits": "Loopback, fresh no-store contexts, callback timing not actual FPS. No retail/mobile hardware. Cold route always loads Park B (the app default under the existing flag) then applies selected style.",
+  "samples": [
+    {
+      "profile": "desktop",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "style": "cozy",
+      "positions": {
+        "parkSpawn": [
+          "1.370,6.530",
+          "16.00,88.50",
+          "1.350"
+        ],
+        "behind": [
+          3.535,
+          1.6
+        ],
+        "front": "4.523,5.504",
+        "streetSpawn": [
+          "7.250,5.250",
+          "32.00,96.50",
+          "1.350"
+        ],
+        "apartmentSpawn": [
+          "5.750,4.750",
+          "16.00,66.00",
+          "1.350"
+        ]
+      },
+      "frames": {
+        "n": 447,
+        "p50ms": 16.7,
+        "p95ms": 16.7
+      },
+      "firstPlayableMs": 370,
+      "coldToPlayable": {
+        "requests": 15,
+        "encodedBodyBytes": 1616293,
+        "transferEstimateBytes": 1620793,
+        "paths": [
+          "/",
+          "/assets/lab-CKJPZhgS.js",
+          "/assets/style-DU045d1S.js",
+          "/assets/style-DhuXcj1u.css",
+          "/assets/lab-CDeqot6m.css",
+          "/assets/male-BKUIlTru.webp",
+          "/assets/walk-sheet-X31C5Tc8.webp",
+          "/assets/actor-walk-ne-CuVcUTpA.webp",
+          "/assets/actor-walk-nw-BtN8c5zt.webp",
+          "/assets/actor-walk-se-CTaAydUW.webp",
+          "/assets/actor-walk-sw-CJb7v33C.webp",
+          "/assets/park-slat-bench-D9cOS2Tr.webp",
+          "/assets/park-flowering-planter-Dvnbs1ps.webp",
+          "/assets/park-courtyard-tree-Duuzye30.webp",
+          "/assets/park-path-light--1TvKr1p.webp"
+        ]
+      },
+      "styleActivationMs": 114,
+      "styleActivationPath": {
+        "requests": 6,
+        "encodedBodyBytes": 148808,
+        "transferEstimateBytes": 150608,
+        "paths": [
+          "/assets/male-Ca5BHwM3.webp",
+          "/assets/walk-sheet-X31C5Tc8.webp",
+          "/assets/actor-walk-ne-U9OCD_vS.webp",
+          "/assets/actor-walk-nw-Cutxi0gq.webp",
+          "/assets/actor-walk-se-CxZlJW2l.webp",
+          "/assets/actor-walk-sw-yP8elXgS.webp"
+        ]
+      },
+      "streetIncrement": {
+        "requests": 7,
+        "encodedBodyBytes": 120308,
+        "transferEstimateBytes": 122408,
+        "paths": [
+          "/assets/tower-BP7F9wMH.webp",
+          "/assets/glass-lobby-entrance-C1vfX0gJ.webp",
+          "/assets/cafe-frontage-Cxh_wHzg.webp",
+          "/assets/planter-CXHhWzKo.webp",
+          "/assets/bicycle-rack-C02DUzuY.webp",
+          "/assets/pedestrian-se-BSBs49x9.webp",
+          "/assets/pedestrian-nw-BAFdwPbu.webp"
+        ]
+      },
+      "apartmentIncrement": {
+        "requests": 4,
+        "encodedBodyBytes": 21220,
+        "transferEstimateBytes": 22420,
+        "paths": [
+          "/assets/sofa-2IQ_gLiN.webp",
+          "/assets/coffee-table-esTbFzqJ.webp",
+          "/assets/wood-door-DzzeEcMi.webp",
+          "/assets/floor-lamp-Dfc8l_XW.webp"
+        ]
+      }
+    },
+    {
+      "profile": "desktop",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "style": "premium",
+      "positions": {
+        "parkSpawn": [
+          "1.370,6.530",
+          "16.00,88.50",
+          "1.350"
+        ],
+        "behind": [
+          3.535,
+          1.6
+        ],
+        "front": "4.523,5.504",
+        "streetSpawn": [
+          "7.250,5.250",
+          "32.00,96.50",
+          "1.350"
+        ],
+        "apartmentSpawn": [
+          "5.750,4.750",
+          "16.00,66.00",
+          "1.350"
+        ]
+      },
+      "frames": {
+        "n": 447,
+        "p50ms": 16.7,
+        "p95ms": 16.7
+      },
+      "firstPlayableMs": 232,
+      "coldToPlayable": {
+        "requests": 15,
+        "encodedBodyBytes": 1616293,
+        "transferEstimateBytes": 1620793,
+        "paths": [
+          "/",
+          "/assets/lab-CKJPZhgS.js",
+          "/assets/style-DhuXcj1u.css",
+          "/assets/lab-CDeqot6m.css",
+          "/assets/style-DU045d1S.js",
+          "/assets/male-BKUIlTru.webp",
+          "/assets/walk-sheet-X31C5Tc8.webp",
+          "/assets/actor-walk-ne-CuVcUTpA.webp",
+          "/assets/actor-walk-nw-BtN8c5zt.webp",
+          "/assets/actor-walk-se-CTaAydUW.webp",
+          "/assets/actor-walk-sw-CJb7v33C.webp",
+          "/assets/park-slat-bench-D9cOS2Tr.webp",
+          "/assets/park-flowering-planter-Dvnbs1ps.webp",
+          "/assets/park-courtyard-tree-Duuzye30.webp",
+          "/assets/park-path-light--1TvKr1p.webp"
+        ]
+      },
+      "styleActivationMs": null,
+      "styleActivationPath": {
+        "requests": 0,
+        "encodedBodyBytes": 0,
+        "transferEstimateBytes": 0,
+        "paths": []
+      },
+      "streetIncrement": {
+        "requests": 7,
+        "encodedBodyBytes": 120634,
+        "transferEstimateBytes": 122734,
+        "paths": [
+          "/assets/tower-BP7F9wMH.webp",
+          "/assets/glass-lobby-entrance-C1vfX0gJ.webp",
+          "/assets/cafe-frontage-C9RvPHJS.webp",
+          "/assets/planter-CXHhWzKo.webp",
+          "/assets/bicycle-rack-C02DUzuY.webp",
+          "/assets/pedestrian-se-BSBs49x9.webp",
+          "/assets/pedestrian-nw-BAFdwPbu.webp"
+        ]
+      },
+      "apartmentIncrement": {
+        "requests": 5,
+        "encodedBodyBytes": 49456,
+        "transferEstimateBytes": 50956,
+        "paths": [
+          "/assets/sofa-DzyHBOTz.webp",
+          "/assets/coffee-table-esTbFzqJ.webp",
+          "/assets/wood-door-AYoMijJp.webp",
+          "/assets/floor-lamp-Dfc8l_XW.webp",
+          "/assets/apartment-door-open-Dl0ysjoY.webp"
+        ]
+      }
+    },
+    {
+      "profile": "desktop",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "style": "urban",
+      "positions": {
+        "parkSpawn": [
+          "1.370,6.530",
+          "16.00,88.50",
+          "1.350"
+        ],
+        "behind": [
+          3.535,
+          1.6
+        ],
+        "front": "4.523,5.504",
+        "streetSpawn": [
+          "7.250,5.250",
+          "32.00,96.50",
+          "1.350"
+        ],
+        "apartmentSpawn": [
+          "5.750,4.750",
+          "16.00,66.00",
+          "1.350"
+        ]
+      },
+      "frames": {
+        "n": 446,
+        "p50ms": 16.7,
+        "p95ms": 16.7
+      },
+      "firstPlayableMs": 188,
+      "coldToPlayable": {
+        "requests": 15,
+        "encodedBodyBytes": 1616293,
+        "transferEstimateBytes": 1620793,
+        "paths": [
+          "/",
+          "/assets/lab-CKJPZhgS.js",
+          "/assets/style-DU045d1S.js",
+          "/assets/style-DhuXcj1u.css",
+          "/assets/lab-CDeqot6m.css",
+          "/assets/male-BKUIlTru.webp",
+          "/assets/walk-sheet-X31C5Tc8.webp",
+          "/assets/actor-walk-ne-CuVcUTpA.webp",
+          "/assets/actor-walk-nw-BtN8c5zt.webp",
+          "/assets/actor-walk-se-CTaAydUW.webp",
+          "/assets/actor-walk-sw-CJb7v33C.webp",
+          "/assets/park-slat-bench-D9cOS2Tr.webp",
+          "/assets/park-flowering-planter-Dvnbs1ps.webp",
+          "/assets/park-courtyard-tree-Duuzye30.webp",
+          "/assets/park-path-light--1TvKr1p.webp"
+        ]
+      },
+      "styleActivationMs": 101,
+      "styleActivationPath": {
+        "requests": 6,
+        "encodedBodyBytes": 155546,
+        "transferEstimateBytes": 157346,
+        "paths": [
+          "/assets/male-F1QlPfmy.webp",
+          "/assets/walk-sheet-X31C5Tc8.webp",
+          "/assets/actor-walk-ne-Bj18l_xM.webp",
+          "/assets/actor-walk-nw-gDYjXC64.webp",
+          "/assets/actor-walk-se-DY7mJy4v.webp",
+          "/assets/actor-walk-sw-0iVRz0DF.webp"
+        ]
+      },
+      "streetIncrement": {
+        "requests": 7,
+        "encodedBodyBytes": 120810,
+        "transferEstimateBytes": 122910,
+        "paths": [
+          "/assets/tower-BP7F9wMH.webp",
+          "/assets/glass-lobby-entrance-C1vfX0gJ.webp",
+          "/assets/cafe-frontage-z9z_lQ-o.webp",
+          "/assets/planter-CXHhWzKo.webp",
+          "/assets/bicycle-rack-C02DUzuY.webp",
+          "/assets/pedestrian-se-BSBs49x9.webp",
+          "/assets/pedestrian-nw-BAFdwPbu.webp"
+        ]
+      },
+      "apartmentIncrement": {
+        "requests": 4,
+        "encodedBodyBytes": 21854,
+        "transferEstimateBytes": 23054,
+        "paths": [
+          "/assets/sofa-D5fPLzgF.webp",
+          "/assets/coffee-table-esTbFzqJ.webp",
+          "/assets/wood-door-8X2UHjGz.webp",
+          "/assets/floor-lamp-Dfc8l_XW.webp"
+        ]
+      }
+    },
+    {
+      "profile": "touch-375",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "style": "cozy",
+      "positions": {
+        "parkSpawn": [
+          "1.370,6.530",
+          "16.00,88.50",
+          "0.656"
+        ],
+        "behind": [
+          3.523,
+          1.597
+        ],
+        "front": "4.523,5.504",
+        "streetSpawn": [
+          "7.250,5.250",
+          "32.00,96.50",
+          "0.620"
+        ],
+        "apartmentSpawn": [
+          "5.750,4.750",
+          "16.00,66.00",
+          "0.744"
+        ]
+      },
+      "frames": {
+        "n": 445,
+        "p50ms": 16.7,
+        "p95ms": 16.7
+      },
+      "firstPlayableMs": 213,
+      "coldToPlayable": {
+        "requests": 15,
+        "encodedBodyBytes": 1616293,
+        "transferEstimateBytes": 1620793,
+        "paths": [
+          "/",
+          "/assets/lab-CKJPZhgS.js",
+          "/assets/style-DU045d1S.js",
+          "/assets/style-DhuXcj1u.css",
+          "/assets/lab-CDeqot6m.css",
+          "/assets/male-BKUIlTru.webp",
+          "/assets/walk-sheet-X31C5Tc8.webp",
+          "/assets/actor-walk-ne-CuVcUTpA.webp",
+          "/assets/actor-walk-nw-BtN8c5zt.webp",
+          "/assets/actor-walk-se-CTaAydUW.webp",
+          "/assets/actor-walk-sw-CJb7v33C.webp",
+          "/assets/park-flowering-planter-Dvnbs1ps.webp",
+          "/assets/park-slat-bench-D9cOS2Tr.webp",
+          "/assets/park-courtyard-tree-Duuzye30.webp",
+          "/assets/park-path-light--1TvKr1p.webp"
+        ]
+      },
+      "styleActivationMs": 96,
+      "styleActivationPath": {
+        "requests": 6,
+        "encodedBodyBytes": 148808,
+        "transferEstimateBytes": 150608,
+        "paths": [
+          "/assets/male-Ca5BHwM3.webp",
+          "/assets/walk-sheet-X31C5Tc8.webp",
+          "/assets/actor-walk-nw-Cutxi0gq.webp",
+          "/assets/actor-walk-ne-U9OCD_vS.webp",
+          "/assets/actor-walk-se-CxZlJW2l.webp",
+          "/assets/actor-walk-sw-yP8elXgS.webp"
+        ]
+      },
+      "streetIncrement": {
+        "requests": 7,
+        "encodedBodyBytes": 120308,
+        "transferEstimateBytes": 122408,
+        "paths": [
+          "/assets/tower-BP7F9wMH.webp",
+          "/assets/glass-lobby-entrance-C1vfX0gJ.webp",
+          "/assets/cafe-frontage-Cxh_wHzg.webp",
+          "/assets/planter-CXHhWzKo.webp",
+          "/assets/bicycle-rack-C02DUzuY.webp",
+          "/assets/pedestrian-se-BSBs49x9.webp",
+          "/assets/pedestrian-nw-BAFdwPbu.webp"
+        ]
+      },
+      "apartmentIncrement": {
+        "requests": 4,
+        "encodedBodyBytes": 21220,
+        "transferEstimateBytes": 22420,
+        "paths": [
+          "/assets/sofa-2IQ_gLiN.webp",
+          "/assets/coffee-table-esTbFzqJ.webp",
+          "/assets/wood-door-DzzeEcMi.webp",
+          "/assets/floor-lamp-Dfc8l_XW.webp"
+        ]
+      }
+    },
+    {
+      "profile": "touch-375",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "style": "premium",
+      "positions": {
+        "parkSpawn": [
+          "1.370,6.530",
+          "16.00,88.50",
+          "0.656"
+        ],
+        "behind": [
+          3.523,
+          1.597
+        ],
+        "front": "4.523,5.504",
+        "streetSpawn": [
+          "7.250,5.250",
+          "32.00,96.50",
+          "0.620"
+        ],
+        "apartmentSpawn": [
+          "5.750,4.750",
+          "16.00,66.00",
+          "0.744"
+        ]
+      },
+      "frames": {
+        "n": 446,
+        "p50ms": 16.7,
+        "p95ms": 16.7
+      },
+      "firstPlayableMs": 209,
+      "coldToPlayable": {
+        "requests": 15,
+        "encodedBodyBytes": 1616293,
+        "transferEstimateBytes": 1620793,
+        "paths": [
+          "/",
+          "/assets/lab-CKJPZhgS.js",
+          "/assets/style-DhuXcj1u.css",
+          "/assets/lab-CDeqot6m.css",
+          "/assets/style-DU045d1S.js",
+          "/assets/male-BKUIlTru.webp",
+          "/assets/actor-walk-ne-CuVcUTpA.webp",
+          "/assets/walk-sheet-X31C5Tc8.webp",
+          "/assets/actor-walk-nw-BtN8c5zt.webp",
+          "/assets/actor-walk-se-CTaAydUW.webp",
+          "/assets/actor-walk-sw-CJb7v33C.webp",
+          "/assets/park-slat-bench-D9cOS2Tr.webp",
+          "/assets/park-flowering-planter-Dvnbs1ps.webp",
+          "/assets/park-courtyard-tree-Duuzye30.webp",
+          "/assets/park-path-light--1TvKr1p.webp"
+        ]
+      },
+      "styleActivationMs": null,
+      "styleActivationPath": {
+        "requests": 0,
+        "encodedBodyBytes": 0,
+        "transferEstimateBytes": 0,
+        "paths": []
+      },
+      "streetIncrement": {
+        "requests": 7,
+        "encodedBodyBytes": 120634,
+        "transferEstimateBytes": 122734,
+        "paths": [
+          "/assets/tower-BP7F9wMH.webp",
+          "/assets/glass-lobby-entrance-C1vfX0gJ.webp",
+          "/assets/cafe-frontage-C9RvPHJS.webp",
+          "/assets/planter-CXHhWzKo.webp",
+          "/assets/bicycle-rack-C02DUzuY.webp",
+          "/assets/pedestrian-se-BSBs49x9.webp",
+          "/assets/pedestrian-nw-BAFdwPbu.webp"
+        ]
+      },
+      "apartmentIncrement": {
+        "requests": 5,
+        "encodedBodyBytes": 49456,
+        "transferEstimateBytes": 50956,
+        "paths": [
+          "/assets/sofa-DzyHBOTz.webp",
+          "/assets/coffee-table-esTbFzqJ.webp",
+          "/assets/wood-door-AYoMijJp.webp",
+          "/assets/floor-lamp-Dfc8l_XW.webp",
+          "/assets/apartment-door-open-Dl0ysjoY.webp"
+        ]
+      }
+    },
+    {
+      "profile": "touch-375",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "style": "urban",
+      "positions": {
+        "parkSpawn": [
+          "1.370,6.530",
+          "16.00,88.50",
+          "0.656"
+        ],
+        "behind": [
+          3.523,
+          1.597
+        ],
+        "front": "4.523,5.504",
+        "streetSpawn": [
+          "7.250,5.250",
+          "32.00,96.50",
+          "0.620"
+        ],
+        "apartmentSpawn": [
+          "5.750,4.750",
+          "16.00,66.00",
+          "0.744"
+        ]
+      },
+      "frames": {
+        "n": 446,
+        "p50ms": 16.7,
+        "p95ms": 16.8
+      },
+      "firstPlayableMs": 207,
+      "coldToPlayable": {
+        "requests": 15,
+        "encodedBodyBytes": 1616293,
+        "transferEstimateBytes": 1620793,
+        "paths": [
+          "/",
+          "/assets/lab-CKJPZhgS.js",
+          "/assets/style-DhuXcj1u.css",
+          "/assets/lab-CDeqot6m.css",
+          "/assets/style-DU045d1S.js",
+          "/assets/male-BKUIlTru.webp",
+          "/assets/walk-sheet-X31C5Tc8.webp",
+          "/assets/actor-walk-ne-CuVcUTpA.webp",
+          "/assets/actor-walk-nw-BtN8c5zt.webp",
+          "/assets/actor-walk-se-CTaAydUW.webp",
+          "/assets/actor-walk-sw-CJb7v33C.webp",
+          "/assets/park-slat-bench-D9cOS2Tr.webp",
+          "/assets/park-flowering-planter-Dvnbs1ps.webp",
+          "/assets/park-courtyard-tree-Duuzye30.webp",
+          "/assets/park-path-light--1TvKr1p.webp"
+        ]
+      },
+      "styleActivationMs": 96,
+      "styleActivationPath": {
+        "requests": 6,
+        "encodedBodyBytes": 155546,
+        "transferEstimateBytes": 157346,
+        "paths": [
+          "/assets/male-F1QlPfmy.webp",
+          "/assets/walk-sheet-X31C5Tc8.webp",
+          "/assets/actor-walk-ne-Bj18l_xM.webp",
+          "/assets/actor-walk-nw-gDYjXC64.webp",
+          "/assets/actor-walk-se-DY7mJy4v.webp",
+          "/assets/actor-walk-sw-0iVRz0DF.webp"
+        ]
+      },
+      "streetIncrement": {
+        "requests": 7,
+        "encodedBodyBytes": 120810,
+        "transferEstimateBytes": 122910,
+        "paths": [
+          "/assets/tower-BP7F9wMH.webp",
+          "/assets/glass-lobby-entrance-C1vfX0gJ.webp",
+          "/assets/cafe-frontage-z9z_lQ-o.webp",
+          "/assets/planter-CXHhWzKo.webp",
+          "/assets/bicycle-rack-C02DUzuY.webp",
+          "/assets/pedestrian-se-BSBs49x9.webp",
+          "/assets/pedestrian-nw-BAFdwPbu.webp"
+        ]
+      },
+      "apartmentIncrement": {
+        "requests": 4,
+        "encodedBodyBytes": 21854,
+        "transferEstimateBytes": 23054,
+        "paths": [
+          "/assets/sofa-D5fPLzgF.webp",
+          "/assets/coffee-table-esTbFzqJ.webp",
+          "/assets/wood-door-8X2UHjGz.webp",
+          "/assets/floor-lamp-Dfc8l_XW.webp"
+        ]
+      }
+    }
+  ]
+}
