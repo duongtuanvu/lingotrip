@@ -7,6 +7,7 @@ import {
   lifeDestinations,
   lifeRoles,
   type LifeDestination,
+  type LifeCharacter,
 } from "../../../packages/core/life-character.ts";
 import {
   advanceLifeClock,
@@ -24,6 +25,7 @@ import { loadLifeCharacter } from "./life-character-save.ts";
 import { resolveLifeWalkArt } from "./life-walk-appearance.ts";
 import { openLifeWalk, persistLifeWalk } from "./life-walk-save.ts";
 import type { createGame } from "./scene.ts";
+import { LifeSchedulePanel } from "./LifeSchedulePanel.tsx";
 import "./life-walk.css";
 
 const storage = {
@@ -46,9 +48,11 @@ const weekdayLabel: Record<LifeCalendar["weekday"], string> = {
 function LifeWalkClock({
   scope,
   ready,
+  role,
 }: {
   scope: LifeClockScope;
   ready: boolean;
+  role: LifeCharacter["role"];
 }) {
   const [record, setRecord] = useState(() => loadLifeClock(scope, storage));
   const [waiting, setWaiting] = useState(false);
@@ -113,6 +117,7 @@ function LifeWalkClock({
         Chờ 15 phút
       </button>
       {(problem || notice) && <p role="status">{problem || notice}</p>}
+      {valid && <LifeSchedulePanel role={role} clock={clock} />}
     </section>
   );
 }
@@ -252,6 +257,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         key={destination}
         scope={{ destination, world: zone || start.world }}
         ready={ready}
+        role={c.role}
       />
       <section
         className="stage life-walk-stage"

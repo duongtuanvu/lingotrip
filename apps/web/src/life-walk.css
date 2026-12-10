@@ -72,3 +72,11 @@
   flex-basis: 100%;
   margin: 0.2rem 0;
 }
+
+.life-schedule-panel {
+  display: grid;
+  flex-basis: 100%;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
