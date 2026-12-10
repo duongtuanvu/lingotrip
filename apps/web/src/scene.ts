@@ -466,6 +466,13 @@ import {
 
 import { beihaiWeekend } from "../../../packages/core/life-beihai-weekend.ts";
 import {
+  lifeBadmintonCourt,
+  beihaiBadmintonCourt,
+  paintBeihaiBadmintonCourt,
+  paintBeihaiBadmintonTarget,
+} from "./life-beihai-badminton-court.ts";
+import type { LifeBadmintonPresence } from "./life-beihai-badminton.ts";
+import {
   initialBeihaiWalkPose,
   moveBeihaiWalker,
 } from "./life-beihai-weekend-motion.ts";
@@ -537,6 +544,7 @@ type Hooks = {
   lifeHomeLaundryPreview?: boolean;
   getLifeHomeDecorSlot?: () => LifeHomeDecorSlot | undefined;
   lifeBeihaiReady?: () => void;
+  lifeBadmintonPreview?: boolean;
   lifeRainCardReady?: (ready: boolean) => void;
   lifeStationDeparture?: (view: LifeStationDeparture | undefined) => void;
   lifeTransitLeaving?: (
@@ -609,6 +617,12 @@ type SceneWithHooks = Phaser.Scene & {
     | undefined;
   setRainCardVisible: (visible: boolean) => boolean;
   getBeihaiPresence: () => BeihaiPresence | undefined;
+  getLifeBadmintonPresence: () => LifeBadmintonPresence | undefined;
+  isLifeBadmintonShuttleReady: () => boolean;
+  showLifeBadmintonRally: (
+    rally?: { index: number; side: "left" | "right" },
+    returnedFrom?: Point,
+  ) => void;
   setBeihaiWalking: (active: boolean) => void;
   getRainCardPresence: () =>
     | {
@@ -2557,6 +2571,130 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.cafeEveningGlow = lamp;
       this.game.canvas.dataset.lifeCafeEvening = "open";
     }
+    private badmintonPartner?: Phaser.GameObjects.Image;
+    private badmintonTarget?: Phaser.GameObjects.Graphics;
+    private badmintonShuttle?: Phaser.GameObjects.Graphics;
+    private badmintonFlight?: Phaser.Tweens.Tween;
+    private badmintonMark?: Point;
+    private badmintonArrived = false;
+    isLifeBadmintonShuttleReady() {
+      return this.badmintonReady() && this.badmintonArrived;
+    }
+    private badmintonReady() {
+      return (
+        hooks.lifeBadmintonPreview === true &&
+        hooks.isolatedWalk === true &&
+        hooks.experience === "beijing" &&
+        this.world?.id === lifeBadmintonCourt.world &&
+        this.layered &&
+        this.scene.isActive()
+      );
+    }
+    getLifeBadmintonPresence(): LifeBadmintonPresence | undefined {
+      const npc = this.badmintonPartner;
+      const partner = this.entity(lifeBadmintonCourt.npc);
+      if (
+        !this.badmintonReady() ||
+        hooks.paused() ||
+        document.hidden ||
+        !npc?.active ||
+        !npc.visible ||
+        !partner
+      )
+        return;
+      return {
+        mode: "life",
+        destination: "china",
+        world: lifeBadmintonCourt.world,
+        preview: true,
+        layered: true,
+        active: true,
+        visible: true,
+        player: { ...this.point },
+        navigating:
+          !!this.target ||
+          this.path.length > 0 ||
+          Object.values(this.controls ?? {}).some((key) => key.isDown),
+        target: { id: partner.id, x: partner.x, y: partner.y, visible: true },
+      };
+    }
+    private clearLifeBadmintonRally() {
+      this.badmintonFlight?.remove();
+      this.badmintonFlight = undefined;
+      this.badmintonShuttle?.destroy();
+      this.badmintonShuttle = undefined;
+      this.badmintonTarget?.destroy();
+      this.badmintonTarget = undefined;
+      this.badmintonMark = undefined;
+      this.badmintonArrived = false;
+      const data = this.game.canvas.dataset;
+      delete data.lifeBadmintonRally;
+      delete data.lifeBadmintonTarget;
+      delete data.lifeBadmintonShuttle;
+    }
+    showLifeBadmintonRally(
+      rally?: { index: number; side: "left" | "right" },
+      returnedFrom?: Point,
+    ) {
+      this.clearLifeBadmintonRally();
+      if (!this.badmintonReady() || (!rally && !returnedFrom)) return;
+      const data = this.game.canvas.dataset;
+      const source = this.project(lifeBadmintonCourt.partner);
+      const mark = rally ? lifeBadmintonCourt.receive[rally.side] : undefined;
+      const end = mark ? this.project(mark) : undefined;
+      if (rally && end && mark) {
+        this.badmintonMark = mark;
+        this.refreshLabel();
+        this.badmintonTarget = paintBeihaiBadmintonTarget(this, rally.side);
+        data.lifeBadmintonTarget = `${end.x},${end.y}`;
+        data.lifeBadmintonRally = String(rally.index + 1);
+      }
+      const shuttle = this.add.graphics().setDepth(3005);
+      shuttle.fillStyle(0xfff6d5).fillCircle(0, 0, 3);
+      shuttle
+        .lineStyle(1.4, 0xffe69f)
+        .strokeLineShape(new Phaser.Geom.Line(-2, -3, -7, -7));
+      this.badmintonShuttle = shuttle;
+      const land = () => {
+        if (end) {
+          shuttle.setPosition(end.x, end.y - 15);
+          this.badmintonArrived = true;
+          data.lifeBadmintonShuttle = "ready";
+        } else {
+          shuttle.destroy();
+          this.badmintonShuttle = undefined;
+          delete data.lifeBadmintonShuttle;
+        }
+      };
+      if (hooks.get().settings.reducedMotion) {
+        land();
+        return;
+      }
+      const flight = (from: Point, to: Point, done: () => void) => {
+        const t = { progress: 0 };
+        data.lifeBadmintonShuttle = "in-flight";
+        shuttle.setPosition(from.x, from.y - 18);
+        this.badmintonFlight = this.tweens.add({
+          targets: t,
+          progress: 1,
+          duration: 380,
+          onUpdate: () => {
+            const a = t.progress;
+            shuttle.setPosition(
+              from.x + (to.x - from.x) * a,
+              from.y + (to.y - from.y) * a - 16 - Math.sin(Math.PI * a) * 38,
+            );
+          },
+          onComplete: () => {
+            this.badmintonFlight = undefined;
+            done();
+          },
+        });
+      };
+      const serve = () => (end ? flight(source, end, land) : land());
+      if (returnedFrom) flight(this.project(returnedFrom), source, serve);
+      else serve();
+    }
     getLifeCafeScene(id: LifeCafeTarget) {
       if (hooks.lifeCafePreview)
         return this.getLifeRefreshmentScene(lifeCafe.world, id);
@@ -3601,6 +3739,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.lifeCafeTableBadge;
       delete this.game.canvas.dataset.lifeBistroTrayBadge;
       delete this.game.canvas.dataset.lifeBistroTableBadge;
+      this.clearLifeBadmintonRally();
+      this.badmintonPartner = undefined;
+      delete this.game.canvas.dataset.lifeBadmintonPartnerBadge;
       this.refreshmentFixtures.clear();
       this.cafeEveningGlow?.destroy();
       this.cafeEveningGlow = undefined;
@@ -3877,7 +4018,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                                           hooks.lifeBistroPreview,
                                       )
                                     : beihai
-                                      ? beihaiPark(map)
+                                      ? hooks.lifeBadmintonPreview &&
+                                        hooks.isolatedWalk &&
+                                        hooks.experience === "beijing"
+                                        ? beihaiBadmintonCourt(beihaiPark(map))
+                                        : beihaiPark(map)
                                       : courtyard
                                         ? tutorialCourtyard(map)
                                         : polish
@@ -4137,8 +4282,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         else if (londonCafe) paintLondonCafe(this, this.world, cartoonCafe);
         else if (londonTube) paintLondonTube(this, this.world);
         else if (hutong) paintHutongLane(this, this.world);
-        else if (beihai) paintBeihaiPark(this, this.world);
-        else if (courtyard) paintTutorialCourtyard(this, this.world);
+        else if (beihai) {
+          paintBeihaiPark(this, this.world);
+          if (
+            this.world.entities.some(({ id }) => id === lifeBadmintonCourt.net)
+          )
+            paintBeihaiBadmintonCourt(this, this.world);
+        } else if (courtyard) paintTutorialCourtyard(this, this.world);
         else if (restaurant)
           paintRestaurantInterior(this, this.world, premiumRestaurant);
         else paintLayeredMarket(this, this.world, polish, cartoonMarket);
@@ -4205,7 +4355,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const seenInteractions = new Set(hooks.get().interactions);
       for (const entity of (factoryVisualWorld ?? this.world).entities) {
         if (
-          (beihai && entity.id === "large-lake") ||
+          (beihai &&
+            (entity.id === "large-lake" ||
+              entity.id === lifeBadmintonCourt.net)) ||
           (courtyard && entity.id === "pond")
         )
           continue;
@@ -4978,6 +5130,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             },
           };
           hitTargets.push(hit);
+          if (beihai && entity.id === lifeBadmintonCourt.npc) {
+            this.badmintonPartner = sprite;
+            this.game.canvas.dataset.lifeBadmintonPartnerBadge = `${hit.badge.x},${hit.badge.y}`;
+          }
           if (hooks.lifeBistroPreview) {
             const badge = `${hit.badge.x},${hit.badge.y}`;
             if (entity.id === lifeBistro.door)
@@ -5301,6 +5457,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           : undefined;
       resize?.observe(parent);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        this.clearLifeBadmintonRally();
         this.cancelPilotTap();
         if (this.publishedHours) hooks.lifePlaceHours?.(undefined);
         this.placeSigns.clear();
@@ -5427,7 +5584,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         // A Life HUD can change height during a scene transition. Phaser's
         // cached bounds can still reference the previous scroll position on
         // the first click or tap. Resolve the native event against today's box.
-        const event = ambientPreview ? pointer.event : undefined;
+        const event =
+          ambientPreview || this.badmintonReady() ? pointer.event : undefined;
         const client =
           event && "changedTouches" in event
             ? Array.from(event.changedTouches).find(
@@ -5446,6 +5604,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 ((client.clientY - rect.top) / rect.height) * cam.height,
               )
             : cam.getWorldPoint(pointer.x, pointer.y);
+        const mark = this.badmintonMark;
+        if (mark && distance(this.project(mark), screen) < 13) {
+          this.cancelPilotTap();
+          go(this.project(mark));
+          return;
+        }
         const target = worldHit(
           screen,
           this.inputTargets(hitTargets),
@@ -5794,7 +5958,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.questHalo.fillRect(anchor.x + 8.1, anchor.y - 7.1, 1.8, 1.5);
     }
     private refreshLabel() {
-      if (this.sitting || this.physicalSitting) {
+      if (this.sitting || this.physicalSitting || this.badmintonMark) {
         this.labelBox.setVisible(false);
         this.labelText.setVisible(false);
         return;
@@ -6290,6 +6454,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                         this.beihaiWalker.pose.at,
                         beihaiWeekend.arrival,
                       ) < 1e-6) ||
+                    (this.world.id === lifeBadmintonCourt.world &&
+                      this.target === lifeBadmintonCourt.npc) ||
                     (this.world.id === lifeBistro.world &&
                       this.target === lifeBistro.table) ||
                     this.world.id === lifeHome.world ||
@@ -6532,6 +6698,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       scene?.setRainCardVisible(visible) ?? false,
     getRainCardPresence: () => scene?.getRainCardPresence(),
     getBeihaiPresence: () => scene?.getBeihaiPresence(),
+    getLifeBadmintonPresence: () => scene?.getLifeBadmintonPresence(),
+    isLifeBadmintonShuttleReady: () =>
+      scene?.isLifeBadmintonShuttleReady() ?? false,
+    showLifeBadmintonRally: (
+      rally?: { index: number; side: "left" | "right" },
+      returnedFrom?: Point,
+    ) => scene?.showLifeBadmintonRally(rally, returnedFrom),
     setBeihaiWalking: (active: boolean) => scene?.setBeihaiWalking(active),
     setLifeWeather: (next: LifeWeather | undefined) => {
       if (!ambientPreview || next?.episode === weather?.episode) return;

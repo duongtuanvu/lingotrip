@@ -102,6 +102,16 @@ import { openLifeWalk, persistLifeWalk } from "./life-walk-save.ts";
 import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
 import { lifeBistro } from "../../../packages/core/life-bistro-world.ts";
 import { LifeBistroPanel, LifeCafePanel } from "./LifeCafePanel.tsx";
+import { LifeBadmintonPanel } from "./LifeBadmintonPanel.tsx";
+import { lifeBadmintonCourt } from "./life-beihai-badminton-court.ts";
+import {
+  isLifeBadmintonOpen,
+  lifeBadmintonReturnSide,
+  returnLifeBadminton,
+  restLifeBadminton,
+  startLifeBadminton,
+  type LifeBadmintonSession,
+} from "./life-beihai-badminton.ts";
 import {
   loadLifeBistroVisit,
   writeLifeBistroVisit,
@@ -1023,6 +1033,32 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
 
   const [error, setError] = useState("");
   const [walletRevision, setWalletRevision] = useState(0);
+  const badmintonPreview =
+    previewClock &&
+    destination === "china" &&
+    new URLSearchParams(window.location.search).get("life-badminton") ===
+      "preview";
+  const [badmintonPanel, setBadmintonPanel] = useState<{
+    open: boolean;
+    session?: LifeBadmintonSession;
+  }>();
+  const [badmintonCanReturn, setBadmintonCanReturn] = useState(false);
+  const badmintonAction = useRef<
+    | ((
+        action: "start" | "return" | "rest" | "close",
+        expected?: LifeBadmintonSession,
+      ) => void)
+    | undefined
+  >(undefined);
+  const badmintonAtMark = useRef<(() => boolean) | undefined>(undefined);
+  useEffect(() => {
+    if (badmintonPanel?.session?.phase !== "playing") return;
+    const update = () =>
+      setBadmintonCanReturn(badmintonAtMark.current?.() === true);
+    update();
+    const timer = window.setInterval(update, 120);
+    return () => window.clearInterval(timer);
+  }, [badmintonPanel?.session]);
   const [beihaiPanel, setBeihaiPanel] = useState<{
     at: typeof beihaiWeekend.npc | typeof beihaiWeekend.lookout;
     view: LifeBeihaiWeekendView;
@@ -1361,6 +1397,95 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       destination: "china",
       world: lifeHome.world,
     } as const;
+    let badmintonSession: LifeBadmintonSession | undefined;
+    let badmintonOpen = false;
+    const badmintonClock = () => {
+      const saved = loadLifeClock(
+        { destination, world: lifeBadmintonCourt.world },
+        storage,
+      );
+      return saved.state === "saved" ? saved.clock : undefined;
+    };
+    function refreshBadmintonPanel() {
+      if (active && badmintonOpen)
+        setBadmintonPanel({
+          open: isLifeBadmintonOpen(badmintonClock()),
+          session: badmintonSession,
+        });
+    }
+    function closeBadminton() {
+      if (!badmintonOpen) return;
+      badmintonOpen = false;
+      badmintonSession = undefined;
+      currentGame?.showLifeBadmintonRally();
+      if (active) {
+        setBadmintonCanReturn(false);
+        setBadmintonPanel(undefined);
+      }
+    }
+    function readBadmintonPresence() {
+      if (
+        !active ||
+        !badmintonPreview ||
+        walk.readOnly ||
+        trainingLock.current ||
+        current.world !== lifeBadmintonCourt.world ||
+        document.hidden
+      )
+        return;
+      return currentGame?.getLifeBadmintonPresence();
+    }
+    badmintonAtMark.current = () => {
+      const visible = readBadmintonPresence();
+      if (
+        !visible ||
+        visible.navigating ||
+        !currentGame?.isLifeBadmintonShuttleReady() ||
+        badmintonSession?.phase !== "playing" ||
+        !badmintonSession.side
+      )
+        return false;
+      return lifeBadmintonReturnSide(visible.player) === badmintonSession.side;
+    };
+    badmintonAction.current = (action, expected) => {
+      if (!active || !badmintonOpen || expected !== badmintonSession) return;
+      if (action === "close") {
+        closeBadminton();
+        return;
+      }
+      if (action === "rest" && badmintonSession) {
+        badmintonSession = restLifeBadminton(badmintonSession);
+        currentGame?.showLifeBadmintonRally();
+      } else if (action === "start" && !badmintonSession) {
+        badmintonSession = startLifeBadminton(
+          badmintonClock(),
+          readBadmintonPresence(),
+        );
+        if (badmintonSession?.side)
+          currentGame?.showLifeBadmintonRally({
+            index: badmintonSession.rallyIndex,
+            side: badmintonSession.side,
+          });
+      } else if (action === "return" && badmintonSession) {
+        if (!currentGame?.isLifeBadmintonShuttleReady()) return;
+        const live = readBadmintonPresence();
+        const next = returnLifeBadminton(
+          badmintonSession,
+          badmintonSession.rallyIndex,
+          live,
+        );
+        if (next === badmintonSession) return;
+        setBadmintonCanReturn(false);
+        badmintonSession = next;
+        currentGame?.showLifeBadmintonRally(
+          next.phase === "playing" && next.side
+            ? { index: next.rallyIndex, side: next.side }
+            : undefined,
+          next.outcome === "returned" ? live?.player : undefined,
+        );
+      }
+      refreshBadmintonPanel();
+    };
     let cafeEpoch = 0,
       cafePending = false;
     let cafeAt: LifeCafeTarget | undefined,
@@ -3496,6 +3621,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                 }
               : undefined,
           lifeBeihaiReady: refreshBeihai,
+          lifeBadmintonPreview: badmintonPreview && !walk.readOnly,
           lifeRainCardReady: (ready) => {
             if (!active) return;
             if (ready) queueRainCard({ kind: "prepare" });
@@ -3614,6 +3740,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             closeFood(true);
             closeCafe();
             closeBistro();
+            closeBadminton();
             closeMeal();
             closeWardrobe();
             closeCare();
@@ -3651,6 +3778,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           },
           open: (entity) => {
             if (!active) return;
+            if (
+              badmintonPreview &&
+              !walk.readOnly &&
+              current.world === lifeBadmintonCourt.world &&
+              entity.id === lifeBadmintonCourt.npc
+            ) {
+              closeBeihaiPanel.current?.();
+              badmintonOpen = true;
+              refreshBadmintonPanel();
+              return;
+            }
+            if (badmintonOpen) closeBadminton();
             if (
               bistroRoomPreview &&
               !walk.readOnly &&
@@ -4147,6 +4286,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           ambientUpdate.current = () => {
             const clock = readAmbientClock();
             refreshBeihai();
+            refreshBadmintonPanel();
             refreshTransit();
             refreshUrgent();
             const localWeather =
@@ -4196,6 +4336,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       });
     return () => {
       active = false;
+      badmintonAction.current = undefined;
+      badmintonAtMark.current = undefined;
       foodAction.current = undefined;
       homeMealAction.current = undefined;
       wardrobeAction.current = undefined;
@@ -4246,6 +4388,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     companionPreview,
     cafeRoomPreview,
     bistroRoomPreview,
+    badmintonPreview,
     cafeEveningPreview,
     splitPreview,
   ]);
@@ -4699,6 +4842,24 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             />
           )}
         </div>
+      )}
+      {zone === lifeBadmintonCourt.world && badmintonPanel && (
+        <LifeBadmintonPanel
+          {...badmintonPanel}
+          canReturn={badmintonCanReturn}
+          onStart={() =>
+            badmintonAction.current?.("start", badmintonPanel.session)
+          }
+          onReturn={() =>
+            badmintonAction.current?.("return", badmintonPanel.session)
+          }
+          onRest={() =>
+            badmintonAction.current?.("rest", badmintonPanel.session)
+          }
+          onClose={() =>
+            badmintonAction.current?.("close", badmintonPanel.session)
+          }
+        />
       )}
       {zone === beihaiWeekend.world && beihaiPanel && (
         <div ref={beihaiPanelRef} tabIndex={-1}>
