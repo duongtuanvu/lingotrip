@@ -86,6 +86,12 @@ import {
   type RestaurantWorkSpot,
 } from "../../../packages/core/life-restaurant-work.ts";
 import { LifeRestaurantWorkPanel } from "./LifeRestaurantWorkPanel.tsx";
+import { LifeStudentClassroomPanel } from "./LifeStudentClassroomPanel.tsx";
+import { readStudentClassroom } from "./life-student-classroom-storage.ts";
+import {
+  studentClassroomTargets,
+  type StudentClassroomAction,
+} from "../../../packages/core/life-student-classroom.ts";
 import { LifeStudentOrientation } from "./LifeStudentOrientation.tsx";
 import {
   studentOrientationTargets,
@@ -272,10 +278,12 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     at: OfficeShiftAction["at"];
     revision: number;
   }>();
-  const [studentPanel, setStudentPanel] = useState<{
-    at: StudentOrientationAction["entity"];
-    revision: number;
-  }>();
+  const [studentPanel, setStudentPanel] = useState<
+    (
+      | { kind: "orientation"; at: StudentOrientationAction["entity"] }
+      | { kind: "classroom"; at: StudentClassroomAction["at"] }
+    ) & { revision: number }
+  >();
   const [restaurantWorkPanel, setRestaurantWorkPanel] = useState<{
     at: RestaurantWorkSpot;
     revision: number;
@@ -623,8 +631,24 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                 entity.id === studentOrientationTargets.materials)
             ) {
               const at = entity.id;
+              const followUp = readStudentClassroom(
+                {
+                  mode: "life",
+                  destination,
+                  world: current.world,
+                  role: c.role,
+                },
+                storage,
+              );
+              const classroom =
+                followUp.state === "ready" &&
+                followUp.stage !== "available" &&
+                (at === studentClassroomTargets.guide ||
+                  at === studentClassroomTargets.notice)
+                  ? ({ kind: "classroom", at } as const)
+                  : ({ kind: "orientation", at } as const);
               setStudentPanel((previous) => ({
-                at,
+                ...classroom,
                 revision: (previous?.revision ?? 0) + 1,
               }));
               return;
@@ -918,12 +942,30 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           close={() => setOfficePanel(undefined)}
         />
       )}
-      {studentPanel && (
+      {studentPanel?.kind === "classroom" && (
+        <LifeStudentClassroomPanel
+          key={studentPanel.revision}
+          at={studentPanel.at}
+          scope={{ mode: "life", destination, world: zone, role: c.role }}
+          storage={storage}
+          onProgressChanged={refreshCareer}
+          close={() => setStudentPanel(undefined)}
+        />
+      )}
+      {studentPanel?.kind === "orientation" && (
         <LifeStudentOrientation
           key={studentPanel.revision}
           at={studentPanel.at}
           context={{ destination, world: zone, role: c.role }}
           storage={storage}
+          onProgressChanged={refreshCareer}
+          onClassroom={() =>
+            setStudentPanel({
+              kind: "classroom",
+              at: studentClassroomTargets.guide,
+              revision: studentPanel.revision + 1,
+            })
+          }
           close={() => setStudentPanel(undefined)}
         />
       )}

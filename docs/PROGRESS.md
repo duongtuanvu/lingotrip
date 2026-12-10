@@ -216,3 +216,7 @@ I01–I12 và J01–J11 đã được lập kế hoạch, chưa triển khai/ki�
 ## Nhật ký văn phòng và nhà máy
 
 H17-B02 bổ sung bước tiếp theo và kết quả từ bản lưu thật của H14-B02/H15, cập nhật ngay khi hoàn thành. Xem [bằng chứng](phases/h17/OFFICE_FACTORY_JOURNAL.md) và [phần còn thiếu của bảy tuyến](phases/h/CAREER_COVERAGE.md). Phase H chưa nghiệm thu.
+
+## Nhiệm vụ đổi phòng học
+
+H18 dùng cùng chị Lan và biển thông báo của H13. Người học phân biệt nhóm và phòng cũ/mới, báo đúng bằng tiếng Trung, có thử lại và bản lưu riêng. [Phạm vi và kiểm thử](phases/h18/STUDENT_CLASSROOM.md).
