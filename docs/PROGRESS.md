@@ -276,3 +276,7 @@ Hai NPC lấy trạng thái và ca kế tiếp từ đồng hồ/lịch Life đa
 ## I02-B02: Hai lịch NPC xuất hiện trong bản thử
 
 Văn phòng và phòng kiểm tra nhãn hiển thị việc đang làm, nghỉ trưa và ca kế tiếp. I02 đạt phạm vi thử nghiệm hai NPC; không coi là đã cho NPC di chuyển. [Bằng chứng](phases/i02/NPC_SCHEDULE_PREVIEW.md).
+
+## I03-B01: Bộ đường đi dùng chung
+
+Tách lõi đường đi, giữ hành vi RPG06 chợ Travel; bộ đi một chiều có dừng khi bị chắn. [Phạm vi](phases/i03/NPC_PATH_CORE.md).

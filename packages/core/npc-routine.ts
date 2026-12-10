@@ -1,4 +1,5 @@
-import { canStand, distance, route, type Point, type World } from "./world.ts";
+import { canStand, type Point, type World } from "./world.ts";
+import { track, follow } from "./npc-path.ts";
 
 const helpDurationMs = 3200;
 
@@ -11,44 +12,6 @@ type Routine = Readonly<{
   restMs: number;
   tilesPerSecond: number;
 }>;
-
-type Track = Readonly<{ points: readonly Point[]; length: number; ms: number }>;
-
-function track(
-  world: World,
-  from: Point,
-  to: Point,
-  speed: number,
-): Track | undefined {
-  const points = [from, ...route(world, from, to)];
-  if (
-    distance(points.at(-1)!, to) > 0.05 ||
-    points.some((point) => !canStand(world, point))
-  )
-    return;
-  let length = 0;
-  for (let i = 1; i < points.length; i++)
-    length += distance(points[i - 1], points[i]);
-  return length > 0.05
-    ? { points, length, ms: (1000 * length) / speed }
-    : undefined;
-}
-
-function follow(path: Track, ms: number): Point {
-  let remaining = Math.max(0, Math.min(1, ms / path.ms)) * path.length;
-  for (let i = 1; i < path.points.length; i++) {
-    const start = path.points[i - 1],
-      end = path.points[i],
-      length = distance(start, end);
-    if (remaining <= length && length > 0)
-      return {
-        x: start.x + ((end.x - start.x) * remaining) / length,
-        y: start.y + ((end.y - start.y) * remaining) / length,
-      };
-    remaining -= length;
-  }
-  return { ...path.points.at(-1)! };
-}
 
 /** The map owns this actor clock. It never reads wall time or generates dialogue. */
 export function npcRoutine(
