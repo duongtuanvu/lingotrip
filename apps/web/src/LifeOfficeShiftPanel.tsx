@@ -40,12 +40,14 @@ export function LifeOfficeShiftPanel({
   feedback,
   onAction,
   onClose,
+  onConflict,
 }: {
   at: typeof officeShiftTargets.board | typeof officeShiftTargets.coworker;
   stage: OfficeShiftStage;
   feedback?: string;
   onAction: (action: OfficeShiftAction) => void;
   onClose: () => void;
+  onConflict: () => void;
 }) {
   const isBoard = at === officeShiftTargets.board;
   const title = isBoard ? "Bảng lịch phòng họp" : "Lý Mai";
@@ -167,6 +169,9 @@ export function LifeOfficeShiftPanel({
           <p>
             <PhraseLines phrase={officeShiftCompletion} />
           </p>
+          <button type="button" onClick={onConflict}>
+            Xử lý trùng lịch phòng họp
+          </button>
         </>
       ) : (
         <p>Bạn hãy đến bảng lịch để đặt một phòng họp còn trống lúc 16:00.</p>

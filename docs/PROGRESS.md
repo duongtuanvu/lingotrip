@@ -220,3 +220,7 @@ H17-B02 bổ sung bước tiếp theo và kết quả từ bản lưu thật c�
 ## Nhiệm vụ đổi phòng học
 
 H18 dùng cùng chị Lan và biển thông báo của H13. Người học phân biệt nhóm và phòng cũ/mới, báo đúng bằng tiếng Trung, có thử lại và bản lưu riêng. [Phạm vi và kiểm thử](phases/h18/STUDENT_CLASSROOM.md).
+
+## Xử lý trùng lịch phòng họp
+
+H20 mở sau H14, cho phép đổi phòng hoặc đổi giờ với hai kết quả riêng. Phải báo đúng lựa chọn bằng tiếng Trung mới ghi hoàn thành. [Phạm vi và kiểm thử](phases/h20/OFFICE_CONFLICT.md).

@@ -98,6 +98,8 @@ import {
   type StudentOrientationAction,
 } from "../../../packages/core/life-student-orientation.ts";
 import { LifeCareerJournal } from "./LifeCareerJournal.tsx";
+import { LifeOfficeConflictPanel } from "./LifeOfficeConflictPanel.tsx";
+import { readOfficeConflict } from "./life-office-conflict-storage.ts";
 import { LifeOfficeShift } from "./LifeOfficeShift.tsx";
 import { LifeFactoryQuality } from "./LifeFactoryQuality.tsx";
 import {
@@ -275,6 +277,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     revision: number;
   }>();
   const [officePanel, setOfficePanel] = useState<{
+    kind: "shift" | "conflict";
     at: OfficeShiftAction["at"];
     revision: number;
   }>();
@@ -616,7 +619,21 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                 entity.id === officeShiftTargets.board)
             ) {
               const at = entity.id;
+              const followUp = readOfficeConflict(
+                {
+                  mode: "life",
+                  destination,
+                  world: current.world,
+                  role: c.role,
+                },
+                storage,
+              );
               setOfficePanel((previous) => ({
+                kind:
+                  followUp.state === "ready" &&
+                  followUp.progress.stage !== "available"
+                    ? "conflict"
+                    : "shift",
                 at,
                 revision: (previous?.revision ?? 0) + 1,
               }));
@@ -932,13 +949,30 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           close={() => setFactoryPanel(undefined)}
         />
       )}
-      {officePanel && (
+      {officePanel?.kind === "conflict" && (
+        <LifeOfficeConflictPanel
+          key={officePanel.revision}
+          at={officePanel.at}
+          scope={{ mode: "life", destination, world: zone, role: c.role }}
+          storage={storage}
+          onProgressChanged={refreshCareer}
+          close={() => setOfficePanel(undefined)}
+        />
+      )}
+      {officePanel?.kind === "shift" && (
         <LifeOfficeShift
           key={officePanel.revision}
           at={officePanel.at}
           scope={{ mode: "life", destination, world: zone, role: c.role }}
           storage={storage}
           onProgressChanged={refreshCareer}
+          onConflict={() =>
+            setOfficePanel({
+              ...officePanel,
+              kind: "conflict",
+              revision: officePanel.revision + 1,
+            })
+          }
           close={() => setOfficePanel(undefined)}
         />
       )}
