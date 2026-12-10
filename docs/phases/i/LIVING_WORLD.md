@@ -1,6 +1,6 @@
 # Phase I — Living World & NPC Simulation
 
-Trạng thái: IN_PROGRESS. [I01 đạt kỹ thuật trong bản thử](../i01/PREVIEW_ACCEPTANCE.md); I02 hiển thị lịch hai NPC; I03 đạt kỹ thuật trên tuyến nhà máy ↔ Đông Thành trong bản thử; I04 đạt kỹ thuật ba nghề; I05 đạt kỹ thuật một cảnh sân bay; I06 đạt kỹ thuật tại các nơi mẫu; chuyển I07. Không phải nghiệm thu production. Checklist điều phối ở [ROADMAP](../../ROADMAP.md#phase-i-checklist-batch), điểm nối ở [NEXT_ACTION](../../NEXT_ACTION.md). Không ghi đã hoàn thành chỉ vì từng có demo Lab/RPG hoặc có nhiều nhiệm vụ H. Hoàn tất phạm vi H đã cam kết trước I01; công việc I/J độc lập có thể chuẩn bị thiết kế, không mở runtime sai thứ tự.
+Trạng thái: IN_PROGRESS. [I01 đạt kỹ thuật trong bản thử](../i01/PREVIEW_ACCEPTANCE.md); I02 hiển thị lịch hai NPC; I03 đạt kỹ thuật trên tuyến nhà máy ↔ Đông Thành trong bản thử; I04 đạt kỹ thuật ba nghề; I05 đạt kỹ thuật một cảnh sân bay; I06 đạt kỹ thuật tại các nơi mẫu; I07 đạt kỹ thuật với Tôn Mỹ; chuyển I08. Không phải nghiệm thu production. Checklist điều phối ở [ROADMAP](../../ROADMAP.md#phase-i-checklist-batch), điểm nối ở [NEXT_ACTION](../../NEXT_ACTION.md). Không ghi đã hoàn thành chỉ vì từng có demo Lab/RPG hoặc có nhiều nhiệm vụ H. Hoàn tất phạm vi H đã cam kết trước I01; công việc I/J độc lập có thể chuẩn bị thiết kế, không mở runtime sai thứ tự.
 
 ## Mục tiêu và nền tảng
 
@@ -42,6 +42,8 @@ Hội thoại NPC–NPC và player–NPC có nhiều lượt, đúng thời đi�
 Cửa hàng, nhà hàng, công ty, ga và nơi công cộng có giờ phù hợp, biển mở/đóng, NPC đổi ca; báo giờ kế tiếp và phương án thay thế. Không nhốt player trong phòng hay khóa cốt truyện. Kiểm thử đến trước/sau giờ mở cửa, còn khách lúc đóng, save/reload và đường ra.
 
 ## I07 — Quan hệ xã hội
+
+Đã xác minh [ký ức gặp lại Tôn Mỹ](../i07/MARKET_ACQUAINTANCE_NOTE.md) và [lựa chọn giúp đỡ hoặc từ chối](../i07/MARKET_TAPE_FAVOR.md) trong bản thử. Không phải nghiệm thu mọi NPC.
 
 Bạn bè, đồng nghiệp, người quen: ký ức theo hành động đã xác minh, tin cậy/mức thân thiết đơn giản, lựa chọn giúp đỡ/từ chối và phản hồi hai chiều. Không cộng quan hệ chỉ vì spam chào hỏi; không áp nhiều chỉ số sinh tồn. Giữ quyền lựa chọn, không ép hẹn hò. Kiểm thử quan hệ đổi theo việc thực và NPC nhớ sau nhiều ngày.
 

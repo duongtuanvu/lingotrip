@@ -1,3 +1,4 @@
+import { LifeMarketFavor } from "./LifeMarketFavor.tsx";
 import { LifeMarketAcquaintance } from "./LifeMarketAcquaintance.tsx";
 import { useRef, useState } from "react";
 import { LifeLogisticsExceptionPanel } from "./LifeLogisticsExceptionPanel.tsx";
@@ -31,6 +32,7 @@ export function LifeLogisticsPanel({
   onWage,
   onDestination,
   memoryPreview = false,
+  favorNear,
 }: {
   at: LogisticsSpot;
   scope: LogisticsContext;
@@ -40,6 +42,7 @@ export function LifeLogisticsPanel({
   onWage: () => void;
   onDestination?: () => void;
   memoryPreview?: boolean;
+  favorNear?: () => boolean;
 }) {
   const [shift, setShift] = useState(() => inspectLogistics(scope, storage));
   const [notice, setNotice] = useState("");
@@ -337,6 +340,14 @@ export function LifeLogisticsPanel({
     >
       {memoryPreview && at === logisticsTargets.npc && (
         <LifeMarketAcquaintance scope={scope} storage={storage} />
+      )}
+      {memoryPreview && favorNear && (
+        <LifeMarketFavor
+          scope={scope}
+          at={at}
+          near={favorNear}
+          storage={storage}
+        />
       )}
       <strong>
         {at === logisticsTargets.station

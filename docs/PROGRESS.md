@@ -356,3 +356,7 @@ Tôn Mỹ có thể nhận lại người đã hoàn thành bàn giao hợp lệ
 ## I07-B02: Lời nhắn không lặp của Tôn Mỹ
 
 Lời chào người quen dựa trên lần bàn giao đã có trả công, xuất hiện từ ngày sau. Đọc một lần rồi tải lại vẫn không lặp; 6 Chromium desktop/375px mô phỏng đạt. [Chi tiết](phases/i07/MARKET_ACQUAINTANCE_NOTE.md). Tiếp lựa chọn hỗ trợ thực tế.
+
+## I07-B03: Giúp Tôn Mỹ hoặc từ chối
+
+Đường đi, nhận đồ và bàn giao thật, trạng thái đang mang qua reload; từ chối không mất quyền chơi. 6 Node và 10 Chromium desktop/375px mô phỏng đạt. I07 đạt kỹ thuật trong bản thử Tôn Mỹ. [Chi tiết](phases/i07/MARKET_TAPE_FAVOR.md). Tiếp I08.
