@@ -248,6 +248,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J08-B02: liên lạc tự chọn với người thân hoặc bạn tại căn hộ, không thu dữ liệu liên hệ thật. [Hồ sơ](phases/j08/HOME_CHECKIN.md).
   - [x] J08-B03: giúp Lý Mai ở văn phòng qua tủ hồ sơ thật; từ chối không phạt và ghi nhớ sau tải lại. [Hồ sơ](phases/j08/OFFICE_FRIENDSHIP.md).
 - [ ] J09: lương theo kỳ, chi phí định kỳ, tiết kiệm/gửi tiền mô phỏng; chống giao dịch lặp.
-  - [ ] J09-B01: tiết kiệm tự nguyện theo tuần và trả lại ví, bảo toàn số tiền và giữ lương/thuê nhà cũ.
+  - [x] J09-B01: tiết kiệm tự nguyện theo tuần và trả lại ví, bảo toàn số tiền và giữ lương/thuê nhà cũ. [Hồ sơ](phases/j09/WEEKLY_SAVINGS.md).
+  - [ ] J09-B02: nhắc đến hạn và xác nhận gia hạn thuê căn hộ, giữ kỳ cũ và không tự thu.
 - [ ] J10: cốt truyện nhiều nhánh và mục tiêu cuộc đời dựa vào profile, không cố định nghề.
 - [ ] J11: nghiệm thu hành trình Life nhiều ngày/tuần, ít nhất hai vai trò, ngày nghỉ và save/offline.
