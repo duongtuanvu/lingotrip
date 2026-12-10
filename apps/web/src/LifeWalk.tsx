@@ -716,6 +716,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const host = useRef<HTMLDivElement>(null);
   const previewEpoch = useRef(0);
   const diningStage = useRef<HTMLElement>(null);
+  const bistroRoomPreview =
+    destination === "china" &&
+    new URLSearchParams(window.location.search).get("life-bistro") ===
+      "preview";
   const cafeRoomPreview =
     destination === "china" &&
     new URLSearchParams(window.location.search).get("life-cafe") === "preview";
@@ -3280,6 +3284,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           experience,
           isolatedWalk: true,
           lifeCafePreview: cafeRoomPreview && !walk.readOnly,
+          lifeBistroPreview: bistroRoomPreview && !walk.readOnly,
           lifeRestaurantDiningPreview: diningPreview && !walk.readOnly,
           lifeCompanionPoseChanged: splitPreview ? refreshItemized : undefined,
           isLifeRestaurantCompanionDue:
@@ -4058,6 +4063,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     diningPreview,
     companionPreview,
     cafeRoomPreview,
+    bistroRoomPreview,
     cafeEveningPreview,
     splitPreview,
   ]);

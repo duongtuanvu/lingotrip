@@ -1,3 +1,5 @@
+import { lifeBistro } from "../../../packages/core/life-bistro-world.ts";
+import { lifeBistroInterior } from "./life-bistro-interior.ts";
 import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
 import { lifeCafeInterior } from "./life-cafe-interior.ts";
 import { hutongLane, usesLayeredHutong } from "./hutong-lane.ts";
@@ -48,12 +50,23 @@ function readPoint(
   const cafePreview =
     destination === "china" &&
     new URLSearchParams(search).get("life-cafe") === "preview";
-  if (world.id === lifeCafe.world) {
-    if (!cafePreview || !usesLayeredHutong(lifeCafe.street, search)) {
-      const street = lifeWorldById("china", lifeCafe.street);
+  const bistroPreview =
+    destination === "china" &&
+    new URLSearchParams(search).get("life-bistro") === "preview";
+  if (world.id === lifeCafe.world || world.id === lifeBistro.world) {
+    const cafe = world.id === lifeCafe.world;
+    const venue = cafe ? lifeCafe : lifeBistro;
+    if (
+      !(cafe ? cafePreview : bistroPreview) ||
+      !usesLayeredHutong(venue.street, search)
+    ) {
+      const street = lifeWorldById("china", venue.street);
       if (!street) return;
       const position = usesLayeredHutong(street.id, search)
-        ? recoverMarketPosition(hutongLane(street), lifeCafe.doorstep)
+        ? recoverMarketPosition(
+            hutongLane(street, cafePreview, bistroPreview),
+            venue.doorstep,
+          )
         : street.spawn;
       return { world: street.id, position };
     }
@@ -61,15 +74,21 @@ function readPoint(
     if (p.x < 0 || p.y < 0 || p.x >= world.width || p.y >= world.height) return;
     return {
       world: world.id,
-      position: recoverMarketPosition(lifeCafeInterior(world), p),
+      position: recoverMarketPosition(
+        cafe ? lifeCafeInterior(world) : lifeBistroInterior(world),
+        p,
+      ),
     };
   }
-  if (cafePreview && usesLayeredHutong(world.id, search)) {
+  if ((cafePreview || bistroPreview) && usesLayeredHutong(world.id, search)) {
     const p = row.position;
     if (p.x < 0 || p.y < 0 || p.x >= world.width || p.y >= world.height) return;
     return {
       world: world.id,
-      position: recoverMarketPosition(hutongLane(world, true), p),
+      position: recoverMarketPosition(
+        hutongLane(world, cafePreview, bistroPreview),
+        p,
+      ),
     };
   }
   if (

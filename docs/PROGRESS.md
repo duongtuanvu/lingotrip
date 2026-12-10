@@ -620,3 +620,7 @@ Chỉ áp dụng cho đúng bàn, cùng lời hẹn và hóa đơn chưa trả. 
 ## J05-B05B: Trả riêng theo món trong cảnh nhà hàng
 
 Tôn Mỹ có bát mì bò riêng và chủ động đề nghị trả riêng. Người chơi có thể từ chối hoặc xác nhận; khi đồng ý, màn hình hiện từng món và tổng hai món nhưng ví Life chỉ trừ phần người chơi đã gọi. Biên lai sau tải lại giữ nguyên. [Kiểm thử và ảnh mobile](phases/j05/ITEMIZED_DINNER_JOURNEY.md).
+
+## J05-B06A: Quán ăn tối Đông Ngõ ở Hutong
+
+Có lối vào riêng, bàn chung, quầy trà, đèn vàng và nhân viên Từ An. Đi qua cửa thật, lưu vị trí trong quán, quay ra đúng cửa; tắt cờ vẫn trở về Hutong và lưu tiếp được. [Bằng chứng](phases/j05/EAST_HUTONG_BISTRO.md). Chưa gọi món hay tính tiền trong địa điểm này.
