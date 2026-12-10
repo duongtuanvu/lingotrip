@@ -439,6 +439,13 @@ import {
   moveBeihaiWalker,
 } from "./life-beihai-weekend-motion.ts";
 
+type HomeMealStage = "prepped" | "cooked" | "served" | "eaten" | "cleaned";
+type HomeMealScene = {
+  player: Point;
+  approach?: Point;
+  navigating: boolean;
+  objects: readonly (Point & { id: string; kind: string; visible: boolean })[];
+};
 type MarketFoodScene = {
   world: World;
   player: Point;
@@ -454,6 +461,7 @@ type Hooks = {
   isolatedWalk?: boolean;
   lifeAmbientPreview?: boolean;
   lifeMarketFoodPreview?: boolean;
+  lifeHomeMealPreview?: boolean;
   lifeBeihaiReady?: () => void;
   lifeRainCardReady?: (ready: boolean) => void;
   lifeStationDeparture?: (view: LifeStationDeparture | undefined) => void;
@@ -517,6 +525,8 @@ type SceneWithHooks = Phaser.Scene & {
   refreshStationDemo: () => void;
   getMarketUrgentPoint: () => Point | undefined;
   getMarketFoodScene: (id: string) => MarketFoodScene | undefined;
+  getHomeMealScene: (id: string) => HomeMealScene | undefined;
+  renderHomeMeal: () => void;
   setMarketUrgentTag: (mode?: "active" | "ready") => void;
   getTransitPresence: () =>
     | { board: boolean; agent: boolean; layered: boolean }
@@ -684,6 +694,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     new URLSearchParams(window.location.search).get("canvas-density") !== "1";
   // Keep Phaser's normal RESIZE path on low-DPI/explicit classic screens.
   const customScale = densityEnabled && window.devicePixelRatio >= 2;
+  let homeMealStage: HomeMealStage | undefined;
   class Trip extends Phaser.Scene {
     private world!: World;
     private placeSigns = new Map<
@@ -698,6 +709,99 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private publishedHours?: LifePlaceHoursView;
     private foodSunSprites: Phaser.GameObjects.Image[] = [];
     private foodMarketReady = false;
+
+    private homeMealReady = false;
+    private homeMealObjects: {
+      entity: Entity;
+      sprite: Phaser.GameObjects.Image;
+    }[] = [];
+    private homeMealPlate?: Phaser.GameObjects.Graphics;
+
+    getHomeMealScene(id: string): HomeMealScene | undefined {
+      if (
+        !hooks.lifeHomeMealPreview ||
+        !this.homeMealReady ||
+        !this.layered ||
+        document.hidden
+      )
+        return;
+      const approach = this.world.navigation?.approaches[id];
+      return {
+        player: { ...this.point },
+        approach: approach && { ...approach },
+        objects: this.homeMealObjects.map(({ entity, sprite }) => ({
+          id: entity.id,
+          kind: entity.kind,
+          x: entity.x,
+          y: entity.y,
+          visible: sprite.active && sprite.visible,
+        })),
+        navigating:
+          !!this.target ||
+          this.path.length > 0 ||
+          Object.entries(this.controls ?? {}).some(
+            ([key, button]) =>
+              ["W", "A", "S", "D", "UP", "DOWN", "LEFT", "RIGHT"].includes(
+                key.toUpperCase(),
+              ) && button.isDown,
+          ),
+      };
+    }
+
+    renderHomeMeal() {
+      if (!this.homeMealReady) return;
+      const canvas = this.game.canvas.dataset;
+      this.homeMealPlate?.clear();
+      delete canvas.lifeHomeDish;
+      if (!homeMealStage || homeMealStage === "cleaned") return;
+      const onTable = homeMealStage === "served" || homeMealStage === "eaten";
+      const prepped = homeMealStage === "prepped";
+      const full = homeMealStage !== "eaten";
+      const projected = this.project(
+        onTable
+          ? { x: 6.67, y: 5.95 }
+          : prepped
+            ? { x: 7.03, y: 0.75 }
+            : { x: 7.66, y: 0.74 },
+      );
+      const furniture = this.project(
+        onTable ? { x: 6.9, y: 5.98 } : { x: 7.1, y: 0.73 },
+      );
+      const h = onTable ? 17 : 32;
+      const plate = (this.homeMealPlate ??= this.add.graphics());
+      plate
+        .setPosition(projected.x, projected.y - h)
+        .setDepth(furniture.y + 0.22);
+      plate.fillStyle(0x473b34, 0.28).fillEllipse(1, 3, 27, 12);
+      plate.fillStyle(0xfaf3df, 1).fillEllipse(0, 0, 27, 14);
+      plate.lineStyle(1.3, 0x528780, 1).strokeEllipse(0, 0, 24, 11);
+      if (full) {
+        plate.fillStyle(0xe7963c, 1).fillEllipse(-2, 0, 18, 8);
+        plate.fillStyle(0xf7cf60, 1).fillEllipse(-4, 0, 9, 5);
+        plate
+          .fillStyle(0xc94935, 1)
+          .fillEllipse(4, -1, 8, 5)
+          .fillEllipse(2, 2, 5, 3);
+        plate.fillStyle(0x55824d, 1).fillEllipse(-1, -2, 3, 1.5);
+      }
+      canvas.lifeHomeDish = prepped
+        ? "counter-bowl"
+        : onTable
+          ? full
+            ? "table-full"
+            : "table-empty"
+          : "kitchen-full";
+    }
+
+    private clearHomeMeal() {
+      this.homeMealReady = false;
+      this.homeMealObjects = [];
+      this.homeMealPlate?.destroy();
+      this.homeMealPlate = undefined;
+      delete this.game.canvas.dataset.lifeHomeDish;
+      delete this.game.canvas.dataset.lifeHomeKitchenBadge;
+      delete this.game.canvas.dataset.lifeHomeTableBadge;
+    }
 
     getMarketFoodScene(id: string): MarketFoodScene | undefined {
       if (
@@ -2430,6 +2534,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
 
     private layeredFraming(cam: { width: number; height: number }) {
       if (
+        hooks.lifeHomeMealPreview &&
+        this.world?.id === lifeHome.world &&
+        cam.width < 600
+      )
+        return { zoom: Math.min(cam.width / 610, cam.height / 485), leadY: 35 };
+      if (
         (this.world?.id === lifeHome.world ||
           this.world?.id === lifeOffice.world ||
           this.world?.id === lifeFactory.world) &&
@@ -2974,6 +3084,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.officeWork = undefined;
       delete this.game.canvas.dataset.lifeOfficeWorkPose;
       this.factoryNpc = undefined;
+      this.clearHomeMeal();
       this.foodSunSprites = [];
       this.foodMarketReady = false;
       delete this.game.canvas.dataset.lifeFreshEggBadge;
@@ -4227,6 +4338,17 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             },
           };
           hitTargets.push(hit);
+          if (
+            hooks.lifeHomeMealPreview &&
+            map.id === lifeHome.world &&
+            (entity.id === lifeHome.kitchen || entity.id === lifeHome.table)
+          ) {
+            this.homeMealObjects.push({ entity, sprite });
+            const badge = `${hit.badge.x},${hit.badge.y}`;
+            if (entity.id === lifeHome.kitchen)
+              this.game.canvas.dataset.lifeHomeKitchenBadge = badge;
+            else this.game.canvas.dataset.lifeHomeTableBadge = badge;
+          }
           if (builtFresh) {
             const d = this.game.canvas.dataset;
             const badge = `${hit.badge.x},${hit.badge.y}`;
@@ -4460,6 +4582,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.officeWork = undefined;
         delete this.game.canvas.dataset.lifeOfficeWorkPose;
         this.factoryNpc = undefined;
+        this.clearHomeMeal();
         this.foodSunSprites = [];
         this.foodMarketReady = false;
         delete this.game.canvas.dataset.lifeFreshEggBadge;
@@ -4678,6 +4801,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         if (e) this.interact(e.id);
       });
       this.foodMarketReady = this.world.id === "market" && this.layered;
+      this.homeMealReady =
+        !!hooks.lifeHomeMealPreview &&
+        this.world.id === lifeHome.world &&
+        this.layered;
+      this.renderHomeMeal();
       hooks.ready(this.marketLayout ? this.point : undefined);
     }
     private addScenery() {
@@ -5616,6 +5744,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     },
     getMarketUrgentPoint: () => scene?.getMarketUrgentPoint(),
     getMarketFoodScene: (id: string) => scene?.getMarketFoodScene(id),
+    getHomeMealScene: (id: string) => scene?.getHomeMealScene(id),
+    setHomeMealStage: (stage: HomeMealStage | undefined) => {
+      homeMealStage = stage;
+      scene?.renderHomeMeal();
+    },
     setMarketUrgentTag: (mode?: "active" | "ready") =>
       scene?.setMarketUrgentTag(mode),
     getTransitPresence: () => scene?.getTransitPresence(),
