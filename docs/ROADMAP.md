@@ -125,6 +125,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I04-B02: Lý Mai kiểm tra phiếu lịch họp, giữ H20. [Bằng chứng](phases/i04/OFFICE_AGENDA_WORK.md).
   - [x] I04-B03: Tôn Mỹ đóng gói và hành trình bàn giao tiếp tục hoạt động. [Bằng chứng](phases/i04/MARKET_PACKING_WORK.md).
 - [ ] I05: hội thoại NPC–NPC nhiều lượt theo ngữ cảnh, player nghe/tham gia tùy chọn.
+  - [x] I05-B01: quy tắc và nội dung hội thoại sân bay. [Chi tiết](phases/i05/AIRPORT_OVERHEARD_CORE.md).
+  - [ ] I05-B02: bong bóng theo lượt nói, khu nghe, nút tham gia và kiểm thử trình duyệt.
 - [ ] I06: giờ mở/đóng cửa, đổi ca, đường ra và phương án gặp lại.
 - [ ] I07: quan hệ xã hội và ký ức hai chiều dựa vào hành động.
 - [ ] I08: lời mời đi ăn/café/tụ tập, hẹn/đổi giờ/từ chối và gặp thật.
