@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
 import { layerProject } from "./layered-market.ts";
+import { londonTubeCartoonAssets } from "./london-tube-cartoon-assets.ts";
 import { spatialNavigation } from "./market-navigation.ts";
 import {
   createFurnitureRenderer,
@@ -86,7 +87,7 @@ const assets: Record<string, FurnitureAsset> = {
     ],
   },
 };
-export const londonTubeFurniture = createFurnitureRenderer(
+const standardFurniture = createFurnitureRenderer(
   "london-tube-geo-v1-",
   assets,
   0x635851,
@@ -94,6 +95,38 @@ export const londonTubeFurniture = createFurnitureRenderer(
 export const usesLayeredLondonTube = (id: string, query: string) =>
   id === "london-tube" &&
   new URLSearchParams(query).get("londonTube") !== "legacy";
+
+export function usesLondonTubeCartoon(id: string, search: string) {
+  if (!usesLayeredLondonTube(id, search)) return false;
+  const params = new URLSearchParams(search);
+  const local = params.get("londonTubeArt");
+  return (
+    local === "cartoon" ||
+    (local !== "original" && params.get("visual-style") === "cartoon")
+  );
+}
+
+const cartoonFurniture = createFurnitureRenderer(
+  "london-tube-cartoon-v1-",
+  londonTubeCartoonAssets,
+  0x625648,
+);
+const cartoonScenes = new WeakSet<Phaser.Scene>();
+
+export const londonTubeFurniture: typeof standardFurniture = {
+  size: standardFurniture.size,
+  image: (scene, id, at, lift) =>
+    (cartoonScenes.has(scene)
+      ? cartoonFurniture.image(scene, id, at, lift)
+      : undefined) ?? standardFurniture.image(scene, id, at, lift),
+  contact: (scene, id, at) => {
+    if (cartoonScenes.has(scene) && cartoonFurniture.size(id)) {
+      cartoonFurniture.contact(scene, id, at);
+    } else {
+      standardFurniture.contact(scene, id, at);
+    }
+  },
+};
 
 export function londonTubePlatform(base: World): World {
   const positions: Record<string, Point> = {
@@ -127,7 +160,22 @@ export function londonTubePlatform(base: World): World {
     ),
   );
 }
-export function paintLondonTube(scene: Phaser.Scene, w: World) {
+export function paintLondonTube(
+  scene: Phaser.Scene,
+  w: World,
+  search = globalThis.location?.search ?? "",
+) {
+  const cartoon = usesLondonTubeCartoon(w.id, search);
+  if (cartoon) {
+    cartoonScenes.add(scene);
+    scene.game.canvas.dataset.londonTubeArt = "cartoon";
+    scene.events.once("shutdown", () => {
+      cartoonScenes.delete(scene);
+      delete scene.game.canvas.dataset.londonTubeArt;
+    });
+  } else {
+    cartoonScenes.delete(scene);
+  }
   const floor = scene.add.graphics().setDepth(-22);
   const patch = (
     x: number,
@@ -147,9 +195,13 @@ export function paintLondonTube(scene: Phaser.Scene, w: World) {
     if (stroke !== undefined)
       floor.lineStyle(0.6, stroke, 0.26).strokePoints(pts, true);
   };
-  patch(0, 0, w.width, 3.45, 0x40434e);
+  patch(0, 0, w.width, 3.45, cartoon ? 0x535867 : 0x40434e);
+  if (cartoon) {
+    patch(0, 0.8, w.width, 1.98, 0x363c49);
+    patch(0, 3.14, w.width, 0.31, 0x4c4952);
+  }
   for (let x = 0.23; x < w.width - 0.15; x += 0.5)
-    patch(x, 0.89, 0.15, 1.86, 0x62606a);
+    patch(x, 0.89, 0.15, 1.86, cartoon ? 0x78727a : 0x62606a);
   patch(0, 1.04, w.width, 0.069, 0xa6a6ae);
   patch(0, 2.51, w.width, 0.069, 0xa6a6ae);
   for (let y = 3.45; y < w.height; y += 0.95)
@@ -159,13 +211,35 @@ export function paintLondonTube(scene: Phaser.Scene, w: World) {
         y,
         1,
         Math.min(0.95, w.height - y),
-        (x + Math.floor(y)) % 2 ? 0xe0d1c2 : 0xece1d4,
-        0x917c70,
+        cartoon
+          ? [0xf1e6d2, 0xf3e7d4, 0xeee1cb, 0xf7ebda][
+              ((x * 5) ^ (Math.round(y * 7) * 3)) & 3
+            ]
+          : (x + Math.floor(y)) % 2
+            ? 0xe0d1c2
+            : 0xece1d4,
+        cartoon ? 0xb6a18e : 0x917c70,
       );
   patch(0, 3.45, w.width, 0.17, 0xc49a42);
   for (let x = 0.08; x < w.width - 0.07; x += 0.23)
     patch(x, 3.48, 0.035, 0.075, 0xffe1a0);
-  patch(2.14, 8.85, 1.92, 1.62, 0xa9b5b6, 0x87949c);
+  patch(2.14, 8.85, 1.92, 1.62, cartoon ? 0xb0bfbc : 0xa9b5b6, 0x87949c);
+  if (cartoon) {
+    for (const x of [2.6, 7.0]) {
+      const mark = layerProject({ x, y: 3.83 });
+      scene.add
+        .text(mark.x, mark.y, "MIND THE GAP", {
+          fontFamily: "system-ui, sans-serif",
+          fontSize: "10px",
+          fontStyle: "bold",
+          color: "#554858",
+          letterSpacing: 1,
+        })
+        .setOrigin(0.5)
+        .setRotation(Math.atan2(22, 31))
+        .setDepth(-18);
+    }
+  }
   const wall = scene.add.graphics().setDepth(-17);
   const a = layerProject({ x: 0, y: 3.45 }),
     b = layerProject({ x: 0, y: w.height });
@@ -180,7 +254,22 @@ export function paintLondonTube(scene: Phaser.Scene, w: World) {
       true,
     );
   };
-  strip(0, 44, 0xbf8f7e);
-  strip(36, 5, 0xe8ddd0);
-  strip(42, 2, 0x3d5166);
+  strip(0, 44, cartoon ? 0xefe0c9 : 0xbf8f7e);
+  if (cartoon) {
+    strip(1, 9, 0xab6961);
+    for (const h of [14, 21, 28, 35]) {
+      strip(h, 0.65, 0xd1beab);
+    }
+    for (let y = 3.6; y < w.height; y += 0.48) {
+      const tile = layerProject({ x: 0, y });
+      wall
+        .lineStyle(0.55, 0xcab59e, 0.85)
+        .lineBetween(tile.x, tile.y - 11, tile.x, tile.y - 35);
+    }
+    strip(36, 5, 0xad5b61);
+    strip(42, 2, 0x514557);
+  } else {
+    strip(36, 5, 0xe8ddd0);
+    strip(42, 2, 0x3d5166);
+  }
 }
