@@ -172,6 +172,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 [Đặc tả Complete Life Journey & Daily Activities](phases/j/LIFE_JOURNEY.md). Phụ thuộc H/I; ưu tiên Bắc Kinh, tái sử dụng hệ thống/map và bổ sung địa điểm thiếu. Các batch độc lập chỉ triển khai khi đủ phụ thuộc; J11 là mốc nghiệm thu trước K.
 
 - [ ] J01: mua thực phẩm/nguyên liệu bằng ví và túi Life, chọn/cân/đóng gói/thanh toán.
+  - [x] J01-B01A: quy tắc báo giá mô phỏng và mã giỏ tại sạp chuối; chưa thu tiền. [Đặc tả](phases/j01/BANANA_QUOTE.md).
+  - [ ] J01-B01B: nối tồn kho chuối, thanh toán nguyên tử và biên nhận; không ảnh hưởng G09/Travel.
 - [ ] J02: nấu ăn, bày món, ăn và dọn tại nhà; thao tác vật thể và nguyên liệu thật trong game.
 - [ ] J03: sinh hoạt cá nhân, thay đồ, tắm/giặt/ngủ với tương tác và animation phù hợp.
 - [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
