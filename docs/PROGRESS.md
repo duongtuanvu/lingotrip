@@ -504,3 +504,7 @@ Món trứng xào cà chua dùng hai quả cà chua và hai quả trứng. Từn
 ## J02-B01B1: Tiêu hao nguyên liệu và trạng thái món trong bộ nhớ
 
 Nấu tiêu hao đúng hai quả trứng và hai quả cà chua, không trừ tiền và không sửa biên nhận chợ. Trạng thái tái dựng qua năm mốc nhật ký; ca thiếu hàng, sai bước, cạn chỗ, đọc lại và lặp thao tác có kiểm thử. [Hồ sơ](phases/j02/MEAL_TRANSACTION.md). Chưa ghi dữ liệu từ gameplay.
+
+## J02-B01B2: Lưu nguyên tử và kiểm tra mã thuê căn hộ
+
+Lệnh bếp dùng cùng khóa ví, chỉ ghi khi còn hạn thuê và đúng vị trí/phiên cảnh. Lặp thao tác không trừ thêm nguyên liệu. [Hồ sơ](phases/j02/MEAL_WALLET_LOCK.md). Chưa nối bếp/bàn vào giao diện nên chưa chơi được J02.
