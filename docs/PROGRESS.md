@@ -19,7 +19,7 @@
 | G             | MERGED CHECKLIST                | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
 | H             | ENGINEERING_COMPLETE (Bắc Kinh) | Bảy tuyến H22 đã được kiểm thử liền mạch; không phải nghiệm thu production.                                                                                                                                                                                                        |
 | I             | IN_PROGRESS: I02                | I01 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                    |
-| J             | IN_PROGRESS: J07-B02            | J01–J06 đạt kỹ thuật trong bản thử Bắc Kinh; [J07-B01](phases/j07/LIFE_PHONE.md) có hộp thư và lịch. Còn phản hồi, ghi chú và nhắc ôn tập.                                                                                                                                         |
+| J             | IN_PROGRESS: J08                | J01–J07 đạt kỹ thuật trong bản thử Bắc Kinh. [Điện thoại Life](phases/j07/LIFE_PHONE.md) có tin nhắn, lịch, phản hồi, ghi chú và nhắc ôn. Tiếp theo J08.                                                                                                                           |
 | K–L           | Future                          | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
 ## Các batch E3 sau v4
@@ -640,3 +640,7 @@ Tập ba lượt với Lâm Ninh tại sân có lưới, vật thể và hai đi
 ## J07-B01: Hộp thư và lịch Life
 
 Điện thoại hiển thị lời nhắn Vương Lệ sau buổi thực hành thật và sang ngày mới, dùng lại trạng thái đã đọc ở khách sạn. Lịch hiển thị ca làm, ca học và bữa tối Tôn Mỹ đã nhận lời theo thời gian trong game; chỉ đọc, không chạm ví và không thay lời mời. [Hồ sơ và ảnh](phases/j07/LIFE_PHONE.md). Tiếp tục J07-B02; chưa phát hành production.
+
+## J07-B02: Phản hồi, ghi chú và nhắc ôn trong điện thoại
+
+Phản hồi Vương Lệ là một câu soạn sẵn sau khi đọc lời nhắn đã mở khóa. Ghi chú ôn lưu tại máy có thể sửa, xóa hoặc hẹn ngày mai trong game, không có quyền điện thoại thật hay phần thưởng. [Bằng chứng](phases/j07/LIFE_PHONE.md#j07-b02--phản-hồi-và-ghi-chú-ôn-tập). J07 đạt kỹ thuật trong bản thử Bắc Kinh; tiếp tục J08. Chưa deploy.

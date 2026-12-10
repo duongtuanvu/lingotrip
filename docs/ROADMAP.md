@@ -240,9 +240,9 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
       - [x] J05-B06B2: lưu an toàn, thao tác tại quầy/bàn và kiểm chứng vòng chơi. [Hồ sơ](phases/j05/EAST_HUTONG_BISTRO.md#j05-b06b2--chơi-trọn-lượt-ở-đông-ngõ).
 - [x] J06: có hoạt động thể thao chơi được với NPC và dạo công viên trong bản thử Bắc Kinh.
   - [x] J06-B01: tập ba lượt cầu lông với Lâm Ninh; không phí, có giờ và quyền nghỉ, giữ chuyến dạo với Marta. [Hồ sơ](phases/j06/BEIHAI_BADMINTON.md).
-- [ ] J07: điện thoại trong game, tin nhắn, lời mời, lịch và ghi chú học tập.
+- [x] J07: điện thoại trong game, tin nhắn, lời mời, lịch và ghi chú học tập.
   - [x] J07-B01: hộp thư Vương Lệ và lịch hiện hành, dùng dữ liệu Life gốc. [Hồ sơ](phases/j07/LIFE_PHONE.md).
-  - [ ] J07-B02: phản hồi soạn sẵn, ghi chú và nhắc ôn tập trong game.
+  - [x] J07-B02: phản hồi soạn sẵn, ghi chú và nhắc ôn tập trong game. [Hồ sơ](phases/j07/LIFE_PHONE.md#j07-b02--phản-hồi-và-ghi-chú-ôn-tập).
 - [ ] J08: gia đình và quan hệ xã hội, lựa chọn tự nguyện theo hoàn cảnh.
 - [ ] J09: lương theo kỳ, chi phí định kỳ, tiết kiệm/gửi tiền mô phỏng; chống giao dịch lặp.
 - [ ] J10: cốt truyện nhiều nhánh và mục tiêu cuộc đời dựa vào profile, không cố định nghề.
