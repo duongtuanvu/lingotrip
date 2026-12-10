@@ -340,3 +340,7 @@ Cửa hàng kiểm tra giờ lúc khách tới cửa. Lối ra, nhân viên bán
 ## I06-B04: Giờ phục vụ nhà hàng Hutong
 
 Biển theo giờ mô phỏng 10:00–21:00 riêng với ca làm. 6 Node và 14 Chromium desktop/375px mô phỏng qua, gồm ca làm nhà hàng H22. [Chi tiết](phases/i06/RESTAURANT_SERVICE_HOURS.md). Tiếp văn phòng.
+
+## I06-B05: Giờ tiếp khách văn phòng
+
+Biển ngoài văn phòng theo lịch ngày làm việc và báo thứ Hai sau giờ đóng thứ Sáu. 7 Node, 14 Chromium desktop/375px mô phỏng qua; giữ H20, cửa hàng và lối ra. [Chi tiết](phases/i06/OFFICE_VISITOR_HOURS.md). Tiếp bảng tàu mô phỏng.

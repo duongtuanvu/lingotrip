@@ -133,7 +133,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I06-B02: bảng giờ đúng cửa trên cảnh và lối ra an toàn. [Bằng chứng](phases/i06/CONVENIENCE_HOURS_SIGN.md).
   - [x] I06-B03: giờ vào của khách, ngoại lệ ca nghề/giờ lỗi và lối thoát. [Bằng chứng](phases/i06/CONVENIENCE_CUSTOMER_ENTRY.md).
   - [x] I06-B04: biển giờ phục vụ nhà hàng không làm mất luồng nghề/gọi món. [Bằng chứng](phases/i06/RESTAURANT_SERVICE_HOURS.md).
-  - [ ] I06-B05: giờ tiếp khách văn phòng theo ngày làm việc, hiển thị giờ mở tiếp theo qua cuối tuần.
+  - [x] I06-B05: giờ tiếp khách văn phòng theo ngày làm việc, qua cuối tuần. [Bằng chứng](phases/i06/OFFICE_VISITOR_HOURS.md).
   - [ ] I06-B06: lịch tàu mô phỏng và kiểm thử luồng công cộng/đi làm.
 - [ ] I07: quan hệ xã hội và ký ức hai chiều dựa vào hành động.
 - [ ] I08: lời mời đi ăn/café/tụ tập, hẹn/đổi giờ/từ chối và gặp thật.
