@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { project } from "../../packages/core/world.ts";
 
+import { selectHUDOption } from "./hud-test-controls.ts";
+
 for (const mode of ["no-preference", "reduce"] as const) {
   test(`actual apartment door reaches street; hinge animation mode ${mode}`, async ({
     page,
@@ -8,8 +10,8 @@ for (const mode of ["no-preference", "reduce"] as const) {
   }) => {
     await page.emulateMedia({ reducedMotion: mode });
     await page.goto("/");
-    await page.locator("#style").selectOption("premium");
-    await page.locator("#room").selectOption("apartment");
+    await selectHUDOption(page, "#style", "premium");
+    await selectHUDOption(page, "#room", "apartment");
     const host = page.locator("#world");
     await expect(host).toHaveAttribute("data-room", "apartment");
     await expect(host).toHaveAttribute("data-door-frame", "0");

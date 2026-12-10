@@ -1,3 +1,4 @@
+import { selectHUDOption } from "./hud-test-controls.ts";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
@@ -20,7 +21,7 @@ test("enters through the office facade, follows clear logistics aisles and retur
   const host = page.locator("#world");
   await expect(host).toHaveAttribute("data-ready", "true");
   await expect(page.locator("#room")).toHaveValue("street");
-  await page.locator("#style").selectOption("premium");
+  await selectHUDOption(page, "#style", "premium");
   await expect(host).toHaveAttribute("data-style", "premium");
   async function tap(roomId: RoomId, point: Point, elevation = 0) {
     const canvas = await host.locator("canvas").boundingBox();
@@ -53,7 +54,7 @@ test("enters through the office facade, follows clear logistics aisles and retur
   await expect(host).toHaveAttribute("data-position", "7.350,2.550");
   await expect(host).toHaveAttribute(
     "data-rendered-assets",
-    /workplace-standing-work-desk,workplace-laptop-operator,workplace-warehouse-rack,workplace-parcel-and-coffee-stock/,
+    /workplace-standing-work-desk,workplace-laptop,workplace-warehouse-rack,workplace-parcel-and-coffee-stock/,
   );
 
   // Sample the actual scene route, not direct position manipulation.
@@ -94,10 +95,10 @@ test("enters through the office facade, follows clear logistics aisles and retur
     "đứng cạnh kiện hàng chờ bàn giao",
   );
   const parked = await host.getAttribute("data-position");
-  await page.locator("#lighting").selectOption("evening");
+  await selectHUDOption(page, "#lighting", "evening");
   await expect(host).toHaveAttribute("data-lighting", "evening");
   await expect(host).toHaveAttribute("data-position", parked!);
-  await page.locator("#lighting").selectOption("day");
+  await selectHUDOption(page, "#lighting", "day");
   const evidence = process.env.VISUAL_LAB_EVIDENCE_DIR;
   if (evidence) {
     await mkdir(evidence, { recursive: true });

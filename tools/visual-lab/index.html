@@ -2,77 +2,137 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <meta name="robots" content="noindex,nofollow" />
     <title>LingoTrip · Phòng thử hình ảnh</title>
   </head>
-  <body>
-    <main>
-      <header>
-        <p class="badge">PHÒNG THỬ KỸ THUẬT · KHÔNG PHẢI BẢN DUYỆT ART</p>
-        <h1>LingoTrip · Phòng thử hình ảnh</h1>
-        <p>
-          Kiểm tra cách di chuyển, điểm tiếp đất và che khuất trên cùng một bố
-          cục 2.5D.
-        </p>
+  <body class="game-first">
+    <main class="game-shell">
+      <header class="game-hud">
+        <div class="hud-brand">
+          <span class="hud-mark" aria-hidden="true">LT</span>
+          <div>
+            <h1>LingoTrip · Phòng thử hình ảnh</h1>
+            <p class="hud-preview">Bản thử đồ họa · Chưa duyệt</p>
+          </div>
+        </div>
+        <nav class="hud-tools" aria-label="Điều khiển phòng thử">
+          <button
+            type="button"
+            id="hud-settings"
+            aria-controls="settings-panel"
+            aria-expanded="false"
+          >
+            Cài đặt
+          </button>
+          <button
+            type="button"
+            id="hud-nearby"
+            aria-controls="nearby-panel"
+            aria-expanded="false"
+          >
+            Quanh đây
+          </button>
+          <a
+            href="./studio.html"
+            aria-label="Mở Studio nhân vật"
+            class="preview-nav-link"
+            >Studio</a
+          >
+        </nav>
       </header>
-      <nav aria-label="Khu vực phòng thử">
-        <a href="./studio.html" class="preview-nav-link">Mở Studio nhân vật</a>
-      </nav>
-      <section class="controls" aria-label="Bảng điều khiển">
-        <label
-          >Không gian
-          <select id="room"></select
-        ></label>
-        <label
-          >Màu mẫu
-          <select id="style"></select
-        ></label>
-        <label
-          >Ánh sáng
-          <select id="lighting">
-            <option value="day">Ban ngày</option>
-            <option value="evening">Buổi tối</option>
-          </select></label
+
+      <div class="game-stage">
+        <div
+          id="world"
+          tabindex="0"
+          aria-label="Khung cảnh thử nghiệm 2.5D"
+          aria-describedby="help"
+        ></div>
+        <section
+          class="hud-panel"
+          id="settings-panel"
+          aria-labelledby="settings-heading"
+          hidden
         >
-        <label for="camera-zoom"
-          >Mức thu phóng
-          <select id="camera-zoom">
-            <option value="1">Toàn cảnh</option>
-            <option value="1.25">125%</option>
-            <option value="1.5">150%</option>
-          </select>
-        </label>
-        <label for="camera-follow"
-          >Theo nhân vật
-          <select id="camera-follow">
-            <option value="off">Tắt</option>
-            <option value="on">Bật</option>
-          </select>
-        </label>
-        <button type="button" id="reset">Về điểm bắt đầu</button>
-      </section>
-      <p id="help">
-        Chạm hoặc bấm mặt sàn để đi. Dùng Tab đến khung cảnh, sau đó dùng các
-        phím mũi tên để đi. Chạm vật thể để đến gần.
-      </p>
-      <div
-        id="world"
-        tabindex="0"
-        aria-label="Khung cảnh thử nghiệm 2.5D"
-        aria-describedby="help"
-      ></div>
-      <section class="feedback" aria-label="Thông tin trong cảnh">
-        <p id="art-status">
-          Tài nguyên khối mẫu chỉ dành cho kiểm tra kỹ thuật.
+          <header class="hud-panel-heading">
+            <h2 id="settings-heading">Cài đặt cảnh</h2>
+            <button type="button" data-hud-close aria-label="Đóng cài đặt">
+              Đóng
+            </button>
+          </header>
+          <section class="controls" aria-label="Bảng điều khiển">
+            <label
+              >Không gian
+              <select id="room"></select
+            ></label>
+            <label
+              >Màu mẫu
+              <select id="style"></select
+            ></label>
+            <label
+              >Ánh sáng
+              <select id="lighting">
+                <option value="day">Ban ngày</option>
+                <option value="evening">Buổi tối</option>
+              </select>
+            </label>
+            <label for="camera-zoom"
+              >Mức thu phóng
+              <select id="camera-zoom">
+                <option value="1">Toàn cảnh</option>
+                <option value="1.25">125%</option>
+                <option value="1.5">150%</option>
+              </select>
+            </label>
+            <label for="camera-follow"
+              >Theo nhân vật
+              <select id="camera-follow">
+                <option value="off">Tắt</option>
+                <option value="on">Bật</option>
+              </select>
+            </label>
+            <button type="button" id="reset">Về điểm bắt đầu</button>
+          </section>
+          <p id="art-status">
+            Tài nguyên khối mẫu chỉ dành cho kiểm tra kỹ thuật.
+          </p>
+        </section>
+        <section
+          class="hud-panel"
+          id="nearby-panel"
+          aria-labelledby="nearby-heading"
+          hidden
+        >
+          <header class="hud-panel-heading">
+            <h2 id="nearby-heading">Đồ vật trong cảnh</h2>
+            <button
+              type="button"
+              data-hud-close
+              aria-label="Đóng danh sách quanh đây"
+            >
+              Đóng
+            </button>
+          </header>
+          <p class="hud-panel-help">Chọn đồ vật để nhân vật đi đến đó.</p>
+          <div
+            id="object-actions"
+            aria-label="Đến gần vật thể bằng bàn phím"
+          ></div>
+        </section>
+      </div>
+      <footer class="game-feedback" aria-label="Thông tin trong cảnh">
+        <p id="help">
+          Chạm sàn để đi, chạm đồ vật để đến gần. Dùng Tab đến cảnh rồi dùng các
+          phím mũi tên nếu chơi bằng bàn phím.
         </p>
         <p id="interaction" role="status">Chưa tương tác với vật thể nào.</p>
-        <div
-          id="object-actions"
-          aria-label="Đến gần vật thể bằng bàn phím"
-        ></div>
-      </section>
+      </footer>
     </main>
     <script type="module" src="./main.ts"></script>
+    <script type="module" src="./game-hud.ts"></script>
   </body>
 </html>

@@ -1,3 +1,4 @@
+import { selectHUDOption, resetHUDPosition } from "./hud-test-controls.ts";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
@@ -80,7 +81,7 @@ test("keeps collision and position through style and lighting, then uses the act
     .toBeLessThan(0.13);
   await expect(host).toHaveAttribute("data-floorplan", "street-sidewalk-v2");
   const stop = await host.getAttribute("data-position");
-  await page.locator("#style").selectOption("premium");
+  await selectHUDOption(page, "#style", "premium");
   await expect(host).toHaveAttribute("data-style", "premium");
   await expect(host).toHaveAttribute(
     "data-rendered-assets",
@@ -93,7 +94,7 @@ test("keeps collision and position through style and lighting, then uses the act
     await mkdir(evidence, { recursive: true });
     await host.screenshot({ path: join(evidence, `${device}-street.png`) });
   }
-  await page.locator("#lighting").selectOption("evening");
+  await selectHUDOption(page, "#lighting", "evening");
   await expect(host).toHaveAttribute("data-lighting", "evening");
   await expect(host).toHaveAttribute("data-position", stop!);
 
@@ -113,7 +114,7 @@ test("keeps collision and position through style and lighting, then uses the act
     "Bạn đã đi qua cửa quán cà phê.",
   );
   await expect(page.locator("#art-status")).toContainText("hình vẽ thử nghiệm");
-  await page.locator("#lighting").selectOption("day");
+  await selectHUDOption(page, "#lighting", "day");
 
   const cafe = roomGeometry(rooms.cafe);
   const counterPath: Point[] = [];
@@ -165,7 +166,7 @@ test("keeps collision and position through style and lighting, then uses the act
     "data-rendered-assets",
     "adult-player,trial-apartment-sofa,trial-apartment-coffee-table,trial-apartment-floor-lamp,trial-apartment-door",
   );
-  await page.locator("#lighting").selectOption("day");
+  await selectHUDOption(page, "#lighting", "day");
   if (evidence) {
     await host.screenshot({ path: join(evidence, `${device}-apartment.png`) });
     const sample = await page.evaluate(async () => {
@@ -220,14 +221,14 @@ test("keeps collision and position through style and lighting, then uses the act
   // Switch to a technical palette: historical geometry and room coordinate
   // remain unchanged even when raster objects are replaced by vector markers.
   const sofaPosition = await host.getAttribute("data-position");
-  await page.locator("#style").selectOption("cozy");
+  await selectHUDOption(page, "#style", "cozy");
   await expect(host).toHaveAttribute("data-style", "cozy");
   await expect(host).toHaveAttribute("data-position", sofaPosition!);
   await expect(host).toHaveAttribute(
     "data-rendered-assets",
     "adult-player,trial-apartment-sofa,trial-apartment-coffee-table,trial-apartment-floor-lamp,trial-apartment-door",
   );
-  await page.locator("#style").selectOption("premium");
+  await selectHUDOption(page, "#style", "premium");
   await expect(host).toHaveAttribute("data-style", "premium");
   // Exit again via the visible apartment door. No menu shortcut used.
   await tap("apartment", { x: 6.2, y: 0.12 }, 41);
@@ -259,8 +260,8 @@ test("moves using each directed atlas and idles without a walking frame", async 
 }) => {
   await page.goto("/");
   const host = page.locator("#world");
-  await page.locator("#style").selectOption("premium");
-  await page.locator("#room").selectOption("apartment");
+  await selectHUDOption(page, "#style", "premium");
+  await selectHUDOption(page, "#room", "apartment");
   await expect(host).toHaveAttribute("data-ready", "true");
   for (const [direction, point] of [
     ["ne", { x: 5.75, y: 4.0 }],
@@ -268,7 +269,7 @@ test("moves using each directed atlas and idles without a walking frame", async 
     ["se", { x: 6.55, y: 4.75 }],
     ["sw", { x: 5.75, y: 5.55 }],
   ] as const) {
-    await page.locator("#reset").click();
+    await resetHUDPosition(page);
     await expect(host).toHaveAttribute("data-ready", "true");
     await expect(host).toHaveAttribute("data-position", "5.750,4.750");
     const surface = host.locator("canvas");

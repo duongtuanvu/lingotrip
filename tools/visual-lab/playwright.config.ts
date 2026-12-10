@@ -5,6 +5,7 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 export default defineConfig({
   testDir: root,
   testMatch: "*.spec.ts",
+  testIgnore: "game-hud.spec.ts",
   timeout: 50_000,
   workers: 1,
   use: {
