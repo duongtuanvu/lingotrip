@@ -1,4 +1,15 @@
 import { LifeStationDepartureSign } from "./LifeStationDepartureSign.tsx";
+import { LifeTransitRecoveryPanel } from "./LifeTransitRecoveryPanel.tsx";
+import {
+  missedDepartureTargets,
+  type MissedDepartureAction,
+  type readMissedDeparture,
+} from "../../../packages/core/life-transit-missed-departure.ts";
+import {
+  commitLifeTransitRecovery,
+  lifeTransitRecoveryKey,
+  viewLifeTransitRecovery,
+} from "./life-transit-recovery-session.ts";
 import type { LifeStationDeparture } from "../../../packages/core/life-station-departures.ts";
 import { LifeConvenienceHoursSign } from "./LifeConvenienceHoursSign.tsx";
 import type { LifePlaceHoursDisplay } from "../../../packages/core/life-place-hours.ts";
@@ -553,6 +564,25 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [rainCanReturn, setRainCanReturn] = useState(false);
   const [rainCardError, setRainCardError] = useState(false);
   const [rainCardPending, setRainCardPending] = useState(false);
+  const [stationRecovery, setStationRecovery] = useState<{
+    at: "train-board" | "he";
+    view: ReturnType<typeof readMissedDeparture>;
+  }>();
+  const [transitPending, setTransitPending] = useState(false);
+  const [transitError, setTransitError] = useState("");
+  const stationAction = useRef<
+    ((action: MissedDepartureAction) => void) | undefined
+  >(undefined);
+  const closeStationRecovery = useRef<(() => void) | undefined>(undefined);
+  const transitRegion = useRef<HTMLDivElement>(null);
+  const revealTransit = useRef(false);
+  useLayoutEffect(() => {
+    if (stationRecovery && revealTransit.current && transitRegion.current) {
+      revealTransit.current = false;
+      transitRegion.current.focus({ preventScroll: true });
+      transitRegion.current.scrollIntoView({ block: "nearest" });
+    }
+  }, [stationRecovery]);
   const rainCardRegion = useRef<HTMLDivElement>(null);
   const revealRainCard = useRef(false);
   useLayoutEffect(() => {
@@ -821,6 +851,84 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       position: initial.position,
     };
     const experience = lifeDestinations[destination].experience;
+    let transitAt: "train-board" | "he" | undefined;
+    let transitEpoch = 0;
+    function readLiveTransit() {
+      if (
+        !active ||
+        walk.readOnly ||
+        !previewClock ||
+        current.world !== missedDepartureTargets.world ||
+        document.hidden
+      )
+        return;
+      const presence = currentGame?.getTransitPresence();
+      if (!presence) return;
+      const record = loadLifeClock(
+        { destination, world: current.world },
+        storage,
+      );
+      return {
+        ...presence,
+        scope: {
+          mode: "life",
+          destination,
+          world: current.world,
+          preview: previewClock,
+          layered: presence.layered,
+        },
+        clock:
+          record.state === "saved"
+            ? record.clock
+            : record.state === "empty"
+              ? createLifeClock(480)
+              : undefined,
+        busy: trainingLock.current || overheardBlocked.current,
+      };
+    }
+    function refreshTransit() {
+      if (!active || !transitAt) return;
+      const live = readLiveTransit();
+      if (!live || (transitAt === "train-board" ? !live.board : !live.agent)) {
+        transitAt = undefined;
+        revealTransit.current = false;
+        setStationRecovery(undefined);
+        return;
+      }
+      setStationRecovery({
+        at: transitAt,
+        view: viewLifeTransitRecovery(live, storage),
+      });
+    }
+    closeStationRecovery.current = () => {
+      transitEpoch++;
+      transitAt = undefined;
+      revealTransit.current = false;
+      setStationRecovery(undefined);
+      setTransitPending(false);
+      setTransitError("");
+    };
+    stationAction.current = (action) => {
+      const epoch = transitEpoch;
+      setTransitPending(true);
+      setTransitError("");
+      void commitLifeTransitRecovery(
+        action,
+        storage,
+        navigator.locks,
+        readLiveTransit,
+      ).then((result) => {
+        if (!active || epoch !== transitEpoch) return;
+        setTransitPending(false);
+        if (result.state !== "saved")
+          setTransitError(
+            result.state === "stale-departure"
+              ? "Giờ chuyến tàu đã thay đổi. Bạn hãy xem lại bảng giờ."
+              : "Chưa thể xác nhận. Hãy đứng gần bảng hoặc nhân viên ga và thử lại.",
+          );
+        refreshTransit();
+      });
+    };
     let rainCursor: string | undefined;
     let rainQueue: Promise<void> = Promise.resolve();
     let rainPanelWanted = false;
@@ -997,6 +1105,12 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     function syncFromTab(event: StorageEvent) {
       if (
         event.key === null ||
+        event.key === lifeTransitRecoveryKey ||
+        event.key === `lingotrip:life:clock:v1:${destination}`
+      )
+        refreshTransit();
+      if (
+        event.key === null ||
         event.key === lifeRainCardSessionKey ||
         event.key === `lingotrip:life:clock:v1:${destination}`
       )
@@ -1055,6 +1169,25 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           lifeStationDeparture: (view) => {
             if (active) setStationDeparture(view);
           },
+          lifeTransitLeaving: (portal) => {
+            const live = readLiveTransit();
+            if (!live) return;
+            let expected: string | null;
+            try {
+              expected = storage.getItem(lifeTransitRecoveryKey);
+            } catch {
+              return;
+            }
+            if (expected !== null)
+              void commitLifeTransitRecovery(
+                { type: "leave-platform", portal },
+                storage,
+                navigator.locks,
+                () => live,
+                expected,
+              );
+            closeStationRecovery.current?.();
+          },
           lifeRetailStaff: c.role === "retail",
           lifeShopClosed: () => {
             if (active)
@@ -1081,6 +1214,14 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             current.position = p;
             favorPosition.current = { ...p, world: current.world };
             showPosition();
+            if (transitAt) {
+              const visit = currentGame?.getTransitPresence();
+              if (
+                !visit ||
+                (transitAt === "train-board" ? !visit.board : !visit.agent)
+              )
+                closeStationRecovery.current?.();
+            }
             if (persist) storePosition();
           },
           visit: (world, p) => {
@@ -1114,6 +1255,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           },
           open: (entity) => {
             if (!active) return;
+            if (
+              previewClock &&
+              current.world === missedDepartureTargets.world &&
+              (entity.id === missedDepartureTargets.board ||
+                entity.id === missedDepartureTargets.attendant)
+            ) {
+              transitAt = entity.id;
+              revealTransit.current = true;
+              setTransitError("");
+              refreshTransit();
+              return;
+            }
             if (entity.id === lifeRainCard.objectId) {
               rainPanelWanted = true;
               revealRainCard.current = true;
@@ -1429,6 +1582,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               : undefined;
           ambientUpdate.current = () => {
             const clock = readAmbientClock();
+            refreshTransit();
             const localWeather =
               current.world === "dongcheng"
                 ? readLifeWeather(
@@ -1478,6 +1632,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       active = false;
       rainCardAction.current = undefined;
       closeRainCard.current = undefined;
+      stationAction.current = undefined;
+      closeStationRecovery.current = undefined;
       window.removeEventListener("storage", syncFromTab);
       if (previewClock)
         document.removeEventListener("visibilitychange", onVisibility);
@@ -1622,7 +1778,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         data-position={position}
       >
         <div className="world" ref={host} />
-        {zone === "dongzhimen" && stationDeparture && (
+        {zone === "dongzhimen" && stationDeparture && !stationRecovery && (
           <LifeStationDepartureSign view={stationDeparture} />
         )}
         {(zone === "dongcheng" || zone === "hutong") &&
@@ -1647,6 +1803,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           </div>
         )}
       </section>
+      {zone === missedDepartureTargets.world && stationRecovery && (
+        <div ref={transitRegion} tabIndex={-1}>
+          <LifeTransitRecoveryPanel
+            at={stationRecovery.at}
+            view={stationRecovery.view}
+            pending={transitPending}
+            error={transitError}
+            onAction={(action) => stationAction.current?.(action)}
+            onClose={() => closeStationRecovery.current?.()}
+          />
+        </div>
+      )}
       {rainCardPanel && (
         <div ref={rainCardRegion} tabIndex={-1}>
           <LifeRainCardPanel

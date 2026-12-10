@@ -407,4 +407,8 @@ Dùng vòng đời sự kiện hiện có và mới mở khi có dữ liệu ca 
 
 ## I10-B04A: Luật lỡ chuyến mô phỏng ở Đông Trực Môn
 
-Chỉ phát sinh sau khi tự ghim chuyến và giờ đã qua, xác nhận chuyến kế tiếp từ giờ game, không mua vé hay ghi Travel. [Hồ sơ](phases/i10/DONGZHIMEN_MISSED_DEPARTURE_RULES.md). Chưa tích hợp bảng hay hội thoại trong cảnh.
+Chỉ phát sinh sau khi tự ghim chuyến và giờ đã qua, xác nhận chuyến kế tiếp từ giờ game, không mua vé hay ghi Travel. [Hồ sơ](phases/i10/DONGZHIMEN_MISSED_DEPARTURE_RULES.md). Đã merge [#365](https://github.com/duongtuanvu/lingotrip/pull/365), `1bb84cf`. 8 Node đạt.
+
+## I10-B04B: Lỡ chuyến và hỏi nhân viên tại ga
+
+Ghim chuyến tại bảng, nếu lỡ thì gặp Hà, chọn lại khi sai, xác nhận và tải lại. Rời ga đóng lần ghim, không mua vé hay ghi Travel. [Hồ sơ và ảnh](phases/i10/DONGZHIMEN_MISSED_DEPARTURE_PLAY.md). 10 Node và 6 Chromium desktop/375px đạt.

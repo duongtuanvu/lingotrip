@@ -434,6 +434,9 @@ type Hooks = {
   lifeAmbientPreview?: boolean;
   lifeRainCardReady?: (ready: boolean) => void;
   lifeStationDeparture?: (view: LifeStationDeparture | undefined) => void;
+  lifeTransitLeaving?: (
+    portal: "east-street" | "back-airport" | "station-train-board",
+  ) => void;
   lifeRetailStaff?: boolean;
   lifeShopClosed?: () => void;
   lifePlaceHours?: (view: LifePlaceHoursDisplay | undefined) => void;
@@ -489,6 +492,9 @@ type SceneWithHooks = Phaser.Scene & {
   updateFactoryDuty: () => void;
   refreshPlaceHours: () => void;
   refreshStationDemo: () => void;
+  getTransitPresence: () =>
+    | { board: boolean; agent: boolean; layered: boolean }
+    | undefined;
   setRainCardVisible: (visible: boolean) => boolean;
   getRainCardPresence: () =>
     | {
@@ -1106,6 +1112,29 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (this.publishedHours === nearby?.view) return;
       this.publishedHours = nearby?.view;
       hooks.lifePlaceHours?.(nearby);
+    }
+
+    getTransitPresence() {
+      if (
+        !ambientPreview ||
+        !this.stationDemo ||
+        this.world.id !== lifeStationDemo.world ||
+        !this.layered
+      )
+        return;
+      const agent = this.world.entities.find(
+        ({ id, kind }) => id === "he" && kind === "npc",
+      );
+      const agentApproach = this.world.navigation?.approaches.he;
+      return {
+        board: distance(this.stationDemo.approach, this.point) <= 0.34,
+        agent:
+          !!agent &&
+          (agentApproach
+            ? distance(agentApproach, this.point) <= 0.35
+            : distance(agent, this.point) <= 1.29),
+        layered: true,
+      };
     }
 
     refreshStationDemo() {
@@ -2730,6 +2759,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (this.stationDemo?.reported) hooks.lifeStationDeparture?.(undefined);
       this.stationDemo = undefined;
       delete this.game.canvas.dataset.lifeStationExitHit;
+      delete this.game.canvas.dataset.lifeTransitPinBadge;
+      delete this.game.canvas.dataset.lifeTransitHeBadge;
       this.publishedHours = undefined;
       delete this.game.canvas.dataset.lifeConvenienceDoorHit;
       delete this.game.canvas.dataset.lifeRestaurantDoorHit;
@@ -3973,6 +4004,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             entity.id === "east-street"
           )
             this.game.canvas.dataset.lifeStationExitHit = `${hit.badge.x},${hit.badge.y}`;
+          if (ambientPreview && map.id === lifeStationDemo.world) {
+            if (entity.id === lifeStationDemo.board)
+              this.game.canvas.dataset.lifeTransitPinBadge = `${hit.badge.x},${hit.badge.y}`;
+            if (entity.id === "he")
+              this.game.canvas.dataset.lifeTransitHeBadge = `${hit.badge.x},${hit.badge.y}`;
+          }
           if (
             ambientPreview &&
             ((dongcheng && entity.id === lifeConvenienceHours.portal) ||
@@ -4125,6 +4162,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         if (this.stationDemo?.reported) hooks.lifeStationDeparture?.(undefined);
         this.stationDemo = undefined;
         delete this.game.canvas.dataset.lifeStationExitHit;
+        delete this.game.canvas.dataset.lifeTransitPinBadge;
+        delete this.game.canvas.dataset.lifeTransitHeBadge;
         this.publishedHours = undefined;
         delete this.game.canvas.dataset.lifeConvenienceDoorHit;
         delete this.game.canvas.dataset.lifeRestaurantDoorHit;
@@ -4813,6 +4852,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           hooks.blocked();
           return;
         }
+        if (
+          this.getTransitPresence() &&
+          (e.id === "east-street" ||
+            e.id === "back-airport" ||
+            e.id === "station-train-board")
+        )
+          hooks.lifeTransitLeaving?.(e.id);
         hooks.visit(
           next.id,
           (hooks.isolatedWalk &&
@@ -5260,6 +5306,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       factoryLunch = next;
       scene?.updateFactoryDuty();
     },
+    getTransitPresence: () => scene?.getTransitPresence(),
     setRainCardVisible: (visible: boolean) =>
       scene?.setRainCardVisible(visible) ?? false,
     getRainCardPresence: () => scene?.getRainCardPresence(),

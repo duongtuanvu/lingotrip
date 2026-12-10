@@ -22,6 +22,7 @@ export type MissedDepartureRecord = Readonly<{
   pinnedAt: number;
   departure: Slot;
   outcome: "pending" | "dismissed" | "confirmed";
+  confirmed?: Readonly<{ at: number; next: Slot }>;
 }>;
 export type MissedDepartureAction =
   | {
@@ -86,6 +87,41 @@ export function decodeMissedDeparture(
     elapsedMinutes: value.pinnedAt,
   });
   if (issued.state !== "scheduled" || !same(issued, departure)) return;
+  const confirmed = value.confirmed;
+  if (value.outcome === "confirmed") {
+    const next = slot(confirmed?.next);
+    if (
+      !next ||
+      typeof confirmed?.at !== "number" ||
+      confirmed.at <= value.pinnedAt
+    )
+      return;
+    const canonical = readLifeStationDeparture(demoScope, {
+      version: 1,
+      elapsedMinutes: confirmed.at,
+    });
+    const checkTime = decodeLifeClock({
+      version: 1,
+      elapsedMinutes: confirmed.at,
+    });
+    if (!checkTime || canonical.state !== "scheduled" || !same(canonical, next))
+      return;
+    const readTime = readLifeCalendar(checkTime);
+    if (
+      readTime.day < departure.day ||
+      (readTime.day === departure.day &&
+        readTime.minuteOfDay <= departure.minuteOfDay)
+    )
+      return;
+    return {
+      version: 1,
+      pinnedAt: value.pinnedAt,
+      departure,
+      outcome: "confirmed",
+      confirmed: { at: confirmed.at, next },
+    };
+  }
+  if (confirmed !== undefined) return;
   return {
     version: 1,
     pinnedAt: value.pinnedAt,
@@ -110,7 +146,10 @@ export function readMissedDeparture(
     } as const;
   const current = decodeLifeClock(clock)!;
   const saved = input === null ? null : decodeMissedDeparture(input);
-  if (saved === undefined || (saved && saved.pinnedAt > current.elapsedMinutes))
+  if (
+    saved === undefined ||
+    (saved && (saved.confirmed?.at ?? saved.pinnedAt) > current.elapsedMinutes)
+  )
     return { state: "unavailable" } as const;
   const next: Slot = { day: canonical.day, minuteOfDay: canonical.minuteOfDay };
   const { day, minuteOfDay } = readLifeCalendar(current);
@@ -118,7 +157,9 @@ export function readMissedDeparture(
   // of the originally pinned departure; no hidden reroll or episode farming.
   if (!saved || (saved.outcome !== "pending" && day > saved.departure.day))
     return { state: "available", next } as const;
-  if (saved.outcome !== "pending") return { state: saved.outcome } as const;
+  if (saved.outcome === "confirmed" && saved.confirmed)
+    return { state: "confirmed", next: saved.confirmed.next } as const;
+  if (saved.outcome !== "pending") return { state: "dismissed" } as const;
   const due = saved.departure;
   if (day > due.day + 1) return { state: "available", next } as const;
   if (day > due.day || (day === due.day && minuteOfDay > due.minuteOfDay))
@@ -166,19 +207,20 @@ export function advanceMissedDeparture(
         outcome: "dismissed",
       } satisfies MissedDepartureRecord,
     } as const;
+  if (
+    (view.state === "missed" || view.state === "pinned") &&
+    action?.type === "dismiss" &&
+    (action.at === missedDepartureTargets.board ||
+      action.at === missedDepartureTargets.attendant)
+  )
+    return {
+      state: "saved",
+      value: {
+        ...view.record,
+        outcome: "dismissed",
+      } satisfies MissedDepartureRecord,
+    } as const;
   if (view.state === "missed") {
-    if (
-      action?.type === "dismiss" &&
-      (action.at === missedDepartureTargets.board ||
-        action.at === missedDepartureTargets.attendant)
-    )
-      return {
-        state: "saved",
-        value: {
-          ...view.record,
-          outcome: "dismissed",
-        } satisfies MissedDepartureRecord,
-      } as const;
     if (
       action?.type === "confirm" &&
       action.at === missedDepartureTargets.attendant
@@ -191,6 +233,10 @@ export function advanceMissedDeparture(
         value: {
           ...view.record,
           outcome: "confirmed",
+          confirmed: {
+            at: decodeLifeClock(clock)!.elapsedMinutes,
+            next: view.next,
+          },
         } satisfies MissedDepartureRecord,
       } as const;
     }
