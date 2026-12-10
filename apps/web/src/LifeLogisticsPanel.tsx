@@ -28,6 +28,7 @@ export function LifeLogisticsPanel({
   close,
   onProgress,
   onWage,
+  onDestination,
 }: {
   at: LogisticsSpot;
   scope: LogisticsContext;
@@ -35,6 +36,7 @@ export function LifeLogisticsPanel({
   close: () => void;
   onProgress: () => void;
   onWage: () => void;
+  onDestination?: () => void;
 }) {
   const [shift, setShift] = useState(() => inspectLogistics(scope, storage));
   const [notice, setNotice] = useState("");
@@ -363,6 +365,11 @@ export function LifeLogisticsPanel({
           storage={storage}
           disabled={busy}
         />
+      )}
+      {onDestination && (
+        <button type="button" disabled={busy} onClick={onDestination}>
+          Đối chiếu địa chỉ nhận hàng
+        </button>
       )}
       {notice && <p role="status">{notice}</p>}
     </section>

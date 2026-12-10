@@ -92,6 +92,13 @@ import {
   type StudentOrientationAction,
 } from "../../../packages/core/life-student-orientation.ts";
 import { LifeCareerJournal } from "./LifeCareerJournal.tsx";
+import { LifeLogisticsDestinationPanel } from "./LifeLogisticsDestinationPanel.tsx";
+import { inspectLogisticsDestination } from "./life-logistics-destination-storage.ts";
+import {
+  logisticsDestinationTargets,
+  nearLogisticsDestinationCart,
+  type LogisticsDestinationAction,
+} from "../../../packages/core/life-logistics-destination.ts";
 import "./life-walk.css";
 
 const storage = {
@@ -255,6 +262,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     at: RestaurantWorkSpot;
     revision: number;
   }>();
+  const [destinationPanel, setDestinationPanel] =
+    useState<LogisticsDestinationAction["at"]>();
+  const [destinationOffer, setDestinationOffer] = useState(false);
   const [error, setError] = useState("");
   const [walletRevision, setWalletRevision] = useState(0);
   const [training, setTraining] = useState<"wang" | "guest-services">();
@@ -540,6 +550,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               setRetailPanel(undefined);
               setRestaurantWorkPanel(undefined);
               setStudentPanel(undefined);
+              setDestinationPanel(undefined);
+              setDestinationOffer(false);
             }
             showPosition();
             storePosition();
@@ -549,6 +561,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             setHint(entity.label ?? entity.id);
             setHotelNote(undefined);
             setNoteError(false);
+            setDestinationPanel(undefined);
+            setDestinationOffer(false);
             if (
               studentOrientation &&
               current.world === studentOrientationTargets.world &&
@@ -605,6 +619,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                 entity.id === logisticsTargets.scale)
             ) {
               const at = entity.id;
+              if (
+                at === logisticsDestinationTargets.manager ||
+                at === logisticsDestinationTargets.bench
+              ) {
+                const progress = inspectLogisticsDestination(
+                  { destination, world: current.world, role: c.role },
+                  storage,
+                );
+                setDestinationOffer(
+                  progress.state === "offered" || progress.state === "active",
+                );
+              }
               setLogisticsPanel((prev) => ({
                 at,
                 revision: (prev?.revision ?? 0) + 1,
@@ -752,6 +778,17 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     );
   const c = character.value.character;
   const start = resolveLifeStart(destination, c.beginning, c.role);
+  const scope = { destination, world: zone, role: c.role };
+  const [avatarX, avatarY] = position.split(",").map(Number);
+  const avatarPoint = { x: avatarX, y: avatarY };
+  const nearCart =
+    destination === "china" &&
+    c.role === "logistics" &&
+    zone === logisticsTargets.world &&
+    nearLogisticsDestinationCart(avatarPoint);
+  const nearbyTicket = nearCart
+    ? inspectLogisticsDestination(scope, storage)
+    : undefined;
   return (
     <main className="life-walk">
       <header className="life-walk-header">
@@ -836,7 +873,35 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           close={() => setRetailPanel(undefined)}
         />
       )}
-      {logisticsPanel && (
+      {nearbyTicket?.state === "active" &&
+        nearbyTicket.ticket.stage === "label-checked" &&
+        !destinationPanel && (
+          <section className="life-walk-clock" aria-label="Xe chờ ở chợ">
+            <button
+              type="button"
+              onClick={() =>
+                setDestinationPanel(logisticsDestinationTargets.cart)
+              }
+            >
+              Đặt hàng ở xe chờ
+            </button>
+          </section>
+        )}
+      {destinationPanel && (
+        <LifeLogisticsDestinationPanel
+          key={destinationPanel}
+          at={destinationPanel}
+          scope={scope}
+          position={avatarPoint}
+          storage={storage}
+          close={() => {
+            setDestinationPanel(undefined);
+            setLogisticsPanel(undefined);
+            setDestinationOffer(false);
+          }}
+        />
+      )}
+      {logisticsPanel && !destinationPanel && (
         <LifeLogisticsPanel
           key={logisticsPanel.revision}
           at={logisticsPanel.at}
@@ -845,6 +910,19 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           close={() => setLogisticsPanel(undefined)}
           onProgress={() => syncParcel(zone)}
           onWage={() => setWalletRevision((n) => n + 1)}
+          onDestination={
+            destinationOffer &&
+            (logisticsPanel.at === logisticsDestinationTargets.manager ||
+              logisticsPanel.at === logisticsDestinationTargets.bench)
+              ? () => {
+                  if (
+                    logisticsPanel.at === logisticsDestinationTargets.manager ||
+                    logisticsPanel.at === logisticsDestinationTargets.bench
+                  )
+                    setDestinationPanel(logisticsPanel.at);
+                }
+              : undefined
+          }
         />
       )}
       {apartmentPanel && (
