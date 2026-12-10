@@ -369,6 +369,11 @@ import {
   type AirportOverheardContext,
 } from "../../../packages/core/life-overheard-scene.ts";
 import type { AirportConversationView } from "./LifeAirportOverheard.tsx";
+import {
+  lifeConvenienceHours,
+  readLifePlaceHours,
+  type LifePlaceHoursView,
+} from "../../../packages/core/life-place-hours.ts";
 import type { LifeClock } from "../../../packages/core/life-clock.ts";
 import {
   factoryNpcDesiredRegion,
@@ -399,6 +404,7 @@ type Hooks = {
   experience: ExperienceId;
   isolatedWalk?: boolean;
   lifeAmbientPreview?: boolean;
+  lifePlaceHours?: (view: LifePlaceHoursView | undefined) => void;
   lifeOverheard?: (view: AirportConversationView | undefined) => void;
   lifeOverheardBlocked?: () => boolean;
   lifeFactoryClock?: () => LifeClock | undefined;
@@ -449,6 +455,7 @@ type Hooks = {
 type SceneWithHooks = Phaser.Scene & {
   refreshLifeAmbient: () => void;
   updateFactoryDuty: () => void;
+  refreshPlaceHours: () => void;
   joinOverheard: () => void;
   dismissOverheard: () => void;
   toggleOverheard: () => void;
@@ -597,6 +604,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
   const customScale = densityEnabled && window.devicePixelRatio >= 2;
   class Trip extends Phaser.Scene {
     private world!: World;
+    private convenienceHours?: {
+      sign: Phaser.GameObjects.Text;
+      approach: Point;
+      value?: LifePlaceHoursView;
+      reported?: LifePlaceHoursView;
+    };
     private airportSpeech?: Phaser.GameObjects.Text;
     private airportTalkMs = 0;
     private airportTalkFrozen = false;
@@ -727,6 +740,47 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         destination,
         1.2,
       );
+    }
+
+    refreshPlaceHours() {
+      const shop = this.convenienceHours;
+      if (!shop) return;
+      shop.value = readLifePlaceHours(
+        {
+          ...factoryScope,
+          preview: ambientPreview,
+          layered: this.layered,
+          world: this.world.id,
+          portal: lifeConvenienceHours.portal,
+          target: lifeConvenienceHours.target,
+        },
+        factoryClock,
+      );
+      const { state } = shop.value;
+      shop.sign.setText(
+        state === "open"
+          ? "营业中 · Mở cửa"
+          : state === "closed"
+            ? "休息中 · Đóng cửa"
+            : "08:00–20:00",
+      );
+      shop.sign.setBackgroundColor(
+        state === "open"
+          ? "#def6e5"
+          : state === "closed"
+            ? "#fff0cd"
+            : "#fffef5",
+      );
+    }
+
+    private reportPlaceHours() {
+      const shop = this.convenienceHours;
+      if (!shop) return;
+      const visible =
+        distance(this.point, shop.approach) <= 2.2 ? shop.value : undefined;
+      if (shop.reported === visible) return;
+      shop.reported = visible;
+      hooks.lifePlaceHours?.(visible);
     }
 
     private airportTalkContext(): AirportOverheardContext {
@@ -2222,6 +2276,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.game.canvas.dataset.facing = this.playerBack ? "back" : "front";
     }
     create() {
+      if (this.convenienceHours) hooks.lifePlaceHours?.(undefined);
+      this.convenienceHours = undefined;
+      delete this.game.canvas.dataset.lifeConvenienceDoorHit;
       this.airportActors.clear();
       this.airportSpeech = undefined;
       this.airportTalkMs = 0;
@@ -3115,6 +3172,30 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           (entity.id === "liu" || entity.id === "zhang")
         )
           this.airportActors.set(entity.id, sprite);
+        if (
+          ambientPreview &&
+          dongcheng &&
+          this.layered &&
+          entity.id === lifeConvenienceHours.portal &&
+          entity.target === lifeConvenienceHours.target
+        ) {
+          const approach = this.world.navigation?.approaches[entity.id];
+          if (approach) {
+            const sign = this.add
+              .text(p.x - 41, p.y - 56, "", {
+                fontSize: "13px",
+                fontFamily:
+                  'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
+                fontStyle: "bold",
+                color: "#234254",
+                padding: { x: 6, y: 4 },
+              })
+              .setOrigin(0.5, 1)
+              .setDepth(3050);
+            this.convenienceHours = { sign, approach };
+            this.refreshPlaceHours();
+          }
+        }
         if (ambientPreview && cartoonMarket && entity.id === "sun") {
           const parcel = createLogisticsParcel(this).container.setScale(0.7);
           const counter = this.project({ x: 7.76, y: 7.16 });
@@ -3309,6 +3390,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             },
           };
           hitTargets.push(hit);
+          if (
+            ambientPreview &&
+            ((dongcheng && entity.id === lifeConvenienceHours.portal) ||
+              (convenience && entity.id === "back-shop"))
+          ) {
+            this.game.canvas.dataset.lifeConvenienceDoorHit = `${hit.badge.x},${hit.badge.y}`;
+          }
           if (factoryNpc) {
             factoryNpc.sprite = sprite;
             factoryNpc.hit = hit;
@@ -3435,6 +3523,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       resize?.observe(parent);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         this.cancelPilotTap();
+        if (this.convenienceHours) hooks.lifePlaceHours?.(undefined);
+        this.convenienceHours = undefined;
+        delete this.game.canvas.dataset.lifeConvenienceDoorHit;
         this.airportActors.clear();
         this.airportSpeech = undefined;
         this.airportTalkMs = 0;
@@ -4155,6 +4246,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.stepOfficeWork(delta, current.settings.reducedMotion);
       this.stepLogisticsWork(delta, current.settings.reducedMotion);
       this.stepAirportTalk(delta, current.settings.reducedMotion);
+      this.reportPlaceHours();
       if (this.playerKey !== current.avatar) {
         this.playerKey = current.avatar;
         this.applyPlayer();
@@ -4492,6 +4584,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       logisticsWorking =
         !!clock && readLifeSchedule("logistics", clock).dayStatus === "active";
       scene?.updateFactoryDuty();
+      scene?.refreshPlaceHours();
     },
     setFactoryLunch: (next: boolean) => {
       if (!ambientPreview || factoryLunch === next) return;

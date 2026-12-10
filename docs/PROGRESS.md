@@ -328,3 +328,7 @@ Cử chỉ nhỏ nhận biết người nói, giữ yên nếu bật giảm chuy
 ## I06-B01: Giờ cửa hàng riêng với ca nhân viên
 
 Quy tắc 08:00–20:00 trong game dùng giờ Life và luôn bảo toàn lối vào/ra ở lớp dữ liệu. 4 Node qua, chưa hiển thị. [Chi tiết](phases/i06/CONVENIENCE_HOURS_CORE.md). Tiếp B02 nối biển.
+
+## I06-B02: Biển giờ và đường ra an toàn
+
+Bảng trên cảnh đổi lúc 08:00 và 20:00; người còn bên trong vẫn tải lại và đi ra bằng cửa thật. 4 Chromium desktop/375px mô phỏng qua. [Chi tiết](phases/i06/CONVENIENCE_HOURS_SIGN.md). Chưa chặn khách vào; tiếp I06-B03.

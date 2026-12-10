@@ -1,3 +1,5 @@
+import { LifeConvenienceHoursSign } from "./LifeConvenienceHoursSign.tsx";
+import type { LifePlaceHoursView } from "../../../packages/core/life-place-hours.ts";
 import {
   LifeAirportOverheard,
   type AirportConversationView,
@@ -433,6 +435,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [character] = useState(() => loadLifeCharacter(destination, storage));
   const host = useRef<HTMLDivElement>(null);
   const previewEpoch = useRef(0);
+  const [placeHours, setPlaceHours] = useState<LifePlaceHoursView>();
   const [overheard, setOverheard] = useState<AirportConversationView>();
   const overheardActions = useRef<
     { join: () => void; dismiss: () => void; toggle: () => void } | undefined
@@ -820,6 +823,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           experience,
           isolatedWalk: true,
           lifeAmbientPreview: previewClock,
+          lifePlaceHours: (view) => {
+            if (active) setPlaceHours(view);
+          },
           lifeOverheard: (view) => {
             if (active) setOverheard(view);
           },
@@ -1281,6 +1287,11 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         data-position={position}
       >
         <div className="world" ref={host} />
+        {zone === "dongcheng" &&
+          placeHours &&
+          placeHours.state !== "unsupported" && (
+            <LifeConvenienceHoursSign view={placeHours} />
+          )}
         {overheard && zone === "pek-arrivals" && (
           <LifeAirportOverheard
             view={overheard}
