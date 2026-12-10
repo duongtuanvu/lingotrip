@@ -476,3 +476,7 @@ Rổ hành/gừng/tỏi dùng vật thể và từ vựng có sẵn. Báo giá v
 ## J01-B03B: Giao dịch tỏi v3 dùng cùng khóa ví
 
 SKU tỏi, kho hữu hạn và một lần trừ cho toàn bộ giỏ đã nối vào writer, giữ v1/v2/G09 và Travel. [Hồ sơ](phases/j01/GARLIC_WALLET.md). Chưa nối chọn tỏi trong giao diện.
+
+## J01-B03C: Mua tỏi chơi được trong bản thử
+
+Mua hai củ tỏi cùng 500 g gạo qua hai sạp thật, cân, đóng gói và Tôn Mỹ. V3 trừ đúng 640 fen một lần, giữ biên nhận sau tải lại và lịch sử v1/v2/G09/Travel. [Hồ sơ](phases/j01/GARLIC_SHOPPING_PILOT.md). Tiếp theo đưa vật thể trứng và thịt vào cảnh; chưa hoàn thành J01 hoặc deploy.

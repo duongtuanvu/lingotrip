@@ -1,17 +1,14 @@
 import { useId, useState } from "react";
-import {
-  lifeFoodCatalog,
-  type LifeFoodBasketQuote,
-} from "../../../packages/core/life-food-basket.ts";
+import type { LifeFoodBasketQuote } from "../../../packages/core/life-food-basket.ts";
 import type { LifeFoodBasketV2Quote } from "../../../packages/core/life-food-basket-v2.ts";
-import {
-  lifeFoodMarketAdditionCopy,
-  lifeFoodMarketAdditions,
-} from "../../../packages/core/life-food-market-additions.ts";
+import type { LifeFoodBasketV3Quote } from "../../../packages/core/life-food-basket-v3.ts";
+import { lifeFoodMarketAdditionCopy } from "../../../packages/core/life-food-market-additions.ts";
+import { lifeFoodGarlicCopy } from "../../../packages/core/life-food-garlic.ts";
 import type { LifeFoodReceipt } from "../../../packages/core/life-food-purchase.ts";
 import type { LifeFoodReceiptV2 } from "../../../packages/core/life-food-purchase-v2.ts";
+import type { LifeFoodReceiptV3 } from "../../../packages/core/life-food-purchase-v3.ts";
+import { lifeMarketMixedOffers as offers } from "./life-market-mixed-cart.ts";
 
-const offers = { ...lifeFoodCatalog, ...lifeFoodMarketAdditions };
 const copy = {
   banana: {
     zh: "香蕉",
@@ -20,6 +17,7 @@ const copy = {
     choose: "Bạn hãy chọn số quả chuối muốn mua.",
   },
   ...lifeFoodMarketAdditionCopy,
+  garlic: lifeFoodGarlicCopy,
 };
 
 type FoodItem = keyof typeof offers;
@@ -39,6 +37,7 @@ const displayedPoints = {
   "fruit-crate": "Sạp trái cây",
   "vegetable-crate": "Sạp rau củ",
   "dry-goods": "Sạp gạo, muối và đường",
+  aromatics: "Rổ hành, gừng và tỏi",
   "market-scale": "Cân ở quầy tính tiền",
   "packing-station": "Bàn đóng gói",
   sun: "Quầy của Tôn Mỹ",
@@ -47,14 +46,14 @@ const shelfItems = {
   "fruit-crate": "banana",
   "vegetable-crate": "tomato",
   "dry-goods": "rice",
+  aromatics: "garlic",
 } as const;
 const money = (fen: number) => `¥${(fen / 100).toFixed(2)}`;
 const riceStep = offers.rice.gramsPerUnit;
-const maxQuantity = 999;
 const shownAmount = ({ item, quantity }: LifeMarketMixedLine) =>
   item === "rice"
     ? `${quantity * riceStep} g gạo`
-    : `${quantity} quả ${offers[item].noun}`;
+    : `${quantity} ${offers[item].unit} ${offers[item].noun}`;
 
 function FoodLines({ lines }: { lines: readonly TotalsLine[] }) {
   return (
@@ -83,6 +82,7 @@ function ShelfForm({
   const [input, setInput] = useState<string>();
   const isRice = item === "rice";
   const step = isRice ? riceStep : 1;
+  const maxQuantity = offers[item].maxQuantity;
   const current = quantity * step;
   const value = input ?? String(current || step);
   const units = Number(value) / step;
@@ -126,7 +126,7 @@ function ShelfForm({
       />
       <p>
         Giá trong trò chơi: {money(terms.unitFen)}{" "}
-        {isRice ? "mỗi 100 g" : "mỗi quả"}.
+        {isRice ? "mỗi 100 g" : `mỗi ${terms.unit}`}.
         {valid && units > 0 && (
           <>
             {" "}
@@ -170,8 +170,8 @@ export function LifeMarketMixedPanel({
   stage: LifeMarketMixedStage;
   lines: readonly LifeMarketMixedLine[];
   weightGrams?: number;
-  quote?: LifeFoodBasketV2Quote | LifeFoodBasketQuote;
-  receipt?: LifeFoodReceiptV2 | LifeFoodReceipt;
+  quote?: LifeFoodBasketV2Quote | LifeFoodBasketQuote | LifeFoodBasketV3Quote;
+  receipt?: LifeFoodReceiptV2 | LifeFoodReceipt | LifeFoodReceiptV3;
   pending: boolean;
   error?: string;
   onAdd: (quantity: number) => void;
@@ -237,7 +237,7 @@ export function LifeMarketMixedPanel({
           )}
           {stage === "empty" && !item && (
             <p>
-              Bạn hãy đến sạp trái cây, sạp rau củ hoặc sạp gạo để chọn thực
+              Bạn hãy đến sạp trái cây, rau củ, gạo hoặc rổ gia vị để chọn thực
               phẩm.
             </p>
           )}
@@ -251,7 +251,7 @@ export function LifeMarketMixedPanel({
             weightGrams !== undefined && (
               <p>
                 Cân mô phỏng hiển thị {weightGrams} g. Chuối và cà chua vẫn tính
-                giá theo số quả; gạo tính giá theo mỗi 100 g.
+                giá theo số quả; tỏi tính theo củ và gạo theo mỗi 100 g.
               </p>
             )}
           {stage === "weighed" &&

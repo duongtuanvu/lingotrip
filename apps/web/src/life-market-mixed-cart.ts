@@ -3,6 +3,8 @@ import {
   quoteLifeFoodBasket,
 } from "../../../packages/core/life-food-basket.ts";
 import { quoteLifeFoodBasketV2 } from "../../../packages/core/life-food-basket-v2.ts";
+import { quoteLifeFoodBasketV3 } from "../../../packages/core/life-food-basket-v3.ts";
+import { lifeFoodGarlic } from "../../../packages/core/life-food-garlic.ts";
 import { lifeFoodMarketAdditions } from "../../../packages/core/life-food-market-additions.ts";
 import { lifeFoodStartingStock } from "../../../packages/core/life-food-purchase.ts";
 import {
@@ -31,6 +33,7 @@ export const lifeMarketMixedOffers = Object.freeze({
     ...lifeFoodMarketAdditions.rice,
     maxQuantity: 40,
   }),
+  garlic: Object.freeze({ ...lifeFoodGarlic, maxQuantity: 16 }),
 } as const);
 export const marketMixedStations = Object.freeze({
   weigh: marketFoodStations.weigh,
@@ -38,7 +41,7 @@ export const marketMixedStations = Object.freeze({
   quote: marketFoodStations.quote,
 } as const);
 
-const items = ["banana", "tomato", "rice"] as const;
+const items = ["banana", "tomato", "rice", "garlic"] as const;
 export type LifeMarketMixedItem = (typeof items)[number];
 export type LifeMarketMixedLine = Readonly<{
   item: LifeMarketMixedItem;
@@ -96,7 +99,8 @@ export function atLifeMarketMixedStation(
     return atLifeMarketFoodStation(view, station);
   if (
     (station !== lifeMarketMixedOffers.tomato.shelf &&
-      station !== lifeMarketMixedOffers.rice.shelf) ||
+      station !== lifeMarketMixedOffers.rice.shelf &&
+      station !== lifeMarketMixedOffers.garlic.shelf) ||
     !view ||
     view.mode !== market.mode ||
     view.destination !== market.destination ||
@@ -219,7 +223,7 @@ export function advanceLifeMarketMixedCart(
 }
 
 /** No new persisted format: the original banana codec remains in use
- * for banana-only carts, and v2 covers all carts with a new SKU.
+ * for banana-only carts; v3 applies only when the cart contains garlic.
  */
 export function quoteLifeMarketMixedCart(
   cart: LifeMarketMixedCart,
@@ -233,6 +237,8 @@ export function quoteLifeMarketMixedCart(
     !atLifeMarketMixedStation(view, marketMixedStations.quote)
   )
     return;
+  if (cart.lines.some(({ item }) => item === "garlic"))
+    return quoteLifeFoodBasketV3(market, walletRevision, cart.lines);
   return cart.lines.length === 1 && cart.lines[0]?.item === "banana"
     ? quoteLifeFoodBasket(market, walletRevision, cart.lines)
     : quoteLifeFoodBasketV2(market, walletRevision, cart.lines);

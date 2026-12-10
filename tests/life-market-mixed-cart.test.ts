@@ -225,3 +225,24 @@ test("missing or stale shelf presence, motion, duplicate entities and wrong stat
     undefined,
   );
 });
+
+test("garlic physically enters mixed v3 by the bulb and can be removed without changing v2 rules", () => {
+  const rice = edit(emptyLifeMarketMixedCart(), "rice", 5);
+  const chosen = edit(rice, "garlic", 2);
+  assert.equal(atLifeMarketMixedStation(view("aromatics"), "aromatics"), true);
+  const weighed = weigh(chosen);
+  assert.equal(weighed.state, "weighed");
+  if (weighed.state !== "weighed") return;
+  assert.equal(weighed.weightGrams, 590);
+  const packed = pack(weighed);
+  const withGarlic = quoteLifeMarketMixedCart(packed, 7, view(at.quote));
+  assert.equal(withGarlic?.orderId, "j01-food-v3-r7-g5-a2");
+  assert.equal(withGarlic?.totalFen, 640);
+  const withoutGarlic = edit(packed, "garlic", 0);
+  assert.equal(withoutGarlic.state, "selected");
+  assert.equal(
+    quoteLifeMarketMixedCart(pack(weigh(withoutGarlic)), 7, view(at.quote))
+      ?.orderId,
+    "j01-food-v2-r7-g5",
+  );
+});
