@@ -1,4 +1,5 @@
 import { LifeWardrobePreview } from "./LifeWardrobePreview.tsx";
+import { lifeEntryHref } from "./life-entry.ts";
 import {
   isLifeHairForLook,
   defaultLifeHair,
@@ -62,11 +63,13 @@ export function LifeCharacterCreator({
   name,
   look,
   onBack,
+  standard = false,
 }: {
   destination: LifeDestination;
   name: string;
   look: LifeCharacter["look"];
   onBack: () => void;
+  standard?: boolean;
 }) {
   const [draft, setDraft] = useState(() => open(destination, name, look));
   const [feedback, setFeedback] = useState<{ text: string; error: boolean }>();
@@ -250,13 +253,13 @@ export function LifeCharacterCreator({
           {draft.revision > 0 && (
             <a
               className="life-preview-link"
-              href={`/?life=walk&destination=${c.destination}`}
+              href={lifeEntryHref(c.destination, "walk", standard)}
             >
-              Đi thử với nhân vật đã lưu
+              {standard ? "Vào LingoTrip Life" : "Đi thử với nhân vật đã lưu"}
             </a>
           )}
           <button type="button" onClick={onBack}>
-            Quay lại hồ sơ chuyến đi
+            {standard ? "Chơi chế độ Du lịch" : "Quay lại hồ sơ chuyến đi"}
           </button>
           <button type="submit" className="primary">
             {saving ? "Đang lưu…" : "Lưu nhân vật mới"}

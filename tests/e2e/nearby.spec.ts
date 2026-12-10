@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("nearby separates destinations from learning props and searches without accents", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   const panel = page.getByRole("dialog");
   for (const label of ["Điểm khám phá", "Nhân vật", "Lối sang khu khác"])

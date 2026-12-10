@@ -14,17 +14,17 @@ const surface = worldSurface(world.id)!;
 const stage = (page: Page) =>
   page.getByRole("region", { name: "Thế giới trò chơi" });
 
-async function setup(page: Page, legacy = false) {
+async function setup(page: Page) {
   const profile = fresh(world.id);
   profile.settings.reducedMotion = true;
   await page.addInitScript(
     (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
     profile,
   );
-  await page.goto(legacy ? "/?airport=legacy" : "/");
+  await page.goto("/?mode=travel");
   await expect(stage(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
-    legacy ? "perspective" : "layered",
+    "perspective",
   );
 }
 
@@ -52,12 +52,12 @@ async function clickAt(page: Page, touch: boolean, point: Point, marker = 0) {
   else await page.mouse.click(posX, posY);
 }
 
-test("legacy airport projection opens actual NPC and object with click or tap", async ({
+test("click or tap the floor to walk; tap the actual NPC and object to open each", async ({
   page,
   isMobile,
 }, info) => {
   if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
-  await setup(page, true);
+  await setup(page);
   const before = await stage(page).getAttribute("data-position");
   await clickAt(page, isMobile, { x: 8, y: 10 });
   await expect(stage(page)).not.toHaveAttribute("data-position", before!);
