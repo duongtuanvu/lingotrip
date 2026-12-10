@@ -153,6 +153,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I10-B02A: lưu nhật ký riêng, khóa ghi, đọc lại vị trí, nhận hiệu ứng một lần. [Hồ sơ](phases/i10/LIFE_RAIN_ROUTE_CARD_SESSION.md).
   - [x] I10-B02B: thẻ thật trong cảnh, đọc/trả lời/bàn giao, hủy và khôi phục phiên qua tải lại. [Hồ sơ](phases/i10/DONGCHENG_ROUTE_CARD_PLAY.md).
   - [ ] I10-B03: đơn gấp sau bàn giao H16 ở chợ, xử lý hoặc bỏ qua, không cộng lương.
+    - [x] I10-B03A: luật ca, điều kiện đã nhận công và xác nhận H16, tiến trình xác định nhãn. [Hồ sơ](phases/i10/MARKET_URGENT_PARCEL_RULES.md).
+    - [ ] I10-B03B: vật thể, tương tác thật và kiểm thử tại chợ.
   - [ ] I10-B04: lỡ chuyến mô phỏng, hỏi giờ chuyến tiếp ở Đông Trực Môn, không thu hay ghi vé.
 - [ ] I11: ngày nghỉ/cuối tuần, hoạt động công cộng và NPC tham gia.
 - [ ] I12: nghiệm thu thế giới sống tích hợp qua ngày làm/ngày nghỉ, save/reload và browser thật.
