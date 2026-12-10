@@ -9,7 +9,7 @@
 | C | SKIPPED | Chủ dự án yêu cầu bỏ vì MiniMax cần quyền/key. Không tích hợp, không gọi API và không có chi phí. |
 | D | IN_PROGRESS | D00 Art Bible; D01 có [bộ concept A/B/C](art/evidence/d01-lobby/matched-style-comparison.jpg) cùng bố cục. D02/D03/D04 đang làm; D05/D06 đang tích hợp và kiểm chứng ([spec](art/GAME_FIRST_UX.md)), chưa phê duyệt; ảnh concept không thay bằng chứng gameplay. |
 | E1 | Gate 1 approved (B) | [Hồ sơ đúng bản #242](../tools/visual-lab/review/gate/GATE_1_REVIEW.md): 6 luồng A/B/C, hai video thật, số đo loopback. Đã duyệt B cho E2 riêng. |
-| E2 | In progress | E2-01, nhà hàng Bắc Kinh; không đổi asset mặc định. |
+| E2 | In progress | [E2-01](phases/e2/RESTAURANT_PILOT.md): vật liệu B opt-in; 12 Chromium, 6 Node; tiếp nội thất và preview riêng. |
 | E3 | Waiting for Gate 3 | Không mở rộng khi mới duyệt E2. |
 | F–L | Future | Chỉ chuẩn bị thiết kế Life Simulation trước các gates đồ họa. |
 
