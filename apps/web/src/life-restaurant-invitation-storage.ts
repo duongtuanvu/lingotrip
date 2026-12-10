@@ -1,4 +1,9 @@
 import {
+  readLifeRestaurantCompanionMemory,
+  restaurantCompanionMemoryKey,
+} from "./life-restaurant-companion-memory.ts";
+import { loadLifeWallet } from "./life-wallet-storage.ts";
+import {
   advanceLifeRestaurantInvitation,
   readLifeRestaurantInvitation,
   restaurantInvitation,
@@ -95,10 +100,27 @@ export async function writeRestaurantInvitation(
         locks.request(restaurantInvitationKey, (): WriteResult => {
           const evidence = loadMarketAppointment(market, storage);
           if (!evidence || !nearSun(getPresence())) return { state: "changed" };
+          const current = raw(storage);
+          if (approval.type === "cancel") {
+            const prior = storage.getItem(restaurantCompanionMemoryKey);
+            const wallet = loadLifeWallet(market, storage);
+            if (
+              prior &&
+              wallet.state === "saved" &&
+              readLifeRestaurantCompanionMemory(
+                scope,
+                evidence,
+                current,
+                wallet.inventory,
+                JSON.parse(prior),
+              )
+            )
+              return { state: "changed" };
+          }
           const record = advanceLifeRestaurantInvitation(
             scope,
             evidence,
-            raw(storage),
+            current,
             approval,
             true,
           );
