@@ -589,6 +589,7 @@ type SceneWithHooks = Phaser.Scene & {
     id: LifeCafeTarget,
   ) => Omit<LifeCafePresence, "sceneEpoch"> | undefined;
   showLifeCafeDrink: (visit?: LifeCafeVisit) => void;
+  setLifeCafeEvening: (open: boolean) => void;
   cancelNavigation: () => void;
   stationTicketAction: (action: StationTicketAction) => boolean;
   sitAt: (id: string) => boolean;
@@ -2473,6 +2474,33 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     >();
     private cafeCup?: Phaser.GameObjects.Graphics;
     private cafeCupVisit?: LifeCafeVisit;
+    private cafeEveningGlow?: Phaser.GameObjects.Graphics;
+    setLifeCafeEvening(open: boolean) {
+      if (!hooks.lifeCafePreview || this.world?.id !== lifeCafe.world) return;
+      if (!open) {
+        this.cafeEveningGlow?.destroy();
+        this.cafeEveningGlow = undefined;
+        delete this.game.canvas.dataset.lifeCafeEvening;
+        this.cameras.main.setBackgroundColor("#aac6a6");
+        return;
+      }
+      if (this.cafeEveningGlow?.active) return;
+      this.cameras.main.setBackgroundColor("#758776");
+      const lamp = this.add.graphics().setDepth(-14);
+      for (const anchor of [
+        { x: 4.5, y: 1.8 },
+        { x: 3.5, y: 4.3 },
+        { x: 7.4, y: 1.6 },
+      ]) {
+        const p = this.project(anchor);
+        for (let i = 4; i >= 1; i--)
+          lamp
+            .fillStyle(0xffca75, 0.047)
+            .fillEllipse(p.x, p.y, 35 + i * 22, 14 + i * 11);
+      }
+      this.cafeEveningGlow = lamp;
+      this.game.canvas.dataset.lifeCafeEvening = "open";
+    }
     getLifeCafeScene(id: LifeCafeTarget) {
       if (
         !hooks.lifeCafePreview ||
@@ -2526,7 +2554,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         visit.phase === "drunk" ||
         visit.phase === "bill" ||
         visit.phase === "paid";
-      const tone = visit.drinkId === "fruitJuice" ? 0xe79244 : 0x6b432b;
+      const tone = {
+        fruitJuice: 0xe79244,
+        unsweetenedCoffee: 0x6b432b,
+        hotTea: 0xb2793c,
+        lemonade: 0xe9c959,
+      }[visit.drinkId];
       this.cafeCup = this.add.graphics();
       const cup = this.cafeCup;
       cup.fillStyle(0x334348, 0.26).fillEllipse(0, 1, 12, 5);
@@ -3432,6 +3465,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.lifeCafePickupBadge;
       delete this.game.canvas.dataset.lifeCafeTableBadge;
       this.cafeFixtures.clear();
+      this.cafeEveningGlow?.destroy();
+      this.cafeEveningGlow = undefined;
+      delete this.game.canvas.dataset.lifeCafeEvening;
       this.cafeCup?.destroy();
       this.cafeCup = undefined;
       this.cafeCupVisit = undefined;
@@ -6317,6 +6353,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     getLifeCafeScene: (id: LifeCafeTarget) => scene?.getLifeCafeScene(id),
     showLifeCafeDrink: (visit?: LifeCafeVisit) =>
       scene?.showLifeCafeDrink(visit),
+    setLifeCafeEvening: (open: boolean) => scene?.setLifeCafeEvening(open),
     showPracticeScale: (step: number) => scene?.showPracticeScale(step),
     showOrderScale: (quantity: number) => scene?.showOrderScale(quantity),
     showPackedApples: (visible: boolean) => scene?.showPackedApples(visible),

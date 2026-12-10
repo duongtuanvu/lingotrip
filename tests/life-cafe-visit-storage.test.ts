@@ -17,6 +17,7 @@ import {
 import { lifeRestaurantDiningStorageKey } from "../apps/web/src/life-restaurant-dining.ts";
 import { restaurantMealStorageKey } from "../apps/web/src/restaurant-meal.ts";
 
+const clockKey = "lingotrip:life:clock:v1:china";
 const lifeWalletKey = "lingotrip:life:wallet:v1:china";
 const untouched = new Map([
   [lifeRestaurantDiningStorageKey, '{"billed":"restaurant Life"}'],
@@ -240,4 +241,98 @@ test("insufficient Life funds keep the same bill and preserve every saved byte",
   assert.notEqual((await f.write(pay)).state, "saved");
   assert.deepEqual(f.records, before);
   assert.equal(f.writes.length, beforeWrites);
+});
+
+function timeAt(hour: number, minute: number) {
+  return JSON.stringify({
+    version: 1,
+    destination: "china",
+    clock: { version: 1, elapsedMinutes: hour * 60 + minute },
+  });
+}
+
+function deferred() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
+const tea = {
+  kind: "act",
+  sceneEpoch,
+  expectedId: id,
+  expectedPhase: "menu",
+  eveningPreview: true,
+  action: { type: "order", drinkId: "hotTea" },
+} as const;
+
+test("hot tea needs opt-in and rechecks the canonical closing time inside the locks", async () => {
+  const f = fixture();
+  assert.equal((await f.open()).state, "saved");
+  f.records.set(clockKey, timeAt(20, 59));
+  const menu = f.records.get(cafeKey);
+  const wallet = f.records.get(lifeWalletKey);
+  assert.deepEqual(await f.write({ ...tea, eveningPreview: false }), {
+    state: "closed",
+  });
+  const entered = deferred();
+  const release = deferred();
+  const otherTab = f.locks.request(clockKey, () => {
+    entered.resolve();
+    return release.promise;
+  });
+  await entered.promise;
+  const pending = f.write(tea);
+  f.records.set(clockKey, timeAt(21, 0));
+  release.resolve();
+  await otherTab;
+  assert.deepEqual(await pending, { state: "closed" });
+  assert.deepEqual(f.writes, [cafeKey]);
+  assert.equal(f.records.get(cafeKey), menu);
+  assert.equal(f.records.get(lifeWalletKey), wallet);
+  assert.equal(f.records.get(clockKey), timeAt(21, 0));
+  f.assertUntouched();
+});
+
+test("hot tea ordered at 20:59 can still be picked up, drunk and paid after closing without being charged twice", async () => {
+  const f = fixture();
+  assert.equal((await f.open()).state, "saved");
+  f.records.set(clockKey, timeAt(20, 59));
+  const ordered = await f.write(tea);
+  assert.ok(ordered.state === "saved");
+  assert.equal(ordered.visit.phase, "ordered");
+  assert.ok("drinkId" in ordered.visit);
+  assert.equal(ordered.visit.drinkId, "hotTea");
+  f.records.set(clockKey, timeAt(21, 1));
+  for (const [from, action, target, to] of [
+    ["ordered", { type: "pickup" }, lifeCafe.pickup, "picked-up"],
+    ["picked-up", { type: "drink" }, lifeCafe.table, "drunk"],
+    ["drunk", { type: "request-bill" }, lifeCafe.barista, "bill"],
+  ] as const) {
+    const result = await f.act(from, action, target);
+    assert.ok(result.state === "saved", action.type);
+    assert.equal(result.visit.phase, to);
+  }
+  const command = {
+    kind: "pay",
+    sceneEpoch,
+    expectedId: id,
+    billId: `cafe-${id}`,
+    amountFen: 800,
+  } as const;
+  const [paid, repeat] = await Promise.all([
+    f.write(command),
+    f.write(command),
+  ]);
+  assert.ok(paid.state === "saved");
+  assert.equal(paid.visit.phase, "paid");
+  assert.deepEqual(repeat, paid);
+  assert.deepEqual(f.wallet().wallet.slice(1), [
+    { id: `life-expense-cafe-${id}`, deltaFen: -800, afterFen: 2200 },
+  ]);
+  assert.equal(f.writes.filter((key) => key === lifeWalletKey).length, 1);
+  assert.equal(f.records.get(clockKey), timeAt(21, 1));
+  f.assertUntouched();
 });

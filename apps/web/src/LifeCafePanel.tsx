@@ -2,6 +2,7 @@ import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
 import {
   lifeCafeBill,
   lifeCafeMenu,
+  isLifeCafeEveningDrink,
   lifeCafeScope,
   type LifeCafeBill,
   type LifeCafeDrinkId,
@@ -16,6 +17,8 @@ type Props = {
   balanceFen?: number;
   pending?: boolean;
   notice?: string;
+  eveningPreview?: boolean;
+  eveningOpen?: boolean;
   onAction: (action: LifeCafeVisitAction) => void;
   onPay: (bill: LifeCafeBill) => void;
   onRestart: () => void;
@@ -32,6 +35,8 @@ export function LifeCafePanel({
   balanceFen,
   pending = false,
   notice,
+  eveningPreview = false,
+  eveningOpen = false,
   onAction,
   onPay,
   onRestart,
@@ -78,27 +83,49 @@ export function LifeCafePanel({
       )}
       {visit?.phase === "menu" &&
         (atBarista ? (
-          <ul>
-            {menu.map((drinkId) => {
-              const item = lifeCafeMenu[drinkId];
-              return (
-                <li key={drinkId}>
-                  <p>
-                    <strong>{item.vi}</strong> · {cny(item.amountFen)}
-                  </p>
-                  <p>
-                    <span lang="zh-Hans">{item.orderZh}</span>{" "}
-                    <span lang="zh-Latn">({item.orderPinyin})</span>
-                    <br />
-                    {item.orderVi}
-                  </p>
-                  {button(`Gọi ${item.vi.toLocaleLowerCase("vi-VN")}`, () =>
-                    onAction({ type: "order", drinkId }),
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <div>
+            {eveningPreview &&
+              (eveningOpen ? (
+                <p>
+                  <strong>Đồ uống buổi tối</strong> · Không cồn
+                </p>
+              ) : (
+                <p>
+                  Thực đơn buổi tối mở từ 18:00 đến trước 21:00 theo giờ trong
+                  game.
+                </p>
+              ))}
+            <ul>
+              {menu
+                .filter(
+                  (id) =>
+                    !isLifeCafeEveningDrink(id) ||
+                    (eveningPreview && eveningOpen),
+                )
+                .map((drinkId) => {
+                  const item = lifeCafeMenu[drinkId];
+                  return (
+                    <li key={drinkId}>
+                      <p>
+                        <strong>{item.vi}</strong> · {cny(item.amountFen)}
+                      </p>
+                      <p>
+                        <span lang="zh-Hans">{item.orderZh}</span>{" "}
+                        <span lang="zh-Latn">({item.orderPinyin})</span>
+                        <br />
+                        {item.orderVi}
+                      </p>
+                      {button(`Gọi ${item.vi.toLocaleLowerCase("vi-VN")}`, () =>
+                        onAction({ type: "order", drinkId }),
+                      )}
+                    </li>
+                  );
+                })}
+            </ul>
+            {eveningPreview &&
+              eveningOpen &&
+              button("Chưa gọi đồ uống", onClose)}
+          </div>
         ) : (
           <p>Bạn hãy đến quầy gọi món để chọn đồ uống.</p>
         ))}

@@ -229,7 +229,9 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] J05-B03A: lối vào từ Hutong, quầy pha chế và nội thất; kiểm thử vào, tải lại và ra. [Hồ sơ](phases/j05/BEIJING_CAFE_ROOM.md).
     - [x] J05-B03B: lượt gọi nước và thanh toán café qua ví Life, hóa đơn tách biệt. [Hồ sơ](phases/j05/CAFE_SETTLEMENT.md).
     - [x] J05-B03C: liên kết cả vòng gọi, nhận, uống, thanh toán và tải lại trên trình duyệt. [Hồ sơ](phases/j05/BEIJING_CAFE_JOURNEY.md).
-  - [ ] J05-B04: địa điểm buổi tối có lựa chọn không cồn; dùng lại cơ chế đã kiểm chứng.
+  - [x] J05-B04: phục vụ đồ uống không cồn buổi tối tại café Hutong. [Hồ sơ](phases/j05/EVENING_CAFE.md).
+  - [ ] J05-B05: đề nghị chia hóa đơn theo món, xác nhận hai phía, chỉ trả tiền phần mình; giữ biên lai.
+  - [ ] Địa điểm quán nhậu riêng và quy tắc dành cho nhân vật trưởng thành chưa được triển khai.
 - [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.
 - [ ] J07: điện thoại trong game, tin nhắn, lời mời, lịch và ghi chú học tập.
 - [ ] J08: gia đình và quan hệ xã hội, lựa chọn tự nguyện theo hoàn cảnh.

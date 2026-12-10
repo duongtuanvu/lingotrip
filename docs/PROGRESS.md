@@ -608,3 +608,7 @@ Dùng chung ví Life nhưng chỉ trừ tiền sau bước uống và xin hóa �
 ## J05-B03C: Chơi trọn lượt tại quán café ở Hutong
 
 Gọi đồ uống với Lâm Hiểu, lấy ly ở quầy, uống tại bàn rồi xin hóa đơn và thanh toán Life. Có ly trong cảnh; tải lại giữ biên lai và cửa thật trở về Hutong. [Bằng chứng](phases/j05/BEIJING_CAFE_JOURNEY.md). Tiếp theo là trải nghiệm buổi tối.
+
+## J05-B04: Trà nóng và nước chanh buổi tối
+
+Quán Hutong có thêm đồ uống không cồn từ 18:00 đến trước 21:00 trong bản thử. Người chơi có thể không gọi. Món đã gọi trước giờ đóng vẫn nhận, uống và thanh toán đúng một lần sau 21:00. [Bằng chứng](phases/j05/EVENING_CAFE.md). Không phải quán nhậu riêng; vẫn còn phần chia hóa đơn theo đồng ý.

@@ -1,4 +1,8 @@
 import { readInventory } from "../../../packages/core/inventory.ts";
+import {
+  decodeLifeClock,
+  readLifeCalendar,
+} from "../../../packages/core/life-clock.ts";
 
 export const lifeCafeScope = {
   mode: "life",
@@ -6,6 +10,8 @@ export const lifeCafeScope = {
   world: "beijing-life-cafe",
 } as const;
 export const lifeCafeVisitStorageKey = "lingotrip:life:cafe-visit:v1:china";
+
+export const lifeCafeEveningWindow = { opensAt: 1080, closesAt: 1260 } as const;
 
 export const lifeCafeMenu = {
   unsweetenedCoffee: {
@@ -21,6 +27,20 @@ export const lifeCafeMenu = {
     orderPinyin: "Qǐng gěi wǒ yì bēi guǒzhī.",
     orderVi: "Vui lòng cho tôi một ly nước ép trái cây.",
     amountFen: 900,
+  },
+  hotTea: {
+    vi: "Một ly trà nóng",
+    orderZh: "请给我一杯热茶。",
+    orderPinyin: "Qǐng gěi wǒ yì bēi rè chá.",
+    orderVi: "Vui lòng cho tôi một ly trà nóng.",
+    amountFen: 800,
+  },
+  lemonade: {
+    vi: "Một ly nước chanh",
+    orderZh: "请给我一杯柠檬水。",
+    orderPinyin: "Qǐng gěi wǒ yì bēi níngméng shuǐ.",
+    orderVi: "Vui lòng cho tôi một ly nước chanh.",
+    amountFen: 1000,
   },
 } as const;
 
@@ -75,6 +95,35 @@ function exactKeys(row: Record<string, unknown>, keys: readonly string[]) {
 }
 function knownDrink(value: unknown): value is LifeCafeDrinkId {
   return typeof value === "string" && Object.hasOwn(lifeCafeMenu, value);
+}
+
+export function isLifeCafeEveningDrink(
+  id: unknown,
+): id is "hotTea" | "lemonade" {
+  return id === "hotTea" || id === "lemonade";
+}
+
+export function isLifeCafeEveningOpen(clock: unknown): boolean {
+  const time = decodeLifeClock(clock);
+  if (!time) return false;
+  const { minuteOfDay } = readLifeCalendar(time);
+  return (
+    minuteOfDay >= lifeCafeEveningWindow.opensAt &&
+    minuteOfDay < lifeCafeEveningWindow.closesAt
+  );
+}
+
+/** Only authorize a new order; never reapply this rule to an in-flight drink or receipt. */
+export function canOrderLifeCafeDrink(
+  id: unknown,
+  eveningPreview: unknown,
+  clock: unknown,
+): boolean {
+  return (
+    knownDrink(id) &&
+    (!isLifeCafeEveningDrink(id) ||
+      (eveningPreview === true && isLifeCafeEveningOpen(clock)))
+  );
 }
 
 export function createLifeCafeVisit(
