@@ -459,19 +459,18 @@ const modernProps: Record<string, string> = {
 };
 export function createGame(parent: HTMLElement, hooks: Hooks) {
   let scene!: SceneWithHooks;
-  const params = new URLSearchParams(window.location.search);
-  const clarity = params.get("market-clarity");
+  const clarity = new URLSearchParams(window.location.search).get(
+    "market-clarity",
+  );
+  // Older preview links use the selected preset rather than re-enabling 5×.
   const requestedDensity =
-    clarity === "hidpi5"
-      ? 5
-      : clarity === "hidpi3"
-        ? 3
-        : clarity === "hidpi"
-          ? 2
-          : 1;
+    clarity === "hidpi3" || clarity === "hidpi5"
+      ? 3
+      : clarity === "hidpi"
+        ? 2
+        : 1;
   const densityPreview = requestedDensity > 1;
-  const sharpMarketText =
-    clarity === "hidpi5" || params.get("market-text") === "sharp";
+  const sharpMarketText = requestedDensity === 3;
 
   class Trip extends Phaser.Scene {
     private world!: World;
@@ -494,15 +493,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       // Keep the increase bounded to scenes and viewports this prototype covers.
       let density = 1;
       if (this.marketDensityEligible) {
-        for (const candidate of [5, 3, 2]) {
-          // 5× is an explicit supersampling experiment, only on a DPR3+
-          // screen small enough to stay below the separate preview budget.
-          const minimumDpr = candidate === 5 ? 3 : candidate;
-          const budget = candidate === 5 ? 4_200_000 : 2_500_000;
+        for (const candidate of [3, 2]) {
           if (
             candidate <= requestedDensity &&
-            minimumDpr <= window.devicePixelRatio &&
-            width * height * candidate ** 2 <= budget
+            candidate <= window.devicePixelRatio &&
+            width * height * candidate ** 2 <= 2_500_000
           ) {
             density = candidate;
             break;
@@ -1589,6 +1584,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (detailedPaving) this.game.canvas.dataset.marketClarity = "paving";
       else delete this.game.canvas.dataset.marketClarity;
       this.marketDensityEligible = cartoonMarket;
+      delete this.game.canvas.dataset.marketLabelDensity;
+      delete this.game.canvas.dataset.marketLabelPixels;
       this.tunePreviewDensity();
       const cartoonFixtures: string[] = [];
       delete this.game.canvas.dataset.marketCartoon;

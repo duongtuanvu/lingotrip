@@ -45,3 +45,9 @@ Với Chromium Linux mobile 375 px, DPR3: backing **345×428 → 690×856**, t�
 - Phát hiện nhãn nổi của Phaser có texture chữ 1× độc lập với Canvas. Trong ảnh cố định, nhãn “Sạp trái cây” chỉ có 64 pixel nguồn bề ngang ở bản thử Canvas 3× cũ. `?market-clarity=hidpi3&market-text=sharp` vẽ nhãn ở 192 pixel nhưng giữ Canvas 3×; `?market-clarity=hidpi5` vẽ chữ ở 320 pixel và Canvas 5×.
 - Ở mobile giả lập 375 px, DPR3, Canvas 5× raster **1725×2140**, vẫn hiển thị ở 345×428 CSS. So với 3×, khung hình có khoảng **2,78 lần** số pixel để vẽ. Đây là 5× trên từng chiều, không phải phép đo tốc độ. 5× chỉ bật thử ở chợ trên DPR ≥3 với ngưỡng 4.200.000 pixel; khi vượt thì lùi về 3×/2×/1× theo kích thước. Không thay đổi mặc định. Chữ in sẵn trong ảnh nguồn không được vẽ lại bằng cơ chế này.
 - Kiểm thử local Chromium 3 PASS, 1 skip theo thiết kế: ba bản cùng camera, cùng fixture, nhãn giữ nguyên kích thước hiển thị và tăng pixel nguồn; 5× vẫn chạm đi và mở Tôn Mỹ, resize 375→390 px và viewport lớn lùi đúng mức. Build/typecheck/lint đạt. API cục bộ không chạy, hội thoại dùng fallback. Chưa đo FPS, pin hoặc bộ nhớ trên điện thoại thật; không bật 5× mặc định hoặc deploy. Ưu tiên so sánh 3× kèm chữ nét trên thiết bị trước khi cân nhắc bật 5×.
+
+## Cấu hình đã chọn: Canvas 3× + chữ nổi 3×
+
+Sau khi so sánh 3× với 5×, chọn `?market-clarity=hidpi3` cho bản thử Chợ. URL này tự bật chữ nét, không cần thêm tham số. 5× là kết quả lịch sử, không còn bật qua URL cũ; URL thử 5× nay mở cấu hình đã chọn. Khi màn hình vượt giới hạn, cả Canvas lẫn chữ theo mức được hạ; không bật ngoài bản thử và không deploy.
+
+PASS: build/typecheck, scoped lint, 6 Node, 3 Chromium desktop/mobile (một ca touch bỏ qua trên desktop theo thiết kế), 1 WebKit Linux 375 px. Kiểm tra chữ nét 3×, cùng khung/camera, đổi kích thước, chạm nền, nói chuyện với Tôn Mỹ và tự lùi mức 2× khi khung quá lớn. Hội thoại dùng nội dung dự phòng do Worker local không chạy. Chưa đo hiệu năng hay kiểm trên iPhone thật.

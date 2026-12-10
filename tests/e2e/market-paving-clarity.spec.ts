@@ -77,7 +77,7 @@ test("isolated paving candidate preserves the market frame and reports backing d
   });
 });
 
-test("capped market Canvas preview renders higher density and keeps touch/ground alignment", async ({
+test("selected 3× market preset sharpens labels and keeps touch/ground alignment", async ({
   page,
   isMobile,
 }, info) => {
@@ -125,6 +125,7 @@ test("capped market Canvas preview renders higher density and keeps touch/ground
   await page.goto("/?market-clarity=hidpi");
   await ready();
   await expect(canvas).toHaveAttribute("data-market-density", "2");
+  await expect(canvas).toHaveAttribute("data-market-label-density", "1");
   const pilot = await measure();
   expect(pilot.backing).toEqual(original.backing.map((size) => size * 2));
   expect(pilot.css).toEqual(original.css);
@@ -135,49 +136,27 @@ test("capped market Canvas preview renders higher density and keeps touch/ground
   await page.goto("/?market-clarity=hidpi3");
   await ready();
   await expect(canvas).toHaveAttribute("data-market-density", "3");
+  await expect(canvas).toHaveAttribute("data-market-label-density", "3");
   const three = await measure();
   expect(three.backing).toEqual(original.backing.map((size) => size * 3));
   expect(three.css).toEqual(pilot.css);
   expect(three.camera).toEqual(pilot.camera);
   expect(three.fixtures).toEqual(pilot.fixtures);
   expect(three.prompt).toEqual(pilot.prompt);
-  await canvas.screenshot({ path: info.outputPath("market-hidpi3.png") });
-  await page.goto("/?market-clarity=hidpi3&market-text=sharp");
-  await ready();
-  await expect(canvas).toHaveAttribute("data-market-label-density", "3");
-  const sharpThree = await measure();
-  expect(sharpThree.backing).toEqual(three.backing);
-  expect(sharpThree.camera).toEqual(three.camera);
-  expect(sharpThree.glyphs).toEqual([3, three.glyphs[1] * 3]);
+  expect(three.glyphs).toEqual([3, pilot.glyphs[1] * 3]);
   await canvas.screenshot({
     path: info.outputPath("market-hidpi3-sharp-text.png"),
   });
-  await page.goto("/?market-clarity=hidpi5");
-  await ready();
-  await expect(canvas).toHaveAttribute("data-market-density", "5");
-  await expect(canvas).toHaveAttribute("data-market-label-density", "5");
-  const five = await measure();
-  expect(five.backing).toEqual(original.backing.map((size) => size * 5));
-  expect(five.css).toEqual(three.css);
-  expect(five.camera).toEqual(three.camera);
-  expect(five.fixtures).toEqual(three.fixtures);
-  expect(five.prompt).toEqual(three.prompt);
-  expect(five.glyphs).toEqual([5, three.glyphs[1] * 5]);
-  await canvas.screenshot({ path: info.outputPath("market-hidpi5.png") });
   await writeFile(
     info.outputPath("hidpi-backing.json"),
-    JSON.stringify({ original, pilot, three, sharpThree, five }, null, 2),
+    JSON.stringify({ original, pilot, three }, null, 2),
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await expect
     .poll(async () => (await measure()).css[0])
     .toBeGreaterThan(pilot.css[0]);
   const resized = await measure();
-  const resizedDensity =
-    resized.css[0] * resized.css[1] * 25 <= 4_200_000 ? 5 : 3;
-  expect(resized.backing).toEqual(
-    resized.css.map((size) => size * resizedDensity),
-  );
+  expect(resized.backing).toEqual(resized.css.map((size) => size * 3));
 
   // Use the actual canvas, not the nearby-list fallback.
   async function tapProjected(x: number, y: number, lift = 0) {
@@ -219,11 +198,18 @@ test("capped market Canvas preview renders higher density and keeps touch/ground
     page.getByRole("dialog", { name: "Tôn Mỹ", exact: true }),
   ).toBeVisible({ timeout: 12_000 });
 
+  // The old 5× preview entry now opens the selected capped preset.
+  await page.goto("/?market-clarity=hidpi5");
+  await ready();
+  await expect(canvas).toHaveAttribute("data-market-density", "3");
+  await expect(canvas).toHaveAttribute("data-market-label-density", "3");
+
   // At a larger logical surface, preserve the same memory limit even on DPR3.
   await page.setViewportSize({ width: 1000, height: 900 });
   await page.goto("/?market-clarity=hidpi5");
   await ready();
   await expect(canvas).toHaveAttribute("data-market-density", "2");
+  await expect(canvas).toHaveAttribute("data-market-label-density", "2");
   const capped = await measure();
   expect(capped.backing).toEqual(capped.css.map((size) => size * 2));
 });
