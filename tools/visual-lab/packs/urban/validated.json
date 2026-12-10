@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "packId": "modern-soft-chibi-urban-comparison-v1",
   "budgetBytes": 393216,
-  "totalTextureBytes": 292288,
-  "totalTexturePixels": 4333824,
+  "totalTextureBytes": 337892,
+  "totalTexturePixels": 5185024,
   "assets": [
     {
       "id": "adult-player",
@@ -629,6 +629,85 @@
         "license": "Original project asset, internal preview scope",
         "source": "Original local Blender authoring/workplace-kit",
         "version": "workplace-kit-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "workplace-laptop-operator",
+      "type": "image",
+      "key": "modern-soft-chibi-urban-comparison-v1:workplace-laptop-operator",
+      "path": "textures/laptop-operator-facing.webp",
+      "bytes": 5410,
+      "sha256": "232c548e1f637ae6608adf547cd6503d39145600b9120fc0b83cbe896ba9503f",
+      "width": 304,
+      "height": 352,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.6767644886363636
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender D04 trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender / laptop rotated to operator",
+        "version": "neutral-trial-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "workplace-desk-action",
+      "type": "spritesheet",
+      "key": "modern-soft-chibi-urban-comparison-v1:workplace-desk-action",
+      "path": "textures/attendant-desk-work.webp",
+      "bytes": 34714,
+      "sha256": "4b8227b2558e35542a5dbdd38ed8108db24b9014effca637dbae3b242f80d88b",
+      "width": 1088,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 8,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender D04 trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender / attendant work action",
+        "version": "neutral-trial-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "workplace-desk-idle",
+      "type": "image",
+      "key": "modern-soft-chibi-urban-comparison-v1:workplace-desk-idle",
+      "path": "textures/attendant-upright-idle.webp",
+      "bytes": 5480,
+      "sha256": "082ee1483d3577f0d024556e390eeddcbd970a56d78fbea854b9ae5840a95b0f",
+      "width": 272,
+      "height": 304,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender D04 trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender / attendant upright pose",
+        "version": "neutral-trial-v1"
       },
       "animations": []
     }

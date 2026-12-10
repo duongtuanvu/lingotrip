@@ -1,4 +1,5 @@
 import type { Point } from "../../packages/core/world.ts";
+import { deskComposition } from "./desk-action.ts";
 import type { Prop, Room } from "./rooms.ts";
 
 /** Lab projection: each model metre maps to one tile on the floor plane. */
@@ -15,6 +16,7 @@ function footprint(origin: Point, width: number, depth: number) {
 }
 
 function workstation(origin: Point): Prop {
+  const authored = deskComposition(origin);
   return {
     id: "workplace-desk",
     label: "Bàn điều phối",
@@ -27,9 +29,9 @@ function workstation(origin: Point): Prop {
     workplaceKind: "desk",
     attachments: [
       {
-        assetId: "workplace-laptop",
-        point: { x: origin.x - 0.34, y: origin.y - 0.07 },
-        z: 1.118 * workplaceAltitude,
+        assetId: "workplace-laptop-operator",
+        point: authored.laptop,
+        z: authored.mountM * workplaceAltitude,
         artHeight: 0.73 * ART_HEIGHT_PER_ORTHO,
       },
     ],
