@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "packId": "street-stroller-v1",
+  "budgetBytes": 80000,
+  "assets": [
+    {
+      "id": "lab-street-pedestrian-se",
+      "texture": "textures/pedestrian-se.webp",
+      "bytes": 39442,
+      "sha256": "42e49c39970b2054e68809157464011440aa7f560d4ba71e1d49eca013007fa3",
+      "frame": {
+        "width": 272,
+        "height": 304
+      },
+      "anchor": {
+        "x": 136,
+        "y": 247.2053
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original art",
+        "license": "Original project asset, internal preview scope",
+        "source": "Blender original authoring/street-stroller",
+        "version": "grounded-sidewalk-nw-se-v1"
+      }
+    },
+    {
+      "id": "lab-street-pedestrian-nw",
+      "texture": "textures/pedestrian-nw.webp",
+      "bytes": 34610,
+      "sha256": "a89e994078804c8a69ccba450f46acedaa38cbb718987fc5494a29e53005b623",
+      "frame": {
+        "width": 272,
+        "height": 304
+      },
+      "anchor": {
+        "x": 136,
+        "y": 247.2053
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original art",
+        "license": "Original project asset, internal preview scope",
+        "source": "Blender original authoring/street-stroller",
+        "version": "grounded-sidewalk-nw-se-v1"
+      }
+    }
+  ]
+}
