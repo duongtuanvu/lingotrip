@@ -464,6 +464,7 @@ type Hooks = {
   lifeHomeMealPreview?: boolean;
   lifeHomeWardrobePreview?: boolean;
   lifeHomeCarePreview?: boolean;
+  lifeHomeLaundryPreview?: boolean;
   lifeBeihaiReady?: () => void;
   lifeRainCardReady?: (ready: boolean) => void;
   lifeStationDeparture?: (view: LifeStationDeparture | undefined) => void;
@@ -725,7 +726,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           ? hooks.lifeHomeWardrobePreview
           : id === lifeHome.careDoor
             ? hooks.lifeHomeCarePreview
-            : hooks.lifeHomeMealPreview) ||
+            : id === lifeHome.laundry
+              ? hooks.lifeHomeLaundryPreview
+              : hooks.lifeHomeMealPreview) ||
         !this.homeMealReady ||
         !this.layered ||
         document.hidden
@@ -809,6 +812,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.lifeHomeTableBadge;
       delete this.game.canvas.dataset.lifeHomeWardrobeBadge;
       delete this.game.canvas.dataset.lifeHomeCareDoorBadge;
+      delete this.game.canvas.dataset.lifeHomeLaundryBadge;
       delete this.game.canvas.dataset.lifeHomeRoutePortal;
     }
 
@@ -2545,7 +2549,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (
         (hooks.lifeHomeMealPreview ||
           hooks.lifeHomeWardrobePreview ||
-          hooks.lifeHomeCarePreview) &&
+          hooks.lifeHomeCarePreview ||
+          hooks.lifeHomeLaundryPreview) &&
         this.world?.id === lifeHome.world &&
         cam.width < 600
       )
@@ -3280,7 +3285,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           ? officeLayout
           : apartment
             ? (world: World) =>
-                lifeApartmentLayout(world, hooks.lifeHomeCarePreview)
+                lifeApartmentLayout(
+                  world,
+                  hooks.lifeHomeCarePreview,
+                  hooks.lifeHomeLaundryPreview,
+                )
             : undefined;
       this.world = interior
         ? interior(map)
@@ -4360,6 +4369,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.game.canvas.dataset.lifeHomeRoutePortal = `${hit.badge.x},${hit.badge.y}`;
           }
           if (
+            hooks.lifeHomeLaundryPreview &&
+            map.id === lifeHome.world &&
+            entity.id === lifeHome.laundry
+          ) {
+            this.homeMealObjects.push({ entity, sprite });
+            this.game.canvas.dataset.lifeHomeLaundryBadge = `${hit.badge.x},${hit.badge.y}`;
+          }
+          if (
             hooks.lifeHomeCarePreview &&
             map.id === lifeHome.world &&
             entity.id === lifeHome.careDoor
@@ -4842,7 +4859,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         !!(
           hooks.lifeHomeMealPreview ||
           hooks.lifeHomeWardrobePreview ||
-          hooks.lifeHomeCarePreview
+          hooks.lifeHomeCarePreview ||
+          hooks.lifeHomeLaundryPreview
         ) &&
         this.world.id === lifeHome.world &&
         this.layered;

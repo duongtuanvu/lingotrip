@@ -536,3 +536,7 @@ Cửa đặt ở tường căn hộ, chạm và đi đến được. Rửa mặt
 ## J03-B03A: Thời gian tùy chọn cho giặt/phơi đồ
 
 Quy tắc 20 phút trong game, tách khỏi lệnh vệ sinh, chỉ trong lượt thuê còn đủ giờ. 27 Node theo phạm vi đạt. [Hồ sơ](phases/j03/LAUNDRY_CLOCK.md). Chưa nối vật thể hoặc ghi dữ liệu từ gameplay.
+
+## J03-B03B: Tương tác thật với rổ và giàn phơi
+
+Có thể chọn giặt/phơi 20 phút, không trừ tiền hoặc đổi bộ đang mặc. Tùy chọn chỉ có trong lượt thuê còn hiệu lực. [Hồ sơ và ảnh](phases/j03/LAUNDRY_IN_APARTMENT.md). Chưa nghiệm thu vòng nghỉ và thức dậy cùng các hoạt động.

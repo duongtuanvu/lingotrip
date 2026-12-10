@@ -1,4 +1,8 @@
 import {
+  confirmHomeLaundry,
+  type HomeLaundryQuote,
+} from "../../../packages/core/life-apartment-laundry.ts";
+import {
   confirmHomeCare,
   type HomeCareQuote,
 } from "../../../packages/core/life-apartment-care.ts";
@@ -395,7 +399,8 @@ export type LifeHomeMealPresence = Readonly<{
   target:
     | HomeMealStep["target"]
     | typeof lifeHome.wardrobe
-    | typeof lifeHome.careDoor;
+    | typeof lifeHome.careDoor
+    | typeof lifeHome.laundry;
   player: Point;
   objects: readonly (Point & { id: string; kind: string; visible: boolean })[];
 }>;
@@ -427,7 +432,8 @@ function canReachHomeMeal(
     return false;
   const world = lifeApartmentLayout(
     lifeWorldById("china", lifeHome.world)!,
-    step.target === lifeHome.careDoor,
+    step.target === lifeHome.careDoor || step.target === lifeHome.laundry,
+    step.target === lifeHome.laundry,
   );
   const at = world.navigation?.approaches[step.target];
   const expected = world.entities.find(
@@ -590,15 +596,53 @@ export async function writeLifeHomeOutfit(
 }
 
 /** Apply one optional hygiene step to the shared clock, never the wallet. */
-export async function writeLifeHomeCare(
+type TimedInput<Quote> = Readonly<{
+  quote: Quote;
+  sceneEpoch: number;
+  getPresence: () => LifeHomeMealPresence | undefined;
+}>;
+export function writeLifeHomeCare(
   scope: Scope,
-  input: Readonly<{
-    quote: HomeCareQuote;
-    sceneEpoch: number;
-    getPresence: () => LifeHomeMealPresence | undefined;
-  }>,
+  input: TimedInput<HomeCareQuote>,
   storage: StorageIO,
   locks: Locks | undefined,
+) {
+  return applyHomeRoutine(
+    scope,
+    input,
+    storage,
+    locks,
+    lifeHome.careDoor,
+    confirmHomeCare,
+  );
+}
+export function writeLifeHomeLaundry(
+  scope: Scope,
+  input: TimedInput<HomeLaundryQuote>,
+  storage: StorageIO,
+  locks: Locks | undefined,
+) {
+  return applyHomeRoutine(
+    scope,
+    input,
+    storage,
+    locks,
+    lifeHome.laundry,
+    confirmHomeLaundry,
+  );
+}
+async function applyHomeRoutine<Quote extends HomeCareQuote | HomeLaundryQuote>(
+  scope: Scope,
+  input: TimedInput<Quote>,
+  storage: StorageIO,
+  locks: Locks | undefined,
+  target: typeof lifeHome.careDoor | typeof lifeHome.laundry,
+  confirm: (
+    scope: typeof homeMealScope,
+    inventory: unknown,
+    clock: unknown,
+    approved: Quote,
+  ) => ReturnType<typeof confirmHomeCare>,
 ): Promise<LifeClockWrite> {
   if (
     scope.destination !== "china" ||
@@ -625,14 +669,10 @@ export async function writeLifeHomeCare(
         if (
           clock.state !== "saved" ||
           wallet.state !== "saved" ||
-          !canReachHomeMeal(
-            { target: lifeHome.careDoor },
-            sceneEpoch,
-            getPresence(),
-          )
+          !canReachHomeMeal({ target }, sceneEpoch, getPresence())
         )
           return { state: "changed" };
-        const result = confirmHomeCare(
+        const result = confirm(
           homeMealScope,
           wallet.inventory,
           clock.clock,
