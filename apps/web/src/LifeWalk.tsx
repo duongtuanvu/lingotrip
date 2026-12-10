@@ -465,11 +465,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   useLayoutEffect(() => {
     factoryPanelOpen.current = !!factoryPanel;
   }, [factoryPanel]);
+  const officePanelOpen = useRef(false);
   const [officePanel, setOfficePanel] = useState<{
     kind: "shift" | "conflict";
     at: OfficeShiftAction["at"];
     revision: number;
   }>();
+  useLayoutEffect(() => {
+    officePanelOpen.current = !!officePanel;
+  }, [officePanel]);
   const [studentPanel, setStudentPanel] = useState<
     (
       | { kind: "orientation"; at: StudentOrientationAction["entity"] }
@@ -795,6 +799,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           isolatedWalk: true,
           lifeAmbientPreview: previewClock,
           lifeFactoryClock: previewClock ? readAmbientClock : undefined,
+          lifeOfficePanelOpen: () => officePanelOpen.current,
           lifeFactoryPanelOpen: () => factoryPanelOpen.current,
           lifeLogisticsParcel: () => parcel.current,
           lifeFactoryQuarantine: () => heldCarton.current,
@@ -1130,7 +1135,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             currentGame?.setFactoryLunch(
               route.state === "ready" && route.activity.code === "lunch-break",
             );
-            currentGame?.setFactoryClock(clock);
+            currentGame?.setLifeWorkClock(clock);
           };
           ambientUpdate.current();
         }
