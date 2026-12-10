@@ -216,9 +216,9 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J04-B03: sửa vỏ đệm ghế sofa thật, lưu trạng thái và giữ nguyên collision. [Hồ sơ](phases/j04/SOFA_REPAIR.md).
   - [x] J04-B04: kiểm chứng chậu cây, dọn bàn, sửa ghế và bữa ăn trong một lượt chơi.
 - [ ] J05: nhà hàng/café/quán nhậu, gặp bạn, gọi món/ăn/uống/trò chuyện/thanh toán Life.
-  - [ ] J05-B01: bữa solo ở nhà hàng thật; ví Life trả một lần; tải lại vẫn có biên lai, ví Travel và v7 không đổi.
+  - [x] J05-B01: bữa solo ở nhà hàng thật; ví Life trả một lần; tải lại vẫn có biên lai, ví Travel và v7 không đổi.
     - [x] J05-B01A: trạng thái khách solo, ghi khoản thanh toán Life một lần và phục hồi hóa đơn đang ghi dở. [Hồ sơ](phases/j05/SOLO_DINING_SETTLEMENT.md).
-    - [ ] J05-B01B: nối tương tác ghế thật, món ăn, bảng thao tác gọn và xác minh liền mạch trên trình duyệt.
+    - [x] J05-B01B: nối tương tác ghế thật, món ăn, bảng thao tác gọn và xác minh liền mạch trên trình duyệt. [Hồ sơ](phases/j05/SOLO_DINING_BROWSER.md).
   - [ ] J05-B02: hẹn bạn nếu đồng ý; ngồi cùng, trò chuyện và ghi nhận kết quả thật.
   - [ ] J05-B03/B04: café và địa điểm buổi tối có lựa chọn không cồn; dùng lại cơ chế đã kiểm chứng.
 - [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.

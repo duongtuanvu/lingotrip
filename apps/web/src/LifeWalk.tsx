@@ -100,6 +100,23 @@ import { loadLifeCharacter } from "./life-character-save.ts";
 import { resolveLifeWalkArt } from "./life-walk-appearance.ts";
 import { openLifeWalk, persistLifeWalk } from "./life-walk-save.ts";
 import type { createGame } from "./scene.ts";
+import { RestaurantMealDock } from "./RestaurantMealDock.tsx";
+import { restaurantMealOverlay } from "./restaurant-meal-overlay.ts";
+import {
+  type RestaurantMealAction,
+  type RestaurantMealBill,
+} from "./restaurant-meal.ts";
+import {
+  lifeRestaurantDiningScope,
+  lifeRestaurantDiningStorageKey,
+  type LifeRestaurantVisit,
+} from "./life-restaurant-dining.ts";
+import {
+  loadLifeRestaurantDining,
+  writeLifeRestaurantDining,
+  type LifeRestaurantDiningIntent,
+} from "./life-restaurant-dining-storage.ts";
+import type { PilotSeatId } from "./restaurant-seat.ts";
 import {
   beihaiWeekend,
   type BeihaiWeekendAction,
@@ -655,6 +672,31 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   );
   const host = useRef<HTMLDivElement>(null);
   const previewEpoch = useRef(0);
+  const diningStage = useRef<HTMLElement>(null);
+  const diningPreview =
+    destination === "china" &&
+    new URLSearchParams(window.location.search).get(
+      "life-restaurant-dining",
+    ) === "preview";
+  const [dining, setDining] = useState<{
+    seatId: PilotSeatId;
+    visit?: LifeRestaurantVisit;
+    balance?: number;
+    pending?: boolean;
+    issue?: "insufficient" | "unavailable";
+    message?: string;
+  }>();
+  const diningAction = useRef<
+    | ((
+        action:
+          | RestaurantMealAction
+          | "stand"
+          | "restart"
+          | "retry"
+          | RestaurantMealBill,
+      ) => void)
+    | undefined
+  >(undefined);
   const marketFoodMode = new URLSearchParams(window.location.search).get(
     "life-market-food",
   );
@@ -1191,6 +1233,149 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       destination: "china",
       world: lifeHome.world,
     } as const;
+    let diningEpoch = 0;
+    let diningSeat: PilotSeatId | undefined;
+    let diningVisit: LifeRestaurantVisit | undefined;
+    let diningPending = false;
+    let diningAnchor = "";
+    let forceDiningRefresh = false;
+    function seated(seat?: PilotSeatId) {
+      diningEpoch++;
+      diningSeat = seat;
+      diningVisit = undefined;
+      diningPending = false;
+      diningAnchor = "";
+      forceDiningRefresh = false;
+      if (diningStage.current) delete diningStage.current.dataset.mealAnchor;
+      if (!active) return;
+      setDining(seat ? { seatId: seat, pending: true } : undefined);
+      if (seat) {
+        setRestaurantWorkPanel(undefined);
+        void runDining({ kind: "open", seatId: seat, sceneEpoch: diningEpoch });
+      }
+    }
+    async function runDining(intent: LifeRestaurantDiningIntent) {
+      if (diningPending || !diningSeat || !active) return;
+      diningPending = true;
+      const { sceneEpoch, seatId } = intent;
+      setDining((prior) =>
+        prior
+          ? { ...prior, pending: true, issue: undefined, message: undefined }
+          : prior,
+      );
+      const result = await writeLifeRestaurantDining(
+        lifeRestaurantDiningScope,
+        intent,
+        storage,
+        navigator.locks,
+        () => {
+          if (
+            !active ||
+            walk.readOnly ||
+            trainingLock.current ||
+            current.world !== "restaurant" ||
+            diningEpoch !== sceneEpoch ||
+            diningSeat !== seatId
+          )
+            return;
+          const view = currentGame?.getLifeRestaurantSeat();
+          if (!view) return;
+          return {
+            ...view,
+            ...lifeRestaurantDiningScope,
+            sceneEpoch,
+            active: true,
+            layered: true,
+            seated: true,
+            navigating: false,
+          };
+        },
+      );
+      if (!active || diningEpoch !== sceneEpoch) return;
+      diningPending = false;
+      const balance = loadLifeWallet(lifeRestaurantDiningScope, storage);
+      if (result.state === "saved") {
+        diningVisit = result.visit;
+        const meal = diningVisit.meal;
+        if (intent.kind === "act" && intent.action.type === "eat")
+          currentGame?.pilotEat();
+        currentGame?.pilotPlate(
+          meal.phase === "served"
+            ? meal.dishId
+            : meal.phase === "eaten" ||
+                meal.phase === "bill" ||
+                meal.phase === "paid"
+              ? meal.dishId === "beefNoodles"
+                ? "noodles-empty"
+                : "empty"
+              : undefined,
+        );
+        if (meal.phase === "paid") setWalletRevision((value) => value + 1);
+        setDining({
+          seatId,
+          visit: diningVisit,
+          balance:
+            balance.state === "saved" ? balance.inventory.fen : undefined,
+        });
+      } else {
+        const currentVisit = loadLifeRestaurantDining(
+          lifeRestaurantDiningScope,
+          storage,
+        );
+        setDining({
+          seatId,
+          visit: diningVisit,
+          balance:
+            balance.state === "saved" ? balance.inventory.fen : undefined,
+          issue:
+            result.state === "insufficient" ? "insufficient" : "unavailable",
+          message:
+            !diningVisit &&
+            currentVisit.state === "saved" &&
+            currentVisit.visit.seatId !== seatId
+              ? `Bạn đang dùng bữa ở ghế cạnh bàn ${currentVisit.visit.seatId === "restaurant-seat-1" ? 1 : 2}. Hãy trở lại bàn đó.`
+              : !diningVisit
+                ? "Chưa thể mở bữa ăn. Bạn có thể thử lại hoặc đứng dậy."
+                : undefined,
+        });
+      }
+      if (forceDiningRefresh) {
+        forceDiningRefresh = false;
+        void runDining({ kind: "open", seatId, sceneEpoch });
+      }
+    }
+    diningAction.current = (action) => {
+      if (action === "stand") {
+        currentGame?.pilotStand();
+        return;
+      }
+      if (!diningSeat || diningPending) return;
+      const ticket = { seatId: diningSeat, sceneEpoch: diningEpoch };
+      if (action === "retry") {
+        void runDining({ ...ticket, kind: "open" });
+        return;
+      }
+      if (!diningVisit) return;
+      const expectedId = diningVisit.meal.id;
+      if (action === "restart")
+        void runDining({ ...ticket, kind: "restart", expectedId });
+      else if ("amountFen" in action)
+        void runDining({
+          ...ticket,
+          kind: "pay",
+          expectedId,
+          billId: action.id,
+          amountFen: action.amountFen,
+        });
+      else
+        void runDining({
+          ...ticket,
+          kind: "act",
+          expectedId,
+          expectedPhase: diningVisit.meal.phase,
+          action,
+        });
+    };
     let repairEpoch = 0;
     let repairOpen = false;
     let repairPending = false;
@@ -2545,6 +2730,20 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     syncQuarantine(current.world);
     function syncFromTab(event: StorageEvent) {
       if (
+        diningSeat &&
+        (event.key === null ||
+          event.key === lifeRestaurantDiningStorageKey ||
+          event.key === "lingotrip:life:wallet:v1:china")
+      ) {
+        if (diningPending) forceDiningRefresh = true;
+        else
+          void runDining({
+            kind: "open",
+            seatId: diningSeat,
+            sceneEpoch: diningEpoch,
+          });
+      }
+      if (
         homeRepairPreview &&
         current.world === lifeHome.world &&
         (event.key === null ||
@@ -2629,6 +2828,39 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         currentGame = createGame(host.current, {
           experience,
           isolatedWalk: true,
+          lifeRestaurantDiningPreview: diningPreview && !walk.readOnly,
+          pilotSeat: diningPreview && !walk.readOnly ? seated : undefined,
+          pilotMealAnchor:
+            diningPreview && !walk.readOnly
+              ? (width, height, x, y, zoom) => {
+                  const stage = diningStage.current;
+                  if (!stage) return;
+                  const point = restaurantMealOverlay(
+                    width,
+                    height,
+                    x,
+                    y,
+                    zoom,
+                  );
+                  const values = [
+                    point.x,
+                    point.y,
+                    point.width,
+                    point.height,
+                  ].map(Math.round);
+                  const key = [...values, point.above].join(":");
+                  if (key === diningAnchor) return;
+                  diningAnchor = key;
+                  ["x", "y", "w", "h"].forEach((name, i) =>
+                    stage.style.setProperty(`--meal-${name}`, `${values[i]}px`),
+                  );
+                  stage.style.setProperty(
+                    "--meal-offset",
+                    point.above ? "-100%" : "0%",
+                  );
+                  stage.dataset.mealAnchor = "ready";
+                }
+              : undefined,
           lifeAmbientPreview: previewClock,
           lifeMarketFoodPreview: marketFoodPreview && !walk.readOnly,
           lifeHomeMealPreview: homeMealPreview && !walk.readOnly,
@@ -3303,6 +3535,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       homeCareAction.current = undefined;
       plantAction.current = undefined;
       repairAction.current = undefined;
+      diningAction.current = undefined;
       beihaiAction.current = undefined;
       closeBeihaiPanel.current = undefined;
       rainCardAction.current = undefined;
@@ -3335,6 +3568,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     homeLaundryPreview,
     homeDecorPreview,
     homeRepairPreview,
+    diningPreview,
   ]);
 
   if (character.state !== "saved")
@@ -3459,11 +3693,54 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       />
       <section
         className="stage life-walk-stage"
+        ref={diningStage}
         aria-label="Khu đi thử Life"
         data-world={zone}
         data-position={position}
       >
         <div className="world" ref={host} />
+        {dining && zone === "restaurant" && (
+          <div className="pilot-meal-overlay">
+            {dining.visit ? (
+              <RestaurantMealDock
+                state={dining.visit.meal}
+                balanceFen={dining.balance}
+                balanceLabel="Ví Life"
+                pending={dining.pending}
+                paymentError={dining.issue}
+                onAction={(action) => diningAction.current?.(action)}
+                onPay={(bill) => diningAction.current?.(bill)}
+                onStand={() => diningAction.current?.("stand")}
+                onRestart={
+                  dining.visit.meal.phase === "paid"
+                    ? () => diningAction.current?.("restart")
+                    : undefined
+                }
+              />
+            ) : (
+              <div
+                className="pilot-meal-storage"
+                role={dining.pending ? "status" : "alert"}
+              >
+                <p>{dining.pending ? "Đang mở bữa ăn…" : dining.message}</p>
+                {!dining.pending && (
+                  <button
+                    type="button"
+                    onClick={() => diningAction.current?.("retry")}
+                  >
+                    Thử lại
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => diningAction.current?.("stand")}
+                >
+                  Đứng dậy
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         {zone === "dongzhimen" && stationDeparture && !stationRecovery && (
           <LifeStationDepartureSign view={stationDeparture} />
         )}

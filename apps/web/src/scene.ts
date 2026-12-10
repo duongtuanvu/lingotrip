@@ -469,6 +469,7 @@ type Hooks = {
   lifeAmbientPreview?: boolean;
   lifeMarketFoodPreview?: boolean;
   lifeHomeMealPreview?: boolean;
+  lifeRestaurantDiningPreview?: boolean;
   lifeHomeCleaningPreview?: boolean;
   getLifeHomeSofaRepaired?: () => boolean;
   lifeHomeWardrobePreview?: boolean;
@@ -575,6 +576,13 @@ type SceneWithHooks = Phaser.Scene & {
   pilotGreetingNear: () => boolean;
   pilotGesture: (gesture: GreetingGesture) => void;
   pilotStand: () => void;
+  getLifeRestaurantSeat: () =>
+    | {
+        seatId: PilotSeatId;
+        player: Point;
+        chair: Point & { visible: boolean };
+      }
+    | undefined;
   pilotEat: () => void;
   pilotPlate: (dish?: RestaurantDishId | "empty" | "noodles-empty") => void;
   pilotCommand: (command: "in" | "out" | "run" | "jump") => void;
@@ -2433,6 +2441,30 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (next) this.interact(next);
     }
 
+    getLifeRestaurantSeat() {
+      const sitting = this.sitting;
+      if (
+        !hooks.lifeRestaurantDiningPreview ||
+        !this.layered ||
+        this.world?.id !== "restaurant" ||
+        document.hidden ||
+        !sitting ||
+        this.target ||
+        this.path.length > 0
+      )
+        return;
+      const sprite = this.seatViews.get(sitting.id);
+      return {
+        seatId: sitting.id,
+        player: { x: this.point.x, y: this.point.y },
+        chair: {
+          x: sitting.chair.x,
+          y: sitting.chair.y,
+          visible: sprite?.active === true && sprite.visible,
+        },
+      };
+    }
+
     pilotStand() {
       if (!this.sitting) return;
       const sprite = this.seatViews.get(this.sitting.id);
@@ -2559,14 +2591,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.game.canvas.dataset.pilotAction = eat ? "eat" : "sit";
       this.follow(at, 1, delta, quiet);
       const camera = this.cameras.main;
+      // DOM overlays use CSS pixels, even when the canvas backing store is 3×.
+      const density = this.renderDensity;
       hooks.pilotMealAnchor?.(
-        camera.width,
-        camera.height,
-        camera.width / 2 +
-          (at.x - camera.scrollX - camera.width / 2) * camera.zoom,
-        camera.height / 2 +
-          (at.y - camera.scrollY - camera.height / 2) * camera.zoom,
-        camera.zoom,
+        camera.width / density,
+        camera.height / density,
+        (camera.width / 2 +
+          (at.x - camera.scrollX - camera.width / 2) * camera.zoom) /
+          density,
+        (camera.height / 2 +
+          (at.y - camera.scrollY - camera.height / 2) * camera.zoom) /
+          density,
+        this.displayZoom(),
       );
       return true;
     }
@@ -3259,9 +3295,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       else delete this.game.canvas.dataset.walkLab;
       this.layered = layered;
       this.syncDensity();
-      this.pilotEnabled =
-        !hooks.isolatedWalk &&
-        usesRestaurantPremiumPilot(map.id, window.location.search);
+      this.pilotEnabled = hooks.isolatedWalk
+        ? !!hooks.lifeRestaurantDiningPreview &&
+          restaurant &&
+          layered &&
+          map.id === "restaurant"
+        : usesRestaurantPremiumPilot(map.id, window.location.search);
+      delete this.game.canvas.dataset.lifeRestaurantSeatBadge;
+      delete this.game.canvas.dataset.lifeRestaurantSeat2Badge;
       this.pilotZoom = defaultRestaurantZoom;
       this.pilotRun = false;
       this.pilotJumpMs = undefined;
@@ -4438,6 +4479,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             },
           };
           hitTargets.push(hit);
+          if (
+            hooks.lifeRestaurantDiningPreview &&
+            this.pilotEnabled &&
+            isPilotSeat(entity.id)
+          ) {
+            const badge = `${hit.badge.x},${hit.badge.y}`;
+            if (entity.id === "restaurant-seat-1")
+              this.game.canvas.dataset.lifeRestaurantSeatBadge = badge;
+            else this.game.canvas.dataset.lifeRestaurantSeat2Badge = badge;
+          }
           if (
             hooks.lifeHomeMealPreview &&
             entity.kind === "portal" &&
@@ -5946,6 +5997,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     pilotGreetingNear: () => scene?.pilotGreetingNear() ?? false,
     pilotGesture: (gesture: GreetingGesture) => scene?.pilotGesture(gesture),
     pilotStand: () => scene?.pilotStand(),
+    getLifeRestaurantSeat: () => scene?.getLifeRestaurantSeat(),
     pilotEat: () => scene?.pilotEat(),
     pilotPlate: (dish?: RestaurantDishId | "empty" | "noodles-empty") =>
       scene?.pilotPlate(dish),

@@ -576,3 +576,7 @@ Trên cùng hồ sơ, đã nấu món, mua và đặt chậu, sửa vỏ đệm,
 ## J05-B01A: Nhật ký bữa solo và ví Life
 
 Dùng lại thực đơn và bước ăn của v7; hóa đơn Life có khóa riêng. Hai lần đồng thời chỉ có một khoản chi; nếu bị gián đoạn giữa ghi ví và ghi hóa đơn, tải lại có thể khôi phục mà không trừ lại. [Bằng chứng kiểm thử](phases/j05/SOLO_DINING_SETTLEMENT.md). Chưa nối cảnh và chưa nghiệm thu bữa solo.
+
+## J05-B01B: Bữa solo đã chơi được tại nhà hàng
+
+Bản thử: tương tác ghế, gọi món, ăn và trả một lần bằng ví Life; biên lai hiện sau tải lại. Dock gọn bên cạnh nhân vật, có kiểm thử và [ảnh thật trên mobile 375 px](phases/j05/SOLO_DINING_BROWSER.md). Chuyển J05-B02 đi ăn với bạn.

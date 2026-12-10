@@ -14,6 +14,8 @@ const cny = (amount: number) => `${fen.format(amount / 100)} CNY`;
 type Props = {
   state: RestaurantMeal;
   balanceFen?: number;
+  balanceLabel?: string;
+  pending?: boolean;
   paymentError?: Exclude<RestaurantMealPaymentResult, "paid">;
   onAction: (action: RestaurantMealAction) => void;
   onPay: (bill: RestaurantMealBill) => void;
@@ -24,6 +26,8 @@ type Props = {
 export function RestaurantMealDock({
   state,
   balanceFen,
+  balanceLabel = "Ví",
+  pending = false,
   paymentError,
   onAction,
   onPay,
@@ -86,6 +90,7 @@ export function RestaurantMealDock({
       ref={card}
       className="restaurant-meal-dock"
       aria-label="Bữa ăn tại nhà hàng"
+      aria-busy={pending}
       onClickCapture={(event) => {
         refocus.current = event.detail === 0;
       }}
@@ -111,6 +116,7 @@ export function RestaurantMealDock({
           )}
           <button
             type="button"
+            disabled={pending}
             onClick={() => onAction({ type: command.type })}
           >
             {command.label}
@@ -129,6 +135,7 @@ export function RestaurantMealDock({
               <button
                 key={dishId}
                 type="button"
+                disabled={pending}
                 onClick={() => onAction({ type: "order", dishId })}
               >
                 <strong>
@@ -145,7 +152,12 @@ export function RestaurantMealDock({
           <p role="status">
             {state.phase === "paid" ? "Đã thanh toán" : "Tổng hóa đơn"}:{" "}
             {cny(bill.amountFen)}
-            {balanceFen !== undefined && <> · Ví: {cny(balanceFen)}</>}
+            {balanceFen !== undefined && (
+              <>
+                {" "}
+                · {balanceLabel}: {cny(balanceFen)}
+              </>
+            )}
           </p>
           {state.phase === "bill" && (
             <>
@@ -163,7 +175,7 @@ export function RestaurantMealDock({
               )}
               <button
                 type="button"
-                disabled={!canPay}
+                disabled={!canPay || pending}
                 onClick={() => onPay(bill)}
               >
                 Thanh toán {cny(bill.amountFen)}
@@ -174,7 +186,7 @@ export function RestaurantMealDock({
       )}
       {onRestart && (
         <div className="pilot-meal-secondary">
-          <button type="button" onClick={onRestart}>
+          <button type="button" disabled={pending} onClick={onRestart}>
             Bắt đầu bữa mới
           </button>
         </div>
