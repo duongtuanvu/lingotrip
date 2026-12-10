@@ -45,3 +45,30 @@
   gap: 0.45rem;
   flex-wrap: wrap;
 }
+
+.life-walk-clock {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.7rem;
+  margin: 0 0 0.65rem;
+}
+.life-walk-clock output {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.life-walk-clock button {
+  min-height: 44px;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #7494a3;
+  border-radius: 8px;
+  background: #e9f3f4;
+  color: #1c3b50;
+}
+.life-walk-clock button:disabled {
+  opacity: 0.6;
+}
+.life-walk-clock > p {
+  flex-basis: 100%;
+  margin: 0.2rem 0;
+}
