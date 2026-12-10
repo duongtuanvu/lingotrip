@@ -199,6 +199,11 @@ import {
   stepMarketMeetingMotion,
 } from "./life-market-meeting-motion.ts";
 import type { LifeWeather } from "../../../packages/core/life-weather.ts";
+import {
+  moveStreetRainActor,
+  positionStreetRainActor,
+  streetRainActor,
+} from "./life-street-rain-actor.ts";
 import { rainPattern, weatherLayerAlpha } from "./life-weather-render.ts";
 import { attachMarketActorContact } from "./market-actor-contact.ts";
 import {
@@ -785,9 +790,101 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.recordMarketMeetingPosition();
     }
 
+    private rainActor?: {
+      home: Point;
+      motion: Parameters<typeof moveStreetRainActor>[4];
+      sprite?: Phaser.GameObjects.Image;
+      hit?: WorldHit;
+      shadow?: Phaser.GameObjects.Image;
+      contact?: ReturnType<typeof attachMarketActorContact>;
+      badge?: Phaser.GameObjects.Arc;
+      speech?: Phaser.GameObjects.Graphics;
+      speechAnchor?: Point;
+      umbrella?: Phaser.GameObjects.Graphics;
+    };
+
+    private markRainActor() {
+      const actor = this.rainActor;
+      if (!actor?.hit) return;
+      const data = this.game.canvas.dataset;
+      data.lifeRainActorPosition = `${actor.motion.point.x.toFixed(3)},${actor.motion.point.y.toFixed(3)}`;
+      data.lifeRainActorBadge = `${actor.hit.badge.x.toFixed(3)},${actor.hit.badge.y.toFixed(3)}`;
+    }
+
+    private stepRainActor(delta: number, reduced: boolean) {
+      const actor = this.rainActor;
+      if (!actor?.sprite || !actor.hit) return;
+      const rainy = weather?.condition === "rain";
+      if (actor.umbrella && actor.umbrella.visible !== rainy)
+        actor.umbrella.setVisible(rainy);
+      const paused =
+        hooks.paused() || this.target === streetRainActor.id || document.hidden;
+      const current = actor.motion.point;
+      const next = moveStreetRainActor(
+        this.world,
+        actor.home,
+        weather,
+        this.point,
+        actor.motion,
+        delta,
+        paused,
+      );
+      actor.motion = next.motion;
+      if (!next.world) {
+        if (actor.sprite.angle !== 0) {
+          actor.sprite.setAngle(0);
+          actor.hit.body = actor.sprite.getBounds();
+        }
+        return;
+      }
+      this.world = next.world;
+      this.collision = this.collisionForWorld();
+      const before = this.project(current);
+      const at = this.project(actor.motion.point);
+      const dx = at.x - before.x;
+      const dy = at.y - before.y;
+      actor.sprite.setPosition(at.x, at.y).setDepth(at.y);
+      if (Math.abs(dx) > 0.05) actor.sprite.setFlipX(dx < 0);
+      actor.sprite.setAngle(
+        reduced || !actor.motion.path
+          ? 0
+          : Math.sin(actor.motion.elapsed / 75) * 1.4,
+      );
+      if (actor.shadow)
+        actor.shadow.setPosition(actor.shadow.x + dx, actor.shadow.y + dy);
+      actor.contact?.update();
+      if (actor.umbrella)
+        actor.umbrella.setPosition(at.x, at.y).setDepth(at.y + 0.15);
+      if (actor.badge)
+        actor.badge.setPosition(actor.badge.x + dx, actor.badge.y + dy);
+      if (actor.speech && actor.speechAnchor)
+        actor.speech.setPosition(
+          at.x - actor.speechAnchor.x,
+          at.y - actor.speechAnchor.y,
+        );
+      actor.hit.badge = {
+        x: actor.hit.badge.x + dx,
+        y: actor.hit.badge.y + dy,
+      };
+      actor.hit.body = actor.sprite.getBounds();
+      actor.hit.depth = actor.sprite.depth;
+      this.badgeAnchors.set(streetRainActor.id, actor.hit.badge);
+      this.markRainActor();
+      if (
+        this.hoveredId === streetRainActor.id ||
+        this.nearEntityId === streetRainActor.id
+      )
+        this.refreshLabel();
+    }
+
     private factoryWorld(base: World, point?: Point) {
-      if (base.id === lifeFactory.street)
-        return positionFactoryStreetSupervisor(base, point);
+      if (base.id === lifeFactory.street) {
+        const rain = this.rainActor;
+        const alongside = rain
+          ? (positionStreetRainActor(base, rain.motion.point) ?? this.world)
+          : base;
+        return positionFactoryStreetSupervisor(alongside, point);
+      }
       if (point) return positionFactorySupervisor(base, point);
       const id = lifeFactory.supervisor;
       if (!base.navigation) return base;
@@ -1223,10 +1320,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         hooks.lifeFactoryPanelOpen?.() ||
         document.hidden ||
         this.target === lifeFactory.supervisor;
-      const next = pulseNpcPath(npc.path, npc.base, npc.elapsed, delta, {
-        paused,
-        player: this.point,
-      });
+      const next = pulseNpcPath(
+        npc.path,
+        this.rainActor ? this.world : npc.base,
+        npc.elapsed,
+        delta,
+        {
+          paused,
+          player: this.point,
+        },
+      );
       if (!next) return;
       const sprite = npc.sprite;
       if (next.state === "paused" || next.state === "blocked") {
@@ -1234,7 +1337,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         return;
       }
       const nextWorld = this.factoryWorld(npc.base, next.at);
-      if (!canStand(nextWorld, this.point)) {
+      const placed = this.rainActor
+        ? nextWorld.entities.find(({ id }) => id === lifeFactory.supervisor)
+        : next.at;
+      if (
+        !placed ||
+        distance(placed, next.at) > 1e-6 ||
+        !canStand(nextWorld, this.point)
+      ) {
         sprite.setAngle(0);
         return;
       }
@@ -2560,6 +2670,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.officeWork = undefined;
       delete this.game.canvas.dataset.lifeOfficeWorkPose;
       this.factoryNpc = undefined;
+      this.rainActor = undefined;
+      delete this.game.canvas.dataset.lifeRainActorPosition;
+      delete this.game.canvas.dataset.lifeRainActorBadge;
       delete this.game.canvas.dataset.lifeFactoryNpcPosition;
       delete this.game.canvas.dataset.lifeFactoryNpcBadge;
       delete this.game.canvas.dataset.lifeFactoryNpcPhase;
@@ -2891,6 +3004,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             motion: startMarketMeetingMotion(home),
             settled: false,
           };
+        }
+      }
+      if (ambientPreview && this.layered && map.id === streetRainActor.world) {
+        const authored = this.world.entities.find(
+          ({ id }) => id === streetRainActor.id,
+        );
+        if (authored) {
+          const home = { x: authored.x, y: authored.y };
+          this.rainActor = { home, motion: { point: home, elapsed: 0 } };
         }
       }
       let factoryVisualWorld: World | undefined;
@@ -3267,6 +3389,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           entity.id === marketAppointment.npc ? this.marketMeeting : undefined;
         const factoryNpc =
           entity.id === lifeFactory.supervisor ? this.factoryNpc : undefined;
+        const rainActor =
+          entity.id === streetRainActor.id ? this.rainActor : undefined;
         const sprite =
           built ??
           this.add.image(p.x, p.y - fixtureHeight, cityLook).setDepth(p.y);
@@ -3441,6 +3565,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             -12,
           );
           if (factoryNpc) factoryNpc.shadow = shadow;
+          if (rainActor) rainActor.shadow = shadow;
         }
         if (polish && entity.id === "sun") {
           this.game.canvas.dataset.marketVendorTexture = sprite.texture.key;
@@ -3470,6 +3595,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           const contact = attachMarketActorContact(this, sprite);
           contact.update();
           if (factoryNpc) factoryNpc.contact = contact;
+          if (rainActor) rainActor.contact = contact;
         }
         if (
           this.airportSpeech &&
@@ -3651,6 +3777,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               .setDepth(3000);
             if (factoryNpc) factoryNpc.badge = marker;
             if (meetingActor) meetingActor.badge = marker;
+            if (rainActor) rainActor.badge = marker;
           }
           if (npc) {
             const speech = this.add.graphics().setDepth(3001);
@@ -3661,6 +3788,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             if (meetingActor) {
               meetingActor.speech = speech;
               meetingActor.speechAnchor = p;
+            }
+            if (rainActor) {
+              rainActor.speech = speech;
+              rainActor.speechAnchor = p;
             }
             speech.fillStyle(0x1c2a36, 1);
             speech.fillRoundedRect(p.x - 4.5, top - 3.5, 9, 6, 1.4);
@@ -3729,6 +3860,27 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             },
           };
           hitTargets.push(hit);
+          if (rainActor) {
+            rainActor.sprite = sprite;
+            rainActor.hit = hit;
+            this.markRainActor();
+            const umbrella = this.add
+              .graphics()
+              .setPosition(p.x, p.y)
+              .setDepth(sprite.depth + 0.15)
+              .setVisible(false);
+            const crown = -sprite.displayHeight - 3;
+            umbrella
+              .lineStyle(2, 0x45616c, 1)
+              .lineBetween(5, crown + 5, 17, -sprite.displayHeight * 0.45);
+            umbrella.fillStyle(0x285360, 1).fillEllipse(3, crown + 1.5, 52, 17);
+            umbrella.fillStyle(0x558c97, 1).fillEllipse(3, crown - 1, 49, 14);
+            umbrella
+              .lineStyle(1, 0xb3d7d4, 0.9)
+              .lineBetween(-5, crown - 6, -20, crown);
+            umbrella.fillStyle(0xb7d0c7, 1).fillCircle(2, crown - 8, 1.7);
+            rainActor.umbrella = umbrella;
+          }
           if (meetingActor) {
             meetingActor.sprite = sprite;
             meetingActor.hit = hit;
@@ -3910,6 +4062,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.officeWork = undefined;
         delete this.game.canvas.dataset.lifeOfficeWorkPose;
         this.factoryNpc = undefined;
+        this.rainActor = undefined;
+        delete this.game.canvas.dataset.lifeRainActorPosition;
+        delete this.game.canvas.dataset.lifeRainActorBadge;
         delete this.game.canvas.dataset.lifeFactoryNpcPosition;
         delete this.game.canvas.dataset.lifeFactoryNpcBadge;
         delete this.game.canvas.dataset.lifeFactoryNpcPhase;
@@ -3991,25 +4146,25 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       ) => {
         if (hooks.paused()) return;
         // A Life HUD can change height during a scene transition. Phaser's
-        // cached canvas bounds may still point to the previous scroll position
-        // at the first touch. Resolve that touch against the current DOM box.
-        const touch =
-          ambientPreview &&
-          pointer.wasTouch &&
-          pointer.event &&
-          "changedTouches" in pointer.event
-            ? Array.from(pointer.event.changedTouches).find(
+        // cached bounds can still reference the previous scroll position on
+        // the first click or tap. Resolve the native event against today's box.
+        const event = ambientPreview ? pointer.event : undefined;
+        const client =
+          event && "changedTouches" in event
+            ? Array.from(event.changedTouches).find(
                 ({ identifier }) => identifier === pointer.identifier,
               )
-            : undefined;
-        const rect = touch
+            : event && "clientX" in event
+              ? event
+              : undefined;
+        const rect = client
           ? this.game.canvas.getBoundingClientRect()
           : undefined;
         const screen =
-          touch && rect && rect.width > 0 && rect.height > 0
+          client && rect && rect.width > 0 && rect.height > 0
             ? cam.getWorldPoint(
-                ((touch.clientX - rect.left) / rect.width) * cam.width,
-                ((touch.clientY - rect.top) / rect.height) * cam.height,
+                ((client.clientX - rect.left) / rect.width) * cam.width,
+                ((client.clientY - rect.top) / rect.height) * cam.height,
               )
             : cam.getWorldPoint(pointer.x, pointer.y);
         const target = worldHit(
@@ -4657,6 +4812,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     update(_time: number, delta: number) {
       const current = hooks.get();
       this.paintRain(delta, current.settings.reducedMotion);
+      this.stepRainActor(delta, current.settings.reducedMotion);
       this.stepFactoryNpc(delta, current.settings.reducedMotion);
       this.stepFactoryWork(delta, current.settings.reducedMotion);
       this.stepOfficeWork(delta, current.settings.reducedMotion);

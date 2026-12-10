@@ -143,11 +143,11 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I08-B01: khung hẹn tự chọn và điều kiện gặp thực. [Chi tiết](phases/i08/MARKET_APPOINTMENT_CORE.md).
   - [x] I08-B02: lưu, đổi giờ, hủy hoặc từ chối trong lời mời thật. [Bằng chứng](phases/i08/MARKET_APPOINTMENT_BOOKING.md).
   - [x] I08-B03: đúng NPC đi tới điểm hẹn và trò chuyện khi gặp. [Bằng chứng](phases/i08/MARKET_APPOINTMENT_MEETING.md).
-- [ ] I09: thời tiết và môi trường động, phản ứng NPC và tối ưu hiệu năng.
+- [x] I09: lát cắt thời tiết Đông Thành trong bản thử, có âm nền tùy chọn và phản ứng NPC. Chưa mở rộng hiệu ứng qua tất cả các map.
   - [x] I09-B01: quy tắc thời tiết theo mùa và đồng hồ game, không lệch khi tải lại hay chuyển khu ngoài trời. [Hồ sơ](phases/i09/BEIJING_WEATHER.md).
   - [x] I09-B02A: nhãn, tô ánh sáng và mưa ở phố Đông Thành khi bật bản thử; dọn hiệu ứng khi vào nhà. [Bằng chứng](phases/i09/DONGCHENG_WEATHER_VISUAL.md).
   - [x] I09-B02B: âm nền thời tiết tùy chọn, có kiểm thử trình duyệt. [Hồ sơ](phases/i09/DONGCHENG_WEATHER_AUDIO.md).
-  - [ ] I09-B03: NPC thực sự trú mưa và quay lại khi trời tạnh.
+  - [x] I09-B03: Lý Văn cầm ô đi tới nhà chờ và quay lại khi tạnh. [Hồ sơ](phases/i09/DONGCHENG_RAIN_WALK.md).
 - [ ] I10: sự kiện bất ngờ có điều kiện, seed/cooldown, lựa chọn và hậu quả.
 - [ ] I11: ngày nghỉ/cuối tuần, hoạt động công cộng và NPC tham gia.
 - [ ] I12: nghiệm thu thế giới sống tích hợp qua ngày làm/ngày nghỉ, save/reload và browser thật.

@@ -383,4 +383,8 @@ Nhãn chữ, lớp ánh sáng nhẹ và tối đa 24 vệt mưa; giảm chuyển
 
 ## I09-B02B: Âm nền phố và mưa
 
-Tự chọn bật, đổi nguồn theo thời tiết, không tải trước và dừng trong nhà. [Hồ sơ](phases/i09/DONGCHENG_WEATHER_AUDIO.md). B03 còn cho NPC trú mưa.
+Tự chọn bật, đổi nguồn theo thời tiết, không tải trước và dừng trong nhà. [Hồ sơ](phases/i09/DONGCHENG_WEATHER_AUDIO.md). Đã merge [#359](https://github.com/duongtuanvu/lingotrip/pull/359), `6a6136d`. 12 Chromium, 3 lượt chạm lặp 375px, 2 hồi quy chợ và gói offline đạt.
+
+## I09-B03: Lý Văn đi tới nhà chờ khi mưa
+
+NPC hiện có dùng lối đi thật, cầm ô, chờ khi người chơi chắn và quay về khi thời tiết thay đổi. [Hồ sơ](phases/i09/DONGCHENG_RAIN_WALK.md). I09 đạt kỹ thuật trong phạm vi Đông Thành; không phải nghiệm thu production.
