@@ -106,6 +106,11 @@ import {
   paintHotelInterior,
 } from "./hotel-interior.ts";
 import {
+  guestRoomCartoonImage,
+  loadGuestRoomCartoonArt,
+  usesGuestRoomCartoon,
+} from "./guest-room-cartoon.ts";
+import {
   hotelGuestRoom,
   hotelGuestRoomFurniture,
   hotelGuestRoomGrounded,
@@ -548,6 +553,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     preload() {
       const id = hooks.get().world;
       const search = window.location.search;
+      if (usesGuestRoomCartoon(id, search)) loadGuestRoomCartoonArt(this);
       const {
         layered,
         polish,
@@ -804,6 +810,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       scene = this;
       const map = worldById.get(hooks.get().world)!;
       const texture = surfaceTexture(map.id);
+      const cartoonGuest = usesGuestRoomCartoon(map.id, window.location.search);
+      if (cartoonGuest) this.game.canvas.dataset.guestRoomArt = "cartoon";
+      else delete this.game.canvas.dataset.guestRoomArt;
       const {
         restaurant,
         hotel,
@@ -1012,7 +1021,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         else if (palace) paintPalaceCourtyard(this, this.world);
         else if (dongcheng) paintDongchengStreet(this, this.world);
         else if (hotel) paintHotelInterior(this, this.world);
-        else if (hotelRoom) paintHotelGuestRoom(this, this.world);
+        else if (hotelRoom) paintHotelGuestRoom(this, this.world, cartoonGuest);
         else if (station) {
           paintStationPlatform(this, this.world);
           if (this.entity(stationTrainIds.board))
@@ -1177,7 +1186,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const built = builtTrain
           ? stationTrainFurniture.image(this, entity.id, p, 0)
           : builtGuest
-            ? hotelGuestRoomFurniture.image(this, entity.id, p, 0)
+            ? ((cartoonGuest
+                ? guestRoomCartoonImage(this, entity.id, p)
+                : undefined) ??
+              hotelGuestRoomFurniture.image(this, entity.id, p, 0))
             : starterStation
               ? tutorialStationFurniture.image(this, entity.id, p, 0)
               : palace
