@@ -360,6 +360,15 @@ import {
   type FactoryWorkPulse,
 } from "./life-factory-work-cycle.ts";
 import { readLifeSchedule } from "../../../packages/core/life-schedule.ts";
+import {
+  airportOverheard,
+  airportOverheardView,
+  initialAirportOverheard,
+  joinAirportOverheard,
+  pulseAirportOverheard,
+  type AirportOverheardContext,
+} from "../../../packages/core/life-overheard-scene.ts";
+import type { AirportConversationView } from "./LifeAirportOverheard.tsx";
 import type { LifeClock } from "../../../packages/core/life-clock.ts";
 import {
   factoryNpcDesiredRegion,
@@ -390,6 +399,8 @@ type Hooks = {
   experience: ExperienceId;
   isolatedWalk?: boolean;
   lifeAmbientPreview?: boolean;
+  lifeOverheard?: (view: AirportConversationView | undefined) => void;
+  lifeOverheardBlocked?: () => boolean;
   lifeFactoryClock?: () => LifeClock | undefined;
   lifeLogisticsPanelOpen?: () => boolean;
   lifeOfficePanelOpen?: () => boolean;
@@ -438,6 +449,8 @@ type Hooks = {
 type SceneWithHooks = Phaser.Scene & {
   refreshLifeAmbient: () => void;
   updateFactoryDuty: () => void;
+  joinOverheard: () => void;
+  dismissOverheard: () => void;
   showPracticeScale: (step: number) => void;
   showOrderScale: (quantity: number) => void;
   showPackedApples: (visible: boolean) => void;
@@ -561,12 +574,30 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
   let logisticsWorking =
     !!factoryClock &&
     readLifeSchedule("logistics", factoryClock).dayStatus === "active";
+  let airportConversation = initialAirportOverheard;
+  let lastOverheardKey: string | undefined;
+  function showOverheard(view?: AirportConversationView) {
+    const key = !view
+      ? undefined
+      : "joined" in view
+        ? "joined"
+        : "turn" in view
+          ? view.turn?.zh
+          : "join";
+    if (key === lastOverheardKey) return;
+    lastOverheardKey = key;
+    hooks.lifeOverheard?.(view);
+  }
   const densityEnabled =
     new URLSearchParams(window.location.search).get("canvas-density") !== "1";
   // Keep Phaser's normal RESIZE path on low-DPI/explicit classic screens.
   const customScale = densityEnabled && window.devicePixelRatio >= 2;
   class Trip extends Phaser.Scene {
     private world!: World;
+    private airportSpeech?: Phaser.GameObjects.Text;
+    private airportTalkMs = 0;
+    private airportTalkFrozen = false;
+    private airportActors = new Map<string, Phaser.GameObjects.Image>();
     private logisticsWork?: {
       sprite: Phaser.GameObjects.Image;
       parcel: Phaser.GameObjects.Container;
@@ -691,6 +722,90 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         destination,
         1.2,
       );
+    }
+
+    private airportTalkContext(): AirportOverheardContext {
+      const camera = this.logicalCamera(this.cameras.main);
+      const zoom = this.displayZoom();
+      const mid = this.cameras.main.midPoint;
+      const visible = (sprite: Phaser.GameObjects.Image) =>
+        sprite.visible &&
+        Math.abs(sprite.x - mid.x) * zoom <= camera.width / 2 &&
+        Math.abs(sprite.y - sprite.displayHeight / 2 - mid.y) * zoom <=
+          camera.height / 2;
+      return {
+        ...factoryScope,
+        world: this.world.id,
+        opted: ambientPreview,
+        clock: factoryClock,
+        player: this.point,
+        actors: this.world.entities.filter(({ kind }) => kind === "npc"),
+        clear:
+          this.airportActors.size === 2 &&
+          [...this.airportActors.values()].every(visible),
+        hidden: document.hidden,
+        modal: hooks.paused() || !!hooks.lifeOverheardBlocked?.(),
+      };
+    }
+
+    joinOverheard() {
+      if (!ambientPreview || !this.airportSpeech) return;
+      const joined = joinAirportOverheard(
+        airportConversation,
+        this.airportTalkContext(),
+      );
+      if (!joined) return;
+      airportConversation = joined.state;
+      showOverheard({ joined: true });
+    }
+
+    dismissOverheard() {
+      airportConversation = { stage: "closed" };
+      this.airportSpeech?.setVisible(false);
+      delete this.game.canvas.dataset.lifeOverheardSpeaker;
+      showOverheard();
+    }
+
+    private stepAirportTalk(delta: number) {
+      if (
+        !ambientPreview ||
+        !this.airportSpeech ||
+        airportConversation.stage === "closed"
+      )
+        return;
+      this.airportTalkMs += delta <= 250 ? delta : 0;
+      const frozen =
+        document.hidden || hooks.paused() || !!hooks.lifeOverheardBlocked?.();
+      if (!frozen && this.airportTalkMs < 100 && !this.airportTalkFrozen)
+        return;
+      const context = this.airportTalkContext();
+      const advance = this.airportTalkFrozen ? 0 : this.airportTalkMs;
+      this.airportTalkMs = 0;
+      this.airportTalkFrozen = frozen;
+      const wasJoined =
+        airportConversation.stage === "finished" && airportConversation.joined;
+      airportConversation = pulseAirportOverheard(
+        airportConversation,
+        context,
+        advance,
+      );
+      const view = airportOverheardView(airportConversation, context);
+      const line = view && "turn" in view ? view.turn : undefined;
+      const actor = line && this.airportActors.get(line.speaker);
+      if (line && actor) {
+        const bubble = this.airportSpeech;
+        if (bubble.text !== line.zh) bubble.setText(line.zh);
+        bubble
+          .setPosition(actor.x, actor.y - actor.displayHeight - 18)
+          .setVisible(true);
+        this.game.canvas.dataset.lifeOverheardSpeaker = line.speaker;
+      } else {
+        this.airportSpeech.setVisible(false);
+        delete this.game.canvas.dataset.lifeOverheardSpeaker;
+      }
+      if (wasJoined && airportConversation.stage === "finished" && !frozen)
+        showOverheard({ joined: true });
+      else showOverheard(view);
     }
 
     private stepLogisticsWork(delta: number, reduced: boolean) {
@@ -2065,6 +2180,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.game.canvas.dataset.facing = this.playerBack ? "back" : "front";
     }
     create() {
+      this.airportActors.clear();
+      this.airportSpeech = undefined;
+      this.airportTalkMs = 0;
+      this.airportTalkFrozen = false;
+      delete this.game.canvas.dataset.lifeOverheardSpeaker;
+      showOverheard();
       this.logisticsWork = undefined;
       delete this.game.canvas.dataset.lifeLogisticsWorkPose;
       this.officeWork = undefined;
@@ -2433,6 +2554,24 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           .setOrigin(0, 0)
           .setDepth(LIFE_AMBIENT_DEPTH);
         this.refreshLifeAmbient();
+      }
+      if (ambientPreview && map.id === airportOverheard.world) {
+        this.airportSpeech = this.add
+          .text(0, 0, "", {
+            fontFamily:
+              'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
+            fontSize: "15px",
+            color: "#17334a",
+            align: "center",
+            backgroundColor: "#fffff4",
+            wordWrap: { width: 205 },
+            padding: { x: 10, y: 6 },
+          })
+          .setOrigin(0.5, 1)
+          .setDepth(6100)
+          .setVisible(false);
+      } else if (airportConversation.stage !== "idle") {
+        airportConversation = { stage: "closed" };
       }
       this.publishStationTicket();
       const premiumRestaurant = usesRestaurantPremiumPilot(
@@ -2926,6 +3065,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           contact.update();
           if (factoryNpc) factoryNpc.contact = contact;
         }
+        if (
+          this.airportSpeech &&
+          (entity.id === "liu" || entity.id === "zhang")
+        )
+          this.airportActors.set(entity.id, sprite);
         if (ambientPreview && cartoonMarket && entity.id === "sun") {
           const parcel = createLogisticsParcel(this).container.setScale(0.7);
           const counter = this.project({ x: 7.76, y: 7.16 });
@@ -3246,6 +3390,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       resize?.observe(parent);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         this.cancelPilotTap();
+        this.airportActors.clear();
+        this.airportSpeech = undefined;
+        this.airportTalkMs = 0;
+        this.airportTalkFrozen = false;
+        delete this.game.canvas.dataset.lifeOverheardSpeaker;
+        showOverheard();
         this.logisticsWork = undefined;
         delete this.game.canvas.dataset.lifeLogisticsWorkPose;
         this.officeWork = undefined;
@@ -3959,6 +4109,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.stepFactoryWork(delta, current.settings.reducedMotion);
       this.stepOfficeWork(delta, current.settings.reducedMotion);
       this.stepLogisticsWork(delta, current.settings.reducedMotion);
+      this.stepAirportTalk(delta);
       if (this.playerKey !== current.avatar) {
         this.playerKey = current.avatar;
         this.applyPlayer();
@@ -4285,6 +4436,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     render: { antialias: true },
   });
   return {
+    joinOverheard: () => scene?.joinOverheard(),
+    dismissOverheard: () => scene?.dismissOverheard(),
     setLifeWorkClock: (clock: LifeClock | undefined) => {
       if (!ambientPreview) return;
       factoryClock = clock;
