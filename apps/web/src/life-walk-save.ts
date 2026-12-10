@@ -1,3 +1,6 @@
+import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
+import { lifeCafeInterior } from "./life-cafe-interior.ts";
+import { hutongLane, usesLayeredHutong } from "./hutong-lane.ts";
 import { lifeFactory } from "../../../packages/core/life-factory-world.ts";
 import { factoryLayout } from "./life-factory-layout.ts";
 import { lifeOffice } from "../../../packages/core/life-office-world.ts";
@@ -42,6 +45,33 @@ function readPoint(
     return;
   const world = lifeWorldById(destination, row.world);
   if (!world) return;
+  const cafePreview =
+    destination === "china" &&
+    new URLSearchParams(search).get("life-cafe") === "preview";
+  if (world.id === lifeCafe.world) {
+    if (!cafePreview || !usesLayeredHutong(lifeCafe.street, search)) {
+      const street = lifeWorldById("china", lifeCafe.street);
+      if (!street) return;
+      const position = usesLayeredHutong(street.id, search)
+        ? recoverMarketPosition(hutongLane(street), lifeCafe.doorstep)
+        : street.spawn;
+      return { world: street.id, position };
+    }
+    const p = row.position;
+    if (p.x < 0 || p.y < 0 || p.x >= world.width || p.y >= world.height) return;
+    return {
+      world: world.id,
+      position: recoverMarketPosition(lifeCafeInterior(world), p),
+    };
+  }
+  if (cafePreview && usesLayeredHutong(world.id, search)) {
+    const p = row.position;
+    if (p.x < 0 || p.y < 0 || p.x >= world.width || p.y >= world.height) return;
+    return {
+      world: world.id,
+      position: recoverMarketPosition(hutongLane(world, true), p),
+    };
+  }
   if (
     world.id === lifeHome.world ||
     world.id === lifeOffice.world ||

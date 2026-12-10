@@ -1,3 +1,4 @@
+import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
 import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
@@ -456,23 +457,56 @@ export function hutongArrival(from: string, to: string, query: string) {
   return usesLayeredHutong(to, query) ? arrivals[from] : undefined;
 }
 
-export function hutongLane(base: World): World {
+export function hutongLane(base: World, cafe = false): World {
+  const frontage = {
+    x: (lifeCafe.facade.left + lifeCafe.facade.right) / 2,
+    y: (lifeCafe.facade.top + lifeCafe.facade.bottom) / 2,
+  };
   const entities = [
     ...base.entities.map((e) => ({ ...e, ...points[e.id] })),
     ...["hutong-home", "hutong-restaurant-front", "hutong-entry-planter"].map(
       (id) => ({ id, kind: "building" as const, ...points[id] }),
     ),
+    ...(cafe
+      ? [
+          { id: lifeCafe.facadeId, kind: "building" as const, ...frontage },
+          {
+            id: lifeCafe.door,
+            kind: "portal" as const,
+            ...lifeCafe.entrance,
+            label: "Vào quán cà phê",
+            target: lifeCafe.world,
+          },
+        ]
+      : []),
   ];
-  return spatialNavigation(
+  const layout = spatialNavigation(
     { ...base, entities, spawn: hutongEntry },
     [{ left: 0.48, top: 1.45, right: 13.5, bottom: 12.4 }],
     Object.fromEntries(
       entities.flatMap((e) => {
-        const size = hutongFurniture.size(e.id);
+        const size =
+          e.id === lifeCafe.facadeId
+            ? {
+                halfX: (lifeCafe.facade.right - lifeCafe.facade.left) / 2,
+                halfY: (lifeCafe.facade.bottom - lifeCafe.facade.top) / 2,
+              }
+            : hutongFurniture.size(e.id);
         return size && e.kind !== "portal" ? [[e.id, size] as const] : [];
       }),
     ),
   );
+  if (!cafe || !layout.navigation) return layout;
+  return {
+    ...layout,
+    navigation: {
+      ...layout.navigation,
+      approaches: {
+        ...layout.navigation.approaches,
+        [lifeCafe.door]: lifeCafe.doorstep,
+      },
+    },
+  };
 }
 
 const cartoonPaving: Partial<Record<number, number>> = {
