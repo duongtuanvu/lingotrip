@@ -444,3 +444,7 @@ Cùng một hồ sơ nghề nhà máy bắt đầu ca bằng đồng hồ thật
 ## J01-B01A: Báo giá thử tại sạp chuối
 
 Dùng sạp trái cây và Tôn Mỹ đã có, báo giá theo số quả chuối, kiểm tra giá và mã giỏ độc lập. [Hồ sơ](phases/j01/BANANA_QUOTE.md). Chưa có thu tiền, hàng trong túi hay UI checkout; tiếp theo là xác nhận trên ví/túi hiện tại.
+
+## J01-B01B: Tồn kho và giao dịch chuối mô phỏng
+
+Dùng sổ Life hiện có, tồn thử hữu hạn, một lần trừ tiền và biên nhận theo sổ giao dịch. 6 Node cho giao dịch cộng 5 Node báo giá đạt; G09 đi qua bài test giữ nguyên biên nhận. [Hồ sơ](phases/j01/BANANA_INVENTORY.md). Chưa nối writer hoặc UI, chưa deploy.
