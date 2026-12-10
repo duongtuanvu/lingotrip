@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "packId": "apartment-annex-art-v1",
+  "budgetBytes": 65000,
+  "assets": [
+    {
+      "id": "annex-bed",
+      "texture": "textures/annex-bed.webp",
+      "bytes": 7800,
+      "sha256": "66ed9d30e5340cb4e69c0de06f3ecb92e7fbd9588f21eca9d39b34e49ee2297f",
+      "frame": {
+        "width": 320,
+        "height": 320
+      },
+      "anchor": {
+        "x": 160.0,
+        "y": 201.3624
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender E1 annex trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender / annex-bed",
+        "version": "neutral-trial-v1"
+      }
+    },
+    {
+      "id": "annex-induction-kitchen",
+      "texture": "textures/annex-induction-kitchen.webp",
+      "bytes": 6434,
+      "sha256": "e6efd4850bec2565b19133a5e7a468284ce5f17bd638948f248ff9ca3e1e73ce",
+      "frame": {
+        "width": 320,
+        "height": 320
+      },
+      "anchor": {
+        "x": 160.0,
+        "y": 209.674
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender E1 annex trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender / annex-induction-kitchen",
+        "version": "neutral-trial-v1"
+      }
+    },
+    {
+      "id": "annex-vanity",
+      "texture": "textures/annex-vanity.webp",
+      "bytes": 6180,
+      "sha256": "5b4440f552a6d31f726ee299486cf6dfbb3525910351ea2533440800341deb64",
+      "frame": {
+        "width": 320,
+        "height": 320
+      },
+      "anchor": {
+        "x": 159.9999,
+        "y": 241.5989
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender E1 annex trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender / annex-vanity",
+        "version": "neutral-trial-v1"
+      }
+    },
+    {
+      "id": "annex-toilet",
+      "texture": "textures/annex-toilet.webp",
+      "bytes": 5412,
+      "sha256": "dcf2216d95ecabc2bf27fd3b5d178ba6bc084dbe028c4d32c9e8f5fdc9a50ddd",
+      "frame": {
+        "width": 320,
+        "height": 320
+      },
+      "anchor": {
+        "x": 160.0,
+        "y": 238.6445
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender E1 annex trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender / annex-toilet",
+        "version": "neutral-trial-v1"
+      }
+    }
+  ]
+}

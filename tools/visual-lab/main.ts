@@ -66,6 +66,11 @@ import { deskActionLength, deskComposition, deskPose } from "./desk-action.ts";
 import "./style.css";
 import { mountInteractionDock } from "./interaction-dock.ts";
 import { attendant } from "./workplace-attendant.ts";
+import {
+  drawAnnexFloor,
+  drawAnnexShell,
+  drawAnnexPortal,
+} from "./apartment-annex-art.ts";
 
 const worldHost = document.querySelector<HTMLDivElement>("#world")!;
 const sofaExperiment =
@@ -258,6 +263,10 @@ class LabScene extends Phaser.Scene {
       for (const [id, asset] of queuePreviewPack(this, "sofa-study"))
         this.textureAssets.set(id, asset);
     }
+    if (roomId === "annex") {
+      for (const [id, texture] of queuePreviewPack(this, "annex"))
+        this.textureAssets.set(id, texture);
+    }
   }
 
   create() {
@@ -324,6 +333,13 @@ class LabScene extends Phaser.Scene {
       drawApartmentShell(
         this.add.graphics().setDepth(-95),
         rooms.apartment,
+        this.palette,
+      );
+    } else if (roomId === "annex") {
+      drawAnnexFloor(floor, rooms.annex, this.palette);
+      drawAnnexShell(
+        this.add.graphics().setDepth(-95),
+        rooms.annex,
         this.palette,
       );
     } else if (roomId === "workplace") {
@@ -497,13 +513,15 @@ class LabScene extends Phaser.Scene {
     });
 
     artStatus.textContent =
-      roomId === "store"
-        ? "Cửa hàng chỉ thử bố cục, lối đi và điểm tương tác; chưa có mua bán."
-        : roomId === "cafe"
-          ? "Nội thất dùng hình vẽ thử nghiệm và tài nguyên mẫu để kiểm tra lối đi; chưa duyệt đồ họa."
-          : this.textureAssets.size > 0
-            ? "Đang dùng các tài nguyên đã đóng gói cục bộ. Vật thể chưa có tài nguyên dùng khối thử; chưa duyệt art."
-            : "Tài nguyên khối mẫu chỉ dành cho kiểm tra kỹ thuật.";
+      roomId === "annex"
+        ? "Khu căn hộ dùng bốn vật dụng có mô hình riêng. Đây là bố cục xem thử."
+        : roomId === "store"
+          ? "Cửa hàng chỉ thử bố cục, lối đi và điểm tương tác; chưa có mua bán."
+          : roomId === "cafe"
+            ? "Nội thất dùng hình vẽ thử nghiệm và tài nguyên mẫu để kiểm tra lối đi; chưa duyệt đồ họa."
+            : this.textureAssets.size > 0
+              ? "Đang dùng các tài nguyên đã đóng gói cục bộ. Vật thể chưa có tài nguyên dùng khối thử; chưa duyệt art."
+              : "Tài nguyên khối mẫu chỉ dành cho kiểm tra kỹ thuật.";
     worldHost.dataset.renderedAssets = [
       ...(this.actorSprite ? [this.actorSprite.asset.id] : []),
       ...this.renderedProps,
@@ -514,13 +532,15 @@ class LabScene extends Phaser.Scene {
     worldHost.dataset.floorplan =
       roomId === "apartment"
         ? "apartment-cutaway-v2"
-        : roomId === "workplace"
-          ? "workplace-logistics-v1"
-          : roomId === "cafe"
-            ? "cafe-shop-floorplan-v1"
-            : roomId === "store"
-              ? "store-aisle-floorplan-v1"
-              : "street-sidewalk-v2";
+        : roomId === "annex"
+          ? "apartment-annex-v1"
+          : roomId === "workplace"
+            ? "workplace-logistics-v1"
+            : roomId === "cafe"
+              ? "cafe-shop-floorplan-v1"
+              : roomId === "store"
+                ? "store-aisle-floorplan-v1"
+                : "street-sidewalk-v2";
     worldHost.dataset.style = styleId;
     this.initialized = true;
     worldHost.dataset.ready = "true";
@@ -653,6 +673,7 @@ class LabScene extends Phaser.Scene {
         this.renderedProps.push(attachment.assetId);
       }
     } else if (
+      !drawAnnexPortal(marker, prop, this.palette) &&
       !drawApartmentProp(marker, prop, this.palette) &&
       !drawStreetProp(marker, prop, this.palette) &&
       !drawCafeProp(marker, ground, prop, styleId) &&

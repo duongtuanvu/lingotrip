@@ -6,6 +6,8 @@ import type {
 
 import { workplaceRoom } from "./workplace-room.ts";
 
+import { annexEntry, apartmentAnnex } from "./apartment-annex.ts";
+
 export type StyleId = "cozy" | "premium" | "urban";
 export const palettes = {
   cozy: {
@@ -43,7 +45,13 @@ export const palettes = {
   },
 } as const;
 
-export type RoomId = "street" | "apartment" | "cafe" | "workplace" | "store";
+export type RoomId =
+  | "street"
+  | "apartment"
+  | "cafe"
+  | "workplace"
+  | "store"
+  | "annex";
 export type Prop = {
   id: string;
   label: string;
@@ -66,7 +74,9 @@ export type Prop = {
     | "cafe-glass-door"
     | "store-shelf"
     | "store-cashier"
-    | "store-glass-door";
+    | "store-glass-door"
+    | "annex-portal"
+    | "annex-furnishing";
 
   interactionFrame?: { footprint: NavigationRect; height: number };
   npc?: true;
@@ -89,6 +99,7 @@ export type Room = {
   props: Prop[];
   wallHeight?: number;
   walkable?: NavigationRect[];
+  dividers?: readonly NavigationRect[];
 };
 export const rooms: Record<RoomId, Room> = {
   street: {
@@ -224,8 +235,10 @@ export const rooms: Record<RoomId, Room> = {
         assetId: "trial-apartment-door",
         exit: "street",
       },
+      annexEntry,
     ],
   },
+  annex: apartmentAnnex,
   cafe: {
     id: "cafe",
     label: "Cửa hàng & cà phê · Bố cục thử",
@@ -391,8 +404,15 @@ export const rooms: Record<RoomId, Room> = {
 };
 
 export function roomGeometry(room: Room): World {
+  const dividers = (room.dividers ?? []).map((footprint, index) => ({
+    id: `${room.id}-divider-${index}`,
+    label: "Vách ngăn",
+    footprint,
+    exit: undefined,
+    npc: undefined,
+  }));
   const footprints = Object.fromEntries(
-    room.props.map(({ id, footprint }) => [id, footprint]),
+    [...room.props, ...dividers].map(({ id, footprint }) => [id, footprint]),
   );
   const approaches = Object.fromEntries(
     room.props.map(({ id, approach }) => [id, approach]),
@@ -405,14 +425,16 @@ export function roomGeometry(room: Room): World {
     height: room.height,
     spawn: room.spawn,
     tiles: Array.from({ length: room.width * room.height }, () => 1),
-    entities: room.props.map(({ id, label, footprint, exit, npc }) => ({
-      id,
-      label,
-      kind: exit ? "portal" : npc ? "npc" : "object",
-      target: exit,
-      x: (footprint.left + footprint.right) / 2,
-      y: (footprint.top + footprint.bottom) / 2,
-    })),
+    entities: [...room.props, ...dividers].map(
+      ({ id, label, footprint, exit, npc }) => ({
+        id,
+        label,
+        kind: exit ? "portal" : npc ? "npc" : "object",
+        target: exit,
+        x: (footprint.left + footprint.right) / 2,
+        y: (footprint.top + footprint.bottom) / 2,
+      }),
+    ),
     navigation: {
       walkable: room.walkable ?? [
         { left: 0, top: 0, right: room.width, bottom: room.height },

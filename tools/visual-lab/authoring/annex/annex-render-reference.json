@@ -1,0 +1,82 @@
+{
+  "annex-bed": {
+    "framePx": [
+      320,
+      320
+    ],
+    "anchorPx": [
+      160.0,
+      201.3624
+    ],
+    "projection": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthographicScale": 3.35,
+    "widthM": 2.0,
+    "depthM": 2.22,
+    "heightM": 1.2,
+    "minModelZM": 0.0,
+    "artHeightLabPx": 151.6037
+  },
+  "annex-induction-kitchen": {
+    "framePx": [
+      320,
+      320
+    ],
+    "anchorPx": [
+      160.0,
+      209.674
+    ],
+    "projection": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthographicScale": 3.18,
+    "widthM": 2.94,
+    "depthM": 0.86,
+    "heightM": 1.3,
+    "minModelZM": 0.0,
+    "artHeightLabPx": 143.9104
+  },
+  "annex-vanity": {
+    "framePx": [
+      320,
+      320
+    ],
+    "anchorPx": [
+      159.9999,
+      241.5989
+    ],
+    "projection": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthographicScale": 1.8,
+    "widthM": 1.12,
+    "depthM": 0.66,
+    "heightM": 1.1,
+    "minModelZM": 0.0,
+    "artHeightLabPx": 81.4587
+  },
+  "annex-toilet": {
+    "framePx": [
+      320,
+      320
+    ],
+    "anchorPx": [
+      160.0,
+      238.6445
+    ],
+    "projection": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthographicScale": 1.48,
+    "widthM": 0.62,
+    "depthM": 0.94,
+    "heightM": 0.91,
+    "minModelZM": 0.0,
+    "artHeightLabPx": 66.9772
+  }
+}
