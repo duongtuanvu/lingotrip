@@ -144,6 +144,9 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I08-B02: lưu, đổi giờ, hủy hoặc từ chối trong lời mời thật. [Bằng chứng](phases/i08/MARKET_APPOINTMENT_BOOKING.md).
   - [x] I08-B03: đúng NPC đi tới điểm hẹn và trò chuyện khi gặp. [Bằng chứng](phases/i08/MARKET_APPOINTMENT_MEETING.md).
 - [ ] I09: thời tiết và môi trường động, phản ứng NPC và tối ưu hiệu năng.
+  - [x] I09-B01: quy tắc thời tiết theo mùa và đồng hồ game, không lệch khi tải lại hay chuyển khu ngoài trời. [Hồ sơ](phases/i09/BEIJING_WEATHER.md).
+  - [ ] I09-B02: ánh sáng/hiệu ứng/âm thanh, nhãn trạng thái và kiểm thử trình duyệt.
+  - [ ] I09-B03: NPC thực sự trú mưa và quay lại khi trời tạnh.
 - [ ] I10: sự kiện bất ngờ có điều kiện, seed/cooldown, lựa chọn và hậu quả.
 - [ ] I11: ngày nghỉ/cuối tuần, hoạt động công cộng và NPC tham gia.
 - [ ] I12: nghiệm thu thế giới sống tích hợp qua ngày làm/ngày nghỉ, save/reload và browser thật.
