@@ -1,4 +1,9 @@
 import {
+  inspectLifeRestaurantSettlement,
+  lifeRestaurantDiningScope,
+  type LifeRestaurantVisit,
+} from "./life-restaurant-dining.ts";
+import {
   confirmLifeHomeCleaning,
   type HomeCleaningTerms,
 } from "../../../packages/core/life-home-cleaning.ts";
@@ -861,6 +866,59 @@ export async function writeLifeHomePlant(
         return saved(result.state);
       }),
     );
+  } catch {
+    return { state: "unavailable" };
+  }
+}
+
+/** The dining writer holds the visit lock before entering the canonical Life wallet lock. */
+export async function writeLifeDiningDebit(
+  scope: Scope,
+  visit: LifeRestaurantVisit,
+  authorized: () => boolean,
+  storage: StorageIO,
+  locks: Locks | undefined,
+): Promise<LifeWalletWrite> {
+  if (
+    scope.destination !== "china" ||
+    scope.world !== "restaurant" ||
+    visit.meal.phase !== "bill"
+  )
+    return { state: "invalid" };
+  if (!locks) return { state: "unavailable" };
+  const key = route(scope);
+  try {
+    return await locks.request(key, (): LifeWalletWrite => {
+      if (!authorized()) return { state: "changed" };
+      const current = read(key, storage);
+      if (current.state !== "saved") return current;
+      const settlement = inspectLifeRestaurantSettlement(
+        lifeRestaurantDiningScope,
+        visit,
+        current.inventory,
+      );
+      if (settlement.state === "recoverable") return current;
+      if (settlement.state !== "due") return { state: "invalid" };
+      const next = postLifeWalletEntry("china", current.inventory, {
+        kind: "expense",
+        expenseId: settlement.terms.expenseId,
+        amountFen: settlement.terms.amountFen,
+      });
+      if (!next.ok) return { state: "rejected", reason: next.reason };
+      const reserve = lifeHomeMealReservedEntries(homeMealScope, next.state);
+      if (reserve === undefined) return { state: "invalid" };
+      if (reserve + next.state.applied.length > 4096)
+        return { state: "rejected", reason: "capacity" };
+      storage.setItem(
+        key,
+        JSON.stringify({
+          version: 1,
+          destination: "china",
+          inventory: next.state,
+        }),
+      );
+      return saved(next.state);
+    });
   } catch {
     return { state: "unavailable" };
   }
