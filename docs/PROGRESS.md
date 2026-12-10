@@ -79,3 +79,5 @@
 - D03 [công viên thử riêng](../tools/visual-lab/PARK_EVIDENCE.md): 1 ca Node hình học, 3 Chromium desktop/375/320 và kiểm tra gói ảnh, build/typecheck. Đã sửa ghế bị tán cây che điểm bấm; kiểm tra lại cả khuất phía sau và hiện phía trước cây. Không thay game chính.
 
 - D04 [động tác xem điện thoại](../tools/visual-lab/authoring/phone/RUNTIME-HANDOFF.md): 4 Chromium desktop/375 trên bản ghép công viên, build/typecheck và Node scoped; 12 ca desk/parcel/NPC ở staging. Ba lớp ảnh, cơ chế giảm chuyển động tĩnh; không có dữ liệu, API hay tính năng liên lạc.
+
+- E1 menu **Mẫu thử** mở đúng năm mẫu thực và cảnh mặc định: 6 Chromium đường dẫn thật + 6 phạm vi HUD, gồm 320/375 giả lập, menu cuộn hẹp và khôi phục focus. Không thay các liên kết cũ hoặc mở Gate 1.
