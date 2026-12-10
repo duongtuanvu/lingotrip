@@ -391,4 +391,8 @@ NPC hiện có dùng lối đi thật, cầm ô, chờ khi người chơi chắn
 
 ## I10-B01: Luật sự kiện trả thẻ chỉ đường
 
-Sự kiện tùy chọn có điều kiện trời mưa và NPC đã đến nhà chờ; câu học, tiến trình, khoảng nghỉ, kết thúc và khôi phục được kiểm tra ở core. [Hồ sơ](phases/i10/LIFE_RAIN_ROUTE_CARD_RULES.md). Chưa nối vật thể hoặc màn hình học trong browser.
+Sự kiện tùy chọn có điều kiện trời mưa và NPC đã đến nhà chờ; câu học, tiến trình, khoảng nghỉ, kết thúc và khôi phục được kiểm tra ở core. [Hồ sơ](phases/i10/LIFE_RAIN_ROUTE_CARD_RULES.md). Đã merge [#361](https://github.com/duongtuanvu/lingotrip/pull/361), `2f722f7`. 14 Node đạt. Chưa nối vật thể hoặc màn hình học trong browser.
+
+## I10-B02A: Nhật ký cục bộ của sự kiện
+
+Khóa ghi đọc lại vị trí và giờ, không áp hiệu ứng trùng, không ghi lên Travel, kiểm tra bản lưu trước khi khôi phục. [Chi tiết](phases/i10/LIFE_RAIN_ROUTE_CARD_SESSION.md). Kế tiếp là nối với thẻ thật trong cảnh.
