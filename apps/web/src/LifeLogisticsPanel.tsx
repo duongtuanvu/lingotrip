@@ -1,3 +1,4 @@
+import { LifeMarketAppointment } from "./LifeMarketAppointment.tsx";
 import { LifeMarketFavor } from "./LifeMarketFavor.tsx";
 import { LifeMarketAcquaintance } from "./LifeMarketAcquaintance.tsx";
 import { useRef, useState } from "react";
@@ -340,6 +341,13 @@ export function LifeLogisticsPanel({
     >
       {memoryPreview && at === logisticsTargets.npc && (
         <LifeMarketAcquaintance scope={scope} storage={storage} />
+      )}
+      {memoryPreview && favorNear && at === logisticsTargets.npc && (
+        <LifeMarketAppointment
+          scope={scope}
+          near={favorNear}
+          storage={storage}
+        />
       )}
       {memoryPreview && favorNear && (
         <LifeMarketFavor

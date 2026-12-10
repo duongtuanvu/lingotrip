@@ -364,3 +364,7 @@ Lời chào người quen dựa trên lần bàn giao đã có trả công, xu�
 ## I08-B01: Quy tắc khung hẹn sau ca
 
 Hai giờ tự chọn ở chợ; đổi một lần hoặc hủy, từ chối, hết hạn không phạt. 3 Node qua. [Chi tiết](phases/i08/MARKET_APPOINTMENT_CORE.md). Chưa ghép lịch lưu hoặc cuộc gặp thực tế.
+
+## I08-B02: Đặt, đổi, hủy hẹn với Tôn Mỹ
+
+Lời mời tại NPC hiện có, giữ quyết định qua tải lại, không phí hoặc nhắc ngoài game. 8 Chromium desktop/375px mô phỏng đạt. [Chi tiết](phases/i08/MARKET_APPOINTMENT_BOOKING.md). Tiếp cuộc gặp thật.
