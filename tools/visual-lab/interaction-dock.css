@@ -127,3 +127,49 @@
 .context-dock :focus-visible {
   outline-color: #245c50;
 }
+
+.context-dock__deep-entry {
+  margin-top: 0.35rem;
+}
+.context-dock__deep-example {
+  padding: 0.3rem 0.55rem;
+  border-radius: 0.5rem;
+  background: #e6f2ee;
+}
+.context-dock__hanzi {
+  font-weight: 750;
+}
+.context-dock__deep-check {
+  display: grid;
+  gap: 0.3rem;
+  min-inline-size: 0;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.context-dock__deep-check legend {
+  padding: 0 0 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 630;
+}
+.context-dock__deep-check button {
+  text-align: left;
+}
+.context-dock__deep-reply > p:first-child {
+  font-weight: 750;
+}
+.context-dock__deep details {
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+}
+.context-dock__deep details summary {
+  min-height: 44px;
+  align-content: center;
+}
+.context-dock__deep a {
+  color: #17544b;
+}
+.context-dock[data-deep-lesson] .context-dock__header button {
+  flex: none;
+  white-space: nowrap;
+}
