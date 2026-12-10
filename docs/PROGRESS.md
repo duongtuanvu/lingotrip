@@ -600,3 +600,7 @@ Tôn Mỹ có tư thế ngồi riêng khi người chơi vào đúng ghế. Sau 
 ## J05-B03A: Quán cà phê trong ngõ Hutong
 
 Trong bản thử Life Bắc Kinh, đã qua cửa thật để vào quán, tới Lâm Hiểu, tải lại giữ vị trí rồi đi ra cửa. Tắt cờ khi lưu trong quán thì quay về vị trí an toàn ở Hutong và tiếp tục ghi được vị trí. [Bằng chứng](phases/j05/BEIJING_CAFE_ROOM.md). Chưa gọi đồ hoặc trả tiền trên giao diện.
+
+## J05-B03B: Gọi nước và hóa đơn riêng của café
+
+Dùng chung ví Life nhưng chỉ trừ tiền sau bước uống và xin hóa đơn tại đúng quầy. Hai tab xác nhận cùng lúc chỉ trừ một lần. Mở lại sau lỗi ghi có thể phục hồi hóa đơn không trừ thêm; hóa đơn nhà hàng và dữ liệu Travel/London không đổi. [Hồ sơ](phases/j05/CAFE_SETTLEMENT.md). Chưa nối giao diện.
