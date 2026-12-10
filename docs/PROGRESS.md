@@ -592,3 +592,7 @@ Trong bản thử, Tôn Mỹ xuất hiện cạnh ghế đối diện khi đã n
 ## J05-B02C1: Xác minh ký ức sau bữa ăn
 
 Buộc cùng phiên hội thoại, đúng ghế và lời mời, có biên lai trả tiền Life đã lưu. Ghi một ký ức, không thu thêm. [Kiểm thử](phases/j05/DINNER_MEMORY_PROOF.md). Chưa nối thao tác trong cảnh và câu chào ở chợ.
+
+## J05-B02C2: Ngồi ăn cùng Tôn Mỹ và gặp lại ở chợ
+
+Tôn Mỹ có tư thế ngồi riêng khi người chơi vào đúng ghế. Sau khi đã trò chuyện lúc dùng bữa và thanh toán qua ví Life, người chơi có thể chủ động ghi nhớ. Quay về chợ trên cùng hồ sơ thấy lời cảm ơn, không bị tính thêm. [Bằng chứng](phases/j05/SHARED_DINNER_JOURNEY.md). Bữa ăn chung đã kiểm chứng trong bản thử; tiếp theo là quán cà phê.

@@ -4,6 +4,10 @@ import {
   type RestaurantInvitationAction,
   restaurantInvitation,
 } from "../../../packages/core/life-restaurant-invitation.ts";
+import {
+  readRestaurantCompanionMemory,
+  restaurantCompanionMemoryKey,
+} from "./life-restaurant-companion-memory-storage.ts";
 import { lifeClockStorageKey } from "./life-clock-storage.ts";
 import { lifeHoursLabel } from "./LifeConvenienceHoursSign.tsx";
 import {
@@ -43,6 +47,8 @@ export function LifeRestaurantInvitation({
       if (
         event.key === null ||
         event.key === restaurantInvitationKey ||
+        event.key === restaurantCompanionMemoryKey ||
+        event.key === "lingotrip:life:wallet:v1:china" ||
         event.key === clockKey ||
         event.key === marketAppointmentKey
       )
@@ -51,6 +57,17 @@ export function LifeRestaurantInvitation({
     window.addEventListener("storage", refreshFromTab);
     return () => window.removeEventListener("storage", refreshFromTab);
   }, [preview]);
+  if (!preview) return null;
+  const memory = readRestaurantCompanionMemory(context, storage);
+  if (memory)
+    return (
+      <section aria-label="Hẹn ăn tối với Tôn Mỹ">
+        <h3>Sau bữa tối với Tôn Mỹ</h3>
+        <p lang="zh-Hans">谢谢你和我一起吃晚饭。</p>
+        <p lang="zh-Latn">Xièxie nǐ hé wǒ yìqǐ chī wǎnfàn.</p>
+        <p>Cảm ơn bạn đã cùng tôi ăn tối.</p>
+      </section>
+    );
   const view = readRestaurantInvitation(context, storage);
   if (view.state === "unavailable") return null;
   async function change(action: RestaurantInvitationAction) {
