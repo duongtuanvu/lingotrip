@@ -1,6 +1,6 @@
 # Phase J — Complete Life Journey & Daily Activities
 
-Trạng thái: IN_PROGRESS. J01–J03 đã đạt kỹ thuật trong bản thử; J04 tiếp theo. Dựa trên H và I đã nghiệm thu kỹ thuật; checklist ở [ROADMAP](../../ROADMAP.md#phase-j-checklist-batch). Tận dụng nhà, ví, nghề, event, quan hệ, lịch, các map hiện có. Bắc Kinh là hành trình tích hợp đầu tiên; không cố định player phải là logistics, không coi vài nhiệm vụ rời là mô phỏng hoàn chỉnh. Các giá và lịch là mô phỏng, không phải quy định ngoài đời.
+Trạng thái: IN_PROGRESS. J01–J04 đã đạt kỹ thuật trong bản thử; J05 tiếp theo. Dựa trên H và I đã nghiệm thu kỹ thuật; checklist ở [ROADMAP](../../ROADMAP.md#phase-j-checklist-batch). Tận dụng nhà, ví, nghề, event, quan hệ, lịch, các map hiện có. Bắc Kinh là hành trình tích hợp đầu tiên; không cố định player phải là logistics, không coi vài nhiệm vụ rời là mô phỏng hoàn chỉnh. Các giá và lịch là mô phỏng, không phải quy định ngoài đời.
 
 ## J01 — Mua thực phẩm và nguyên liệu
 
@@ -24,7 +24,7 @@ Thức dậy, vệ sinh, tắm, thay đồ, giặt/quần áo, nghỉ ngơi và 
 
 Dọn dẹp, sửa vật dụng, chọn/đặt đồ nội thất trong phạm vi nhà đã thuê/sở hữu mô phỏng. Vật thể có footprint, không chặn cửa/giường; save vị trí, giá và quyền sở hữu qua ledger chung, có reset/fallback. Tận dụng G15/G16, không xây lại bản đồ.
 
-Đã thử [mua/đặt/cất chậu cây](../j04/PLANT_IN_APARTMENT.md) và [lau bàn](../j04/WIPE_THE_TABLE.md). Đã thử [sửa vỏ đệm ghế sofa](../j04/SOFA_REPAIR.md). Tiếp theo là kiểm chứng liền mạch trong một hồ sơ.
+Đã thử [mua/đặt/cất chậu cây](../j04/PLANT_IN_APARTMENT.md) và [lau bàn](../j04/WIPE_THE_TABLE.md). Đã thử [sửa vỏ đệm ghế sofa](../j04/SOFA_REPAIR.md). Đã [kiểm chứng liền mạch trên một hồ sơ](../j04/HOME_MAINTENANCE_JOURNEY.md); J04 đạt kỹ thuật trong bản thử.
 
 ## J05 — Nhà hàng, café, quán nhậu
 
