@@ -177,7 +177,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J01-B01C: lệnh ghi ví theo khóa hiện có, xác minh vị trí sống sau khóa. [Hồ sơ](phases/j01/WALLET_LOCK.md).
   - [x] J01-B01D: luồng mua chuối thật trong bản thử, giữ dữ liệu hiện có. [Hồ sơ](phases/j01/BEIJING_BANANA_PILOT.md).
   - [ ] J01-B02: mở rộng giỏ thực phẩm theo quả và theo khối lượng, giao dịch nhiều món và kiểm chứng.
-    - [ ] J01-B02A: hợp đồng giỏ v2; cà chua và gạo theo vật thể/đơn vị thật; biên nhận v1 vẫn đọc được.
+    - [x] J01-B02A: báo giá giỏ v2 cho chuối, cà chua và gạo; giữ nguyên v1. [Hồ sơ](phases/j01/MIXED_BASKET_V2.md).
     - [ ] J01-B02B: nhiều dòng hàng và một lần trừ, khóa ví/biên nhận nguyên tử.
     - [ ] J01-B02C: nối sạp, cân, đóng gói thật; mở rộng danh mục còn thiếu và nghiệm thu J01.
 - [ ] J02: nấu ăn, bày món, ăn và dọn tại nhà; thao tác vật thể và nguyên liệu thật trong game.
