@@ -1,0 +1,41 @@
+{
+  "portrait": {
+    "directory": "life-wardrobe",
+    "dimensions": [272, 304],
+    "totalBytes": 54750,
+    "files": {
+      "female-loose-casual.webp": [
+        7062,
+        "31dd349a774d0c4689a03923b12fbfd9f0ab6a10df9b9f53288a75aca6efce53"
+      ],
+      "female-loose-office.webp": [
+        6944,
+        "0810cebed3b75c676b0f86102dea5e7e9c6ea477ce0f9544e76c23296120fa78"
+      ],
+      "female-tied-casual.webp": [
+        7492,
+        "cdd64d33630e7b96119352ebbde8ec0f1033c60d2260d46c4aff69457c881c19"
+      ],
+      "female-tied-office.webp": [
+        7580,
+        "f4c3b9bd01e896e0fceb3d69d1f34dc6754461a389258bd554b11db708e45851"
+      ],
+      "male-cropped-casual.webp": [
+        6582,
+        "ded5963af3523d9643633554980adfc8fb2de57eeecb48bb1e68e5781b7586f8"
+      ],
+      "male-cropped-office.webp": [
+        6450,
+        "41fd18287ac925af7599b7ce1be3969b257a003c86d24a369752d4c653a6f526"
+      ],
+      "male-swept-casual.webp": [
+        6098,
+        "77bcd7c65906acf66a4f0c185c7b4b371643e12cfe171307736632f9686d6891"
+      ],
+      "male-swept-office.webp": [
+        6542,
+        "2d659b823293ba79068d48c37c9a9e636ddd7e276965c92d47f7130385f54cc8"
+      ]
+    }
+  }
+}
