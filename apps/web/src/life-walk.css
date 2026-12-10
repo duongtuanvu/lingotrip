@@ -272,3 +272,18 @@
   flex-wrap: wrap;
   gap: 0.45rem;
 }
+
+.life-wallet-savings {
+  flex-basis: 100%;
+}
+
+.life-wallet-savings fieldset {
+  margin: 0.5rem 0;
+  padding: 0.8rem;
+  border: 1px solid #a9c4bf;
+  border-radius: 0.65rem;
+}
+
+.life-wallet-savings output {
+  color: #174e4a;
+}

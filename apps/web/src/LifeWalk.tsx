@@ -985,6 +985,13 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     previewClock &&
     new URLSearchParams(window.location.search).get("life-friendship") ===
       "preview";
+  const savingsPreview =
+    previewClock &&
+    new URLSearchParams(window.location.search).get("life-savings") ===
+      "preview";
+  const liveSavingsScene = useRef<
+    (() => { world: string; sceneEpoch: number } | undefined) | undefined
+  >(undefined);
   const officeFriendshipPreview =
     previewClock &&
     new URLSearchParams(window.location.search).get(
@@ -1468,6 +1475,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       destination: "china",
       world: lifeHome.world,
     } as const;
+    liveSavingsScene.current = () => {
+      if (
+        !active ||
+        !savingsPreview ||
+        walk.readOnly ||
+        phonePaused.current ||
+        trainingLock.current ||
+        !currentGame?.lifeSavingsSceneReady()
+      )
+        return;
+      return { world: current.world, sceneEpoch: previewEpoch.current };
+    };
     checkinPresence.current = () => {
       if (
         !active ||
@@ -4673,6 +4692,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       });
     return () => {
       active = false;
+      liveSavingsScene.current = undefined;
       checkinPresence.current = undefined;
       haltPhoneNavigation.current = undefined;
       officeFriendAction.current = undefined;
@@ -4732,6 +4752,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     badmintonPreview,
     friendshipPreview,
     officeFriendshipPreview,
+    savingsPreview,
     checkinPreview,
     phoneReady,
     cafeEveningPreview,
@@ -5757,6 +5778,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           world={zone || start.world}
           ready={ready}
           refreshToken={walletRevision}
+          savingsPreview={savingsPreview}
+          clockRevision={clockRevision}
+          getSavingsScene={() => liveSavingsScene.current?.()}
+          onSavingsWrite={() => setWalletRevision((n) => n + 1)}
         />
       )}
       <dialog

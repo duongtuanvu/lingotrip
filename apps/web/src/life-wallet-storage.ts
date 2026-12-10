@@ -55,6 +55,11 @@ import {
   postLifeWalletEntry,
   type LifeWalletEntry,
 } from "../../../packages/core/life-wallet.ts";
+import {
+  applyLifeSavings,
+  isReservedLifeSavingsId,
+  type LifeSavingsQuote,
+} from "../../../packages/core/life-savings.ts";
 
 import {
   confirmLifeWaterPurchase,
@@ -379,6 +384,17 @@ export async function writeLifeWallet(
         }
         inventory = result.state;
       } else if (command.kind === "transact") {
+        const entryId =
+          command.entry?.kind === "wage"
+            ? command.entry.shiftId
+            : command.entry?.expenseId;
+        // Reserved savings movements belong exclusively to the preview writer.
+        if (
+          typeof entryId === "string" &&
+          (isReservedLifeSavingsId(entryId) ||
+            isReservedLifeSavingsId(`life-${entryId}`))
+        )
+          return { state: "invalid" };
         if (
           current.state !== "saved" ||
           current.revision !== command.expectedRevision
@@ -402,6 +418,104 @@ export async function writeLifeWallet(
       );
       return saved(inventory);
     });
+  } catch {
+    return { state: "unavailable" };
+  }
+}
+
+type SavingsScope = Readonly<{
+  mode: "life";
+  destination: "china";
+  world: string;
+  preview: true;
+}>;
+
+/** A snapshot of the actual current Life screen, not restored profile state. */
+export type LifeSavingsPresence = SavingsScope &
+  Readonly<{
+    active: boolean;
+    visible: boolean;
+    walletOpen: boolean;
+    navigating: boolean;
+    sceneEpoch: number;
+  }>;
+
+/** One mutation of the existing wallet envelope; savings has no storage key. */
+export async function writeLifeSavings(
+  scope: SavingsScope,
+  input: Readonly<{
+    quote: LifeSavingsQuote;
+    sceneEpoch: number;
+    getPresence: () => LifeSavingsPresence | undefined;
+  }>,
+  storage: StorageIO,
+  locks: Locks | undefined,
+): Promise<LifeWalletWrite> {
+  if (
+    scope?.mode !== "life" ||
+    scope.destination !== "china" ||
+    scope.preview !== true ||
+    !input?.quote ||
+    !Number.isSafeInteger(input.sceneEpoch) ||
+    input.sceneEpoch < 0 ||
+    typeof input.getPresence !== "function"
+  )
+    return { state: "invalid" };
+  const scoped = { ...scope };
+  const key = route(scoped);
+  const clockKey = lifeClockStorageKey(scoped);
+  if (key === "invalid" || key === "unsupported" || !clockKey)
+    return { state: "invalid" };
+  if (!locks) return { state: "unavailable" };
+  const quote = { ...input.quote };
+  const { sceneEpoch, getPresence } = input;
+  const authorized = () => {
+    const live = getPresence();
+    return (
+      live?.mode === "life" &&
+      live.destination === "china" &&
+      live.world === scoped.world &&
+      live.preview === true &&
+      live.active === true &&
+      live.visible === true &&
+      live.walletOpen === true &&
+      live.navigating === false &&
+      live.sceneEpoch === sceneEpoch
+    );
+  };
+  try {
+    if (!authorized()) return { state: "changed" };
+    return await locks.request(clockKey, () =>
+      locks.request(key, (): LifeWalletWrite => {
+        // The confirmation is tied to an exact ledger and week. No clock
+        // change or visibility lost while waiting may silently reuse it.
+        if (!authorized()) return { state: "changed" };
+        const clock = loadLifeClock(scoped, storage);
+        if (clock.state !== "saved") return { state: clock.state };
+        const current = read(key, storage);
+        if (current.state !== "saved") return current;
+        const next = applyLifeSavings(current.inventory, clock.clock, quote);
+        if (!next.ok)
+          return next.reason === "capacity"
+            ? { state: "rejected", reason: "capacity" }
+            : next.reason === "invalid"
+              ? { state: "invalid" }
+              : { state: "changed" };
+        const reserved = lifeHomeMealReservedEntries(homeMealScope, next.state);
+        if (reserved === undefined) return { state: "invalid" };
+        if (reserved + next.state.applied.length > 4096)
+          return { state: "rejected", reason: "capacity" };
+        storage.setItem(
+          key,
+          JSON.stringify({
+            version: 1,
+            destination: "china",
+            inventory: next.state,
+          }),
+        );
+        return saved(next.state);
+      }),
+    );
   } catch {
     return { state: "unavailable" };
   }
