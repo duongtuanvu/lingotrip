@@ -1,3 +1,18 @@
+import {
+  canPlayMarketOrder,
+  isAppleQuantity,
+  marketOrderGrams,
+  marketOrderPacking,
+} from "./market-order.ts";
+import {
+  nextStationTicket,
+  stationTicketGate,
+  stationTicketMachine,
+  stationTicketNotice,
+  stationTicketPreview,
+  type StationTicketAction,
+  type StationTicketState,
+} from "./station-ticket.ts";
 import { drawPracticeScale } from "./practice-scale.ts";
 import {
   physicalSeatApproach,
@@ -307,6 +322,8 @@ import { avatars, type Profile } from "../../../packages/core/profile.ts";
 
 type Hooks = {
   experience: ExperienceId;
+  stationTicket?: (state: StationTicketState) => void;
+  stationTicketBlocked?: (notice: string) => void;
   inventory?: {
     loadMarket: () => unknown;
     advanceMarket: (step: MarketStep) => boolean;
@@ -345,9 +362,12 @@ type Hooks = {
 };
 type SceneWithHooks = Phaser.Scene & {
   showPracticeScale: (step: number) => void;
+  showOrderScale: (quantity: number) => void;
+  showPackedApples: (visible: boolean) => void;
   togglePracticeLamp: () => boolean;
   interact: (id: string) => void;
   cancelNavigation: () => void;
+  stationTicketAction: (action: StationTicketAction) => boolean;
   sitAt: (id: string) => boolean;
   standFromSeat: () => void;
   pilotFindSeat: () => void;
@@ -451,6 +471,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private footLock = restFootLock;
     private marketLayout?: ReturnType<typeof marketFloorPosition>;
     private scalePractice?: Phaser.GameObjects.Container;
+    private packedApples?: Phaser.GameObjects.Graphics;
     private practiceLampView?: Phaser.GameObjects.Graphics;
 
     togglePracticeLamp() {
@@ -485,6 +506,43 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
 
     showPracticeScale(step: number) {
+      this.drawMarketScale(step === 1 ? 0 : step === 2 ? 2 : undefined);
+    }
+
+    showOrderScale(quantity: number) {
+      this.drawMarketScale(isAppleQuantity(quantity) ? quantity : undefined);
+    }
+
+    showPackedApples(visible: boolean) {
+      this.packedApples?.destroy();
+      this.packedApples = undefined;
+      delete this.game.canvas.dataset.marketAppleBag;
+      if (
+        !visible ||
+        !this.marketLayout ||
+        !canPlayMarketOrder(this.world.id, location.search)
+      )
+        return;
+      const table = this.world.entities.find(
+        ({ id }) => id === marketOrderPacking,
+      );
+      if (!table) return;
+      const at = this.project(table);
+      const bag = this.add
+        .graphics()
+        .setPosition(at.x, at.y - 22)
+        .setDepth(at.y + 0.65);
+      bag.fillStyle(0x513521, 0.3).fillEllipse(2, 3, 26, 7);
+      bag.fillStyle(0xc69251).fillRoundedRect(-11, -18, 22, 20, 3);
+      bag.fillStyle(0xe8bd83).fillRoundedRect(-9, -17, 16, 18, 3);
+      bag.lineStyle(2, 0x82522f).strokeRoundedRect(-5, -24, 10, 9, 3);
+      bag.fillStyle(0xa34a31).fillCircle(0, -7, 4);
+      bag.fillStyle(0x447548).fillEllipse(2, -11, 4, 2);
+      this.packedApples = bag;
+      this.game.canvas.dataset.marketAppleBag = "packed";
+    }
+
+    private drawMarketScale(quantity?: number) {
       const query = new URLSearchParams(location.search);
       if (
         this.world?.id !== "market" ||
@@ -493,14 +551,20 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         query.get("visual-style") !== "cartoon"
       )
         return;
-      const scale = this.world.entities.find(({ id }) => id === "market-scale");
-      if (!scale || distance(this.point, scale) > 1.6) return;
       this.scalePractice?.destroy();
       this.scalePractice = undefined;
       delete this.game.canvas.dataset.practiceScale;
-      if (step !== 1 && step !== 2) return;
-      this.scalePractice = drawPracticeScale(this, this.project(scale), step);
-      this.game.canvas.dataset.practiceScale = step === 1 ? "0g" : "420g";
+      if (quantity === undefined) return;
+      const scale = this.world.entities.find(({ id }) => id === "market-scale");
+      if (!scale || distance(this.point, scale) > 1.6) return;
+      const grams = marketOrderGrams(quantity);
+      this.scalePractice = drawPracticeScale(
+        this,
+        this.project(scale),
+        grams,
+        quantity,
+      );
+      this.game.canvas.dataset.practiceScale = `${grams}g`;
     }
 
     private saveMove() {
@@ -682,6 +746,40 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         .setDepth(anchor.y + 0.28);
       this.game.canvas.dataset.physicalSeatTexture = this.player.texture.key;
       this.follow(anchor, 1, delta, quiet);
+      return true;
+    }
+
+    private ticketPractice: StationTicketState = "idle";
+
+    private hasStationTicketPreview() {
+      return (
+        this.layered &&
+        stationTicketPreview(this.world.id, window.location.search)
+      );
+    }
+
+    private publishStationTicket() {
+      const state = this.game.canvas.dataset;
+      if (this.hasStationTicketPreview())
+        state.stationTicketState = this.ticketPractice;
+      else delete state.stationTicketState;
+      hooks.stationTicket?.(this.ticketPractice);
+    }
+
+    stationTicketAction(action: StationTicketAction) {
+      if (
+        !this.hasStationTicketPreview() ||
+        !hooks.paused() ||
+        action === "board"
+      )
+        return false;
+      const id = action === "scan" ? stationTicketGate : stationTicketMachine;
+      const point = this.world.navigation?.approaches[id];
+      if (!point || distance(this.point, point) > 0.22) return false;
+      const next = nextStationTicket(this.ticketPractice, action);
+      if (next === this.ticketPractice) return false;
+      this.ticketPractice = next;
+      this.publishStationTicket();
       return true;
     }
 
@@ -1318,6 +1416,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     create() {
       this.scalePractice = undefined;
+      this.packedApples = undefined;
+      delete this.game.canvas.dataset.marketAppleBag;
       delete this.game.canvas.dataset.practiceScale;
       this.practiceLampView = undefined;
       delete this.game.canvas.dataset.practiceLamp;
@@ -1578,6 +1678,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           ? "perspective"
           : "isometric";
       this.game.canvas.dataset.scene = map.id;
+      this.publishStationTicket();
       const premiumRestaurant = usesRestaurantPremiumPilot(
         map.id,
         window.location.search,
@@ -2870,6 +2971,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         return;
       }
       if (e.kind === "portal" && e.target) {
+        if (e.id === stationTrainIds.board && this.hasStationTicketPreview()) {
+          if (this.ticketPractice !== "validated") {
+            hooks.stationTicketBlocked?.(
+              stationTicketNotice(this.ticketPractice),
+            );
+            return;
+          }
+          this.ticketPractice = nextStationTicket(this.ticketPractice, "board");
+          this.publishStationTicket();
+        }
         this.marketEvent?.leave();
         const next = worldById.get(e.target)!;
         hooks.visit(
@@ -3240,7 +3351,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
   return {
     interact: (id: string) => scene?.interact(id),
     showPracticeScale: (step: number) => scene?.showPracticeScale(step),
+    showOrderScale: (quantity: number) => scene?.showOrderScale(quantity),
+    showPackedApples: (visible: boolean) => scene?.showPackedApples(visible),
     togglePracticeLamp: () => scene?.togglePracticeLamp() ?? false,
+    stationTicketAction: (action: StationTicketAction) =>
+      scene?.stationTicketAction(action) ?? false,
     sitAt: (id: string) => scene?.sitAt(id) ?? false,
     standFromSeat: () => scene?.standFromSeat(),
     pilotFindSeat: () => scene?.pilotFindSeat(),

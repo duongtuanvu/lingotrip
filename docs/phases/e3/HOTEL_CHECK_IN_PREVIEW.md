@@ -7,3 +7,5 @@ The rehearsal has three transient states: awaiting the successful conversation, 
 ## Verification
 
 Scoped unit tests passed (2/2), TypeScript and production build passed, and the check-in path passed locally on Chromium desktop and 375px touch emulation. The additional historical UX06/E3 specs did not all pass in the local isolated preview; observed failures included clicking an old floor-directory position and a legacy-street walk tolerance. These checks run without the new preview opt-in. The untouched v4 package also reproduced historical hotel failures. Worker-backed lessons, real devices and production were not tested.
+
+Serial follow-up: all six historical E3/UX06 cases passed on both the original v4 baseline and the exact first #269 head. The combined build with Market and Dongzhimen then passed 8 Node cases and all 10 scoped Chromium desktop/375px cases, including both new hotel playthroughs. The original tests were not weakened. Production and physical-device verification are separate.
