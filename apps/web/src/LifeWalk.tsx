@@ -39,7 +39,10 @@ import {
   submitLifeStay,
   type LifeStayMode,
 } from "./life-lodging-actions.ts";
-import type { LifeLodgingOffer } from "../../../packages/core/life-lodging.ts";
+import type {
+  LifeLodgingOffer,
+  LifeLodgingPlan,
+} from "../../../packages/core/life-lodging.ts";
 import {
   LifeWaterCheckout,
   type LifeWaterCheckoutStatus,
@@ -205,6 +208,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const lodgingOffer = useRef<LifeLodgingOffer | undefined>(undefined);
   const [clockRevision, setClockRevision] = useState(0);
   const [lodgingMode, setLodgingMode] = useState<LifeStayMode>();
+  const [lodgingPlan, setLodgingPlan] = useState<LifeLodgingPlan>("night");
   const [lodgingStatus, setLodgingStatus] = useState<LifeLodgingPanelStatus>({
     state: "invalid",
   });
@@ -228,10 +232,24 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
 
   function openLodging(mode: LifeStayMode, scope: LifeClockScope) {
     const checked = inspectLifeStay(scope, mode, storage);
+    setLodgingPlan("night");
     lodgingOffer.current = checked.offer;
     setLodgingStatus(checked.status);
     trainingLock.current = true;
     setLodgingMode(mode);
+  }
+
+  function chooseLodgingPlan(plan: LifeLodgingPlan) {
+    if (lodgingMode !== "booking" || lodgingPending.current) return;
+    const checked = inspectLifeStay(
+      { destination, world: zone },
+      lodgingMode,
+      storage,
+      plan,
+    );
+    lodgingOffer.current = checked.offer;
+    setLodgingStatus(checked.status);
+    setLodgingPlan(plan);
   }
 
   function closeLodging() {
@@ -671,7 +689,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             <header className="dialog-top">
               <h2 id="life-lodging-title">
                 {lodgingMode === "booking"
-                  ? "Đặt một đêm tại khách sạn"
+                  ? "Đặt phòng tại khách sạn"
                   : "Nghỉ tại khách sạn"}
               </h2>
               <button
@@ -685,6 +703,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             <LifeLodgingPanel
               mode={lodgingMode}
               status={lodgingStatus}
+              plan={lodgingPlan}
+              onPlanChange={chooseLodgingPlan}
               onConfirm={() => void confirmLodging()}
             />
           </>

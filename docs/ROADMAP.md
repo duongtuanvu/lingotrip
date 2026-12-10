@@ -63,4 +63,5 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] G11: Vương Lệ ghi nhớ buổi thực hành có nhận công; không tính điểm từ lời chào. [Chi tiết](phases/g11/LIFE_NPC_MEMORY.md).
 - [x] G12: lời nhắn thực hành ngày sau từ Vương Lệ, mở qua vật thể trong Life Bắc Kinh. [Chi tiết](phases/g12/FOLLOW_UP_NOTE.md).
 - [x] G13: xác minh hành trình tích hợp Life qua nhiều ngày từ thao tác thật. [Chi tiết](phases/g13/BEIJING_LIFE_LOOP.md).
-- [ ] G14: thử một lựa chọn chỗ ở theo tuần theo giờ trong game, với hạn và chi phí xác nhận rõ; giữ chỗ nghỉ một đêm, Travel và dữ liệu cũ.
+- [x] G14: chỗ nghỉ theo tuần, có hạn và chi phí xác nhận rõ; giữ chỗ nghỉ một đêm và dữ liệu cũ. [Chi tiết](phases/g14/WEEKLY_STAY.md).
+- [ ] G15: luồng nơi ở Life độc lập với dịch vụ khách sạn, với vị trí, lối vào và cách giữ lượt chơi rõ ràng.

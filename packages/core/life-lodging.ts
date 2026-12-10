@@ -14,6 +14,12 @@ import {
 
 /** The hotel is a temporary stay. This price is fictional in-game CNY. */
 export const lifeLodgingPriceFen = 500;
+export const lifeLodgingPlans = {
+  night: { nights: 1, priceFen: lifeLodgingPriceFen },
+  week: { nights: 7, priceFen: 2800 },
+} as const;
+export type LifeLodgingPlan = keyof typeof lifeLodgingPlans;
+type LodgingPrice = (typeof lifeLodgingPlans)[LifeLodgingPlan]["priceFen"];
 export const lifeLodgingTarget = {
   hotel: "hotel",
   desk: "front-desk",
@@ -22,13 +28,14 @@ export const lifeLodgingTarget = {
 } as const;
 const checkoutMinute = 12 * 60;
 const restMinute = 8 * 60;
-const idForDay = (day: number) => `life-expense-hotel-night-d${day}`;
+const idForDay = (day: number, plan: LifeLodgingPlan) =>
+  `life-expense-hotel-${plan}-d${day}`;
 
 export type LifeLodgingOffer = Readonly<{
   orderId: string;
   day: number;
   expectedRevision: number;
-  priceFen: typeof lifeLodgingPriceFen;
+  priceFen: LodgingPrice;
 }>;
 
 export type LifeLodgingStay = Readonly<{
@@ -36,7 +43,7 @@ export type LifeLodgingStay = Readonly<{
   bookedDay: number;
   checkoutDay: number;
   checkoutMinuteOfDay: number;
-  amountFen: typeof lifeLodgingPriceFen;
+  amountFen: LodgingPrice;
 }>;
 
 export type LifeLodgingResult =
@@ -78,33 +85,45 @@ function walletState(inventory: unknown) {
   return state?.openingFen === 0 ? state : undefined;
 }
 
-function lodgingStay(day: number): LifeLodgingStay {
+function lodgingStay(day: number, plan: LifeLodgingPlan): LifeLodgingStay {
+  const { nights, priceFen } = lifeLodgingPlans[plan];
   return {
-    orderId: idForDay(day),
+    orderId: idForDay(day, plan),
     bookedDay: day,
-    checkoutDay: day + 1,
+    checkoutDay: day + nights,
     checkoutMinuteOfDay: checkoutMinute,
-    amountFen: lifeLodgingPriceFen,
+    amountFen: priceFen,
   };
 }
 
 function activeStay(inventory: InventoryState, clock: LifeClock) {
   const { day, minuteOfDay } = readLifeCalendar(clock);
-  const priorNight =
-    day > 1 && minuteOfDay < checkoutMinute ? idForDay(day - 1) : undefined;
-  const today = idForDay(day);
-  const entry = inventory.wallet.find(
-    ({ id, deltaFen }) =>
-      deltaFen === -lifeLodgingPriceFen && (id === today || id === priorNight),
-  );
-  return entry ? lodgingStay(entry.id === today ? day : day - 1) : undefined;
+  for (const { id, deltaFen } of inventory.wallet) {
+    const match = /^life-expense-hotel-(night|week)-d([1-9][0-9]{0,12})$/u.exec(
+      id,
+    );
+    if (!match) continue;
+    const plan = match[1] === "week" ? "week" : "night";
+    const bookedDay = Number(match[2]);
+    if (bookedDay > day || deltaFen !== -lifeLodgingPlans[plan].priceFen)
+      continue;
+    const stay = lodgingStay(bookedDay, plan);
+    if (
+      day < stay.checkoutDay ||
+      (day === stay.checkoutDay && minuteOfDay < stay.checkoutMinuteOfDay)
+    )
+      return stay;
+  }
 }
 
-function canComputeCheckout(clock: LifeClock) {
+function canComputeCheckout(clock: LifeClock, plan: LifeLodgingPlan) {
   const { minuteOfDay } = readLifeCalendar(clock);
   const dayStart = clock.elapsedMinutes - minuteOfDay;
   return (
-    dayStart <= Number.MAX_SAFE_INTEGER - LIFE_MINUTES_PER_DAY - checkoutMinute
+    dayStart <=
+    Number.MAX_SAFE_INTEGER -
+      lifeLodgingPlans[plan].nights * LIFE_MINUTES_PER_DAY -
+      checkoutMinute
   );
 }
 
@@ -119,11 +138,12 @@ export function readLifeLodging(
   return state && clock ? activeStay(state, clock) : undefined;
 }
 
-/** Show a one-night price without writing or creating a reservation. */
+/** Quote a fixed stay without writing or creating a reservation. */
 export function getLifeLodgingOffer(
   context: unknown,
   inventory: unknown,
   clockInput: unknown,
+  plan: LifeLodgingPlan = "night",
 ): LifeLodgingOffer | undefined {
   const scope = parseContext(context);
   const state = scope && atDesk(scope) && walletState(inventory);
@@ -131,16 +151,17 @@ export function getLifeLodgingOffer(
   if (
     !state ||
     !clock ||
-    !canComputeCheckout(clock) ||
+    !Object.hasOwn(lifeLodgingPlans, plan) ||
+    !canComputeCheckout(clock, plan) ||
     activeStay(state, clock)
   )
     return;
   const { day } = readLifeCalendar(clock);
   return {
-    orderId: idForDay(day),
+    orderId: idForDay(day, plan),
     day,
     expectedRevision: state.applied.length,
-    priceFen: lifeLodgingPriceFen,
+    priceFen: lifeLodgingPlans[plan].priceFen,
   };
 }
 
@@ -162,8 +183,7 @@ export function confirmLifeLodging(
     !clock ||
     !offer ||
     typeof offer !== "object" ||
-    Array.isArray(offer) ||
-    !canComputeCheckout(clock)
+    Array.isArray(offer)
   )
     return { ok: false, reason: "invalid" };
   if (
@@ -173,18 +193,21 @@ export function confirmLifeLodging(
   )
     return { ok: false, reason: "invalid" };
   const input = offer as Record<string, unknown>;
+  const plan =
+    input.priceFen === lifeLodgingPlans.week.priceFen ? "week" : "night";
   if (
     typeof input.day !== "number" ||
     !Number.isSafeInteger(input.day) ||
     input.day < 1 ||
-    input.orderId !== idForDay(input.day) ||
+    input.orderId !== idForDay(input.day, plan) ||
+    !canComputeCheckout(clock, plan) ||
     typeof input.expectedRevision !== "number" ||
     !Number.isSafeInteger(input.expectedRevision) ||
     input.expectedRevision < 0 ||
-    input.priceFen !== lifeLodgingPriceFen
+    input.priceFen !== lifeLodgingPlans[plan].priceFen
   )
     return { ok: false, reason: "invalid" };
-  const orderId = idForDay(input.day);
+  const orderId = idForDay(input.day, plan);
   if (state.applied.includes(orderId))
     return { ok: false, reason: "duplicate" };
   if (
@@ -197,10 +220,10 @@ export function confirmLifeLodging(
   const paid = transactInventory(state, {
     id: orderId,
     type: "debit",
-    fen: lifeLodgingPriceFen,
+    fen: lifeLodgingPlans[plan].priceFen,
   });
   return paid.ok
-    ? { ok: true, state: paid.state, stay: lodgingStay(input.day) }
+    ? { ok: true, state: paid.state, stay: lodgingStay(input.day, plan) }
     : paid;
 }
 
@@ -224,7 +247,9 @@ export function getLifeLodgingRest(
   if (!state || !clock) return;
   const stay = activeStay(state, clock);
   if (!stay) return;
-  const target = stay.bookedDay * LIFE_MINUTES_PER_DAY + restMinute;
+  const { day } = readLifeCalendar(clock);
+  if (day >= stay.checkoutDay) return;
+  const target = day * LIFE_MINUTES_PER_DAY + restMinute;
   if (!Number.isSafeInteger(target) || target <= clock.elapsedMinutes) return;
   return advanceLifeClock(clock, target - clock.elapsedMinutes);
 }

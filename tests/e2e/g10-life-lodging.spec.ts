@@ -11,7 +11,7 @@ const walletKey = "lingotrip:life:wallet:v1:china";
 const clockKey = "lingotrip:life:clock:v1:china";
 const travelKey = "lingotrip:rpg:inventory:beijing:v1";
 const booking = (page: Page) =>
-  page.getByRole("dialog", { name: "Đặt một đêm tại khách sạn" });
+  page.getByRole("dialog", { name: "Đặt phòng tại khách sạn" });
 const rest = (page: Page) =>
   page.getByRole("dialog", { name: "Nghỉ tại khách sạn" });
 const stage = (page: Page) =>
@@ -169,4 +169,39 @@ test("without a booked stay the real bed does not change time or money", async (
   ).toHaveCount(0);
   expect(await stored(page, clockKey)).toBeNull();
   expect(await stored(page, walletKey)).toBe(before);
+});
+
+test("seven nights quote the exact expiry and charge once only after confirmation", async ({
+  page,
+  isMobile,
+}) => {
+  await seed(page, 3400);
+  const before = await stored(page, walletKey);
+  await tapAt(page, isMobile, desk, hotelFixtureHeight("front-desk") + 40);
+  await booking(page)
+    .getByRole("button", { name: "7 đêm", exact: true })
+    .click();
+  await expect(booking(page)).toContainText("7 đêm giá 28 CNY");
+  await expect(booking(page)).toContainText("12:00 ngày 8");
+  expect(await stored(page, walletKey)).toBe(before);
+  await booking(page).getByRole("button", { name: "Đặt 7 đêm" }).click();
+  await expect(booking(page)).toContainText("12:00 ngày 8");
+  await booking(page).getByRole("button", { name: "Đóng" }).click();
+  await expect(
+    wallet(page).getByRole("status", { name: "Số dư ví Life" }),
+  ).toHaveText("6,00 CNY");
+  const paid = await stored(page, walletKey);
+  expect(JSON.parse(paid ?? "{}").inventory.wallet.at(-1).deltaFen).toBe(-2800);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-scene",
+    "hotel",
+  );
+  await tapAt(page, isMobile, desk, hotelFixtureHeight("front-desk") + 40);
+  await expect(booking(page)).toContainText("12:00 ngày 8");
+  await expect(
+    booking(page).getByRole("button", { name: "Đặt 7 đêm" }),
+  ).toHaveCount(0);
+  expect(await stored(page, walletKey)).toBe(paid);
+  expect(await stored(page, travelKey)).toBe("untouched");
 });

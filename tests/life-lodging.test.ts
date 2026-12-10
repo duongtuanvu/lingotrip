@@ -163,3 +163,31 @@ test("funds, stale quotes, unsupported contexts and horizon are fail-closed", ()
   ])
     assert.equal(getLifeLodgingOffer(context, poor, evening), undefined);
 });
+
+test("seven nights cost 2800 fen and cannot overlap, replay or renew themselves", () => {
+  const initial = funded(4800);
+  const offer = getLifeLodgingOffer(desk, initial, evening, "week");
+  assert(offer);
+  assert.equal(offer.priceFen, 2800);
+  assert.equal(offer.orderId, "life-expense-hotel-week-d3");
+  assert.deepEqual(
+    confirmLifeLodging(desk, initial, evening, { ...offer, priceFen: 500 }),
+    { ok: false, reason: "invalid" },
+  );
+  const result = confirmLifeLodging(desk, initial, evening, offer);
+  assert(result.ok);
+  assert.equal(result.state.fen, 2000);
+  assert.equal(result.stay.checkoutDay, 10);
+  assert.deepEqual(confirmLifeLodging(desk, result.state, evening, offer), {
+    ok: false,
+    reason: "duplicate",
+  });
+  const reloaded = JSON.parse(JSON.stringify(result.state));
+  const later = at(9, 18);
+  assert.deepEqual(getLifeLodgingRest(bed, reloaded, later), at(10, 8));
+  assert.equal(getLifeLodgingRest(bed, reloaded, at(10, 8)), undefined);
+  assert.equal(getLifeLodgingOffer(desk, reloaded, at(10, 11, 59)), undefined);
+  assert.equal(readLifeLodging(bed, reloaded, at(10, 12)), undefined);
+  assert.equal(getLifeLodgingOffer(desk, reloaded, at(10, 12))?.priceFen, 500);
+  assert.deepEqual(reloaded, result.state);
+});

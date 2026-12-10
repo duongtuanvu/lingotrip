@@ -10,7 +10,7 @@ import type { Point } from "../../packages/core/world.ts";
 const walletKey = "lingotrip:life:wallet:v1:china";
 const travelKey = "lingotrip:rpg:inventory:beijing:v1";
 const booking = (page: Page) =>
-  page.getByRole("dialog", { name: "Đặt một đêm tại khách sạn" });
+  page.getByRole("dialog", { name: "Đặt phòng tại khách sạn" });
 const rest = (page: Page) =>
   page.getByRole("dialog", { name: "Nghỉ tại khách sạn" });
 const stage = (page: Page) =>
