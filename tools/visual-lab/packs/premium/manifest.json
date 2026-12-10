@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packId": "premium-neutral-trial-v9-desk-door",
+  "packId": "premium-neutral-trial-v9-desk-door-attendant",
   "budgetBytes": 375000,
   "assets": [
     {
@@ -630,6 +630,29 @@
         "license": "Original project asset, internal preview scope",
         "source": "Apartment model physically hinged in Blender, D04",
         "version": "d04-door-motion-v1"
+      }
+    },
+    {
+      "id": "workplace-coordination-attendant",
+      "texture": "textures/coordination-attendant.webp",
+      "bytes": 6202,
+      "sha256": "58b9ca533aedf5e1a7b00f6ab9d0b73c3c6fe7a12d5509377bf0afc0ca79c8d9",
+      "frame": {
+        "width": 272,
+        "height": 304
+      },
+      "anchor": {
+        "x": 136.0,
+        "y": 247.2053
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender D06 trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender / distinct warm-uniform workplace attendant",
+        "version": "neutral-trial-v1"
       }
     }
   ]

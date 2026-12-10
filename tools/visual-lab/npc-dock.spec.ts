@@ -26,6 +26,10 @@ test("click or touch the standing attendant, then learn a courteous reply", asyn
     "workplace-logistics-v1",
   );
   await expect(host).toHaveAttribute("data-ready", "true");
+  await expect(host).toHaveAttribute(
+    "data-rendered-assets",
+    /workplace-coordination-attendant/,
+  );
   const dock = page.getByRole("region", { name: "Học từ qua vật thể" });
   await expect(dock).not.toBeVisible();
   const canvas = host.locator("canvas");
