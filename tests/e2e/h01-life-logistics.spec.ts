@@ -117,6 +117,9 @@ test("accept the logistics task, learn the label and hand it back across distinc
     "salt",
   );
   await tap(page, isMobile, vendor, 34);
+  await expect(
+    p.getByRole("button", { name: "Nhận nhiệm vụ kiểm tra phiếu hàng" }),
+  ).toHaveCount(0);
   await p.getByRole("button", { name: "Nhận yêu cầu đóng gói" }).click();
   await expect(p).toContainText("Bạn hãy tới bàn đóng gói");
   await p.getByRole("button", { name: "Đóng" }).click();
@@ -186,6 +189,49 @@ test("accept the logistics task, learn the label and hand it back across distinc
       return [inventory.fen, inventory.applied];
     }, lifeWallet),
   ).toEqual([600, ["life-wage-logistics-day-1"]]);
+  const offer = p.getByRole("button", {
+    name: "Nhận nhiệm vụ kiểm tra phiếu hàng",
+  });
+  await offer.click();
+  await expect(p).toContainText("Bạn hãy tới cân của chợ");
+  await p.getByRole("button", { name: "Đóng", exact: true }).click();
+  await walk(page, isMobile, path);
+  await tap(
+    page,
+    isMobile,
+    floor.entities.find((e) => e.id === "market-scale")!,
+    19,
+  );
+  await expect(p).toContainText("请核对货物名称和重量。");
+  await p.getByRole("button", { name: /đếm số túi hàng/ }).click();
+  await expect(p.getByRole("status")).toContainText("核对 nghĩa là đối chiếu");
+  await p
+    .getByRole("button", { name: "Bạn hãy đối chiếu tên hàng và khối lượng." })
+    .click();
+  await expect(p).toContainText("Bạn đã đối chiếu tên hàng và khối lượng.");
+  await page.reload();
+  await expect(canvas).toHaveAttribute("data-scene", "market");
+  await walk(page, isMobile, [path[1], path[0]]);
+  await tap(page, isMobile, vendor, 34);
+  await p
+    .getByRole("button", { name: "Báo kết quả kiểm tra cho Tôn Mỹ" })
+    .click();
+  await expect(p).toContainText(
+    "bạn có thể phụ trách bước kiểm tra phiếu hàng",
+  );
+  await page.reload();
+  await expect(canvas).toHaveAttribute("data-scene", "market");
+  await tap(page, isMobile, vendor, 34);
+  await expect(p).toContainText(
+    "bạn có thể phụ trách bước kiểm tra phiếu hàng",
+  );
+  await expect(offer).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      (k) => JSON.parse(localStorage.getItem(k)!).inventory.fen,
+      lifeWallet,
+    ),
+  ).toBe(600);
 });
 test("at noon logistics doesn't open a new assignment", async ({
   page,
