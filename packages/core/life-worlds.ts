@@ -13,6 +13,7 @@ export const lifeHome = {
   leaseDesk: "life-home-lease-desk",
   bed: "life-home-bed",
   kitchen: "life-home-kitchen",
+  wardrobe: "life-home-wardrobe",
   table: "life-home-table",
   doorstep: { x: 2.55, y: 3.6 },
   entrance: { x: 2.55, y: 2.94 },
@@ -50,7 +51,7 @@ const apartment: World = {
       label: "Giường ngủ",
     },
     {
-      id: "life-home-wardrobe",
+      id: lifeHome.wardrobe,
       kind: "object",
       x: 4.26,
       y: 0.86,
