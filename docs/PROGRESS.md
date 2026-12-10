@@ -524,3 +524,7 @@ Mua hai quả cà chua và hai quả trứng ở chợ (370 g mô phỏng, ¥5,0
 ## J03-B01B: Thay trang phục ở tủ thật trong căn hộ
 
 Tủ cho chọn bộ thường ngày/công sở, chỉ ghi nếu còn hạn thuê và nhân vật đứng cạnh tủ. Giữ giờ, ví, vị trí và toàn bộ hồ sơ ngoài bộ đồ; tải lại vẫn mặc đúng bộ. 12 Node, 8 Chromium desktop/375 và 1 WPE WebKit 375. [Hồ sơ và ảnh](phases/j03/WARDROBE_IN_APARTMENT.md). Chưa deploy.
+
+## J03-B02A: Hành động vệ sinh và giờ trong game
+
+Rửa mặt 5 phút, tắm 15 phút mô phỏng. Luồng từ chối thao tác chạm/vượt giờ trả phòng hoặc lệnh đã cũ; không sửa ví. 23 Node đạt theo phạm vi. [Hồ sơ](phases/j03/CARE_CLOCK.md). Chưa có cửa phòng tắm hoặc ghi dữ liệu trong gameplay.
