@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { getLifeWaterQuote } from "../packages/core/life-water-purchase.ts";
 import {
   loadLifeWallet,
   writeLifeWallet,
@@ -186,5 +187,37 @@ test("a Life debit cannot overdraw and can only be applied once", async () => {
       reason: "duplicate",
     },
   );
+  assert.equal(f.data.get(travelKey), f.legacy);
+});
+
+test("water checkout commits the wallet and bottle atomically, and replay does not write", async () => {
+  const f = fixtures();
+  const shop = { ...china, world: "convenience" } as const;
+  await writeLifeWallet(shop, init, f.storage, f.locks);
+  const funded = await writeLifeWallet(shop, credit(0), f.storage, f.locks);
+  assert.equal(funded.state, "saved");
+  if (funded.state !== "saved") throw Error("Expected Life wallet");
+  const quote = getLifeWaterQuote({ mode: "life", ...shop }, funded.inventory);
+  assert.ok(quote);
+  const command = { kind: "purchase-water", quote } as const;
+  const next = await writeLifeWallet(shop, command, f.storage, f.locks);
+  assert.equal(next.state, "saved");
+  if (next.state !== "saved") throw Error("Expected Life wallet");
+  assert.equal(next.inventory.fen, 2700);
+  assert.equal(
+    next.inventory.lines.some(
+      (line) =>
+        line.kind === "stack" &&
+        line.item === "water" &&
+        line.owner === "player" &&
+        line.count === 1,
+    ),
+    true,
+  );
+  assert.deepEqual(
+    await writeLifeWallet(shop, command, f.storage, f.locks),
+    next,
+  );
+  assert.equal(f.writes.length, 3);
   assert.equal(f.data.get(travelKey), f.legacy);
 });

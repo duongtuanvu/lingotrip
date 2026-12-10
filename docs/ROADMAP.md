@@ -58,4 +58,5 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] G06: ví Life Bắc Kinh lưu riêng, chống ghi đè, chỉ nhận giao dịch hợp lệ qua G05. [Chi tiết](phases/g06/LIFE_WALLET_STORAGE.md).
 - [x] G07: mở ví Life Bắc Kinh theo thao tác, xem số dư và lịch sử. [Chi tiết](phases/g07/LIFE_WALLET_UI.md).
 - [x] G08: buổi thực hành có trả công tại lễ tân Bắc Kinh; nhận đúng một lần mỗi ca. [Chi tiết](phases/g08/FIRST_PAID_TRAINING.md).
-- [ ] G09: khoản chi Life đầu tiên từ tương tác mua đồ dùng, sử dụng ví Life thay vì Travel.
+- [x] G09: chọn và trả tiền mua 1 chai nước bằng ví Life, nhận đồ vào túi. [Chi tiết](phases/g09/LIFE_SHOP_WATER.md).
+- [ ] G10: lưu trú tạm trong Life Bắc Kinh, trả theo đơn xác nhận và giữ phòng đến hết kỳ.
