@@ -236,6 +236,7 @@ import { readHotelLateCheckout } from "./life-hotel-late-checkout.ts";
 import { lateCheckoutTargets } from "../../../packages/core/life-hotel-late-checkout.ts";
 import { LifeSchedulePanel } from "./LifeSchedulePanel.tsx";
 import { LifeWalletPanel } from "./LifeWalletPanel.tsx";
+import type { LifeApartmentRenewalPresence } from "./life-wallet-storage.ts";
 import {
   LifeLodgingPanel,
   type LifeLodgingPanelStatus,
@@ -985,6 +986,14 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     previewClock &&
     new URLSearchParams(window.location.search).get("life-friendship") ===
       "preview";
+  const renewalPreview =
+    previewClock &&
+    new URLSearchParams(window.location.search).get(
+      "life-apartment-renewal",
+    ) === "preview";
+  const getRenewalPresence = useRef<
+    (() => LifeApartmentRenewalPresence | undefined) | undefined
+  >(undefined);
   const savingsPreview =
     previewClock &&
     new URLSearchParams(window.location.search).get("life-savings") ===
@@ -1475,6 +1484,32 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       destination: "china",
       world: lifeHome.world,
     } as const;
+    getRenewalPresence.current = () => {
+      if (
+        !active ||
+        !renewalPreview ||
+        destination !== "china" ||
+        current.world !== lifeHome.world ||
+        walk.readOnly ||
+        trainingLock.current ||
+        phonePaused.current ||
+        document.hidden
+      )
+        return;
+      const scene = currentGame?.getHomeMealScene(lifeHome.leaseDesk);
+      if (!scene || scene.navigating) return;
+      return {
+        ...scene,
+        mode: "life",
+        destination: "china",
+        world: lifeHome.world,
+        active: true,
+        layered: true,
+        visible: true,
+        sceneEpoch: previewEpoch.current,
+        target: lifeHome.leaseDesk,
+      };
+    };
     liveSavingsScene.current = () => {
       if (
         !active ||
@@ -3923,6 +3958,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               : undefined,
           lifeBeihaiReady: refreshBeihai,
           lifeBadmintonPreview: badmintonPreview && !walk.readOnly,
+          lifeApartmentRenewalPreview: renewalPreview && !walk.readOnly,
           lifeOfficeFriendshipPreview:
             officeFriendshipPreview && c.role === "office" && !walk.readOnly,
           lifeSunBirthdayPreview:
@@ -4692,6 +4728,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       });
     return () => {
       active = false;
+      getRenewalPresence.current = undefined;
       liveSavingsScene.current = undefined;
       checkinPresence.current = undefined;
       haltPhoneNavigation.current = undefined;
@@ -4753,6 +4790,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     friendshipPreview,
     officeFriendshipPreview,
     savingsPreview,
+    renewalPreview,
     checkinPreview,
     phoneReady,
     cafeEveningPreview,
@@ -4910,6 +4948,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         previewEpoch={previewEpoch}
         onClockChanged={() => {
           ambientUpdate.current?.();
+          if (renewalPreview) setClockRevision((n) => n + 1);
           refreshCareer();
           refreshCompanion.current?.();
           refreshCafeEvening.current?.();
@@ -5726,6 +5765,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           mode={apartmentPanel.mode}
           scope={{ destination, world: zone }}
           storage={storage}
+          renewalPreview={renewalPreview}
+          refreshToken={clockRevision + walletRevision}
+          getRenewalPresence={() => getRenewalPresence.current?.()}
           onClose={() => setApartmentPanel(undefined)}
           onWallet={() => setWalletRevision((value) => value + 1)}
           onClock={() => setClockRevision((value) => value + 1)}
