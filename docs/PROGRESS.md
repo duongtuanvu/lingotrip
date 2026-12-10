@@ -288,3 +288,7 @@ NPC hiện có đi theo đường thật trong phòng kiểm tra; kiểm thử c
 ## I03-B03: Kiểm thử qua cửa nhà máy
 
 Người chơi ra/vào qua cửa thật. Lâm không xuất hiện ngoài phố và khi vào lại thì đúng vị trí theo giờ. [Bằng chứng](phases/i03/FACTORY_DOOR_CONTINUITY.md). Chưa cho NPC tự đi giữa bản đồ.
+
+## I03-B04: Quy tắc chuyển vùng
+
+Chỉ đổi vùng sau khi NPC đang được quan sát đã tới đúng cửa, dùng giờ Life hiện tại. [Chi tiết](phases/i03/FACTORY_NPC_HANDOFF_RULE.md). Chưa ghép cảnh.
