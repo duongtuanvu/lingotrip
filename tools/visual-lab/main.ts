@@ -75,6 +75,13 @@ import {
 import { drawMetroFloor, drawMetroShell } from "./metro-art.ts";
 import { platformSprites } from "./metro-room.ts";
 
+import { mountStreetStroller } from "./street-stroller.ts";
+
+const streetMotion =
+  document.querySelector<HTMLSelectElement>("#street-motion")!;
+const streetMotionControl = document.querySelector<HTMLElement>(
+  "#street-motion-control",
+)!;
 const worldHost = document.querySelector<HTMLDivElement>("#world")!;
 const metroExperiment =
   new URLSearchParams(location.search).get("metro-study") === "1";
@@ -235,6 +242,7 @@ class LabScene extends Phaser.Scene {
   private center: Point = { x: 0, y: 0 };
   private loadedRoom?: RoomId;
   private loadedStyle?: StyleId;
+  private streetStroller?: ReturnType<typeof mountStreetStroller>;
   private initialized = false;
   private textureAssets = new Map<string, never>() as ReturnType<
     typeof queuePreviewPack
@@ -273,6 +281,10 @@ class LabScene extends Phaser.Scene {
     }
     if (roomId === "metro") {
       for (const [id, asset] of queuePreviewPack(this, "metro"))
+        this.textureAssets.set(id, asset);
+    }
+    if (roomId === "street") {
+      for (const [id, asset] of queuePreviewPack(this, "street-stroller"))
         this.textureAssets.set(id, asset);
     }
     if (roomId === "annex") {
@@ -530,12 +542,20 @@ class LabScene extends Phaser.Scene {
       this.sofaSitArt?.sprite.setVisible(false);
     }
     this.placeActor();
+    this.streetStroller =
+      roomId === "street"
+        ? mountStreetStroller(this, this.world, this.textureAssets, worldHost)
+        : undefined;
+    streetMotionControl.hidden = !this.streetStroller;
     this.applyLighting();
     this.renderActionButtons();
 
     this.input.on("pointerdown", this.onFloorPointer, this);
     this.scale.on("resize", this.configureCamera, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.streetStroller?.dispose();
+      this.streetStroller = undefined;
+      streetMotionControl.hidden = true;
       this.stopDeskAction();
       this.input.off("pointerdown", this.onFloorPointer, this);
       this.scale.off("resize", this.configureCamera, this);
@@ -1031,6 +1051,11 @@ class LabScene extends Phaser.Scene {
 
   update(_now: number, delta: number) {
     if (!this.initialized) return;
+    this.streetStroller?.update(
+      position,
+      delta,
+      !reduceCamera.matches && streetMotion.value === "on" && !document.hidden,
+    );
     if (followControl.value === "on") this.updateCamera(delta);
     if (this.doorOpening || this.advanceSofa(delta)) return;
     const limit = Math.min(65, delta) * 0.00335;

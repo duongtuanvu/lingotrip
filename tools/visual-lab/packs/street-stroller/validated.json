@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "packId": "street-stroller-v1",
+  "budgetBytes": 80000,
+  "totalTextureBytes": 74052,
+  "totalTexturePixels": 1323008,
+  "assets": [
+    {
+      "id": "lab-street-pedestrian-se",
+      "type": "spritesheet",
+      "key": "street-stroller-v1:lab-street-pedestrian-se",
+      "path": "textures/pedestrian-se.webp",
+      "bytes": 39442,
+      "sha256": "42e49c39970b2054e68809157464011440aa7f560d4ba71e1d49eca013007fa3",
+      "width": 1088,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 8,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original art",
+        "license": "Original project asset, internal preview scope",
+        "source": "Blender original authoring/street-stroller",
+        "version": "grounded-sidewalk-nw-se-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "lab-street-pedestrian-nw",
+      "type": "spritesheet",
+      "key": "street-stroller-v1:lab-street-pedestrian-nw",
+      "path": "textures/pedestrian-nw.webp",
+      "bytes": 34610,
+      "sha256": "a89e994078804c8a69ccba450f46acedaa38cbb718987fc5494a29e53005b623",
+      "width": 1088,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 8,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip internal original art",
+        "license": "Original project asset, internal preview scope",
+        "source": "Blender original authoring/street-stroller",
+        "version": "grounded-sidewalk-nw-se-v1"
+      },
+      "animations": []
+    }
+  ]
+}

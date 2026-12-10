@@ -113,3 +113,7 @@ button {
   background: #203344;
   text-underline-offset: 0.18em;
 }
+
+#street-motion-control[hidden] {
+  display: none;
+}
