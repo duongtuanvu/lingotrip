@@ -11,6 +11,8 @@ import {
 } from "../packages/core/inventory.ts";
 import { quoteLifeFoodBasket } from "../packages/core/life-food-basket.ts";
 import { quoteLifeFoodBasketV2 } from "../packages/core/life-food-basket-v2.ts";
+import { quoteLifeFoodBasketV3 } from "../packages/core/life-food-basket-v3.ts";
+import { readLifeFoodReceiptV3 } from "../packages/core/life-food-purchase-v3.ts";
 import { readLifeFoodReceiptV2 } from "../packages/core/life-food-purchase-v2.ts";
 
 import {
@@ -340,6 +342,50 @@ test("mixed checkout shares the lock with G09 and persists only one exact debit 
   assert.deepEqual(
     paid.inventory.wallet.filter((row) => row.id.startsWith("j01-food-v2-")),
     [{ id: approved.quote.orderId, deltaFen: -700, afterFen: 200 }],
+  );
+  assert.equal(records.get(travelKey), "unchanged Travel");
+  assert.equal(records.get(careerKey), "unchanged career");
+});
+
+test("a v3 garlic basket uses the Life writer lock and a replay is read-only", async () => {
+  const { inventory, io, lock, next, requests, writes, records } = setup(640);
+  const quote = quoteLifeFoodBasketV3(initial, inventory.applied.length, [
+    { item: "rice", quantity: 5 },
+    { item: "garlic", quantity: 2 },
+  ]);
+  assert.ok(quote);
+  const approved = {
+    kind: "purchase-food",
+    quote,
+    sceneEpoch: initial.sceneEpoch,
+    getPresence: () => initial,
+  } as const;
+  const purchase = writeLifeWallet(market, approved, io, lock);
+  const duplicate = writeLifeWallet(market, approved, io, lock);
+  assert.deepEqual(requests, [key, key]);
+  assert.deepEqual(writes, []);
+  next();
+  const paid = await purchase;
+  next();
+  assert.deepEqual(await duplicate, paid);
+  assert.equal(paid.state, "saved");
+  if (paid.state !== "saved") return;
+  assert.deepEqual(writes, [key]);
+  assert.equal(
+    readLifeFoodReceiptV3(initial, paid.inventory, quote.orderId)?.afterFen,
+    0,
+  );
+  assert.deepEqual(paid.inventory.wallet.at(-1), {
+    id: quote.orderId,
+    deltaFen: -640,
+    afterFen: 0,
+  });
+  assert.deepEqual(
+    paid.inventory.lines.filter(({ owner }) => owner === "player"),
+    [
+      { kind: "stack", item: "rice", owner: "player", count: 5 },
+      { kind: "stack", item: "garlic", owner: "player", count: 2 },
+    ],
   );
   assert.equal(records.get(travelKey), "unchanged Travel");
   assert.equal(records.get(careerKey), "unchanged career");
