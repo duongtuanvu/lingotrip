@@ -1,0 +1,55 @@
+import { worldById } from "./content.ts";
+import type { LifeCharacter, LifeDestination } from "./life-character.ts";
+import type { Point } from "./world.ts";
+
+export type LifeStartScenario = {
+  world: string;
+  position: Point;
+  title: string;
+  intro: string;
+};
+
+const scenarios = {
+  china: {
+    arrival: {
+      world: "pek-arrivals",
+      title: "Đến Bắc Kinh",
+      intro:
+        "Bạn vừa đến Bắc Kinh. Hãy quan sát khu vực đến và tìm đường ra phố.",
+    },
+    settling: {
+      world: "hotel",
+      title: "Làm quen với chỗ ở tại Bắc Kinh",
+      intro:
+        "Bạn đang ở sảnh khách sạn. Hãy đi về phía quầy lễ tân để làm quen với khu vực này.",
+    },
+  },
+  uk: {
+    arrival: {
+      world: "london-tube",
+      title: "Đến London",
+      intro:
+        "Bạn vừa đến London. Hãy đọc biển chỉ dẫn trong ga và tìm lối ra phố.",
+    },
+    settling: {
+      world: "london-cafe",
+      title: "Làm quen với khu phố ở London",
+      intro:
+        "Bạn đang ở quán cà phê trong khu phố. Hãy đi tới quầy phục vụ để làm quen với không gian.",
+    },
+  },
+} as const satisfies Record<
+  LifeDestination,
+  Record<LifeCharacter["beginning"], Omit<LifeStartScenario, "position">>
+>;
+
+/** Resolve a fresh start only; restoring a live position is handled by the save layer. */
+export function resolveLifeStart(
+  destination: LifeDestination,
+  beginning: LifeCharacter["beginning"],
+): LifeStartScenario {
+  const scenario = scenarios[destination][beginning];
+  const world = worldById.get(scenario.world);
+  if (!world) throw new Error(`Missing Life start world: ${scenario.world}`);
+  return { ...scenario, position: { ...world.spawn } };
+}

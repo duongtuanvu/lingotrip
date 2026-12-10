@@ -1,0 +1,47 @@
+.life-walk {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 1rem;
+  color: #21384b;
+}
+.life-walk-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.85rem;
+  margin-bottom: 0.8rem;
+}
+.life-walk-header p,
+.life-walk-header h1 {
+  margin: 0.23rem 0;
+}
+.life-walk a,
+.life-preview-link {
+  min-height: 44px;
+  padding: 0.45rem 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border: 1px solid #91afb8;
+  border-radius: 8px;
+  background: #e9f3f4;
+  color: #1c3b50;
+}
+.life-walk .stage.life-walk-stage > .world {
+  bottom: 0;
+}
+.life-studio {
+  max-width: 820px;
+}
+.life-studio-card {
+  padding: clamp(0.8rem, 3vw, 1.6rem);
+  border: 1px solid #9fb8c4;
+  border-radius: 18px;
+  background: #f9fbf6;
+}
+.life-walk-actions {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}

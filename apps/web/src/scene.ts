@@ -323,6 +323,7 @@ import { avatars, type Profile } from "../../../packages/core/profile.ts";
 
 type Hooks = {
   experience: ExperienceId;
+  isolatedWalk?: boolean;
   stationTicket?: (state: StationTicketState) => void;
   stationTicketBlocked?: (notice: string) => void;
   inventory?: {
@@ -569,7 +570,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private saveMove() {
       if (this.marketLayout) {
         this.marketLayout.move(this.point);
-        hooks.move(this.point, false);
+        hooks.move(this.point, hooks.isolatedWalk === true);
       } else hooks.move(this.point);
     }
 
@@ -680,7 +681,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     sitAt(id: string) {
       if (
         !this.layered ||
-        ("isolatedWalk" in hooks && hooks.isolatedWalk) ||
+        hooks.isolatedWalk ||
         hooks.paused() ||
         this.sitting ||
         this.physicalSitting
@@ -752,6 +753,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
 
     private hasStationTicketPreview() {
       return (
+        !hooks.isolatedWalk &&
         this.layered &&
         stationTicketPreview(this.world.id, window.location.search)
       );
@@ -1197,11 +1199,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         for (const cast of marketCastAssets)
           if (!this.textures.exists(cast.key))
             this.load.image(cast.key, cast.url);
-      if (
-        layered &&
-        !("isolatedWalk" in hooks && hooks.isolatedWalk) &&
-        physicalSeatAvailable(id, search)
-      ) {
+      if (layered && !hooks.isolatedWalk && physicalSeatAvailable(id, search)) {
         for (const avatar of ["traveler-female", "traveler-male"]) {
           const key = physicalSeatTexture(avatar)!;
           if (!this.textures.exists(key))
@@ -1482,10 +1480,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (this.sidePilot) this.game.canvas.dataset.walkLab = "side";
       else delete this.game.canvas.dataset.walkLab;
       this.layered = layered;
-      this.pilotEnabled = usesRestaurantPremiumPilot(
-        map.id,
-        window.location.search,
-      );
+      this.pilotEnabled =
+        !hooks.isolatedWalk &&
+        usesRestaurantPremiumPilot(map.id, window.location.search);
       this.pilotZoom = defaultRestaurantZoom;
       this.pilotRun = false;
       this.pilotJumpMs = undefined;
@@ -1578,7 +1575,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           : exterior;
       if (
         layered &&
-        !("isolatedWalk" in hooks && hooks.isolatedWalk) &&
+        !hooks.isolatedWalk &&
         physicalSeatAvailable(map.id, window.location.search)
       ) {
         this.world = {
@@ -1597,7 +1594,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         };
       }
       let storage: Storage | undefined;
-      if (map.id === "market") {
+      if (map.id === "market" && !hooks.isolatedWalk) {
         try {
           storage = window.localStorage;
         } catch {
@@ -1610,7 +1607,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (this.marketLayout) this.game.canvas.dataset.marketLayout = "polish";
       else delete this.game.canvas.dataset.marketLayout;
       const sharedPosition = hooks.get().position;
-      const savedPosition = this.marketLayout?.load() ?? sharedPosition;
+      const savedPosition = hooks.isolatedWalk
+        ? sharedPosition
+        : (this.marketLayout?.load() ?? sharedPosition);
       this.runtime =
         hooks.experience === "beijing" && map.id === "market" && hooks.inventory
           ? createMarketPilot(

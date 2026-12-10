@@ -40,5 +40,5 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 
 - [x] F01: tạo và lưu riêng hồ sơ nhân vật Life, giữ nguyên chuyến đi cũ ([#265](https://github.com/duongtuanvu/lingotrip/pull/265)).
 - [x] F02-B01: chọn kiểu tóc và trang phục, xem tám ảnh, lưu riêng theo quốc gia.
-- [ ] F02-B02: chọn điểm xuất phát và nối lượt chơi Life riêng từ hồ sơ đã lưu.
+- [x] F02-B02: chọn điểm xuất phát và nối lượt chơi Life riêng từ hồ sơ đã lưu.
 - [ ] F03: gắn các bộ ngoại hình vào nhân vật khi chơi trên bản sản phẩm. Bản Studio riêng không thay kiểm thử tích hợp.

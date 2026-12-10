@@ -247,6 +247,14 @@ export function LifeCharacterCreator({
           onOutfitChange={(outfit) => update("outfit", outfit)}
         />
         <div className="life-creator-actions">
+          {draft.revision > 0 && (
+            <a
+              className="life-preview-link"
+              href={`/?life=walk&destination=${c.destination}`}
+            >
+              Đi thử với nhân vật đã lưu
+            </a>
+          )}
           <button type="button" onClick={onBack}>
             Quay lại hồ sơ chuyến đi
           </button>
