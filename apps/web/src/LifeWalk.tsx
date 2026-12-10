@@ -1,3 +1,7 @@
+import {
+  findLifeShiftBoundary,
+  type LifeShiftBoundary,
+} from "../../../packages/core/life-shift-boundary.ts";
 import { useLifeClockPreview } from "./use-life-clock-preview.ts";
 import {
   readLifeDayPhase,
@@ -191,6 +195,14 @@ function LifeWalkClock({
   const [waiting, setWaiting] = useState(false);
   const [running, setRunning] = useState(false);
   const [rate, setRate] = useState<LifeClockRate>("normal");
+  const [waitWarning, setWaitWarning] = useState<{
+    expected: number | null;
+    world: string;
+    minutes: number;
+    boundary: LifeShiftBoundary;
+  }>();
+  const [autoBoundary, setAutoBoundary] = useState<LifeShiftBoundary>();
+  const allowAutomaticBoundary = useRef<number | undefined>(undefined);
   const [notice, setNotice] = useState("");
   const pending = useRef(false);
   const valid = record.state === "empty" || record.state === "saved";
@@ -225,11 +237,48 @@ function LifeWalkClock({
       if (result.state === "saved") onClockChanged();
     },
     onError: () => setRunning(false),
+    beforeAdvance: (current, minutes) => {
+      const boundary = findLifeShiftBoundary(role, current, minutes);
+      if (
+        boundary?.kind !== "end" ||
+        allowAutomaticBoundary.current === boundary.atElapsedMinutes
+      )
+        return true;
+      previewEpoch.current++;
+      setAutoBoundary(boundary);
+      setRunning(false);
+      return false;
+    },
   });
 
-  async function wait(minutes: number) {
+  async function wait(minutes: number, confirmed = false) {
     if (!ready || !valid || !locks || pending.current || !canAdvance(minutes))
       return;
+    const expected = record.state === "saved" ? clock.elapsedMinutes : null;
+    if (confirmed) {
+      if (
+        !waitWarning ||
+        waitWarning.expected !== expected ||
+        waitWarning.world !== world ||
+        waitWarning.minutes !== minutes
+      ) {
+        setWaitWarning(undefined);
+        setNotice("Giờ hoặc khu vực đã đổi. Hãy chọn lại thời gian chờ.");
+        return;
+      }
+      setWaitWarning(undefined);
+    } else if (preview) {
+      const boundary = findLifeShiftBoundary(role, clock, minutes);
+      if (
+        boundary &&
+        (boundary.kind === "end" || boundary.skipsEntireSession)
+      ) {
+        previewEpoch.current++;
+        setRunning(false);
+        setWaitWarning({ expected, world, minutes, boundary });
+        return;
+      }
+    }
     pending.current = true;
     previewEpoch.current++;
     setWaiting(true);
@@ -238,7 +287,7 @@ function LifeWalkClock({
       const result = await saveLifeClock(
         scope,
         advanceLifeClock(clock, minutes),
-        record.state === "saved" ? clock.elapsedMinutes : null,
+        expected,
         storage,
         locks,
       );
@@ -251,7 +300,10 @@ function LifeWalkClock({
         setNotice("Không lưu được thời gian chờ. Đồng hồ chưa thay đổi.");
       } else {
         setRecord(result);
-        if (result.state === "saved") onClockChanged();
+        if (result.state === "saved") {
+          setAutoBoundary(undefined);
+          onClockChanged();
+        }
       }
     } finally {
       pending.current = false;
@@ -284,17 +336,43 @@ function LifeWalkClock({
           Chờ đến ca làm tiếp theo
         </button>
       )}
+      {preview && waitWarning && (
+        <div role="group" aria-label="Chờ qua mốc ca">
+          <p>
+            {waitWarning.boundary.skipsEntireSession
+              ? "Khoảng chờ này sẽ bỏ qua cả một ca."
+              : "Khoảng chờ này sẽ làm kết thúc ca đang diễn ra."}
+          </p>
+          <button
+            type="button"
+            onClick={() => void wait(waitWarning.minutes, true)}
+          >
+            Xác nhận chờ
+          </button>
+          <button type="button" onClick={() => setWaitWarning(undefined)}>
+            Không chờ
+          </button>
+        </div>
+      )}
       {preview && (
         <div aria-label="Thử đồng hồ chạy khi chơi">
           <button
             type="button"
-            disabled={!ready || !valid || !locks}
+            disabled={!ready || !valid || !locks || Boolean(waitWarning)}
             onClick={() => {
               previewEpoch.current++;
+              if (autoBoundary) {
+                allowAutomaticBoundary.current = autoBoundary.atElapsedMinutes;
+                setAutoBoundary(undefined);
+              }
               setRunning((previous) => !previous);
             }}
           >
-            {running ? "Tạm dừng đồng hồ" : "Chạy đồng hồ"}
+            {running
+              ? "Tạm dừng đồng hồ"
+              : autoBoundary
+                ? "Chạy qua mốc ca"
+                : "Chạy đồng hồ"}
           </button>
           <label>
             Tốc độ đồng hồ
@@ -310,6 +388,12 @@ function LifeWalkClock({
               <option value="fast">Nhanh</option>
             </select>
           </label>
+          {autoBoundary && (
+            <p role="status">
+              Đồng hồ đã dừng trước khi ca kết thúc. Bạn có thể xử lý nốt việc
+              đang làm rồi chọn chạy qua mốc ca.
+            </p>
+          )}
           {running && suspended && <p>Đồng hồ tạm dừng trong lúc bạn đọc.</p>}
         </div>
       )}

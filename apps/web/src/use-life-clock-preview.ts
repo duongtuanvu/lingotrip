@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import {
+  type LifeClock,
   advanceLifeClock,
   createLifeClock,
 } from "../../../packages/core/life-clock.ts";
@@ -23,6 +24,7 @@ type ClockInput = Readonly<{
   storage: Pick<Storage, "getItem" | "setItem">;
   onCommit: (record: LifeClockLoad) => void;
   onError: () => void;
+  beforeAdvance: (clock: LifeClock, minutes: number) => boolean;
 }>;
 
 /** A short canonical clock write per earned minute. Lease is ephemeral and
@@ -40,10 +42,15 @@ export function useLifeClockPreview(input: ClockInput) {
   const callbacks = useRef({
     onCommit: input.onCommit,
     onError: input.onError,
+    beforeAdvance: input.beforeAdvance,
   });
   useLayoutEffect(() => {
-    callbacks.current = { onCommit: input.onCommit, onError: input.onError };
-  }, [input.onCommit, input.onError]);
+    callbacks.current = {
+      onCommit: input.onCommit,
+      onError: input.onError,
+      beforeAdvance: input.beforeAdvance,
+    };
+  }, [input.onCommit, input.onError, input.beforeAdvance]);
 
   useLayoutEffect(() => {
     if (!enabled || suspended || destination !== "china") return;
@@ -79,6 +86,8 @@ export function useLifeClockPreview(input: ClockInput) {
           callbacks.current.onError();
           return false;
         }
+        if (!canCommit() || !callbacks.current.beforeAdvance(clock, minutes))
+          return false;
         const result = await savePassiveLifeClock(
           scope,
           advanceLifeClock(clock, minutes),

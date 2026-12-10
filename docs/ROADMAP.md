@@ -108,6 +108,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I01-B01: chính sách tính giờ và buổi trong ngày, chưa nối runtime. [Chi tiết](phases/i01/CLOCK_POLICY.md).
   - [x] I01-B02: bản thử đồng hồ foreground có tốc độ, tạm dừng và giữ bản lưu v1. [Chi tiết](phases/i01/LIVE_CLOCK_PREVIEW.md).
   - [x] I01-B03: bản thử ánh sáng chiều tối/đêm, giữ nhãn và thao tác. [Chi tiết](phases/i01/LIFE_AMBIENT_LIGHT.md).
+  - [x] I01-B04: dừng trước khi tan ca và xác nhận chờ qua mốc. [Chi tiết](phases/i01/SHIFT_BOUNDARY.md).
 - [ ] I02: lịch sinh hoạt theo NPC/role và ngày thường/ngày nghỉ; bảo đảm NPC nhiệm vụ có cách gặp.
 - [ ] I03: NPC đi bộ, nhường đường, qua cửa và giữa map theo lịch, không nhân đôi.
 - [ ] I04: NPC thực hiện công việc thật theo nghề, player thao tác vật thể, nghỉ trưa/tan ca.
