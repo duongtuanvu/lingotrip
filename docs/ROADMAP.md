@@ -162,6 +162,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I11-B01: luật dạo hồ với Marta, giờ mở và vị trí hợp lệ. [Hồ sơ](phases/i11/BEIHAI_WEEKEND_WALK_RULES.md).
   - [x] I11-B02: lời mời, đường đi và điểm hẹn thật trong cảnh, lưu/khôi phục, browser. [Hồ sơ và ảnh](phases/i11/BEIHAI_WEEKEND_PLAY.md).
 - [ ] I12: nghiệm thu thế giới sống tích hợp qua ngày làm/ngày nghỉ, save/reload và browser thật.
+  - [x] I12-B01: hai luồng chuyển ngày ở văn phòng và ga Đông Trực Môn. [Bằng chứng](phases/i12/FRIDAY_SATURDAY.md).
+  - [ ] I12-B02: vòng liên tục từ ca làm về nhà rồi tới Bắc Hải, WebKit/offline và nghiệm thu kỹ thuật.
 
 ### Phase J: checklist batch
 
