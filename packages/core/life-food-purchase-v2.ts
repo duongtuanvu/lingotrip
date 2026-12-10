@@ -7,13 +7,21 @@ import {
 import {
   decodeLifeFoodBasketV2OrderId,
   parseLifeFoodBasketV2Quote,
-  type LifeFoodBasketV2Line,
   type LifeFoodBasketV2Quote,
 } from "./life-food-basket-v2.ts";
 import {
   lifeFoodStartingStock,
   lifeFoodStockId,
 } from "./life-food-purchase.ts";
+
+import {
+  decodeLifeFoodBasketV3OrderId,
+  parseLifeFoodBasketV3Quote,
+  type LifeFoodBasketV3Quote,
+} from "./life-food-basket-v3.ts";
+
+type MultiQuote = LifeFoodBasketV2Quote | LifeFoodBasketV3Quote;
+type MultiLine = MultiQuote["lines"][number];
 
 const stocks = Object.freeze({
   banana: Object.freeze({
@@ -31,13 +39,16 @@ const stocks = Object.freeze({
     id: "j01-food-v2-stock-sun-rice",
     count: 40,
   }),
+  garlic: Object.freeze({
+    code: "a",
+    id: "j01-food-v3-stock-sun-garlic",
+    count: 16,
+  }),
 } as const);
 
-export type LifeFoodReceiptV2 = LifeFoodBasketV2Quote &
-  Readonly<{ afterFen: number }>;
-
-export type LifeFoodPurchaseV2Result =
-  | { ok: true; state: InventoryState; receipt: LifeFoodReceiptV2 }
+type MultiReceipt<Q extends MultiQuote> = Q & Readonly<{ afterFen: number }>;
+type MultiResult<Q extends MultiQuote> =
+  | { ok: true; state: InventoryState; receipt: MultiReceipt<Q> }
   | {
       ok: false;
       reason:
@@ -51,7 +62,7 @@ function lifeFinance(inventory: unknown) {
   return state?.openingFen === 0 ? state : undefined;
 }
 
-function lineMove(quote: LifeFoodBasketV2Quote, line: LifeFoodBasketV2Line) {
+function lineMove(quote: MultiQuote, line: MultiLine) {
   return `${quote.orderId}-move-${stocks[line.item].code}`;
 }
 
@@ -59,7 +70,10 @@ function lineMove(quote: LifeFoodBasketV2Quote, line: LifeFoodBasketV2Line) {
  * zero-fen moves must be the exact contiguous sequence after quote revision.
  * Later spending/consumption does not affect historical receipts.
  */
-function matchingReceipt(state: InventoryState, quote: LifeFoodBasketV2Quote) {
+function matchingReceipt<Q extends MultiQuote>(
+  state: InventoryState,
+  quote: Q,
+): MultiReceipt<Q> | undefined {
   const revision = quote.expectedRevision;
   const orderAt = state.applied.indexOf(quote.orderId);
   if (orderAt <= revision) return;
@@ -83,29 +97,16 @@ function matchingReceipt(state: InventoryState, quote: LifeFoodBasketV2Quote) {
     return;
   const debit = state.wallet.find(({ id }) => id === quote.orderId);
   if (!debit || debit.deltaFen !== -quote.totalFen) return;
-  return Object.freeze({ ...quote, afterFen: debit.afterFen });
+  const receipt = Object.assign({}, quote, { afterFen: debit.afterFen });
+  Object.freeze(receipt);
+  return receipt;
 }
 
-export function readLifeFoodReceiptV2(
-  context: unknown,
+/** Persist only the final successful candidate under the existing wallet lock. */
+function confirmMultiFoodPurchase<Q extends MultiQuote>(
   inventory: unknown,
-  orderId: unknown,
-): LifeFoodReceiptV2 | undefined {
-  const quote = decodeLifeFoodBasketV2OrderId(context, orderId);
-  const state = quote && lifeFinance(inventory);
-  if (!quote || !state) return;
-  return matchingReceipt(state, quote);
-}
-
-/** Quotes and atomic candidates are pure. Persist only the final success
- * under the existing Life wallet lock, never a provisional grant or move.
- */
-export function confirmLifeFoodPurchaseV2(
-  context: unknown,
-  inventory: unknown,
-  input: unknown,
-): LifeFoodPurchaseV2Result {
-  const quote = parseLifeFoodBasketV2Quote(context, input);
+  quote: Q | undefined,
+): MultiResult<Q> {
   const state = quote && lifeFinance(inventory);
   if (!quote || !state) return { ok: false, reason: "invalid" };
   if (state.applied.includes(quote.orderId))
@@ -171,3 +172,45 @@ export function confirmLifeFoodPurchaseV2(
     ? { ok: true, state: debit.state, receipt }
     : { ok: false, reason: "invalid" };
 }
+
+function createLifeFoodMultiPayment<Q extends MultiQuote>(
+  parse: (context: unknown, input: unknown) => Q | undefined,
+  decode: (context: unknown, orderId: unknown) => Q | undefined,
+) {
+  return Object.freeze({
+    confirm(
+      context: unknown,
+      inventory: unknown,
+      input: unknown,
+    ): MultiResult<Q> {
+      return confirmMultiFoodPurchase(inventory, parse(context, input));
+    },
+    receipt(
+      context: unknown,
+      inventory: unknown,
+      orderId: unknown,
+    ): MultiReceipt<Q> | undefined {
+      const quote = decode(context, orderId);
+      const state = quote && lifeFinance(inventory);
+      return quote && state ? matchingReceipt(state, quote) : undefined;
+    },
+  });
+}
+
+export type LifeFoodReceiptV2 = MultiReceipt<LifeFoodBasketV2Quote>;
+export type LifeFoodPurchaseV2Result = MultiResult<LifeFoodBasketV2Quote>;
+const v2 = createLifeFoodMultiPayment(
+  parseLifeFoodBasketV2Quote,
+  decodeLifeFoodBasketV2OrderId,
+);
+export const confirmLifeFoodPurchaseV2 = v2.confirm;
+export const readLifeFoodReceiptV2 = v2.receipt;
+
+export type LifeFoodReceiptV3 = MultiReceipt<LifeFoodBasketV3Quote>;
+export type LifeFoodPurchaseV3Result = MultiResult<LifeFoodBasketV3Quote>;
+const v3 = createLifeFoodMultiPayment(
+  parseLifeFoodBasketV3Quote,
+  decodeLifeFoodBasketV3OrderId,
+);
+export const confirmLifeFoodPurchaseV3 = v3.confirm;
+export const readLifeFoodReceiptV3 = v3.receipt;

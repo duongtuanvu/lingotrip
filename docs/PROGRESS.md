@@ -472,3 +472,7 @@ Tồn chuối dùng chung với v1, cà chua theo quả và gạo theo phần 10
 ## J01-B03A: Báo giá tỏi và xác minh đường đi tới quầy
 
 Rổ hành/gừng/tỏi dùng vật thể và từ vựng có sẵn. Báo giá v3 cho tỏi giữ nguyên mã v1/v2. [Hồ sơ](phases/j01/GARLIC_QUOTE.md). 21 Node và 2 Chromium đường đi đạt. Chưa nối mua tỏi; khay trứng/quầy thịt mới ở mức phác thảo không chặn lối đi.
+
+## J01-B03B: Giao dịch tỏi v3 dùng cùng khóa ví
+
+SKU tỏi, kho hữu hạn và một lần trừ cho toàn bộ giỏ đã nối vào writer, giữ v1/v2/G09 và Travel. [Hồ sơ](phases/j01/GARLIC_WALLET.md). Chưa nối chọn tỏi trong giao diện.

@@ -108,6 +108,14 @@ export const itemCatalog = Object.freeze({
     trade: true,
     usable: false,
   },
+  garlic: {
+    kind: "stack",
+    category: "food",
+    label: "Củ tỏi",
+    asset: "object",
+    trade: true,
+    usable: false,
+  },
   water: {
     kind: "stack",
     category: "drink",
