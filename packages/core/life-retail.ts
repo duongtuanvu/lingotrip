@@ -107,3 +107,130 @@ export function advanceRetail(
     return saved("handed-over");
   return { state: "stale" } as const;
 }
+
+const substituteStages = [
+  "requested",
+  "stock-checked",
+  "consented",
+  "packed",
+  "handed-over",
+] as const;
+export type RetailSubstitute = Readonly<{
+  version: 1;
+  qualifiedDay: number;
+  startedDay: number;
+  stage: (typeof substituteStages)[number];
+}>;
+export type RetailSubstituteAction =
+  | { type: "request" | "check-stock" | "pack" | "handoff"; at: RetailSpot }
+  | { type: "offer"; at: RetailSpot; choice: string };
+
+function isRetailWorkday(day: unknown): day is number {
+  return (
+    typeof day === "number" &&
+    Number.isSafeInteger(day) &&
+    day >= 1 &&
+    (day - 1) % 7 < 5
+  );
+}
+
+export function decodeRetailSubstitute(
+  input: unknown,
+): RetailSubstitute | undefined {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return;
+  const value = input as Partial<RetailSubstitute>;
+  if (
+    value.version !== 1 ||
+    !isRetailWorkday(value.qualifiedDay) ||
+    !isRetailWorkday(value.startedDay) ||
+    value.qualifiedDay > value.startedDay ||
+    !substituteStages.some((s) => s === value.stage)
+  )
+    return;
+  return {
+    version: 1,
+    qualifiedDay: value.qualifiedDay,
+    startedDay: value.startedDay,
+    stage: value.stage!,
+  };
+}
+
+export function readRetailSubstitute(
+  day: number,
+  regular: unknown,
+  input: unknown,
+) {
+  if (input === null) {
+    const completed = decodeRetailDay(regular);
+    return completed?.stage === "handed-over" && completed.day <= day
+      ? ({ state: "offered", qualifiedDay: completed.day } as const)
+      : ({ state: "locked" } as const);
+  }
+  const saved = decodeRetailSubstitute(input);
+  if (!saved || saved.startedDay > day)
+    return { state: "unavailable" } as const;
+  return { state: "active", ticket: saved } as const;
+}
+
+export function advanceRetailSubstitute(
+  context: RetailContext,
+  time: unknown,
+  expectedDay: number,
+  regular: unknown,
+  input: unknown,
+  action: RetailSubstituteAction,
+) {
+  const day = retailDay(context, time);
+  if (!day || day !== expectedDay) return { state: "closed" } as const;
+  const current = readRetailSubstitute(day, regular, input);
+  const save = (value: RetailSubstitute) =>
+    ({ state: "saved", value }) as const;
+  if (current.state === "unavailable") return current;
+  if (
+    current.state === "offered" &&
+    action.type === "request" &&
+    action.at === retailTargets.manager
+  ) {
+    return save({
+      version: 1,
+      qualifiedDay: current.qualifiedDay,
+      startedDay: day,
+      stage: "requested",
+    });
+  }
+  if (current.state !== "active") return { state: "stale" } as const;
+  const { ticket } = current;
+  const move = (stage: RetailSubstitute["stage"]) => save({ ...ticket, stage });
+  if (
+    ticket.stage === "requested" &&
+    action.type === "check-stock" &&
+    action.at === retailTargets.shelf
+  )
+    return move("stock-checked");
+  if (
+    ticket.stage === "stock-checked" &&
+    action.type === "offer" &&
+    action.at === retailTargets.counter
+  ) {
+    if (action.choice === "milk-in-stock")
+      return { state: "wrong-stock" } as const;
+    if (action.choice === "one-water")
+      return { state: "wrong-quantity" } as const;
+    // This authored customer's only affirmative response follows a truthful
+    // two-bottle offer. Choosing any other phrase never reserves a substitute.
+    if (action.choice === "two-water") return move("consented");
+  }
+  if (
+    ticket.stage === "consented" &&
+    action.type === "pack" &&
+    action.at === retailTargets.shelf
+  )
+    return move("packed");
+  if (
+    ticket.stage === "packed" &&
+    action.type === "handoff" &&
+    action.at === retailTargets.counter
+  )
+    return move("handed-over");
+  return { state: "stale" } as const;
+}

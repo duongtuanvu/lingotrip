@@ -81,6 +81,6 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] H08: xử lý đơn logistics có sai lệch; giữ hàng, cân lại và chuyển Tôn Mỹ duyệt trước khi gửi. [Chi tiết và kiểm thử](phases/h08/DISPATCH_EXCEPTION.md).
 - [x] H09: nhân viên nhà hàng ghi món, số bát và sở thích gia vị, rồi bàn giao phiếu cho bếp. [Chi tiết và kiểm thử](phases/h09/RESTAURANT_WORK.md).
 - [x] H10: xử lý phiếu đổi món tại nhà hàng, đối chiếu món/số bát/ghi chú và báo bếp hủy phiếu cũ. [Chi tiết](phases/h10/RESTAURANT_AMENDMENT.md).
-- [ ] H11: xử lý tình huống hết hàng ở cửa hàng tiện lợi; xác nhận phương án thay thế với khách trước khi chuẩn bị và bàn giao.
+- [x] H11: xử lý tình huống hết hàng ở cửa hàng tiện lợi; xác nhận với khách trước khi chuẩn bị và bàn giao. [Chi tiết](phases/h11/RETAIL_SUBSTITUTE.md).
 - [ ] H12: xử lý yêu cầu trả phòng muộn tại khách sạn; làm rõ giờ, xác nhận lựa chọn và không tự gia hạn thuê phòng của người chơi.
 - [ ] Mở rộng nghề ở nơi đã có bản đồ phù hợp; chưa đưa nghề chỉ có tên vào Studio.
