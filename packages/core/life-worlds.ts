@@ -8,6 +8,8 @@ export const lifeHome = {
   street: "dongcheng",
   door: "life-apartment-door",
   exit: "life-apartment-exit",
+  leaseDesk: "life-home-lease-desk",
+  bed: "life-home-bed",
   doorstep: { x: 2.55, y: 3.6 },
   entrance: { x: 2.55, y: 2.94 },
 } as const;
@@ -30,7 +32,14 @@ const apartment: World = {
       target: lifeHome.street,
     },
     {
-      id: "life-home-bed",
+      id: lifeHome.leaseDesk,
+      kind: "object",
+      x: 1.61,
+      y: 6.42,
+      label: "Hồ sơ thuê căn hộ",
+    },
+    {
+      id: lifeHome.bed,
       kind: "object",
       x: 1.85,
       y: 1.61,

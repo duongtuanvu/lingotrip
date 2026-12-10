@@ -22,6 +22,7 @@ const recentCount = 5;
 
 function ledgerLabel(id: string, delta: number) {
   if (id.startsWith("life-wage-")) return "Tiền công";
+  if (id.startsWith("life-expense-apartment-lease-")) return "Tiền thuê căn hộ";
   if (id.startsWith("life-expense-")) return "Chi tiêu";
   return delta > 0 ? "Khoản thu" : "Khoản chi";
 }

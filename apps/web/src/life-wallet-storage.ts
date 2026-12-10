@@ -1,3 +1,7 @@
+import {
+  confirmApartmentLease,
+  type ApartmentLeaseQuote,
+} from "../../../packages/core/life-apartment-lease.ts";
 import { lifeWorldById } from "../../../packages/core/life-worlds.ts";
 import {
   readInventory,
@@ -44,6 +48,7 @@ type Command =
   | { kind: "initialize" }
   | { kind: "transact"; expectedRevision: number; entry: LifeWalletEntry }
   | { kind: "purchase-water"; quote: LifeWaterQuote }
+  | { kind: "rent-apartment"; quote: ApartmentLeaseQuote; clock: LifeClock }
   | { kind: "book-lodging"; offer: LifeLodgingOffer; clock: LifeClock };
 
 function route(scope: Scope) {
@@ -123,6 +128,19 @@ export async function writeLifeWallet(
           lines: [],
           applied: [],
         };
+      } else if (command.kind === "rent-apartment") {
+        if (current.state !== "saved") return { state: "changed" };
+        const result = confirmApartmentLease(
+          scope,
+          current.inventory,
+          command.clock,
+          command.quote,
+        );
+        if (!result.ok) {
+          if (result.reason === "changed") return { state: "changed" };
+          return { state: "rejected", reason: result.reason };
+        }
+        inventory = result.state;
       } else if (command.kind === "book-lodging") {
         if (current.state !== "saved") return { state: "changed" };
         const result = confirmLifeLodging(

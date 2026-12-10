@@ -3304,6 +3304,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               (this.pilotEnabled && target && isPilotSeat(target.id)
                 ? pilotSeatApproach(this.collision, target.id)
                 : this.world.id === "dongcheng" ||
+                    this.world.id === lifeHome.world ||
                     this.world.id === "hotel-guest-room" ||
                     this.world.id === stationTrainIds.room ||
                     (this.world.id === stationTrainIds.platform &&
