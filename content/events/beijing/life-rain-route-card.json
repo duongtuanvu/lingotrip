@@ -1,0 +1,49 @@
+{
+  "id": "life-rain-route-card",
+  "version": 1,
+  "experience": "beijing",
+  "world": "dongcheng",
+  "entry": "reveal",
+  "requiredFlag": "rain-at-bus-shelter",
+  "cooldownTicks": 360,
+  "actors": [
+    {
+      "id": "dyn:life-rain-route-card",
+      "asset": "tasting-card",
+      "kind": "object",
+      "x": 1.65,
+      "y": 5.2
+    }
+  ],
+  "steps": {
+    "reveal": {
+      "kind": "action",
+      "action": { "kind": "spawn", "actor": "dyn:life-rain-route-card" },
+      "next": "read-card"
+    },
+    "read-card": {
+      "kind": "wait",
+      "signal": "interaction",
+      "ref": "dyn:life-rain-route-card",
+      "next": "interpret-card"
+    },
+    "interpret-card": {
+      "kind": "wait",
+      "signal": "correct-answer",
+      "ref": "life-rain-route-card-reading",
+      "next": "lift-card"
+    },
+    "lift-card": {
+      "kind": "action",
+      "action": { "kind": "despawn", "actor": "dyn:life-rain-route-card" },
+      "next": "give-to-li"
+    },
+    "give-to-li": {
+      "kind": "wait",
+      "signal": "interaction",
+      "ref": "li",
+      "next": "thanks"
+    },
+    "thanks": { "kind": "finish", "outcome": "completed" }
+  }
+}
