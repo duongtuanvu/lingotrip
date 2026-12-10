@@ -1,4 +1,8 @@
 import {
+  isLifeOutfit,
+  lifeWardrobeChoices,
+} from "../../../packages/core/life-wardrobe.ts";
+import {
   readLifeCharacter,
   type LifeCharacter,
   type LifeDestination,
@@ -83,6 +87,45 @@ export async function saveLifeCharacterAcrossTabs(
     return await locks.request(key(character.destination), () =>
       saveLifeCharacter(character, revision, storage),
     );
+  } catch {
+    return { state: "unavailable" };
+  }
+}
+
+/** Change only the selected outfit, never initialize or overwrite a character from a stale wardrobe. */
+export async function saveLifeOutfitAcrossTabs(
+  destination: LifeDestination,
+  outfit: unknown,
+  expectedRevision: number,
+  storage: StorageIO,
+  locks: Pick<LockManager, "request"> | undefined,
+  canApply: () => boolean,
+): Promise<LifeLoad | { state: "changed" }> {
+  if (
+    !isLifeOutfit(outfit) ||
+    !Number.isSafeInteger(expectedRevision) ||
+    expectedRevision < 1
+  )
+    return { state: "invalid" };
+  if (!locks) return { state: "unavailable" };
+  try {
+    return await locks.request(key(destination), () => {
+      const newest = loadLifeCharacter(destination, storage);
+      if (newest.state !== "saved") return newest;
+      if (newest.value.revision !== expectedRevision || !canApply())
+        return { state: "changed" } as const;
+      const { character } = newest.value;
+      if (
+        lifeWardrobeChoices(character.look, character.hair, character.outfit)
+          .outfit === outfit
+      )
+        return newest;
+      return saveLifeCharacter(
+        { ...character, outfit },
+        expectedRevision,
+        storage,
+      );
+    });
   } catch {
     return { state: "unavailable" };
   }
