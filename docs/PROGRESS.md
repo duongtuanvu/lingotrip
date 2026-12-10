@@ -199,3 +199,7 @@ Giảm chibi mặc định gần 7% và hai bộ HD gần 9% để cân với NP
 ## Ca văn phòng ở Đông Thành
 
 H14-B02 mở nghề văn phòng: Lý Mai giao yêu cầu dời lịch, người chơi so sánh lịch phòng và báo lựa chọn bằng tiếng Trung. [Bằng chứng](phases/h14/OFFICE_SHIFT.md).
+
+## Ca kiểm tra nhãn nhà máy
+
+H15 mở nghề nhà máy ở Bắc Kinh. Người chơi gặp quản ca Lâm, đọc nhãn trên bốn thùng giấy rồi báo kết quả bằng tiếng Trung; có cửa hai chiều từ Đông Thành và lưu giữa các bước. [Bằng chứng](phases/h15/FACTORY_QUALITY.md).

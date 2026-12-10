@@ -1,3 +1,4 @@
+import { lifeFactory } from "../../../packages/core/life-factory-world.ts";
 import { lifeOffice } from "../../../packages/core/life-office-world.ts";
 import { lifeHome } from "../../../packages/core/life-worlds.ts";
 import { useCartoonArt } from "./visual-defaults.ts";
@@ -181,7 +182,21 @@ const officeDoor: FurnitureAsset = {
     slab(0.7, 0.07, 0.11, 0.029, 3, 20, glass),
   ],
 };
+const factoryFrontage = frontage(2.25, 1.25, 40, coral);
+const factoryDoor: FurnitureAsset = {
+  w: 0.9,
+  d: 0.31,
+  parts: [
+    slab(0, 0, 0.9, 0.31, 0, 2, concrete),
+    slab(0, 0.17, 0.08, 0.085, 2, 21, coral),
+    slab(0.82, 0.17, 0.08, 0.085, 2, 21, coral),
+    slab(0, 0.17, 0.9, 0.085, 23, 3, coral),
+    slab(0.08, 0.17, 0.74, 0.085, 2, 21, glass),
+  ],
+};
 const assets: Readonly<Record<string, FurnitureAsset>> = {
+  [lifeFactory.facadeId]: factoryFrontage,
+  [lifeFactory.door]: factoryDoor,
   [lifeOffice.facadeId]: officeFrontage,
   [lifeOffice.door]: officeDoor,
   tower: frontage(3.1, 2.3, 98, blue),
@@ -325,6 +340,19 @@ export function dongchengStreet(base: World, exposeLifeHome = false): World {
         target: lifeOffice.world,
         label: "Vào văn phòng Đông Thành",
       },
+      {
+        id: lifeFactory.facadeId,
+        kind: "building",
+        x: (lifeFactory.facade.left + lifeFactory.facade.right) / 2,
+        y: (lifeFactory.facade.top + lifeFactory.facade.bottom) / 2,
+      },
+      {
+        id: lifeFactory.door,
+        kind: "portal",
+        ...lifeFactory.entrance,
+        target: lifeFactory.world,
+        label: "Vào phòng thực hành kiểm tra nhãn",
+      },
     );
   const world = spatialNavigation(
     { ...base, entities },
@@ -333,12 +361,15 @@ export function dongchengStreet(base: World, exposeLifeHome = false): World {
           ...grounds,
           { left: 2.0, top: 2.7, right: 3.1, bottom: 4.2 },
           lifeOffice.ground,
+          lifeFactory.ground,
         ]
       : grounds,
     Object.fromEntries(
       entities.flatMap((e) => {
         const size = dongchengFurniture.size(e.id);
-        return size && e.id !== lifeOffice.door ? [[e.id, size] as const] : [];
+        return size && e.id !== lifeOffice.door && e.id !== lifeFactory.door
+          ? [[e.id, size] as const]
+          : [];
       }),
     ),
   );
@@ -356,6 +387,7 @@ export function dongchengStreet(base: World, exposeLifeHome = false): World {
   if (exposeLifeHome) {
     approaches[lifeHome.door] = { ...lifeHome.doorstep };
     approaches[lifeOffice.door] = { ...lifeOffice.doorstep };
+    approaches[lifeFactory.door] = { ...lifeFactory.doorstep };
   }
   return { ...world, navigation: { ...navigation, approaches } };
 }
@@ -414,6 +446,11 @@ export function paintDongchengStreet(
               ? 0xc3cfd1
               : 0xd0d9d9,
         );
+  }
+  if (world.entities.some(({ id }) => id === lifeFactory.door)) {
+    const { left, right, top, bottom } = lifeFactory.ground;
+    patch(left, top, right - left, bottom - top, 0xe4dccf);
+    patch(left, top + 0.14, right - left, 0.09, 0xb48462);
   }
   for (const y of [6.52, 8.37])
     patch(0.68, y, 15.57, 0.055, cartoon ? 0xc5c5ae : 0x94a8b3);

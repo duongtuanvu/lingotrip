@@ -313,6 +313,13 @@ import {
 } from "./world-perspective.ts";
 import { applyClay, loadDioramaSprites, sceneFrames } from "./scene-sprites.ts";
 import { worldById } from "../../../packages/core/content.ts";
+import { lifeFactory } from "../../../packages/core/life-factory-world.ts";
+import {
+  factoryFurniture,
+  factoryLayout,
+  hitsLifeFactoryDoor,
+  paintLifeFactory,
+} from "./life-factory-layout.ts";
 import { lifeOffice } from "../../../packages/core/life-office-world.ts";
 import {
   hitsLifeOfficeDoor,
@@ -1077,7 +1084,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private layeredFraming(cam: { width: number; height: number }) {
       if (
         (this.world?.id === lifeHome.world ||
-          this.world?.id === lifeOffice.world) &&
+          this.world?.id === lifeOffice.world ||
+          this.world?.id === lifeFactory.world) &&
         cam.width >= 720
       )
         return { zoom: Math.min(1.36, cam.height / 475), leadY: 48 };
@@ -1625,6 +1633,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         hotelRoom,
         apartment,
         office,
+        factory,
         trainRoom,
         station,
         airport,
@@ -1750,11 +1759,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       // Each surface covers a clear corridor in the artwork. The old hidden
       // scenery colliders would otherwise block visible floor.
 
-      const interior = office
-        ? officeLayout
-        : apartment
-          ? lifeApartmentLayout
-          : undefined;
+      const interior = factory
+        ? factoryLayout
+        : office
+          ? officeLayout
+          : apartment
+            ? lifeApartmentLayout
+            : undefined;
       this.world = interior
         ? interior(map)
         : this.layered
@@ -1923,6 +1934,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         else if (hotelRoom) paintHotelGuestRoom(this, this.world, cartoonGuest);
         else if (apartment) paintLifeApartment(this, this.world);
         else if (office) paintLifeOffice(this, this.world);
+        else if (factory) paintLifeFactory(this, this.world);
         else if (station) {
           paintStationPlatform(this, this.world);
           if (this.entity(stationTrainIds.board))
@@ -1968,6 +1980,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           hotelRoom ||
           apartment ||
           office ||
+          factory ||
           trainRoom ||
           station ||
           convenience ||
@@ -2099,8 +2112,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const builtHome =
           apartment ||
           office ||
+          factory ||
           (dongcheng && exposeLifeHome && entity.id === lifeHome.door);
-        const homeFurniture = office ? officeFurniture : lifeApartmentFurniture;
+        const homeFurniture = factory
+          ? factoryFurniture
+          : office
+            ? officeFurniture
+            : lifeApartmentFurniture;
         const built = builtHome
           ? homeFurniture.image(this, entity.id, p, 0)
           : builtTrain
@@ -2370,6 +2388,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             londonCafe ||
             dongcheng ||
             office ||
+            factory ||
             palace ||
             starterStation) &&
           entity.kind === "npc"
@@ -2386,6 +2405,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           !actionable(entity) &&
           (entity.kind === "building" ||
             (office && !!officeFurniture.size(entity.id)) ||
+            (factory && !!factoryFurniture.size(entity.id)) ||
             (polish && entity.id === "produce2") ||
             entity.kind === "tree" ||
             entity.kind === "fence")
@@ -2449,6 +2469,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               !hotelRoom &&
               !apartment &&
               !office &&
+              !factory &&
               !trainRoom &&
               !station &&
               !convenience &&
@@ -2503,6 +2524,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   depth: sprite.depth,
                   opaqueAt: (at: Point) =>
                     hitsLifeOfficeDoor(entity.id, p, at) ||
+                    hitsLifeFactoryDoor(entity.id, p, at) ||
                     spriteBodyOpaque(sprite, at),
                 }
               : {}),
@@ -2513,6 +2535,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   hotelRoom ||
                   apartment ||
                   office ||
+                  factory ||
                   trainRoom ||
                   station ||
                   convenience ||
@@ -3270,7 +3293,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 this.world.id === lifeOffice.world &&
                 e.id === lifeOffice.exit
               ? { ...lifeOffice.doorstep }
-              : undefined) ??
+              : hooks.isolatedWalk &&
+                  hooks.experience === "beijing" &&
+                  this.world.id === lifeFactory.world &&
+                  e.id === lifeFactory.exit
+                ? { ...lifeFactory.doorstep }
+                : undefined) ??
             (next.id !== stationTrainIds.platform ||
             usesLayeredStation(next.id, window.location.search)
               ? stationTrainArrival(this.world.id, e.id, next)
@@ -3476,6 +3504,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 : this.world.id === "dongcheng" ||
                     this.world.id === lifeHome.world ||
                     this.world.id === lifeOffice.world ||
+                    this.world.id === lifeFactory.world ||
                     this.world.id === "hotel-guest-room" ||
                     this.world.id === stationTrainIds.room ||
                     (this.world.id === stationTrainIds.platform &&

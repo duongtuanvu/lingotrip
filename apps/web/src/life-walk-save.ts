@@ -1,3 +1,5 @@
+import { lifeFactory } from "../../../packages/core/life-factory-world.ts";
+import { factoryLayout } from "./life-factory-layout.ts";
 import { lifeOffice } from "../../../packages/core/life-office-world.ts";
 import { officeLayout } from "./life-office-layout.ts";
 import { lifeHome, lifeWorldById } from "../../../packages/core/life-worlds.ts";
@@ -43,6 +45,7 @@ function readPoint(
   if (
     world.id === lifeHome.world ||
     world.id === lifeOffice.world ||
+    world.id === lifeFactory.world ||
     (destination === "china" && usesLayeredDongcheng(world.id, search))
   ) {
     const p = row.position;
@@ -52,7 +55,9 @@ function readPoint(
         ? lifeApartmentLayout(world)
         : world.id === lifeOffice.world
           ? officeLayout(world)
-          : lifeStreetLayout(world);
+          : world.id === lifeFactory.world
+            ? factoryLayout(world)
+            : lifeStreetLayout(world);
     return { world: world.id, position: recoverMarketPosition(layout, p) };
   }
   if (usesMarketFloor(world.id, search)) {

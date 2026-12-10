@@ -1,6 +1,7 @@
 import { worldById } from "./content.ts";
 import { experienceOwnsWorld } from "./experiences.ts";
 import { lifeDestinations, type LifeDestination } from "./life-character.ts";
+import { lifeFactory, lifeFactoryWorld } from "./life-factory-world.ts";
 import { lifeOffice, lifeOfficeWorld } from "./life-office-world.ts";
 import type { World } from "./world.ts";
 
@@ -83,6 +84,7 @@ export function lifeWorldById(destination: LifeDestination, id: string) {
   if (destination === "china") {
     if (id === lifeHome.world) return apartment;
     if (id === lifeOffice.world) return lifeOfficeWorld;
+    if (id === lifeFactory.world) return lifeFactoryWorld;
   }
   if (experienceOwnsWorld(lifeDestinations[destination].experience, id))
     return worldById.get(id);
