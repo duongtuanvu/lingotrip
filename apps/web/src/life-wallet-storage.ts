@@ -1,8 +1,15 @@
 import {
+  advanceLifeHomeMeal,
+  lifeHomeMealReservedEntries,
+} from "../../../packages/core/life-home-meal.ts";
+import { lifeApartmentLayout } from "./life-apartment.ts";
+import { lifeClockStorageKey, loadLifeClock } from "./life-clock-storage.ts";
+import {
   confirmApartmentLease,
+  readApartmentLease,
   type ApartmentLeaseQuote,
 } from "../../../packages/core/life-apartment-lease.ts";
-import { lifeWorldById } from "../../../packages/core/life-worlds.ts";
+import { lifeHome, lifeWorldById } from "../../../packages/core/life-worlds.ts";
 import {
   readInventory,
   type InventoryResult,
@@ -53,7 +60,11 @@ import {
   confirmLifeFoodPurchaseV4,
   readLifeFoodReceiptV4,
 } from "../../../packages/core/life-food-purchase-v4.ts";
-import { distance, type Point } from "../../../packages/core/world.ts";
+import {
+  canStand,
+  distance,
+  type Point,
+} from "../../../packages/core/world.ts";
 
 import type { LifeClock } from "../../../packages/core/life-clock.ts";
 import {
@@ -67,6 +78,7 @@ type Scope = Readonly<{ destination: LifeDestination; world: string }>;
 type Problem = "invalid" | "unavailable" | "unsupported";
 type Rejection =
   | Extract<InventoryResult, { ok: false }>["reason"]
+  | "ingredients"
   | "out-of-stock"
   | "active-stay";
 
@@ -344,12 +356,159 @@ export async function writeLifeWallet(
         if (!next.ok) return { state: "rejected", reason: next.reason };
         inventory = next.state;
       } else return { state: "invalid" };
+      const reserved = lifeHomeMealReservedEntries(homeMealScope, inventory);
+      if (reserved === undefined) return { state: "invalid" };
+      if (reserved + inventory.applied.length > 4096)
+        return { state: "rejected", reason: "capacity" };
       storage.setItem(
         key,
         JSON.stringify({ version: 1, destination: "china", inventory }),
       );
       return saved(inventory);
     });
+  } catch {
+    return { state: "unavailable" };
+  }
+}
+
+const homeMealScope = {
+  mode: "life",
+  destination: "china",
+  world: lifeHome.world,
+} as const;
+
+type HomeMealStep = Parameters<typeof advanceLifeHomeMeal>[2];
+export type LifeHomeMealPresence = Readonly<{
+  mode: "life";
+  destination: "china";
+  world: typeof lifeHome.world;
+  active: boolean;
+  layered: boolean;
+  navigating: boolean;
+  sceneEpoch: number;
+  target: HomeMealStep["target"];
+  player: Point;
+  objects: readonly (Point & { id: string; kind: string; visible: boolean })[];
+}>;
+type HomeMealPayment = HomeMealStep &
+  Readonly<{
+    expectedLeaseId: string;
+    sceneEpoch: number;
+    getPresence: () => LifeHomeMealPresence | undefined;
+  }>;
+
+function canReachHomeMeal(
+  step: HomeMealStep,
+  epoch: number,
+  view: LifeHomeMealPresence | undefined,
+) {
+  if (
+    !view ||
+    view.active !== true ||
+    view.layered !== true ||
+    view.navigating !== false ||
+    view.sceneEpoch !== epoch ||
+    view.mode !== homeMealScope.mode ||
+    view.world !== homeMealScope.world ||
+    view.destination !== homeMealScope.destination ||
+    step.target !== view.target ||
+    !finite(view.player) ||
+    !Array.isArray(view.objects)
+  )
+    return false;
+  const world = lifeApartmentLayout(lifeWorldById("china", lifeHome.world)!);
+  const at = world.navigation?.approaches[step.target];
+  const expected = world.entities.find(
+    (e) => e.kind === "object" && e.id === step.target,
+  );
+  const [object, ...duplicates] = view.objects.filter(
+    (e) => e.id === step.target,
+  );
+  return (
+    !!at &&
+    !!expected &&
+    !!object &&
+    !duplicates.length &&
+    object.kind === "object" &&
+    object.visible === true &&
+    finite(object) &&
+    distance(object, expected) <= 0.16 &&
+    distance(view.player, at) <= 0.42 &&
+    distance(view.player, object) <= 1.35 &&
+    canStand(world, view.player)
+  );
+}
+
+/** Persist a kitchen step after the existing clock -> Life wallet lock order. */
+export async function writeLifeHomeMeal(
+  scope: Scope,
+  input: HomeMealPayment,
+  storage: StorageIO,
+  locks: Locks | undefined,
+): Promise<LifeWalletWrite> {
+  if (scope.destination !== "china" || scope.world !== lifeHome.world)
+    return { state: "invalid" };
+  const clockKey = lifeClockStorageKey(scope);
+  const key = route(scope);
+  if (!locks || !clockKey) return { state: "unavailable" };
+  if (
+    key === "invalid" ||
+    key === "unsupported" ||
+    !input ||
+    !Number.isSafeInteger(input.sceneEpoch) ||
+    input.sceneEpoch < 0 ||
+    !/^life-expense-apartment-lease-d[1-9][0-9]{0,12}$/u.test(
+      input.expectedLeaseId,
+    )
+  )
+    return { state: "invalid" };
+  const {
+    expectedLeaseId,
+    sceneEpoch,
+    getPresence,
+    base,
+    expectedRevision,
+    action,
+    target,
+  } = input;
+  const step = { base, expectedRevision, action, target };
+  try {
+    return await locks.request(clockKey, () =>
+      locks.request(key, (): LifeWalletWrite => {
+        const clock = loadLifeClock(homeMealScope, storage);
+        const current = read(key, storage);
+        if (current.state !== "saved") return current;
+        if (clock.state === "unavailable") return { state: "unavailable" };
+        if (clock.state === "invalid") return { state: "invalid" };
+        if (
+          clock.state !== "saved" ||
+          readApartmentLease(homeMealScope, current.inventory, clock.clock)
+            ?.id !== expectedLeaseId ||
+          !canReachHomeMeal(step, sceneEpoch, getPresence())
+        )
+          return { state: "changed" };
+        const result = advanceLifeHomeMeal(
+          homeMealScope,
+          current.inventory,
+          step,
+        );
+        if (!result.ok) {
+          if (result.reason === "changed") return { state: "changed" };
+          if (result.reason === "invalid") return { state: "invalid" };
+          return { state: "rejected", reason: result.reason };
+        }
+        if (result.replay) return current;
+        storage.setItem(
+          key,
+          JSON.stringify({
+            version: 1,
+            destination: "china",
+            inventory: result.state,
+          }),
+        );
+        return saved(result.state);
+      }),
+    );
   } catch {
     return { state: "unavailable" };
   }
