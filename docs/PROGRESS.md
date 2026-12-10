@@ -248,3 +248,7 @@ H22-B02 xác minh ca nhận công, trả phòng, rồi tư vấn trả phòng mu
 ## Nghiệm thu kỹ thuật Phase H
 
 H22-B03 bổ sung ba tuyến còn lại: logistics, bán lẻ, nhà hàng. Tổng cộng bảy tuyến có lượt chơi thật nối liền nhiệm vụ ở Bắc Kinh; mỗi tuyến chạy desktop và 375 px giả lập, không dựng sẵn kết quả. Đủ mở I01 theo [bằng chứng](phases/h22/CAREER_WALKTHROUGHS.md). Không nghiệm thu production hoặc thiết bị thật.
+
+## I01-B01: Chính sách đồng hồ Life
+
+Bộ tính phút chơi chủ động và buổi trong ngày đã có test độc lập. Không thay đổi bản lưu, chưa nối runtime. [Phạm vi](phases/i01/CLOCK_POLICY.md).
