@@ -624,3 +624,7 @@ Tôn Mỹ có bát mì bò riêng và chủ động đề nghị trả riêng. N
 ## J05-B06A: Quán ăn tối Đông Ngõ ở Hutong
 
 Có lối vào riêng, bàn chung, quầy trà, đèn vàng và nhân viên Từ An. Đi qua cửa thật, lưu vị trí trong quán, quay ra đúng cửa; tắt cờ vẫn trở về Hutong và lưu tiếp được. [Bằng chứng](phases/j05/EAST_HUTONG_BISTRO.md). Chưa gọi món hay tính tiền trong địa điểm này.
+
+## J05-B06B1: Quy tắc và menu phục vụ Đông Ngõ
+
+Đã tách quy tắc phục vụ để dùng chung với café nhưng giữ menu, mã lượt và biên lai riêng cho từng quán. Đông Ngõ có hồng trà nóng 8 CNY và sữa đậu nành ấm 10 CNY; chỉ gọi mới từ 18:00 đến trước 22:00 theo đồng hồ trong game. [Kiểm thử](phases/j05/EAST_HUTONG_BISTRO.md#j05-b06b1--quy-tắc-phục-vụ). Chưa nối thao tác, lưu lượt hoặc tính tiền trong cảnh.
