@@ -1,3 +1,4 @@
+import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
 import { layerProject } from "./layered-market.ts";
@@ -194,8 +195,7 @@ export function usesPalaceCartoon(id: string, search: string) {
   return (
     usesLayeredPalace(id, search) &&
     flags.get("palaceArt") !== "original" &&
-    (flags.get("palaceArt") === "cartoon" ||
-      flags.get("visual-style") === "cartoon")
+    (flags.get("palaceArt") === "cartoon" || useCartoonArt(flags))
   );
 }
 const cartoon = () =>

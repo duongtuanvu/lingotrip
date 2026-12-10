@@ -1,3 +1,4 @@
+import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
 import type { Point } from "../../../packages/core/world.ts";
 import { hotelCartoonAtlas } from "./hotel-cartoon-atlas.ts";
@@ -6,8 +7,7 @@ export function usesHotelCartoon(search: string) {
   const query = new URLSearchParams(search);
   return (
     query.get("hotel") !== "legacy" &&
-    (query.get("visual-style") === "cartoon" ||
-      query.get("visual-pilot") === "hotel-cartoon")
+    (useCartoonArt(query) || query.get("visual-pilot") === "hotel-cartoon")
   );
 }
 

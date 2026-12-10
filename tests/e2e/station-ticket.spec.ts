@@ -4,7 +4,7 @@ import { stationTrainBoardArt } from "../../apps/web/src/station-train-vestibule
 import { fresh } from "../../packages/core/profile.ts";
 import type { Point } from "../../packages/core/world.ts";
 
-const preview = "/?map-actions=preview&visual-style=cartoon";
+const preview = "/";
 const world = (page: Page) =>
   page.getByRole("region", { name: "Thế giới trò chơi" });
 const canvas = (page: Page) => world(page).locator("canvas");
@@ -139,11 +139,11 @@ test("ticket purchase, scan and physical boarding; reload retains unrestricted e
   );
 });
 
-test("ordinary Cartoon mode retains unrestricted original boarding", async ({
+test("Cartoon with actions disabled retains unrestricted boarding", async ({
   page,
   isMobile,
 }) => {
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?map-actions=off");
   await expect(canvas(page)).toHaveAttribute("data-camera-zoom", /\d/);
   await clickWorld(
     page,

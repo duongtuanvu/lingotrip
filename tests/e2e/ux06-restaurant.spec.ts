@@ -30,7 +30,9 @@ for (const pilot of [false, true]) {
         localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value));
     }, initial);
     await page.goto(
-      pilot ? "/?hutong=legacy&visual-pilot=restaurant-b" : "/?hutong=legacy",
+      pilot
+        ? "/?hutong=legacy&visual-pilot=restaurant-b"
+        : "/?hutong=legacy&visual-style=classic",
     );
     const scene = page.getByRole("region", { name: "Thế giới trò chơi" });
     const canvas = scene.locator("canvas");

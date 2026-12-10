@@ -19,3 +19,5 @@ D00–D04 tiếp tục theo Art Bible, D05 thiết kế game-first shell/HUD the
 Mỗi batch dùng nhánh từ main mới nhất, test đúng phạm vi, commit/push/PR vào main, merge khi test local qua và GitHub cho phép. Không bỏ/bypass CI; billing không phải kết quả PASS. Chỉ chạy full regression trên RC kỹ thuật đã chốt, không chạy lại vì thay đổi tài liệu. Không tự deploy production hoặc tạo tài nguyên trả phí. Giữ tối đa năm luồng độc lập nếu có việc thật, không chạy trùng hoặc sửa đè batch đang mở.
 
 Mỗi batch có một ô trong [checklist Roadmap](ROADMAP.md#phase-e3-checklist-batch). Sau khi xác nhận merge, đánh dấu ô đã xong và cập nhật SHA, kiểm thử và việc kế tiếp trong Progress/Next Action. Không dùng trạng thái merge thay cho nghiệm thu production.
+
+Cartoon v4 và các thao tác E3 đã duyệt là mặc định trên link thường. Original/Classic giữ làm đường lui chủ động; không yêu cầu người chơi nhập cờ preview, và không biến ví/đồ vật vốn chỉ mô phỏng thành tính năng thực ngoài trò chơi.

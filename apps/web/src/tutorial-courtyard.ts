@@ -1,3 +1,4 @@
+import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
 import { layerProject } from "./layered-market.ts";
@@ -231,8 +232,7 @@ export function usesCourtyardCartoon(id: string, query: string) {
   return (
     usesLayeredCourtyard(id, query) &&
     flags.get("courtyardArt") !== "original" &&
-    (flags.get("courtyardArt") === "cartoon" ||
-      flags.get("visual-style") === "cartoon")
+    (flags.get("courtyardArt") === "cartoon" || useCartoonArt(flags))
   );
 }
 const cartoon = () =>

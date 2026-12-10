@@ -1,3 +1,4 @@
+import { useCartoonArt } from "./visual-defaults.ts";
 import type {
   Entity,
   NavigationRect,
@@ -138,7 +139,7 @@ export function designMarketFloor(
 ): World {
   if (base.id !== "market") return base;
   const { width, height, entry } = marketFloor;
-  const cartoon = new URLSearchParams(query).get("visual-style") === "cartoon";
+  const cartoon = useCartoonArt(query);
   const edge = cartoon ? marketCartoonNorthEdge : marketStreetEdge;
   const sceneFootprints: Record<string, { halfX: number; halfY: number }> = {
     ...footprints,

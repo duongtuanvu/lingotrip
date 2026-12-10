@@ -1,3 +1,4 @@
+import { useMapActions } from "./visual-defaults.ts";
 import {
   canStand,
   distance,
@@ -88,11 +89,7 @@ const seats: readonly SeatLocation[] = [
 ];
 
 export function physicalSeatPreview(search: string) {
-  const query = new URLSearchParams(search);
-  return (
-    query.get("map-actions") === "preview" &&
-    query.get("visual-style") === "cartoon"
-  );
+  return useMapActions(search);
 }
 
 export function physicalSeatTarget(

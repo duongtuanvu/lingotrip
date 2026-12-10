@@ -6,7 +6,7 @@ import type { InventoryState } from "../../packages/core/inventory.ts";
 import { fresh } from "../../packages/core/profile.ts";
 import type { Point } from "../../packages/core/world.ts";
 
-const query = "?visual-style=cartoon&map-actions=preview";
+const query = "";
 const floor = designMarketFloor(worldById.get("market")!, query);
 const stockKey = "lingotrip:rpg:inventory:beijing:v1";
 const positionKey = "lingotrip:preview:beijing:market-floor-position:v1";

@@ -1,3 +1,4 @@
+import { useMapActions } from "./visual-defaults.ts";
 export type HotelCheckIn = "awaiting" | "ready" | "collected";
 
 export const hotelCheckInTargets = {
@@ -10,11 +11,7 @@ export const hotelCheckInTargets = {
 
 export function hotelCheckInPreview(search: string) {
   const query = new URLSearchParams(search);
-  return (
-    query.get("hotel") !== "legacy" &&
-    query.get("visual-style") === "cartoon" &&
-    query.get("map-actions") === "preview"
-  );
+  return query.get("hotel") !== "legacy" && useMapActions(query);
 }
 
 export function advanceHotelCheckIn(

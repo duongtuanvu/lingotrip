@@ -6,7 +6,7 @@ import type { InventoryState } from "../../packages/core/inventory.ts";
 import { fresh } from "../../packages/core/profile.ts";
 import type { Point } from "../../packages/core/world.ts";
 
-const query = "?visual-style=cartoon&map-actions=preview";
+const query = "";
 const floor = designMarketFloor(worldById.get("market")!, query);
 const stockKey = "lingotrip:rpg:inventory:beijing:v1";
 const positionKey = "lingotrip:preview:beijing:market-floor-position:v1";
@@ -140,12 +140,12 @@ async function startOrder(page: Page, mobile: boolean) {
   return vendor;
 }
 
-test("Cartoon without the action flag keeps direct purchase and its single debit", async ({
+test("Cartoon with actions explicitly disabled keeps direct purchase and its single debit", async ({
   page,
   isMobile,
 }) => {
   test.setTimeout(45_000);
-  await boot(page, "?visual-style=cartoon");
+  await boot(page, "?map-actions=off");
   const vendor = await visitVendor(page, isMobile);
   await vendor.getByText("Mở quầy trái cây", { exact: true }).click();
   await expect(

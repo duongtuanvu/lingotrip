@@ -12,8 +12,12 @@ import {
 } from "../apps/web/src/airport-cartoon.ts";
 import { worldById } from "../packages/core/content.ts";
 
-test("Cartoon is opt-in, PEK-only, and does not override its legacy fallback", () => {
-  assert.equal(usesAirportCartoon("pek-arrivals", ""), false);
+test("Cartoon is on by default, PEK-only, and does not override its legacy fallback", () => {
+  assert.equal(usesAirportCartoon("pek-arrivals", ""), true);
+  assert.equal(
+    usesAirportCartoon("pek-arrivals", "?visual-style=classic"),
+    false,
+  );
   assert.equal(usesAirportCartoon("market", "?visual-style=cartoon"), false);
   assert.equal(
     usesAirportCartoon("pek-arrivals", "?visual-style=cartoon"),

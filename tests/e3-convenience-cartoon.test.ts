@@ -7,11 +7,12 @@ import {
   usesConvenienceCartoon,
 } from "../apps/web/src/convenience-interior.ts";
 
-test("store display is opt-in, with local original and legacy overrides", () => {
+test("store display is on by default, with local original and legacy overrides", () => {
   assert(usesConvenienceCartoon("convenience", "?visual-style=cartoon"));
   assert(usesConvenienceCartoon("convenience", "?convenienceArt=cartoon"));
   assert(!usesConvenienceCartoon("dongcheng", "?visual-style=cartoon"));
-  assert(!usesConvenienceCartoon("convenience", ""));
+  assert(usesConvenienceCartoon("convenience", ""));
+  assert(!usesConvenienceCartoon("convenience", "?visual-style=classic"));
   assert(
     !usesConvenienceCartoon(
       "convenience",

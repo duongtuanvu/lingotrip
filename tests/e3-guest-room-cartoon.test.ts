@@ -12,8 +12,12 @@ import {
 } from "../apps/web/src/hotel-guest-room.ts";
 import { worldById } from "../packages/core/content.ts";
 
-test("Cartoon is scoped to the guest room and opt-in", () => {
-  assert.equal(usesGuestRoomCartoon("hotel-guest-room", ""), false);
+test("Cartoon is scoped to the guest room and on by default", () => {
+  assert.equal(usesGuestRoomCartoon("hotel-guest-room", ""), true);
+  assert.equal(
+    usesGuestRoomCartoon("hotel-guest-room", "?visual-style=classic"),
+    false,
+  );
   assert.equal(usesGuestRoomCartoon("hotel", "?visual-style=cartoon"), false);
   assert.equal(
     usesGuestRoomCartoon("restaurant", "?visual-style=cartoon"),

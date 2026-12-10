@@ -47,9 +47,9 @@ function session() {
   };
 }
 
-test("new market checkout is limited to opt-in Cartoon Market", () => {
-  assert.equal(canPlayMarketOrder("market", ""), false);
-  assert.equal(canPlayMarketOrder("market", "?visual-style=cartoon"), false);
+test("new market checkout is on by default only in layered Cartoon Market", () => {
+  assert.equal(canPlayMarketOrder("market", ""), true);
+  assert.equal(canPlayMarketOrder("market", "?map-actions=off"), false);
   assert.equal(
     canPlayMarketOrder("hotel", "?visual-style=cartoon&map-actions=preview"),
     false,
@@ -58,6 +58,11 @@ test("new market checkout is limited to opt-in Cartoon Market", () => {
     canPlayMarketOrder("market", "?visual-style=cartoon&map-actions=preview"),
     true,
   );
+});
+
+test("legacy market keeps its original transaction flow", () => {
+  assert.equal(canPlayMarketOrder("market", "?marketLayout=legacy"), false);
+  assert.equal(canPlayMarketOrder("market", "?visual-style=classic"), false);
 });
 
 test("wrong weight, skipped steps and entering another map cannot settle an order", () => {

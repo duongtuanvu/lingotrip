@@ -7,7 +7,8 @@ import {
 } from "../apps/web/src/dongcheng-street.ts";
 
 test("Dongcheng uses global or local cartoon focus without changing the fallback", () => {
-  assert(!usesDongchengCartoon("dongcheng", ""));
+  assert(usesDongchengCartoon("dongcheng", ""));
+  assert(!usesDongchengCartoon("dongcheng", "?visual-style=classic"));
   assert(usesDongchengCartoon("dongcheng", "?visual-style=cartoon"));
   assert(usesDongchengCartoon("dongcheng", "?dongchengArt=cartoon"));
   assert(

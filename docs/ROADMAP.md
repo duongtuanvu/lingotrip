@@ -32,7 +32,9 @@ F–L là định hướng dài hạn. Chỉ thiết kế, không xây runtime t
 - [x] Đông Trực Môn: lấy vé mẫu, quét và qua cửa tàu ([#270](https://github.com/duongtuanvu/lingotrip/pull/270)).
 - [x] Khách sạn: nói chuyện với lễ tân, nhận thẻ mẫu, chọn tầng và vào phòng ([#269](https://github.com/duongtuanvu/lingotrip/pull/269)).
 
-Ba luồng mới là bản thử có cờ Cartoon + map actions, không chuyển thành mặc định. Đánh dấu trên đây là trạng thái đã merge và kiểm tra kỹ thuật; không đồng nghĩa sản phẩm đã qua nghiệm thu thiết bị thật hay được duyệt phát hành chính thức.
+- [x] Bật Cartoon và các thao tác E3 đã duyệt trên URL thường; giữ mở bản Classic theo yêu cầu.
+
+Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đánh dấu trên đây là trạng thái đã merge và kiểm tra kỹ thuật; không đồng nghĩa sản phẩm đã qua nghiệm thu thiết bị thật hay được duyệt phát hành chính thức.
 
 ### Phase F: checklist batch
 

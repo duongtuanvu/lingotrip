@@ -1,3 +1,4 @@
+import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
 import { layerProject } from "./layered-market.ts";
@@ -158,10 +159,7 @@ export function usesTutorialStationCartoon(id: string, search: string) {
   if (!usesLayeredTutorialStation(id, search)) return false;
   const params = new URLSearchParams(search);
   const local = params.get("tutorialStationArt");
-  return (
-    local === "cartoon" ||
-    (local !== "original" && params.get("visual-style") === "cartoon")
-  );
+  return local === "cartoon" || (local !== "original" && useCartoonArt(params));
 }
 
 const cartoonFurniture = createFurnitureRenderer(

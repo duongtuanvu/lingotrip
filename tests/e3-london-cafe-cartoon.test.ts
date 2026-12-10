@@ -10,8 +10,12 @@ import {
 import { worldById } from "../packages/core/content.ts";
 import { experiences } from "../packages/core/experiences.ts";
 
-test("London Café opt-in is map-scoped and does not override legacy mode", () => {
-  assert.equal(usesLondonCafeCartoon("london-cafe", ""), false);
+test("London Café is on by default and map-scoped and does not override legacy mode", () => {
+  assert.equal(usesLondonCafeCartoon("london-cafe", ""), true);
+  assert.equal(
+    usesLondonCafeCartoon("london-cafe", "?visual-style=classic"),
+    false,
+  );
   assert.equal(
     usesLondonCafeCartoon("london-tube", "?visual-style=cartoon"),
     false,

@@ -9,10 +9,11 @@ import {
   usesCourtyardCartoon,
 } from "../apps/web/src/tutorial-courtyard.ts";
 
-test("courtyard art is an opt-in for a single map with original and legacy priority", () => {
+test("courtyard art defaults to Cartoon for a single map with original and legacy priority", () => {
   assert(usesCourtyardCartoon("courtyard", "?visual-style=cartoon"));
   assert(usesCourtyardCartoon("courtyard", "?courtyardArt=cartoon"));
-  assert(!usesCourtyardCartoon("courtyard", ""));
+  assert(usesCourtyardCartoon("courtyard", ""));
+  assert(!usesCourtyardCartoon("courtyard", "?visual-style=classic"));
   assert(!usesCourtyardCartoon("station", "?visual-style=cartoon"));
   assert(
     !usesCourtyardCartoon(

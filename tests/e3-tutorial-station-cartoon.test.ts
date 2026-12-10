@@ -9,7 +9,8 @@ import {
 test("Cartoon tutorial station is local and preserves old modes", () => {
   assert(usesTutorialStationCartoon("station", "?visual-style=cartoon"));
   assert(usesTutorialStationCartoon("station", "?tutorialStationArt=cartoon"));
-  assert(!usesTutorialStationCartoon("station", ""));
+  assert(usesTutorialStationCartoon("station", ""));
+  assert(!usesTutorialStationCartoon("station", "?visual-style=classic"));
   assert(
     !usesTutorialStationCartoon(
       "station",

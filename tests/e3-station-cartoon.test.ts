@@ -7,9 +7,13 @@ import {
   usesStationCartoon,
 } from "../apps/web/src/station-platform.ts";
 
-test("Dongzhimen cartoon art is opt-in and legacy takes precedence", () => {
+test("Dongzhimen cartoon art is on by default and legacy takes precedence", () => {
   assert.equal(usesLayeredStation("dongzhimen", ""), true);
-  assert.equal(usesStationCartoon("dongzhimen", ""), false);
+  assert.equal(usesStationCartoon("dongzhimen", ""), true);
+  assert.equal(
+    usesStationCartoon("dongzhimen", "?visual-style=classic"),
+    false,
+  );
   assert.equal(usesStationCartoon("dongzhimen", "?stationArt=original"), false);
   assert.equal(usesStationCartoon("dongzhimen", "?stationArt=cartoon"), true);
   assert.equal(

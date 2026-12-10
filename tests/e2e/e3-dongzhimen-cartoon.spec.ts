@@ -150,7 +150,7 @@ test("cartoon platform can board the original cabin and preserves the return pos
 }) => {
   test.setTimeout(45_000);
   await seed(page, { x: 8.19, y: 4.45 });
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?trainArt=original&map-actions=off");
   const stage = await scene(page),
     canvas = stage.locator("canvas");
   await expect(canvas).toHaveAttribute("data-station-art", "cartoon");

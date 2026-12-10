@@ -114,7 +114,7 @@ test("warm offline physical train doors preserve the platform, cabin position, a
     await cdp.send("Network.enable");
     await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
   }
-  await page.goto("/");
+  await page.goto("/?visual-style=classic");
   await ready(page, stationTrainIds.platform);
   await expect
     .poll(

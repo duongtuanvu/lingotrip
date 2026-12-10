@@ -1,3 +1,4 @@
+import { useCartoonArt } from "./visual-defaults.ts";
 import type { Point, World } from "../../../packages/core/world.ts";
 import type Phaser from "phaser";
 import { layerProject } from "./layered-market.ts";
@@ -176,7 +177,9 @@ export function usesRestaurantPremiumPilot(world: string, search: string) {
   // An explicit restaurant-specific Original or existing pilot selection wins.
   return (
     pilot === "restaurant-b" ||
-    (pilot !== "restaurant-original" && flags.get("visual-style") === "cartoon")
+    (pilot !== "restaurant-original" &&
+      (pilot !== "restaurant" || flags.has("visual-style")) &&
+      useCartoonArt(flags))
   );
 }
 

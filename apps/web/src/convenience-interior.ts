@@ -1,3 +1,4 @@
+import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
 import { layerProject } from "./layered-market.ts";
@@ -184,10 +185,7 @@ export function usesConvenienceCartoon(id: string, search: string) {
   if (!usesLayeredConvenience(id, search)) return false;
   const params = new URLSearchParams(search);
   const local = params.get("convenienceArt");
-  return (
-    local === "cartoon" ||
-    (local !== "original" && params.get("visual-style") === "cartoon")
-  );
+  return local === "cartoon" || (local !== "original" && useCartoonArt(params));
 }
 
 const cartoonFurniture = createFurnitureRenderer(

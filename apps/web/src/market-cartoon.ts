@@ -1,14 +1,12 @@
+import { useCartoonArt } from "./visual-defaults.ts";
 import {
   marketCartoonNorthEdge,
   usesMarketFloor,
 } from "./market-floor-plan.ts";
 
-/** Opt-in for this map only. Legacy geometry and the standard look remain available. */
+/** Cartoon is the default; the layered Classic look remains available. */
 export function usesMarketCartoon(world: string, search: string): boolean {
-  return (
-    usesMarketFloor(world, search) &&
-    new URLSearchParams(search).get("visual-style") === "cartoon"
-  );
+  return usesMarketFloor(world, search) && useCartoonArt(search);
 }
 
 function prop(id: string, height: number, origin: readonly [number, number]) {

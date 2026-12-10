@@ -9,7 +9,8 @@ import {
 
 test("train art stays inside the vestibule and original remains an override", () => {
   const room = stationTrainIds.room;
-  assert(!usesTrainVestibuleCartoon(room, ""));
+  assert(usesTrainVestibuleCartoon(room, ""));
+  assert(!usesTrainVestibuleCartoon(room, "?visual-style=classic"));
   assert(usesTrainVestibuleCartoon(room, "?visual-style=cartoon"));
   assert(usesTrainVestibuleCartoon(room, "?trainArt=cartoon"));
   assert(

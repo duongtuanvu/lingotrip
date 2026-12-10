@@ -8,10 +8,11 @@ import {
 } from "../apps/web/src/hutong-lane.ts";
 import { worldById } from "../packages/core/content.ts";
 
-test("Hutong Cartoon is local, opt-in and both original paths override it", () => {
+test("Hutong Cartoon is on by default, local and both original paths override it", () => {
   assert(usesHutongCartoon("hutong", "?visual-style=cartoon"));
   assert(usesHutongCartoon("hutong", "?hutongArt=cartoon"));
-  assert(!usesHutongCartoon("hutong", ""));
+  assert(usesHutongCartoon("hutong", ""));
+  assert(!usesHutongCartoon("hutong", "?visual-style=classic"));
   assert(!usesHutongCartoon("market", "?visual-style=cartoon"));
   assert(!usesHutongCartoon("hutong", "?hutong=legacy&visual-style=cartoon"));
   assert(

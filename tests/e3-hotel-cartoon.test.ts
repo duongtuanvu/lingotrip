@@ -8,9 +8,10 @@ import {
 } from "../apps/web/src/hotel-cartoon.ts";
 import { hotelFurnitureSize } from "../apps/web/src/hotel-furniture.ts";
 
-test("hotel Cartoon is explicitly opt-in and rendered legacy wins", () => {
-  assert.equal(usesHotelCartoon(""), false);
-  assert.equal(usesHotelCartoon("?visual-pilot=restaurant-b"), false);
+test("hotel Cartoon is on by default and rendered legacy wins", () => {
+  assert.equal(usesHotelCartoon(""), true);
+  assert.equal(usesHotelCartoon("?visual-style=classic"), false);
+  assert.equal(usesHotelCartoon("?visual-pilot=restaurant-b"), true);
   assert.equal(usesHotelCartoon("?visual-style=cartoon"), true);
   assert.equal(usesHotelCartoon("?hotel=legacy&visual-style=cartoon"), false);
   assert.equal(usesHotelCartoon("?visual-pilot=hotel-cartoon"), true);

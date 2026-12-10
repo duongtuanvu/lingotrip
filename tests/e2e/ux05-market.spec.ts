@@ -13,7 +13,7 @@ test("layered market completes the bag recovery with one reward and saved invent
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value));
   }, p);
-  await page.goto("/");
+  await page.goto("/?map-actions=off");
   const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
   const canvas = stage.locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
@@ -73,7 +73,7 @@ test("layered market debits actual purchases and grants the quantity quest once"
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value));
   }, p);
-  await page.goto("/");
+  await page.goto("/?map-actions=off");
   const canvas = page
     .getByRole("region", { name: "Thế giới trò chơi" })
     .locator("canvas");
