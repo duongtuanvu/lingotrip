@@ -74,5 +74,8 @@ export function createLogisticsParcel(scene: Phaser.Scene) {
     })
     .setOrigin(0.5)
     .setRotation(-0.44);
-  return scene.add.container(0, 0, [art, label]).setVisible(false);
+  return {
+    container: scene.add.container(0, 0, [art, label]).setVisible(false),
+    label,
+  };
 }

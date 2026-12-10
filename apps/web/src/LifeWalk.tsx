@@ -62,7 +62,11 @@ import {
   LifeApartmentPanel,
   type ApartmentPanelMode,
 } from "./LifeApartmentPanel.tsx";
-import { logisticsTargets } from "../../../packages/core/life-logistics-shift.ts";
+import {
+  logisticsTargets,
+  type LogisticsSpot,
+  type LogisticsProduct,
+} from "../../../packages/core/life-logistics-shift.ts";
 import { LifeLogisticsPanel } from "./LifeLogisticsPanel.tsx";
 import { inspectLogistics, logisticsKey } from "./life-logistics-storage.ts";
 import "./life-walk.css";
@@ -211,9 +215,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     mode: ApartmentPanelMode;
     revision: number;
   }>();
-  const parcel = useRef(false);
+  const parcel = useRef<LogisticsProduct | undefined>(undefined);
   const [logisticsPanel, setLogisticsPanel] = useState<{
-    at: "sun" | "packing-station";
+    at: LogisticsSpot;
     revision: number;
   }>();
   const [error, setError] = useState("");
@@ -386,7 +390,11 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         { destination, world, role: character.value.character.role },
         storage,
       );
-      parcel.current = state.state === "open" && state.phase === "labeled";
+      parcel.current =
+        state.state === "open" &&
+        (state.phase === "labeled" || state.phase === "weighed")
+          ? state.product
+          : undefined;
     },
     [character, destination],
   );
@@ -486,7 +494,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               current.world === logisticsTargets.world &&
               c.role === "logistics" &&
               (entity.id === logisticsTargets.npc ||
-                entity.id === logisticsTargets.station)
+                entity.id === logisticsTargets.station ||
+                entity.id === logisticsTargets.scale)
             ) {
               const at = entity.id;
               setLogisticsPanel((prev) => ({

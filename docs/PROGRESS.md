@@ -158,3 +158,4 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 
 - H01: ca logistics với Tôn Mỹ và Bàn đóng gói tại chợ Bắc Kinh; chọn nhãn tiếng Trung, cho phép thử lại và bàn giao đúng người. [Chi tiết](phases/h01/MARKET_LOGISTICS.md).
 - H02: gói có nhãn 盐 xuất hiện trên nhân vật sau khi dán đúng nhãn, giữ qua tải lại và gỡ sau bàn giao hoặc hết ca. [Chi tiết](phases/h02/CARRY_MARKET_PARCEL.md).
+- H03: ca đường trắng có nhãn 白糖 và bước cân 500 g ở Cân của chợ trước khi bàn giao; không đổi các đơn muối đã bắt đầu. [Chi tiết](phases/h03/SUGAR_WEIGHT_ORDER.md).

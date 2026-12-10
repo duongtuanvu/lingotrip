@@ -82,6 +82,7 @@ test("desktop and tab writes do not overwrite invalid or stale Life records", as
     state: "open",
     day: 1,
     phase: undefined,
+    product: "salt",
   });
   assert.equal(
     (await applyLogistics(scope, accept, 1, io, undefined)).state,
@@ -114,4 +115,37 @@ test("desktop and tab writes do not overwrite invalid or stale Life records", as
     "unavailable",
   );
   assert.equal(data.get(logisticsKey), "bad");
+});
+
+test("new sugar orders require 500 grams, while legacy even-day salt remains salt", () => {
+  const clock = createLifeClock(1440 + 480);
+  const newOrder = advanceLogistics(scope, clock, null, accept);
+  assert(newOrder.state === "saved");
+  assert.equal(newOrder.record.product, "sugar");
+  assert.deepEqual(advanceLogistics(scope, clock, newOrder.record, label), {
+    state: "wrong-label",
+  });
+  const marked = advanceLogistics(scope, clock, newOrder.record, {
+    ...label,
+    choice: "daily-sugar",
+  });
+  assert(marked.state === "saved");
+  assert.deepEqual(advanceLogistics(scope, clock, marked.record, handoff), {
+    state: "stale",
+  });
+  const weight = { type: "weigh", at: "market-scale", grams: 500 } as const;
+  assert.deepEqual(
+    advanceLogistics(scope, clock, marked.record, { ...weight, grams: 250 }),
+    { state: "wrong-weight" },
+  );
+  const weighed = advanceLogistics(scope, clock, marked.record, weight);
+  assert(weighed.state === "saved");
+  assert.equal(
+    advanceLogistics(scope, clock, weighed.record, handoff).state,
+    "saved",
+  );
+  const legacy = { version: 1, day: 2, phase: "labeled" } as const;
+  const original = advanceLogistics(scope, clock, legacy, handoff);
+  assert(original.state === "saved");
+  assert.equal(original.record.product, "salt");
 });
