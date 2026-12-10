@@ -27,7 +27,7 @@ import { openLifeWalk, persistLifeWalk } from "./life-walk-save.ts";
 import type { createGame } from "./scene.ts";
 import { lifeHotelTrainingTarget } from "../../../packages/core/life-hotel-training.ts";
 import { readLifeSchedule } from "../../../packages/core/life-schedule.ts";
-import { LifeHotelTraining } from "./LifeHotelTraining.tsx";
+import { hotelMemory, LifeHotelTraining } from "./LifeHotelTraining.tsx";
 import { LifeSchedulePanel } from "./LifeSchedulePanel.tsx";
 import { LifeWalletPanel } from "./LifeWalletPanel.tsx";
 import {
@@ -458,10 +458,11 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             }
             if (
               destination === "china" &&
-              c.role === "hospitality" &&
               current.world === lifeHotelTrainingTarget.world &&
               entity.kind === "npc" &&
-              entity.id === lifeHotelTrainingTarget.npc
+              entity.id === lifeHotelTrainingTarget.npc &&
+              (c.role === "hospitality" ||
+                hotelMemory({ destination, world: current.world }))
             ) {
               trainingLock.current = true;
               setTraining(true);

@@ -60,4 +60,5 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] G08: buổi thực hành có trả công tại lễ tân Bắc Kinh; nhận đúng một lần mỗi ca. [Chi tiết](phases/g08/FIRST_PAID_TRAINING.md).
 - [x] G09: chọn và trả tiền mua 1 chai nước bằng ví Life, nhận đồ vào túi. [Chi tiết](phases/g09/LIFE_SHOP_WATER.md).
 - [x] G10: đặt một đêm ở khách sạn Bắc Kinh, xác nhận trả theo ngày và nghỉ tại giường. [Chi tiết](phases/g10/LIFE_LODGING.md).
-- [ ] G11: quan hệ cơ bản và ghi nhớ tương tác có ý nghĩa trong Life.
+- [x] G11: Vương Lệ ghi nhớ buổi thực hành có nhận công; không tính điểm từ lời chào. [Chi tiết](phases/g11/LIFE_NPC_MEMORY.md).
+- [ ] G12: sự kiện cá nhân đầu tiên dựa trên đồng hồ và ký ức Life.

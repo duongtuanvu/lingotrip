@@ -101,6 +101,8 @@ test("a real in-world training choice pays only on explicit claim and never twic
   });
   await talk(page, isMobile);
   await expect(modal).toBeVisible();
+  const memory = modal.getByLabel("Vương Lệ nhớ buổi thực hành");
+  await expect(memory).toHaveCount(0);
   await modal.getByRole("button", { name: "Nhận ca thực hành" }).click();
   await modal.getByRole("button", { name: "Bắt đầu hội thoại" }).click();
   await modal
@@ -119,9 +121,13 @@ test("a real in-world training choice pays only on explicit claim and never twic
   if (await begin.count()) await begin.click();
   await finish();
   await expect(claim).toBeEnabled();
+  await expect(memory).toHaveCount(0);
   expect(await stored(page, lifeKey)).toBe(initial);
   await claim.click();
   await expect(modal).toContainText(/Đã nhận 8,00\sCNY/);
+  await expect(memory).toContainText(
+    "Tôi nhớ bạn đã hoàn thành buổi thực hành",
+  );
   await modal.getByRole("button", { name: "Đóng", exact: true }).click();
   await expect(
     wallet.getByRole("status", { name: "Số dư ví Life" }),
@@ -130,9 +136,26 @@ test("a real in-world training choice pays only on explicit claim and never twic
   await page.reload();
   await talk(page, isMobile);
   await expect(modal).toContainText(/đã nhận tiền công cho ca này/i);
+  await expect(memory).toBeVisible();
   await expect(claim).toHaveCount(0);
   expect(await stored(page, lifeKey)).toBe(paid);
   expect(await stored(page, travelKey)).toBe(sentinel);
+  await page.evaluate(() => {
+    const key = "lingotrip:life:clock:v1:china";
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        version: 1,
+        destination: "china",
+        clock: { version: 1, elapsedMinutes: 3 * 1440 + 8 * 60 },
+      }),
+    );
+  });
+  await page.reload();
+  await talk(page, isMobile);
+  await expect(memory).toBeVisible();
+  await expect(modal).toContainText("Hiện không có ca thực hành.");
+  expect(await stored(page, lifeKey)).toBe(paid);
 });
 
 test("the next-shift button advances only the in-game clock and does not fund the wallet", async ({
