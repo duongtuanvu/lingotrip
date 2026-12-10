@@ -254,6 +254,6 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J09-B04: nhận gộp theo tuần các ca logistics đã xong và chưa lĩnh; giữ cách lĩnh từng ca. [Hồ sơ](phases/j09/LOGISTICS_WEEKLY_PAY.md).
 - [ ] J10: cốt truyện nhiều nhánh và mục tiêu cuộc đời dựa vào profile, không cố định nghề.
   - [x] J10-B01: tuyến mở đầu và cột mốc có bằng chứng cho logistics và văn phòng; giữ tự do khám phá. [Hồ sơ](phases/j10/PROFILE_STORY_PLAN.md).
-  - [ ] J10-B02: đổi kế hoạch có xác nhận, kiểm tra tính liên tục của cột mốc và tiến độ giữa các lựa chọn.
+  - [x] J10-B02: đổi mục tiêu có xác nhận; giữ nghề, cảnh và cột mốc khi đổi lựa chọn. [Hồ sơ](phases/j10/CHANGE_LIFE_GOAL.md).
   - [ ] J10-B03: nối học, quan hệ và sinh hoạt với các nhánh nghề và kiểm thử diễn tiến thực tế.
 - [ ] J11: nghiệm thu hành trình Life nhiều ngày/tuần, ít nhất hai vai trò, ngày nghỉ và save/offline.
