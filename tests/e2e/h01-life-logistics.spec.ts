@@ -54,10 +54,10 @@ async function walk(page: Page, mobile: boolean, points: Point[]) {
       .toBeLessThan(0.24);
   }
 }
-async function seed(page: Page, off = false, role = "logistics") {
+async function seed(page: Page, off = false, role = "logistics", day = 1) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(
-    ({ off, role, travelKey }) => {
+    ({ off, role, travelKey, day }) => {
       function restore(k: string, data: unknown) {
         if (!localStorage.getItem(k))
           localStorage.setItem(k, JSON.stringify(data));
@@ -78,15 +78,18 @@ async function seed(page: Page, off = false, role = "logistics") {
         version: 1,
         walk: { world: "market", position: { x: 7.55, y: 9.1 } },
       });
-      if (off)
+      if (off || day !== 1)
         restore("lingotrip:life:clock:v1:china", {
           version: 1,
           destination: "china",
-          clock: { version: 1, elapsedMinutes: 720 },
+          clock: {
+            version: 1,
+            elapsedMinutes: (day - 1) * 1440 + (off ? 720 : 480),
+          },
         });
       restore(travelKey, "travel-intact");
     },
-    { off, role, travelKey },
+    { off, role, travelKey, day },
   );
   await page.goto("/?life=walk&destination=china");
   await expect(stage(page).locator("canvas")).toHaveAttribute(
@@ -214,4 +217,49 @@ test("a carried parcel clears as the in-game clock crosses noon", async ({
   expect(
     await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).phase, key),
   ).toBe("labeled");
+});
+
+test("the second day sugar order uses a different label and the real market scale", async ({
+  page,
+  isMobile,
+}) => {
+  test.setTimeout(95_000);
+  await seed(page, false, "logistics", 2);
+  const p = panel(page),
+    canvas = stage(page).locator("canvas");
+  await tap(page, isMobile, vendor, 34);
+  await expect(p).toContainText("một túi đường trắng nặng 500 g");
+  await p.getByRole("button", { name: "Nhận yêu cầu đóng gói" }).click();
+  await expect(p).toContainText(
+    "Bạn hãy tới bàn đóng gói để chọn nhãn tiếng Trung",
+  );
+  await p.getByRole("button", { name: "Đóng", exact: true }).click();
+  await walk(page, isMobile, path);
+  await tap(page, isMobile, packing, 19);
+  await p.getByRole("button", { name: "白糖", exact: true }).click();
+  await expect(p).toContainText("tới cân để kiểm tra khối lượng");
+  await expect(canvas).toHaveAttribute("data-life-logistics-parcel", "sugar");
+  await p.getByRole("button", { name: "Đóng", exact: true }).click();
+  await walk(page, isMobile, [path[2]]);
+  const scale = floor.entities.find((e) => e.id === "market-scale")!;
+  await tap(page, isMobile, scale, 19);
+  await p.getByRole("button", { name: "250 g", exact: true }).click();
+  await expect(p).toContainText("Túi đường trắng cần nặng 500 g.");
+  await p.getByRole("button", { name: "500 g", exact: true }).click();
+  await expect(p).toContainText("đã đủ 500 g");
+  await page.reload();
+  await expect(canvas).toHaveAttribute("data-life-logistics-parcel", "sugar");
+  await walk(page, isMobile, [path[1], path[0]]);
+  await tap(page, isMobile, vendor, 34);
+  await p
+    .getByRole("button", { name: "Bàn giao một túi đường trắng cho Tôn Mỹ" })
+    .click();
+  await expect(p).toContainText("đã nhận một túi đường trắng nặng 500 g");
+  await expect(canvas).not.toHaveAttribute(
+    "data-life-logistics-parcel",
+    "sugar",
+  );
+  expect(
+    await page.evaluate((k) => localStorage.getItem(k), lifeWallet),
+  ).toBeNull();
 });

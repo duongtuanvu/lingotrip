@@ -337,7 +337,7 @@ import { createLogisticsParcel } from "./life-logistics-parcel-art.ts";
 type Hooks = {
   experience: ExperienceId;
   isolatedWalk?: boolean;
-  lifeLogisticsParcel?: () => boolean;
+  lifeLogisticsParcel?: () => "salt" | "sugar" | undefined;
   lifeAppearance?: LifeWalkArt;
   stationTicket?: (state: StationTicketState) => void;
   stationTicketBlocked?: (notice: string) => void;
@@ -486,7 +486,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private sidePilot = false;
     private footTrace = false;
     private plantFeet = false;
-    private logisticsParcel?: Phaser.GameObjects.Container;
+    private logisticsParcel?: ReturnType<typeof createLogisticsParcel>;
     private carrySideSupport = false;
     private footLock = restFootLock;
     private marketLayout?: ReturnType<typeof marketFloorPosition>;
@@ -3425,12 +3425,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
       this.playerHeight();
       if (this.logisticsParcel) {
-        const show = hooks.lifeLogisticsParcel?.() === true;
-        this.logisticsParcel.setVisible(show);
+        const show = hooks.lifeLogisticsParcel?.();
+        this.logisticsParcel.container.setVisible(!!show);
         if (show) {
           const direction = data.facing === "side-left" ? -1 : 1;
           const height = this.player.displayHeight;
-          this.logisticsParcel
+          this.logisticsParcel.container
             .setPosition(
               this.player.x + direction * height * 0.18,
               this.player.y - height * 0.33,
@@ -3439,7 +3439,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             .setDepth(
               this.player.depth + (data.facing === "back" ? -0.08 : 0.08),
             );
-          data.lifeLogisticsParcel = "salt";
+          if (data.lifeLogisticsParcel !== show) {
+            this.logisticsParcel.label.setText(
+              show === "sugar" ? "白糖" : "盐",
+            );
+            data.lifeLogisticsParcel = show;
+          }
         } else if (data.lifeLogisticsParcel) delete data.lifeLogisticsParcel;
       }
       if (this.actorContact) {

@@ -3,6 +3,7 @@ import {
   advanceLogistics,
   decodeLogisticsRecord,
   logisticsDay,
+  newLogisticsProduct,
   type LogisticsAction,
   type LogisticsContext,
   type LogisticsRecord,
@@ -45,6 +46,10 @@ export function inspectLogistics(scope: LogisticsContext, io: IO) {
       state: "open",
       day,
       phase: record?.day === day ? record.phase : undefined,
+      product:
+        record?.day === day
+          ? (record.product ?? "salt")
+          : newLogisticsProduct(day),
     } as const;
   } catch {
     return { state: "unavailable" } as const;
