@@ -500,3 +500,7 @@ Người chơi chọn hai quả trứng và một khay gà tại đúng vật th
 ## J02-B01A: Công thức và hành trình bếp–bàn–bếp
 
 Món trứng xào cà chua dùng hai quả cà chua và hai quả trứng. Từng bước có câu mẫu tiếng Trung, pinyin, tiếng Việt và đúng vật thể trong căn hộ, không đổi bố cục. [Hồ sơ](phases/j02/TOMATO_EGG_RECIPE.md). Chưa trừ nguyên liệu hay mở tính năng nấu trong trò chơi.
+
+## J02-B01B1: Tiêu hao nguyên liệu và trạng thái món trong bộ nhớ
+
+Nấu tiêu hao đúng hai quả trứng và hai quả cà chua, không trừ tiền và không sửa biên nhận chợ. Trạng thái tái dựng qua năm mốc nhật ký; ca thiếu hàng, sai bước, cạn chỗ, đọc lại và lặp thao tác có kiểm thử. [Hồ sơ](phases/j02/MEAL_TRANSACTION.md). Chưa ghi dữ liệu từ gameplay.
