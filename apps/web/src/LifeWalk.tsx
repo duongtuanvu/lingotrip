@@ -103,6 +103,7 @@ import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
 import { lifeBistro } from "../../../packages/core/life-bistro-world.ts";
 import { LifeBistroPanel, LifeCafePanel } from "./LifeCafePanel.tsx";
 import { LifePhone } from "./LifePhone.tsx";
+import type { LifeHomeCheckinPresence } from "./life-home-checkin.ts";
 import {
   LifeSunBirthdayPanel,
   type SunBirthdayPanelAction,
@@ -1177,6 +1178,14 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const phoneReady =
     previewClock &&
     new URLSearchParams(window.location.search).get("life-phone") === "preview";
+  const checkinPreview =
+    phoneReady &&
+    new URLSearchParams(window.location.search).get("life-home-checkin") ===
+      "preview";
+  const checkinPresence = useRef<
+    (() => LifeHomeCheckinPresence | undefined) | undefined
+  >(undefined);
+  const haltPhoneNavigation = useRef<(() => void) | undefined>(undefined);
   const [phoneOpen, setPhoneOpen] = useState(false);
   const phoneTrigger = useRef<HTMLButtonElement>(null);
   const phonePaused = useRef(false);
@@ -1432,6 +1441,35 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       destination: "china",
       world: lifeHome.world,
     } as const;
+    checkinPresence.current = () => {
+      if (
+        !active ||
+        !checkinPreview ||
+        !phonePaused.current ||
+        walk.readOnly ||
+        document.hidden ||
+        trainingLock.current ||
+        current.world !== lifeHome.world ||
+        destination !== "china"
+      )
+        return;
+      const player = currentGame?.getLifeHomeCheckinPoint();
+      if (!player) return;
+      return {
+        mode: "life",
+        destination,
+        world: current.world,
+        preview: checkinPreview,
+        phonePreview: phoneReady,
+        clockPreview: previewClock,
+        active: true,
+        layered: true,
+        navigating: false,
+        sceneEpoch: previewEpoch.current,
+        player,
+      };
+    };
+    haltPhoneNavigation.current = () => currentGame?.cancelNavigation();
     let birthdayAt: SunBirthdayTarget | undefined;
     let birthdayEpoch = 0;
     let birthdayBusy = false;
@@ -4480,6 +4518,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       });
     return () => {
       active = false;
+      checkinPresence.current = undefined;
+      haltPhoneNavigation.current = undefined;
       birthdayAction.current = undefined;
       badmintonAction.current = undefined;
       badmintonAtMark.current = undefined;
@@ -4535,6 +4575,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     bistroRoomPreview,
     badmintonPreview,
     friendshipPreview,
+    checkinPreview,
+    phoneReady,
     cafeEveningPreview,
     splitPreview,
   ]);
@@ -4638,6 +4680,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                 !!hotelNote
               }
               onClick={() => {
+                haltPhoneNavigation.current?.();
                 phonePaused.current = true;
                 setPhoneOpen(true);
               }}
@@ -4655,6 +4698,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         <LifePhone
           world={zone || start.world}
           role={c.role}
+          checkinPreview={checkinPreview}
+          getCheckinPresence={() => checkinPresence.current?.()}
           onDismiss={() => {
             phonePaused.current = false;
             setPhoneOpen(false);
