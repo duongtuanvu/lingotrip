@@ -1,3 +1,25 @@
+import type { RestaurantDishId } from "./restaurant-meal.ts";
+import {
+  restaurantGreetingNpc,
+  type GreetingGesture,
+} from "./restaurant-greeting.ts";
+import {
+  isPilotSeat,
+  pilotSeatApproach,
+  pilotSeatIds,
+  seatTransitionMs,
+  seatedRenderPoint,
+  type PilotSeatId,
+} from "./restaurant-seat.ts";
+import {
+  defaultRestaurantZoom,
+  isRestaurantDoubleTap,
+  restaurantJumpDuration,
+  restaurantJumpHeight,
+  restaurantTapWindow,
+  restaurantZoomSteps,
+  stepRestaurantZoom,
+} from "./restaurant-pilot-controls.ts";
 import {
   marketCartoonProp,
   marketCartoonProps,
@@ -6,6 +28,7 @@ import {
 import {
   loadRestaurantPilotArt,
   restaurantPilotProp,
+  restaurantPilotBadge,
 } from "./restaurant-pilot-art.ts";
 import { sceneLayout } from "./scene-layout.ts";
 import {
@@ -188,6 +211,7 @@ import {
   restaurantArrival,
   restaurantDoor,
   restaurantDoorApproach,
+  restaurantDaylightFraming,
   restaurantExterior,
   restaurantInterior,
   restaurantFixtureDepth,
@@ -296,12 +320,30 @@ type Hooks = {
   ready: (p?: Point) => void;
   blocked: () => void;
   paused: () => boolean;
+  pilotGreeting?: (open: boolean) => void;
+  pilotMealAnchor?: (
+    width: number,
+    height: number,
+    x: number,
+    y: number,
+    zoom: number,
+  ) => void;
+  pilotSeat?: (seat: PilotSeatId | undefined) => void;
+  pilotControls?: (state: { zoom: number; running: boolean }) => void;
   questTarget?: () => string | undefined;
   nearby?: (entity: Entity | undefined) => void;
 };
 type SceneWithHooks = Phaser.Scene & {
   interact: (id: string) => void;
   cancelNavigation: () => void;
+  pilotFindSeat: () => void;
+  pilotVisitGreeting: () => void;
+  pilotGreetingNear: () => boolean;
+  pilotGesture: (gesture: GreetingGesture) => void;
+  pilotStand: () => void;
+  pilotEat: () => void;
+  pilotPlate: (dish?: RestaurantDishId | "empty" | "noodles-empty") => void;
+  pilotCommand: (command: "in" | "out" | "run" | "jump") => void;
   marketQuestion: ReturnType<typeof createMarketRuleEvent>["question"];
   takeMarketHandoff: ReturnType<typeof createMarketRuleEvent>["takeHandoff"];
   marketEventStatus: ReturnType<typeof createMarketRuleEvent>["status"];
@@ -416,11 +458,282 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         : unproject(point);
     }
 
+    private pilotEnabled = false;
+    private pilotZoom = defaultRestaurantZoom;
+    private pilotRun = false;
+    private visitGreeting = false;
+    private gesture?: { kind: GreetingGesture; elapsed: number };
+    private gestureDrawing?: Phaser.GameObjects.Graphics;
+    private gaoView?: Phaser.GameObjects.Image;
+
+    pilotVisitGreeting() {
+      if (!this.pilotEnabled || this.sitting || hooks.paused()) return;
+      this.visitGreeting = true;
+      this.interact(restaurantGreetingNpc.id);
+    }
+
+    pilotGreetingNear() {
+      const npc = this.pilotEnabled
+        ? this.entity(restaurantGreetingNpc.id)
+        : undefined;
+      return !!npc && !this.sitting && distance(npc, this.point) <= 1.28;
+    }
+
+    pilotGesture(kind: GreetingGesture) {
+      if (!this.pilotGreetingNear()) return;
+      this.gesture = { kind, elapsed: 0 };
+    }
+
+    private renderGreeting(delta: number, quiet: boolean) {
+      const next = this.gesture;
+      if (!next || !this.gaoView) return;
+      const g = (this.gestureDrawing ??= this.add.graphics().setDepth(3003));
+      g.clear();
+      const at = (next.elapsed += Math.min(delta, 50));
+      if (at >= 900 || !this.pilotGreetingNear()) {
+        this.gesture = undefined;
+        delete this.game.canvas.dataset.pilotGreeting;
+        return;
+      }
+      const npc = this.gaoView;
+      const player = this.player;
+      const step = quiet ? 0 : Math.sin(at / 90);
+      const a = { x: player.x, y: player.y - player.displayHeight * 0.55 };
+      const b = { x: npc.x, y: npc.y - npc.displayHeight * 0.55 };
+      const towards = a.x < b.x ? 1 : -1;
+      const articulation = (
+        ax: number,
+        ay: number,
+        bx: number,
+        by: number,
+        color: number,
+      ) => {
+        g.lineStyle(6, color).lineBetween(
+          ax,
+          ay,
+          (ax + bx) / 2,
+          Math.max(ay, by) + 3,
+        );
+        g.lineStyle(5, 0xe6b58d).lineBetween(
+          (ax + bx) / 2,
+          Math.max(ay, by) + 3,
+          bx,
+          by,
+        );
+        g.fillStyle(0xf2c6a4).fillCircle(bx, by, 3.6);
+      };
+      if (next.kind === "wave") {
+        articulation(
+          a.x + towards * 8,
+          a.y,
+          a.x + towards * (20 + 3 * step),
+          a.y - 17,
+          0x7099b6,
+        );
+      } else {
+        const x = (a.x + b.x) / 2;
+        const y = (a.y + b.y) / 2 + 4 + step * 1.8;
+        articulation(a.x + towards * 5, a.y, x - 1, y, 0x7099b6);
+        articulation(b.x - towards * 5, b.y, x + 1, y, 0x5c4950);
+      }
+      this.game.canvas.dataset.pilotGreeting = next.kind;
+    }
+
+    private sitting?: { id: PilotSeatId; chair: Point; elapsed: number };
+    private eatingMs = 0;
+    private seatViews = new Map<PilotSeatId, Phaser.GameObjects.Image>();
+
+    pilotFindSeat() {
+      if (!this.pilotEnabled || this.sitting || hooks.paused()) return;
+      const next = [...pilotSeatIds]
+        .sort(
+          (a, b) =>
+            distance(this.entity(a) ?? this.point, this.point) -
+            distance(this.entity(b) ?? this.point, this.point),
+        )
+        .find((id) => pilotSeatApproach(this.collision, id));
+      if (next) this.interact(next);
+    }
+
+    pilotStand() {
+      if (!this.sitting) return;
+      const sprite = this.seatViews.get(this.sitting.id);
+      const chair = this.project(this.sitting.chair);
+      sprite?.setPosition(chair.x, chair.y);
+      this.pilotPlate();
+      this.sitting = undefined;
+      this.eatingMs = 0;
+      this.playerShadow?.setVisible(true);
+      this.player.setFlipX(false);
+      this.applyPlayer();
+      const at = this.project(this.point);
+      this.player.setPosition(at.x, at.y).setDepth(at.y + 0.2);
+      delete this.game.canvas.dataset.pilotSeat;
+      hooks.pilotSeat?.(undefined);
+    }
+
+    private plate?: Phaser.GameObjects.Graphics | Phaser.GameObjects.Image;
+
+    pilotPlate(dish?: RestaurantDishId | "empty" | "noodles-empty") {
+      this.plate?.destroy();
+      this.plate = undefined;
+      delete this.game.canvas.dataset.pilotPlate;
+      if (!dish || !this.sitting) return;
+      const table = this.entity(
+        this.sitting.id === "restaurant-seat-1" ? "table1" : "table2",
+      );
+      if (!table) return;
+      const foot = this.project(table);
+      const at = this.project({ x: table.x + 0.17, y: table.y - 0.42 });
+      const texture =
+        "pilot-seat-" +
+        (dish === "dumplings"
+          ? "meal"
+          : dish === "beefNoodles"
+            ? "noodles"
+            : dish);
+      if (this.textures.exists(texture)) {
+        this.plate = this.add
+          .image(at.x, at.y - 25, texture)
+          .setOrigin(0.5, 0.5572444)
+          .setDisplaySize(28.06, 28.06)
+          .setDepth(foot.y + 0.8);
+        this.game.canvas.dataset.pilotPlate = dish;
+        return;
+      }
+      const g = (this.plate = this.add.graphics().setDepth(foot.y + 0.8));
+      const y = at.y - 30;
+      g.fillStyle(0x23303a, 0.27).fillEllipse(at.x + 1, y + 2, 24, 10);
+      g.fillStyle(0xd3e7e8).fillEllipse(at.x, y, 24, 12);
+      g.fillStyle(0xf7fcf9).fillEllipse(at.x, y - 1, 22, 10);
+      if (dish === "dumplings") {
+        for (const [dx, dy] of [
+          [-5, -1],
+          [1, -3],
+          [6, 0],
+          [0, 2],
+        ]) {
+          g.fillStyle(0xc5a376).fillEllipse(at.x + dx, y + dy, 7, 5);
+          g.fillStyle(0xffe6b2).fillEllipse(at.x + dx, y + dy - 1, 6, 4);
+        }
+      } else if (dish === "beefNoodles") {
+        g.fillStyle(0xa46132).fillEllipse(at.x, y - 1, 17, 7);
+        for (let i = -2; i <= 2; i++)
+          g.lineStyle(0.9, 0xf2c782).lineBetween(
+            at.x + i * 2 - 3,
+            y - 2,
+            at.x + i * 2,
+            y + 1,
+          );
+        g.fillStyle(0x62904f).fillCircle(at.x + 4, y - 2, 2);
+      }
+      this.game.canvas.dataset.pilotPlate = dish;
+    }
+
+    pilotEat() {
+      if (this.sitting) this.eatingMs = 1800;
+    }
+
+    private renderSeat(delta: number, quiet: boolean) {
+      if (!this.sitting) return false;
+      const seat = this.sitting;
+      const at = this.project(seatedRenderPoint(seat.chair));
+      const from = this.project(this.point);
+      const chair = this.project(seat.chair);
+      const t = quiet
+        ? 1
+        : Math.min(1, (seat.elapsed += Math.min(delta, 50)) / seatTransitionMs);
+      const pull = Math.sin(t * Math.PI) * 5;
+      this.seatViews
+        .get(seat.id)
+        ?.setPosition(chair.x + pull, chair.y + pull * 0.35);
+      const gender = this.playerKey === "traveler-male" ? "male" : "female";
+      const eat =
+        this.eatingMs > 0 &&
+        (quiet || Math.floor(this.eatingMs / 360) % 2 === 0);
+      const key = `pilot-seat-${gender}-${eat ? "eat" : "pose"}`;
+      if (this.eatingMs > 0) this.eatingMs = Math.max(0, this.eatingMs - delta);
+      const dressed = !!getChibi(this.playerKey) && this.textures.exists(key);
+      if (t > 0.55 && dressed) {
+        if (this.player.texture.key !== key)
+          this.player
+            .setTexture(key)
+            .setOrigin(0.43, 0.972)
+            .setFlipX(false)
+            .setDisplaySize(
+              (87 * this.textures.getFrame(key).realWidth) /
+                this.textures.getFrame(key).realHeight,
+              87,
+            );
+      } else {
+        // The classic avatar has no separate seated sprite in this review.
+        this.player.setDisplaySize(
+          this.player.width * (87 / this.player.height),
+          87 - t * 16,
+        );
+      }
+      this.player
+        .setPosition(from.x + (at.x - from.x) * t, from.y + (at.y - from.y) * t)
+        .setDepth(chair.y + 0.28);
+      this.playerShadow?.setVisible(false);
+      this.game.canvas.dataset.pilotSeat = seat.id;
+      this.game.canvas.dataset.pilotAction = eat ? "eat" : "sit";
+      this.follow(at, 1, delta, quiet);
+      const camera = this.cameras.main;
+      hooks.pilotMealAnchor?.(
+        camera.width,
+        camera.height,
+        camera.width / 2 +
+          (at.x - camera.scrollX - camera.width / 2) * camera.zoom,
+        camera.height / 2 +
+          (at.y - camera.scrollY - camera.height / 2) * camera.zoom,
+        camera.zoom,
+      );
+      return true;
+    }
+
+    private pilotJumpMs: number | undefined;
+    private pilotTap?: { x: number; y: number; time: number; timer: number };
+
+    private cancelPilotTap() {
+      if (this.pilotTap) window.clearTimeout(this.pilotTap.timer);
+      this.pilotTap = undefined;
+    }
+
+    pilotCommand(command: "in" | "out" | "run" | "jump") {
+      if (!this.pilotEnabled || hooks.paused()) return;
+      if (command === "jump") {
+        if (this.sitting) return;
+        this.pilotJumpMs ??= 0;
+        return;
+      }
+      if (command === "run") this.pilotRun = !this.pilotRun;
+      else {
+        this.pilotZoom = stepRestaurantZoom(
+          this.pilotZoom,
+          command === "in" ? 1 : -1,
+        );
+        this.fit();
+      }
+      hooks.pilotControls?.({ zoom: this.pilotZoom, running: this.pilotRun });
+    }
+
+    private restaurantFraming(cam: { width: number; height: number }) {
+      if (!this.pilotEnabled) return;
+      const base = restaurantDaylightFraming(cam);
+      return { ...base, zoom: base.zoom * restaurantZoomSteps[this.pilotZoom] };
+    }
+
     private follow(screen: Point, factor = 1, delta = 0, snap = true) {
       const cam = this.cameras.main;
       const mid = cam.midPoint;
       if (this.layered) {
-        const view = layerCamera(this.world, cam, screen);
+        const view = layerCamera(
+          this.world,
+          cam,
+          screen,
+          this.restaurantFraming(cam),
+        );
         const next = followLayerCamera(mid, view, delta, snap);
         if (next.x !== mid.x || next.y !== mid.y) cam.centerOn(next.x, next.y);
         const state = this.game.canvas.dataset;
@@ -642,7 +955,21 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         for (const cast of marketCastAssets)
           if (!this.textures.exists(cast.key))
             this.load.image(cast.key, cast.url);
-      if (usesRestaurantPremiumPilot(id, search)) loadRestaurantPilotArt(this);
+      if (usesRestaurantPremiumPilot(id, search)) {
+        loadRestaurantPilotArt(this);
+        for (const kind of ["meal", "empty", "noodles", "noodles-empty"]) {
+          const key = "pilot-seat-" + kind;
+          if (!this.textures.exists(key))
+            this.load.image(key, `/art/chibi/${key}.webp`);
+        }
+
+        for (const gender of ["male", "female"])
+          for (const pose of ["pose", "eat"]) {
+            const key = `pilot-seat-${gender}-${pose}`;
+            if (!this.textures.exists(key))
+              this.load.image(key, `/art/chibi/${key}.webp`);
+          }
+      }
       if (restaurant)
         for (const asset of restaurantPropAssets)
           if (!this.textures.exists(asset.key))
@@ -894,9 +1221,33 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (this.sidePilot) this.game.canvas.dataset.walkLab = "side";
       else delete this.game.canvas.dataset.walkLab;
       this.layered = layered;
+      this.pilotEnabled = usesRestaurantPremiumPilot(
+        map.id,
+        window.location.search,
+      );
+      this.pilotZoom = defaultRestaurantZoom;
+      this.pilotRun = false;
+      this.pilotJumpMs = undefined;
+      this.sitting = undefined;
+      this.eatingMs = 0;
+      this.visitGreeting = false;
+      this.gesture = undefined;
+      this.gestureDrawing = undefined;
+      this.gaoView = undefined;
+      delete this.game.canvas.dataset.pilotGreeting;
+      hooks.pilotGreeting?.(false);
+      this.plate = undefined;
+      delete this.game.canvas.dataset.pilotPlate;
+      this.seatViews.clear();
+      delete this.game.canvas.dataset.pilotSeat;
+      hooks.pilotSeat?.(undefined);
+      this.cancelPilotTap();
+      if (this.pilotEnabled)
+        hooks.pilotControls?.({ zoom: this.pilotZoom, running: false });
       delete this.game.canvas.dataset.cameraX;
       delete this.game.canvas.dataset.cameraY;
       delete this.game.canvas.dataset.cameraZoom;
+      delete this.game.canvas.dataset.restaurantFinish;
       delete this.game.canvas.dataset.playerDepth;
       delete this.game.canvas.dataset.playerPose;
       delete this.game.canvas.dataset.playerMirrored;
@@ -934,7 +1285,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 : dongcheng
                   ? dongchengStreet(map)
                   : restaurant
-                    ? restaurantInterior(map)
+                    ? restaurantInterior(map, this.pilotEnabled)
                     : hotel
                       ? hotelInterior(map)
                       : station
@@ -1254,7 +1605,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                       hotelFurnitureImage(this, entity.id, p, fixtureHeight))
                     : restaurant
                       ? ((premiumRestaurant
-                          ? restaurantPilotProp(this, entity.id, p)
+                          ? restaurantPilotProp(
+                              this,
+                              entity.id,
+                              p,
+                              fixtureHeight,
+                            )
                           : undefined) ??
                         diningFurniture.image(
                           this,
@@ -1521,6 +1877,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             opaqueAt: (at) => spriteBodyOpaque(sprite, at),
           });
         }
+        if (this.pilotEnabled && entity.id === restaurantGreetingNpc.id)
+          this.gaoView = sprite;
+        if (this.pilotEnabled && isPilotSeat(entity.id)) {
+          this.seatViews.set(entity.id, sprite);
+        }
         if (actionable(entity)) {
           const bob =
             entity.kind === "npc"
@@ -1530,15 +1891,20 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   ? 68
                   : 83
                 : 61;
+          const fixtureBadge = premiumRestaurant
+            ? restaurantPilotBadge(entity.id, p, fixtureHeight)
+            : undefined;
+          const badgeX = fixtureBadge?.x ?? p.x;
           const top =
+            fixtureBadge?.y ??
             p.y -
-            (insideDoor
-              ? interiorDoor.height * 0.62
-              : this.surface || this.layered
-                ? built
-                  ? 29 + fixtureHeight
-                  : sprite.displayHeight + 6
-                : bob);
+              (insideDoor
+                ? interiorDoor.height * 0.62
+                : this.surface || this.layered
+                  ? built
+                    ? 29 + fixtureHeight
+                    : sprite.displayHeight + 6
+                  : bob);
           const npc = entity.kind === "npc";
           const portal = entity.kind === "portal";
           const seen = seenInteractions.has(this.world.id + "-" + entity.id);
@@ -1549,7 +1915,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               : seen
                 ? 0x86efac
                 : 0x5eead4;
-          const badgeRadius = npc ? 9 : portal ? 7.5 : 6;
+          const badgeRadius = npc ? 9 : portal ? 7.5 : fixtureBadge ? 4.7 : 6;
           if (
             (!hotel &&
               !hotelRoom &&
@@ -1570,7 +1936,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           )
             this.add
               .circle(
-                p.x,
+                badgeX,
                 top,
                 this.layered ? badgeRadius * 0.7 : badgeRadius,
                 badgeColor,
@@ -1598,7 +1964,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             arrow.lineTo(p.x - 2, top + 3);
             arrow.strokePath();
           }
-          this.badgeAnchors.set(entity.id, { x: p.x, y: top });
+          this.badgeAnchors.set(entity.id, { x: badgeX, y: top });
           const bounds = sprite.getBounds();
           hitTargets.push({
             id: entity.id,
@@ -1609,7 +1975,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 }
               : {}),
             badge: {
-              x: p.x,
+              x: badgeX,
               y:
                 (hotel ||
                   hotelRoom ||
@@ -1697,14 +2063,19 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         -9,
         polish ? "market" : "legacy",
       );
-      if (this.actorContact) this.playerShadow?.setAlpha(0.47);
+      if (this.actorContact)
+        this.playerShadow?.setAlpha(premiumRestaurant ? 0.65 : 0.47);
       if (polish && this.playerShadow)
         this.game.canvas.dataset.marketContactShadow =
           this.playerShadow.texture.key;
       this.refreshDynamic();
       this.refreshMarketWalker();
       const cam = this.cameras.main;
-      cam.setBackgroundColor(themes[this.world.theme || ""]?.[0] ?? "#aac6a6");
+      cam.setBackgroundColor(
+        premiumRestaurant
+          ? "#d4dbd5"
+          : (themes[this.world.theme || ""]?.[0] ?? "#aac6a6"),
+      );
       this.fit();
       this.follow(p);
       this.scale.on("resize", this.fit, this);
@@ -1727,6 +2098,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           : undefined;
       resize?.observe(parent);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        this.cancelPilotTap();
         resize?.disconnect();
         this.scale.off("resize", this.fit, this);
         for (const view of this.dynamicViews.values()) view.destroy();
@@ -1759,20 +2131,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.refreshLabel();
         }
       });
-      this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
-        if (hooks.paused()) return;
-        const screen = cam.getWorldPoint(pointer.x, pointer.y);
-        const target = worldHit(
-          screen,
-          this.inputTargets(hitTargets),
-          cam.zoom,
-          pointer.wasTouch,
-          this.layered,
-        );
-        if (target) {
-          this.interact(target);
-          return;
-        }
+      const go = (screen: Point) => {
+        if (hooks.paused() || this.sitting) return;
         const goal = this.ground(screen);
         this.cancelNavigation();
         if (!goal || (this.layered && !canStand(this.collision, goal))) {
@@ -1798,9 +2158,98 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             .lineStyle(1.5, 0xfff8e8, 0.6)
             .strokeEllipse(t.x, t.y, 34, 17);
         }
+      };
+      const interactAt = (
+        pointer: Phaser.Input.Pointer,
+        tapGround: boolean,
+      ) => {
+        if (hooks.paused()) return;
+        const screen = cam.getWorldPoint(pointer.x, pointer.y);
+        const target = worldHit(
+          screen,
+          this.inputTargets(hitTargets),
+          cam.zoom,
+          pointer.wasTouch,
+          this.layered,
+        );
+        if (target) {
+          this.cancelPilotTap();
+          this.interact(target);
+        } else if (!tapGround) go(screen);
+        else {
+          const current = {
+            x: pointer.x,
+            y: pointer.y,
+            time: performance.now(),
+          };
+          if (this.pilotTap && isRestaurantDoubleTap(this.pilotTap, current)) {
+            this.cancelPilotTap();
+            this.pilotZoom =
+              this.pilotZoom > defaultRestaurantZoom
+                ? defaultRestaurantZoom
+                : defaultRestaurantZoom + 1;
+            this.fit();
+            hooks.pilotControls?.({
+              zoom: this.pilotZoom,
+              running: this.pilotRun,
+            });
+            return;
+          }
+          if (this.pilotTap) {
+            const previous = this.pilotTap;
+            go(cam.getWorldPoint(previous.x, previous.y));
+            this.cancelPilotTap();
+          }
+          this.pilotTap = {
+            ...current,
+            timer: window.setTimeout(() => {
+              this.pilotTap = undefined;
+              go(screen);
+            }, restaurantTapWindow),
+          };
+        }
+      };
+      this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+        if (!this.pilotEnabled || !pointer.wasTouch) interactAt(pointer, false);
       });
+      if (this.pilotEnabled) {
+        this.input.on("pointerup", (pointer: Phaser.Input.Pointer) => {
+          if (
+            pointer.wasTouch &&
+            Math.hypot(pointer.x - pointer.downX, pointer.y - pointer.downY) <
+              18
+          )
+            interactAt(pointer, true);
+        });
+        let wheelAt = -Infinity;
+        const onWheel = (event: WheelEvent) => {
+          if (hooks.paused() || event.ctrlKey || !event.deltaY) return;
+          event.preventDefault();
+          const now = performance.now();
+          if (now - wheelAt < 135) return;
+          wheelAt = now;
+          this.pilotCommand(event.deltaY < 0 ? "in" : "out");
+        };
+        this.game.canvas.addEventListener("wheel", onWheel, { passive: false });
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+          this.game.canvas.removeEventListener("wheel", onWheel),
+        );
+        this.input.keyboard?.on("keydown-SPACE", (event: KeyboardEvent) => {
+          if (
+            event.repeat ||
+            hooks.paused() ||
+            (event.target instanceof HTMLElement &&
+              event.target.closest(
+                "input, select, textarea, button, a, [contenteditable]",
+              ))
+          )
+            return;
+          event.preventDefault();
+          this.pilotCommand("jump");
+        });
+      }
       this.controls = this.input.keyboard?.addKeys(
-        "W,A,S,D,UP,LEFT,DOWN,RIGHT",
+        "W,A,S,D,UP,LEFT,DOWN,RIGHT,SHIFT",
         false,
         false,
       ) as typeof this.controls;
@@ -1903,7 +2352,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (this.layered) {
         const cam = this.cameras.main;
         const at = this.project(this.point);
-        cam.setZoom(layerCamera(this.world, cam, at).zoom);
+        cam.setZoom(
+          layerCamera(this.world, cam, at, this.restaurantFraming(cam)).zoom,
+        );
         this.follow(at);
         if (this.marketLayout && this.labelBox) this.refreshLabel();
         return;
@@ -2037,6 +2488,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.questHalo.fillRect(anchor.x + 8.1, anchor.y - 7.1, 1.8, 1.5);
     }
     private refreshLabel() {
+      if (this.sitting) {
+        this.labelBox.setVisible(false);
+        this.labelText.setVisible(false);
+        return;
+      }
       const activeId = this.hoveredId ?? this.nearEntityId;
       const entity = activeId ? this.entity(activeId) : undefined;
       const anchor = activeId ? this.badgeAnchors.get(activeId) : undefined;
@@ -2104,6 +2560,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     cancelNavigation() {
       this.path = [];
+      this.visitGreeting = false;
       this.target = undefined;
       this.marker?.clear();
     }
@@ -2128,12 +2585,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       return result;
     }
     interact(id: string) {
-      if (hooks.paused()) return;
+      if (hooks.paused() || this.sitting) return;
       const e = this.entity(id);
       if (!e || !actionable(e)) return;
+      if (id !== restaurantGreetingNpc.id) this.visitGreeting = false;
       this.target = id;
       this.marker.clear();
       const anchor =
+        (this.pilotEnabled && isPilotSeat(id)
+          ? pilotSeatApproach(this.collision, id)
+          : undefined) ??
         this.world.navigation?.approaches[id] ??
         restaurantDoorApproach(this.world.id, id, window.location.search) ??
         hotelDoorApproach(this.world.id, id, window.location.search) ??
@@ -2155,6 +2616,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         if (distance(stop, anchor) > 0.18) this.path = [];
       } else this.path = interactionRoute(this.collision, this.point, e);
       if (!this.path.length) {
+        this.visitGreeting = false;
         this.target = undefined;
         hooks.blocked();
       }
@@ -2165,6 +2627,23 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.path = [];
       this.target = undefined;
       this.marker.clear();
+      const greeting = this.visitGreeting && e.id === restaurantGreetingNpc.id;
+      this.visitGreeting = false;
+      if (greeting && this.pilotGreetingNear()) {
+        hooks.pilotGreeting?.(true);
+        return;
+      }
+      if (this.pilotEnabled && isPilotSeat(e.id)) {
+        const approach = pilotSeatApproach(this.collision, e.id);
+        if (!approach || distance(approach, this.point) > 0.18) return;
+        this.pilotJumpMs = undefined;
+        this.sitting = { id: e.id, chair: e, elapsed: 0 };
+        this.nearEntityId = undefined;
+        hooks.nearby?.(undefined);
+        this.refreshLabel();
+        hooks.pilotSeat?.(e.id);
+        return;
+      }
       if (e.kind === "portal" && e.target) {
         this.marketEvent?.leave();
         const next = worldById.get(e.target)!;
@@ -2281,7 +2760,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         )
           this.refreshMarketWalker(quiet);
       }
-      const closest = this.nearest();
+      const closest = this.sitting ? undefined : this.nearest();
       const activeNear =
         closest && distance(closest, this.point) <= 1.35 ? closest : undefined;
       if ((activeNear?.id ?? undefined) !== this.nearEntityId) {
@@ -2289,6 +2768,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         hooks.nearby?.(activeNear);
         this.refreshLabel();
       }
+      this.renderGreeting(delta, current.settings.reducedMotion);
+      if (this.renderSeat(delta, current.settings.reducedMotion)) return;
       const gait = this.layered && !!getChibi(this.playerKey);
       if (hooks.paused()) {
         if (this.footTrace) delete this.game.canvas.dataset.sideFootTrace;
@@ -2307,9 +2788,23 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         !blockedTarget && !!this.controls?.[key]?.isDown;
       const ax = Number(k("RIGHT") || k("D")) - Number(k("LEFT") || k("A"));
       const ay = Number(k("DOWN") || k("S")) - Number(k("UP") || k("W"));
-      const step = Math.min(delta, 40) * 0.0052;
+      const running = this.pilotEnabled && (this.pilotRun || k("SHIFT"));
+      const step = Math.min(delta, 40) * 0.0052 * (running ? 1.65 : 1);
+      const jumpHeight =
+        this.pilotJumpMs === undefined
+          ? 0
+          : restaurantJumpHeight(
+              this.pilotJumpMs,
+              current.settings.reducedMotion,
+            );
+      if (this.pilotJumpMs !== undefined) {
+        this.pilotJumpMs += Math.min(delta, 40);
+        if (this.pilotJumpMs >= restaurantJumpDuration)
+          this.pilotJumpMs = undefined;
+      }
       const past = this.point;
       if (ax || ay) {
+        this.visitGreeting = false;
         this.target = undefined;
         this.path = [];
         this.marker.clear();
@@ -2345,14 +2840,17 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             // Broad furniture and exterior buildings may have safe approaches
             // beyond the legacy radius around the center of their sprite.
             const authoredApproach =
-              this.world.id === "dongcheng" ||
-              this.world.id === "hotel-guest-room" ||
-              this.world.id === stationTrainIds.room ||
-              (this.world.id === stationTrainIds.platform &&
-                this.target === stationTrainIds.board) ||
-              (this.world.id === "hotel" && this.target === "to-guest-room")
-                ? this.world.navigation?.approaches[this.target]
-                : undefined;
+              this.pilotEnabled && target && isPilotSeat(target.id)
+                ? pilotSeatApproach(this.collision, target.id)
+                : this.world.id === "dongcheng" ||
+                    this.world.id === "hotel-guest-room" ||
+                    this.world.id === stationTrainIds.room ||
+                    (this.world.id === stationTrainIds.platform &&
+                      this.target === stationTrainIds.board) ||
+                    (this.world.id === "hotel" &&
+                      this.target === "to-guest-room")
+                  ? this.world.navigation?.approaches[this.target]
+                  : undefined;
             if (
               target &&
               (authoredApproach
@@ -2407,6 +2905,17 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           ? Math.sin(this.travelAt * 0.022) * 1.7
           : 0;
       const data = this.game.canvas.dataset;
+      if (this.pilotEnabled) {
+        const action =
+          jumpHeight > 0
+            ? "jump"
+            : moving && running
+              ? "run"
+              : moving
+                ? "walk"
+                : "idle";
+        if (data.pilotAction !== action) data.pilotAction = action;
+      }
       const left = data.facing === "side-left";
       const sole =
         (this.footTrace || this.plantFeet) &&
@@ -2428,7 +2937,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         );
       }
       this.player
-        .setPosition(p.x + this.footLock.offset, p.y + bob)
+        .setPosition(p.x + this.footLock.offset, p.y + bob - jumpHeight)
         .setDepth(p.y + 0.2);
       if (this.layered) data.playerDepth = this.player.depth.toFixed(1);
       if (this.footTrace) {
@@ -2495,6 +3004,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
   });
   return {
     interact: (id: string) => scene?.interact(id),
+    pilotFindSeat: () => scene?.pilotFindSeat(),
+    pilotVisitGreeting: () => scene?.pilotVisitGreeting(),
+    pilotGreetingNear: () => scene?.pilotGreetingNear() ?? false,
+    pilotGesture: (gesture: GreetingGesture) => scene?.pilotGesture(gesture),
+    pilotStand: () => scene?.pilotStand(),
+    pilotEat: () => scene?.pilotEat(),
+    pilotPlate: (dish?: RestaurantDishId | "empty" | "noodles-empty") =>
+      scene?.pilotPlate(dish),
+    pilotCommand: (command: "in" | "out" | "run" | "jump") =>
+      scene?.pilotCommand(command),
     cancelNavigation: () => scene?.cancelNavigation(),
     marketQuestion: (entityId: string) => scene?.marketQuestion(entityId),
     takeMarketHandoff: (entityId: string) => scene?.takeMarketHandoff(entityId),

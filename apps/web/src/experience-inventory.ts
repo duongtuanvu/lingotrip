@@ -1,3 +1,7 @@
+import {
+  isRestaurantMealPaymentId,
+  isRestaurantMealAmount,
+} from "./restaurant-meal.ts";
 import { browserSavePosition } from "./save.ts";
 import {
   marketAppleDelivery,
@@ -173,6 +177,50 @@ export function openAdventureInventory(
   persist();
 
   return {
+    payRestaurantMeal: ({
+      id,
+      amountFen,
+    }: {
+      id: string;
+      amountFen: number;
+    }): "paid" | "insufficient" | "unavailable" => {
+      if (
+        experience !== "beijing" ||
+        currentWorld() !== "restaurant" ||
+        !isRestaurantMealPaymentId(id) ||
+        !isRestaurantMealAmount(amountFen)
+      )
+        return "unavailable";
+      const receipt = state.stock.wallet.find((entry) => entry.id === id);
+      if (receipt)
+        return receipt.deltaFen === -amountFen ? "paid" : "unavailable";
+      if (!storage || !durable) return "unavailable";
+      const result = transactInventory(state.stock, {
+        id,
+        type: "debit",
+        fen: amountFen,
+      });
+      if (!result.ok)
+        return result.reason === "balance" ? "insufficient" : "unavailable";
+      const updated = { ...state, stock: result.state };
+      try {
+        if (storage.getItem(key) !== onDisk) return "unavailable";
+        const payload = JSON.stringify(updated);
+        storage.setItem(key, payload);
+        onDisk = payload;
+        state = updated;
+      } catch {
+        return "unavailable";
+      }
+      notify(state.stock, true);
+      return "paid";
+    },
+    restaurantReceipt: (id: string, amountFen: number) =>
+      experience === "beijing" &&
+      isRestaurantMealPaymentId(id) &&
+      state.stock.wallet.some(
+        (entry) => entry.id === id && entry.deltaFen === -amountFen,
+      ),
     canBuyMarketApples: (quantity: number) =>
       experience === "beijing" &&
       Number.isSafeInteger(quantity) &&
