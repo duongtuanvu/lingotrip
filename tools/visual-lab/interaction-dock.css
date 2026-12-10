@@ -5,8 +5,9 @@
   max-height: 60%;
   max-width: 34rem;
   margin-inline: auto;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   box-shadow: 0 5px 18px #183c3630;
   padding: 0.625rem 0.75rem;
   border: 1px solid #a8bbb8;
@@ -30,6 +31,14 @@
 .context-dock__header {
   justify-content: space-between;
   align-items: center;
+  flex: none;
+}
+
+.context-dock__body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.125rem;
 }
 
 .context-dock h2,

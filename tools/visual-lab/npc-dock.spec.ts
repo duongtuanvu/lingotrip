@@ -96,6 +96,16 @@ test("click or touch the standing attendant, then learn a courteous reply", asyn
   await dock.getByRole("button", { name: "Nghe phát âm" }).click();
   await expect(dock).toContainText("Đang phát từ 谢谢 (xièxie).");
   await expect(host).toHaveAttribute("data-position", beforeChoices!);
+  const closeBounds = await dock
+    .getByRole("button", { name: "Đóng" })
+    .boundingBox();
+  const dockBounds = await dock.boundingBox();
+  expect(closeBounds).not.toBeNull();
+  expect(dockBounds).not.toBeNull();
+  expect(closeBounds!.y).toBeGreaterThanOrEqual(dockBounds!.y);
+  expect(closeBounds!.y + closeBounds!.height).toBeLessThanOrEqual(
+    dockBounds!.y + dockBounds!.height,
+  );
   await page.screenshot({
     path: info.outputPath("workplace-npc-dialogue.png"),
   });

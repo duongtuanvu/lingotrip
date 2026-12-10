@@ -195,9 +195,12 @@ export function mountInteractionDock(worldHost: HTMLElement) {
         attribution,
       );
     }
-    panel.append(header, dialogue, prompt, choices, feedback, vocabulary);
+    const body = document.createElement("div");
+    body.className = "context-dock__body";
+    body.append(dialogue, prompt, choices, feedback, vocabulary);
+    panel.append(header, body);
     panel.hidden = false;
-    title.focus();
+    title.focus({ preventScroll: true });
   }
 
   return { open, close };
