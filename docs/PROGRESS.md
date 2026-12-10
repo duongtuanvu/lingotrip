@@ -284,3 +284,7 @@ Tách lõi đường đi, giữ hành vi RPG06 chợ Travel; bộ đi một chi�
 ## I03-B02: Lâm đi tới vị trí nghỉ
 
 NPC hiện có đi theo đường thật trong phòng kiểm tra; kiểm thử chạm đúng dấu hội thoại ở chỗ mới và tải lại. [Bằng chứng](phases/i03/FACTORY_NPC_WALK.md). Chưa triển khai đi giữa bản đồ.
+
+## I03-B03: Kiểm thử qua cửa nhà máy
+
+Người chơi ra/vào qua cửa thật. Lâm không xuất hiện ngoài phố và khi vào lại thì đúng vị trí theo giờ. [Bằng chứng](phases/i03/FACTORY_DOOR_CONTINUITY.md). Chưa cho NPC tự đi giữa bản đồ.
