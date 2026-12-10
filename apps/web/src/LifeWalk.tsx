@@ -120,6 +120,17 @@ import {
   readRestaurantInvitation,
   restaurantInvitationKey,
 } from "./life-restaurant-invitation-storage.ts";
+import {
+  answerLifeRestaurantCompanionDialogue,
+  companionDinnerDialogue,
+  showLifeRestaurantCompanionDialogue,
+  type LifeRestaurantCompanionDialogueProof,
+  type LifeRestaurantCompanionPresence,
+} from "./life-restaurant-companion-memory.ts";
+import {
+  readRestaurantCompanionMemory,
+  writeRestaurantCompanionMemory,
+} from "./life-restaurant-companion-memory-storage.ts";
 import type { PilotSeatId } from "./restaurant-seat.ts";
 import {
   beihaiWeekend,
@@ -692,8 +703,12 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [companionTalk, setCompanionTalk] = useState<
     "closed" | "greet" | "dish"
   >("closed");
+  const [companionAnswered, setCompanionAnswered] = useState(false);
+  const [companionSaved, setCompanionSaved] = useState(false);
+  const [companionSaving, setCompanionSaving] = useState(false);
+  const [companionMessage, setCompanionMessage] = useState("");
   const companionAction = useRef<
-    ((next: "closed" | "greet" | "dish") => void) | undefined
+    ((next: "closed" | "greet" | "dish" | "remember") => void) | undefined
   >(undefined);
   const refreshCompanion = useRef<(() => void) | undefined>(undefined);
   const [dining, setDining] = useState<{
@@ -1257,6 +1272,84 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     let diningPending = false;
     let diningAnchor = "";
     let forceDiningRefresh = false;
+    let dinnerProof: LifeRestaurantCompanionDialogueProof | undefined;
+    let savingMemory = false;
+    function dinnerScope() {
+      return {
+        mode: "life",
+        destination: "china",
+        role: c.role,
+        world: current.world,
+        preview: companionPreview,
+      } as const;
+    }
+    function clearDinnerProof() {
+      dinnerProof = undefined;
+      setCompanionAnswered(false);
+      setCompanionSaved(false);
+      setCompanionMessage("");
+    }
+    function liveDinnerPair(
+      epoch: number,
+    ): LifeRestaurantCompanionPresence | undefined {
+      if (
+        !active ||
+        walk.readOnly ||
+        trainingLock.current ||
+        diningEpoch !== epoch ||
+        !currentGame?.isLifeRestaurantCompanionSeated()
+      )
+        return;
+      return {
+        npcId: "sun",
+        playerSeatId: "restaurant-seat-1",
+        companionSeatId: "life-restaurant-companion-seat",
+        sceneEpoch: epoch,
+        paired: true,
+      };
+    }
+    function currentDinnerEvidence() {
+      const scope = dinnerScope();
+      const evidence = loadMarketAppointment(
+        { destination: "china", world: "market", role: "logistics" },
+        storage,
+      );
+      const invitation = readRestaurantInvitation(scope, storage);
+      return {
+        scope,
+        evidence,
+        invitation:
+          invitation.state === "arrival" ? invitation.record : undefined,
+      };
+    }
+    async function rememberDinner() {
+      const epoch = diningEpoch,
+        proof = dinnerProof;
+      const scope = dinnerScope();
+      if (savingMemory || proof?.stage !== "answered" || !liveDinnerPair(epoch))
+        return;
+      savingMemory = true;
+      setCompanionSaving(true);
+      setCompanionMessage("");
+      const result = await writeRestaurantCompanionMemory(
+        scope,
+        proof,
+        storage,
+        navigator.locks,
+        () => liveDinnerPair(epoch),
+      );
+      savingMemory = false;
+      if (!active) return;
+      setCompanionSaving(false);
+      if (diningEpoch !== epoch) return;
+      const saved = result.state === "saved" || result.state === "unchanged";
+      setCompanionSaved(saved);
+      setCompanionMessage(
+        saved
+          ? "Bạn đã ghi nhớ bữa ăn cùng Tôn Mỹ."
+          : "Chưa ghi nhớ được. Bạn hãy kiểm tra lời hẹn, bàn ngồi và biên lai Life.",
+      );
+    }
     function companionDue() {
       return (
         companionPreview &&
@@ -1278,18 +1371,50 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       if (!active) return;
       const here = currentGame?.refreshLifeRestaurantCompanion() ?? false;
       setCompanionHere(here);
-      if (!here) setCompanionTalk("closed");
+      if (!here) {
+        setCompanionTalk("closed");
+        clearDinnerProof();
+      }
     };
     companionAction.current = (next) => {
-      if (
-        active &&
-        (next === "closed" ||
-          (!walk.readOnly && currentGame?.canTalkToLifeRestaurantCompanion()))
-      )
+      if (!active) return;
+      if (next === "remember") {
+        void rememberDinner();
+        return;
+      }
+      if (next === "closed") {
         setCompanionTalk(next);
+        return;
+      }
+      if (walk.readOnly || !currentGame?.canTalkToLifeRestaurantCompanion())
+        return;
+      const { scope, evidence, invitation } = currentDinnerEvidence();
+      const pair = liveDinnerPair(diningEpoch);
+      if (next === "greet" && dinnerProof?.stage !== "answered")
+        dinnerProof = showLifeRestaurantCompanionDialogue(
+          scope,
+          evidence,
+          invitation,
+          diningVisit,
+          pair,
+        );
+      else if (next === "dish" && dinnerProof?.stage === "shown") {
+        dinnerProof = answerLifeRestaurantCompanionDialogue(
+          scope,
+          evidence,
+          invitation,
+          diningVisit,
+          pair,
+          dinnerProof,
+          companionDinnerDialogue.answerId,
+        );
+        setCompanionAnswered(dinnerProof?.stage === "answered");
+      }
+      setCompanionTalk(next);
     };
     function seated(seat?: PilotSeatId) {
       setCompanionTalk("closed");
+      clearDinnerProof();
       diningEpoch++;
       diningSeat = seat;
       diningVisit = undefined;
@@ -1345,7 +1470,13 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       diningPending = false;
       const balance = loadLifeWallet(lifeRestaurantDiningScope, storage);
       if (result.state === "saved") {
+        if (diningVisit && diningVisit.meal.id !== result.visit.meal.id)
+          clearDinnerProof();
         diningVisit = result.visit;
+        const memory = companionPreview
+          ? readRestaurantCompanionMemory(dinnerScope(), storage)
+          : undefined;
+        setCompanionSaved(memory?.paid.meal.id === result.visit.meal.id);
         const meal = diningVisit.meal;
         if (intent.kind === "act" && intent.action.type === "eat")
           currentGame?.pilotEat();
@@ -3834,6 +3965,24 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                       </button>
                     </section>
                   ))}
+                {companionHere &&
+                  dining.seatId === "restaurant-seat-1" &&
+                  dining.visit.meal.phase === "paid" &&
+                  companionAnswered &&
+                  !companionSaved && (
+                    <button
+                      type="button"
+                      disabled={companionSaving}
+                      onClick={() => companionAction.current?.("remember")}
+                    >
+                      Ghi nhớ bữa ăn cùng Tôn Mỹ
+                    </button>
+                  )}
+                {companionSaved ? (
+                  <p role="status">Bạn đã ghi nhớ bữa ăn cùng Tôn Mỹ.</p>
+                ) : (
+                  companionMessage && <p role="alert">{companionMessage}</p>
+                )}
               </RestaurantMealDock>
             ) : (
               <div

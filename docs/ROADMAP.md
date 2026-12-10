@@ -219,12 +219,12 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J05-B01: bữa solo ở nhà hàng thật; ví Life trả một lần; tải lại vẫn có biên lai, ví Travel và v7 không đổi.
     - [x] J05-B01A: trạng thái khách solo, ghi khoản thanh toán Life một lần và phục hồi hóa đơn đang ghi dở. [Hồ sơ](phases/j05/SOLO_DINING_SETTLEMENT.md).
     - [x] J05-B01B: nối tương tác ghế thật, món ăn, bảng thao tác gọn và xác minh liền mạch trên trình duyệt. [Hồ sơ](phases/j05/SOLO_DINING_BROWSER.md).
-  - [ ] J05-B02: hẹn bạn nếu đồng ý; ngồi cùng, trò chuyện và ghi nhận kết quả thật.
+  - [x] J05-B02: hẹn bạn nếu đồng ý; ngồi cùng, trò chuyện và ghi nhận kết quả thật.
     - [x] J05-B02A: lời mời sau cuộc gặp I08 thật; nhận, từ chối hoặc hủy ngay tại chợ. [Hồ sơ](phases/j05/DINNER_INVITATION.md).
     - [x] J05-B02B: đón bạn cạnh ghế đối diện bàn 1 đúng giờ và trò chuyện trong cảnh. [Hồ sơ](phases/j05/DINNER_COMPANION.md).
-    - [ ] J05-B02C: ngồi cùng bạn và ghi nhận bữa ăn dựa trên hành động và biên lai đã xác minh.
+    - [x] J05-B02C: ngồi cùng bạn và ghi nhận bữa ăn dựa trên hành động và biên lai đã xác minh.
       - [x] J05-B02C1: kiểm chứng đủ điều kiện và lưu ký ức đúng một lần, không tính thêm. [Hồ sơ](phases/j05/DINNER_MEMORY_PROOF.md).
-      - [ ] J05-B02C2: nối tư thế ngồi, hội thoại, biên lai và câu chào ở chợ; kiểm chứng cả lượt chơi.
+      - [x] J05-B02C2: nối tư thế ngồi, hội thoại, biên lai và câu chào ở chợ; [kiểm chứng cả lượt chơi](phases/j05/SHARED_DINNER_JOURNEY.md).
   - [ ] J05-B03/B04: café và địa điểm buổi tối có lựa chọn không cồn; dùng lại cơ chế đã kiểm chứng.
 - [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.
 - [ ] J07: điện thoại trong game, tin nhắn, lời mời, lịch và ghi chú học tập.

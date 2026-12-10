@@ -583,6 +583,7 @@ type SceneWithHooks = Phaser.Scene & {
   pilotStand: () => void;
   refreshLifeRestaurantCompanion: () => boolean;
   canTalkToLifeRestaurantCompanion: () => boolean;
+  isLifeRestaurantCompanionSeated: () => boolean;
   getLifeRestaurantSeat: () =>
     | {
         seatId: PilotSeatId;
@@ -2448,16 +2449,55 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (next) this.interact(next);
     }
 
+    private readonly lifeDinnerSeatTexture = "life-dinner-sun-seated-v1";
+    private shiftLifeDinnerPose(seated: boolean) {
+      const figure = this.lifeDinnerCompanion;
+      if (!figure?.actor.active || figure.seated === seated) return;
+      if (seated && !this.textures.exists(this.lifeDinnerSeatTexture)) return;
+      const vendor = marketFloorRaster.sun;
+      const at = this.project(
+        seated
+          ? lifeRestaurantCompanionSeat.point
+          : lifeRestaurantCompanionSeat.approach,
+      );
+      const height = seated ? 73 : vendor.height;
+      figure.actor
+        .setTexture(seated ? this.lifeDinnerSeatTexture : vendor.texture)
+        .setOrigin(0.5, seated ? 0.985 : vendor.origin[1])
+        .setPosition(at.x, at.y + (seated ? 3 : 0))
+        .setDepth(at.y + 0.13);
+      figure.actor.setScale(height / figure.actor.frame.realHeight);
+      figure.name.setPosition(at.x, at.y - height - 4);
+      figure.shadow?.setPosition(at.x + 3, at.y + 1).setVisible(!seated);
+      figure.seated = seated;
+      this.game.canvas.dataset.lifeDinnerCompanionPose = seated
+        ? "seated"
+        : "standing";
+    }
+
+    isLifeRestaurantCompanionSeated() {
+      return (
+        this.lifeDinnerCompanion?.seated === true &&
+        this.lifeDinnerCompanion.actor.texture.key ===
+          this.lifeDinnerSeatTexture &&
+        this.canTalkToLifeRestaurantCompanion()
+      );
+    }
+
     private lifeDinnerCompanion?: {
       actor: Phaser.GameObjects.Image;
       shadow?: Phaser.GameObjects.Image;
       name: Phaser.GameObjects.Text;
+      seated: boolean;
     };
     private clearLifeDinnerCompanion() {
-      for (const item of Object.values(this.lifeDinnerCompanion ?? {}))
-        item?.destroy();
+      const figure = this.lifeDinnerCompanion;
+      figure?.actor.destroy();
+      figure?.shadow?.destroy();
+      figure?.name.destroy();
       this.lifeDinnerCompanion = undefined;
       delete this.game.canvas.dataset.lifeDinnerCompanion;
+      delete this.game.canvas.dataset.lifeDinnerCompanionPose;
     }
 
     refreshLifeRestaurantCompanion() {
@@ -2499,7 +2539,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         })
         .setOrigin(0.5, 1)
         .setDepth(3090);
-      this.lifeDinnerCompanion = { actor, shadow, name };
+      this.lifeDinnerCompanion = { actor, shadow, name, seated: false };
+      this.game.canvas.dataset.lifeDinnerCompanionPose = "standing";
       this.game.canvas.dataset.lifeDinnerCompanion = "sun";
       return true;
     }
@@ -2545,6 +2586,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       sprite?.setPosition(chair.x, chair.y);
       this.pilotPlate();
       this.sitting = undefined;
+      this.shiftLifeDinnerPose(false);
       this.eatingMs = 0;
       this.playerShadow?.setVisible(true);
       this.player.setFlipX(false);
@@ -2626,6 +2668,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const t = quiet
         ? 1
         : Math.min(1, (seat.elapsed += Math.min(delta, 50)) / seatTransitionMs);
+      if (t >= 1 && seat.id === lifeRestaurantCompanionSeat.playerSeatId)
+        this.shiftLifeDinnerPose(true);
       const pull = Math.sin(t * Math.PI) * 5;
       this.seatViews
         .get(seat.id)
@@ -2957,6 +3001,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           marketFloorRaster.sun.url,
         );
       }
+      if (
+        hooks.isLifeRestaurantCompanionDue &&
+        !this.textures.exists(this.lifeDinnerSeatTexture)
+      )
+        this.load.image(
+          this.lifeDinnerSeatTexture,
+          "/art/chibi/life-dinner-sun-seated-v1.webp",
+        );
       if (polish && sideWalkPilot(search))
         for (const atlas of [
           ...Object.values(chibiSideAtlases),
@@ -6093,6 +6145,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     getLifeRestaurantSeat: () => scene?.getLifeRestaurantSeat(),
     refreshLifeRestaurantCompanion: () =>
       scene?.refreshLifeRestaurantCompanion() ?? false,
+    isLifeRestaurantCompanionSeated: () =>
+      scene?.isLifeRestaurantCompanionSeated() ?? false,
     canTalkToLifeRestaurantCompanion: () =>
       scene?.canTalkToLifeRestaurantCompanion() ?? false,
     pilotEat: () => scene?.pilotEat(),
