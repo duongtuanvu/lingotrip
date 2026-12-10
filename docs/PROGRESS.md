@@ -69,3 +69,5 @@
 - D03 [ga metro thử độc lập](../tools/visual-lab/METRO_EVIDENCE.md): 2 Node, 3 Chromium desktop/375/320, typecheck/build. Đi tới máy vé, vòng cổng đóng, không bước xuống ray; không bán vé/đón tàu. Bản #229 trước đó đã qua thêm 6 WebKit Linux Annex/sofa desktop và 375px mô phỏng; đây không phải Safari trên máy thật.
 
 - E1 [NPC đi bộ trên phố](../tools/visual-lab/STREET_STROLLER_EVIDENCE.md): mẫu nữ nguyên gốc, hai góc thật, nhường người chơi và giảm chuyển động. 5 Node và 6 Chromium trên bản ghép ga; staging 14 ca scoped. Không thêm lịch NPC hoặc giao thông.
+
+- E1 kiểm tra bàn phím và kích thước hẹp phát hiện viền focus khung sáng 1,27:1; đã sửa thành 7,58:1, không đổi viền HUD tối. 3 Chromium desktop/320/375 giả lập đạt, không suy ra VoiceOver hay nghiệm thu truy cập đầy đủ.
