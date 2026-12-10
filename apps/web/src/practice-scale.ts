@@ -5,14 +5,19 @@ import type { Point } from "../../../packages/core/world.ts";
 export function drawPracticeScale(
   scene: Phaser.Scene,
   at: Point,
-  step: 1 | 2,
+  grams: number,
+  quantity: number,
 ): Phaser.GameObjects.Container {
   const art = scene.add.graphics();
-  if (step === 2) {
-    for (const [x, y] of [
+  if (grams > 0) {
+    const tray = [
       [-4, -22],
       [3, -19],
-    ] as const) {
+      [3, -25],
+      [-4, -16],
+      [9, -22],
+    ] as const;
+    for (const [x, y] of tray.slice(0, quantity)) {
       art.fillStyle(0x502b28, 0.36).fillEllipse(x, y + 2, 7, 3);
       art.fillStyle(0xc54d30, 1).fillEllipse(x, y, 6, 7);
       art.fillStyle(0xe87850, 1).fillEllipse(x - 1, y - 1, 3, 3);
@@ -20,7 +25,7 @@ export function drawPracticeScale(
     }
   }
   const metric = scene.add
-    .text(16, -26, step === 1 ? "0 g" : "420 g", {
+    .text(16, -26, `${grams} g`, {
       color: "#fff8db",
       backgroundColor: "#23483b",
       fontFamily: "system-ui, sans-serif",
