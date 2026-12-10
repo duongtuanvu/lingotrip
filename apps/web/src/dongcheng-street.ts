@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
 import { layerProject } from "./layered-market.ts";
+import { dongchengCartoonAssets } from "./dongcheng-cartoon-assets.ts";
 import { spatialNavigation } from "./market-navigation.ts";
 import {
   createFurnitureRenderer,
@@ -179,7 +180,7 @@ const assets: Readonly<Record<string, FurnitureAsset>> = {
   "temperature-kiosk": helpKiosk,
 };
 
-export const dongchengFurniture = createFurnitureRenderer(
+const standardFurniture = createFurnitureRenderer(
   "dongcheng-v1-",
   assets,
   0x3b4d57,
@@ -187,6 +188,38 @@ export const dongchengFurniture = createFurnitureRenderer(
 export const usesLayeredDongcheng = (id: string, search: string) =>
   id === "dongcheng" &&
   new URLSearchParams(search).get("dongcheng") !== "legacy";
+
+export function usesDongchengCartoon(id: string, search: string) {
+  if (!usesLayeredDongcheng(id, search)) return false;
+  const params = new URLSearchParams(search);
+  const local = params.get("dongchengArt");
+  return (
+    local === "cartoon" ||
+    (local !== "original" && params.get("visual-style") === "cartoon")
+  );
+}
+
+const cartoonFurniture = createFurnitureRenderer(
+  "dongcheng-cartoon-v1-",
+  dongchengCartoonAssets,
+  0x526461,
+);
+const cartoonScenes = new WeakSet<Phaser.Scene>();
+
+export const dongchengFurniture: typeof standardFurniture = {
+  size: standardFurniture.size,
+  image: (scene, id, at, lift) =>
+    (cartoonScenes.has(scene)
+      ? cartoonFurniture.image(scene, id, at, lift)
+      : undefined) ?? standardFurniture.image(scene, id, at, lift),
+  contact: (scene, id, at) => {
+    if (cartoonScenes.has(scene) && cartoonFurniture.size(id)) {
+      cartoonFurniture.contact(scene, id, at);
+    } else {
+      standardFurniture.contact(scene, id, at);
+    }
+  },
+};
 
 const positions: Record<string, Point> = {
   tower: { x: 3.0, y: 1.5 },
@@ -265,7 +298,22 @@ export function dongchengStreet(base: World): World {
   return { ...world, navigation: { ...navigation, approaches } };
 }
 
-export function paintDongchengStreet(scene: Phaser.Scene, world: World) {
+export function paintDongchengStreet(
+  scene: Phaser.Scene,
+  world: World,
+  search = globalThis.location?.search ?? "",
+) {
+  const cartoon = usesDongchengCartoon(world.id, search);
+  if (cartoon) {
+    cartoonScenes.add(scene);
+    scene.game.canvas.dataset.dongchengArt = "cartoon";
+    scene.events.once("shutdown", () => {
+      cartoonScenes.delete(scene);
+      delete scene.game.canvas.dataset.dongchengArt;
+    });
+  } else {
+    cartoonScenes.delete(scene);
+  }
   const ground = scene.add.graphics().setDepth(-24);
   const patch = (x: number, y: number, w: number, h: number, color: number) => {
     ground.fillStyle(color, 1).fillPoints(
@@ -278,9 +326,9 @@ export function paintDongchengStreet(scene: Phaser.Scene, world: World) {
       true,
     );
   };
-  patch(0, 0, world.width, world.height, 0x9caeaa);
-  patch(0.68, 0.5, 15.6, 3.55, 0x9dadb2);
-  patch(0, 6.48, world.width, 2.0, 0x505d68);
+  patch(0, 0, world.width, world.height, cartoon ? 0xabc2b9 : 0x9caeaa);
+  patch(0.68, 0.5, 15.6, 3.55, cartoon ? 0xc6d8ca : 0x9dadb2);
+  patch(0, 6.48, world.width, 2.0, cartoon ? 0x52677b : 0x505d68);
   for (const walk of [...sidewalk, ...frontagePaths]) {
     for (let x = walk.left, i = 0; x < walk.right; x += 0.72, i++)
       for (let y = walk.top, j = 0; y < walk.bottom; y += 0.54, j++)
@@ -289,17 +337,30 @@ export function paintDongchengStreet(scene: Phaser.Scene, world: World) {
           y,
           Math.min(0.705, walk.right - x),
           Math.min(0.527, walk.bottom - y),
-          (i + j) % 2 ? 0xc3cfd1 : 0xd0d9d9,
+          cartoon
+            ? [0xf6edda, 0xefe2cb, 0xf4e7d1, 0xf1e7d5][((i * 7) ^ (j * 11)) & 3]
+            : (i + j) % 2
+              ? 0xc3cfd1
+              : 0xd0d9d9,
         );
   }
-  for (const y of [6.52, 8.37]) patch(0.68, y, 15.57, 0.055, 0x94a8b3);
+  for (const y of [6.52, 8.37])
+    patch(0.68, y, 15.57, 0.055, cartoon ? 0xc5c5ae : 0x94a8b3);
   for (let x = 0.8; x < 16; x += 1.23)
     if (x < 6.9 || x > 9.5) patch(x, 7.44, 0.55, 0.05, 0xbcc8ce);
   for (let y = 6.58; y < 8.36; y += 0.32) patch(7.9, y, 1.6, 0.17, 0xf8f2dc);
   for (const y of [6.2, 8.49]) patch(7.9, y, 1.6, 0.25, 0xd9b762);
   for (const x of [2.1, 5.8, 10.7, 14.44])
     patch(x - 0.52, 3.8, 1.04, 0.62, 0x9faeb4);
-  patch(12.9, 11.1, 2.2, 1.49, 0xb2c6a7);
+  patch(12.9, 11.1, 2.2, 1.49, cartoon ? 0xb1cfa6 : 0xb2c6a7);
+  if (cartoon) {
+    for (const y of [6.27, 8.55]) {
+      for (let x = 8.02; x < 9.4; x += 0.19) {
+        patch(x, y, 0.06, 0.045, 0xb68b43);
+        patch(x, y + 0.1, 0.06, 0.045, 0xb68b43);
+      }
+    }
+  }
 }
 
 const returnDoors: Readonly<Record<string, readonly [string, string]>> = {
