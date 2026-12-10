@@ -53,7 +53,10 @@ const kiosk: FurnitureAsset = {
     slab(0.046, 0.051, 0.628, 0.617, 41, 5.3, red),
     slab(0.11, 0.697, 0.5, 0.032, 25, 14, ink),
     slab(0.145, 0.726, 0.429, 0.018, 26.8, 10.4, glass),
-    slab(0.185, 0.741, 0.158, 0.009, 31.8, 2.1, cream),
+    // Two on-screen choices and a low tray read separately at mobile zoom.
+    slab(0.183, 0.741, 0.343, 0.009, 32, 2.8, cream),
+    slab(0.183, 0.741, 0.291, 0.009, 28.5, 2.2, yellow),
+    slab(0.484, 0.743, 0.042, 0.008, 28.5, 2.2, cream),
     slab(0.382, 0.715, 0.158, 0.026, 16, 5.4, yellow),
     slab(0.117, 0.716, 0.21, 0.028, 16, 2.5, cream),
     slab(0.211, 0.717, 0.217, 0.032, 8.6, 4.4, ink),

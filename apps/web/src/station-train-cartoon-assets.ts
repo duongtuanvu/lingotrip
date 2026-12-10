@@ -32,8 +32,13 @@ export const stationTrainCartoonAssets = Object.freeze({
       slab(0.147, 0.093, 0.12, 0.09, 3, 29, steel),
       slab(0.012, 0.159, 0.396, 0.1, 27, 14, dark),
       slab(0.05, 0.252, 0.324, 0.024, 29, 10, teal),
-      slab(0.111, 0.274, 0.192, 0.009, 34, 1.6, cream),
-      slab(0.251, 0.274, 0.05, 0.009, 32.3, 5.1, cream),
+      // Two connected lines and cream station dots read as a route diagram.
+      slab(0.078, 0.274, 0.269, 0.009, 35, 1.7, cream),
+      slab(0.213, 0.275, 0.027, 0.009, 30.2, 6.5, amber),
+      slab(0.215, 0.276, 0.108, 0.009, 30.2, 1.5, amber),
+      ...[0.087, 0.213, 0.315].map((x) =>
+        slab(x, 0.283, 0.027, 0.008, 34.35, 3, pearl),
+      ),
     ],
   },
   "station-train-gate": {

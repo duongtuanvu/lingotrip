@@ -56,6 +56,23 @@ export const marketStreetEdge: readonly Entity[] = [
   ),
 ];
 
+/** The Cartoon north frontage sits on one projected line. Two shop shutters
+ * replace, rather than overlap, full wall bays. Legacy decoration is unchanged. */
+export const marketCartoonNorthEdge: readonly Entity[] = Array.from(
+  { length: 8 },
+  (_, index): Entity => ({
+    id:
+      index === 2
+        ? "market-north-front-west"
+        : index === 5
+          ? "market-north-front-east"
+          : `market-north-wall-${index + 1}`,
+    kind: index === 2 || index === 5 ? "building" : "fence",
+    x: 2.12 + index * 2.52,
+    y: 1.92,
+  }),
+);
+
 export const marketStreetFurnishings: readonly Entity[] = [
   { id: "market-west-planter-north", kind: "fence", x: 0.43, y: 4.9 },
   { id: "market-east-planter", kind: "fence", x: 21.55, y: 12.3 },
@@ -115,9 +132,28 @@ export function marketFloorSurface(at: Point) {
   return inside(at, playable) ? "stall" : "neighborhood";
 }
 
-export function designMarketFloor(base: World): World {
+export function designMarketFloor(
+  base: World,
+  query = globalThis.location?.search ?? "",
+): World {
   if (base.id !== "market") return base;
   const { width, height, entry } = marketFloor;
+  const cartoon = new URLSearchParams(query).get("visual-style") === "cartoon";
+  const edge = cartoon ? marketCartoonNorthEdge : marketStreetEdge;
+  const sceneFootprints: Record<string, { halfX: number; halfY: number }> = {
+    ...footprints,
+  };
+  if (cartoon) {
+    delete sceneFootprints["market-north-wall-3"];
+    delete sceneFootprints["market-north-wall-6"];
+    delete sceneFootprints["market-street-bike"];
+    for (const { id } of edge) {
+      sceneFootprints[id] = { halfX: 1.26, halfY: 0.16 };
+    }
+  }
+  const dressing = cartoon
+    ? marketStreetFurnishings.filter(({ id }) => id !== "market-street-bike")
+    : marketStreetFurnishings;
   return spatialNavigation(
     {
       ...base,
@@ -138,12 +174,12 @@ export function designMarketFloor(base: World): World {
           ...placements[e.id as keyof typeof placements],
         })),
         ...serviceFixtures.map((e) => ({ ...e })),
-        ...marketStreetEdge.map((e) => ({ ...e })),
-        ...marketStreetFurnishings.map((e) => ({ ...e })),
+        ...edge.map((e) => ({ ...e })),
+        ...dressing.map((e) => ({ ...e })),
       ],
     },
     [playable],
-    footprints,
+    sceneFootprints,
   );
 }
 

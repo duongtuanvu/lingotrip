@@ -234,11 +234,20 @@ const cartoonTree: FurnitureAsset = {
 const cartoonBench: FurnitureAsset = {
   ...bench,
   parts: [
-    slab(0.09, 0.12, 0.12, 0.37, 0, 15, deepJade),
-    slab(1.13, 0.12, 0.12, 0.37, 0, 15, deepJade),
-    ...[0.22, 0.34, 0.46].map((y) => slab(0.01, y, 1.3, 0.1, 15, 3, timber)),
-    ...[19, 24].map((z) => slab(0.08, 0.06, 1.16, 0.06, z, 3.2, timber)),
-    ...[0.1, 1.13].map((x) => slab(x, 0.07, 0.08, 0.075, 13, 14, deepJade)),
+    // Leg feet and separate timber slats stay inside the original footprint.
+    ...[0.1, 1.12].flatMap((x) => [
+      slab(x, 0.14, 0.13, 0.34, 0, 3, deepJade),
+      slab(x + 0.025, 0.18, 0.08, 0.08, 3, 12, deepJade),
+      slab(x + 0.025, 0.4, 0.08, 0.08, 3, 12, deepJade),
+      slab(x + 0.024, 0.08, 0.08, 0.08, 15, 15, deepJade),
+      slab(x + 0.024, 0.39, 0.08, 0.08, 15, 6, deepJade),
+      slab(x + 0.005, 0.14, 0.116, 0.32, 21, 2, deepJade),
+    ]),
+    ...[0.19, 0.31, 0.43].map((y) => slab(0.01, y, 1.3, 0.1, 15, 2.5, timber)),
+    ...[19, 24.2, 29.4].map((z) =>
+      slab(0.08, 0.055, 1.16, 0.075, z, 3.3, timber),
+    ),
+    ...[0.156, 1.174].map((x) => slab(x, 0.129, 0.024, 0.008, 26, 1.1, trim)),
   ],
 };
 const cartoonShelter: FurnitureAsset = {

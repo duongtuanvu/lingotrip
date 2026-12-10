@@ -1,3 +1,13 @@
+import { londonCafeInterior } from "./london-cafe-interior.ts";
+import { londonTubePlatform } from "./london-tube-platform.ts";
+import { tutorialStation } from "./tutorial-station.ts";
+import {
+  physicalSeatPreview,
+  physicalSeatTarget,
+  physicalSeatTexture,
+} from "./physical-seat.ts";
+import { MapActionPreview } from "./MapActionPreview.tsx";
+import { previewActionAt } from "./map-actions.ts";
 import { restaurantMealOverlay } from "./restaurant-meal-overlay.ts";
 import { RestaurantMealDock } from "./RestaurantMealDock.tsx";
 import { RestaurantGreetingDock } from "./RestaurantGreetingDock.tsx";
@@ -407,6 +417,8 @@ function App({
     running: false,
   });
   const [pilotSeat, setPilotSeat] = useState<PilotSeatId>();
+  const [physicalSeat, setPhysicalSeat] = useState<Entity>();
+  const [practiceLamp, setPracticeLamp] = useState(false);
   const [pilotMeal, setPilotMeal] = useState<RestaurantMeal>();
   const pilotMealRef = useRef<RestaurantMeal>(undefined);
   const [mealStorageFailed, setMealStorageFailed] = useState(false);
@@ -658,6 +670,8 @@ function App({
             );
             world.dataset.mealAnchor = "ready";
           },
+          physicalSeat: setPhysicalSeat,
+          practiceLamp: setPracticeLamp,
           pilotSeat: (seat) => {
             if (!seat && stage.current) {
               delete stage.current.dataset.mealAnchor;
@@ -813,6 +827,26 @@ function App({
   }, [notice]);
   const w = worldById.get(profile.world)!;
   const layoutQuery = window.location.search;
+  const worldObjects = useMemo(() => {
+    const authored = w.entities;
+    if (!physicalSeatPreview(layoutQuery)) return authored;
+    const extra =
+      w.id === "london-cafe"
+        ? londonCafeInterior(w).entities
+        : w.id === "london-tube"
+          ? londonTubePlatform(w).entities
+          : w.id === "station"
+            ? tutorialStation(w).entities
+            : [];
+    return authored.concat(
+      extra.filter(
+        (e) =>
+          physicalSeatTarget(w.id, e.id, layoutQuery) &&
+          !authored.some((base) => base.id === e.id),
+      ),
+    );
+  }, [w, layoutQuery]);
+
   useEffect(() => {
     const phase = pilotMeal?.phase;
     const plate = !pilotSeat
@@ -1010,6 +1044,18 @@ function App({
     dialog?.id === "floor-directory" &&
     dialog.kind === "object" &&
     hotelPreview(window.location.search);
+  const mapAction =
+    dialog?.kind === "object"
+      ? previewActionAt(w.id, dialog.id, window.location.search)
+      : undefined;
+  const seatAction =
+    dialog?.kind === "object" && physicalSeatTexture(profile.avatar)
+      ? physicalSeatTarget(w.id, dialog.id, window.location.search)
+      : undefined;
+  const lampAction =
+    w.id === "hotel-guest-room" &&
+    dialog?.id === "guest-room-lamp" &&
+    physicalSeatPreview(layoutQuery);
   const pointLearningMessage =
     learning.state === "loading"
       ? "Đang kiểm tra học liệu…"
@@ -1020,9 +1066,10 @@ function App({
             : routeHint
               ? undefined
               : "Bạn đang ngoại tuyến. Hãy kết nối mạng để kiểm tra học liệu tại điểm này."
-          : showHotelFloorSelector
+          : showHotelFloorSelector || mapAction || seatAction
             ? undefined
             : "Điểm này hiện chỉ để khám phá."));
+
   const vendorDock = dialog?.id === "sun" && spatialMarket;
   const conversationCard =
     dialog &&
@@ -1262,6 +1309,17 @@ function App({
               </button>
             </div>
           )}
+        {ready && physicalSeat && !dialog && !panel && (
+          <div
+            className="pilot-life-actions"
+            role="group"
+            aria-label="Chỗ ngồi trong map"
+          >
+            <button type="button" onClick={() => game.current?.standFromSeat()}>
+              Đứng dậy
+            </button>
+          </div>
+        )}
         {ready && pilotSeat && !dialog && !panel && (
           <div className="pilot-meal-overlay">
             {pilotMeal && (
@@ -1563,15 +1621,23 @@ function App({
           <>
             <div className="dialog-top">
               <div className="dialog-hero">
-                <DialogPortrait
-                  key={dialoguePortraitUrl ?? dialog.id}
-                  url={dialoguePortraitUrl}
-                  look={dialog.kind === "npc" ? dialog.look || "npc" : "object"}
-                />
+                {!mapAction && !seatAction && !lampAction && (
+                  <DialogPortrait
+                    key={dialoguePortraitUrl ?? dialog.id}
+                    url={dialoguePortraitUrl}
+                    look={
+                      dialog.kind === "npc" ? dialog.look || "npc" : "object"
+                    }
+                  />
+                )}
                 <div className="dialog-hero-text">
                   <div className="eyebrow">
                     {dialog.role ||
-                      (dialog.kind === "npc" ? "GẶP GỠ" : "KHÁM PHÁ")}
+                      (dialog.kind === "npc"
+                        ? "GẶP GỠ"
+                        : mapAction
+                          ? "THAO TÁC THỬ"
+                          : "KHÁM PHÁ")}
                   </div>
                   <h2 id="panel-title">{dialog.label}</h2>
                 </div>
@@ -1989,6 +2055,55 @@ function App({
               </>
             )}
             <div className="dialog-stack">
+              {lampAction && (
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => {
+                    if (game.current?.togglePracticeLamp()) close();
+                    else setNotice("Hãy tới cạnh đèn để bật công tắc.");
+                  }}
+                >
+                  {practiceLamp ? "Tắt đèn" : "Bật đèn"}
+                </button>
+              )}
+              {seatAction && (
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => {
+                    const id = dialog.id;
+                    close();
+                    requestAnimationFrame(() => {
+                      if (!game.current?.sitAt(id))
+                        setNotice(
+                          "Chưa thể tới chỗ ngồi này từ vị trí hiện tại.",
+                        );
+                    });
+                  }}
+                >
+                  Ngồi xuống
+                </button>
+              )}
+              {mapAction && (
+                <MapActionPreview
+                  key={w.id + ":" + dialog.id}
+                  action={mapAction}
+                  onStepChange={
+                    mapAction.world === "market" &&
+                    mapAction.entity === "market-scale"
+                      ? (step) => game.current?.showPracticeScale(step)
+                      : undefined
+                  }
+                  onViewInScene={
+                    mapAction.world === "market" &&
+                    mapAction.entity === "market-scale"
+                      ? close
+                      : undefined
+                  }
+                />
+              )}
+
               {(activeDialogTab === "all" || activeDialogTab === "talk") && (
                 <>
                   {note && <p className="world-clue">{note}</p>}
@@ -2799,14 +2914,27 @@ function App({
             {panel === "nearby" && (
               <NearbyPanel
                 key={w.id}
-                entities={w.entities.concat(
-                  w.id === "hotel" && hotelPreview(window.location.search)
-                    ? [hotelGuestRoomPortal]
-                    : usesLayeredStation(w.id, window.location.search)
-                      ? [stationTrainBoardPortal]
-                      : [],
-                  runtime?.world === w.id ? runtime.targets : [],
-                )}
+                entities={worldObjects
+                  .map((entity): Entity => {
+                    const seat = physicalSeatTarget(
+                      w.id,
+                      entity.id,
+                      layoutQuery,
+                    );
+                    return seat &&
+                      (!entity.label || entity.id === "waiting-area") &&
+                      physicalSeatTexture(profile.avatar)
+                      ? { ...entity, kind: "object", label: seat.label }
+                      : entity;
+                  })
+                  .concat(
+                    w.id === "hotel" && hotelPreview(window.location.search)
+                      ? [hotelGuestRoomPortal]
+                      : usesLayeredStation(w.id, window.location.search)
+                        ? [stationTrainBoardPortal]
+                        : [],
+                    runtime?.world === w.id ? runtime.targets : [],
+                  )}
                 position={profile.position}
                 worldId={w.id}
                 interactions={profile.interactions}
