@@ -1,3 +1,4 @@
+import { lifeDongchengRainSite as streetRainActor } from "../../../packages/core/life-weather-sites.ts";
 import type { LifeWeather } from "../../../packages/core/life-weather.ts";
 import {
   planNpcPath,
@@ -11,16 +12,7 @@ import {
   type World,
 } from "../../../packages/core/world.ts";
 
-export const streetRainActor = {
-  world: "dongcheng",
-  id: "li",
-  shelter: "bus-stop-sign",
-  waitingPoint: { x: 2.6, y: 5.4 },
-  nearbyPlayer: { x: 2, y: 5.1 },
-  home: { x: 10.7, y: 5.7 },
-  homePlayer: { x: 10.7 + 0.95, y: 5.7 },
-} as const;
-
+export { streetRainActor };
 /** Only replace the authored walker, leaving Lâm and all portals untouched. */
 export function positionStreetRainActor(
   world: World,

@@ -387,4 +387,8 @@ Tự chọn bật, đổi nguồn theo thời tiết, không tải trước và 
 
 ## I09-B03: Lý Văn đi tới nhà chờ khi mưa
 
-NPC hiện có dùng lối đi thật, cầm ô, chờ khi người chơi chắn và quay về khi thời tiết thay đổi. [Hồ sơ](phases/i09/DONGCHENG_RAIN_WALK.md). I09 đạt kỹ thuật trong phạm vi Đông Thành; không phải nghiệm thu production.
+NPC hiện có dùng lối đi thật, cầm ô, chờ khi người chơi chắn và quay về khi thời tiết thay đổi. [Hồ sơ](phases/i09/DONGCHENG_RAIN_WALK.md). I09 đạt kỹ thuật trong phạm vi Đông Thành; không phải nghiệm thu production. [#360](https://github.com/duongtuanvu/lingotrip/pull/360), `3e88a6f`. 15 Node và 14 Chromium desktop/375px mô phỏng đạt.
+
+## I10-B01: Luật sự kiện trả thẻ chỉ đường
+
+Sự kiện tùy chọn có điều kiện trời mưa và NPC đã đến nhà chờ; câu học, tiến trình, khoảng nghỉ, kết thúc và khôi phục được kiểm tra ở core. [Hồ sơ](phases/i10/LIFE_RAIN_ROUTE_CARD_RULES.md). Chưa nối vật thể hoặc màn hình học trong browser.
