@@ -1,3 +1,7 @@
+import {
+  loadRestaurantPilotArt,
+  restaurantPilotProp,
+} from "./restaurant-pilot-art.ts";
 import { sceneLayout } from "./scene-layout.ts";
 import {
   paintTutorialStation,
@@ -604,6 +608,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         for (const cast of marketCastAssets)
           if (!this.textures.exists(cast.key))
             this.load.image(cast.key, cast.url);
+      if (usesRestaurantPremiumPilot(id, search)) loadRestaurantPilotArt(this);
       if (restaurant)
         for (const asset of restaurantPropAssets)
           if (!this.textures.exists(asset.key))
@@ -1182,7 +1187,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   : hotel
                     ? hotelFurnitureImage(this, entity.id, p, fixtureHeight)
                     : restaurant
-                      ? diningFurniture.image(this, entity.id, p, fixtureHeight)
+                      ? ((premiumRestaurant
+                          ? restaurantPilotProp(this, entity.id, p)
+                          : undefined) ??
+                        diningFurniture.image(
+                          this,
+                          entity.id,
+                          p,
+                          fixtureHeight,
+                        ))
                       : station
                         ? stationFurniture.image(this, entity.id, p, 0)
                         : convenience
