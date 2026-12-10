@@ -98,6 +98,11 @@ import {
   type LogisticsSpot,
   type LogisticsProduct,
 } from "../../../packages/core/life-logistics-shift.ts";
+import {
+  loadMarketAppointment,
+  marketAppointmentKey,
+  type MarketMeetingPresence,
+} from "./life-market-appointment-storage.ts";
 import { LifeLogisticsPanel } from "./LifeLogisticsPanel.tsx";
 import {
   inspectLogistics,
@@ -446,6 +451,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   >(undefined);
   const overheardBlocked = useRef(false);
   const ambientUpdate = useRef<(() => void) | undefined>(undefined);
+  const meetingPresence = useRef<
+    (() => MarketMeetingPresence | undefined) | undefined
+  >(undefined);
   const previewClock =
     destination === "china" &&
     new URLSearchParams(window.location.search).get("life-clock") === "preview";
@@ -805,7 +813,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     function syncFromTab(event: StorageEvent) {
       if (
         event.key === null ||
-        event.key === `lingotrip:life:clock:v1:${destination}`
+        event.key === `lingotrip:life:clock:v1:${destination}` ||
+        event.key === marketAppointmentKey ||
+        event.key === `lingotrip:life:wallet:v1:${destination}`
       )
         ambientUpdate.current?.();
       if (
@@ -1190,6 +1200,12 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           toggle: currentGame.toggleOverheard,
         };
         if (previewClock) {
+          meetingPresence.current = () =>
+            active &&
+            current.world === logisticsTargets.world &&
+            c.role === "logistics"
+              ? currentGame?.getMarketMeetingPresence()
+              : undefined;
           ambientUpdate.current = () => {
             const clock = readAmbientClock();
             currentGame?.setLifeLight(
@@ -1208,6 +1224,12 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               route.state === "ready" && route.activity.code === "lunch-break",
             );
             currentGame?.setLifeWorkClock(clock);
+            currentGame?.setMarketMeetingInput(
+              loadMarketAppointment(
+                { destination, world: current.world, role: c.role },
+                storage,
+              ),
+            );
           };
           ambientUpdate.current();
         }
@@ -1220,6 +1242,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       window.removeEventListener("storage", syncFromTab);
       overheardActions.current = undefined;
       ambientUpdate.current = undefined;
+      meetingPresence.current = undefined;
       currentGame?.destroy();
     };
   }, [
@@ -1503,13 +1526,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         <LifeLogisticsPanel
           memoryPreview={previewClock}
           favorNear={() => isAtMarketFavor(logisticsPanel.at)}
+          meetingPresence={() => meetingPresence.current?.()}
+          onMeetingChanged={() => ambientUpdate.current?.()}
           key={logisticsPanel.revision}
           at={logisticsPanel.at}
           scope={{ destination, world: zone, role: c.role }}
           storage={storage}
           close={() => setLogisticsPanel(undefined)}
           onProgress={() => syncParcel(zone)}
-          onWage={() => setWalletRevision((n) => n + 1)}
+          onWage={() => {
+            setWalletRevision((n) => n + 1);
+            ambientUpdate.current?.();
+          }}
           onDestination={
             destinationOffer &&
             (logisticsPanel.at === logisticsDestinationTargets.manager ||
