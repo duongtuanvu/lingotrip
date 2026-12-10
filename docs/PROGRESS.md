@@ -18,8 +18,8 @@
 | F tiếp theo   | MERGED                          | F04–F06 theo checklist Roadmap; #277 hai mẫu Life đã duyệt.                                                                                                                                                                                                                        |
 | G             | MERGED CHECKLIST                | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
 | H             | ENGINEERING_COMPLETE (Bắc Kinh) | Bảy tuyến H22 đã được kiểm thử liền mạch; không phải nghiệm thu production.                                                                                                                                                                                                        |
-| I             | IN_PROGRESS: I02                | I01 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                    |
-| J             | IN_PROGRESS: J09-B04            | J01–J08 đạt kỹ thuật trong bản thử Bắc Kinh; J09 có tiết kiệm tuần và gia hạn thuê, đã [giữ chỗ hoàn tiết kiệm](phases/j09/WALLET_RETURN_RESERVE.md). Còn lương theo kỳ.                                                                                                           |
+| I             | ENGINEERING_COMPLETE            | I01–I12 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                |
+| J             | IN_PROGRESS: J10-B01            | J01–J09 đạt kỹ thuật trong bản thử Bắc Kinh. [Tiền công logistics theo tuần](phases/j09/LOGISTICS_WEEKLY_PAY.md); tiếp theo là nhánh nghề và mục tiêu cuộc đời.                                                                                                                    |
 | K–L           | Future                          | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
 ## Các batch E3 sau v4
@@ -668,3 +668,7 @@ Xem báo giá tại bàn hợp đồng trong 72 giờ cuối, trả trước 35 
 ## J09-B03: Bảo toàn giao dịch hoàn tiết kiệm
 
 Các đường ghi Ví Life cùng giữ một chỗ và đủ dư địa số dư cho mỗi khoản để dành chưa trả. Chỗ dự phòng bữa ăn giữ riêng trong cùng sổ. Save cũ vẫn đọc được và không bị cắt. [Hồ sơ](phases/j09/WALLET_RETURN_RESERVE.md). Tiếp J09-B04 nhận gộp công logistics chưa lĩnh.
+
+## J09-B04: Nhận tiền công logistics theo tuần
+
+Tôn Mỹ cho xem các ngày làm thật đã hoàn tất nhưng chưa lĩnh trong tuần đã kết thúc sớm nhất. Xác nhận ghi một lần sang Ví Life bằng mã cũ của từng ca; vẫn có thể lĩnh từng ngày. Cờ mặc định không đổi. [Kiểm thử và giới hạn](phases/j09/LOGISTICS_WEEKLY_PAY.md). J09 đạt kỹ thuật trong bản thử Bắc Kinh; tiếp tục J10, không triển khai production.

@@ -2,7 +2,9 @@ import type { MarketMeetingPresence } from "./life-market-appointment-storage.ts
 import { LifeMarketAppointment } from "./LifeMarketAppointment.tsx";
 import { LifeMarketFavor } from "./LifeMarketFavor.tsx";
 import { LifeMarketAcquaintance } from "./LifeMarketAcquaintance.tsx";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { LogisticsWeeklyPayQuote } from "../../../packages/core/life-logistics-weekly-pay.ts";
+import type { LifeSunBirthdayPresence } from "./life-sun-birthday.ts";
 import { LifeLogisticsExceptionPanel } from "./LifeLogisticsExceptionPanel.tsx";
 import {
   logisticsTargets,
@@ -14,6 +16,8 @@ import { marketParcelQuestion } from "../../../packages/language/market-parcel-l
 import {
   applyLogistics,
   claimLogisticsWage,
+  claimLogisticsWeeklyPay,
+  inspectLogisticsWeeklyPay,
   inspectLogistics,
   logisticsWageLabel,
   nextLogisticsWage,
@@ -37,6 +41,9 @@ export function LifeLogisticsPanel({
   favorNear,
   meetingPresence,
   onMeetingChanged,
+  weeklyPayPreview = false,
+  payRefreshToken,
+  weeklyPayPresence,
 }: {
   at: LogisticsSpot;
   scope: LogisticsContext;
@@ -49,6 +56,9 @@ export function LifeLogisticsPanel({
   favorNear?: () => boolean;
   meetingPresence?: () => MarketMeetingPresence | undefined;
   onMeetingChanged?: () => void;
+  weeklyPayPreview?: boolean;
+  payRefreshToken?: number;
+  weeklyPayPresence?: () => LifeSunBirthdayPresence | undefined;
 }) {
   const [shift, setShift] = useState(() => inspectLogistics(scope, storage));
   const [notice, setNotice] = useState("");
@@ -60,6 +70,89 @@ export function LifeLogisticsPanel({
     inspectLogisticsCareer(scope, storage),
   );
   const pending = useRef(false);
+  const panel = useRef<HTMLElement>(null);
+  const [payIntent, setPayIntent] = useState<{
+    quote: LogisticsWeeklyPayQuote;
+    sceneEpoch: number;
+  }>();
+  const [, rereadPay] = useState(0);
+  const weeklyScope = { ...scope, preview: weeklyPayPreview };
+  const weekly =
+    weeklyPayPreview && at === logisticsTargets.npc
+      ? inspectLogisticsWeeklyPay(weeklyScope, storage)
+      : undefined;
+  useEffect(() => {
+    if (!weeklyPayPreview) return;
+    const reread = (event: StorageEvent) => {
+      if (
+        event.key === null ||
+        [
+          "lingotrip:life:clock:v1:china",
+          "lingotrip:life:wallet:v1:china",
+          "lingotrip:life:career:logistics:v2:china",
+        ].includes(event.key)
+      )
+        rereadPay((n) => n + 1);
+    };
+    window.addEventListener("storage", reread);
+    return () => window.removeEventListener("storage", reread);
+  }, [weeklyPayPreview, payRefreshToken]);
+
+  function openWeeklyPay() {
+    if (pending.current || weekly?.state !== "ready") return;
+    const live = weeklyPayPresence?.();
+    if (!live || live.navigating || !live.target.settled) {
+      setNotice("Bạn hãy đứng gần Tôn Mỹ rồi mở bảng công theo tuần.");
+      return;
+    }
+    setNotice("");
+    setPayIntent({ quote: weekly.quote, sceneEpoch: live.sceneEpoch });
+  }
+  async function confirmWeeklyPay() {
+    const intent = payIntent;
+    if (
+      !intent ||
+      pending.current ||
+      !weeklyPayPreview ||
+      at !== logisticsTargets.npc ||
+      !panel.current?.isConnected ||
+      document.hidden
+    )
+      return;
+    pending.current = true;
+    setBusy(true);
+    try {
+      const result = await claimLogisticsWeeklyPay(
+        weeklyScope,
+        {
+          ...intent,
+          getPresence: () =>
+            panel.current?.isConnected && !document.hidden
+              ? weeklyPayPresence?.()
+              : undefined,
+        },
+        storage,
+        navigator.locks,
+      );
+      if (!panel.current?.isConnected) return;
+      setPayIntent(undefined);
+      setWageDay(nextLogisticsWage(scope, storage));
+      rereadPay((n) => n + 1);
+      if (result.state === "saved") {
+        onWage();
+        setCareer(inspectLogisticsCareer(scope, storage));
+        setNotice(
+          `Ví Life đã ghi nhận ${intent.quote.amountFen / 100} CNY tiền công theo tuần.`,
+        );
+      } else
+        setNotice(
+          "Chưa ghi tiền công theo tuần. Bạn hãy kiểm tra lại các ca chưa lĩnh rồi xác nhận lại.",
+        );
+    } finally {
+      pending.current = false;
+      if (panel.current?.isConnected) setBusy(false);
+    }
+  }
   const sugar = shift.state === "open" && shift.product === "sugar";
   const item = sugar ? "đường trắng" : "muối";
   const phase = shift.state === "open" ? shift.phase : undefined;
@@ -343,6 +436,7 @@ export function LifeLogisticsPanel({
     <section
       className="life-walk-clock life-hotel-note"
       aria-label="Thực hành logistics ở chợ"
+      ref={panel}
     >
       {memoryPreview && at === logisticsTargets.npc && (
         <LifeMarketAcquaintance scope={scope} storage={storage} />
@@ -389,6 +483,44 @@ export function LifeLogisticsPanel({
           Nhận {logisticsWageLabel} tiền công ca ngày {wageDay}
         </button>
       )}
+      {weeklyPayPreview &&
+        at === logisticsTargets.npc &&
+        (weekly?.state === "ready" || payIntent) && (
+          <section aria-label="Tiền công theo tuần">
+            {!payIntent ? (
+              <button type="button" disabled={busy} onClick={openWeeklyPay}>
+                Nhận công theo tuần
+              </button>
+            ) : (
+              <>
+                <p>
+                  Tuần {payIntent.quote.week} đã kết thúc. Các ca sau đã làm
+                  nhưng chưa lĩnh tiền công.
+                </p>
+                <ul>
+                  {payIntent.quote.days.map((day) => (
+                    <li key={day}>Ca ngày {day}: 6 CNY</li>
+                  ))}
+                </ul>
+                <p>Tổng tiền công: {payIntent.quote.amountFen / 100} CNY.</p>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void confirmWeeklyPay()}
+                >
+                  Xác nhận nhận công
+                </button>{" "}
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setPayIntent(undefined)}
+                >
+                  Hủy
+                </button>
+              </>
+            )}
+          </section>
+        )}
       {careerTask()}
       {career === "appointed" && (
         <LifeLogisticsExceptionPanel

@@ -55,6 +55,11 @@ import {
   type InventoryState,
 } from "../../../packages/core/inventory.ts";
 import type { LifeDestination } from "../../../packages/core/life-character.ts";
+import type { LogisticsContext } from "../../../packages/core/life-logistics-shift.ts";
+import {
+  applyLogisticsWeeklyPay,
+  type LogisticsWeeklyPayQuote,
+} from "../../../packages/core/life-logistics-weekly-pay.ts";
 import {
   postLifeWalletEntry,
   type LifeWalletEntry,
@@ -229,6 +234,18 @@ function saved(inventory: InventoryState): LifeWalletRead {
   return { state: "saved", inventory, revision: inventory.applied.length };
 }
 
+export function emptyLifeWallet(): InventoryState {
+  return {
+    version: 1,
+    journey: "beijing",
+    fen: 0,
+    openingFen: 0,
+    wallet: [],
+    lines: [],
+    applied: [],
+  };
+}
+
 function read(key: string, storage: StorageIO): LifeWalletRead {
   let raw: string | null;
   try {
@@ -300,15 +317,7 @@ export async function writeLifeWallet(
       let inventory: InventoryState;
       if (command.kind === "initialize") {
         if (current.state !== "empty") return { state: "changed" };
-        inventory = {
-          version: 1,
-          journey: "beijing",
-          fen: 0,
-          openingFen: 0,
-          wallet: [],
-          lines: [],
-          applied: [],
-        };
+        inventory = emptyLifeWallet();
       } else if (command.kind === "rent-apartment") {
         if (current.state !== "saved") return { state: "changed" };
         const result = confirmApartmentLease(
@@ -414,6 +423,48 @@ export async function writeLifeWallet(
         inventory = next.state;
       } else return { state: "invalid" };
       return persistLifeWallet(key, storage, inventory);
+    });
+  } catch {
+    return { state: "unavailable" };
+  }
+}
+
+/** The logistics caller owns clock and H04 locks before entering this wallet lock. */
+export async function writeLifeLogisticsWeeklyPay(
+  scope: LogisticsContext,
+  quote: LogisticsWeeklyPayQuote,
+  readLive: () =>
+    | Readonly<{ clock: LifeClock; earnedDays: readonly number[] }>
+    | undefined,
+  storage: StorageIO,
+  locks: Locks,
+): Promise<LifeWalletWrite> {
+  if (
+    scope.destination !== "china" ||
+    scope.world !== "market" ||
+    scope.role !== "logistics"
+  )
+    return { state: "invalid" };
+  const key = route({ destination: "china", world: "market" });
+  try {
+    return await locks.request(key, (): LifeWalletWrite => {
+      const live = readLive();
+      if (!live) return { state: "changed" };
+      const current = read(key, storage);
+      if (current.state !== "saved" && current.state !== "empty")
+        return current;
+      const next = applyLogisticsWeeklyPay(
+        scope,
+        current.state === "saved" ? current.inventory : emptyLifeWallet(),
+        live.clock,
+        live.earnedDays,
+        quote,
+      );
+      if (!next.ok)
+        return next.reason === "capacity"
+          ? { state: "rejected", reason: "capacity" }
+          : { state: next.reason };
+      return persistLifeWallet(key, storage, next.state);
     });
   } catch {
     return { state: "unavailable" };
