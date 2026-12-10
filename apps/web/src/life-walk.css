@@ -202,3 +202,52 @@
 .life-itemized-bill dd:last-of-type {
   font-weight: 650;
 }
+
+.life-phone {
+  width: min(27rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1rem;
+  border: 1px solid #cbdad6;
+  border-radius: 1.25rem;
+  color: #15343c;
+  background: #f6fbf9;
+  box-shadow: 0 1rem 3rem #142d3660;
+}
+
+.life-phone::backdrop {
+  background: #10262c70;
+}
+
+.life-phone-header,
+.life-phone-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+
+.life-phone h2 {
+  margin: 0;
+}
+
+.life-phone button {
+  min-height: 2.75rem;
+}
+
+.life-phone-tabs button {
+  flex: 1;
+}
+
+.life-phone-tabs button[aria-pressed="true"] {
+  background: #174e4a;
+  color: white;
+}
+
+.life-phone article {
+  padding: 0.75rem;
+  border: 1px solid #d3e1de;
+  border-radius: 0.85rem;
+  background: white;
+}

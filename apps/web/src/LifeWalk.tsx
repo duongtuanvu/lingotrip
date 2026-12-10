@@ -102,6 +102,7 @@ import { openLifeWalk, persistLifeWalk } from "./life-walk-save.ts";
 import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
 import { lifeBistro } from "../../../packages/core/life-bistro-world.ts";
 import { LifeBistroPanel, LifeCafePanel } from "./LifeCafePanel.tsx";
+import { LifePhone } from "./LifePhone.tsx";
 import { LifeBadmintonPanel } from "./LifeBadmintonPanel.tsx";
 import { lifeBadmintonCourt } from "./life-beihai-badminton-court.ts";
 import {
@@ -1149,6 +1150,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [careerRevision, setCareerRevision] = useState(0);
   useEffect(() => ambientUpdate.current?.(), [clockRevision]);
   const refreshCareer = () => setCareerRevision((count) => count + 1);
+  const phoneReady =
+    previewClock &&
+    new URLSearchParams(window.location.search).get("life-phone") === "preview";
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  const phoneTrigger = useRef<HTMLButtonElement>(null);
+  const phonePaused = useRef(false);
+  useLayoutEffect(() => {
+    phonePaused.current = phoneReady && phoneOpen;
+  }, [phoneReady, phoneOpen]);
   const [lodgingMode, setLodgingMode] = useState<LifeStayMode>();
   const [lodgingPlan, setLodgingPlan] = useState<LifeLodgingPlan>("night");
   const [lodgingStatus, setLodgingStatus] = useState<LifeLodgingPanelStatus>({
@@ -1162,9 +1172,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       training ||
       waterOpen ||
       lodgingMode ||
-      hotelNote
+      hotelNote ||
+      phoneOpen
     );
-  }, [training, waterOpen, lodgingMode, hotelNote]);
+  }, [training, waterOpen, lodgingMode, hotelNote, phoneOpen]);
   const [waterStatus, setWaterStatus] = useState<LifeWaterCheckoutStatus>({
     state: "idle",
   });
@@ -4263,7 +4274,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               refreshBeihai();
             }
           },
-          paused: () => !active || trainingLock.current,
+          paused: () => !active || trainingLock.current || phonePaused.current,
           blocked: () => {
             if (active)
               setHint(
@@ -4462,6 +4473,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                   !ready ||
                   Boolean(
                     training ||
+                      phoneOpen ||
                       waterOpen ||
                       lodgingMode ||
                       hotelNote ||
@@ -4478,12 +4490,43 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               />
             </div>
           )}
+          {phoneReady && (
+            <button
+              ref={phoneTrigger}
+              type="button"
+              aria-haspopup="dialog"
+              disabled={
+                !ready ||
+                !!training ||
+                waterOpen ||
+                !!lodgingMode ||
+                !!hotelNote
+              }
+              onClick={() => {
+                phonePaused.current = true;
+                setPhoneOpen(true);
+              }}
+            >
+              Điện thoại
+            </button>
+          )}
           <a href={`/?life=create&destination=${destination}`}>
             Chỉnh nhân vật
           </a>
           <a href="/">Quay lại chuyến đi</a>
         </nav>
       </header>
+      {phoneReady && phoneOpen && (
+        <LifePhone
+          world={zone || start.world}
+          role={c.role}
+          onDismiss={() => {
+            phonePaused.current = false;
+            setPhoneOpen(false);
+            phoneTrigger.current?.focus({ preventScroll: true });
+          }}
+        />
+      )}
       <LifeWalkClock
         key={destination}
         scope={{ destination, world: zone || start.world }}
@@ -4493,6 +4536,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         preview={previewClock}
         suspended={Boolean(
           training ||
+            phoneOpen ||
             waterOpen ||
             lodgingMode ||
             hotelNote ||

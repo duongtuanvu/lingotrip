@@ -9,28 +9,50 @@ export const hotelNoteKey = "lingotrip:life:event:v1:china:wang-help-note";
 const readRecord = JSON.stringify({ version: 1, read: true });
 type StorageIO = Pick<Storage, "getItem" | "setItem">;
 
-export function findHotelNote(scope: LifeClockScope, storage: StorageIO) {
+type HotelNotePhrase = (typeof phrases)[number];
+export type HotelNoteView =
+  | { state: "unavailable" }
+  | { state: "unread" | "read"; phrase: HotelNotePhrase };
+
+/** A view of the same note and acknowledgment used by the hotel interaction. */
+export function readHotelNote(
+  scope: LifeClockScope,
+  storage: StorageIO,
+): HotelNoteView {
   if (scope.destination !== "china" || scope.world !== hotelNoteTarget.world)
-    return;
+    return { state: "unavailable" };
+
+  let raw: string | null;
   try {
-    // A corrupt record is neither a fresh event nor safe to replace.
-    if (storage.getItem(hotelNoteKey) !== null) return;
+    raw = storage.getItem(hotelNoteKey);
   } catch {
-    return;
+    return { state: "unavailable" };
   }
+  // An unknown or corrupt record may not resurrect or replace the note.
+  if (raw !== null && raw !== readRecord) return { state: "unavailable" };
+
   const clock = loadLifeClock(scope, storage);
   const wallet = loadLifeWallet(scope, storage);
-  if (clock.state !== "saved" || wallet.state !== "saved") return;
+  if (clock.state !== "saved" || wallet.state !== "saved")
+    return { state: "unavailable" };
   const fact = readLifeNpcMemory(
     { ...scope, mode: "life", npc: "wang" },
     wallet.inventory,
   );
   if (!fact || readLifeCalendar(clock.clock).day <= fact.firstPracticeDay)
-    return;
-  return phrases.find(
+    return { state: "unavailable" };
+  const phrase = phrases.find(
     ({ id, point }) =>
       id === "service-hot-water" && point === "hotel/room-assistance",
   );
+  return phrase
+    ? { state: raw === null ? "unread" : "read", phrase }
+    : { state: "unavailable" };
+}
+
+export function findHotelNote(scope: LifeClockScope, storage: StorageIO) {
+  const view = readHotelNote(scope, storage);
+  if (view.state === "unread") return view.phrase;
 }
 
 export async function acknowledgeHotelNote(
