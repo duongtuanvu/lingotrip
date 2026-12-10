@@ -106,6 +106,12 @@ import { getChibi } from "./chibi-art.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { isBeijingWorld, worldById } from "../../../packages/core/content.ts";
+import {
+  advanceHotelCheckIn,
+  hotelCheckInPreview,
+  hotelCheckInTargets,
+  type HotelCheckIn,
+} from "./hotel-check-in-preview.ts";
 import { HotelElevatorPanel } from "./HotelElevatorPanel.tsx";
 import { hotelGuestRoomPortal, hotelPreview } from "./hotel-interior.ts";
 import { usesLayeredStation } from "./station-platform.ts";
@@ -419,6 +425,7 @@ function App({
   const [pilotSeat, setPilotSeat] = useState<PilotSeatId>();
   const [physicalSeat, setPhysicalSeat] = useState<Entity>();
   const [practiceLamp, setPracticeLamp] = useState(false);
+  const [hotelCheckIn, setHotelCheckIn] = useState<HotelCheckIn>("awaiting");
   const [pilotMeal, setPilotMeal] = useState<RestaurantMeal>();
   const pilotMealRef = useRef<RestaurantMeal>(undefined);
   const [mealStorageFailed, setMealStorageFailed] = useState(false);
@@ -901,6 +908,16 @@ function App({
   function creditQuest() {
     if (!dialog || !conversation) return;
     signals.current?.completeConversation(dialog.id, conversation.id);
+    if (
+      w.id === hotelCheckInTargets.world &&
+      dialog.id === hotelCheckInTargets.reception &&
+      conversation.id === hotelCheckInTargets.conversation &&
+      hotelCheckInPreview(window.location.search)
+    )
+      setHotelCheckIn((state) =>
+        advanceHotelCheckIn(state, "reservation-confirmed"),
+      );
+
     if (conversation.id === orderCorrectionConversation.id)
       return marketQuest.current?.view(w.id).postcard
         ? "Bạn đã sửa đơn gọi nhầm và nhận một bưu thiếp khu phố."
@@ -1039,6 +1056,27 @@ function App({
           : dialogTab;
   const spatialMarket = usesMarketFloor(w.id, window.location.search);
   const offlineLearning = learning.state === "unavailable" && !navigator.onLine;
+  const canPracticeHotelCheckIn =
+    w.id === hotelCheckInTargets.world &&
+    hotelCheckInPreview(layoutQuery) &&
+    hotelPreview(layoutQuery);
+  const showDemoKeyGuide =
+    canPracticeHotelCheckIn &&
+    dialog?.id === hotelCheckInTargets.reception &&
+    hotelCheckIn === "ready";
+  const showDemoKeyStand =
+    canPracticeHotelCheckIn &&
+    dialog?.id === hotelCheckInTargets.keyStand &&
+    hotelCheckIn !== "awaiting";
+  function routeToHotelPracticeTarget(id: string) {
+    if (
+      current.current.world !== hotelCheckInTargets.world ||
+      !canPracticeHotelCheckIn
+    )
+      return;
+    const target = w.entities.find((entity) => entity.id === id);
+    if (target) interact(target);
+  }
   const showHotelFloorSelector =
     w.id === "hotel" &&
     dialog?.id === "floor-directory" &&
@@ -1066,7 +1104,10 @@ function App({
             : routeHint
               ? undefined
               : "Bạn đang ngoại tuyến. Hãy kết nối mạng để kiểm tra học liệu tại điểm này."
-          : showHotelFloorSelector || mapAction || seatAction
+          : showHotelFloorSelector ||
+              showDemoKeyStand ||
+              mapAction ||
+              seatAction
             ? undefined
             : "Điểm này hiện chỉ để khám phá."));
 
@@ -1115,6 +1156,8 @@ function App({
       conversationOrSample: !!(conversation || releasedDialogue),
       specialActivity: !!(
         showHotelFloorSelector ||
+        showDemoKeyGuide ||
+        showDemoKeyStand ||
         orderLabel ||
         marketEventQuestion ||
         marketEventFeedback ||
@@ -2034,6 +2077,59 @@ function App({
                   </button>
                 )}
               </div>
+            )}
+            {(showDemoKeyGuide || showDemoKeyStand) && (
+              <section className="dialog-stack" aria-label="Nhận thẻ phòng mẫu">
+                {showDemoKeyGuide ? (
+                  <>
+                    <p>
+                      Lễ tân đã xác nhận đặt phòng trong bài tập. Bạn có thể đến
+                      khay thẻ để nhận một thẻ phòng mẫu.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        routeToHotelPracticeTarget(hotelCheckInTargets.keyStand)
+                      }
+                    >
+                      Đi đến khay thẻ phòng
+                    </button>
+                  </>
+                ) : hotelCheckIn === "ready" ? (
+                  <>
+                    <p>
+                      Thẻ mẫu chỉ dùng để thực hành. Bạn không cần cung cấp
+                      thông tin cá nhân.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHotelCheckIn((state) =>
+                          advanceHotelCheckIn(state, "collect-card"),
+                        )
+                      }
+                    >
+                      Nhận một thẻ phòng mẫu
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p role="status">
+                      Bạn đã nhận một thẻ phòng mẫu. Phòng nghỉ nằm ở tầng 2.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        routeToHotelPracticeTarget(
+                          hotelCheckInTargets.directory,
+                        )
+                      }
+                    >
+                      Đi đến bảng chọn tầng
+                    </button>
+                  </>
+                )}
+              </section>
             )}
             {showHotelFloorSelector && (
               <>
