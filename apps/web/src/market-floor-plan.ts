@@ -133,6 +133,31 @@ export function marketFloorSurface(at: Point) {
   return inside(at, playable) ? "stall" : "neighborhood";
 }
 
+const freshFixtures = [
+  {
+    entity: {
+      id: "market-egg-tray",
+      kind: "object",
+      label: "Khay trứng",
+      look: "market-egg-tray",
+      x: 10.15,
+      y: 2.75,
+    },
+    footprint: { halfX: 0.6, halfY: 0.28 },
+  },
+  {
+    entity: {
+      id: "market-meat-case",
+      kind: "object",
+      label: "Tủ thịt tươi",
+      look: "market-meat-case",
+      x: 15.05,
+      y: 2.72,
+    },
+    footprint: { halfX: 0.72, halfY: 0.36 },
+  },
+] as const;
+
 export function designMarketFloor(
   base: World,
   query = globalThis.location?.search ?? "",
@@ -140,10 +165,20 @@ export function designMarketFloor(
   if (base.id !== "market") return base;
   const { width, height, entry } = marketFloor;
   const cartoon = useCartoonArt(query);
+  const mode = new URLSearchParams(query);
+  const fresh =
+    mode.get("life") === "walk" &&
+    mode.get("destination") === "china" &&
+    mode.get("life-market-food") === "mixed-preview"
+      ? freshFixtures
+      : [];
+
   const edge = cartoon ? marketCartoonNorthEdge : marketStreetEdge;
   const sceneFootprints: Record<string, { halfX: number; halfY: number }> = {
     ...footprints,
   };
+  for (const { entity, footprint } of fresh)
+    sceneFootprints[entity.id] = footprint;
   if (cartoon) {
     delete sceneFootprints["market-north-wall-3"];
     delete sceneFootprints["market-north-wall-6"];
@@ -175,6 +210,7 @@ export function designMarketFloor(
           ...placements[e.id as keyof typeof placements],
         })),
         ...serviceFixtures.map((e) => ({ ...e })),
+        ...fresh.map(({ entity }) => ({ ...entity })),
         ...edge.map((e) => ({ ...e })),
         ...dressing.map((e) => ({ ...e })),
       ],
