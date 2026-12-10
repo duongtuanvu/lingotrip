@@ -63,6 +63,17 @@ import { loadLifeCharacter } from "./life-character-save.ts";
 import { resolveLifeWalkArt } from "./life-walk-appearance.ts";
 import { openLifeWalk, persistLifeWalk } from "./life-walk-save.ts";
 import type { createGame } from "./scene.ts";
+import {
+  beihaiWeekend,
+  type BeihaiWeekendAction,
+} from "../../../packages/core/life-beihai-weekend.ts";
+import { LifeBeihaiWeekendPanel } from "./LifeBeihaiWeekendPanel.tsx";
+import {
+  commitLifeBeihaiWeekend,
+  inspectLifeBeihaiWeekend,
+  lifeBeihaiWeekendStorageKey,
+  type LifeBeihaiWeekendView,
+} from "./life-beihai-weekend-session.ts";
 import { lifeRainCard } from "../../../packages/core/life-rain-route-card.ts";
 import { lifeRainRouteReading } from "../../../packages/language/life-rain-route-card.ts";
 import {
@@ -566,6 +577,25 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
 
   const [error, setError] = useState("");
   const [walletRevision, setWalletRevision] = useState(0);
+  const [beihaiPanel, setBeihaiPanel] = useState<{
+    at: typeof beihaiWeekend.npc | typeof beihaiWeekend.lookout;
+    view: LifeBeihaiWeekendView;
+  }>();
+  const [beihaiPending, setBeihaiPending] = useState(false);
+  const [beihaiError, setBeihaiError] = useState("");
+  const beihaiPanelRef = useRef<HTMLDivElement>(null);
+  const revealBeihai = useRef(false);
+  useEffect(() => {
+    if (beihaiPanel && revealBeihai.current && beihaiPanelRef.current) {
+      revealBeihai.current = false;
+      beihaiPanelRef.current.focus({ preventScroll: true });
+      beihaiPanelRef.current.scrollIntoView({ block: "nearest" });
+    }
+  }, [beihaiPanel]);
+  const beihaiAction = useRef<
+    ((action: BeihaiWeekendAction) => void) | undefined
+  >(undefined);
+  const closeBeihaiPanel = useRef<(() => void) | undefined>(undefined);
   const [rainCardPanel, setRainCardPanel] = useState<
     "reading" | "return" | "completed" | "cancelled"
   >();
@@ -880,6 +910,85 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       position: initial.position,
     };
     const experience = lifeDestinations[destination].experience;
+    let beihaiAt:
+      | typeof beihaiWeekend.npc
+      | typeof beihaiWeekend.lookout
+      | undefined;
+    let beihaiEpoch = 0;
+    let savingBeihai = false;
+    closeBeihaiPanel.current = () => {
+      beihaiEpoch++;
+      beihaiAt = undefined;
+      revealBeihai.current = false;
+      setBeihaiPanel(undefined);
+      setBeihaiError("");
+      setBeihaiPending(false);
+    };
+    function liveBeihai() {
+      if (
+        !active ||
+        !previewClock ||
+        walk.readOnly ||
+        destination !== "china" ||
+        current.world !== beihaiWeekend.world
+      )
+        return;
+      const scene = currentGame?.getBeihaiPresence();
+      if (!scene) return;
+      return {
+        mode: "life",
+        preview: true,
+        destination,
+        world: current.world,
+        role: c.role,
+        layered: true,
+        busy: trainingLock.current || overheardBlocked.current,
+        player: scene.player,
+        actors: [{ id: beihaiWeekend.npc, visible: true, ...scene.actor }],
+      };
+    }
+    function refreshBeihai() {
+      const live = liveBeihai();
+      if (!live) return;
+      const view = inspectLifeBeihaiWeekend(live, storage);
+      // A temporary training lock must not reverse a walk already in progress.
+      if (view.state !== "paused")
+        currentGame?.setBeihaiWalking(view.state === "walking");
+      if (beihaiAt) {
+        const at = beihaiAt;
+        setBeihaiPanel({ at, view });
+      }
+      return view;
+    }
+    beihaiAction.current = async (action) => {
+      if (
+        savingBeihai ||
+        !beihaiAt ||
+        (action.type !== "dismiss" && action.at !== beihaiAt)
+      )
+        return;
+      const epoch = beihaiEpoch;
+      savingBeihai = true;
+      setBeihaiPending(true);
+      setBeihaiError("");
+      try {
+        const result = await commitLifeBeihaiWeekend(
+          action,
+          storage,
+          navigator.locks,
+          () => (epoch === beihaiEpoch ? liveBeihai() : undefined),
+        );
+        if (!active || epoch !== beihaiEpoch) return;
+        refreshBeihai();
+        if (result.state !== "saved")
+          setBeihaiError(
+            "Chưa lưu được lựa chọn. Bạn hãy kiểm tra vị trí của mình và thử lại.",
+          );
+      } finally {
+        savingBeihai = false;
+        if (active && epoch === beihaiEpoch) setBeihaiPending(false);
+      }
+    };
     let urgentAt: "sun" | "packing-station" | undefined;
     let urgentEpoch = 0;
     closeUrgentPanel.current = () => {
@@ -1222,6 +1331,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         event.key === `lingotrip:life:clock:v1:${destination}`
       )
         refreshTransit();
+      if (current.world === beihaiWeekend.world) {
+        const live = liveBeihai();
+        if (
+          event.key === null ||
+          event.key === `lingotrip:life:clock:v1:${destination}` ||
+          (live && event.key === lifeBeihaiWeekendStorageKey(live))
+        )
+          refreshBeihai();
+      }
       if (
         event.key === null ||
         event.key === lifeRainCardSessionKey ||
@@ -1274,6 +1392,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           experience,
           isolatedWalk: true,
           lifeAmbientPreview: previewClock,
+          lifeBeihaiReady: refreshBeihai,
           lifeRainCardReady: (ready) => {
             if (!active) return;
             if (ready) queueRainCard({ kind: "prepare" });
@@ -1327,6 +1446,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             current.position = p;
             favorPosition.current = { ...p, world: current.world };
             showPosition();
+            if (beihaiAt === beihaiWeekend.lookout) refreshBeihai();
+            if (
+              beihaiAt === beihaiWeekend.npc &&
+              Math.hypot(
+                p.x - beihaiWeekend.startApproach.x,
+                p.y - beihaiWeekend.startApproach.y,
+              ) > 0.55
+            )
+              closeBeihaiPanel.current?.();
             if (urgentAt) {
               const anchor =
                 urgentAt === "sun" ? marketUrgent.sun : marketUrgent.packing;
@@ -1349,6 +1477,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           visit: (world, p) => {
             if (!lifeWorldById(destination, world)) return;
             previewEpoch.current++;
+            closeBeihaiPanel.current?.();
             closeUrgentPanel.current?.();
             currentGame?.setMarketUrgentTag(undefined);
             waterDraft.current = undefined;
@@ -1379,6 +1508,29 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           },
           open: (entity) => {
             if (!active) return;
+            if (
+              current.world === beihaiWeekend.world &&
+              (entity.id === beihaiWeekend.npc ||
+                entity.id === beihaiWeekend.lookout)
+            ) {
+              const view = refreshBeihai();
+              if (
+                view &&
+                (view.state === "walking" ||
+                  (view.state === "offered" &&
+                    entity.id === beihaiWeekend.npc) ||
+                  ((view.state === "completed" || view.state === "dismissed") &&
+                    (entity.id === beihaiWeekend.npc ||
+                      view.state === "completed")))
+              ) {
+                beihaiAt = entity.id;
+                revealBeihai.current = true;
+                setBeihaiError("");
+                setBeihaiPanel({ at: beihaiAt, view });
+                return;
+              }
+            }
+            if (beihaiAt) closeBeihaiPanel.current?.();
             if (
               previewClock &&
               current.world === marketUrgent.world &&
@@ -1697,6 +1849,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             if (active) {
               setReady(true);
               refreshUrgent();
+              refreshBeihai();
             }
           },
           paused: () => !active || trainingLock.current,
@@ -1721,6 +1874,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               : undefined;
           ambientUpdate.current = () => {
             const clock = readAmbientClock();
+            refreshBeihai();
             refreshTransit();
             refreshUrgent();
             const localWeather =
@@ -1770,6 +1924,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       });
     return () => {
       active = false;
+      beihaiAction.current = undefined;
+      closeBeihaiPanel.current = undefined;
       rainCardAction.current = undefined;
       closeRainCard.current = undefined;
       stationAction.current = undefined;
@@ -1967,6 +2123,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             error={urgentError}
             onIntent={(intent) => urgentAction.current?.(intent)}
             onClose={() => closeUrgentPanel.current?.()}
+          />
+        </div>
+      )}
+      {zone === beihaiWeekend.world && beihaiPanel && (
+        <div ref={beihaiPanelRef} tabIndex={-1}>
+          <LifeBeihaiWeekendPanel
+            at={beihaiPanel.at}
+            view={beihaiPanel.view}
+            pending={beihaiPending}
+            error={beihaiError}
+            onAction={(action) => beihaiAction.current?.(action)}
+            onClose={() => closeBeihaiPanel.current?.()}
           />
         </div>
       )}
