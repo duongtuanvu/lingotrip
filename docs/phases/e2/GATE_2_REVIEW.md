@@ -1,4 +1,6 @@
-# E2 · Hồ sơ duyệt bản thử nhà hàng Bắc Kinh
+# E2 · Hồ sơ bản thử đầu (lịch sử)
+
+Bản này được thay bằng [bản 3D cartoon](CARTOON_REVIEW.md) theo phản hồi của chủ dự án. Không được duyệt; link nguyên Site hiện mở bản mới.
 
 ## Bản để chơi
 [Preview riêng, chỉ chủ dự án](https://lingotrip-restaurant-pilot.stripedcurry8.chatgpt.site). Chọn **Bản hiện tại** hoặc **B · Tinh tế** ở đầu trang; cả hai dùng cùng tiến độ bản thử. Mở bằng tài khoản ChatGPT của chủ dự án. Không ghi hoặc đọc tiến độ của website production.

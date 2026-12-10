@@ -1,0 +1,58 @@
+{
+  "hot-food-case": {
+    "framePx": 576,
+    "anchorPx": [
+      288.0002,
+      387.9227
+    ],
+    "displaySizePx": 87.2428,
+    "footprint": [
+      1.65,
+      0.92
+    ],
+    "cameraAzimuth": 45,
+    "cameraElevation": 45.208675
+  },
+  "tea-kettle-cart": {
+    "framePx": 576,
+    "anchorPx": [
+      288.0002,
+      401.8244
+    ],
+    "displaySizePx": 71.8986,
+    "footprint": [
+      1.06,
+      0.67
+    ],
+    "cameraAzimuth": 45,
+    "cameraElevation": 45.208675
+  },
+  "pos-and-receipt": {
+    "framePx": 576,
+    "anchorPx": [
+      288.0002,
+      400.7246
+    ],
+    "displaySizePx": 71.0218,
+    "footprint": [
+      1.12,
+      0.76
+    ],
+    "cameraAzimuth": 45,
+    "cameraElevation": 45.208675
+  },
+  "rice-cooker-station": {
+    "framePx": 576,
+    "anchorPx": [
+      288.0002,
+      408.7152
+    ],
+    "displaySizePx": 69.2682,
+    "footprint": [
+      1.02,
+      0.65
+    ],
+    "cameraAzimuth": 45,
+    "cameraElevation": 45.208675
+  }
+}
