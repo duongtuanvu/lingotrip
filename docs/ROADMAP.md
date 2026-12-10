@@ -260,4 +260,6 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [ ] J11: nghiệm thu hành trình Life nhiều ngày/tuần, ít nhất hai vai trò, ngày nghỉ và save/offline.
   - [x] J11-B01: hồ sơ logistics mới, đi tới chợ, hai ca có lương thật trong game. [Hồ sơ](phases/j11/FRESH_LOGISTICS.md).
   - [x] J11-B02: hồ sơ lễ tân mới, thu nhập, chỗ nghỉ và tiếp tục qua ngày sau/offline. [Hồ sơ](phases/j11/FRESH_HOSPITALITY.md).
-  - [ ] J11-B03: kiểm chứng toàn hành trình nhiều ngày, hoạt động cuối tuần và nhánh từ chối/đổi hẹn, có bằng chứng người chơi.
+  - [x] J11-B03: chơi đủ năm ca logistics từ hồ sơ mới và nhận đúng công tuần đã kết thúc. [Hồ sơ](phases/j11/FIRST_WEEK_PAYROLL.md).
+  - [ ] J11-B04: hồ sơ lễ tân tới cuối tuần và ra Bắc Hải chơi hoặc nghỉ theo lựa chọn.
+  - [ ] J11-B05: nối tiền công thật với mua nguyên liệu, thuê căn hộ và nấu/dọn bữa đầu; hoàn thiện đối chiếu dài hạn, ngoại tuyến và bằng chứng chơi thật.

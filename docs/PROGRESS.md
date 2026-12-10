@@ -19,7 +19,7 @@
 | G             | MERGED CHECKLIST                | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
 | H             | ENGINEERING_COMPLETE (Bắc Kinh) | Bảy tuyến H22 đã được kiểm thử liền mạch; không phải nghiệm thu production.                                                                                                                                                                                                        |
 | I             | ENGINEERING_COMPLETE            | I01–I12 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                |
-| J             | IN_PROGRESS: J11-B03            | J01–J10 đạt kỹ thuật trong bản thử Bắc Kinh. [Hai ca logistics](phases/j11/FRESH_LOGISTICS.md) và [lễ tân qua đêm/offline](phases/j11/FRESH_HOSPITALITY.md) đã chạy từ hồ sơ mới; còn kịch bản qua nhiều tuần.                                                                     |
+| J             | IN_PROGRESS: J11-B04/B05        | J01–J10 đạt kỹ thuật trong bản thử Bắc Kinh. [Hai ca logistics](phases/j11/FRESH_LOGISTICS.md) và [lễ tân qua đêm/offline](phases/j11/FRESH_HOSPITALITY.md) đã chạy từ hồ sơ mới; còn kịch bản qua nhiều tuần.                                                                     |
 | K–L           | Future                          | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
 ## Các batch E3 sau v4
@@ -692,3 +692,7 @@ Sau khi chốt lịch H20, người chơi có thể ôn tại bàn hoặc luyệ
 ## J11-B01/B02: Hai tuyến chơi từ hồ sơ mới
 
 Logistics tới chợ qua các cửa thật, làm hai ca khác nhau và nhận công mỗi ca một lần. Lễ tân tự nhận công, đặt phòng, nghỉ qua đêm và tiếp tục được ngoại tuyến trên Chromium. [Logistics](phases/j11/FRESH_LOGISTICS.md) · [Lễ tân](phases/j11/FRESH_HOSPITALITY.md). Chưa đủ bằng chứng cho vòng nhiều tuần hoặc phát hành.
+
+## J11-B03: Tuần công logistics từ hồ sơ mới
+
+Chơi đủ năm ca tại chợ; đã lĩnh 6 CNY ngày đầu. Tuần sau Tôn Mỹ trả gộp đúng 24 CNY còn lại, không ghi khi hủy và không lặp sau tải lại. [Hồ sơ](phases/j11/FIRST_WEEK_PAYROLL.md). Còn nhánh cuối tuần và vòng sinh hoạt dùng tiền công.
