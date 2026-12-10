@@ -224,19 +224,120 @@ const upperFacade = createFurnitureRenderer(
   },
   0x5a675c,
 );
+export const usesLayeredCourtyard = (id: string, query: string) =>
+  id === "courtyard" && new URLSearchParams(query).get("tutorial") !== "legacy";
+export function usesCourtyardCartoon(id: string, query: string) {
+  const flags = new URLSearchParams(query);
+  return (
+    usesLayeredCourtyard(id, query) &&
+    flags.get("courtyardArt") !== "original" &&
+    (flags.get("courtyardArt") === "cartoon" ||
+      flags.get("visual-style") === "cartoon")
+  );
+}
+const cartoon = () =>
+  usesCourtyardCartoon("courtyard", globalThis.location?.search ?? "");
+
+const honey = ["#ddac7e", "#be8b63", "#8d624c"] as const;
+const mint = ["#a0c9af", "#759f8c", "#537b6e"] as const;
+const paleStone = ["#fbf1dc", "#e4d4b8", "#c7b79f"] as const;
+const sunGlaze = ["#fff9e7", "#e8dfc8", "#c4c5ac"] as const;
+const frame = ["#6a8688", "#486e73", "#385659"] as const;
+const glass = ["#cbeced", "#9ecfd6", "#648d95"] as const;
+const terracotta = ["#da927d", "#bb7564", "#9b5c55"] as const;
+const garden = ["#c3cc81", "#a7b86d", "#76995c"] as const;
+const brass = ["#f7d995", "#d6ad71", "#aa875f"] as const;
+
+type Paint = FurnitureAsset["parts"][number]["paint"];
+const materials = new Map<Paint, Paint>([
+  [wood, honey],
+  [teal, mint],
+  [cream, paleStone],
+  [white, sunGlaze],
+  [navy, frame],
+  [blue, glass],
+  [red, terracotta],
+  [leaf, garden],
+  [gold, brass],
+]);
+function softMaterials(asset: FurnitureAsset): FurnitureAsset {
+  return {
+    ...asset,
+    parts: asset.parts.map((part) => ({
+      ...part,
+      paint: materials.get(part.paint) ?? part.paint,
+    })),
+  };
+}
+const cartoonObjects: Record<string, FurnitureAsset> = Object.fromEntries(
+  Object.entries(decor).map(([id, asset]) => [id, softMaterials(asset)]),
+);
+cartoonObjects.pavilion = {
+  ...decor.pavilion,
+  parts: [
+    slab(0, 0, 4.12, 1.86, 0, 4, frame),
+    slab(0.03, 0.01, 4.06, 1.83, 4, 62, paleStone),
+    ...[0.25, 2.96].flatMap((x) => [
+      slab(x, 1.81, 0.93, 0.06, 18, 31, frame),
+      slab(x + 0.045, 1.865, 0.84, 0.024, 20, 27, glass),
+      slab(x + 0.435, 1.895, 0.06, 0.019, 20, 27, mint),
+      slab(x + 0.045, 1.888, 0.84, 0.019, 31, 2, mint),
+      slab(x - 0.06, 1.84, 1.05, 0.16, 18, 2, sunGlaze),
+    ]),
+    slab(0.12, 1.84, 3.88, 0.025, 55, 2, brass),
+  ],
+};
+const front = cartoonObjects["station-door"];
+front.parts.push(
+  ...[0.14, 0.94].map((x) => slab(x, 0.303, 0.62, 0.014, 18, 2.4, mint)),
+  slab(0.07, 0.286, 1.56, 0.037, 58, 3, sunGlaze),
+);
+const newCourt = createFurnitureRenderer(
+  "tutorial-court-cartoon-v1-",
+  cartoonObjects,
+  0x61724f,
+);
+const newUpper = createFurnitureRenderer(
+  "tutorial-court-upper-cartoon-v1-",
+  {
+    roof: {
+      w: 4.12,
+      d: 1.86,
+      parts: [
+        slab(0, 0, 4.12, 1.86, 0, 42, paleStone),
+        slab(0, 0, 4.12, 1.86, 42, 4, frame),
+        slab(0, 0, 4.12, 1.86, 46, 3, sunGlaze),
+        slab(0.09, 0.08, 3.94, 1.68, 49, 2, mint),
+        slab(0.23, 1.84, 3.64, 0.06, 16, 17, mint),
+        ...[0.31, 1.18, 2.03, 2.9].flatMap((x) => [
+          slab(x, 1.914, 0.75, 0.021, 19, 9, glass),
+          slab(x + 0.35, 1.938, 0.055, 0.014, 19, 9, frame),
+        ]),
+        slab(0.15, 1.88, 3.83, 0.25, 10, 4, sunGlaze),
+      ],
+    },
+  },
+  0x61724f,
+);
+export const courtyardCartoonFootprint = newCourt.size;
 export const courtyardFurniture = {
   ...courtObjects,
+  contact(scene: Phaser.Scene, id: string, point: Point) {
+    (cartoon() ? newCourt : courtObjects).contact(scene, id, point);
+  },
   image(scene: Phaser.Scene, id: string, point: Point, lift: number) {
-    const body = courtObjects.image(scene, id, point, lift);
+    const variant = cartoon();
+    const body =
+      (variant && newCourt.image(scene, id, point, lift)) ||
+      courtObjects.image(scene, id, point, lift);
     if (id === "pavilion")
-      upperFacade
+      (variant ? newUpper : upperFacade)
         .image(scene, "roof", point, lift + 66)
         ?.setDepth(point.y + 0.05);
     return body;
   },
 };
-export const usesLayeredCourtyard = (id: string, query: string) =>
-  id === "courtyard" && new URLSearchParams(query).get("tutorial") !== "legacy";
+
 export function courtyardArrival(from: string, to: string, query: string) {
   return from === "station" && usesLayeredCourtyard(to, query)
     ? { x: 6.45, y: 4.74 }
@@ -287,7 +388,36 @@ export function tutorialCourtyard(base: World): World {
     ),
   );
 }
+const cartoonPaving: Partial<Record<number, number>> = {
+  0xb9c6a7: 0xc6d3ac,
+  0xe2e0cf: 0xeee5d0,
+  0xd9decc: 0xe7dfc9,
+  0x9ba98f: 0xaeaa91,
+  0xc3d4c4: 0xd2ddc6,
+  0x99aaa1: 0xa6b59c,
+  0xadbfb1: 0xb4c3a8,
+  0xb2c493: 0xc0d09a,
+  0x849b74: 0x93a880,
+  0x83b2b0: 0x89bab8,
+  0x819e94: 0x80a69a,
+  0xc6cab5: 0xd6dfc3,
+  0xa0cac4: 0xb1d9d0,
+  0xc2d7ce: 0xd2e1d5,
+  0x9eb8aa: 0xa7ba9f,
+};
 export function paintTutorialCourtyard(scene: Phaser.Scene, world: World) {
+  const variant = usesCourtyardCartoon(
+    world.id,
+    globalThis.location?.search ?? "",
+  );
+  if (variant) {
+    scene.game.canvas.dataset.courtyardArt = "cartoon";
+    scene.events.once("shutdown", () => {
+      delete scene.game.canvas.dataset.courtyardArt;
+    });
+  } else delete scene.game.canvas.dataset.courtyardArt;
+  const tone = (color: number) =>
+    (variant ? cartoonPaving[color] : undefined) ?? color;
   const f = scene.add.graphics().setDepth(-22);
   const patch = (
     x: number,
@@ -303,8 +433,8 @@ export function paintTutorialCourtyard(scene: Phaser.Scene, world: World) {
       { x: x + w, y: y + h },
       { x, y: y + h },
     ].map(layerProject);
-    f.fillStyle(color).fillPoints(pts, true);
-    if (line) f.lineStyle(0.6, line, 0.37).strokePoints(pts, true);
+    f.fillStyle(tone(color)).fillPoints(pts, true);
+    if (line) f.lineStyle(0.6, tone(line), 0.37).strokePoints(pts, true);
   };
   patch(0, 0, world.width, world.height, 0xb9c6a7);
   for (let x = 0.5; x < 13.4; x++)
@@ -319,4 +449,11 @@ export function paintTutorialCourtyard(scene: Phaser.Scene, world: World) {
   for (let x = 11.51; x < 13.4; x += 0.29)
     for (let y = 9.33; y < 12.4; y += 0.63) patch(x, y, 0.14, 0.025, 0xa0cac4);
   patch(9.7, 6.32, 1.47, 5.63, 0xc2d7ce, 0x9eb8aa);
+  if (variant) {
+    // The planted spaces remain off the existing path; border markers and
+    // entrance tiles are projected onto the paving, not a walkable overlay.
+    for (const x of [4.63, 8.23]) patch(x, 3.6, 0.035, 8.62, 0xb0c3a5);
+    for (const x of [5.79, 6.05, 6.31, 6.57, 6.83, 7.09])
+      patch(x, 4.21, 0.16, 0.05, 0xe0c598);
+  }
 }

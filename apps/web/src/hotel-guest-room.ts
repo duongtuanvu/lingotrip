@@ -380,22 +380,37 @@ export function hotelGuestRoom(world: World): World {
   };
 }
 
-export function paintHotelGuestRoom(scene: Phaser.Scene, world: World) {
+export function paintHotelGuestRoom(
+  scene: Phaser.Scene,
+  world: World,
+  cartoon = false,
+) {
   paintInteriorShell(
     scene,
     world,
     hotelGuestRoomThreshold,
-    [0xdacdbb, 0xe6dcca],
-    {
-      grout: 0x988973,
-      rear: 0xc3cfd0,
-      side: 0xc4d3d8,
-      edge: 0x748b93,
-      threshold: 0xaca48e,
-      trim: 0xbdc6bd,
-      kick: 0x667a7e,
-      cap: 0xdce4de,
-    },
+    cartoon ? [0xe8d5b8, 0xf1e4cd] : [0xdacdbb, 0xe6dcca],
+    cartoon
+      ? {
+          grout: 0x9b856a,
+          rear: 0xc7d7c8,
+          side: 0xe4dfce,
+          edge: 0x729283,
+          threshold: 0xccba9e,
+          trim: 0xa7bba7,
+          kick: 0x728c7d,
+          cap: 0xe3eadc,
+        }
+      : {
+          grout: 0x988973,
+          rear: 0xc3cfd0,
+          side: 0xc4d3d8,
+          edge: 0x748b93,
+          threshold: 0xaca48e,
+          trim: 0xbdc6bd,
+          kick: 0x667a7e,
+          cap: 0xdce4de,
+        },
   );
   const lift = ({ x, y }: Point, height: number) => ({ x, y: y - height });
   const facade = scene.add.graphics().setDepth(-17);
@@ -412,8 +427,8 @@ export function paintHotelGuestRoom(scene: Phaser.Scene, world: World) {
   };
   // Raised back and a low east cutaway: wall fixtures and built-in worktop
   // follow the same floor axes; the player stays visible along the open side.
-  wall({ x: 0, y: 0 }, { x: 10, y: 0 }, 106, 0xd1dedd);
-  wall({ x: 10, y: 0 }, { x: 10, y: 5.4 }, 46, 0xc1d1d2);
+  wall({ x: 0, y: 0 }, { x: 10, y: 0 }, 106, cartoon ? 0xd9e4d1 : 0xd1dedd);
+  wall({ x: 10, y: 0 }, { x: 10, y: 5.4 }, 46, cartoon ? 0xd5d7c8 : 0xc1d1d2);
   const surfaces = scene.add.graphics().setDepth(-21);
   const zone = (
     x: number,
@@ -438,7 +453,7 @@ export function paintHotelGuestRoom(scene: Phaser.Scene, world: World) {
   };
   // Warm quiet carpet beside the bed; square ceramic tiles delineate the
   // wash area without adding an invisible wall through the walkway.
-  zone(0.52, 0.42, 3.08, 3.54, 0xa2b8b0, 0x819f98, 0.9);
+  zone(0.52, 0.42, 3.08, 3.54, cartoon ? 0x99b0a4 : 0xa2b8b0, 0x819f98, 0.9);
   zone(0.6, 0.52, 2.92, 3.34, 0xb8ccc0, 0x91a7a0, 0.63);
   const bath = hotelGuestBathroomTiles;
   for (let row = 0; row < bath.rows; row++)
@@ -451,7 +466,13 @@ export function paintHotelGuestRoom(scene: Phaser.Scene, world: World) {
         (row + col) % 2 ? 0xc2d3d2 : 0xd8e1de,
         0xa2b9b8,
       );
-  zone(6.37, 3.24, 3.63, 2.8, 0xc5cbbb, 0xa3aa9e, 0.58);
+  zone(6.37, 3.24, 3.63, 2.8, cartoon ? 0xba9d7c : 0xc5cbbb, 0xa3aa9e, 0.58);
+  if (cartoon) {
+    // A muted daylight patch cast into the room by the existing rear window:
+    // it paints below objects and has no hit target or pathfinding state.
+    zone(3.8, 0.35, 2.8, 3.62, 0xffecbb, 0xfff0c8, 0.21);
+    zone(4.1, 0.45, 2.2, 3.32, 0xffecbb, 0xfff0c8, 0.1);
+  }
   zone(0.02, 8.17, 3.58, 0.83, 0xa0afb3, 0x869da3, 0.88);
   zone(5.96, 8.17, 4.03, 0.83, 0xa0afb3, 0x869da3, 0.88);
   zone(3.65, 8.16, 2.3, 0.39, 0xaaa69a, 0x898b84, 0.68);

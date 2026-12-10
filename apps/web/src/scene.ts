@@ -1,4 +1,9 @@
 import {
+  marketCartoonProp,
+  marketCartoonProps,
+  usesMarketCartoon,
+} from "./market-cartoon.ts";
+import {
   loadRestaurantPilotArt,
   restaurantPilotProp,
 } from "./restaurant-pilot-art.ts";
@@ -55,6 +60,11 @@ import {
   paintLondonCafe,
 } from "./london-cafe-interior.ts";
 import {
+  airportCartoonImage,
+  loadAirportCartoonArt,
+  usesAirportCartoon,
+} from "./airport-cartoon.ts";
+import {
   airportArrivals,
   airportFurniture,
   paintAirportArrivals,
@@ -92,6 +102,11 @@ import {
   restaurantPremiumFurniture,
 } from "./restaurant-furniture.ts";
 import {
+  hotelCartoonImage,
+  loadHotelCartoonArt,
+  usesHotelCartoon,
+} from "./hotel-cartoon.ts";
+import {
   hotelFurnitureImage,
   paintFurnitureContact,
 } from "./hotel-furniture.ts";
@@ -110,6 +125,11 @@ import {
   isHotelDoor,
   paintHotelInterior,
 } from "./hotel-interior.ts";
+import {
+  guestRoomCartoonImage,
+  loadGuestRoomCartoonArt,
+  usesGuestRoomCartoon,
+} from "./guest-room-cartoon.ts";
 import {
   hotelGuestRoom,
   hotelGuestRoomFurniture,
@@ -553,6 +573,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     preload() {
       const id = hooks.get().world;
       const search = window.location.search;
+      if (usesGuestRoomCartoon(id, search)) loadGuestRoomCartoonArt(this);
       const {
         layered,
         polish,
@@ -563,6 +584,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         airport,
         station,
       } = sceneLayout(id, search);
+      if (hotel && usesHotelCartoon(search)) loadHotelCartoonArt(this);
       const surface = layered ? undefined : worldSurface(id);
       const key = surfaceTexture(id);
       for (const existing of this.textures.getTextureKeys()) {
@@ -571,12 +593,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
       if (surface && !this.textures.exists(key))
         this.load.image(key, surface.url);
+      if (usesAirportCartoon(id, search)) loadAirportCartoonArt(this);
       for (const k of art)
         if (!this.textures.exists(k)) this.load.svg(k, "/art/" + k + ".svg");
       if (market)
         for (const k of marketTextureNames())
           if (!this.textures.exists(k) && !art.includes(k))
             this.load.svg(k, "/art/" + k + ".svg");
+      if (usesMarketCartoon(id, search)) {
+        for (const asset of Object.values(marketCartoonProps))
+          if (!this.textures.exists(asset.texture))
+            this.load.image(asset.texture, asset.url);
+      }
       if (polish) {
         if (!this.textures.exists(marketPackingAtlas.key))
           this.load.image(marketPackingAtlas.key, marketPackingAtlas.url);
@@ -810,6 +838,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       scene = this;
       const map = worldById.get(hooks.get().world)!;
       const texture = surfaceTexture(map.id);
+      const cartoonGuest = usesGuestRoomCartoon(map.id, window.location.search);
+      if (cartoonGuest) this.game.canvas.dataset.guestRoomArt = "cartoon";
+      else delete this.game.canvas.dataset.guestRoomArt;
       const {
         restaurant,
         hotel,
@@ -830,6 +861,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         polish,
         market,
       } = sceneLayout(map.id, window.location.search);
+      const cartoonMarket = usesMarketCartoon(map.id, window.location.search);
+      const cartoonFixtures: string[] = [];
+      delete this.game.canvas.dataset.marketCartoon;
+      delete this.game.canvas.dataset.marketCartoonFixtures;
       const cartoonCafe = usesLondonCafeCartoon(map.id, window.location.search);
       if (cartoonCafe) this.game.canvas.dataset.londonCafeArt = "cartoon";
       else delete this.game.canvas.dataset.londonCafeArt;
@@ -1009,26 +1044,33 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         map.id,
         window.location.search,
       );
+      const cartoonAirport = usesAirportCartoon(map.id, window.location.search);
+      if (cartoonAirport) this.game.canvas.dataset.airportArt = "cartoon";
+      else delete this.game.canvas.dataset.airportArt;
       const diningFurniture = premiumRestaurant
         ? restaurantPremiumFurniture
         : restaurantFurniture;
       if (premiumRestaurant)
         this.game.canvas.dataset.visualPilot = "restaurant-b";
       else delete this.game.canvas.dataset.visualPilot;
+      const cartoonHotel = hotel && usesHotelCartoon(window.location.search);
+      if (cartoonHotel) this.game.canvas.dataset.hotelArt = "cartoon";
+      else delete this.game.canvas.dataset.hotelArt;
       this.frameSet = sceneFrames(this);
       if (this.layered) {
         if (starterStation) paintTutorialStation(this, this.world);
         else if (palace) paintPalaceCourtyard(this, this.world);
         else if (dongcheng) paintDongchengStreet(this, this.world);
-        else if (hotel) paintHotelInterior(this, this.world);
-        else if (hotelRoom) paintHotelGuestRoom(this, this.world);
+        else if (hotel) paintHotelInterior(this, this.world, cartoonHotel);
+        else if (hotelRoom) paintHotelGuestRoom(this, this.world, cartoonGuest);
         else if (station) {
           paintStationPlatform(this, this.world);
           if (this.entity(stationTrainIds.board))
             paintStationTrainThreshold(this);
         } else if (trainRoom) paintStationTrainVestibule(this, this.world);
         else if (convenience) paintConvenienceInterior(this, this.world);
-        else if (airport) paintAirportArrivals(this, this.world);
+        else if (airport)
+          paintAirportArrivals(this, this.world, cartoonAirport);
         else if (londonCafe) paintLondonCafe(this, this.world, cartoonCafe);
         else if (londonTube) paintLondonTube(this, this.world);
         else if (hutong) paintHutongLane(this, this.world);
@@ -1036,7 +1078,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         else if (courtyard) paintTutorialCourtyard(this, this.world);
         else if (restaurant)
           paintRestaurantInterior(this, this.world, premiumRestaurant);
-        else paintLayeredMarket(this, this.world, polish);
+        else paintLayeredMarket(this, this.world, polish, cartoonMarket);
+        if (cartoonMarket) this.game.canvas.dataset.marketCartoon = "v1";
       } else if (this.surface) {
         this.add
           .image(0, 0, texture)
@@ -1108,7 +1151,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             ? entity.look
             : entity.kind;
         const urban = modernTheme(this.world.theme);
-        const previewProp = this.layered && marketProp(entity.id, polish);
+        const cartoonProp = cartoonMarket
+          ? marketCartoonProp(entity.id)
+          : undefined;
+        const hasCartoonProp =
+          cartoonProp && this.textures.exists(cartoonProp.texture);
+        if (hasCartoonProp) cartoonFixtures.push(entity.id);
+        const previewProp = hasCartoonProp
+          ? cartoonProp
+          : this.layered && marketProp(entity.id, polish);
         const layeredProp =
           previewProp && !this.textures.exists(previewProp.texture)
             ? marketProp(entity.id, polish, false)
@@ -1186,7 +1237,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const built = builtTrain
           ? stationTrainFurniture.image(this, entity.id, p, 0)
           : builtGuest
-            ? hotelGuestRoomFurniture.image(this, entity.id, p, 0)
+            ? ((cartoonGuest
+                ? guestRoomCartoonImage(this, entity.id, p)
+                : undefined) ??
+              hotelGuestRoomFurniture.image(this, entity.id, p, 0))
             : starterStation
               ? tutorialStationFurniture.image(this, entity.id, p, 0)
               : palace
@@ -1194,7 +1248,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 : dongcheng
                   ? dongchengFurniture.image(this, entity.id, p, 0)
                   : hotel
-                    ? hotelFurnitureImage(this, entity.id, p, fixtureHeight)
+                    ? ((cartoonHotel
+                        ? hotelCartoonImage(this, entity.id, p)
+                        : undefined) ??
+                      hotelFurnitureImage(this, entity.id, p, fixtureHeight))
                     : restaurant
                       ? ((premiumRestaurant
                           ? restaurantPilotProp(this, entity.id, p)
@@ -1215,7 +1272,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                               fixtureHeight,
                             )
                           : airport
-                            ? airportFurniture.image(this, entity.id, p, 0)
+                            ? ((cartoonAirport
+                                ? airportCartoonImage(this, entity.id, p)
+                                : undefined) ??
+                              airportFurniture.image(this, entity.id, p, 0))
                             : londonCafe
                               ? ((cartoonCafe
                                   ? londonCafeCartoonImage(this, entity.id, p)
@@ -1581,6 +1641,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           });
         }
       }
+      if (cartoonFixtures.length)
+        this.game.canvas.dataset.marketCartoonFixtures =
+          cartoonFixtures.join(",");
       if (groundContacts.length) {
         if (paintMarketGroundContacts(this, groundContacts)) {
           this.game.canvas.dataset.marketGroundContact = "sprite-feet";

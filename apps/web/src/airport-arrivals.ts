@@ -268,7 +268,11 @@ export function airportArrivals(base: World): World {
   );
 }
 
-export function paintAirportArrivals(scene: Phaser.Scene, world: World) {
+export function paintAirportArrivals(
+  scene: Phaser.Scene,
+  world: World,
+  cartoon = false,
+) {
   const ground = scene.add.graphics().setDepth(-24);
   const poly = (x: number, y: number, w: number, d: number) =>
     [
@@ -280,9 +284,17 @@ export function paintAirportArrivals(scene: Phaser.Scene, world: World) {
   for (let y = 0; y < world.height; y++)
     for (let x = 0; x < world.width; x++)
       ground
-        .fillStyle((x + y) % 2 ? 0xdde8ee : 0xe7eff4)
+        .fillStyle(
+          cartoon
+            ? (x + y) % 2
+              ? 0xe6dfd2
+              : 0xf1e9da
+            : (x + y) % 2
+              ? 0xdde8ee
+              : 0xe7eff4,
+        )
         .fillPoints(poly(x, y, 1, 1), true)
-        .lineStyle(0.75, 0x8ba5b3, 0.42)
+        .lineStyle(0.75, cartoon ? 0x9d9585 : 0x8ba5b3, 0.42)
         .strokePoints(poly(x, y, 1, 1), true);
   const lanes = scene.add.graphics().setDepth(-23);
   const strip = (
@@ -294,12 +306,16 @@ export function paintAirportArrivals(scene: Phaser.Scene, world: World) {
     alpha = 1,
   ) => lanes.fillStyle(tint, alpha).fillPoints(poly(x, y, w, d), true);
   // The clear central aisle leads directly from the front departures to the two counters.
-  strip(7.13, 0.44, 1.9, 10.2, 0x9bbdce, 0.38);
+  strip(7.13, 0.44, 1.9, 10.2, cartoon ? 0xa8c6c4 : 0x9bbdce, 0.38);
   strip(7.13, 0.44, 0.035, 10.5, 0x6b8ea4, 0.55);
   strip(8.99, 0.44, 0.035, 10.5, 0x6b8ea4, 0.55);
   strip(1.1, 1.06, 5.5, 6.55, 0xbad9d9, 0.42);
-  strip(9.25, 0.49, 6.15, 3.94, 0xaec5d5, 0.5);
+  strip(9.25, 0.49, 6.15, 3.94, cartoon ? 0xb1c4cc : 0xaec5d5, 0.5);
   strip(10.2, 4.72, 5.06, 1.43, 0xdabf91, 0.29);
+  if (cartoon) {
+    strip(0.24, 0.16, world.width - 0.48, 1.07, 0xfff4d6, 0.29);
+    strip(0.65, 1.11, world.width - 1.3, 0.37, 0xfff4d6, 0.11);
+  }
   // Waiting tiles and trolley bays don't take floor space from the aisle.
   strip(8.85, 5.74, 3.1, 1.63, 0xaec5d5, 0.29);
   for (let y = 1.7; y < 3.68; y += 0.31)
@@ -335,9 +351,18 @@ export function paintAirportArrivals(scene: Phaser.Scene, world: World) {
     );
   };
   for (let x = 0; x < world.width; x += 2) {
-    vertical(x, 0, x + 2, 0, 0, 14, 0x91a9b7);
-    vertical(x, 0, x + 2, 0, 14, 62, 0xb9dce9);
-    vertical(x + 0.2, 0, x + 0.93, 0, 35, 53, 0xe7f4f6, 0.65);
+    vertical(x, 0, x + 2, 0, 0, 14, cartoon ? 0x9fb5ae : 0x91a9b7);
+    vertical(x, 0, x + 2, 0, 14, 62, cartoon ? 0xcae4e8 : 0xb9dce9);
+    vertical(
+      x + 0.2,
+      0,
+      x + 0.93,
+      0,
+      35,
+      53,
+      cartoon ? 0xfff2dc : 0xe7f4f6,
+      0.65,
+    );
     vertical(x, 0, x + 2, 0, 14, 17, 0x6a8a9a);
     vertical(x, 0, x + 2, 0, 59, 64, 0x668593);
     vertical(x, 0, x + 0.057, 0, 14, 62, 0x6c8e9e);
