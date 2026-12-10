@@ -45,7 +45,10 @@ const cards = {
   },
 } as const;
 
-export function mountInteractionDock(worldHost: HTMLElement) {
+export function mountInteractionDock(
+  worldHost: HTMLElement,
+  onDialogueLayout: (top?: number) => void,
+) {
   const panel = document.createElement("section");
   panel.className = "context-dock";
   panel.hidden = true;
@@ -55,6 +58,14 @@ export function mountInteractionDock(worldHost: HTMLElement) {
     panel.addEventListener(event, (native) => native.stopPropagation(), {
       passive: true,
     });
+  const reportDialogueLayout = () => {
+    if (panel.hidden || panel.dataset.dialogue !== "true") return;
+    onDialogueLayout(
+      panel.getBoundingClientRect().top - worldHost.getBoundingClientRect().top,
+    );
+  };
+  const resize = new ResizeObserver(reportDialogueLayout);
+  resize.observe(panel);
   const saved = new Set<string>();
   let restore: HTMLElement | undefined;
 
@@ -63,6 +74,8 @@ export function mountInteractionDock(worldHost: HTMLElement) {
     const wasFocused = panel.contains(document.activeElement);
     panel.querySelector("audio")?.pause();
     panel.hidden = true;
+    if (panel.dataset.dialogue === "true") onDialogueLayout();
+    delete panel.dataset.dialogue;
     panel.replaceChildren();
     if (returnFocus || wasFocused) {
       const target =
@@ -96,12 +109,16 @@ export function mountInteractionDock(worldHost: HTMLElement) {
     const header = document.createElement("div");
     header.className = "context-dock__header";
     const title = document.createElement("h2");
-    title.textContent = "Học từ qua vật thể · Bản xem thử";
+    title.textContent =
+      "dialogue" in card
+        ? "Trò chuyện · Bản xem thử"
+        : "Học từ qua vật thể · Bản xem thử";
     title.tabIndex = -1;
     const closeButton = button("Đóng", () => close(true));
     header.append(title, closeButton);
     const dialogue = document.createElement("div");
     if ("dialogue" in card) {
+      panel.dataset.dialogue = "true";
       dialogue.className = "context-dock__dialogue";
       const portrait = document.createElement("img");
       portrait.src = card.dialogue.portrait;
@@ -200,6 +217,7 @@ export function mountInteractionDock(worldHost: HTMLElement) {
     body.append(dialogue, prompt, choices, feedback, vocabulary);
     panel.append(header, body);
     panel.hidden = false;
+    reportDialogueLayout();
     title.focus({ preventScroll: true });
   }
 
