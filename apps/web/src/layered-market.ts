@@ -34,8 +34,10 @@ export function layerCamera(
   world: Pick<World, "width" | "height">,
   viewport: { width: number; height: number },
   at: Point,
+  framing?: { zoom: number; leadY: number },
 ) {
-  const zoom = Math.max(0.82, Math.min(1.58, viewport.width / 760));
+  const zoom =
+    framing?.zoom ?? Math.max(0.82, Math.min(1.58, viewport.width / 760));
   const clamp = (v: number, min: number, max: number, half: number) =>
     min + half > max - half
       ? (min + max) / 2
@@ -49,7 +51,7 @@ export function layerCamera(
       viewport.width / zoom / 2,
     ),
     y: clamp(
-      at.y - 35,
+      at.y - (framing?.leadY ?? 35),
       -120,
       (world.width + world.height) * yBasis + 52,
       viewport.height / zoom / 2,
