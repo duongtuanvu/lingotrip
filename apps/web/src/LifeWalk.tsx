@@ -451,6 +451,20 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     new URLSearchParams(window.location.search).get("life-clock") === "preview";
   const [zone, setZone] = useState("");
   const [position, setPosition] = useState("");
+  const favorPosition = useRef({ x: 0, y: 0, world: "" });
+  function isAtMarketFavor(at: string) {
+    const point = favorPosition.current;
+    if (point.world !== "market") return false;
+    const target =
+      at === logisticsTargets.npc
+        ? { x: 8.3, y: 8.1 }
+        : at === logisticsTargets.station
+          ? { x: 17.25, y: 13.7 }
+          : undefined;
+    return (
+      !!target && Math.hypot(point.x - target.x, point.y - target.y) <= 0.38
+    );
+  }
   const [ready, setReady] = useState(false);
   const [hint, setHint] = useState("");
   const [hotelNote, setHotelNote] =
@@ -854,6 +868,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           get: () => current,
           move: (p, persist = true) => {
             current.position = p;
+            favorPosition.current = { ...p, world: current.world };
             showPosition();
             if (persist) storePosition();
           },
@@ -866,6 +881,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             syncParcel(world);
             syncQuarantine(world);
             current.position = p;
+            favorPosition.current = { ...p, world };
             if (active) {
               setReady(false);
               setHint("");
@@ -1153,6 +1169,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           },
           ready: (p) => {
             if (p) current.position = p;
+            favorPosition.current = {
+              ...current.position,
+              world: current.world,
+            };
             showPosition();
             if (active) setReady(true);
           },
@@ -1482,6 +1502,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       {logisticsPanel && !destinationPanel && (
         <LifeLogisticsPanel
           memoryPreview={previewClock}
+          favorNear={() => isAtMarketFavor(logisticsPanel.at)}
           key={logisticsPanel.revision}
           at={logisticsPanel.at}
           scope={{ destination, world: zone, role: c.role }}
