@@ -228,3 +228,7 @@ H20 mở sau H14, cho phép đổi phòng hoặc đổi giờ với hai kết qu
 ## Tạm giữ thùng có nhãn sai
 
 H19 mở sau H15 trong cùng ca: chọn đúng thùng từ bàn, mang đến pallet và báo quản ca. Lưu được một thùng khi đang mang hoặc đã đặt, không nhân đôi. [Bằng chứng](phases/h19/FACTORY_QUARANTINE.md).
+
+## Nhật ký đối chiếu địa chỉ logistics
+
+H17-B03 phản ánh bước đang làm của H16 ngay sau thao tác và sau tải lại; gói đang chờ bàn giao không được ghi là đã giao. [Phạm vi và kiểm thử](phases/h17/DISPATCH_JOURNAL.md).

@@ -18,12 +18,14 @@ export function LifeLogisticsDestinationPanel({
   position,
   storage,
   close,
+  onProgressChanged,
 }: {
   at: LogisticsDestinationAction["at"];
   scope: LogisticsContext;
   position?: Point;
   storage: Pick<Storage, "getItem" | "setItem">;
   close: () => void;
+  onProgressChanged: () => void;
 }) {
   const [view, setView] = useState(() =>
     inspectLogisticsDestination(scope, storage),
@@ -51,6 +53,7 @@ export function LifeLogisticsDestinationPanel({
       setView(inspectLogisticsDestination(scope, storage));
       switch (result.state) {
         case "saved":
+          onProgressChanged();
           setNotice("");
           break;
         case "wrong-recipient":
