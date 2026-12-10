@@ -484,3 +484,7 @@ Mua hai củ tỏi cùng 500 g gạo qua hai sạp thật, cân, đóng gói và
 ## J01-B03D: Khay trứng và tủ thịt trong cảnh chợ
 
 Hai vật thể có hình, điểm tiếp cận và tương tác riêng trong bản thử. Kiểm tra đường đi đến cân, bàn đóng gói và Tôn Mỹ; không phát sinh giao dịch khi xem. 8 Node và 6 Chromium desktop/375 px theo phạm vi. [Hồ sơ và ảnh gameplay](phases/j01/EGG_AND_MEAT_IN_SCENE.md). Chưa mở bán, chưa deploy.
+
+## J01-B03E: Câu mẫu và báo giá trứng, thịt gà đóng khay
+
+Giỏ có món mới dùng v4, giữ v1–v3 cho giỏ cũ. Trứng tính theo quả; thịt gà mua nguyên khay 300 g. Typecheck, lint/format phạm vi và 44 Node đạt. [Hồ sơ](phases/j01/FRESH_FOOD_QUOTE.md). Chưa nối giao diện/thu tiền hay deploy.
