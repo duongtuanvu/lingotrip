@@ -45,12 +45,14 @@ export function LifeOfficeConflictPanel({
   storage,
   close,
   onProgressChanged,
+  canApply,
 }: {
   at: OfficeConflictAction["at"];
   scope: OfficeShiftScope;
   storage: Pick<Storage, "getItem" | "setItem">;
   close: () => void;
   onProgressChanged: () => void;
+  canApply?: () => boolean;
 }) {
   const [view, setView] = useState(() => readOfficeConflict(scope, storage));
   const [feedback, setFeedback] = useState("");
@@ -67,6 +69,7 @@ export function LifeOfficeConflictPanel({
         action,
         storage,
         navigator.locks,
+        canApply,
       );
       if (result.state === "saved" || result.state === "changed")
         onProgressChanged();

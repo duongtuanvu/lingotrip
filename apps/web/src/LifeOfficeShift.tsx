@@ -16,6 +16,7 @@ export function LifeOfficeShift({
   storage,
   close,
   onProgressChanged,
+  canApply,
   onConflict,
 }: {
   at: typeof officeShiftTargets.board | typeof officeShiftTargets.coworker;
@@ -23,6 +24,7 @@ export function LifeOfficeShift({
   storage: Pick<Storage, "getItem" | "setItem">;
   close: () => void;
   onProgressChanged: () => void;
+  canApply?: () => boolean;
   onConflict: () => void;
 }) {
   const [view, setView] = useState(() => readOfficeShift(scope, storage));
@@ -38,6 +40,7 @@ export function LifeOfficeShift({
         action,
         storage,
         navigator.locks,
+        canApply,
       );
       if (result.state === "saved" || result.state === "changed")
         onProgressChanged();

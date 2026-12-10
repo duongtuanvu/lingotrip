@@ -44,6 +44,7 @@ export function LifeLogisticsPanel({
   weeklyPayPreview = false,
   payRefreshToken,
   weeklyPayPresence,
+  canApply,
 }: {
   at: LogisticsSpot;
   scope: LogisticsContext;
@@ -59,6 +60,7 @@ export function LifeLogisticsPanel({
   weeklyPayPreview?: boolean;
   payRefreshToken?: number;
   weeklyPayPresence?: () => LifeSunBirthdayPresence | undefined;
+  canApply?: () => boolean;
 }) {
   const [shift, setShift] = useState(() => inspectLogistics(scope, storage));
   const [notice, setNotice] = useState("");
@@ -133,6 +135,9 @@ export function LifeLogisticsPanel({
         },
         storage,
         navigator.locks,
+        canApply
+          ? () => Boolean(panel.current?.isConnected && canApply())
+          : undefined,
       );
       if (!panel.current?.isConnected) return;
       setPayIntent(undefined);
@@ -167,6 +172,9 @@ export function LifeLogisticsPanel({
         shift.day,
         storage,
         navigator.locks,
+        canApply
+          ? () => Boolean(panel.current?.isConnected && canApply())
+          : undefined,
       );
       setShift(inspectLogistics(scope, storage));
       onProgress();
@@ -203,6 +211,9 @@ export function LifeLogisticsPanel({
         wageDay,
         storage,
         navigator.locks,
+        canApply
+          ? () => Boolean(panel.current?.isConnected && canApply())
+          : undefined,
       );
       setWageDay(nextLogisticsWage(scope, storage));
       onWage();

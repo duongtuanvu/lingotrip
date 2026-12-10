@@ -46,12 +46,13 @@ test("the authored intro fits all four actual starts without changing the select
     ["logistics", "arrival", /sân bay Bắc Kinh/],
     ["logistics", "settling", /sảnh khách sạn/],
     ["office", "arrival", /sân bay Bắc Kinh/],
-    ["office", "settling", /bắt đầu ở Văn phòng Đông Thành/],
+    ["office", "settling", /ghé Văn phòng Đông Thành/],
   ] as const;
   for (const [role, beginning, landmark] of cases) {
     const view = planLifeStory({ ...profile, role, beginning }, noProof);
     assert(view);
     assert.match(view.intro, landmark);
+    assert.doesNotMatch(view.intro, /Hành trình của bạn bắt đầu ở/u);
     assert.equal(view.goalLabel, "Giao tiếp tốt ở nơi làm việc");
     assert(view.steps.every((step) => !step.complete));
   }

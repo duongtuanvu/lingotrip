@@ -1,4 +1,10 @@
-import { createLifeClock } from "../../../packages/core/life-clock.ts";
+import {
+  createLifeClock,
+  LIFE_MINUTES_PER_DAY,
+  readLifeCalendar,
+  type LifeClock,
+} from "../../../packages/core/life-clock.ts";
+import { readLifeSchedule } from "../../../packages/core/life-schedule.ts";
 import {
   advanceLogistics,
   decodeLogisticsRecord,
@@ -57,7 +63,7 @@ export function readLogisticsClock(scope: LogisticsContext, io: IO) {
       ? createLifeClock(480)
       : undefined;
 }
-function read(io: IO): SavedShift | null | undefined {
+function read(io: Pick<IO, "getItem">): SavedShift | null | undefined {
   const active = io.getItem(logisticsKey);
   const raw = active ?? io.getItem(legacyLogisticsKey);
   if (raw === null) return null;
@@ -90,6 +96,93 @@ function read(io: IO): SavedShift | null | undefined {
     };
   } catch {
     return undefined;
+  }
+}
+
+export type LogisticsDeparture =
+  | "clear"
+  | "unfinished-shift"
+  | "unpaid"
+  | "unavailable";
+
+const departureScope = { ...marketWallet, role: "logistics" } as const;
+const wageNamespace = /^life-wage-logistics-day(?:-|$)/u;
+const wageReceipt = /^life-wage-logistics-day-([1-9][0-9]{0,12})$/u;
+
+function validShiftDate(day: number, current: LifeClock, today: number) {
+  if (!Number.isSafeInteger(day) || day < 1 || day > today) return false;
+  const startOfDay = (day - 1) * LIFE_MINUTES_PER_DAY;
+  const { today: shift } = readLifeSchedule(
+    "logistics",
+    createLifeClock(startOfDay),
+  );
+  if (!shift) return false;
+  const start = startOfDay + shift.startMinuteOfDay;
+  return (
+    start <= current.elapsedMinutes &&
+    logisticsDay(departureScope, createLifeClock(start)) === day
+  );
+}
+
+/** Decide whether leaving this role would strand genuine work or earned wages.
+ * The caller deciding a role switch holds the normal clock and career locks.
+ */
+export function inspectLogisticsDeparture(
+  io: Pick<IO, "getItem">,
+): LogisticsDeparture {
+  try {
+    const readOnly: IO = {
+      getItem: (key) => io.getItem(key),
+      setItem: () => {
+        throw new Error("Cannot write during logistics inspection");
+      },
+    };
+    const shift = read(readOnly);
+    const time = readLogisticsClock(departureScope, readOnly);
+    const wallet = loadLifeWallet(marketWallet, readOnly);
+    if (
+      shift === undefined ||
+      !time ||
+      (wallet.state !== "saved" && wallet.state !== "empty")
+    )
+      return "unavailable";
+    const { day } = readLifeCalendar(time);
+    if (shift && !validShiftDate(shift.day, time, day)) return "unavailable";
+    if (shift?.earnedDays.some((earned) => !validShiftDate(earned, time, day)))
+      return "unavailable";
+
+    const receipts = new Set<string>();
+    if (wallet.state === "saved") {
+      for (const row of wallet.inventory.wallet) {
+        if (!wageNamespace.test(row.id)) continue;
+        const match = wageReceipt.exec(row.id);
+        if (
+          !match ||
+          row.deltaFen !== logisticsWageFen ||
+          !validShiftDate(Number(match[1]), time, day)
+        )
+          return "unavailable";
+        receipts.add(row.id);
+      }
+      if (
+        wallet.inventory.applied.some(
+          (id) => wageNamespace.test(id) && !receipts.has(id),
+        )
+      )
+        return "unavailable";
+    }
+
+    if (
+      shift &&
+      shift.day === logisticsDay(departureScope, time) &&
+      shift.phase !== "handed-off"
+    )
+      return "unfinished-shift";
+    if (shift?.earnedDays.some((earned) => !receipts.has(journalId(earned))))
+      return "unpaid";
+    return "clear";
+  } catch {
+    return "unavailable";
   }
 }
 
@@ -173,6 +266,7 @@ export async function claimLogisticsWeeklyPay(
   }>,
   io: IO,
   locks: Pick<LockManager, "request"> | undefined,
+  canApply?: () => boolean,
 ): Promise<LifeWalletWrite> {
   if (
     !supported(scope) ||
@@ -201,7 +295,11 @@ export async function claimLogisticsWeeklyPay(
           scope,
           quote,
           () => {
-            if (!atLivePayDesk(sceneEpoch, getPresence())) return;
+            if (
+              canApply?.() === false ||
+              !atLivePayDesk(sceneEpoch, getPresence())
+            )
+              return;
             const clock = loadLifeClock(marketWallet, io);
             const shift = read(io);
             if (clock.state !== "saved" || !shift) return;
@@ -241,11 +339,13 @@ export async function claimLogisticsWage(
   day: number,
   io: IO,
   locks: Pick<LockManager, "request"> | undefined,
+  canApply?: () => boolean,
 ): Promise<"paid" | "missing" | "unavailable"> {
   if (!supported(scope)) return "missing";
   if (!locks) return "unavailable";
   try {
     return await locks.request(legacyLogisticsKey, async () => {
+      if (canApply?.() === false) return "unavailable";
       const shift = read(io);
       if (!shift?.earnedDays.includes(day)) return "missing";
       let wallet = loadLifeWallet(marketWallet, io);
@@ -320,6 +420,7 @@ export async function applyLogistics(
   expectedDay: number,
   io: IO,
   locks: Pick<LockManager, "request"> | undefined,
+  canApply?: () => boolean,
 ): Promise<Result> {
   if (
     scope.destination !== "china" ||
@@ -335,6 +436,7 @@ export async function applyLogistics(
   try {
     return await locks.request(clockKey, () =>
       locks.request(legacyLogisticsKey, () => {
+        if (canApply?.() === false) return { state: "unavailable" } as const;
         const time = readLogisticsClock(scope, io);
         if (logisticsDay(scope, time) !== expectedDay)
           return { state: "closed" } as const;

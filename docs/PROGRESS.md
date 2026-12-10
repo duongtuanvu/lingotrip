@@ -19,7 +19,7 @@
 | G             | MERGED CHECKLIST                | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
 | H             | ENGINEERING_COMPLETE (Bắc Kinh) | Bảy tuyến H22 đã được kiểm thử liền mạch; không phải nghiệm thu production.                                                                                                                                                                                                        |
 | I             | ENGINEERING_COMPLETE            | I01–I12 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                |
-| J             | IN_PROGRESS: J10-B04            | J01–J09 đạt kỹ thuật trong bản thử Bắc Kinh. J10 có hai tuyến, đổi mục tiêu và [hai cách ôn tiếp sau H20](phases/j10/OFFICE_STORY_REVIEW.md); còn đổi nghề an toàn và kiểm thử hành trình J11.                                                                                     |
+| J             | IN_PROGRESS: J11-B01            | J01–J10 đạt kỹ thuật trong bản thử Bắc Kinh, gồm [đổi nghề giữ lịch sử](phases/j10/SAFE_CAREER_SWITCH.md). Đang kiểm thử vòng nhiều ngày từ hồ sơ mới; chưa đạt nghiệm thu Phase J.                                                                                                |
 | K–L           | Future                          | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
 ## Các batch E3 sau v4
@@ -684,3 +684,7 @@ Người chơi chọn, xem lại và tự lưu mục tiêu. Cùng hồ sơ và k
 ## J10-B03: Hai cách ôn báo lịch họp
 
 Sau khi chốt lịch H20, người chơi có thể ôn tại bàn hoặc luyện báo với Lý Mai. Phương án giờ/phòng và địa điểm tương tác được kiểm tra lại; chọn sai không ghi, chọn đúng lưu câu ôn và giữ kết quả qua tải lại. [Hồ sơ](phases/j10/OFFICE_STORY_REVIEW.md).
+
+## J10-B04: Đổi nghề tại điểm an toàn
+
+Đổi logistics ↔ văn phòng ở phố Đông Thành; đúng vị trí cũ, không mất ví hay cột mốc. Ca hiện tại chưa bàn giao và tiền công chưa lĩnh chặn đổi. [Hồ sơ](phases/j10/SAFE_CAREER_SWITCH.md). Khép phần kỹ thuật J10 trong hai tuyến mẫu và bắt đầu J11.

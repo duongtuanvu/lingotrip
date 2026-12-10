@@ -7,6 +7,8 @@ import {
   type OfficeShiftStage,
 } from "../../../packages/core/life-office-shift.ts";
 
+import { lifeCharacterStorageKey } from "./life-character-save.ts";
+
 type StorageIO = Pick<Storage, "getItem" | "setItem">;
 type Locks = Pick<LockManager, "request">;
 
@@ -44,22 +46,30 @@ export async function writeOfficeShift(
   action: OfficeShiftAction,
   storage: StorageIO,
   locks: Locks | undefined,
+  canApply?: () => boolean,
 ) {
   if (!isOfficeShiftEligible(scope)) return { state: "locked" } as const;
   if (!locks) return { state: "unavailable" } as const;
   try {
-    return await locks.request(officeShiftStorageKey, () => {
-      const current = readOfficeShift(scope, storage);
-      if (current.state !== "ready") return current;
-      if (current.stage !== expectedStage) return { state: "changed" } as const;
-      const next = nextOfficeShiftStage(scope, current.stage, action);
-      if (next.state === "saved")
-        storage.setItem(
-          officeShiftStorageKey,
-          JSON.stringify({ version: 1, stage: next.stage }),
-        );
-      return next;
-    });
+    const apply = () =>
+      locks.request(officeShiftStorageKey, () => {
+        if (canApply && canApply() !== true)
+          return { state: "changed" } as const;
+        const current = readOfficeShift(scope, storage);
+        if (current.state !== "ready") return current;
+        if (current.stage !== expectedStage)
+          return { state: "changed" } as const;
+        const next = nextOfficeShiftStage(scope, current.stage, action);
+        if (next.state === "saved")
+          storage.setItem(
+            officeShiftStorageKey,
+            JSON.stringify({ version: 1, stage: next.stage }),
+          );
+        return next;
+      });
+    return await (canApply
+      ? locks.request(lifeCharacterStorageKey("china"), apply)
+      : apply());
   } catch {
     return { state: "unavailable" } as const;
   }

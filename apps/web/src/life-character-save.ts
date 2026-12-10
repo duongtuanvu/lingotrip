@@ -9,7 +9,7 @@ import {
   type LifeDestination,
 } from "../../../packages/core/life-character.ts";
 
-const key = (destination: LifeDestination) =>
+export const lifeCharacterStorageKey = (destination: LifeDestination) =>
   `lingotrip:life:character:v1:${destination}`;
 type StorageIO = Pick<Storage, "getItem" | "setItem">;
 export type LifeRecord = {
@@ -27,7 +27,7 @@ export function loadLifeCharacter(
 ): LifeLoad {
   let raw: string | null;
   try {
-    raw = storage.getItem(key(destination));
+    raw = storage.getItem(lifeCharacterStorageKey(destination));
   } catch {
     return { state: "unavailable" };
   }
@@ -67,7 +67,10 @@ export function saveLifeCharacter(
   if (current >= Number.MAX_SAFE_INTEGER) return { state: "invalid" };
   const value = { version: 1 as const, revision: current + 1, character };
   try {
-    storage.setItem(key(character.destination), JSON.stringify(value));
+    storage.setItem(
+      lifeCharacterStorageKey(character.destination),
+      JSON.stringify(value),
+    );
   } catch {
     return { state: "unavailable" };
   }
@@ -85,8 +88,9 @@ export async function saveLifeCharacterAcrossTabs(
   if (!character) return { state: "invalid" };
   if (!locks) return { state: "unavailable" };
   try {
-    return await locks.request(key(character.destination), () =>
-      saveLifeCharacter(character, revision, storage),
+    return await locks.request(
+      lifeCharacterStorageKey(character.destination),
+      () => saveLifeCharacter(character, revision, storage),
     );
   } catch {
     return { state: "unavailable" };
@@ -110,7 +114,7 @@ export async function saveLifeOutfitAcrossTabs(
     return { state: "invalid" };
   if (!locks) return { state: "unavailable" };
   try {
-    return await locks.request(key(destination), () => {
+    return await locks.request(lifeCharacterStorageKey(destination), () => {
       const newest = loadLifeCharacter(destination, storage);
       if (newest.state !== "saved") return newest;
       if (newest.value.revision !== expectedRevision || !canApply())
@@ -151,7 +155,7 @@ export async function saveLifeGoalAcrossTabs(
     return { state: "invalid" };
   if (!locks) return { state: "unavailable" };
   try {
-    return await locks.request(key(destination), () => {
+    return await locks.request(lifeCharacterStorageKey(destination), () => {
       const newest = loadLifeCharacter(destination, storage);
       if (newest.state !== "saved") return newest;
       if (newest.value.revision !== expectedRevision || canApply() !== true)
