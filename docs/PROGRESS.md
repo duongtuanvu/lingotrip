@@ -49,3 +49,5 @@
 - D05 [HUD game-first trong Lab](../tools/visual-lab/HUD_EVIDENCE.md): Canvas chính, menu Cài đặt/Quanh đây/Studio; chặn thao tác UI làm nhân vật đi nhầm. 6 viewport HUD, 12 ca kết hợp desktop/375px, typecheck/build đạt trên bản kết hợp bàn/cửa. Chưa nghiệm thu Gate 1.
 
 - D05 [sơ đồ theo hình học thật](../tools/visual-lab/MINIMAP_EVIDENCE.md): ba ca mô hình, hai Chromium theo chân nhân vật qua cửa, sáu viewport HUD và hai ca đổi phòng/màu đang tải đã qua. Không thay trạng thái sản phẩm.
+
+- D06 [học tại chỗ và NPC riêng](../tools/visual-lab/CONTEXT_DOCK.md): ghế sofa/quầy café/nhân viên điều phối; câu tiếng Trung, pinyin, tiếng Việt, phản hồi và audio phát theo yêu cầu có nguồn. 9 Chromium desktop/375/320 và 4 ca liên kết sơ đồ/nạp phòng, typecheck/build đạt; không ghi tiến độ thật.

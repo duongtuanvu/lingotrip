@@ -69,6 +69,7 @@ export type Prop = {
     | "store-glass-door";
 
   interactionFrame?: { footprint: NavigationRect; height: number };
+  npc?: true;
   workplaceKind?: "desk" | "rack" | "parcels" | "door";
   exit?: RoomId;
   arrival?: Point;
@@ -404,10 +405,10 @@ export function roomGeometry(room: Room): World {
     height: room.height,
     spawn: room.spawn,
     tiles: Array.from({ length: room.width * room.height }, () => 1),
-    entities: room.props.map(({ id, label, footprint, exit }) => ({
+    entities: room.props.map(({ id, label, footprint, exit, npc }) => ({
       id,
       label,
-      kind: exit ? "portal" : "object",
+      kind: exit ? "portal" : npc ? "npc" : "object",
       target: exit,
       x: (footprint.left + footprint.right) / 2,
       y: (footprint.top + footprint.bottom) / 2,
