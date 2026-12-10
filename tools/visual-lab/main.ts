@@ -46,6 +46,7 @@ import {
   drawWorkplaceProp,
 } from "./workplace-art.ts";
 import { drawStoreFloor, drawStoreProp } from "./store-art.ts";
+import { deskActionLength, deskComposition, deskPose } from "./desk-action.ts";
 import "./style.css";
 
 const worldHost = document.querySelector<HTMLDivElement>("#world")!;
@@ -156,6 +157,11 @@ class LabScene extends Phaser.Scene {
   private targetProp: Prop | undefined;
   private actor!: Phaser.GameObjects.Container;
   private actorSprite?: ReturnType<typeof createPreviewSprite>;
+  private deskWork?: ReturnType<typeof createPreviewSprite>;
+  private deskIdle?: ReturnType<typeof createPreviewSprite>;
+  private deskFeet?: Point;
+  private deskPending = false;
+  private deskTime?: number;
   private walkingSprite?: ReturnType<typeof createPreviewSprite>;
   private readonly directedWalk = new Map<
     WalkDirection,
@@ -197,6 +203,10 @@ class LabScene extends Phaser.Scene {
         ...(item.attachments ?? []).map((asset) => asset.assetId),
       ]),
     ]);
+    if (roomId === "workplace" && styleId === "premium") {
+      required.add("workplace-desk-action");
+      required.add("workplace-desk-idle");
+    }
     this.textureAssets = queuePreviewPack(this, styleId, required);
   }
 
@@ -216,6 +226,11 @@ class LabScene extends Phaser.Scene {
     this.waypoints = [];
     this.targetProp = undefined;
     this.actorSprite = undefined;
+    this.deskWork = undefined;
+    this.deskIdle = undefined;
+    this.deskFeet = undefined;
+    this.deskPending = false;
+    this.deskTime = undefined;
     this.walkingSprite = undefined;
     this.directedWalk.clear();
     this.distanceFrame = this.distanceClock.reset();
@@ -328,6 +343,42 @@ class LabScene extends Phaser.Scene {
     }
 
     this.configureCamera();
+    const desk = this.props.find((prop) => prop.workplaceKind === "desk");
+    if (desk?.visualAnchor && roomId === "workplace" && styleId === "premium") {
+      const composed = deskComposition(desk.visualAnchor);
+      this.deskWork = createPreviewSprite(
+        this,
+        this.textureAssets,
+        "workplace-desk-action",
+        0,
+        0,
+        composed.torsoHeight,
+      );
+      this.deskIdle = createPreviewSprite(
+        this,
+        this.textureAssets,
+        "workplace-desk-idle",
+        0,
+        0,
+        composed.torsoHeight,
+      );
+      if (
+        this.deskWork &&
+        this.deskIdle &&
+        canStand(this.world, composed.feet)
+      ) {
+        this.deskFeet = composed.feet;
+        this.actor.add([
+          this.deskWork.sprite.setVisible(false),
+          this.deskIdle.sprite.setVisible(false),
+        ]);
+      } else {
+        this.deskWork?.sprite.destroy();
+        this.deskIdle?.sprite.destroy();
+        this.deskWork = undefined;
+        this.deskIdle = undefined;
+      }
+    }
     this.placeActor();
     this.applyLighting();
     this.renderActionButtons();
@@ -335,6 +386,7 @@ class LabScene extends Phaser.Scene {
     this.input.on("pointerdown", this.onFloorPointer, this);
     this.scale.on("resize", this.configureCamera, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.stopDeskAction();
       this.input.off("pointerdown", this.onFloorPointer, this);
       this.scale.off("resize", this.configureCamera, this);
     });
@@ -522,13 +574,27 @@ class LabScene extends Phaser.Scene {
         event: Phaser.Types.Input.EventData,
       ) => {
         event.stopPropagation();
-        this.routeToProp(prop);
+        if (
+          prop.workplaceKind === "desk" &&
+          this.deskFeet &&
+          (distance(position, prop.approach) < 0.2 ||
+            distance(position, this.deskFeet) < 0.2)
+        )
+          this.requestDeskAction();
+        else this.routeToProp(prop);
       },
     );
   }
 
   private renderActionButtons() {
     actions.replaceChildren();
+    if (this.deskFeet) {
+      const work = document.createElement("button");
+      work.type = "button";
+      work.textContent = "Thử gõ bàn phím tại bàn điều phối";
+      work.addEventListener("click", () => this.requestDeskAction());
+      actions.append(work);
+    }
     for (const prop of this.props) {
       const button = document.createElement("button");
       button.type = "button";
@@ -540,7 +606,73 @@ class LabScene extends Phaser.Scene {
     }
   }
 
+  private requestDeskAction() {
+    if (!this.deskFeet) return;
+    this.stopDeskAction();
+    heldKeys.clear();
+    this.targetProp = undefined;
+    this.waypoints = route(this.world, position, this.deskFeet);
+    if (distance(position, this.deskFeet) < 0.025) {
+      this.beginDeskAction();
+    } else if (this.waypoints.length) {
+      this.deskPending = true;
+      message.textContent = "Bạn đang đi đến vị trí đứng trước bàn phím.";
+    }
+  }
+
+  private beginDeskAction() {
+    if (!this.deskFeet || distance(position, this.deskFeet) >= 0.025) return;
+    this.deskPending = false;
+    position = { ...this.deskFeet };
+    this.waypoints = [];
+    this.placeActor();
+    this.deskTime = 0;
+    this.showDeskPose();
+    message.textContent = "Bạn đang thử gõ bàn phím tại bàn điều phối.";
+  }
+
+  private showDeskPose() {
+    if (this.deskTime === undefined || !this.deskWork || !this.deskIdle) return;
+    const pose = deskPose(this.deskTime, reduceCamera.matches);
+    const label = reduceCamera.matches
+      ? "still"
+      : pose === null
+        ? "idle"
+        : "work";
+    if (
+      worldHost.dataset.deskAction === label &&
+      worldHost.dataset.deskPose === (pose === null ? "idle" : String(pose))
+    )
+      return;
+    if (pose !== null) this.deskWork.sprite.setFrame(pose);
+    this.deskWork.sprite.setVisible(pose !== null);
+    this.deskIdle.sprite.setVisible(pose === null);
+    this.actorSprite?.sprite.setVisible(false);
+    this.walkingSprite?.sprite.setVisible(false);
+    for (const entry of this.directedWalk.values())
+      entry.sprite.setVisible(false);
+    delete worldHost.dataset.movementFrame;
+    delete worldHost.dataset.movementArt;
+    worldHost.dataset.deskAction = label;
+    worldHost.dataset.deskPose = pose === null ? "idle" : String(pose);
+    if (pose === null)
+      message.textContent =
+        "Bạn đã thử gõ bàn phím. Hãy chọn một vị trí trên sàn để đi tiếp.";
+  }
+
+  private stopDeskAction() {
+    this.deskPending = false;
+    if (this.deskTime === undefined) return;
+    this.deskTime = undefined;
+    this.deskWork?.sprite.setVisible(false);
+    this.deskIdle?.sprite.setVisible(false);
+    this.actorSprite?.sprite.setVisible(true);
+    delete worldHost.dataset.deskAction;
+    delete worldHost.dataset.deskPose;
+  }
+
   private routeToProp(prop: Prop) {
+    this.stopDeskAction();
     this.targetProp = prop;
     this.waypoints = route(this.world, position, prop.approach);
     if (distance(position, prop.approach) < 0.16) this.arrive();
@@ -551,6 +683,7 @@ class LabScene extends Phaser.Scene {
   }
 
   private onFloorPointer(pointer: Phaser.Input.Pointer) {
+    this.stopDeskAction();
     worldHost.focus({ preventScroll: true });
     const target = unproject(
       pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2,
@@ -599,6 +732,7 @@ class LabScene extends Phaser.Scene {
     let dx = keyDirection.x,
       dy = keyDirection.y;
     if (dx || dy) {
+      this.stopDeskAction();
       this.waypoints = [];
       this.targetProp = undefined;
     } else {
@@ -607,10 +741,24 @@ class LabScene extends Phaser.Scene {
       if (this.waypoints[0]) {
         dx = this.waypoints[0].x - position.x;
         dy = this.waypoints[0].y - position.y;
+      } else if (this.deskPending) {
+        if (this.deskFeet && distance(position, this.deskFeet) < 0.025)
+          this.beginDeskAction();
+        else this.deskPending = false;
+        return;
       } else if (this.targetProp) {
         this.arrive();
         return;
       }
+    }
+    if (this.deskTime !== undefined) {
+      if (!reduceCamera.matches)
+        this.deskTime = Math.min(
+          deskActionLength,
+          this.deskTime + Math.min(65, delta),
+        );
+      this.showDeskPose();
+      return;
     }
     const length = Math.hypot(dx, dy);
     if (length) {

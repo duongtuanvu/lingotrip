@@ -1,0 +1,166 @@
+{
+  "rig": {
+    "heightM": 2.024,
+    "deskHeightM": 1.118,
+    "deskCentreY": -0.79,
+    "laptopCentreY": -0.601,
+    "laptopYawDegrees": 180,
+    "keyboardCentreY": -0.579,
+    "keyboardZ": 1.163,
+    "publicSide": "-Y"
+  },
+  "camera": {
+    "azimuth": 45,
+    "elevation": 30,
+    "orthographicScale": 2.71
+  },
+  "root": [
+    0,
+    0,
+    0
+  ],
+  "direction": "SW screen / native -Y",
+  "framePx": [
+    272,
+    304
+  ],
+  "frames": [
+    {
+      "pose": "read",
+      "index": 0,
+      "durationMs": 360,
+      "leftWristM": [
+        -0.305,
+        -0.143,
+        1.016
+      ],
+      "rightWristM": [
+        0.305,
+        -0.143,
+        1.015
+      ],
+      "head": [
+        -2,
+        4
+      ]
+    },
+    {
+      "pose": "reach",
+      "index": 1,
+      "durationMs": 180,
+      "leftWristM": [
+        -0.216,
+        -0.356,
+        1.143
+      ],
+      "rightWristM": [
+        0.199,
+        -0.356,
+        1.143
+      ],
+      "head": [
+        1,
+        2
+      ]
+    },
+    {
+      "pose": "hover",
+      "index": 2,
+      "durationMs": 120,
+      "leftWristM": [
+        -0.143,
+        -0.438,
+        1.188
+      ],
+      "rightWristM": [
+        0.15,
+        -0.435,
+        1.188
+      ],
+      "head": [
+        3,
+        1
+      ]
+    },
+    {
+      "pose": "left-tap",
+      "index": 3,
+      "durationMs": 145,
+      "leftWristM": [
+        -0.133,
+        -0.472,
+        1.198
+      ],
+      "rightWristM": [
+        0.146,
+        -0.437,
+        1.189
+      ],
+      "head": [
+        4,
+        1
+      ]
+    },
+    {
+      "pose": "right-tap",
+      "index": 4,
+      "durationMs": 145,
+      "leftWristM": [
+        -0.144,
+        -0.444,
+        1.188
+      ],
+      "rightWristM": [
+        0.151,
+        -0.466,
+        1.198
+      ],
+      "head": [
+        3,
+        0
+      ]
+    },
+    {
+      "pose": "check",
+      "index": 5,
+      "durationMs": 220,
+      "leftWristM": [
+        -0.152,
+        -0.437,
+        1.19
+      ],
+      "rightWristM": [
+        0.156,
+        -0.431,
+        1.188
+      ],
+      "head": [
+        1,
+        0
+      ]
+    },
+    {
+      "pose": "recover",
+      "index": 6,
+      "durationMs": 230,
+      "leftWristM": [
+        -0.244,
+        -0.27,
+        1.1
+      ],
+      "rightWristM": [
+        0.238,
+        -0.268,
+        1.098
+      ],
+      "head": [
+        -1,
+        2
+      ]
+    }
+  ],
+  "groundPivotPx": [
+    136.0,
+    247.2053
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "spritePx": [
+    304,
+    352
+  ],
+  "groundAttachmentPx": [
+    152.0,
+    238.2211
+  ],
+  "camera": {
+    "type": "orthographic",
+    "azimuth": 45,
+    "elevation": 30,
+    "orthoScale": 0.73,
+    "centreZ": 0.149
+  },
+  "laptopYawDegrees": 180,
+  "postTransformScreenNormal": [
+    0,
+    1,
+    0
+  ],
+  "deskActionReference": {
+    "standSurfaceZ": 1.118,
+    "laptopCentreY": -0.601,
+    "actorFaces": "model -Y",
+    "keyboardLeftKeyTopLocal": [
+      -0.132,
+      0.039,
+      0.047
+    ],
+    "keyboardRightKeyTopLocal": [
+      0.138,
+      0.039,
+      0.047
+    ],
+    "keyboardLeftKeyTopPx": [
+      120.2906,
+      189.4422
+    ],
+    "keyboardRightKeyTopPx": [
+      212.3501,
+      235.472
+    ]
+  },
+  "file": "laptop-operator-facing.webp",
+  "bytes": 5410,
+  "sha256": "232c548e1f637ae6608adf547cd6503d39145600b9120fc0b83cbe896ba9503f",
+  "alphaBoundsPx": [
+    23,
+    101,
+    287,
+    291
+  ],
+  "limitation": "Shows screen back from world SW authoring camera, screen geometry faces operator. This image is not a gameplay capture."
+}

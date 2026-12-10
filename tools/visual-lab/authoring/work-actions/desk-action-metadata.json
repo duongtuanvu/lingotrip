@@ -1,0 +1,283 @@
+{
+  "rig": {
+    "heightM": 2.024,
+    "deskHeightM": 1.118,
+    "deskCentreY": -0.79,
+    "laptopCentreY": -0.601,
+    "laptopYawDegrees": 180,
+    "keyboardCentreY": -0.579,
+    "keyboardZ": 1.163,
+    "publicSide": "-Y"
+  },
+  "camera": {
+    "azimuth": 45,
+    "elevation": 30,
+    "orthographicScale": 2.71
+  },
+  "root": [
+    0,
+    0,
+    0
+  ],
+  "direction": "SW screen / native -Y",
+  "framePx": [
+    272,
+    304
+  ],
+  "frames": [
+    {
+      "pose": "read",
+      "index": 0,
+      "durationMs": 360,
+      "leftWristM": [
+        -0.305,
+        -0.143,
+        1.016
+      ],
+      "rightWristM": [
+        0.305,
+        -0.143,
+        1.015
+      ],
+      "head": [
+        -2,
+        4
+      ],
+      "boundsPx": [
+        89,
+        44,
+        175,
+        265
+      ],
+      "sourceSha256": "559d5bd430d66ff07522d6914d3f338fa978a6e1e1cfdcac57da6c2f8959be2d",
+      "atlasFramePx": [
+        0,
+        0,
+        272,
+        304
+      ]
+    },
+    {
+      "pose": "reach",
+      "index": 1,
+      "durationMs": 180,
+      "leftWristM": [
+        -0.216,
+        -0.356,
+        1.143
+      ],
+      "rightWristM": [
+        0.199,
+        -0.356,
+        1.143
+      ],
+      "head": [
+        1,
+        2
+      ],
+      "boundsPx": [
+        80,
+        44,
+        173,
+        265
+      ],
+      "sourceSha256": "36de216dccd8d0b5644c9beaf46bd292f8c1ae96a768727cb4d19b181c44c776",
+      "atlasFramePx": [
+        272,
+        0,
+        272,
+        304
+      ]
+    },
+    {
+      "pose": "hover",
+      "index": 2,
+      "durationMs": 120,
+      "leftWristM": [
+        -0.143,
+        -0.438,
+        1.188
+      ],
+      "rightWristM": [
+        0.15,
+        -0.435,
+        1.188
+      ],
+      "head": [
+        3,
+        1
+      ],
+      "boundsPx": [
+        79,
+        44,
+        172,
+        265
+      ],
+      "sourceSha256": "2c266a97cf0dfa84bc4d3f536a72df9e37da1c315d1e9f57086594d42d2e411c",
+      "atlasFramePx": [
+        544,
+        0,
+        272,
+        304
+      ]
+    },
+    {
+      "pose": "left-tap",
+      "index": 3,
+      "durationMs": 145,
+      "leftWristM": [
+        -0.133,
+        -0.472,
+        1.198
+      ],
+      "rightWristM": [
+        0.146,
+        -0.437,
+        1.189
+      ],
+      "head": [
+        4,
+        1
+      ],
+      "boundsPx": [
+        75,
+        45,
+        172,
+        265
+      ],
+      "sourceSha256": "4c692ed4504991237b3d1127cbf78f105b0303c8936ca04db20cd256a81c0b71",
+      "atlasFramePx": [
+        816,
+        0,
+        272,
+        304
+      ]
+    },
+    {
+      "pose": "right-tap",
+      "index": 4,
+      "durationMs": 145,
+      "leftWristM": [
+        -0.144,
+        -0.444,
+        1.188
+      ],
+      "rightWristM": [
+        0.151,
+        -0.466,
+        1.198
+      ],
+      "head": [
+        3,
+        0
+      ],
+      "boundsPx": [
+        78,
+        44,
+        172,
+        265
+      ],
+      "sourceSha256": "f039419b08c5c82b4f9e58f47e946117c7bbe95ade20903135dfecec4734b9ee",
+      "atlasFramePx": [
+        0,
+        304,
+        272,
+        304
+      ]
+    },
+    {
+      "pose": "check",
+      "index": 5,
+      "durationMs": 220,
+      "leftWristM": [
+        -0.152,
+        -0.437,
+        1.19
+      ],
+      "rightWristM": [
+        0.156,
+        -0.431,
+        1.188
+      ],
+      "head": [
+        1,
+        0
+      ],
+      "boundsPx": [
+        78,
+        44,
+        173,
+        265
+      ],
+      "sourceSha256": "0036f7e49a81ad0eaf178cd438c472d3baebd15e9397d5daf366697be7b79ce5",
+      "atlasFramePx": [
+        272,
+        304,
+        272,
+        304
+      ]
+    },
+    {
+      "pose": "recover",
+      "index": 6,
+      "durationMs": 230,
+      "leftWristM": [
+        -0.244,
+        -0.27,
+        1.1
+      ],
+      "rightWristM": [
+        0.238,
+        -0.268,
+        1.098
+      ],
+      "head": [
+        -1,
+        2
+      ],
+      "boundsPx": [
+        85,
+        44,
+        174,
+        265
+      ],
+      "sourceSha256": "1c90d5819a60749fd3e79030d862ef745bce8560dc8e4664ee32d886ed893cff",
+      "atlasFramePx": [
+        544,
+        304,
+        272,
+        304
+      ]
+    }
+  ],
+  "groundPivotPx": [
+    136.0,
+    247.2053
+  ],
+  "workAtlas": {
+    "file": "attendant-desk-work.webp",
+    "bytes": 34714,
+    "sha256": "4b8227b2558e35542a5dbdd38ed8108db24b9014effca637dbae3b242f80d88b",
+    "px": [
+      1088,
+      608
+    ]
+  },
+  "idle": {
+    "file": "attendant-upright-idle.webp",
+    "bytes": 5480,
+    "sha256": "082ee1483d3577f0d024556e390eeddcbd970a56d78fbea854b9ae5840a95b0f",
+    "px": [
+      272,
+      304
+    ],
+    "boundsPx": [
+      99,
+      44,
+      173,
+      265
+    ]
+  },
+  "totalWebpBytes": 40194,
+  "browserAnimation": "UNVERIFIED"
+}
