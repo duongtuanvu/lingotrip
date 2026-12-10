@@ -131,7 +131,9 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [ ] I06: giờ mở/đóng cửa, đổi ca, đường ra và phương án gặp lại.
   - [x] I06-B01: trạng thái giờ đón khách, độc lập với ca nghề. [Chi tiết](phases/i06/CONVENIENCE_HOURS_CORE.md).
   - [x] I06-B02: bảng giờ đúng cửa trên cảnh và lối ra an toàn. [Bằng chứng](phases/i06/CONVENIENCE_HOURS_SIGN.md).
-  - [ ] I06-B03: hạn chế lối vào khách khi đóng, ngoại lệ ca nghề và kiểm thử lối thoát.
+  - [x] I06-B03: giờ vào của khách, ngoại lệ ca nghề/giờ lỗi và lối thoát. [Bằng chứng](phases/i06/CONVENIENCE_CUSTOMER_ENTRY.md).
+  - [ ] I06-B04: nhịp mở cửa nhà hàng, giờ phục vụ khác ca nhân viên, không mất luồng ăn/gọi món.
+  - [ ] I06-B05: địa điểm tiếp theo và kiểm thử tổng hợp luồng công cộng/đi làm.
 - [ ] I07: quan hệ xã hội và ký ức hai chiều dựa vào hành động.
 - [ ] I08: lời mời đi ăn/café/tụ tập, hẹn/đổi giờ/từ chối và gặp thật.
 - [ ] I09: thời tiết và môi trường động, phản ứng NPC và tối ưu hiệu năng.

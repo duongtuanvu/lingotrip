@@ -372,6 +372,7 @@ import type { AirportConversationView } from "./LifeAirportOverheard.tsx";
 import {
   lifeConvenienceHours,
   readLifePlaceHours,
+  resolveLifeShopEntry,
   type LifePlaceHoursView,
 } from "../../../packages/core/life-place-hours.ts";
 import type { LifeClock } from "../../../packages/core/life-clock.ts";
@@ -404,6 +405,8 @@ type Hooks = {
   experience: ExperienceId;
   isolatedWalk?: boolean;
   lifeAmbientPreview?: boolean;
+  lifeRetailStaff?: boolean;
+  lifeShopClosed?: () => void;
   lifePlaceHours?: (view: LifePlaceHoursView | undefined) => void;
   lifeOverheard?: (view: AirportConversationView | undefined) => void;
   lifeOverheardBlocked?: () => boolean;
@@ -742,10 +745,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       );
     }
 
-    refreshPlaceHours() {
-      const shop = this.convenienceHours;
-      if (!shop) return;
-      shop.value = readLifePlaceHours(
+    private readConvenienceHours(clock: LifeClock | undefined) {
+      return readLifePlaceHours(
         {
           ...factoryScope,
           preview: ambientPreview,
@@ -754,8 +755,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           portal: lifeConvenienceHours.portal,
           target: lifeConvenienceHours.target,
         },
-        factoryClock,
+        clock,
       );
+    }
+
+    refreshPlaceHours() {
+      const shop = this.convenienceHours;
+      if (!shop) return;
+      shop.value = this.readConvenienceHours(factoryClock);
       const { state } = shop.value;
       shop.sign.setText(
         state === "open"
@@ -4137,6 +4144,24 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         return;
       }
       if (e.kind === "portal" && e.target) {
+        if (
+          this.convenienceHours &&
+          e.id === lifeConvenienceHours.portal &&
+          e.target === lifeConvenienceHours.target &&
+          isConvenienceDoor(this.world.id, e.id, window.location.search)
+        ) {
+          const live = hooks.lifeFactoryClock?.();
+          const hours = this.readConvenienceHours(live);
+          if (
+            !resolveLifeShopEntry(hours, hooks.lifeRetailStaff === true).allowed
+          ) {
+            factoryClock = live;
+            this.refreshPlaceHours();
+            this.reportPlaceHours();
+            hooks.lifeShopClosed?.();
+            return;
+          }
+        }
         if (e.id === stationTrainIds.board && this.hasStationTicketPreview()) {
           if (this.ticketPractice !== "validated") {
             hooks.stationTicketBlocked?.(

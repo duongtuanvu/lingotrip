@@ -332,3 +332,7 @@ Quy tắc 08:00–20:00 trong game dùng giờ Life và luôn bảo toàn lối 
 ## I06-B02: Biển giờ và đường ra an toàn
 
 Bảng trên cảnh đổi lúc 08:00 và 20:00; người còn bên trong vẫn tải lại và đi ra bằng cửa thật. 4 Chromium desktop/375px mô phỏng qua. [Chi tiết](phases/i06/CONVENIENCE_HOURS_SIGN.md). Chưa chặn khách vào; tiếp I06-B03.
+
+## I06-B03: Vào đúng giờ, vẫn ra được khi đóng
+
+Cửa hàng kiểm tra giờ lúc khách tới cửa. Lối ra, nhân viên bán lẻ, đồng hồ lỗi và bản mặc định vẫn dùng được. [Bằng chứng](phases/i06/CONVENIENCE_CUSTOMER_ENTRY.md). Tiếp theo nhà hàng; I06 chưa đóng toàn phạm vi.
