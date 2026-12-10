@@ -178,6 +178,8 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 
 - H13: tuyến định hướng tân sinh viên tại Sân ga mùa hạ, không ghi đè vị trí sinh hoạt trước đó. [Bằng chứng](phases/h13/STUDENT_ORIENTATION.md).
 
+- H17: nhật ký nghề Life hiển thị trạng thái hoạt động đúng vai trò, kể cả ngoài ca; đọc dữ liệu thực, không tự sinh thành tích. [Bằng chứng](phases/h17/CAREER_JOURNAL.md).
+
 ## Độ nét Canvas và chữ trên toàn bộ map
 
 Một renderer áp dụng cho 16 khu vực Travel và 1 căn hộ Life. Canvas và chữ Phaser vẽ ở 3× khi màn hình và ngân sách pixel cho phép; tự lùi 2×/1×, không đổi tọa độ chạm hoặc save. Chromium 19/19 (đủ map và resize) cộng 2/2 hồi quy London; WebKit Linux 7/7 ca độ nét và một ca chuyển khu London. Lỗi nội bộ khi giả lập offline bằng WebKit tái hiện cả trên H09 gốc. Xem [ma trận kiểm thử](phases/visual-clarity/ALL_MAP_DENSITY.md). Canvas không chặn các batch Phase H.
