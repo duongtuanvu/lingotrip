@@ -1,0 +1,76 @@
+@media (max-width: 36rem) {
+  .game-first .hud-tools {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+#minimap-panel .minimap-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
+  gap: 0.5rem;
+  align-items: start;
+}
+#minimap-panel svg {
+  display: block;
+  width: 100%;
+  max-height: 8rem;
+  border-radius: 0.4rem;
+  background: #112635;
+}
+#minimap-panel #minimap-location {
+  margin: 0.4rem 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+#minimap-panel .minimap-labels,
+#minimap-exits {
+  padding-left: 1rem;
+  margin: 0 0 0.28rem;
+  font-size: 0.78rem;
+}
+#minimap-panel .minimap-caption {
+  margin: 0 0 0.1rem;
+  font-size: 0.8rem;
+  color: #d7ede6;
+}
+.minimap-background {
+  fill: #3c5265;
+}
+.minimap-walkable {
+  fill: #718b94;
+}
+.minimap-exit {
+  fill: #ffcc71;
+  stroke: #331d0f;
+  stroke-width: 0.045;
+}
+.minimap-player {
+  fill: #a9f4d5;
+  stroke: #102d26;
+  stroke-width: 0.07;
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  .game-first .hud-tools > button,
+  .game-first .hud-tools > a {
+    padding-inline: 0.4rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  .game-first .hud-brand > div {
+    min-width: 0;
+  }
+  .game-first .hud-brand h1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .game-first .game-feedback {
+    padding-block: 0.22rem;
+  }
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  .game-first #nearby-panel {
+    max-height: min(23rem, 60%, calc(100% - 1.2rem));
+  }
+}

@@ -36,6 +36,14 @@
           >
             Quanh đây
           </button>
+          <button
+            type="button"
+            id="hud-minimap"
+            aria-controls="minimap-panel"
+            aria-expanded="false"
+          >
+            Sơ đồ
+          </button>
           <a
             href="./studio.html"
             aria-label="Mở Studio nhân vật"
@@ -122,6 +130,37 @@
             id="object-actions"
             aria-label="Đến gần vật thể bằng bàn phím"
           ></div>
+        </section>
+        <section
+          class="hud-panel"
+          id="minimap-panel"
+          aria-labelledby="minimap-heading"
+          hidden
+        >
+          <header class="hud-panel-heading">
+            <h2 id="minimap-heading">Sơ đồ khu vực</h2>
+            <button
+              type="button"
+              data-hud-close
+              aria-label="Đóng sơ đồ khu vực"
+            >
+              Đóng
+            </button>
+          </header>
+          <p id="minimap-location"></p>
+          <div class="minimap-layout">
+            <div>
+              <svg aria-hidden="true" focusable="false"></svg>
+              <ul class="minimap-labels">
+                <li>Chấm tròn: Nhân vật</li>
+                <li>Ô vuông: Điểm tới cửa</li>
+              </ul>
+            </div>
+            <div>
+              <p class="minimap-caption">Cửa có đường tới</p>
+              <ul id="minimap-exits"></ul>
+            </div>
+          </div>
         </section>
       </div>
       <footer class="game-feedback" aria-label="Thông tin trong cảnh">
