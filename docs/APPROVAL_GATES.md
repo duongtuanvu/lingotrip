@@ -25,3 +25,9 @@ Mỗi lần duyệt ghi người duyệt, nguyên văn phản hồi hoặc liên
 
 - Chủ dự án chọn “Duyệt áp dụng toàn game”, 12:09:20 ICT, 2026-12-10, đối với hướng nhà hàng v7 `5165739ec01c40da9b4a2b299aa0d96d510dee01`.
 - Phạm vi: triển khai phong cách đã duyệt theo từng map, bắt đầu chợ Bắc Kinh, khách sạn và ga; giữ cách quay về bản trước. Batch có thể làm song song nhưng mỗi PR chỉ một map. **Production vẫn PENDING.**
+
+## Phase F — hai mẫu bước đi Life đã duyệt
+
+- Dương Tuấn Vũ, 2026-12-10 (ICT): “Ổn rồi đấy. Làm plan tiếp theo đi” sau clip F06 đa hướng quay trong khách sạn Bắc Kinh.
+- Bản thử dựa trên main `377713ca2569a2dd0989a9a658d03c360942132d`; clip so sánh F06 trước/sau, xem cùng góc và tỷ lệ.
+- Phạm vi: hai lựa chọn Life, nữ tóc búi công sở và nam tóc vuốt trang phục thường ngày, cùng bản xem góc để đối chiếu. Giữ nguyên sáu atlas còn lại và chế độ du lịch. Không cấp quyền deploy thủ công hay mở khoá phát hành production.

@@ -30,13 +30,21 @@ test("all eight profile combinations resolve to unique, bounded RGBA gameplay sh
           art.frameWidth * art.framesPerRow,
         );
         assert.equal(file.readUIntLE(27, 3) + 1, art.frameHeight * art.rows);
+        const hd = art.url.includes("/life-wardrobe-walk-hd/");
+        assert.equal(
+          hd,
+          (look === "traveler-female" &&
+            id === "tied" &&
+            outfit === "office") ||
+            (look === "traveler-male" && id === "swept" && outfit === "casual"),
+        );
         assert.ok(
-          file.byteLength < 100_000,
+          file.byteLength < (hd ? 340_000 : 100_000),
           "bounded individual sheet download",
         );
         assert.deepEqual(
           [art.originX * art.frameWidth, art.originY * art.frameHeight],
-          [48, 116],
+          hd ? [96, 232] : [48, 116],
         );
         checksum.add(createHash("sha256").update(file).digest("hex"));
         keys.add(art.key);

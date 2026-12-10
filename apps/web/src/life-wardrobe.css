@@ -36,6 +36,19 @@
   object-fit: contain;
 }
 
+.life-wardrobe-sprite {
+  position: relative;
+  inline-size: 78%;
+  overflow: hidden;
+}
+
+.life-wardrobe-sprite img {
+  position: absolute;
+  inset-inline-start: 0;
+  max-inline-size: none;
+  max-block-size: none;
+}
+
 .life-wardrobe-options {
   display: grid;
   gap: 0.7rem;
