@@ -580,3 +580,7 @@ Dùng lại thực đơn và bước ăn của v7; hóa đơn Life có khóa ri�
 ## J05-B01B: Bữa solo đã chơi được tại nhà hàng
 
 Bản thử: tương tác ghế, gọi món, ăn và trả một lần bằng ví Life; biên lai hiện sau tải lại. Dock gọn bên cạnh nhân vật, có kiểm thử và [ảnh thật trên mobile 375 px](phases/j05/SOLO_DINING_BROWSER.md). Chuyển J05-B02 đi ăn với bạn.
+
+## J05-B02A: Lời mời ăn tối từ Tôn Mỹ
+
+Sau cuộc gặp I08 thật, người chơi có thể nhận, từ chối hoặc hủy lời mời ăn tối lúc 18:30 ngay tại chợ. Tải lại giữ nguyên lựa chọn; không tiêu tiền hoặc tự đổi giờ. [Bằng chứng](phases/j05/DINNER_INVITATION.md). Chưa có Tôn Mỹ trong nhà hàng trước B02B.
