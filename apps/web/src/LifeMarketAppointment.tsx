@@ -1,3 +1,4 @@
+import { LifeRestaurantInvitation } from "./LifeRestaurantInvitation.tsx";
 import { useEffect, useState } from "react";
 import type { LogisticsContext } from "../../../packages/core/life-logistics-shift.ts";
 import type { MarketAppointmentAction } from "../../../packages/core/life-market-appointment.ts";
@@ -170,6 +171,13 @@ export function LifeMarketAppointment({
         </>
       )}
       {error && <p role="status">{error}</p>}
+      {current.state === "met" && (
+        <LifeRestaurantInvitation
+          scope={scope}
+          storage={storage}
+          presence={presence}
+        />
+      )}
     </section>
   );
 }
