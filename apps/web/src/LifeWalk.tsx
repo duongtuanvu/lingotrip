@@ -50,6 +50,11 @@ import {
   readLifeWaterReceipt,
   type LifeWaterQuote,
 } from "../../../packages/core/life-water-purchase.ts";
+import {
+  acknowledgeHotelNote,
+  findHotelNote,
+  hotelNoteTarget,
+} from "./life-hotel-note.ts";
 import "./life-walk.css";
 
 const storage = {
@@ -186,6 +191,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [position, setPosition] = useState("");
   const [ready, setReady] = useState(false);
   const [hint, setHint] = useState("");
+  const [hotelNote, setHotelNote] =
+    useState<ReturnType<typeof findHotelNote>>();
+  const [noteError, setNoteError] = useState(false);
   const [error, setError] = useState("");
   const [walletRevision, setWalletRevision] = useState(0);
   const [training, setTraining] = useState(false);
@@ -397,6 +405,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             if (active) {
               setReady(false);
               setHint("");
+              setHotelNote(undefined);
             }
             showPosition();
             storePosition();
@@ -404,8 +413,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           open: (entity) => {
             if (!active) return;
             setHint(entity.label ?? entity.id);
+            setHotelNote(undefined);
+            setNoteError(false);
             if (destination === "china") {
               const scope = { destination, world: current.world };
+              if (
+                entity.kind === "object" &&
+                current.world === hotelNoteTarget.world &&
+                entity.id === hotelNoteTarget.object
+              ) {
+                setHotelNote(findHotelNote(scope, storage));
+                return;
+              }
               if (current.world === "hotel" && entity.id === "front-desk") {
                 openLodging("booking", scope);
                 return;
@@ -541,6 +560,42 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           </div>
         )}
       </section>
+      {hotelNote && (
+        <section
+          className="life-walk-clock life-hotel-note"
+          aria-label="Lời nhắn của Vương Lệ"
+        >
+          <strong>Lời nhắn của Vương Lệ</strong>
+          <p>
+            Hôm trước bạn đã thực hành nhận phòng. Nếu phòng tắm không có nước
+            nóng, bạn có thể báo với lễ tân bằng câu sau:
+          </p>
+          <p lang="zh-Hans">{hotelNote.example}</p>
+          <p>{hotelNote.translation}</p>
+          <button
+            type="button"
+            onClick={async () => {
+              if (
+                await acknowledgeHotelNote(
+                  { destination, world: zone },
+                  storage,
+                  navigator.locks,
+                )
+              ) {
+                setHotelNote(undefined);
+                setHint("Bạn đã đọc lời nhắn của Vương Lệ.");
+              } else setNoteError(true);
+            }}
+          >
+            Đã đọc lời nhắn
+          </button>
+          {noteError && (
+            <p role="status">
+              Chưa lưu được trạng thái đã đọc. Bạn có thể thử lại.
+            </p>
+          )}
+        </section>
+      )}
       {destination === "china" && (
         <LifeWalletPanel
           destination={destination}

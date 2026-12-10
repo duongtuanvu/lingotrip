@@ -148,3 +148,4 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 - G09: ở cửa hàng tiện lợi Bắc Kinh, chọn một chai nước và thanh toán 3 CNY mô phỏng; trừ tiền và thêm nước cùng giao dịch Life.
 - G10: đặt một đêm giá 5 CNY mô phỏng, lượt ở hết hạn ngày hôm sau. Nghỉ tại giường đưa đồng hồ tới 08:00, không trừ phí lần hai.
 - G11: Vương Lệ ghi nhớ buổi thực hành sau khi người chơi nhận tiền công, giữ qua tải lại và không thưởng lại khi chào.
+- G12: từ ngày trong game sau buổi thực hành đã nhận công, Bảng hỗ trợ trong phòng có lời nhắn từ Vương Lệ; xác nhận một lần, không thưởng hoặc chạm dữ liệu Travel. [Bằng chứng](phases/g12/FOLLOW_UP_NOTE.md).

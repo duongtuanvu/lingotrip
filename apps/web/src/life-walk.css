@@ -90,3 +90,11 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.life-hotel-note {
+  margin: 0.65rem 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #91afb8;
+  border-radius: 10px;
+  background: #f3faf8;
+}
