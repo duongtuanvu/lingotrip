@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
 import { layerProject } from "./layered-market.ts";
+import { convenienceCartoonAssets } from "./convenience-cartoon-assets.ts";
 import { spatialNavigation } from "./market-navigation.ts";
 import {
   createFurnitureRenderer,
@@ -174,11 +175,43 @@ const fixtures: Record<string, FurnitureAsset> = {
   "bag-dispenser": bags,
   "return-counter": returns,
 };
-export const convenienceFurniture = createFurnitureRenderer(
+const standardFurniture = createFurnitureRenderer(
   "convenience-geo-v1-",
   fixtures,
   0x3a5752,
 );
+export function usesConvenienceCartoon(id: string, search: string) {
+  if (!usesLayeredConvenience(id, search)) return false;
+  const params = new URLSearchParams(search);
+  const local = params.get("convenienceArt");
+  return (
+    local === "cartoon" ||
+    (local !== "original" && params.get("visual-style") === "cartoon")
+  );
+}
+
+const cartoonFurniture = createFurnitureRenderer(
+  "convenience-cartoon-v1-",
+  convenienceCartoonAssets,
+  0x5a6654,
+);
+const cartoonScenes = new WeakSet<Phaser.Scene>();
+
+export const convenienceFurniture: typeof standardFurniture = {
+  size: standardFurniture.size,
+  image: (scene, id, at, lift) =>
+    (cartoonScenes.has(scene)
+      ? cartoonFurniture.image(scene, id, at, lift)
+      : undefined) ?? standardFurniture.image(scene, id, at, lift),
+  contact: (scene, id, at) => {
+    if (cartoonScenes.has(scene) && cartoonFurniture.size(id)) {
+      cartoonFurniture.contact(scene, id, at);
+    } else {
+      standardFurniture.contact(scene, id, at);
+    }
+  },
+};
+
 export const convenienceThreshold = {
   x: 4.2,
   y: 10.38,
@@ -292,17 +325,38 @@ export function convenienceInterior(world: World): World {
   );
 }
 
-export function paintConvenienceInterior(scene: Phaser.Scene, world: World) {
-  paintInteriorShell(scene, world, convenienceThreshold, [0xe5ece8, 0xdde8e3], {
-    grout: 0x8a9f9b,
-    rear: 0xabcac1,
-    side: 0xc4d8d1,
-    edge: 0x6e9890,
-    threshold: 0xb9ccc4,
-    trim: 0xa2c5bc,
-    kick: 0x668f85,
-    cap: 0xd1e4dc,
-  });
+export function paintConvenienceInterior(
+  scene: Phaser.Scene,
+  world: World,
+  search = globalThis.location?.search ?? "",
+) {
+  const cartoon = usesConvenienceCartoon(world.id, search);
+  if (cartoon) {
+    cartoonScenes.add(scene);
+    scene.game.canvas.dataset.convenienceArt = "cartoon";
+    scene.events.once("shutdown", () => {
+      cartoonScenes.delete(scene);
+      delete scene.game.canvas.dataset.convenienceArt;
+    });
+  } else {
+    cartoonScenes.delete(scene);
+  }
+  paintInteriorShell(
+    scene,
+    world,
+    convenienceThreshold,
+    cartoon ? [0xf7ecda, 0xefe3ce] : [0xe5ece8, 0xdde8e3],
+    {
+      grout: cartoon ? 0xb2a995 : 0x8a9f9b,
+      rear: cartoon ? 0xb3d3c2 : 0xabcac1,
+      side: cartoon ? 0xe3eadb : 0xc4d8d1,
+      edge: 0x6e9890,
+      threshold: 0xb9ccc4,
+      trim: 0xa2c5bc,
+      kick: 0x668f85,
+      cap: 0xd1e4dc,
+    },
+  );
   const g = scene.add.graphics().setDepth(-19);
   const rect = (
     x: number,
@@ -322,6 +376,6 @@ export function paintConvenienceInterior(scene: Phaser.Scene, world: World) {
       true,
     );
   };
-  rect(3.35, 9.56, 1.7, 0.77, 0x719690, 0.66);
-  rect(7.98, 8.17, 3.26, 0.64, 0xc3b29a, 0.42);
+  rect(3.35, 9.56, 1.7, 0.77, cartoon ? 0x6b9b8f : 0x719690, 0.66);
+  rect(7.98, 8.17, 3.26, 0.64, cartoon ? 0xbad3bc : 0xc3b29a, 0.42);
 }
