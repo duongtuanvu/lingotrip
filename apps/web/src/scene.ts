@@ -428,10 +428,19 @@ import {
   positionFactorySupervisor,
 } from "./life-factory-npc-position.ts";
 
+import { beihaiWeekend } from "../../../packages/core/life-beihai-weekend.ts";
+import {
+  initialBeihaiWalkPose,
+  moveBeihaiWalker,
+} from "./life-beihai-weekend-motion.ts";
+
+type BeihaiPresence = { player: Point; actor: Point };
+
 type Hooks = {
   experience: ExperienceId;
   isolatedWalk?: boolean;
   lifeAmbientPreview?: boolean;
+  lifeBeihaiReady?: () => void;
   lifeRainCardReady?: (ready: boolean) => void;
   lifeStationDeparture?: (view: LifeStationDeparture | undefined) => void;
   lifeTransitLeaving?: (
@@ -498,6 +507,8 @@ type SceneWithHooks = Phaser.Scene & {
     | { board: boolean; agent: boolean; layered: boolean }
     | undefined;
   setRainCardVisible: (visible: boolean) => boolean;
+  getBeihaiPresence: () => BeihaiPresence | undefined;
+  setBeihaiWalking: (active: boolean) => void;
   getRainCardPresence: () =>
     | {
         actor: { id: string; world: string; at: Point; settled: boolean };
@@ -842,6 +853,94 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       m.hit.depth = m.sprite.depth;
       this.badgeAnchors.set(marketAppointment.npc, m.hit.badge);
       this.recordMarketMeetingPosition();
+    }
+
+    private beihaiWalker?: {
+      base: World;
+      pose: ReturnType<typeof initialBeihaiWalkPose>;
+      following: boolean;
+      sprite?: Phaser.GameObjects.Image;
+      hit?: WorldHit;
+      shadow?: Phaser.GameObjects.Image;
+      contact?: ReturnType<typeof attachMarketActorContact>;
+      badge?: Phaser.GameObjects.Arc;
+      speech?: Phaser.GameObjects.Graphics;
+      speechAnchor?: Point;
+    };
+
+    getBeihaiPresence(): BeihaiPresence | undefined {
+      const walker = this.beihaiWalker;
+      if (
+        this.world.id !== beihaiWeekend.world ||
+        !walker?.sprite?.active ||
+        !walker.sprite.visible ||
+        !walker.hit
+      )
+        return;
+      return { player: { ...this.point }, actor: { ...walker.pose.at } };
+    }
+
+    setBeihaiWalking(active: boolean) {
+      if (this.beihaiWalker) this.beihaiWalker.following = active;
+    }
+
+    private recordBeihaiWalker() {
+      const w = this.beihaiWalker;
+      if (!w?.hit) return;
+      const d = this.game.canvas.dataset;
+      d.lifeBeihaiMartaBadge = `${w.hit.badge.x},${w.hit.badge.y}`;
+      d.lifeBeihaiMartaPoint = `${w.pose.at.x.toFixed(3)},${w.pose.at.y.toFixed(3)}`;
+    }
+
+    private resetBeihaiWalker() {
+      this.beihaiWalker = undefined;
+      const d = this.game.canvas.dataset;
+      delete d.lifeBeihaiMartaBadge;
+      delete d.lifeBeihaiMartaPoint;
+      delete d.lifeBeihaiLookoutBadge;
+    }
+
+    private stepBeihaiWalker(delta: number, reduced: boolean) {
+      const w = this.beihaiWalker;
+      if (!w?.hit || !w.sprite || this.world.id !== beihaiWeekend.world) return;
+      const before = this.project(w.pose.at);
+      const next = moveBeihaiWalker(
+        w.base,
+        w.pose,
+        this.point,
+        delta,
+        w.following,
+        hooks.paused() || document.hidden,
+      );
+      w.pose = next.pose;
+      if (!next.world) {
+        if (w.sprite.angle) {
+          w.sprite.setAngle(0);
+          w.hit.body = w.sprite.getBounds();
+        }
+        return;
+      }
+      this.world = next.world;
+      this.collision = this.collisionForWorld();
+      const at = this.project(w.pose.at);
+      const dx = at.x - before.x;
+      const dy = at.y - before.y;
+      w.sprite.setPosition(w.sprite.x + dx, w.sprite.y + dy).setDepth(at.y);
+      if (Math.abs(dx) > 0.05) w.sprite.setFlipX(dx < 0);
+      w.sprite.setAngle(
+        reduced || !w.pose.path ? 0 : Math.sin(w.pose.elapsed / 75) * 1.4,
+      );
+      if (w.shadow) w.shadow.setPosition(w.shadow.x + dx, w.shadow.y + dy);
+      w.contact?.update();
+      if (w.badge) w.badge.setPosition(w.badge.x + dx, w.badge.y + dy);
+      if (w.speech && w.speechAnchor)
+        w.speech.setPosition(at.x - w.speechAnchor.x, at.y - w.speechAnchor.y);
+      w.hit.badge = { x: w.hit.badge.x + dx, y: w.hit.badge.y + dy };
+      w.hit.body = w.sprite.getBounds();
+      w.hit.depth = w.sprite.depth;
+      this.badgeAnchors.set(beihaiWeekend.npc, w.hit.badge);
+      this.recordBeihaiWalker();
+      if (!w.pose.path) hooks.lifeBeihaiReady?.();
     }
 
     private rainActor?: {
@@ -2822,6 +2921,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.lifeOfficeWorkPose;
       this.factoryNpc = undefined;
       this.rainActor = undefined;
+      this.resetBeihaiWalker();
       delete this.game.canvas.dataset.lifeRainActorPosition;
       delete this.game.canvas.dataset.lifeRainActorBadge;
       delete this.game.canvas.dataset.lifeFactoryNpcPosition;
@@ -3165,6 +3265,20 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           const home = { x: authored.x, y: authored.y };
           this.rainActor = { home, motion: { point: home, elapsed: 0 } };
         }
+      }
+      if (
+        ambientPreview &&
+        this.layered &&
+        map.id === beihaiWeekend.world &&
+        this.world.entities.some(
+          ({ id, kind }) => id === beihaiWeekend.npc && kind === "npc",
+        )
+      ) {
+        this.beihaiWalker = {
+          base: this.world,
+          pose: initialBeihaiWalkPose(),
+          following: false,
+        };
       }
       let factoryVisualWorld: World | undefined;
       if (
@@ -3540,6 +3654,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           entity.id === marketAppointment.npc ? this.marketMeeting : undefined;
         const factoryNpc =
           entity.id === lifeFactory.supervisor ? this.factoryNpc : undefined;
+        const beihaiWalker =
+          entity.id === beihaiWeekend.npc ? this.beihaiWalker : undefined;
         const rainActor =
           entity.id === streetRainActor.id ? this.rainActor : undefined;
         const sprite =
@@ -3717,6 +3833,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           );
           if (factoryNpc) factoryNpc.shadow = shadow;
           if (rainActor) rainActor.shadow = shadow;
+          if (beihaiWalker) beihaiWalker.shadow = shadow;
         }
         if (polish && entity.id === "sun") {
           this.game.canvas.dataset.marketVendorTexture = sprite.texture.key;
@@ -3740,13 +3857,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             office ||
             factory ||
             palace ||
-            starterStation) &&
+            starterStation ||
+            beihaiWalker) &&
           entity.kind === "npc"
         ) {
           const contact = attachMarketActorContact(this, sprite);
           contact.update();
           if (factoryNpc) factoryNpc.contact = contact;
           if (rainActor) rainActor.contact = contact;
+          if (beihaiWalker) beihaiWalker.contact = contact;
         }
         if (
           this.airportSpeech &&
@@ -3929,6 +4048,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             if (factoryNpc) factoryNpc.badge = marker;
             if (meetingActor) meetingActor.badge = marker;
             if (rainActor) rainActor.badge = marker;
+            if (beihaiWalker) beihaiWalker.badge = marker;
           }
           if (npc) {
             const speech = this.add.graphics().setDepth(3001);
@@ -3939,6 +4059,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             if (meetingActor) {
               meetingActor.speech = speech;
               meetingActor.speechAnchor = p;
+            }
+            if (beihaiWalker) {
+              beihaiWalker.speech = speech;
+              beihaiWalker.speechAnchor = p;
             }
             if (rainActor) {
               rainActor.speech = speech;
@@ -4011,6 +4135,17 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             },
           };
           hitTargets.push(hit);
+          if (beihaiWalker) {
+            beihaiWalker.sprite = sprite;
+            beihaiWalker.hit = hit;
+            this.recordBeihaiWalker();
+          }
+          if (
+            ambientPreview &&
+            map.id === beihaiWeekend.world &&
+            entity.id === beihaiWeekend.lookout
+          )
+            this.game.canvas.dataset.lifeBeihaiLookoutBadge = `${hit.badge.x},${hit.badge.y}`;
           if (ambientPreview && map.id === "market") {
             if (entity.id === "sun")
               this.game.canvas.dataset.lifeMarketUrgentSunBadge = `${hit.badge.x},${hit.badge.y}`;
@@ -4228,6 +4363,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         delete this.game.canvas.dataset.lifeOfficeWorkPose;
         this.factoryNpc = undefined;
         this.rainActor = undefined;
+        this.resetBeihaiWalker();
         this.marketUrgentParcel = undefined;
         this.marketUrgentMode = undefined;
         delete this.game.canvas.dataset.lifeMarketUrgentTag;
@@ -4996,6 +5132,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const current = hooks.get();
       this.paintRain(delta, current.settings.reducedMotion);
       this.stepRainActor(delta, current.settings.reducedMotion);
+      this.stepBeihaiWalker(delta, current.settings.reducedMotion);
       if (this.rainActor) this.checkRainCardReadiness();
       this.stepFactoryNpc(delta, current.settings.reducedMotion);
       this.stepFactoryWork(delta, current.settings.reducedMotion);
@@ -5145,6 +5282,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 : this.world.id === "dongcheng" ||
                     (this.marketMeeting?.settled &&
                       this.target === marketAppointment.npc) ||
+                    (this.beihaiWalker?.following &&
+                      this.world.id === beihaiWeekend.world &&
+                      this.target === beihaiWeekend.lookout &&
+                      distance(
+                        this.beihaiWalker.pose.at,
+                        beihaiWeekend.arrival,
+                      ) < 1e-6) ||
                     this.world.id === lifeHome.world ||
                     this.world.id === lifeOffice.world ||
                     this.world.id === lifeFactory.world ||
@@ -5374,6 +5518,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     setRainCardVisible: (visible: boolean) =>
       scene?.setRainCardVisible(visible) ?? false,
     getRainCardPresence: () => scene?.getRainCardPresence(),
+    getBeihaiPresence: () => scene?.getBeihaiPresence(),
+    setBeihaiWalking: (active: boolean) => scene?.setBeihaiWalking(active),
     setLifeWeather: (next: LifeWeather | undefined) => {
       if (!ambientPreview || next?.episode === weather?.episode) return;
       weather = next;

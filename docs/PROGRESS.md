@@ -420,3 +420,7 @@ Tôn Mỹ giao việc tùy chọn, bàn đóng gói có hộp thực, chọn đ�
 ## I11-B01: Luật dạo hồ Bắc Hải cuối tuần
 
 Lời mời tùy chọn theo lịch Life, không trùng ca. Chỉ xác nhận khi đúng Marta và người chơi tới điểm ngắm hồ thật. [Hồ sơ](phases/i11/BEIHAI_WEEKEND_WALK_RULES.md). Chưa nối màn hình hay NPC trong cảnh.
+
+## I11-B02: Dạo hồ Bắc Hải chơi được trong bản thử
+
+Marta đi thật trên bản đồ, lưu lời mời theo hồ sơ Life và chỉ ghi hoàn thành tại điểm ngắm hồ sau khi cả hai cùng tới. Đã sửa lỗi tuyến đi tới đúng vị trí nhưng không mở xác nhận. Ví, lịch làm và Travel không thay đổi. [Bằng chứng desktop/mobile và phạm vi kiểm thử](phases/i11/BEIHAI_WEEKEND_PLAY.md). I11 đạt kỹ thuật trong bản thử; không phải nghiệm thu production. Tiếp theo I12, chưa sang J.
