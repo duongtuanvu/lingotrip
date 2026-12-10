@@ -1,6 +1,6 @@
 # Phase I — Living World & NPC Simulation
 
-Trạng thái: IN_PROGRESS. [I01 đạt kỹ thuật trong bản thử](../i01/PREVIEW_ACCEPTANCE.md); I02 hiển thị lịch hai NPC; I03 đạt kỹ thuật trên tuyến nhà máy ↔ Đông Thành trong bản thử; chuyển I04. Không phải nghiệm thu production. Checklist điều phối ở [ROADMAP](../../ROADMAP.md#phase-i-checklist-batch), điểm nối ở [NEXT_ACTION](../../NEXT_ACTION.md). Không ghi đã hoàn thành chỉ vì từng có demo Lab/RPG hoặc có nhiều nhiệm vụ H. Hoàn tất phạm vi H đã cam kết trước I01; công việc I/J độc lập có thể chuẩn bị thiết kế, không mở runtime sai thứ tự.
+Trạng thái: IN_PROGRESS. [I01 đạt kỹ thuật trong bản thử](../i01/PREVIEW_ACCEPTANCE.md); I02 hiển thị lịch hai NPC; I03 đạt kỹ thuật trên tuyến nhà máy ↔ Đông Thành trong bản thử; I04 đạt kỹ thuật ba nghề; chuyển I05. Không phải nghiệm thu production. Checklist điều phối ở [ROADMAP](../../ROADMAP.md#phase-i-checklist-batch), điểm nối ở [NEXT_ACTION](../../NEXT_ACTION.md). Không ghi đã hoàn thành chỉ vì từng có demo Lab/RPG hoặc có nhiều nhiệm vụ H. Hoàn tất phạm vi H đã cam kết trước I01; công việc I/J độc lập có thể chuẩn bị thiết kế, không mở runtime sai thứ tự.
 
 ## Mục tiêu và nền tảng
 
@@ -24,6 +24,8 @@ Thành phố vận hành ngay cả khi người chơi không click NPC: người
 Pathfinding theo hình học, collision, cửa và tuyến giao thông hiện có; NPC đi bộ, chờ, nhường, ra/vào cửa với animation bám sàn, không trượt hay xuất hiện giữa tường. Mô phỏng ngoài map bằng vị trí/lịch logic nhẹ; chỉ render NPC cần thấy, không tính mọi pixel cả thành phố. Kiểm thử thấy NPC tự đi qua hai khu, không nhân đôi, không chặn đường/cửa lâu, khôi phục sau reload và fallback khi tuyến bị chặn.
 
 ## I04 — Hoạt động tại nơi làm việc
+
+Đã xác minh bản thử [nhà máy](../i04/FACTORY_LABEL_WORK.md), [văn phòng](../i04/OFFICE_AGENDA_WORK.md), [logistics](../i04/MARKET_PACKING_WORK.md); giữ các tương tác nghề cũ. Chưa triển khai cho mọi NPC hoặc nghiệm thu production.
 
 Tái sử dụng nghề H và điểm tương tác thực; đồng nghiệp thao tác máy tính, cân, đóng gói, chuyển kiện, tiếp khách, phục vụ, đọc tài liệu hoặc kiểm tra nhãn phù hợp nghề. Player có công việc nhận yêu cầu → thao tác → bàn giao và phản hồi, không chỉ chọn đáp án; NPC tự làm việc ngay cả khi player quan sát. Giữ trạng thái vật thể, animation (đứng/ngồi/gõ/mang/trao đồ), bàn làm việc, nhịp ca, nghỉ và tan ca. Demo ít nhất logistics + văn phòng/dịch vụ; mở rộng các nghề đã có theo khả năng map, ghi rõ phần chưa hỗ trợ.
 

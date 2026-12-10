@@ -359,6 +359,7 @@ import {
   type FactoryWorkFrame,
   type FactoryWorkPulse,
 } from "./life-factory-work-cycle.ts";
+import { readLifeSchedule } from "../../../packages/core/life-schedule.ts";
 import type { LifeClock } from "../../../packages/core/life-clock.ts";
 import {
   factoryNpcDesiredRegion,
@@ -390,6 +391,7 @@ type Hooks = {
   isolatedWalk?: boolean;
   lifeAmbientPreview?: boolean;
   lifeFactoryClock?: () => LifeClock | undefined;
+  lifeLogisticsPanelOpen?: () => boolean;
   lifeOfficePanelOpen?: () => boolean;
   lifeFactoryPanelOpen?: () => boolean;
   lifeLogisticsParcel?: () => "salt" | "sugar" | undefined;
@@ -556,12 +558,21 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     );
   }
   let officeWorking = officeOnDuty();
+  let logisticsWorking =
+    !!factoryClock &&
+    readLifeSchedule("logistics", factoryClock).dayStatus === "active";
   const densityEnabled =
     new URLSearchParams(window.location.search).get("canvas-density") !== "1";
   // Keep Phaser's normal RESIZE path on low-DPI/explicit classic screens.
   const customScale = densityEnabled && window.devicePixelRatio >= 2;
   class Trip extends Phaser.Scene {
     private world!: World;
+    private logisticsWork?: {
+      sprite: Phaser.GameObjects.Image;
+      parcel: Phaser.GameObjects.Container;
+      rest: Point;
+      frame?: FactoryWorkFrame;
+    };
     private officeWork?: {
       sprite: Phaser.GameObjects.Image;
       agenda: Phaser.GameObjects.Graphics;
@@ -680,6 +691,44 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         destination,
         1.2,
       );
+    }
+
+    private stepLogisticsWork(delta: number, reduced: boolean) {
+      const work = this.logisticsWork;
+      if (!work) return;
+      const previous = work.frame;
+      const frame = pulseWorkProp(previous, logisticsWorking, {
+        settledAtWork: true,
+        paused:
+          hooks.paused() ||
+          !!hooks.lifeLogisticsPanelOpen?.() ||
+          document.hidden ||
+          this.target === "sun",
+        reducedMotion: reduced,
+        deltaMs: delta,
+      });
+      work.frame = frame;
+      if (previous?.pose === frame.pose) return;
+      const data = this.game.canvas.dataset;
+      if (frame.pose === "idle") {
+        work.parcel.setVisible(false);
+        delete data.lifeLogisticsWorkPose;
+        return;
+      }
+      const held = frame.pose === "read-label";
+      work.parcel
+        .setPosition(
+          held ? work.sprite.x - 14 : work.rest.x,
+          held ? work.sprite.y - work.sprite.displayHeight * 0.46 : work.rest.y,
+        )
+        .setAngle(held ? -12 : frame.pose === "pick-label" ? 8 : 0)
+        .setDepth(work.sprite.depth + 0.2)
+        .setVisible(true);
+      data.lifeLogisticsWorkPose = held
+        ? "fold-parcel"
+        : frame.pose === "pick-label"
+          ? "pick-parcel"
+          : "return-parcel";
     }
 
     private stepOfficeWork(delta: number, reduced: boolean) {
@@ -2016,6 +2065,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.game.canvas.dataset.facing = this.playerBack ? "back" : "front";
     }
     create() {
+      this.logisticsWork = undefined;
+      delete this.game.canvas.dataset.lifeLogisticsWorkPose;
       this.officeWork = undefined;
       delete this.game.canvas.dataset.lifeOfficeWorkPose;
       this.factoryNpc = undefined;
@@ -2330,6 +2381,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         factoryClock = hooks.lifeFactoryClock?.();
         factoryActivity = factoryWorkActivity();
         officeWorking = officeOnDuty();
+        logisticsWorking =
+          !!factoryClock &&
+          readLifeSchedule("logistics", factoryClock).dayStatus === "active";
       }
       let factoryVisualWorld: World | undefined;
       if (
@@ -2872,6 +2926,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           contact.update();
           if (factoryNpc) factoryNpc.contact = contact;
         }
+        if (ambientPreview && cartoonMarket && entity.id === "sun") {
+          const parcel = createLogisticsParcel(this).container.setScale(0.7);
+          const counter = this.project({ x: 7.76, y: 7.16 });
+          this.logisticsWork = {
+            sprite,
+            parcel,
+            rest: { x: counter.x, y: counter.y - 23 },
+          };
+        }
         if (ambientPreview && office && entity.id === lifeOffice.coworker) {
           const agenda = this.add.graphics().setVisible(false);
           agenda.fillStyle(0x18385a, 1).fillRoundedRect(-10, -8, 20, 16, 2);
@@ -3183,6 +3246,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       resize?.observe(parent);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         this.cancelPilotTap();
+        this.logisticsWork = undefined;
+        delete this.game.canvas.dataset.lifeLogisticsWorkPose;
         this.officeWork = undefined;
         delete this.game.canvas.dataset.lifeOfficeWorkPose;
         this.factoryNpc = undefined;
@@ -3893,6 +3958,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.stepFactoryNpc(delta, current.settings.reducedMotion);
       this.stepFactoryWork(delta, current.settings.reducedMotion);
       this.stepOfficeWork(delta, current.settings.reducedMotion);
+      this.stepLogisticsWork(delta, current.settings.reducedMotion);
       if (this.playerKey !== current.avatar) {
         this.playerKey = current.avatar;
         this.applyPlayer();
@@ -4224,6 +4290,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       factoryClock = clock;
       factoryActivity = factoryWorkActivity();
       officeWorking = officeOnDuty();
+      logisticsWorking =
+        !!clock && readLifeSchedule("logistics", clock).dayStatus === "active";
       scene?.updateFactoryDuty();
     },
     setFactoryLunch: (next: boolean) => {

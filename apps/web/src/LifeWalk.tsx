@@ -445,6 +445,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     revision: number;
   }>();
   const parcel = useRef<LogisticsProduct | undefined>(undefined);
+  const logisticsPanelOpen = useRef(false);
   const [logisticsPanel, setLogisticsPanel] = useState<{
     at: LogisticsSpot;
     revision: number;
@@ -487,6 +488,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [destinationPanel, setDestinationPanel] =
     useState<LogisticsDestinationAction["at"]>();
   const [destinationOffer, setDestinationOffer] = useState(false);
+  useLayoutEffect(() => {
+    logisticsPanelOpen.current = !!(logisticsPanel || destinationPanel);
+  }, [logisticsPanel, destinationPanel]);
+
   const [error, setError] = useState("");
   const [walletRevision, setWalletRevision] = useState(0);
   const [training, setTraining] = useState<"wang" | "guest-services">();
@@ -799,6 +804,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           isolatedWalk: true,
           lifeAmbientPreview: previewClock,
           lifeFactoryClock: previewClock ? readAmbientClock : undefined,
+          lifeLogisticsPanelOpen: () => logisticsPanelOpen.current,
           lifeOfficePanelOpen: () => officePanelOpen.current,
           lifeFactoryPanelOpen: () => factoryPanelOpen.current,
           lifeLogisticsParcel: () => parcel.current,
