@@ -39,3 +39,8 @@ Bản ghép toàn bộ qua 60 test Node đúng phạm vi. Không thay Worker/D1.
   trong bản xem riêng, chưa giải quyết conflict trên nhánh main thật.
 - Không merge nếu cấu hình Cloudflare có thể đưa code vào production khi cập nhật
   main. Tách phê duyệt phát hành và kiểm chứng iPhone/Safari/thiết bị thật.
+
+## Bản ghép 16 map (xem riêng)
+
+- Gói 16 map đã chạy chung: build, TypeScript, 60 Node; đổi Cartoon/Bản cũ và tải đủ 16 map thật ở Chromium desktop lẫn 375 px, gồm hai trải nghiệm lưu riêng Bắc Kinh/London. Luồng nhà hàng v7 trên chính gói này đã qua lại: gọi món, bảng không cuộn trang, thanh toán một lần, chào/bắt tay và trở về bản cũ.
+- SHA gói xem riêng: `69a8116536a842e8b61cc1dea12cd1c1b46f7b32`. Bản ghép không phải commit main, không cho biết trạng thái Worker hay điện thoại thật.
