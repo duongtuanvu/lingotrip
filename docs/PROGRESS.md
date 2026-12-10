@@ -15,12 +15,12 @@
 | F02-B01       | MERGED                        | [Tóc và trang phục](phases/f02/WARDROBE.md), 8 ảnh xem trước đóng gói offline. Hồ sơ được giữ riêng; không đổi gameplay.                                                                                                                                                           |
 | F02-B02       | MERGED                        | [PR #273](https://github.com/duongtuanvu/lingotrip/pull/273), `4375203`. [Đi thử Life](phases/f02/LIFE_WALK.md): bốn điểm bắt đầu, vị trí cách ly, không đổi save hành trình.                                                                                                      |
 | F03-B01       | MERGED                        | [Sprite trang phục Life](phases/f03/WEARABLE_SPRITES.md): 8 bộ, 15 Node và Chromium desktop/375 px theo phạm vi. Hành trình cũ và NPC giữ nguyên.                                                                                                                                  |
-| F tiếp theo   | MERGED                        | F04–F06 theo checklist Roadmap; #277 hai mẫu Life đã duyệt. |
-| G             | MERGED CHECKLIST              | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống. |
-| H             | IN_PROGRESS                   | Xem checklist và Next Action; các tuyến nghề chưa nghiệm thu toàn bộ. |
-| I             | PLANNED                       | [I01–I12](phases/i/LIVING_WORLD.md); mở sau H đủ điều kiện. Chưa có runtime theo phạm vi mới. |
-| J             | PLANNED                       | [J01–J11](phases/j/LIFE_JOURNEY.md); phụ thuộc H/I. Chưa có runtime theo phạm vi mới. |
-| K–L           | Future                        | Theo Roadmap; Production PENDING. |
+| F tiếp theo   | MERGED                        | F04–F06 theo checklist Roadmap; #277 hai mẫu Life đã duyệt.                                                                                                                                                                                                                        |
+| G             | MERGED CHECKLIST              | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
+| H             | IN_PROGRESS                   | Xem checklist và Next Action; các tuyến nghề chưa nghiệm thu toàn bộ.                                                                                                                                                                                                              |
+| I             | PLANNED                       | [I01–I12](phases/i/LIVING_WORLD.md); mở sau H đủ điều kiện. Chưa có runtime theo phạm vi mới.                                                                                                                                                                                      |
+| J             | PLANNED                       | [J01–J11](phases/j/LIFE_JOURNEY.md); phụ thuộc H/I. Chưa có runtime theo phạm vi mới.                                                                                                                                                                                              |
+| K–L           | Future                        | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
 ## Các batch E3 sau v4
 
@@ -212,3 +212,7 @@ H15 mở nghề nhà máy ở Bắc Kinh. Người chơi gặp quản ca Lâm, �
 ## Mở rộng phạm vi I/J theo quyết định chủ dự án
 
 I01–I12 và J01–J11 đã được lập kế hoạch, chưa triển khai/kiểm thử. I12/J11 yêu cầu vòng sống tích hợp, công việc thực, NPC tự hoạt động và hội thoại, hoạt động ngoài giờ, sự kiện và save; không đổi trạng thái nghiệm thu H hoặc Production. Xem [I](phases/i/LIVING_WORLD.md), [J](phases/j/LIFE_JOURNEY.md).
+
+## Nhật ký văn phòng và nhà máy
+
+H17-B02 bổ sung bước tiếp theo và kết quả từ bản lưu thật của H14-B02/H15, cập nhật ngay khi hoàn thành. Xem [bằng chứng](phases/h17/OFFICE_FACTORY_JOURNAL.md) và [phần còn thiếu của bảy tuyến](phases/h/CAREER_COVERAGE.md). Phase H chưa nghiệm thu.

@@ -15,11 +15,13 @@ export function LifeOfficeShift({
   scope,
   storage,
   close,
+  onProgressChanged,
 }: {
   at: typeof officeShiftTargets.board | typeof officeShiftTargets.coworker;
   scope: OfficeShiftScope;
   storage: Pick<Storage, "getItem" | "setItem">;
   close: () => void;
+  onProgressChanged: () => void;
 }) {
   const [view, setView] = useState(() => readOfficeShift(scope, storage));
   const [feedback, setFeedback] = useState("");
@@ -35,6 +37,8 @@ export function LifeOfficeShift({
         storage,
         navigator.locks,
       );
+      if (result.state === "saved" || result.state === "changed")
+        onProgressChanged();
       setView(readOfficeShift(scope, storage));
       setFeedback(
         "feedback" in result && typeof result.feedback === "string"

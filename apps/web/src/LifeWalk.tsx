@@ -293,6 +293,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const lodgingPending = useRef(false);
   const lodgingOffer = useRef<LifeLodgingOffer | undefined>(undefined);
   const [clockRevision, setClockRevision] = useState(0);
+  const [careerRevision, setCareerRevision] = useState(0);
+  const refreshCareer = () => setCareerRevision((count) => count + 1);
   const [lodgingMode, setLodgingMode] = useState<LifeStayMode>();
   const [lodgingPlan, setLodgingPlan] = useState<LifeLodgingPlan>("night");
   const [lodgingStatus, setLodgingStatus] = useState<LifeLodgingPanelStatus>({
@@ -902,6 +904,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           at={factoryPanel.at}
           scope={{ mode: "life", destination, world: zone, role: c.role }}
           storage={storage}
+          onProgressChanged={refreshCareer}
           close={() => setFactoryPanel(undefined)}
         />
       )}
@@ -911,6 +914,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           at={officePanel.at}
           scope={{ mode: "life", destination, world: zone, role: c.role }}
           storage={storage}
+          onProgressChanged={refreshCareer}
           close={() => setOfficePanel(undefined)}
         />
       )}
@@ -1040,7 +1044,11 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           )}
         </section>
       )}
-      <LifeCareerJournal destination={destination} role={c.role} />
+      <LifeCareerJournal
+        destination={destination}
+        role={c.role}
+        refreshToken={careerRevision + clockRevision}
+      />
       {destination === "china" && (
         <LifeWalletPanel
           destination={destination}

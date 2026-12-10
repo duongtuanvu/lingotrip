@@ -3,6 +3,7 @@ import {
   createLifeClock,
   readLifeCalendar,
 } from "../../../packages/core/life-clock.ts";
+import { factoryQualityTargets } from "../../../packages/core/life-factory-quality.ts";
 import { lateCheckoutTargets } from "../../../packages/core/life-hotel-late-checkout.ts";
 import { logisticsTargets } from "../../../packages/core/life-logistics-shift.ts";
 import {
@@ -21,6 +22,11 @@ import {
 import { readLifeSchedule } from "../../../packages/core/life-schedule.ts";
 import { studentOrientationTargets } from "../../../packages/core/life-student-orientation.ts";
 import { loadLifeClock } from "./life-clock-storage.ts";
+import { readFactoryCareerJournal } from "./life-factory-journal.ts";
+import {
+  officeJournalActivity,
+  readOfficeJournal,
+} from "./life-office-journal.ts";
 import {
   hotelCheckoutWorkKey,
   readHotelCheckoutWork,
@@ -46,6 +52,11 @@ type Scope = Readonly<Pick<LifeCharacter, "destination" | "role">>;
 type ReadStorage = Pick<Storage, "getItem">;
 
 const activity = {
+  office: officeJournalActivity,
+  factory: {
+    title: "Kiểm tra nhãn thùng giấy",
+    world: factoryQualityTargets.world,
+  },
   restaurant: {
     title: "Sửa phiếu đổi món",
     world: restaurantWorkTargets.world,
@@ -105,6 +116,9 @@ export function readLifeCareerJournal(
     const time = loadLifeClock(scope, storage);
     if (time.state !== "saved" && time.state !== "empty") return unavailable;
     const clock = time.state === "saved" ? time.clock : createLifeClock(8 * 60);
+    if (role === "office") return readOfficeJournal(scope, storage);
+    if (role === "factory")
+      return readFactoryCareerJournal(scope, storage, clock);
     const { day } = readLifeCalendar(clock);
     const note = (
       state: Marker,

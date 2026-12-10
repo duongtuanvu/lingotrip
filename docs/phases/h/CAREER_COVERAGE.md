@@ -1,0 +1,21 @@
+# Phase H · Phạm vi nghề nghiệp đã kiểm chứng
+
+Mốc đối chiếu: `8a500ad` / PR #316. Cả bảy vai trò Bắc Kinh đã có ít nhất một lượt chơi có đầu và cuối. Bằng chứng đến từ từng batch, không phải lượt nghiệm thu tích hợp. Desktop và 375 px trong các báo cáo là Chromium giả lập, không thay cho thiết bị thật.
+
+| Vai trò   | Luồng đã có                                                                                                   | Còn thiếu                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Logistics | [H16](../h16/DISPATCH_DESTINATION.md): kiểm địa chỉ và đưa gói ra xe; test dựng H08 đã xong.                  | Nhật ký chưa hiện bước H16; chưa thử từ ca đầu đến bàn giao.  |
+| Khách sạn | [H12](../h12/HOTEL_LATE_CHECKOUT.md): tư vấn trả phòng muộn, không đổi phòng cá nhân; dựng điều kiện G08/H06. | Thử chuỗi mở khóa từ hồ sơ mới.                               |
+| Bán lẻ    | [H11](../h11/RETAIL_SUBSTITUTE.md): kiểm hết sữa, chỉ chuẩn bị nước khi khách đồng ý; dựng H07 đã xong.       | Thêm nhánh khách từ chối và cách xử lý.                       |
+| Nhà hàng  | [H10](../h10/RESTAURANT_AMENDMENT.md): ghi, giao và đổi phiếu món, số bát và gia vị; dựng H09.                | Thử liền mạch từ ca đầu sang ca đổi món.                      |
+| Sinh viên | [H13](../h13/STUDENT_ORIENTATION.md): gặp chị Lan, đọc bảng, lấy tài liệu và điểm danh.                       | H18: đọc thông báo đổi phòng, nhận diện đúng nhóm và báo lại. |
+| Văn phòng | [H14-B02](../h14/OFFICE_SHIFT.md): nhận việc từ Lý Mai, đối chiếu giờ và phòng, báo kết quả.                  | H20: xử lý lịch bị trùng bằng cách đổi giờ hoặc đổi phòng.    |
+| Nhà máy   | [H15](../h15/FACTORY_QUALITY.md): đọc bốn nhãn, phát hiện thùng sai và báo quản ca; có cửa hai chiều.         | H19: chọn đúng thùng cần tạm giữ và báo cách xử lý.           |
+
+London có lựa chọn hồ sơ riêng; không có bằng chứng tương đương bảy tuyến nghề Bắc Kinh.
+
+## Trình tự
+
+1. H17-B02 đọc kết quả Office/Factory vào nhật ký; mở rộng H16 ở batch riêng, không đổi cấu trúc bản lưu cũ.
+2. H18, H19 và H20 có thể chạy song song ở lớp nghiệp vụ độc lập. Mỗi nhiệm vụ mở từ kết quả trước đó, có vật thể hoặc người trong map, có phương án sửa khi hiểu sai và lưu được lựa chọn. Không tự phát tiền công.
+3. Trước I01, kiểm thử tích hợp theo checklist: bắt đầu từ hồ sơ mới hoặc ghi rõ dữ liệu dựng, thử sai rồi sửa, lưu giữa và sau khi kết thúc, không lẫn vai trò, dữ liệu cá nhân, Travel hoặc London. Không lặp full suite trên main sau từng thay đổi nhỏ. Thiết bị thật và production giữ cổng riêng.
