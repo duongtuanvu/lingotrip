@@ -492,6 +492,8 @@ type SceneWithHooks = Phaser.Scene & {
   updateFactoryDuty: () => void;
   refreshPlaceHours: () => void;
   refreshStationDemo: () => void;
+  getMarketUrgentPoint: () => Point | undefined;
+  setMarketUrgentTag: (mode?: "active" | "ready") => void;
   getTransitPresence: () =>
     | { board: boolean; agent: boolean; layered: boolean }
     | undefined;
@@ -668,6 +670,43 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
     >();
     private publishedHours?: LifePlaceHoursView;
+    private marketUrgentParcel?: ReturnType<typeof createLogisticsParcel>;
+    private marketUrgentMode?: "active" | "ready";
+
+    getMarketUrgentPoint() {
+      return ambientPreview && this.layered && this.world?.id === "market"
+        ? { ...this.point }
+        : undefined;
+    }
+
+    setMarketUrgentTag(mode?: "active" | "ready") {
+      if (!this.getMarketUrgentPoint() || mode === this.marketUrgentMode)
+        return;
+      this.marketUrgentMode = mode;
+      const data = this.game.canvas.dataset;
+      if (!mode) {
+        this.marketUrgentParcel?.container.setVisible(false);
+        delete data.lifeMarketUrgentTag;
+        return;
+      }
+      this.marketUrgentParcel ??= createLogisticsParcel(this);
+      const parcel = this.marketUrgentParcel;
+      const bench = this.world.entities.find(
+        ({ id }) => id === "packing-station",
+      );
+      if (!bench) return;
+      const at = this.project(bench);
+      parcel.container
+        .setPosition(at.x + 9, at.y - 27)
+        .setDepth(at.y + 0.3)
+        .setScale(0.82)
+        .setVisible(true);
+      parcel.label
+        .setText(mode === "ready" ? "蓝色" : "待核")
+        .setBackgroundColor(mode === "ready" ? "#cfe8fb" : "#ffe3a9");
+      data.lifeMarketUrgentTag = mode;
+    }
+
     private stationDemo?: {
       sign: Phaser.GameObjects.Text;
       approach: Point;
@@ -3972,6 +4011,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             },
           };
           hitTargets.push(hit);
+          if (ambientPreview && map.id === "market") {
+            if (entity.id === "sun")
+              this.game.canvas.dataset.lifeMarketUrgentSunBadge = `${hit.badge.x},${hit.badge.y}`;
+            if (entity.id === "packing-station")
+              this.game.canvas.dataset.lifeMarketUrgentPackingBadge = `${hit.badge.x},${hit.badge.y}`;
+          }
           if (rainActor) {
             rainActor.sprite = sprite;
             rainActor.hit = hit;
@@ -4183,6 +4228,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         delete this.game.canvas.dataset.lifeOfficeWorkPose;
         this.factoryNpc = undefined;
         this.rainActor = undefined;
+        this.marketUrgentParcel = undefined;
+        this.marketUrgentMode = undefined;
+        delete this.game.canvas.dataset.lifeMarketUrgentTag;
+        delete this.game.canvas.dataset.lifeMarketUrgentSunBadge;
+        delete this.game.canvas.dataset.lifeMarketUrgentPackingBadge;
         this.setRainCardVisible(false);
         this.rainCardRuntime = undefined;
         this.checkRainCardReadiness();
@@ -5208,6 +5258,17 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         } else if (data.sideFootTrace !== undefined) delete data.sideFootTrace;
       }
       this.playerHeight();
+      if (this.marketUrgentMode === "ready" && this.marketUrgentParcel) {
+        const sign = data.facing === "side-left" ? -1 : 1;
+        const height = this.player.displayHeight;
+        this.marketUrgentParcel.container
+          .setPosition(
+            this.player.x + sign * height * 0.19,
+            this.player.y - height * 0.34,
+          )
+          .setDepth(this.player.depth + (data.facing === "back" ? -0.08 : 0.1))
+          .setScale(Math.min(1.2, height / 89));
+      }
       this.syncFactoryCartons();
       if (this.logisticsParcel) {
         const show = hooks.lifeLogisticsParcel?.();
@@ -5306,6 +5367,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       factoryLunch = next;
       scene?.updateFactoryDuty();
     },
+    getMarketUrgentPoint: () => scene?.getMarketUrgentPoint(),
+    setMarketUrgentTag: (mode?: "active" | "ready") =>
+      scene?.setMarketUrgentTag(mode),
     getTransitPresence: () => scene?.getTransitPresence(),
     setRainCardVisible: (visible: boolean) =>
       scene?.setRainCardVisible(visible) ?? false,

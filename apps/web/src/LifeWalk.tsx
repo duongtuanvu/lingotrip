@@ -128,6 +128,15 @@ import {
 } from "../../../packages/core/life-weather.ts";
 import { WorldAmbience } from "./WorldAmbience.tsx";
 import { LifeLogisticsPanel } from "./LifeLogisticsPanel.tsx";
+import { LifeMarketUrgentPanel } from "./LifeMarketUrgentPanel.tsx";
+import { marketUrgent } from "../../../packages/core/life-market-urgent.ts";
+import {
+  commitLifeMarketUrgent,
+  inspectLifeMarketUrgent,
+  lifeMarketUrgentKey,
+  type MarketUrgentIntent,
+  type MarketUrgentPanelView,
+} from "./life-market-urgent-session.ts";
 import {
   inspectLogistics,
   legacyLogisticsKey,
@@ -569,6 +578,26 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     view: ReturnType<typeof readMissedDeparture>;
   }>();
   const [transitPending, setTransitPending] = useState(false);
+  const [urgentPanel, setUrgentPanel] = useState<{
+    at: "sun" | "packing-station";
+    view: NonNullable<MarketUrgentPanelView>;
+  }>();
+  const [urgentWrong, setUrgentWrong] = useState(false);
+  const [urgentError, setUrgentError] = useState("");
+  const [urgentPending, setUrgentPending] = useState(false);
+  const urgentAction = useRef<
+    ((intent: MarketUrgentIntent) => void) | undefined
+  >(undefined);
+  const closeUrgentPanel = useRef<(() => void) | undefined>(undefined);
+  const urgentRegion = useRef<HTMLDivElement>(null);
+  const revealUrgent = useRef(false);
+  useLayoutEffect(() => {
+    if (urgentPanel && revealUrgent.current && urgentRegion.current) {
+      revealUrgent.current = false;
+      urgentRegion.current.focus({ preventScroll: true });
+      urgentRegion.current.scrollIntoView({ block: "nearest" });
+    }
+  }, [urgentPanel]);
   const [transitError, setTransitError] = useState("");
   const stationAction = useRef<
     ((action: MissedDepartureAction) => void) | undefined
@@ -851,6 +880,81 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       position: initial.position,
     };
     const experience = lifeDestinations[destination].experience;
+    let urgentAt: "sun" | "packing-station" | undefined;
+    let urgentEpoch = 0;
+    closeUrgentPanel.current = () => {
+      urgentEpoch++;
+      urgentAt = undefined;
+      revealUrgent.current = false;
+      setUrgentPanel(undefined);
+      setUrgentPending(false);
+      setUrgentWrong(false);
+      setUrgentError("");
+    };
+    function liveUrgent() {
+      if (
+        !active ||
+        walk.readOnly ||
+        !previewClock ||
+        current.world !== marketUrgent.world ||
+        destination !== "china" ||
+        c.role !== "logistics" ||
+        document.hidden
+      )
+        return;
+      const player = currentGame?.getMarketUrgentPoint();
+      if (!player) return;
+      return {
+        scope: {
+          mode: "life",
+          destination,
+          world: current.world,
+          role: c.role,
+          preview: previewClock,
+        },
+        player,
+        busy: trainingLock.current || overheardBlocked.current,
+      };
+    }
+    function refreshUrgent() {
+      if (!active) return;
+      const live = liveUrgent();
+      const view =
+        live &&
+        inspectLifeMarketUrgent(live.scope, live.player, live.busy, storage);
+      currentGame?.setMarketUrgentTag(
+        view?.state === "active"
+          ? view.step === "handoff"
+            ? "ready"
+            : "active"
+          : undefined,
+      );
+      if (urgentAt && view) setUrgentPanel({ at: urgentAt, view });
+      else if (urgentAt) closeUrgentPanel.current?.();
+    }
+    urgentAction.current = (intent) => {
+      const at = urgentAt,
+        epoch = urgentEpoch;
+      if (!at) return;
+      setUrgentPending(true);
+      setUrgentWrong(false);
+      setUrgentError("");
+      void commitLifeMarketUrgent(
+        intent,
+        storage,
+        navigator.locks,
+        liveUrgent,
+      ).then((result) => {
+        if (!active || epoch !== urgentEpoch) return;
+        setUrgentPending(false);
+        if (result === "wrong") setUrgentWrong(true);
+        else if (result !== "saved")
+          setUrgentError(
+            "Chưa thể thực hiện. Hãy đứng gần Tôn Mỹ hoặc bàn đóng gói và thử lại.",
+          );
+        refreshUrgent();
+      });
+    };
     let transitAt: "train-board" | "he" | undefined;
     let transitEpoch = 0;
     function readLiveTransit() {
@@ -1105,6 +1209,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     function syncFromTab(event: StorageEvent) {
       if (
         event.key === null ||
+        event.key === lifeMarketUrgentKey ||
+        event.key === marketAppointmentKey ||
+        event.key === logisticsKey ||
+        event.key === legacyLogisticsKey ||
+        event.key === `lingotrip:life:clock:v1:${destination}`
+      )
+        refreshUrgent();
+      if (
+        event.key === null ||
         event.key === lifeTransitRecoveryKey ||
         event.key === `lingotrip:life:clock:v1:${destination}`
       )
@@ -1214,6 +1327,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             current.position = p;
             favorPosition.current = { ...p, world: current.world };
             showPosition();
+            if (urgentAt) {
+              const anchor =
+                urgentAt === "sun" ? marketUrgent.sun : marketUrgent.packing;
+              if (
+                Math.hypot(p.x - anchor.x, p.y - anchor.y) >
+                marketUrgent.radius + 0.12
+              )
+                closeUrgentPanel.current?.();
+            }
             if (transitAt) {
               const visit = currentGame?.getTransitPresence();
               if (
@@ -1227,6 +1349,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           visit: (world, p) => {
             if (!lifeWorldById(destination, world)) return;
             previewEpoch.current++;
+            closeUrgentPanel.current?.();
+            currentGame?.setMarketUrgentTag(undefined);
             waterDraft.current = undefined;
             current.world = world;
             ambientUpdate.current?.();
@@ -1255,6 +1379,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           },
           open: (entity) => {
             if (!active) return;
+            if (
+              previewClock &&
+              current.world === marketUrgent.world &&
+              (entity.id === marketUrgent.npc ||
+                entity.id === marketUrgent.station)
+            ) {
+              urgentAt = entity.id;
+              revealUrgent.current = true;
+              setUrgentError("");
+              setUrgentWrong(false);
+              refreshUrgent();
+            } else if (urgentAt) closeUrgentPanel.current?.();
             if (
               previewClock &&
               current.world === missedDepartureTargets.world &&
@@ -1558,7 +1694,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               world: current.world,
             };
             showPosition();
-            if (active) setReady(true);
+            if (active) {
+              setReady(true);
+              refreshUrgent();
+            }
           },
           paused: () => !active || trainingLock.current,
           blocked: () => {
@@ -1583,6 +1722,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           ambientUpdate.current = () => {
             const clock = readAmbientClock();
             refreshTransit();
+            refreshUrgent();
             const localWeather =
               current.world === "dongcheng"
                 ? readLifeWeather(
@@ -1633,6 +1773,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       rainCardAction.current = undefined;
       closeRainCard.current = undefined;
       stationAction.current = undefined;
+      urgentAction.current = undefined;
+      closeUrgentPanel.current = undefined;
       closeStationRecovery.current = undefined;
       window.removeEventListener("storage", syncFromTab);
       if (previewClock)
@@ -1812,6 +1954,19 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             error={transitError}
             onAction={(action) => stationAction.current?.(action)}
             onClose={() => closeStationRecovery.current?.()}
+          />
+        </div>
+      )}
+      {zone === marketUrgent.world && urgentPanel && (
+        <div ref={urgentRegion} tabIndex={-1}>
+          <LifeMarketUrgentPanel
+            at={urgentPanel.at}
+            view={urgentPanel.view}
+            pending={urgentPending}
+            wrong={urgentWrong}
+            error={urgentError}
+            onIntent={(intent) => urgentAction.current?.(intent)}
+            onClose={() => closeUrgentPanel.current?.()}
           />
         </div>
       )}
@@ -2013,7 +2168,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           scope={{ destination, world: zone, role: c.role }}
           storage={storage}
           close={() => setLogisticsPanel(undefined)}
-          onProgress={() => syncParcel(zone)}
+          onProgress={() => {
+            syncParcel(zone);
+            ambientUpdate.current?.();
+          }}
           onWage={() => {
             setWalletRevision((n) => n + 1);
             ambientUpdate.current?.();
