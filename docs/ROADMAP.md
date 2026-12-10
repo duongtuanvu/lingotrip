@@ -128,13 +128,13 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I05-B01: quy tắc và nội dung hội thoại sân bay. [Chi tiết](phases/i05/AIRPORT_OVERHEARD_CORE.md).
   - [x] I05-B02: bong bóng theo lượt nói, khu nghe, nút tham gia và kiểm thử trình duyệt. [Bằng chứng](phases/i05/AIRPORT_OVERHEARD_PREVIEW.md).
   - [x] I05-B03: tạm dừng giữa lượt, tín hiệu người nói và giảm chuyển động. [Bằng chứng](phases/i05/AIRPORT_OVERHEARD_PAUSE.md).
-- [ ] I06: giờ mở/đóng cửa, đổi ca, đường ra và phương án gặp lại.
+- [x] I06: kỹ thuật trong bản thử các địa điểm mẫu; giờ mở/đóng cửa, đổi ca, đường ra và phương án gặp lại.
   - [x] I06-B01: trạng thái giờ đón khách, độc lập với ca nghề. [Chi tiết](phases/i06/CONVENIENCE_HOURS_CORE.md).
   - [x] I06-B02: bảng giờ đúng cửa trên cảnh và lối ra an toàn. [Bằng chứng](phases/i06/CONVENIENCE_HOURS_SIGN.md).
   - [x] I06-B03: giờ vào của khách, ngoại lệ ca nghề/giờ lỗi và lối thoát. [Bằng chứng](phases/i06/CONVENIENCE_CUSTOMER_ENTRY.md).
   - [x] I06-B04: biển giờ phục vụ nhà hàng không làm mất luồng nghề/gọi món. [Bằng chứng](phases/i06/RESTAURANT_SERVICE_HOURS.md).
   - [x] I06-B05: giờ tiếp khách văn phòng theo ngày làm việc, qua cuối tuần. [Bằng chứng](phases/i06/OFFICE_VISITOR_HOURS.md).
-  - [ ] I06-B06: lịch tàu mô phỏng và kiểm thử luồng công cộng/đi làm.
+  - [x] I06-B06: chuyến tàu mô phỏng và lối ra công cộng. [Bằng chứng](phases/i06/DONGZHIMEN_DEMO_DEPARTURES.md).
 - [ ] I07: quan hệ xã hội và ký ức hai chiều dựa vào hành động.
 - [ ] I08: lời mời đi ăn/café/tụ tập, hẹn/đổi giờ/từ chối và gặp thật.
 - [ ] I09: thời tiết và môi trường động, phản ứng NPC và tối ưu hiệu năng.
