@@ -1,4 +1,9 @@
 import {
+  marketCartoonProp,
+  marketCartoonProps,
+  usesMarketCartoon,
+} from "./market-cartoon.ts";
+import {
   loadRestaurantPilotArt,
   restaurantPilotProp,
 } from "./restaurant-pilot-art.ts";
@@ -578,6 +583,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         for (const k of marketTextureNames())
           if (!this.textures.exists(k) && !art.includes(k))
             this.load.svg(k, "/art/" + k + ".svg");
+      if (usesMarketCartoon(id, search)) {
+        for (const asset of Object.values(marketCartoonProps))
+          if (!this.textures.exists(asset.texture))
+            this.load.image(asset.texture, asset.url);
+      }
       if (polish) {
         if (!this.textures.exists(marketPackingAtlas.key))
           this.load.image(marketPackingAtlas.key, marketPackingAtlas.url);
@@ -830,6 +840,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         polish,
         market,
       } = sceneLayout(map.id, window.location.search);
+      const cartoonMarket = usesMarketCartoon(map.id, window.location.search);
+      const cartoonFixtures: string[] = [];
+      delete this.game.canvas.dataset.marketCartoon;
+      delete this.game.canvas.dataset.marketCartoonFixtures;
       const exterior = convenienceExterior(
         restaurantExterior(map, window.location.search),
         window.location.search,
@@ -1036,7 +1050,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         else if (courtyard) paintTutorialCourtyard(this, this.world);
         else if (restaurant)
           paintRestaurantInterior(this, this.world, premiumRestaurant);
-        else paintLayeredMarket(this, this.world, polish);
+        else paintLayeredMarket(this, this.world, polish, cartoonMarket);
+        if (cartoonMarket) this.game.canvas.dataset.marketCartoon = "v1";
       } else if (this.surface) {
         this.add
           .image(0, 0, texture)
@@ -1108,7 +1123,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             ? entity.look
             : entity.kind;
         const urban = modernTheme(this.world.theme);
-        const previewProp = this.layered && marketProp(entity.id, polish);
+        const cartoonProp = cartoonMarket
+          ? marketCartoonProp(entity.id)
+          : undefined;
+        const hasCartoonProp =
+          cartoonProp && this.textures.exists(cartoonProp.texture);
+        if (hasCartoonProp) cartoonFixtures.push(entity.id);
+        const previewProp = hasCartoonProp
+          ? cartoonProp
+          : this.layered && marketProp(entity.id, polish);
         const layeredProp =
           previewProp && !this.textures.exists(previewProp.texture)
             ? marketProp(entity.id, polish, false)
@@ -1576,6 +1599,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           });
         }
       }
+      if (cartoonFixtures.length)
+        this.game.canvas.dataset.marketCartoonFixtures =
+          cartoonFixtures.join(",");
       if (groundContacts.length) {
         if (paintMarketGroundContacts(this, groundContacts)) {
           this.game.canvas.dataset.marketGroundContact = "sprite-feet";

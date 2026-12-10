@@ -177,13 +177,142 @@ const assets: Record<string, FurnitureAsset> = {
   "bridge-left-rail": rails(2.75, true),
   "bridge-right-rail": rails(2.75, true),
 };
-export const beihaiFurniture = createFurnitureRenderer(
+const originalFurniture = createFurnitureRenderer(
   "beihai-park-v1-",
   assets,
   0x4e665d,
 );
 export const usesLayeredBeihai = (id: string, query: string) =>
   id === "beihai" && new URLSearchParams(query).get("beihai") !== "legacy";
+
+export function usesBeihaiCartoon(id: string, query: string) {
+  const flags = new URLSearchParams(query);
+  return (
+    usesLayeredBeihai(id, query) &&
+    flags.get("beihaiArt") !== "original" &&
+    (flags.get("beihaiArt") === "cartoon" ||
+      flags.get("visual-style") === "cartoon")
+  );
+}
+
+const porcelain = ["#fff6db", "#e9dec1", "#c6c3ac"] as const;
+const deepJade = ["#6d9d8a", "#497b70", "#365f58"] as const;
+const lacquer = ["#c8775f", "#a94e42", "#7d453b"] as const;
+const trim = ["#f4d294", "#cda66a", "#a97d4a"] as const;
+const timber = ["#dbb586", "#b38461", "#895f4b"] as const;
+const lightLeaf = ["#c4cc84", "#9cb475", "#739d64"] as const;
+const canopyLeaf = ["#abc27b", "#799c67", "#618553"] as const;
+
+const cartoonPagoda: FurnitureAsset = {
+  ...assets.pagoda,
+  parts: [
+    slab(0, 0, 1.8, 1.58, 0, 4, stone),
+    slab(0.12, 0.11, 1.56, 1.36, 4, 4, porcelain),
+    slab(0.22, 0.2, 1.36, 1.15, 8, 3, porcelain),
+    slab(0.34, 0.3, 1.12, 0.97, 11, 7, porcelain),
+    slab(0.41, 0.36, 0.97, 0.85, 18, 12, porcelain),
+    slab(0.37, 0.33, 1.06, 0.92, 30, 8, porcelain),
+    slab(0.44, 0.39, 0.92, 0.82, 38, 7, porcelain),
+    slab(0.51, 0.47, 0.78, 0.66, 45, 7, porcelain),
+    slab(0.59, 0.53, 0.63, 0.56, 52, 10, porcelain),
+    slab(0.55, 0.49, 0.7, 0.6, 62, 3, trim),
+    slab(0.72, 0.64, 0.36, 0.31, 65, 5, trim),
+    slab(0.79, 0.7, 0.22, 0.18, 70, 6, trim),
+  ],
+};
+const cartoonTree: FurnitureAsset = {
+  ...tree,
+  parts: [
+    slab(0.4, 0.31, 0.28, 0.3, 0, 29, timber),
+    slab(0.2, 0.22, 0.73, 0.56, 24, 9, canopyLeaf),
+    slab(0.13, 0.21, 0.79, 0.62, 33, 13, canopyLeaf),
+    slab(0.07, 0.14, 0.89, 0.62, 38, 8, lightLeaf),
+    slab(0.17, 0.19, 0.79, 0.67, 45, 9, lightLeaf),
+    slab(0.29, 0.23, 0.58, 0.47, 53, 8, lightLeaf),
+  ],
+};
+const cartoonBench: FurnitureAsset = {
+  ...bench,
+  parts: [
+    slab(0.09, 0.12, 0.12, 0.37, 0, 15, deepJade),
+    slab(1.13, 0.12, 0.12, 0.37, 0, 15, deepJade),
+    ...[0.22, 0.34, 0.46].map((y) => slab(0.01, y, 1.3, 0.1, 15, 3, timber)),
+    ...[19, 24].map((z) => slab(0.08, 0.06, 1.16, 0.06, z, 3.2, timber)),
+    ...[0.1, 1.13].map((x) => slab(x, 0.07, 0.08, 0.075, 13, 14, deepJade)),
+  ],
+};
+const cartoonShelter: FurnitureAsset = {
+  ...shelter,
+  parts: [
+    slab(0, 0, 1.75, 1.5, 0, 3, porcelain),
+    ...[0.1, 1.57].flatMap((x) =>
+      [0.1, 1.3].flatMap((y) => [
+        slab(x - 0.025, y - 0.025, 0.14, 0.14, 3, 4, stone),
+        slab(x, y, 0.09, 0.1, 7, 27, lacquer),
+      ]),
+    ),
+    slab(0.1, 0.21, 1.54, 0.23, 12, 3, timber),
+    slab(-0.03, -0.04, 1.81, 1.58, 34, 3, deepJade),
+    slab(0.08, 0.11, 1.59, 1.28, 37, 3, deepJade),
+    slab(0.18, 0.29, 1.39, 0.92, 40, 3, deepJade),
+    slab(0.35, 0.58, 1.05, 0.32, 43, 2, trim),
+  ],
+};
+const cartoonAssets: Record<string, FurnitureAsset> = {
+  pagoda: cartoonPagoda,
+  "park-tree": cartoonTree,
+  "park-tree2": cartoonTree,
+  "tree-sample": cartoonTree,
+  "leisure-bench": cartoonBench,
+  "weather-shelter": cartoonShelter,
+  "park-boat": {
+    ...assets["park-boat"],
+    parts: [
+      slab(0.12, 0.06, 0.39, 1.49, 0, 5, lacquer),
+      slab(0.01, 0.2, 0.6, 1.1, 3, 4, porcelain),
+      slab(0.09, 0.29, 0.43, 0.92, 5, 2, timber),
+      ...[0.46, 0.89].map((y) => slab(0.07, y, 0.47, 0.12, 7, 3, deepJade)),
+      slab(0.39, 0.35, 0.06, 0.66, 10, 1, timber),
+    ],
+  },
+  "boat-pier": {
+    ...assets["boat-pier"],
+    parts: [
+      ...Array.from({ length: 8 }, (_, i) =>
+        slab(0, i * 0.148, 1.73, 0.13, 0, 5, timber),
+      ),
+      ...[0.075, 1.53].flatMap((x) => [
+        slab(x, 0.09, 0.12, 0.16, 5, 13, deepJade),
+        slab(x, 0.09, 0.12, 0.16, 17, 2, trim),
+      ]),
+      slab(0.09, 0.21, 1.51, 0.05, 12, 2, porcelain),
+    ],
+  },
+};
+const cartoonFurniture = createFurnitureRenderer(
+  "beihai-park-cartoon-v1-",
+  cartoonAssets,
+  0x435b45,
+);
+const cartoon = () =>
+  usesBeihaiCartoon("beihai", globalThis.location?.search ?? "");
+
+export const beihaiFurniture: typeof originalFurniture = {
+  size: originalFurniture.size,
+  image(scene, id, at, lift) {
+    return (
+      (cartoon() && cartoonFurniture.image(scene, id, at, lift)) ||
+      originalFurniture.image(scene, id, at, lift)
+    );
+  },
+  contact(scene, id, p) {
+    if (cartoon() && cartoonFurniture.size(id))
+      cartoonFurniture.contact(scene, id, p);
+    else originalFurniture.contact(scene, id, p);
+  },
+};
+export const beihaiCartoonFootprint = cartoonFurniture.size;
+
 const at: Record<string, Point> = {
   pagoda: { x: 8.74, y: 2.66 },
   "park-tree": { x: 3.1, y: 5.4 },
@@ -256,7 +385,45 @@ export function beihaiPark(base: World): World {
       }
     : park;
 }
+const cartoonMaterials: Partial<Record<number, number>> = {
+  0xadbc9b: 0xc6d0a5,
+  0x83b0ad: 0x82b7ba,
+  0xa6c8c1: 0xb5dbd5,
+  0x739f9a: 0x76a7a9,
+  0xcdd3c0: 0xe1e0ca,
+  0xc8d1b5: 0xd9dfc3,
+  0x8da18d: 0x95ab8e,
+  0xbccbb0: 0xcdd9b0,
+  0x99b29a: 0xa0b38a,
+  0xe1deca: 0xf2e8cf,
+  0x9fa996: 0xb4b39a,
+  0xdadccb: 0xe6dfc9,
+  0x9aab9e: 0xa7b19c,
+  0xa3ae9e: 0xb5b7a1,
+  0xe2dfcc: 0xeee5d0,
+  0xdadbc6: 0xe6dfc8,
+  0x9ca696: 0xabaa94,
+  0xaabf8f: 0xb8ca90,
+  0x90a779: 0x90a776,
+  0xcad4a9: 0xd6deb0,
+  0x98ac89: 0x9cb085,
+  0xbecebd: 0xcbd8bf,
+  0x9bad98: 0xa5b396,
+};
+
 export function paintBeihaiPark(scene: Phaser.Scene, world: World) {
+  const variant = usesBeihaiCartoon(
+    world.id,
+    globalThis.location?.search ?? "",
+  );
+  if (variant) {
+    scene.game.canvas.dataset.beihaiArt = "cartoon";
+    scene.events.once("shutdown", () => {
+      delete scene.game.canvas.dataset.beihaiArt;
+    });
+  } else delete scene.game.canvas.dataset.beihaiArt;
+  const tone = (color: number) =>
+    (variant ? cartoonMaterials[color] : undefined) ?? color;
   const floor = scene.add.graphics().setDepth(-22);
   const patch = (
     x: number,
@@ -272,8 +439,8 @@ export function paintBeihaiPark(scene: Phaser.Scene, world: World) {
       { x: x + w, y: y + h },
       { x, y: y + h },
     ].map(layerProject);
-    floor.fillStyle(color).fillPoints(p, true);
-    if (line) floor.lineStyle(0.65, line, 0.35).strokePoints(p, true);
+    floor.fillStyle(tone(color)).fillPoints(p, true);
+    if (line) floor.lineStyle(0.65, tone(line), 0.35).strokePoints(p, true);
   };
   patch(0, 0, world.width, world.height, 0xadbc9b);
   patch(4.25, 0, 11.75, 6.68, 0x83b0ad);
@@ -289,6 +456,13 @@ export function paintBeihaiPark(scene: Phaser.Scene, world: World) {
           (Math.floor(y * 4) + Math.floor(x * 4)) % 2 ? 0xa6c8c1 : 0x739f9a,
         );
     }
+  if (variant) {
+    // Docked boat rests on projected water, with a muted hull contact and
+    // two narrow highlights, rather than a dark ground shadow on the lake.
+    patch(4.98, 4.97, 0.58, 1.26, 0x659d9e);
+    patch(4.89, 5.03, 0.04, 1.1, 0xb0dbd5);
+    patch(5.61, 5.23, 0.035, 0.85, 0xc4e5dc);
+  }
   patch(0, 6.65, 16, 0.18, 0xcdd3c0);
   patch(0.56, 3.07, 3.69, 3.63, 0xc8d1b5, 0x8da18d);
   patch(6.6, 1.4, 4.36, 3.06, 0xbccbb0, 0x99b29a);

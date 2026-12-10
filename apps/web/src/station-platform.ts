@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
 import { layerProject } from "./layered-market.ts";
+import { stationCartoonAssets } from "./station-cartoon-assets.ts";
 import { spatialNavigation } from "./market-navigation.ts";
 import {
   createFurnitureRenderer,
@@ -138,7 +139,7 @@ const assets: Record<string, FurnitureAsset> = {
   "escalator-way": sign(transit),
   "square-exit": sign(transit),
 };
-export const stationFurniture = createFurnitureRenderer(
+const standardFurniture = createFurnitureRenderer(
   "dongzhimen-geo-v1-",
   assets,
   0x425c68,
@@ -147,6 +148,40 @@ export const stationFurniture = createFurnitureRenderer(
 export const usesLayeredStation = (id: string, search: string) =>
   id === "dongzhimen" &&
   new URLSearchParams(search).get("station") !== "legacy";
+
+export function usesStationCartoon(id: string, search: string) {
+  if (!usesLayeredStation(id, search)) return false;
+  const params = new URLSearchParams(search);
+  const local = params.get("stationArt");
+  return (
+    local === "cartoon" ||
+    (local !== "original" && params.get("visual-style") === "cartoon")
+  );
+}
+
+const cartoonFurniture = createFurnitureRenderer(
+  "dongzhimen-cartoon-v1-",
+  stationCartoonAssets,
+  0x596964,
+);
+
+const cartoonScenes = new WeakSet<Phaser.Scene>();
+
+export const stationFurniture: typeof standardFurniture = {
+  // Invariant: rendering style never selects the navigation footprint.
+  size: standardFurniture.size,
+  image: (scene, id, at, lift) =>
+    (cartoonScenes.has(scene)
+      ? cartoonFurniture.image(scene, id, at, lift)
+      : undefined) ?? standardFurniture.image(scene, id, at, lift),
+  contact: (scene, id, at) => {
+    if (cartoonScenes.has(scene) && cartoonFurniture.size(id)) {
+      cartoonFurniture.contact(scene, id, at);
+    } else {
+      standardFurniture.contact(scene, id, at);
+    }
+  },
+};
 
 export function stationPlatform(base: World): World {
   const coords: Record<string, Point> = {
@@ -196,7 +231,22 @@ export function stationPlatform(base: World): World {
   );
 }
 
-export function paintStationPlatform(scene: Phaser.Scene, world: World) {
+export function paintStationPlatform(
+  scene: Phaser.Scene,
+  world: World,
+  search = globalThis.location?.search ?? "",
+) {
+  const cartoon = usesStationCartoon(world.id, search);
+  if (cartoon) {
+    cartoonScenes.add(scene);
+    scene.game.canvas.dataset.stationArt = "cartoon";
+    scene.events.once("shutdown", () => {
+      cartoonScenes.delete(scene);
+      delete scene.game.canvas.dataset.stationArt;
+    });
+  } else {
+    cartoonScenes.delete(scene);
+  }
   const g = scene.add.graphics().setDepth(-20);
   const rect = (
     x: number,
@@ -216,9 +266,9 @@ export function paintStationPlatform(scene: Phaser.Scene, world: World) {
     if (stroke !== undefined)
       g.lineStyle(0.65, stroke, 0.32).strokePoints(p, true);
   };
-  rect(0, 0, world.width, 3.4, 0x374d5a);
+  rect(0, 0, world.width, 3.4, cartoon ? 0x41586a : 0x374d5a);
   for (let x = 0.2; x < world.width - 0.2; x += 0.46)
-    rect(x, 0.84, 0.12, 1.82, 0x5b6b6b);
+    rect(x, 0.84, 0.12, 1.82, cartoon ? 0x617382 : 0x5b6b6b);
   rect(0, 1.05, world.width, 0.056, 0xa1b3ba);
   rect(0, 2.43, world.width, 0.056, 0xa1b3ba);
   for (let y = 3.4; y < world.height; y += 0.86)
@@ -228,13 +278,31 @@ export function paintStationPlatform(scene: Phaser.Scene, world: World) {
         y,
         1,
         Math.min(0.86, world.height - y),
-        (x + Math.round(y / 0.86)) % 2 ? 0xd9e3e7 : 0xe5ecee,
-        0x7f969f,
+        cartoon
+          ? [0xf1e8d7, 0xeee2ce, 0xf5ecdd, 0xf0e5d2][
+              ((x * 11) ^ (Math.round(y * 13) * 7)) & 3
+            ]
+          : (x + Math.round(y / 0.86)) % 2
+            ? 0xd9e3e7
+            : 0xe5ecee,
+        cartoon ? 0xbaa993 : 0x7f969f,
       );
-  rect(0, 3.4, world.width, 0.13, 0xc59843);
+  rect(0, 3.4, world.width, 0.13, cartoon ? 0xd3a350 : 0xc59843);
   for (let x = 0.1; x < world.width - 0.05; x += 0.23)
     rect(x, 3.42, 0.035, 0.065, 0xffdf8a);
+  if (cartoon) {
+    // Color runs beneath characters and does not add or remove collision.
+    rect(0, 3.56, world.width, 0.034, 0x80a6a5);
+    rect(0.8, 8.75, world.width - 1.6, 0.11, 0xb8ccc3);
+  }
   // Recessed passenger lanes link the two real exit frames; they aren't colliders.
   for (const x of [2.14, 13.45])
-    rect(x - 0.84, 8.93, 1.68, 1.57, 0xa2bbbe, 0x718e98);
+    rect(
+      x - 0.84,
+      8.93,
+      1.68,
+      1.57,
+      cartoon ? 0xbbd6c8 : 0xa2bbbe,
+      cartoon ? 0x89a79e : 0x718e98,
+    );
 }

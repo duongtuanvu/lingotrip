@@ -181,13 +181,113 @@ const assets: Record<string, FurnitureAsset> = {
   "craft-demo": exhibit("metal"),
 };
 
-export const palaceFurniture = createFurnitureRenderer(
+const originalFurniture = createFurnitureRenderer(
   "palace-court-v1-",
   assets,
   0x5c5045,
 );
 export const usesLayeredPalace = (id: string, search: string) =>
   id === "palace" && new URLSearchParams(search).get("palace") !== "legacy";
+
+export function usesPalaceCartoon(id: string, search: string) {
+  const flags = new URLSearchParams(search);
+  return (
+    usesLayeredPalace(id, search) &&
+    flags.get("palaceArt") !== "original" &&
+    (flags.get("palaceArt") === "cartoon" ||
+      flags.get("visual-style") === "cartoon")
+  );
+}
+const cartoon = () =>
+  usesPalaceCartoon("palace", globalThis.location?.search ?? "");
+
+const porcelain = ["#f4ecda", "#ddd3bd", "#b8aa94"] as const;
+const vermilion = ["#d9856d", "#ad594c", "#883e3b"] as const;
+const copper = ["#f5d992", "#d6ac66", "#af7b43"] as const;
+const glazedRoof = ["#f2c67c", "#ca924c", "#a9693d"] as const;
+const jade = ["#78a193", "#537f72", "#3a6259"] as const;
+const mahogany = ["#c59872", "#a77a59", "#80563f"] as const;
+const glassCase = ["#e5f4ed", "#b6d3cb", "#84aca5"] as const;
+const leaf = ["#9dbb78", "#799c66", "#547e52"] as const;
+
+const materials = new Map([
+  [stone, porcelain],
+  [wine, vermilion],
+  [gold, copper],
+  [tile, glazedRoof],
+  [deep, jade],
+  [clear, glassCase],
+  [wood, mahogany],
+  [green, leaf],
+] as ReadonlyArray<
+  readonly [
+    FurnitureAsset["parts"][number]["paint"],
+    FurnitureAsset["parts"][number]["paint"],
+  ]
+>);
+function warmFinish(base: FurnitureAsset): FurnitureAsset {
+  return {
+    ...base,
+    parts: base.parts.map((part) => ({
+      ...part,
+      paint: materials.get(part.paint) ?? part.paint,
+    })),
+  };
+}
+function roofDetails(base: FurnitureAsset, gateStyle?: "large" | "return") {
+  const display = warmFinish(base);
+  const { w, d } = base;
+  const top = gateStyle === "large" ? 86 : gateStyle === "return" ? 69 : 67;
+  // Slim vertical seams on the top roof course, not painted onto the yard.
+  for (let x = 0.53; x < w - 0.44; x += 0.16) {
+    display.parts.push(slab(x, d * 0.32, 0.021, d * 0.14, top, 1, copper));
+  }
+  if (gateStyle) {
+    const line = gateStyle === "large" ? 54 : 36;
+    for (const x of [0.25, w - 0.32]) {
+      display.parts.push(
+        slab(x - 0.03, d - 0.16, 0.13, 0.055, line - 0.7, 4, jade),
+        slab(x - 0.01, d - 0.104, 0.09, 0.024, line, 1.6, copper),
+      );
+    }
+  }
+  return display;
+}
+
+const tinted = Object.fromEntries(
+  Object.entries(assets).map(([id, asset]) => [id, warmFinish(asset)]),
+) as Record<string, FurnitureAsset>;
+tinted["palace-gate"] = roofDetails(assets["palace-gate"], "large");
+tinted["back-palace"] = roofDetails(assets["back-palace"], "return");
+for (const id of ["court-hall-west", "court-hall-east"]) {
+  tinted[id] = roofDetails(assets[id]);
+}
+for (const id of ["lantern1", "lantern2"]) {
+  tinted[id].parts.push(
+    slab(0.144, 0.39, 0.21, 0.012, 38, 6, porcelain),
+    ...[0.17, 0.32].map((x) => slab(x, 0.4, 0.016, 0.012, 36, 10, mahogany)),
+  );
+}
+const cartoonFurniture = createFurnitureRenderer(
+  "palace-court-cartoon-v1-",
+  tinted,
+  0x6a5744,
+);
+export const palaceFurniture: typeof originalFurniture = {
+  size: originalFurniture.size,
+  image(scene, id, point, lift) {
+    return (
+      (cartoon() && cartoonFurniture.image(scene, id, point, lift)) ||
+      originalFurniture.image(scene, id, point, lift)
+    );
+  },
+  contact(scene, id, point) {
+    if (cartoon()) cartoonFurniture.contact(scene, id, point);
+    else originalFurniture.contact(scene, id, point);
+  },
+};
+export const palaceCartoonFootprint = cartoonFurniture.size;
+
 const returnPoint = { x: 7.9, y: 11.86 };
 const positions: Record<string, Point> = {
   "palace-gate": { x: 7.9, y: 1.87 },
@@ -259,10 +359,36 @@ export function palaceArrival(
   )
     return { ...returnPoint };
 }
+const cartoonCourtyardTones: Partial<Record<number, number>> = {
+  0x9daba0: 0xb9c3ae,
+  0xaaa18d: 0xbdaa92,
+  0xb5aa95: 0xc9b99e,
+  0xd0c8b6: 0xe1d7c1,
+  0xc7beac: 0xdad0ba,
+  0xcec4af: 0xddd1b8,
+  0xe0d7c4: 0xf2e5cd,
+  0xc5bbaa: 0xd6c7af,
+  0xb3ad9c: 0xc5baa2,
+  0xbab4a4: 0xc9c0a9,
+  0xaaa38f: 0xb5a68a,
+  0xbcb29e: 0xcdbca4,
+};
+
 export function paintPalaceCourtyard(scene: Phaser.Scene, world: World) {
+  const variant = usesPalaceCartoon(
+    world.id,
+    globalThis.location?.search ?? "",
+  );
+  if (variant) {
+    scene.game.canvas.dataset.palaceArt = "cartoon";
+    scene.events.once("shutdown", () => {
+      delete scene.game.canvas.dataset.palaceArt;
+    });
+  } else delete scene.game.canvas.dataset.palaceArt;
   const g = scene.add.graphics().setDepth(-23);
   const rect = (x: number, y: number, w: number, h: number, color: number) => {
-    g.fillStyle(color, 1).fillPoints(
+    const tone = (variant ? cartoonCourtyardTones[color] : undefined) ?? color;
+    g.fillStyle(tone, 1).fillPoints(
       [
         { x, y },
         { x: x + w, y },
@@ -295,6 +421,10 @@ export function paintPalaceCourtyard(scene: Phaser.Scene, world: World) {
   for (const x of [2.4, 10.55]) {
     rect(x, 6.18, 2.63, 3.22, 0xbab4a4);
     for (let j = 0; j < 5; j++) rect(x, 6.19 + j * 0.63, 2.63, 0.028, 0xaaa38f);
+  }
+  if (variant) {
+    // Narrow border bands define the central stone route at ground level.
+    for (const x of [6.76, 9.0]) rect(x, 3.14, 0.045, 9.53, 0xd1ba95);
   }
   for (const y of [2.51, 2.68, 2.85]) rect(6.44, y, 2.95, 0.1, 0xbcb29e);
 }
