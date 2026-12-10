@@ -55,11 +55,13 @@ export function LifeRetailPanel({
   context,
   storage,
   close,
+  onRefusal,
 }: {
   at: RetailSpot;
   context: RetailContext;
   storage: Pick<Storage, "getItem" | "setItem">;
   close: () => void;
+  onRefusal: () => void;
 }) {
   const [view, setView] = useState(() => inspectRetail(context, storage));
   const [notice, setNotice] = useState("");
@@ -250,11 +252,18 @@ export function LifeRetailPanel({
           </p>
         );
       case "handed-over":
-        return at === retailTargets.counter ? (
-          <p>
-            Khách đã nhận hai chai nước thay cho sữa. Bạn đã hoàn thành yêu cầu
-            đổi đồ uống.
-          </p>
+        return at === retailTargets.manager || at === retailTargets.counter ? (
+          <>
+            <p>
+              Khách đã nhận hai chai nước thay cho sữa. Bạn đã hoàn thành yêu
+              cầu đổi đồ uống.
+            </p>
+            {at === retailTargets.manager && (
+              <button type="button" onClick={onRefusal}>
+                Tiếp khách khi hết sữa
+              </button>
+            )}
+          </>
         ) : null;
     }
   }
