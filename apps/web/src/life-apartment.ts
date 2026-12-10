@@ -43,7 +43,7 @@ const assets: Record<string, FurnitureAsset> = {
   },
   "life-home-bed": hotelGuestRoomAssets["guest-room-bed"],
   "life-home-wardrobe": hotelGuestRoomAssets["guest-room-wardrobe"],
-  "life-home-kitchen": {
+  [lifeHome.kitchen]: {
     w: 2.4,
     d: 0.9,
     parts: [
@@ -69,7 +69,7 @@ const assets: Record<string, FurnitureAsset> = {
       slab(0.34, 0.27, 0.36, 0.32, 17, 9, sage),
     ],
   },
-  "life-home-table": {
+  [lifeHome.table]: {
     w: 1.25,
     d: 0.68,
     parts: [
