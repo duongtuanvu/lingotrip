@@ -371,4 +371,8 @@ Lời mời tại NPC hiện có, giữ quyết định qua tải lại, không 
 
 ## I08-B03: Gặp Tôn Mỹ tại chợ
 
-NPC hiện có đi bộ tới sạp, giữ đúng vùng bấm/va chạm, chỉ mở hội thoại khi hai người tới đúng chỗ. Không đổi ví, nghề hoặc dữ liệu Travel. [Bằng chứng và giới hạn](phases/i08/MARKET_APPOINTMENT_MEETING.md). I08 đạt kỹ thuật trong phạm vi bản thử chợ; không phải nghiệm thu production.
+NPC hiện có đi bộ tới sạp, giữ đúng vùng bấm/va chạm, chỉ mở hội thoại khi hai người tới đúng chỗ. Không đổi ví, nghề hoặc dữ liệu Travel. [Bằng chứng và giới hạn](phases/i08/MARKET_APPOINTMENT_MEETING.md). I08 đạt kỹ thuật trong phạm vi bản thử chợ; không phải nghiệm thu production. [#356](https://github.com/duongtuanvu/lingotrip/pull/356), `adbcddb`: 8 Node, 16 Chromium desktop/375px mô phỏng đạt.
+
+## I09-B01: Quy tắc thời tiết Bắc Kinh
+
+Mô hình nắng/mây/mưa theo giờ và mùa trong game, dùng chung giữa các khu ngoài trời. Không tác động nội thất hoặc Travel. [Hồ sơ](phases/i09/BEIJING_WEATHER.md). Chưa nối hiệu ứng hay NPC.
