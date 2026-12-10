@@ -30,6 +30,16 @@ import { readLifeSchedule } from "../../../packages/core/life-schedule.ts";
 import { LifeHotelTraining } from "./LifeHotelTraining.tsx";
 import { LifeSchedulePanel } from "./LifeSchedulePanel.tsx";
 import { LifeWalletPanel } from "./LifeWalletPanel.tsx";
+import {
+  LifeWaterCheckout,
+  type LifeWaterCheckoutStatus,
+} from "./LifeWaterCheckout.tsx";
+import { loadLifeWallet, writeLifeWallet } from "./life-wallet-storage.ts";
+import {
+  getLifeWaterQuote,
+  readLifeWaterReceipt,
+  type LifeWaterQuote,
+} from "../../../packages/core/life-water-purchase.ts";
 import "./life-walk.css";
 
 const storage = {
@@ -154,11 +164,90 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [training, setTraining] = useState(false);
   const trainingLock = useRef(false);
   const trainingDialog = useRef<HTMLDialogElement>(null);
+  const waterDialog = useRef<HTMLDialogElement>(null);
+  const waterDraft = useRef<LifeWaterQuote | undefined>(undefined);
+  const payingWater = useRef(false);
+  const [waterOpen, setWaterOpen] = useState(false);
+  const [waterStatus, setWaterStatus] = useState<LifeWaterCheckoutStatus>({
+    state: "idle",
+  });
   useEffect(() => {
     const dialog = trainingDialog.current;
     if (training && dialog && !dialog.open) dialog.showModal();
     if (!training && dialog?.open) dialog.close();
-  }, [training]);
+    const shop = waterDialog.current;
+    if (waterOpen && shop && !shop.open) shop.showModal();
+    if (!waterOpen && shop?.open) shop.close();
+  }, [training, waterOpen]);
+
+  function closeWater() {
+    if (payingWater.current) return;
+    trainingLock.current = false;
+    setWaterOpen(false);
+  }
+
+  async function payForWater() {
+    const quote = waterDraft.current;
+    const scope = { destination, world: zone };
+    if (
+      !quote ||
+      payingWater.current ||
+      zone !== "convenience" ||
+      destination !== "china"
+    )
+      return;
+    payingWater.current = true;
+    setWaterStatus({ state: "busy" });
+    try {
+      const result = await writeLifeWallet(
+        scope,
+        { kind: "purchase-water", quote },
+        storage,
+        navigator.locks,
+      );
+      if (result.state === "saved") {
+        const receipt = readLifeWaterReceipt(
+          { mode: "life", ...scope },
+          result.inventory,
+          quote.orderId,
+        );
+        if (!receipt) {
+          setWaterStatus({ state: "invalid" });
+          return;
+        }
+        const owned = result.inventory.lines.find(
+          (line) =>
+            line.kind === "stack" &&
+            line.item === "water" &&
+            line.owner === "player",
+        );
+        setWaterStatus({
+          state: "paid",
+          amountFen: receipt.priceFen,
+          balanceFen: result.inventory.fen,
+          waterCount: owned?.kind === "stack" ? owned.count : 0,
+        });
+        waterDraft.current = undefined;
+        setWalletRevision((value) => value + 1);
+      } else if (result.state === "changed") {
+        waterDraft.current = undefined;
+        setWaterStatus({ state: "stale" });
+      } else if (result.state === "unavailable") {
+        setWaterStatus({ state: "unavailable" });
+      } else if (result.state === "rejected" && result.reason === "balance") {
+        setWaterStatus({ state: "insufficient" });
+      } else if (
+        result.state === "rejected" &&
+        result.reason === "out-of-stock"
+      ) {
+        setWaterStatus({ state: "out-of-stock" });
+      } else {
+        setWaterStatus({ state: "invalid" });
+      }
+    } finally {
+      payingWater.current = false;
+    }
+  }
 
   function closeTraining() {
     trainingLock.current = false;
@@ -222,6 +311,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           },
           visit: (world, p) => {
             if (!experienceOwnsWorld(experience, world)) return;
+            waterDraft.current = undefined;
             current.world = world;
             current.position = p;
             if (active) {
@@ -234,6 +324,44 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           open: (entity) => {
             if (!active) return;
             setHint(entity.label ?? entity.id);
+            if (destination === "china" && current.world === "convenience") {
+              if (entity.id === "bottle-rack" || entity.id === "chiller") {
+                const scope = { destination, world: current.world };
+                const wallet = loadLifeWallet(scope, storage);
+                waterDraft.current =
+                  wallet.state === "saved"
+                    ? getLifeWaterQuote(
+                        { mode: "life", ...scope },
+                        wallet.inventory,
+                      )
+                    : undefined;
+                setHint(
+                  waterDraft.current
+                    ? "Bạn đã chọn 1 chai nước. Hãy đến máy thanh toán để xem giá và xác nhận."
+                    : "Hãy mở ví Life trước khi chọn nước.",
+                );
+                return;
+              }
+              if (entity.id === "card-reader") {
+                const wallet = loadLifeWallet(
+                  { destination, world: current.world },
+                  storage,
+                );
+                setWaterStatus({
+                  state:
+                    wallet.state === "empty"
+                      ? "wallet-missing"
+                      : wallet.state === "invalid"
+                        ? "invalid"
+                        : wallet.state === "unavailable"
+                          ? "unavailable"
+                          : "idle",
+                });
+                trainingLock.current = true;
+                setWaterOpen(true);
+                return;
+              }
+            }
             if (
               destination === "china" &&
               c.role === "hospitality" &&
@@ -345,6 +473,36 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               role={c.role}
               scope={{ destination, world: lifeHotelTrainingTarget.world }}
               onWalletChanged={() => setWalletRevision((value) => value + 1)}
+            />
+          </>
+        )}
+      </dialog>
+      <dialog
+        ref={waterDialog}
+        aria-labelledby="life-water-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          closeWater();
+        }}
+      >
+        {waterOpen && (
+          <>
+            <header className="dialog-top">
+              <h2 id="life-water-title">Mua nước ở cửa hàng</h2>
+              <button
+                type="button"
+                disabled={waterStatus.state === "busy"}
+                onClick={closeWater}
+              >
+                Đóng
+              </button>
+            </header>
+            <LifeWaterCheckout
+              quote={
+                waterDraft.current && { amountFen: waterDraft.current.priceFen }
+              }
+              status={waterStatus}
+              onConfirm={() => void payForWater()}
             />
           </>
         )}

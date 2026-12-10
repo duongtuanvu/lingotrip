@@ -11,11 +11,19 @@ import {
   type LifeWalletEntry,
 } from "../../../packages/core/life-wallet.ts";
 
+import {
+  confirmLifeWaterPurchase,
+  readLifeWaterReceipt,
+  type LifeWaterQuote,
+} from "../../../packages/core/life-water-purchase.ts";
+
 type StorageIO = Pick<Storage, "getItem" | "setItem">;
 type Locks = Pick<LockManager, "request">;
 type Scope = Readonly<{ destination: LifeDestination; world: string }>;
 type Problem = "invalid" | "unavailable" | "unsupported";
-type Rejection = Extract<InventoryResult, { ok: false }>["reason"];
+type Rejection =
+  | Extract<InventoryResult, { ok: false }>["reason"]
+  | "out-of-stock";
 
 export type LifeWalletRead =
   | { state: "saved"; inventory: InventoryState; revision: number }
@@ -28,7 +36,8 @@ export type LifeWalletWrite =
 
 type Command =
   | { kind: "initialize" }
-  | { kind: "transact"; expectedRevision: number; entry: LifeWalletEntry };
+  | { kind: "transact"; expectedRevision: number; entry: LifeWalletEntry }
+  | { kind: "purchase-water"; quote: LifeWaterQuote };
 
 function route(scope: Scope) {
   if (scope.destination !== "china")
@@ -111,6 +120,28 @@ export async function writeLifeWallet(
           lines: [],
           applied: [],
         };
+      } else if (command.kind === "purchase-water") {
+        if (current.state !== "saved") return { state: "changed" };
+        const context = { mode: "life", ...scope };
+        const result = confirmLifeWaterPurchase(
+          context,
+          current.inventory,
+          command.quote,
+        );
+        if (!result.ok) {
+          if (result.reason === "changed") return { state: "changed" };
+          if (
+            result.reason === "duplicate" &&
+            readLifeWaterReceipt(
+              context,
+              current.inventory,
+              command.quote.orderId,
+            )
+          )
+            return current;
+          return { state: "rejected", reason: result.reason };
+        }
+        inventory = result.state;
       } else {
         if (
           current.state !== "saved" ||
