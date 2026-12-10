@@ -1,6 +1,6 @@
 import { marketCartoonStone } from "./market-cartoon.ts";
 import {
-  marketSeamOpacity,
+  marketPavingSeam,
   marketSeamRuns,
   marketStone,
 } from "./market-paving.ts";
@@ -87,6 +87,7 @@ export function paintLayeredMarket(
   world: World,
   polish = false,
   cartoon = false,
+  detailedPaving = false,
 ) {
   const base = scene.add.graphics().setDepth(-30);
   const pavement = scene.add.graphics().setDepth(-20);
@@ -204,6 +205,10 @@ export function paintLayeredMarket(
     const raised = (pt: Point) => ({ x: pt.x, y: pt.y - 8 });
     curb.fillStyle(0x8b7966).fillPoints([raised(d), raised(c), c, d], true);
     curb.fillStyle(0xc2b29a).fillPoints([a, b, c, d].map(raised), true);
+    if (detailedPaving)
+      curb
+        .lineStyle(0.92, 0x8b7966, 0.29)
+        .strokePoints([raised(d), raised(c)], false);
   }
   for (const rect of polish
     ? []
@@ -251,7 +256,8 @@ export function paintLayeredMarket(
         )
         .fillPoints(quad, true);
       if (surface) {
-        seams.lineStyle(0.55, 0x66584b, marketSeamOpacity(surface));
+        const seam = marketPavingSeam(surface, detailedPaving);
+        seams.lineStyle(seam.width, seam.color, seam.opacity);
         for (const run of marketSeamRuns(x, y, world.width, world.height))
           seams.strokePoints(
             run.map((corner) => quad[corner]),

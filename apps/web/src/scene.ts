@@ -53,6 +53,7 @@ import {
   marketCartoonProp,
   marketCartoonProps,
   usesMarketCartoon,
+  usesMarketPavingDetail,
 } from "./market-cartoon.ts";
 import {
   loadRestaurantPilotArt,
@@ -458,6 +459,19 @@ const modernProps: Record<string, string> = {
 };
 export function createGame(parent: HTMLElement, hooks: Hooks) {
   let scene!: SceneWithHooks;
+  const clarity = new URLSearchParams(window.location.search).get(
+    "market-clarity",
+  );
+  // Older preview links use the selected preset rather than re-enabling 5×.
+  const requestedDensity =
+    clarity === "hidpi3" || clarity === "hidpi5"
+      ? 3
+      : clarity === "hidpi"
+        ? 2
+        : 1;
+  const densityPreview = requestedDensity > 1;
+  const sharpMarketText = requestedDensity === 3;
+
   class Trip extends Phaser.Scene {
     private world!: World;
     private player!: Phaser.GameObjects.Image;
@@ -470,6 +484,51 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private playerShadow?: Phaser.GameObjects.Image;
     private lightTrace = false;
     private actorContact = false;
+    private marketDensityEligible = false;
+    private renderDensity = 1;
+    private tunePreviewDensity() {
+      const width = parent.clientWidth,
+        height = parent.clientHeight;
+      if (!densityPreview || width < 1 || height < 1) return;
+      // Keep the increase bounded to scenes and viewports this prototype covers.
+      let density = 1;
+      if (this.marketDensityEligible) {
+        for (const candidate of [3, 2]) {
+          if (
+            candidate <= requestedDensity &&
+            candidate <= window.devicePixelRatio &&
+            width * height * candidate ** 2 <= 2_500_000
+          ) {
+            density = candidate;
+            break;
+          }
+        }
+      }
+      const change = density !== this.renderDensity;
+      this.renderDensity = density;
+      if (this.marketDensityEligible)
+        this.game.canvas.dataset.marketDensity = String(density);
+      else delete this.game.canvas.dataset.marketDensity;
+      if (change) this.scale.setZoom(1 / density);
+      if (
+        change ||
+        this.game.canvas.width !== width * density ||
+        this.game.canvas.height !== height * density
+      )
+        this.scale.resize(width * density, height * density);
+    }
+    private logicalCamera(cam: { width: number; height: number }) {
+      return this.renderDensity === 1
+        ? cam
+        : {
+            width: cam.width / this.renderDensity,
+            height: cam.height / this.renderDensity,
+          };
+    }
+    private displayZoom() {
+      return this.cameras.main.zoom / this.renderDensity;
+    }
+
     private playerFeet?: ReturnType<typeof attachMarketActorContact>;
     private marker!: Phaser.GameObjects.Graphics;
     private questHalo!: Phaser.GameObjects.Graphics;
@@ -992,18 +1051,19 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const cam = this.cameras.main;
       const mid = cam.midPoint;
       if (this.layered) {
+        const logical = this.logicalCamera(cam);
         const view = layerCamera(
           this.world,
-          cam,
+          logical,
           screen,
-          this.layeredFraming(cam),
+          this.layeredFraming(logical),
         );
         const next = followLayerCamera(mid, view, delta, snap);
         if (next.x !== mid.x || next.y !== mid.y) cam.centerOn(next.x, next.y);
         const state = this.game.canvas.dataset;
         const x = next.x.toFixed(1),
           y = next.y.toFixed(1),
-          zoom = cam.zoom.toFixed(3);
+          zoom = this.displayZoom().toFixed(3);
         if (state.cameraX !== x) state.cameraX = x;
         if (state.cameraY !== y) state.cameraY = y;
         if (state.cameraZoom !== zoom) state.cameraZoom = zoom;
@@ -1517,6 +1577,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         market,
       } = sceneLayout(map.id, window.location.search);
       const cartoonMarket = usesMarketCartoon(map.id, window.location.search);
+      const detailedPaving = usesMarketPavingDetail(
+        map.id,
+        window.location.search,
+      );
+      if (detailedPaving) this.game.canvas.dataset.marketClarity = "paving";
+      else delete this.game.canvas.dataset.marketClarity;
+      this.marketDensityEligible = cartoonMarket;
+      delete this.game.canvas.dataset.marketLabelDensity;
+      delete this.game.canvas.dataset.marketLabelPixels;
+      this.tunePreviewDensity();
       const cartoonFixtures: string[] = [];
       delete this.game.canvas.dataset.marketCartoon;
       delete this.game.canvas.dataset.marketCartoonFixtures;
@@ -1806,7 +1876,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         else if (courtyard) paintTutorialCourtyard(this, this.world);
         else if (restaurant)
           paintRestaurantInterior(this, this.world, premiumRestaurant);
-        else paintLayeredMarket(this, this.world, polish, cartoonMarket);
+        else
+          paintLayeredMarket(
+            this,
+            this.world,
+            polish,
+            cartoonMarket,
+            detailedPaving,
+          );
         if (cartoonMarket) this.game.canvas.dataset.marketCartoon = "v1";
       } else if (this.surface) {
         this.add
@@ -2480,8 +2557,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       // The host can change after Phaser's window resize callback (mobile
       // rotation, breakpoint or fullscreen layout). Read the final host size.
       const resize =
-        this.layered && typeof ResizeObserver !== "undefined"
+        (this.layered || densityPreview) &&
+        typeof ResizeObserver !== "undefined"
           ? new ResizeObserver(() => {
+              if (densityPreview) {
+                this.tunePreviewDensity();
+                return;
+              }
               const width = parent.clientWidth,
                 height = parent.clientHeight;
               const canvas = this.game.canvas;
@@ -2519,7 +2601,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const hovered = worldHit(
           screen,
           this.inputTargets(hitTargets),
-          cam.zoom,
+          this.displayZoom(),
           false,
           this.layered,
         );
@@ -2566,7 +2648,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const target = worldHit(
           screen,
           this.inputTargets(hitTargets),
-          cam.zoom,
+          this.displayZoom(),
           pointer.wasTouch,
           this.layered,
         );
@@ -2751,8 +2833,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (this.layered) {
         const cam = this.cameras.main;
         const at = this.project(this.point);
+        const logical = this.logicalCamera(cam);
         cam.setZoom(
-          layerCamera(this.world, cam, at, this.layeredFraming(cam)).zoom,
+          layerCamera(this.world, logical, at, this.layeredFraming(logical))
+            .zoom * this.renderDensity,
         );
         this.follow(at);
         if (this.marketLayout && this.labelBox) this.refreshLabel();
@@ -2905,10 +2989,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.labelText.setVisible(false);
         return;
       }
-      const zoom = Math.max(0.7, this.cameras.main.zoom);
+      const zoom = Math.max(0.7, this.displayZoom());
       const scale = 1 / zoom;
       const labelY = anchor.y - 22 * scale;
-      const compact = Boolean(hud) && this.scale.width <= 480;
+      const compact =
+        Boolean(hud) && this.scale.width / this.renderDensity <= 480;
       const speech = compact
         ? undefined
         : this.runtime?.registry.get(entity.id)?.speech;
@@ -2917,10 +3002,26 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         if (hud.marketPrompt !== mode) hud.marketPrompt = mode;
         if (hud.marketPromptId !== entity.id) hud.marketPromptId = entity.id;
       }
+      if (densityPreview && sharpMarketText && hud) {
+        const labelResolution = this.renderDensity;
+        if (this.labelText.style.resolution !== labelResolution) {
+          // Phaser Canvas reads the frame's source resolution when sizing the
+          // sprite; keep it in sync as Text.setResolution rerasterizes glyphs.
+          this.labelText.frame.source.resolution = labelResolution;
+          this.labelText.setResolution(labelResolution);
+        }
+      }
       this.labelText
         .setWordWrapWidth(compact ? 116 : speech ? 150 : 0)
         .setText(speech ? entity.label + "\n" + speech : entity.label)
         .setScale(scale);
+      if (densityPreview && hud) {
+        const density = String(this.labelText.frame.source.resolution);
+        const pixels = String(this.labelText.canvas.width);
+        if (hud.marketLabelDensity !== density)
+          hud.marketLabelDensity = density;
+        if (hud.marketLabelPixels !== pixels) hud.marketLabelPixels = pixels;
+      }
       const padX = (compact ? 6 : 8) * scale;
       const padY = (compact ? 3 : 4) * scale;
       const boxW = this.labelText.displayWidth + padX * 2;
@@ -3491,7 +3592,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     width: parent.clientWidth,
     height: parent.clientHeight,
     scene: Trip,
-    scale: { mode: Phaser.Scale.RESIZE },
+    scale: { mode: densityPreview ? Phaser.Scale.NONE : Phaser.Scale.RESIZE },
     transparent: false,
     banner: false,
     fps: { target: 60 },
