@@ -18,7 +18,7 @@
 | F tiếp theo   | MERGED                          | F04–F06 theo checklist Roadmap; #277 hai mẫu Life đã duyệt.                                                                                                                                                                                                                        |
 | G             | MERGED CHECKLIST                | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
 | H             | ENGINEERING_COMPLETE (Bắc Kinh) | Bảy tuyến H22 đã được kiểm thử liền mạch; không phải nghiệm thu production.                                                                                                                                                                                                        |
-| I             | I01 đủ điều kiện bắt đầu        | [I01–I12](phases/i/LIVING_WORLD.md); chưa có runtime theo phạm vi mới.                                                                                                                                                                                                             |
+| I             | IN_PROGRESS: I02                | I01 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                    |
 | J             | PLANNED                         | [J01–J11](phases/j/LIFE_JOURNEY.md); phụ thuộc H/I. Chưa có runtime theo phạm vi mới.                                                                                                                                                                                              |
 | K–L           | Future                          | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
@@ -264,3 +264,7 @@ Life Bắc Kinh trong bản thử lấy pha ánh sáng từ đồng hồ v1; ki�
 ## I01-B04: Bảo vệ mốc ca
 
 Bản thử dừng trước lúc tan ca và cần xác nhận nếu chờ sẽ kết thúc hoặc bỏ qua ca. [Bằng chứng](phases/i01/SHIFT_BOUNDARY.md). Giữ cách chờ của bản mặc định.
+
+## I01-B05: Nghiệm thu bản thử Life Bắc Kinh
+
+Kiểm thử Web Locks thật giữa hai tab và tải lại khi mất mạng qua Service Worker. I01 đủ điều kiện kỹ thuật để mở I02; không đổi hành vi mặc định. [Bằng chứng](phases/i01/PREVIEW_ACCEPTANCE.md).
