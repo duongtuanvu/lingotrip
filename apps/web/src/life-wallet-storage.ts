@@ -1,4 +1,9 @@
 import {
+  inspectLifeCafeSettlement,
+  lifeCafeScope,
+  type LifeCafeVisit,
+} from "./life-cafe-visit.ts";
+import {
   inspectLifeRestaurantSettlement,
   lifeRestaurantDiningScope,
   type LifeRestaurantVisit,
@@ -885,6 +890,53 @@ export async function writeLifeDiningDebit(
     visit.meal.phase !== "bill"
   )
     return { state: "invalid" };
+  return writeLifeVenueDebit(
+    scope,
+    (inventory) =>
+      inspectLifeRestaurantSettlement(
+        lifeRestaurantDiningScope,
+        visit,
+        inventory,
+      ),
+    authorized,
+    storage,
+    locks,
+  );
+}
+
+export async function writeLifeCafeDebit(
+  scope: Scope,
+  visit: LifeCafeVisit,
+  authorized: () => boolean,
+  storage: StorageIO,
+  locks: Locks | undefined,
+): Promise<LifeWalletWrite> {
+  if (
+    scope.destination !== "china" ||
+    scope.world !== lifeCafeScope.world ||
+    visit.phase !== "bill"
+  )
+    return { state: "invalid" };
+  return writeLifeVenueDebit(
+    scope,
+    (inventory) => inspectLifeCafeSettlement(lifeCafeScope, visit, inventory),
+    authorized,
+    storage,
+    locks,
+  );
+}
+
+async function writeLifeVenueDebit(
+  scope: Scope,
+  inspect: (
+    inventory: InventoryState,
+  ) =>
+    | ReturnType<typeof inspectLifeCafeSettlement>
+    | ReturnType<typeof inspectLifeRestaurantSettlement>,
+  authorized: () => boolean,
+  storage: StorageIO,
+  locks: Locks | undefined,
+): Promise<LifeWalletWrite> {
   if (!locks) return { state: "unavailable" };
   const key = route(scope);
   try {
@@ -892,11 +944,7 @@ export async function writeLifeDiningDebit(
       if (!authorized()) return { state: "changed" };
       const current = read(key, storage);
       if (current.state !== "saved") return current;
-      const settlement = inspectLifeRestaurantSettlement(
-        lifeRestaurantDiningScope,
-        visit,
-        current.inventory,
-      );
+      const settlement = inspect(current.inventory);
       if (settlement.state === "recoverable") return current;
       if (settlement.state !== "due") return { state: "invalid" };
       const next = postLifeWalletEntry("china", current.inventory, {
