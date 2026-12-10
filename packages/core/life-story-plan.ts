@@ -74,15 +74,15 @@ const order = {
 const starts = {
   logistics: {
     arrival:
-      "Hành trình của bạn bắt đầu ở sân bay Bắc Kinh. Khi đã quen đường ra phố, bạn có thể đến chợ để nhận ca làm đầu tiên.",
+      "Nếu vừa đến sân bay Bắc Kinh, bạn có thể làm quen với đường ra phố trước. Khi sẵn sàng, bạn hãy đến chợ để nhận ca làm.",
     settling:
-      "Hành trình của bạn bắt đầu ở sảnh khách sạn. Khi đã sẵn sàng, bạn có thể rời khách sạn và gặp Tôn Mỹ ở chợ.",
+      "Nếu đang ở sảnh khách sạn, bạn có thể đi qua phố Đông Thành và ngõ Hutong để gặp Tôn Mỹ ở chợ.",
   },
   office: {
     arrival:
-      "Hành trình của bạn bắt đầu ở sân bay Bắc Kinh. Khi đã quen đường ra phố, bạn có thể ghé Văn phòng Đông Thành để gặp Lý Mai.",
+      "Nếu vừa đến sân bay Bắc Kinh, bạn có thể làm quen với đường ra phố trước. Khi sẵn sàng đi làm, bạn hãy ghé Văn phòng Đông Thành để gặp Lý Mai.",
     settling:
-      "Hành trình của bạn bắt đầu ở Văn phòng Đông Thành. Bạn có thể hỏi Lý Mai về lịch họp hoặc ra phố làm quen với khu mình sẽ sống.",
+      "Khi đã ổn định chỗ ở, bạn có thể ghé Văn phòng Đông Thành để hỏi Lý Mai về lịch họp hoặc đi dạo tìm hiểu khu phố.",
   },
 } as const;
 

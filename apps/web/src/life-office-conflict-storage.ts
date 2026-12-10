@@ -14,6 +14,8 @@ import {
   readOfficeShift,
 } from "./life-office-shift-storage.ts";
 
+import { lifeCharacterStorageKey } from "./life-character-save.ts";
+
 type StorageIO = Pick<Storage, "getItem" | "setItem">;
 type Locks = Pick<LockManager, "request">;
 export const officeConflictKey =
@@ -60,29 +62,41 @@ export async function writeOfficeConflict(
   action: OfficeConflictAction,
   storage: StorageIO,
   locks: Locks | undefined,
+  canApply?: () => boolean,
 ) {
   if (!isOfficeShiftEligible(scope)) return { state: "locked" } as const;
   if (!locks) return { state: "unavailable" } as const;
   try {
-    return await locks.request(officeShiftStorageKey, () =>
-      locks.request(officeConflictKey, () => {
-        const current = readOfficeConflict(scope, storage);
-        if (current.state !== "ready") return current;
-        if (
-          current.progress.stage !== expected.stage ||
-          branchOf(current.progress) !== branchOf(expected)
-        )
-          return { state: "changed" } as const;
+    const apply = () =>
+      locks.request(officeShiftStorageKey, () =>
+        locks.request(officeConflictKey, () => {
+          if (canApply && canApply() !== true)
+            return { state: "changed" } as const;
+          const current = readOfficeConflict(scope, storage);
+          if (current.state !== "ready") return current;
+          if (
+            current.progress.stage !== expected.stage ||
+            branchOf(current.progress) !== branchOf(expected)
+          )
+            return { state: "changed" } as const;
 
-        const next = nextOfficeConflict(scope, true, current.progress, action);
-        if (next.state === "saved")
-          storage.setItem(
-            officeConflictKey,
-            JSON.stringify({ version: 1, progress: next.value }),
+          const next = nextOfficeConflict(
+            scope,
+            true,
+            current.progress,
+            action,
           );
-        return next;
-      }),
-    );
+          if (next.state === "saved")
+            storage.setItem(
+              officeConflictKey,
+              JSON.stringify({ version: 1, progress: next.value }),
+            );
+          return next;
+        }),
+      );
+    return await (canApply
+      ? locks.request(lifeCharacterStorageKey("china"), apply)
+      : apply());
   } catch {
     return { state: "unavailable" } as const;
   }

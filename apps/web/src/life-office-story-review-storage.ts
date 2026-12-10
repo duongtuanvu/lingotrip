@@ -14,6 +14,8 @@ import {
 } from "./life-office-conflict-storage.ts";
 import { officeShiftStorageKey } from "./life-office-shift-storage.ts";
 
+import { lifeCharacterStorageKey } from "./life-character-save.ts";
+
 type IO = Pick<Storage, "getItem" | "setItem">;
 type Locks = Pick<LockManager, "request">;
 type Scope = OfficeShiftScope & Readonly<{ storyPreview: boolean }>;
@@ -79,6 +81,7 @@ export async function commitOfficeStoryReview(
   near: () => boolean,
   storage: IO,
   locks?: Locks,
+  canApply?: () => boolean,
 ) {
   if (!supported(scope)) return { state: "locked" } as const;
   if (!locks) return { state: "unavailable" } as const;
@@ -92,32 +95,41 @@ export async function commitOfficeStoryReview(
   };
   const requestedAction = { ...action };
   try {
-    return await locks.request(officeShiftStorageKey, () =>
-      locks.request(officeConflictKey, () =>
-        locks.request(officeStoryReviewKey, () => {
-          const current = inspectOfficeStoryReview(scope, storage);
-          if (current.state !== "ready") return current;
-          if (
-            !expectedOffer.branch ||
-            expectedOffer.record === undefined ||
-            !sameOffer(
-              { branch: expectedOffer.branch, record: expectedOffer.record },
-              current,
-            ) ||
-            near() !== true
-          )
-            return { state: "changed" } as const;
-          const next = nextOfficeStoryReview(
-            current.branch,
-            current.record,
-            requestedAction,
-          );
-          if (next.state === "saved")
-            storage.setItem(officeStoryReviewKey, JSON.stringify(next.record));
-          return next;
-        }),
-      ),
-    );
+    const apply = () =>
+      locks.request(officeShiftStorageKey, () =>
+        locks.request(officeConflictKey, () =>
+          locks.request(officeStoryReviewKey, () => {
+            if (canApply && canApply() !== true)
+              return { state: "changed" } as const;
+            const current = inspectOfficeStoryReview(scope, storage);
+            if (current.state !== "ready") return current;
+            if (
+              !expectedOffer.branch ||
+              expectedOffer.record === undefined ||
+              !sameOffer(
+                { branch: expectedOffer.branch, record: expectedOffer.record },
+                current,
+              ) ||
+              near() !== true
+            )
+              return { state: "changed" } as const;
+            const next = nextOfficeStoryReview(
+              current.branch,
+              current.record,
+              requestedAction,
+            );
+            if (next.state === "saved")
+              storage.setItem(
+                officeStoryReviewKey,
+                JSON.stringify(next.record),
+              );
+            return next;
+          }),
+        ),
+      );
+    return await (canApply
+      ? locks.request(lifeCharacterStorageKey("china"), apply)
+      : apply());
   } catch {
     return { state: "unavailable" } as const;
   }

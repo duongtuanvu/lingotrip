@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { LifeStoryCareerSwitch } from "./LifeStoryCareerSwitch.tsx";
 import { officeConflictReports } from "../../../packages/core/life-office-conflict.ts";
 import {
   officeStoryReviewTargets,
@@ -50,12 +51,18 @@ export function LifeStoryPlan({
   disabled,
   refreshToken,
   onOpenChange,
+  careerSwitch,
 }: {
   character: LifeCharacter;
   storage: Pick<Storage, "getItem" | "setItem">;
   disabled: boolean;
   refreshToken: number;
   onOpenChange: (open: boolean) => void;
+  careerSwitch?: {
+    world: string;
+    canApply: () => boolean;
+    onSwitched: (record: LifeRecord) => void;
+  };
 }) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -263,6 +270,22 @@ export function LifeStoryPlan({
             </button>
           )}
           {status && <p role="status">{status}</p>}
+          {careerSwitch && (
+            <LifeStoryCareerSwitch
+              character={character}
+              world={careerSwitch.world}
+              storage={storage}
+              enabled={isOpen && !edit && !saving}
+              canApply={() =>
+                Boolean(dialog.current?.open && careerSwitch.canApply())
+              }
+              onSwitched={(record) => {
+                dialog.current?.close();
+                onOpenChange(false);
+                careerSwitch.onSwitched(record);
+              }}
+            />
+          )}
           <p>{plan.intro}</p>
           <ol className="life-story-steps">
             {plan.steps.map((step) => (

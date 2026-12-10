@@ -96,7 +96,10 @@ import {
   type LifeClockScope,
 } from "./life-clock-storage.ts";
 import { resolveLifeStart } from "../../../packages/core/life-start-scenario.ts";
-import { loadLifeCharacter } from "./life-character-save.ts";
+import {
+  lifeCharacterStorageKey,
+  loadLifeCharacter,
+} from "./life-character-save.ts";
 import { resolveLifeWalkArt } from "./life-walk-appearance.ts";
 import { openLifeWalk, persistLifeWalk } from "./life-walk-save.ts";
 import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
@@ -1698,6 +1701,12 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           reviewNear(at),
         storage,
         navigator.locks,
+        () => {
+          const latest = loadLifeCharacter(destination, storage);
+          return (
+            latest.state === "saved" && latest.value.character.role === c.role
+          );
+        },
       ).then((result) => {
         if (!active || reviewEpoch !== epoch || reviewAt !== at) return;
         reviewBusy = false;
@@ -3916,6 +3925,23 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     syncParcel(current.world);
     syncQuarantine(current.world);
     function syncFromTab(event: StorageEvent) {
+      if (event.key === lifeCharacterStorageKey(destination)) {
+        const latest = loadLifeCharacter(destination, storage);
+        if (
+          latest.state === "saved" &&
+          latest.value.character.role !== c.role
+        ) {
+          closeOfficeReview();
+          closeOfficeFriend();
+          setOfficePanel(undefined);
+          setLogisticsPanel(undefined);
+          storyPaused.current = false;
+          setStoryOpen(false);
+          setReady(false);
+          setCharacter(latest);
+          return;
+        }
+      }
       if (
         splitPreview &&
         (event.key === null || event.key === lifeRestaurantSplitKey)
@@ -5004,6 +5030,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       </main>
     );
   const c = character.value.character;
+  const roleStillCurrent = () => {
+    const current = loadLifeCharacter(destination, storage);
+    return current.state === "saved" && current.value.character.role === c.role;
+  };
   const start = resolveLifeStart(destination, c.beginning, c.role);
   const scope = { destination, world: zone, role: c.role };
   const [avatarX, avatarY] = position.split(",").map(Number);
@@ -5101,8 +5131,39 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           )}
           {storyPreview && (
             <LifeStoryPlan
+              key={c.role}
               character={c}
               storage={storage}
+              careerSwitch={
+                zone === "dongcheng"
+                  ? {
+                      world: zone,
+                      canApply: () => {
+                        const scene = host.current?.querySelector("canvas");
+                        const { saved, readOnly } = openLifeWalk(
+                          destination,
+                          window.location.search,
+                          storage,
+                        );
+                        return (
+                          !readOnly &&
+                          scene?.dataset.scene === "dongcheng" &&
+                          saved?.world === "dongcheng" &&
+                          `${saved.position.x.toFixed(2)},${saved.position.y.toFixed(2)}` ===
+                            position &&
+                          storyPaused.current &&
+                          !document.hidden
+                        );
+                      },
+                      onSwitched: (record) => {
+                        setReady(false);
+                        setOfficePanel(undefined);
+                        setLogisticsPanel(undefined);
+                        setCharacter({ state: "saved", value: record });
+                      },
+                    }
+                  : undefined
+              }
               disabled={
                 !ready ||
                 !!training ||
@@ -5657,6 +5718,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       {officePanel?.kind === "conflict" && (
         <LifeOfficeConflictPanel
           key={officePanel.revision}
+          canApply={roleStillCurrent}
           at={officePanel.at}
           scope={{ mode: "life", destination, world: zone, role: c.role }}
           storage={storage}
@@ -5667,6 +5729,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       {officePanel?.kind === "shift" && (
         <LifeOfficeShift
           key={officePanel.revision}
+          canApply={roleStillCurrent}
           at={officePanel.at}
           scope={{ mode: "life", destination, world: zone, role: c.role }}
           storage={storage}
@@ -5777,6 +5840,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           weeklyPayPreview={weeklyPayPreview}
           payRefreshToken={clockRevision + walletRevision}
           weeklyPayPresence={() => weeklyPayPresence.current?.()}
+          canApply={roleStillCurrent}
           favorNear={() => isAtMarketFavor(logisticsPanel.at)}
           meetingPresence={() => meetingPresence.current?.()}
           onMeetingChanged={() => ambientUpdate.current?.()}

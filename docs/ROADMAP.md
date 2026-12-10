@@ -252,9 +252,12 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J09-B02: nhắc đến hạn và xác nhận gia hạn thuê căn hộ, giữ kỳ cũ và không tự thu. [Hồ sơ](phases/j09/APARTMENT_RENEWAL.md).
   - [x] J09-B03: giữ chỗ cho khoản hoàn tiết kiệm trong các đường ghi ví. [Hồ sơ](phases/j09/WALLET_RETURN_RESERVE.md).
   - [x] J09-B04: nhận gộp theo tuần các ca logistics đã xong và chưa lĩnh; giữ cách lĩnh từng ca. [Hồ sơ](phases/j09/LOGISTICS_WEEKLY_PAY.md).
-- [ ] J10: cốt truyện nhiều nhánh và mục tiêu cuộc đời dựa vào profile, không cố định nghề.
+- [x] J10: đạt kỹ thuật trong bản thử hai nghề Bắc Kinh; cốt truyện và gợi ý dựa vào hồ sơ, không khóa khám phá.
   - [x] J10-B01: tuyến mở đầu và cột mốc có bằng chứng cho logistics và văn phòng; giữ tự do khám phá. [Hồ sơ](phases/j10/PROFILE_STORY_PLAN.md).
   - [x] J10-B02: đổi mục tiêu có xác nhận; giữ nghề, cảnh và cột mốc khi đổi lựa chọn. [Hồ sơ](phases/j10/CHANGE_LIFE_GOAL.md).
   - [x] J10-B03: lựa chọn sau ca H20 dẫn đến hai vị trí ôn thực tế và lưu đúng câu đã chốt. [Hồ sơ](phases/j10/OFFICE_STORY_REVIEW.md).
-  - [ ] J10-B04: đổi nghề có lựa chọn, giữ tiến độ và bảo vệ ca đang dang dở.
+  - [x] J10-B04: đổi nghề có lựa chọn, giữ tiến độ và bảo vệ ca đang dang dở. [Hồ sơ](phases/j10/SAFE_CAREER_SWITCH.md).
 - [ ] J11: nghiệm thu hành trình Life nhiều ngày/tuần, ít nhất hai vai trò, ngày nghỉ và save/offline.
+  - [ ] J11-B01: hồ sơ logistics mới, đi tới chợ, ca ngày đầu và ca tiếp theo bằng thao tác thật.
+  - [ ] J11-B02: hồ sơ lễ tân mới, thu nhập, chỗ nghỉ và tiếp tục qua ngày sau/offline.
+  - [ ] J11-B03: kiểm chứng toàn hành trình nhiều ngày, hoạt động cuối tuần và nhánh từ chối/đổi hẹn, có bằng chứng người chơi.
