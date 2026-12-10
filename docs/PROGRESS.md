@@ -73,3 +73,5 @@
 - E1 kiểm tra bàn phím và kích thước hẹp phát hiện viền focus khung sáng 1,27:1; đã sửa thành 7,58:1, không đổi viền HUD tối. 3 Chromium desktop/320/375 giả lập đạt, không suy ra VoiceOver hay nghiệm thu truy cập đầy đủ.
 
 - D04 [nhấc và mang kiện hàng, rồi đặt xuống](../tools/visual-lab/authoring/parcel/RUNTIME-HANDOFF.md), opt-in riêng. 6 Chromium desktop/375 cho luồng và đổi màu, thêm 10 ca tích hợp trước chặn vòng đời. Giữ đường đi và tái kiểm tra bàn/NPC. Không phải inventory/Life runtime hoặc chứng nhận máy thật.
+
+- D02 [đồng phục phục vụ quán và tóc búi thấp](../tools/visual-lab/authoring/studio-hospitality/README.md): góc Studio tĩnh, giữ các lựa chọn đã có; 14 Chromium scoped trước ghép, thêm 2 scoped trên bản ghép desktop/375. Không giả định bộ này đã có chuyển động trong game.
