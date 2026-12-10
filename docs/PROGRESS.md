@@ -572,3 +572,7 @@ Thao tác tại ghế thật trong căn hộ. Hình dáng đệm thay đổi nga
 ## J04-B04: Vòng chăm sóc căn hộ trên một hồ sơ
 
 Trên cùng hồ sơ, đã nấu món, mua và đặt chậu, sửa vỏ đệm, lau bàn, bày món và tải lại. Chỉ chậu trừ ¥8,00 mô phỏng; lau bàn cộng 5 phút; khi bàn có món thì không thể lau. [Bằng chứng](phases/j04/HOME_MAINTENANCE_JOURNEY.md). J04 đạt nghiệm thu kỹ thuật trong bản thử, chưa phát hành.
+
+## J05-B01A: Nhật ký bữa solo và ví Life
+
+Dùng lại thực đơn và bước ăn của v7; hóa đơn Life có khóa riêng. Hai lần đồng thời chỉ có một khoản chi; nếu bị gián đoạn giữa ghi ví và ghi hóa đơn, tải lại có thể khôi phục mà không trừ lại. [Bằng chứng kiểm thử](phases/j05/SOLO_DINING_SETTLEMENT.md). Chưa nối cảnh và chưa nghiệm thu bữa solo.
