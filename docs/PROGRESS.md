@@ -588,3 +588,7 @@ Sau cuộc gặp I08 thật, người chơi có thể nhận, từ chối hoặc
 ## J05-B02B: Gặp Tôn Mỹ tại bàn 1
 
 Trong bản thử, Tôn Mỹ xuất hiện cạnh ghế đối diện khi đã nhận lời và tới trong khung giờ hẹn. Bấm ghế của người chơi rồi trò chuyện ngay bên cạnh bàn. [Bằng chứng trình duyệt](phases/j05/DINNER_COMPANION.md). Chưa có tư thế ngồi riêng và chưa ghi ký ức bữa ăn chung; cả hai thuộc B02C.
+
+## J05-B02C1: Xác minh ký ức sau bữa ăn
+
+Buộc cùng phiên hội thoại, đúng ghế và lời mời, có biên lai trả tiền Life đã lưu. Ghi một ký ức, không thu thêm. [Kiểm thử](phases/j05/DINNER_MEMORY_PROOF.md). Chưa nối thao tác trong cảnh và câu chào ở chợ.
