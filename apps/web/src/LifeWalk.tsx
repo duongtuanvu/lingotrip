@@ -8,6 +8,17 @@ import {
   lifeRoles,
   type LifeDestination,
 } from "../../../packages/core/life-character.ts";
+import {
+  advanceLifeClock,
+  createLifeClock,
+  readLifeCalendar,
+  type LifeCalendar,
+} from "../../../packages/core/life-clock.ts";
+import {
+  loadLifeClock,
+  saveLifeClock,
+  type LifeClockScope,
+} from "./life-clock-storage.ts";
 import { resolveLifeStart } from "../../../packages/core/life-start-scenario.ts";
 import { loadLifeCharacter } from "./life-character-save.ts";
 import { resolveLifeWalkArt } from "./life-walk-appearance.ts";
@@ -20,6 +31,91 @@ const storage = {
   setItem: (key: string, value: string) =>
     window.localStorage.setItem(key, value),
 };
+
+const waitMinutes = 15;
+const weekdayLabel: Record<LifeCalendar["weekday"], string> = {
+  monday: "Thứ hai",
+  tuesday: "Thứ ba",
+  wednesday: "Thứ tư",
+  thursday: "Thứ năm",
+  friday: "Thứ sáu",
+  saturday: "Thứ bảy",
+  sunday: "Chủ nhật",
+};
+
+function LifeWalkClock({
+  scope,
+  ready,
+}: {
+  scope: LifeClockScope;
+  ready: boolean;
+}) {
+  const [record, setRecord] = useState(() => loadLifeClock(scope, storage));
+  const [waiting, setWaiting] = useState(false);
+  const [notice, setNotice] = useState("");
+  const pending = useRef(false);
+  const valid = record.state === "empty" || record.state === "saved";
+  const locks = navigator.locks;
+  const clock =
+    record.state === "saved" ? record.clock : createLifeClock(8 * 60);
+  const calendar = valid ? readLifeCalendar(clock) : undefined;
+  const pad = (number: number) => String(number).padStart(2, "0");
+  const problem =
+    record.state === "invalid"
+      ? "Không đọc được bản lưu đồng hồ. Dữ liệu cũ được giữ nguyên."
+      : record.state === "unavailable" || !locks
+        ? "Trình duyệt không thể lưu đồng hồ trên thiết bị này."
+        : "";
+  const canAdvance =
+    clock.elapsedMinutes <= Number.MAX_SAFE_INTEGER - waitMinutes;
+
+  async function wait() {
+    if (!ready || !valid || !locks || pending.current || !canAdvance) return;
+    pending.current = true;
+    setWaiting(true);
+    setNotice("");
+    try {
+      const result = await saveLifeClock(
+        scope,
+        advanceLifeClock(clock, waitMinutes),
+        record.state === "saved" ? clock.elapsedMinutes : null,
+        storage,
+        locks,
+      );
+      if (result.state === "changed") {
+        setRecord(loadLifeClock(scope, storage));
+        setNotice(
+          "Đồng hồ đã thay đổi ở tab khác. Hãy thử lại nếu bạn vẫn muốn chờ.",
+        );
+      } else if (result.state === "unavailable") {
+        setNotice("Không lưu được thời gian chờ. Đồng hồ chưa thay đổi.");
+      } else {
+        setRecord(result);
+      }
+    } finally {
+      pending.current = false;
+      setWaiting(false);
+    }
+  }
+
+  return (
+    <section className="life-walk-clock" aria-label="Đồng hồ trong game">
+      <output aria-label="Thời gian trong game">
+        {calendar
+          ? `Tuần ${calendar.week} · Ngày ${calendar.day} · ${weekdayLabel[calendar.weekday]} · ${pad(calendar.hour)}:${pad(calendar.minute)}`
+          : "Chưa đọc được giờ trong game."}
+      </output>
+      <button
+        type="button"
+        disabled={!ready || !valid || !locks || waiting || !canAdvance}
+        onClick={() => void wait()}
+      >
+        Chờ 15 phút
+      </button>
+      {(problem || notice) && <p role="status">{problem || notice}</p>}
+    </section>
+  );
+}
 
 export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [character] = useState(() => loadLifeCharacter(destination, storage));
@@ -152,6 +248,11 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           <a href="/">Quay lại chuyến đi</a>
         </nav>
       </header>
+      <LifeWalkClock
+        key={destination}
+        scope={{ destination, world: zone || start.world }}
+        ready={ready}
+      />
       <section
         className="stage life-walk-stage"
         aria-label="Khu đi thử Life"

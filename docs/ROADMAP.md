@@ -52,4 +52,6 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 
 - [x] G01: đồng hồ ngày/tuần theo phút trong game, không tự tăng khi người chơi vắng. [Chi tiết](phases/g01/LIFE_CLOCK.md).
 - [x] G02: lưu đồng hồ Life theo điểm đến, bảo vệ bản ghi và chống hai tab ghi đè. [Chi tiết](phases/g02/LIFE_CLOCK_STORAGE.md).
-- [ ] G03: hiển thị thời gian và thử thao tác chờ trong Đi thử Life.
+- [x] G03: xem giờ/ngày/tuần và chủ động chờ 15 phút trong Đi thử Life. [Chi tiết](phases/g03/LIFE_CLOCK_UI.md).
+- [ ] G04: lịch tuần theo nghề, đọc theo phút trong game.
+- [ ] G05: nền thu–chi Life, tái sử dụng ví và chống áp dụng lại giao dịch.
