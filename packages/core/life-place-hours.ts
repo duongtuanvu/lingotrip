@@ -1,0 +1,67 @@
+import {
+  decodeLifeClock,
+  LIFE_MINUTES_PER_DAY,
+  readLifeCalendar,
+} from "./life-clock.ts";
+
+export const lifeConvenienceHours = {
+  world: "dongcheng",
+  portal: "to-shop",
+  target: "convenience",
+  opensAt: 8 * 60,
+  closesAt: 20 * 60,
+} as const;
+export type LifePlaceHoursScope = Readonly<{
+  mode: string;
+  destination: string;
+  world: string;
+  portal: string;
+  target: string;
+  preview: boolean;
+  layered: boolean;
+}>;
+type Opening = Readonly<{
+  day: number;
+  minuteOfDay: number;
+  minutesUntil: number;
+}>;
+export type LifePlaceHoursView = Readonly<
+  | { state: "unsupported"; access: "unchanged" }
+  | { state: "unknown"; access: "unchanged" }
+  | { state: "open"; access: "unchanged"; closesAt: number }
+  | { state: "closed"; access: "unchanged"; nextOpening: Opening }
+>;
+
+/** Advisory hours: opening to customers differs from the retail career shift. */
+export function readLifePlaceHours(
+  scope: LifePlaceHoursScope,
+  savedClock: unknown,
+): LifePlaceHoursView {
+  const { world, portal, target, opensAt, closesAt } = lifeConvenienceHours;
+  if (
+    scope.mode !== "life" ||
+    scope.destination !== "china" ||
+    scope.world !== world ||
+    scope.portal !== portal ||
+    scope.target !== target ||
+    !scope.preview ||
+    !scope.layered
+  )
+    return { state: "unsupported", access: "unchanged" };
+  const clock = decodeLifeClock(savedClock);
+  if (!clock) return { state: "unknown", access: "unchanged" };
+  const { day, minuteOfDay } = readLifeCalendar(clock);
+  if (minuteOfDay >= opensAt && minuteOfDay < closesAt)
+    return { state: "open", access: "unchanged", closesAt };
+  const tomorrow = minuteOfDay >= closesAt;
+  return {
+    state: "closed",
+    access: "unchanged",
+    nextOpening: {
+      day: day + (tomorrow ? 1 : 0),
+      minuteOfDay: opensAt,
+      minutesUntil:
+        opensAt - minuteOfDay + (tomorrow ? LIFE_MINUTES_PER_DAY : 0),
+    },
+  };
+}

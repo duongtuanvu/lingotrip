@@ -129,6 +129,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I05-B02: bong bóng theo lượt nói, khu nghe, nút tham gia và kiểm thử trình duyệt. [Bằng chứng](phases/i05/AIRPORT_OVERHEARD_PREVIEW.md).
   - [x] I05-B03: tạm dừng giữa lượt, tín hiệu người nói và giảm chuyển động. [Bằng chứng](phases/i05/AIRPORT_OVERHEARD_PAUSE.md).
 - [ ] I06: giờ mở/đóng cửa, đổi ca, đường ra và phương án gặp lại.
+  - [x] I06-B01: trạng thái giờ đón khách, độc lập với ca nghề. [Chi tiết](phases/i06/CONVENIENCE_HOURS_CORE.md).
+  - [ ] I06-B02: bảng giờ đúng cửa trên cảnh, kiểm thử vào/ra không khóa lối.
 - [ ] I07: quan hệ xã hội và ký ức hai chiều dựa vào hành động.
 - [ ] I08: lời mời đi ăn/café/tụ tập, hẹn/đổi giờ/từ chối và gặp thật.
 - [ ] I09: thời tiết và môi trường động, phản ứng NPC và tối ưu hiệu năng.
