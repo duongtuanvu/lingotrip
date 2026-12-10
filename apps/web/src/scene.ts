@@ -1,3 +1,8 @@
+import {
+  lifeWalkFrame,
+  lifeWalkRest,
+  type LifeWalkArt,
+} from "./life-walk-appearance.ts";
 import { useMapActions } from "./visual-defaults.ts";
 import {
   canPlayMarketOrder,
@@ -324,6 +329,7 @@ import { avatars, type Profile } from "../../../packages/core/profile.ts";
 type Hooks = {
   experience: ExperienceId;
   isolatedWalk?: boolean;
+  lifeAppearance?: LifeWalkArt;
   stationTicket?: (state: StationTicketState) => void;
   stationTicketBlocked?: (notice: string) => void;
   inventory?: {
@@ -450,6 +456,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private playerKey: Profile["avatar"] = "player";
     private playerBack = false;
     private walkPose = idleWalk;
+    private lifePose = lifeWalkRest(false);
+    private activeLifeArt?: LifeWalkArt;
     private playerShadow?: Phaser.GameObjects.Image;
     private lightTrace = false;
     private actorContact = false;
@@ -1141,6 +1149,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         airport,
         station,
       } = sceneLayout(id, search);
+      const lifeArt = layered && hooks.isolatedWalk && hooks.lifeAppearance;
+      if (lifeArt && !this.textures.exists(lifeArt.key))
+        this.load.spritesheet(lifeArt.key, lifeArt.url, {
+          frameWidth: lifeArt.frameWidth,
+          frameHeight: lifeArt.frameHeight,
+        });
+
       if (hotel && usesHotelCartoon(search)) loadHotelCartoonArt(this);
       const surface = layered ? undefined : worldSurface(id);
       const key = surfaceTexture(id);
@@ -1298,12 +1313,43 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           );
       }
     }
+    private showLifePose(
+      dx: number,
+      dy: number,
+      displacement: number,
+      reducedMotion: boolean,
+    ) {
+      const art = this.activeLifeArt;
+      if (!art) return false;
+      const next = lifeWalkFrame(
+        art,
+        this.lifePose,
+        { x: dx, y: dy },
+        displacement,
+        reducedMotion,
+      );
+      this.lifePose = next.state;
+      if (
+        this.player.texture.key !== art.key ||
+        String(this.player.frame.name) !== String(next.frame)
+      )
+        this.player
+          .setTexture(art.key, next.frame)
+          .setOrigin(art.originX, art.originY)
+          .setScale(art.displayHeight / this.player.frame.realHeight);
+      this.player.setFlipX(next.state.flip);
+      const data = this.game.canvas.dataset;
+      if (data.playerPose !== next.pose) data.playerPose = next.pose;
+      if (data.facing !== next.state.facing) data.facing = next.state.facing;
+      return true;
+    }
     private updateWalk(
       dx: number,
       dy: number,
       displacement: number,
       reduced: boolean,
     ) {
+      if (this.showLifePose(dx, dy, displacement, reduced)) return;
       this.walkPose = advanceWalk(
         this.walkPose,
         { x: dx, y: dy },
@@ -1396,6 +1442,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
     }
     private applyPlayer() {
+      if (this.showLifePose(0, 0, 0, false)) return;
       const asset = getChibi(this.playerKey);
       const key = this.playerKey + (asset && this.playerBack ? "-back" : "");
       if (asset && this.textures.exists(key)) {
@@ -1515,6 +1562,25 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.playerPose;
       delete this.game.canvas.dataset.playerMirrored;
       this.walkPose = idleWalk;
+      this.lifePose = lifeWalkRest(false);
+      delete this.game.canvas.dataset.lifeAppearance;
+      this.activeLifeArt = undefined;
+      const lifeArt = layered && hooks.isolatedWalk && hooks.lifeAppearance;
+      if (lifeArt && this.textures.exists(lifeArt.key)) {
+        const texture = this.textures.get(lifeArt.key);
+        const image = texture.getSourceImage();
+        if (
+          image.width === lifeArt.frameWidth * lifeArt.framesPerRow &&
+          image.height === lifeArt.frameHeight * lifeArt.rows &&
+          Array.from(
+            { length: lifeArt.framesPerRow * lifeArt.rows },
+            (_, i) => i,
+          ).every((index) => texture.has(String(index)))
+        ) {
+          this.activeLifeArt = lifeArt;
+          this.game.canvas.dataset.lifeAppearance = lifeArt.id;
+        }
+      }
       this.walkFrames();
       this.sideFrames();
       this.npcGreetingMs = undefined;

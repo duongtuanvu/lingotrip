@@ -41,4 +41,6 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] F01: tạo và lưu riêng hồ sơ nhân vật Life, giữ nguyên chuyến đi cũ ([#265](https://github.com/duongtuanvu/lingotrip/pull/265)).
 - [x] F02-B01: chọn kiểu tóc và trang phục, xem tám ảnh, lưu riêng theo quốc gia.
 - [x] F02-B02: chọn điểm xuất phát và nối lượt chơi Life riêng từ hồ sơ đã lưu.
-- [ ] F03: gắn các bộ ngoại hình vào nhân vật khi chơi trên bản sản phẩm. Bản Studio riêng không thay kiểm thử tích hợp.
+- [x] F03-B01: gắn atlas theo tóc/trang phục Life đã lưu vào luồng Đi thử Life, giữ nguyên avatar du lịch và NPC.
+  - Xác minh trên ứng viên chính xác ở Bắc Kinh và London: nhân vật đứng/đi theo hướng, qua cổng, tải lại và mở lại offline. Kiểm tra desktop, 375 px giả lập và chế độ giảm chuyển động.
+  - Nếu thiếu một ảnh bắt buộc, dùng cả bộ ảnh gốc thay vì đổi ngoại hình giữa các khung. Không gộp pose ngồi/ăn hoặc Phase G vào batch này. Bản Studio riêng không thay kiểm thử tích hợp.

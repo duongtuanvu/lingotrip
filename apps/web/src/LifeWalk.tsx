@@ -10,6 +10,7 @@ import {
 } from "../../../packages/core/life-character.ts";
 import { resolveLifeStart } from "../../../packages/core/life-start-scenario.ts";
 import { loadLifeCharacter } from "./life-character-save.ts";
+import { resolveLifeWalkArt } from "./life-walk-appearance.ts";
 import { openLifeWalk, persistLifeWalk } from "./life-walk-save.ts";
 import type { createGame } from "./scene.ts";
 import "./life-walk.css";
@@ -77,6 +78,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         currentGame = createGame(host.current, {
           experience,
           isolatedWalk: true,
+          lifeAppearance: resolveLifeWalkArt(c.look, c.hair, c.outfit),
           get: () => current,
           move: (p, persist = true) => {
             current.position = p;
@@ -164,7 +166,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         )}
       </section>
       {error && <p role="alert">{error}</p>}
-      <p>{start.intro}</p>
+      {(!zone || zone === start.world) && <p>{start.intro}</p>}
       <p role="status">
         {hint ||
           "Bấm hoặc chạm vào lối đi để di chuyển. Vị trí khu đi thử được lưu riêng."}

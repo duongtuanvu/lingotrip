@@ -37,5 +37,44 @@
         "2d659b823293ba79068d48c37c9a9e636ddd7e276965c92d47f7130385f54cc8"
       ]
     }
+  },
+  "walk": {
+    "directory": "life-wardrobe-walk",
+    "dimensions": [672, 640],
+    "totalBytes": 319420,
+    "files": {
+      "female-loose-casual.webp": [
+        40266,
+        "660703aae6edf826c0c0a3ae0be184189698b178bd02aba656ede7bda2285699"
+      ],
+      "female-loose-office.webp": [
+        39164,
+        "8b1f2a4e572a8a5d660e2be70a30f04a8270a138e1619a2aef1aa3fde3fe7784"
+      ],
+      "female-tied-casual.webp": [
+        41286,
+        "dc8e7779a103a877174db77c4e012fda8edb88e8b18deb1606cbaf0fd71b47cc"
+      ],
+      "female-tied-office.webp": [
+        40144,
+        "4b6ad8c6e727a184e0d7397d2f3d3e211c5763ef5f5ebba365729e767efb5555"
+      ],
+      "male-cropped-casual.webp": [
+        39498,
+        "f355d6323e926a8411af7dd5f702f2e63898e08e3ed90851d9c575c51442f1d4"
+      ],
+      "male-cropped-office.webp": [
+        39340,
+        "652c4087c0e68266ab81dbf3491680955ef8734f0c486a60fd8f0cc812cdf6f5"
+      ],
+      "male-swept-casual.webp": [
+        40188,
+        "a2fc233299ad549c7830d74f1c20be75ce664277411d0c1b9a3d72efa6f2d5ef"
+      ],
+      "male-swept-office.webp": [
+        39534,
+        "2aa3a29235695a622298d76ba304c72813ab66cfbbb70aff1887f4d78ba676d9"
+      ]
+    }
   }
 }
