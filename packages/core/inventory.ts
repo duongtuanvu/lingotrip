@@ -116,6 +116,22 @@ export const itemCatalog = Object.freeze({
     trade: true,
     usable: false,
   },
+  egg: {
+    kind: "stack",
+    category: "food",
+    label: "Trứng gà",
+    asset: "object",
+    trade: true,
+    usable: false,
+  },
+  "chicken-pack": {
+    kind: "stack",
+    category: "food",
+    label: "Khay thịt gà",
+    asset: "object",
+    trade: true,
+    usable: false,
+  },
   water: {
     kind: "stack",
     category: "drink",
