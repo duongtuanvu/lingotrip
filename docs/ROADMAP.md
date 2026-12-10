@@ -91,7 +91,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] H17: nhật ký nghề đọc tiến độ thực và cho biết bước tiếp theo; không ghi thêm thành tích. [Chi tiết](phases/h17/CAREER_JOURNAL.md).
 - [x] H17-B02: nhật ký văn phòng và nhà máy, đọc tiến độ thật và cập nhật cùng lượt chơi. [Chi tiết](phases/h17/OFFICE_FACTORY_JOURNAL.md).
 - [x] H17-B03: nhật ký logistics phân biệt xác nhận địa chỉ, chờ bàn giao và đã giao. [Chi tiết](phases/h17/DISPATCH_JOURNAL.md).
-- [ ] H21: khách tiếp theo từ chối đổi đồ uống; xác nhận không bán và không thu tiền.
+- [x] H21: khách tiếp theo từ chối đổi đồ uống; xác nhận không bán và không thu tiền. [Chi tiết](phases/h21/RETAIL_REFUSAL.md).
 - [x] H18: sinh viên đọc thông báo đổi phòng, xác định nhóm học và báo lại. [Chi tiết](phases/h18/STUDENT_CLASSROOM.md).
 - [x] H19: nhân viên nhà máy tạm giữ đúng thùng và báo cách xử lý. [Chi tiết](phases/h19/FACTORY_QUARANTINE.md).
 - [x] H20: nhân viên văn phòng xử lý lịch trùng qua lựa chọn đổi giờ hoặc đổi phòng. [Chi tiết](phases/h20/OFFICE_CONFLICT.md).

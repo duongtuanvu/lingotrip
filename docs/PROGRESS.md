@@ -232,3 +232,7 @@ H19 mở sau H15 trong cùng ca: chọn đúng thùng từ bàn, mang đến pal
 ## Nhật ký đối chiếu địa chỉ logistics
 
 H17-B03 phản ánh bước đang làm của H16 ngay sau thao tác và sau tải lại; gói đang chờ bàn giao không được ghi là đã giao. [Phạm vi và kiểm thử](phases/h17/DISPATCH_JOURNAL.md).
+
+## Khách từ chối đổi đồ uống
+
+H21 bổ sung vị khách mới sau H11. Người chơi học cách xác nhận không mua bằng tiếng Trung, không thu tiền hoặc đóng hàng khi khách từ chối. [Phạm vi và kiểm thử](phases/h21/RETAIL_REFUSAL.md).

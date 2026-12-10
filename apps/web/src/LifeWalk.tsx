@@ -80,6 +80,8 @@ import {
   retailTargets,
   type RetailSpot,
 } from "../../../packages/core/life-retail.ts";
+import { LifeRetailRefusal } from "./LifeRetailRefusal.tsx";
+import { readRetailRefusal } from "./life-retail-refusal-storage.ts";
 import { LifeRetailPanel } from "./LifeRetailPanel.tsx";
 import {
   restaurantWorkTargets,
@@ -279,6 +281,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     revision: number;
   }>();
   const [retailPanel, setRetailPanel] = useState<{
+    kind: "substitute" | "refusal";
     at: RetailSpot;
     revision: number;
   }>();
@@ -748,7 +751,20 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                 entity.id === retailTargets.counter)
             ) {
               const at = entity.id;
+              const followUp = readRetailRefusal(
+                {
+                  mode: "life",
+                  destination,
+                  world: current.world,
+                  role: c.role,
+                },
+                storage,
+              );
               setRetailPanel((prev) => ({
+                kind:
+                  followUp.state === "ready" && followUp.stage
+                    ? "refusal"
+                    : "substitute",
                 at,
                 revision: (prev?.revision ?? 0) + 1,
               }));
@@ -1087,12 +1103,28 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           close={() => setRestaurantWorkPanel(undefined)}
         />
       )}
-      {retailPanel && (
+      {retailPanel?.kind === "refusal" && (
+        <LifeRetailRefusal
+          key={retailPanel.revision}
+          at={retailPanel.at}
+          scope={{ mode: "life", destination, world: zone, role: c.role }}
+          storage={storage}
+          close={() => setRetailPanel(undefined)}
+        />
+      )}
+      {retailPanel?.kind === "substitute" && (
         <LifeRetailPanel
           key={retailPanel.revision}
           at={retailPanel.at}
           context={{ destination, world: zone, role: c.role }}
           storage={storage}
+          onRefusal={() =>
+            setRetailPanel({
+              ...retailPanel,
+              kind: "refusal",
+              revision: retailPanel.revision + 1,
+            })
+          }
           close={() => setRetailPanel(undefined)}
         />
       )}
