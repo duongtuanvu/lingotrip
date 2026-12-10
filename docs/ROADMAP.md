@@ -258,6 +258,6 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J10-B03: lựa chọn sau ca H20 dẫn đến hai vị trí ôn thực tế và lưu đúng câu đã chốt. [Hồ sơ](phases/j10/OFFICE_STORY_REVIEW.md).
   - [x] J10-B04: đổi nghề có lựa chọn, giữ tiến độ và bảo vệ ca đang dang dở. [Hồ sơ](phases/j10/SAFE_CAREER_SWITCH.md).
 - [ ] J11: nghiệm thu hành trình Life nhiều ngày/tuần, ít nhất hai vai trò, ngày nghỉ và save/offline.
-  - [ ] J11-B01: hồ sơ logistics mới, đi tới chợ, ca ngày đầu và ca tiếp theo bằng thao tác thật.
-  - [ ] J11-B02: hồ sơ lễ tân mới, thu nhập, chỗ nghỉ và tiếp tục qua ngày sau/offline.
+  - [x] J11-B01: hồ sơ logistics mới, đi tới chợ, hai ca có lương thật trong game. [Hồ sơ](phases/j11/FRESH_LOGISTICS.md).
+  - [x] J11-B02: hồ sơ lễ tân mới, thu nhập, chỗ nghỉ và tiếp tục qua ngày sau/offline. [Hồ sơ](phases/j11/FRESH_HOSPITALITY.md).
   - [ ] J11-B03: kiểm chứng toàn hành trình nhiều ngày, hoạt động cuối tuần và nhánh từ chối/đổi hẹn, có bằng chứng người chơi.

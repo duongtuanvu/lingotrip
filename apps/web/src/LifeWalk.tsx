@@ -107,6 +107,7 @@ import { lifeBistro } from "../../../packages/core/life-bistro-world.ts";
 import { LifeBistroPanel, LifeCafePanel } from "./LifeCafePanel.tsx";
 import { LifePhone } from "./LifePhone.tsx";
 import { LifeStoryPlan } from "./LifeStoryPlan.tsx";
+import { getLifeLogisticsShiftWait } from "../../../packages/core/life-logistics-shift-wait.ts";
 import { LifeOfficeStoryReview } from "./LifeOfficeStoryReview.tsx";
 import {
   commitOfficeStoryReview,
@@ -572,12 +573,19 @@ function LifeWalkClock({
         : "";
   const canAdvance = (minutes: number) =>
     clock.elapsedMinutes <= Number.MAX_SAFE_INTEGER - minutes;
+  const logisticsWait = preview && role === "logistics";
   const schedule =
     valid && (role === "hospitality" || (preview && role === "factory"))
       ? readLifeSchedule(role, clock)
       : undefined;
   const nextShift =
-    schedule && schedule.dayStatus !== "active" ? schedule.minutesUntilNext : 0;
+    logisticsWait && valid
+      ? getLifeLogisticsShiftWait(clock)
+      : schedule && schedule.dayStatus !== "active"
+        ? schedule.minutesUntilNext
+        : 0;
+  const logisticsWaitBlocked =
+    logisticsWait && (suspended || running || Boolean(waitWarning));
 
   useLifeClockPreview({
     scope,
@@ -685,8 +693,16 @@ function LifeWalkClock({
       {nextShift > waitMinutes && (
         <button
           type="button"
-          disabled={!ready || !locks || waiting || !canAdvance(nextShift)}
-          onClick={() => void wait(nextShift)}
+          disabled={
+            !ready ||
+            !locks ||
+            waiting ||
+            logisticsWaitBlocked ||
+            !canAdvance(nextShift)
+          }
+          onClick={() => {
+            if (!logisticsWaitBlocked) void wait(nextShift);
+          }}
         >
           Chờ đến ca làm tiếp theo
         </button>
