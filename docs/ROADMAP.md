@@ -203,6 +203,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] J03-B02A: thời lượng và kiểm tra ranh giới thuê. [Hồ sơ](phases/j03/CARE_CLOCK.md).
     - [x] J03-B02B: cửa riêng, đồng hồ và kiểm tra có mặt trong bản thử. [Hồ sơ](phases/j03/PRIVATE_HOME_CARE.md).
   - [ ] J03-B03: giặt/phơi đồ và thử cùng trang phục, đồng hồ, giữ nghỉ qua đêm.
+    - [x] J03-B03A: quy tắc giặt/phơi và thời gian dưới cùng lượt thuê. [Hồ sơ](phases/j03/LAUNDRY_CLOCK.md).
+    - [ ] J03-B03B: vật thể giặt/phơi, ghi đồng hồ và kiểm thử trình duyệt.
 - [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
 - [ ] J05: nhà hàng/café/quán nhậu, gặp bạn, gọi món/ăn/uống/trò chuyện/thanh toán Life.
 - [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.
