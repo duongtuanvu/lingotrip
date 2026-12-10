@@ -13,8 +13,8 @@
 | F     | E3 được nghiệm thu           | Tạo nhân vật, ngoại hình, trang phục, quốc gia, nghề và xuất phát điểm.                                                                                                                                                                                             |
 | G     | F                            | Giờ/ngày/tuần, lịch làm, thu–chi, nhà, quan hệ, sự kiện và save versioned.                                                                                                                                                                                          |
 | H     | G                            | Công việc, đồng nghiệp, hội thoại chuyên ngành, thăng tiến và câu chuyện đa nhánh.                                                                                                                                                                                  |
-| I     | G/H                          | NPC theo lịch, giờ cửa hàng, sự kiện theo ngữ cảnh, quan hệ và hoạt động cuối tuần.                                                                                                                                                                                 |
-| J     | H/I                          | Một vòng đời chơi được tại Trung Quốc từ đến sân bay đến sinh hoạt, làm việc và nhận lương.                                                                                                                                                                         |
+| I     | G/H                          | Đồng hồ sống, NPC theo lịch/di chuyển/làm việc/trò chuyện, giờ địa điểm, quan hệ, lời mời, thời tiết, sự kiện và cuối tuần; I01–I12.                                                                                                                                |
+| J     | H/I                          | Vòng đời Bắc Kinh: mua thực phẩm, nấu ăn, sinh hoạt, gặp gỡ, thể thao, gia đình, kinh tế và cốt truyện nhiều nhánh; J01–J11.                                                                                                                                        |
 | K     | J                            | Mở rộng quốc gia với nội dung, bối cảnh và văn hóa riêng, không chỉ thay texture.                                                                                                                                                                                   |
 | L     | Các phần liên quan           | Tối ưu trình duyệt và thiết bị thật, production checklist và quyền phát hành riêng.                                                                                                                                                                                 |
 
@@ -22,7 +22,7 @@
 
 D00–D04 giữ nguyên phạm vi art/character/environment/animation. D05 — Game-first UI Redesign; D06 — Immersive Interaction UX. Xem [tiêu chí chi tiết](art/GAME_FIRST_UX.md). Cả hai phải có demo tương tác trong E1 trước Gate 1; không thay đổi game mặc định.
 
-F–L là định hướng dài hạn. Chỉ thiết kế, không xây runtime trước các phase và gate đồ họa. Phase D tiếp tục trong lúc RC kỹ thuật B đang chạy. Thiết bị thật vẫn là điều kiện phát hành, không chặn thiết kế hoặc preview độc lập.
+F–H đã có các batch runtime theo checklist và hồ sơ tiến độ; I/J được mở theo phụ thuộc, K/L vẫn theo roadmap. Không xây runtime trước phase và gate liên quan. Thiết bị thật vẫn là điều kiện phát hành, không chặn thiết kế hoặc preview độc lập.
 
 ### Phase E3: checklist batch
 
@@ -90,3 +90,36 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] H16: nối ca logistics sau H08, kiểm nhãn, đặt hàng ở xe chờ và xác nhận nơi nhận với Tôn Mỹ. [Chi tiết](phases/h16/DISPATCH_DESTINATION.md).
 - [x] H17: nhật ký nghề đọc tiến độ thực và cho biết bước tiếp theo; không ghi thêm thành tích. [Chi tiết](phases/h17/CAREER_JOURNAL.md).
 - [ ] Mở rộng tiếp ở nơi có bản đồ và tình huống học phù hợp; chưa đưa nghề chỉ có tên vào Studio.
+
+### Phase I: checklist batch
+
+[Đặc tả Living World & NPC Simulation](phases/i/LIVING_WORLD.md). Hoàn tất phạm vi H và nghiệm thu tuyến nghề trước khi mở I01. I01–I12 phải tạo thế giới tự vận hành, không chỉ thêm câu hỏi hoặc NPC đứng im. Chưa đánh dấu đạt khi chưa có bằng chứng tích hợp.
+
+- [ ] I01: đồng hồ tự chạy khi chơi, tốc độ/pause/chờ, ngày đêm và vòng ca làm–nghỉ–tan ca; giữ đồng hồ G.
+- [ ] I02: lịch sinh hoạt theo NPC/role và ngày thường/ngày nghỉ; bảo đảm NPC nhiệm vụ có cách gặp.
+- [ ] I03: NPC đi bộ, nhường đường, qua cửa và giữa map theo lịch, không nhân đôi.
+- [ ] I04: NPC thực hiện công việc thật theo nghề, player thao tác vật thể, nghỉ trưa/tan ca.
+- [ ] I05: hội thoại NPC–NPC nhiều lượt theo ngữ cảnh, player nghe/tham gia tùy chọn.
+- [ ] I06: giờ mở/đóng cửa, đổi ca, đường ra và phương án gặp lại.
+- [ ] I07: quan hệ xã hội và ký ức hai chiều dựa vào hành động.
+- [ ] I08: lời mời đi ăn/café/tụ tập, hẹn/đổi giờ/từ chối và gặp thật.
+- [ ] I09: thời tiết và môi trường động, phản ứng NPC và tối ưu hiệu năng.
+- [ ] I10: sự kiện bất ngờ có điều kiện, seed/cooldown, lựa chọn và hậu quả.
+- [ ] I11: ngày nghỉ/cuối tuần, hoạt động công cộng và NPC tham gia.
+- [ ] I12: nghiệm thu thế giới sống tích hợp qua ngày làm/ngày nghỉ, save/reload và browser thật.
+
+### Phase J: checklist batch
+
+[Đặc tả Complete Life Journey & Daily Activities](phases/j/LIFE_JOURNEY.md). Phụ thuộc H/I; ưu tiên Bắc Kinh, tái sử dụng hệ thống/map và bổ sung địa điểm thiếu. Các batch độc lập chỉ triển khai khi đủ phụ thuộc; J11 là mốc nghiệm thu trước K.
+
+- [ ] J01: mua thực phẩm/nguyên liệu bằng ví và túi Life, chọn/cân/đóng gói/thanh toán.
+- [ ] J02: nấu ăn, bày món, ăn và dọn tại nhà; thao tác vật thể và nguyên liệu thật trong game.
+- [ ] J03: sinh hoạt cá nhân, thay đồ, tắm/giặt/ngủ với tương tác và animation phù hợp.
+- [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
+- [ ] J05: nhà hàng/café/quán nhậu, gặp bạn, gọi món/ăn/uống/trò chuyện/thanh toán Life.
+- [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.
+- [ ] J07: điện thoại trong game, tin nhắn, lời mời, lịch và ghi chú học tập.
+- [ ] J08: gia đình và quan hệ xã hội, lựa chọn tự nguyện theo hoàn cảnh.
+- [ ] J09: lương theo kỳ, chi phí định kỳ, tiết kiệm/gửi tiền mô phỏng; chống giao dịch lặp.
+- [ ] J10: cốt truyện nhiều nhánh và mục tiêu cuộc đời dựa vào profile, không cố định nghề.
+- [ ] J11: nghiệm thu hành trình Life nhiều ngày/tuần, ít nhất hai vai trò, ngày nghỉ và save/offline.
