@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { officeConflictKey } from "../apps/web/src/life-office-conflict-storage.ts";
 import { readOfficeJournal } from "../apps/web/src/life-office-journal.ts";
 import { officeShiftStorageKey } from "../apps/web/src/life-office-shift-storage.ts";
 
@@ -8,6 +9,7 @@ const raw = (stage: string) => JSON.stringify({ version: 1, stage });
 const read = (value: string | null) =>
   readOfficeJournal(scope, {
     getItem(key) {
+      if (key === officeConflictKey && value === raw("completed")) return null;
       assert.equal(key, officeShiftStorageKey);
       return value;
     },
@@ -82,4 +84,26 @@ test("bad versions, unknown stages and unavailable storage cannot be treated as 
     }).state,
     "unavailable",
   );
+});
+
+test("follow-up journal reports the actual confirmed branch without inferring when it happened", () => {
+  for (const [branch, slot] of [
+    ["change-time", "16:30 tại phòng họp 302"],
+    ["change-room", "16:00 tại phòng họp 204"],
+  ]) {
+    const result = readOfficeJournal(scope, {
+      getItem(key) {
+        if (key === officeShiftStorageKey) return raw("completed");
+        assert.equal(key, officeConflictKey);
+        return JSON.stringify({
+          version: 1,
+          progress: { stage: "completed", branch },
+        });
+      },
+    });
+    assert.equal(result.state, "completed");
+    assert("detail" in result);
+    assert.match(result.detail, new RegExp(slot));
+    assert(!("day" in result));
+  }
 });

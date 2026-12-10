@@ -16,12 +16,14 @@ export function LifeOfficeShift({
   storage,
   close,
   onProgressChanged,
+  onConflict,
 }: {
   at: typeof officeShiftTargets.board | typeof officeShiftTargets.coworker;
   scope: OfficeShiftScope;
   storage: Pick<Storage, "getItem" | "setItem">;
   close: () => void;
   onProgressChanged: () => void;
+  onConflict: () => void;
 }) {
   const [view, setView] = useState(() => readOfficeShift(scope, storage));
   const [feedback, setFeedback] = useState("");
@@ -62,6 +64,7 @@ export function LifeOfficeShift({
           feedback={feedback}
           onAction={(action) => void act(action)}
           onClose={close}
+          onConflict={onConflict}
         />
       ) : (
         <section aria-label="Nhiệm vụ văn phòng">

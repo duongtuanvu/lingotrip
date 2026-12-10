@@ -9,7 +9,7 @@ Mốc đối chiếu: `8a500ad` / PR #316. Cả bảy vai trò Bắc Kinh đã c
 | Bán lẻ    | [H11](../h11/RETAIL_SUBSTITUTE.md): kiểm hết sữa, chỉ chuẩn bị nước khi khách đồng ý; dựng H07 đã xong.       | Thêm nhánh khách từ chối và cách xử lý.                                                                |
 | Nhà hàng  | [H10](../h10/RESTAURANT_AMENDMENT.md): ghi, giao và đổi phiếu món, số bát và gia vị; dựng H09.                | Thử liền mạch từ ca đầu sang ca đổi món.                                                               |
 | Sinh viên | [H13](../h13/STUDENT_ORIENTATION.md): gặp chị Lan, đọc bảng, lấy tài liệu và điểm danh.                       | [H18](../h18/STUDENT_CLASSROOM.md) đã có: đổi phòng và báo lại. Còn thử liền mạch hai ca từ hồ sơ mới. |
-| Văn phòng | [H14-B02](../h14/OFFICE_SHIFT.md): nhận việc từ Lý Mai, đối chiếu giờ và phòng, báo kết quả.                  | H20: xử lý lịch bị trùng bằng cách đổi giờ hoặc đổi phòng.                                             |
+| Văn phòng | [H14-B02](../h14/OFFICE_SHIFT.md): nhận việc từ Lý Mai, đối chiếu giờ và phòng, báo kết quả.                  | [H20](../h20/OFFICE_CONFLICT.md) đã có hai phương án. Còn thử liền mạch H14 và H20 trong một lượt.     |
 | Nhà máy   | [H15](../h15/FACTORY_QUALITY.md): đọc bốn nhãn, phát hiện thùng sai và báo quản ca; có cửa hai chiều.         | H19: chọn đúng thùng cần tạm giữ và báo cách xử lý.                                                    |
 
 London có lựa chọn hồ sơ riêng; không có bằng chứng tương đương bảy tuyến nghề Bắc Kinh.
@@ -17,5 +17,5 @@ London có lựa chọn hồ sơ riêng; không có bằng chứng tương đư�
 ## Trình tự
 
 1. H17-B02 đọc kết quả Office/Factory vào nhật ký; mở rộng H16 ở batch riêng, không đổi cấu trúc bản lưu cũ.
-2. Sau H18, H19 và H20 có thể chạy song song ở lớp nghiệp vụ độc lập. Mỗi nhiệm vụ mở từ kết quả trước đó, có vật thể hoặc người trong map, có phương án sửa khi hiểu sai và lưu được lựa chọn. Không tự phát tiền công.
+2. Nghiệm thu tích hợp H18–H20 sau khi từng tuyến đã có đủ bằng chứng cục bộ. Mỗi nhiệm vụ mở từ kết quả trước đó, có vật thể hoặc người trong map, có phương án sửa khi hiểu sai và lưu được lựa chọn. Không tự phát tiền công.
 3. Trước I01, kiểm thử tích hợp theo checklist: bắt đầu từ hồ sơ mới hoặc ghi rõ dữ liệu dựng, thử sai rồi sửa, lưu giữa và sau khi kết thúc, không lẫn vai trò, dữ liệu cá nhân, Travel hoặc London. Không lặp full suite trên main sau từng thay đổi nhỏ. Thiết bị thật và production giữ cổng riêng.

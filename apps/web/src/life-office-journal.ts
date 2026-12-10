@@ -2,6 +2,8 @@ import {
   officeShiftRole,
   officeShiftTargets,
 } from "../../../packages/core/life-office-shift.ts";
+import { officeConflictSlots } from "../../../packages/core/life-office-conflict.ts";
+import { readOfficeConflict } from "./life-office-conflict-storage.ts";
 import { readOfficeShift } from "./life-office-shift-storage.ts";
 
 export const officeJournalActivity = {
@@ -17,15 +19,14 @@ export function readOfficeJournal(
     return { state: "hidden" } as const;
 
   const { title, world } = officeJournalActivity;
-  const progress = readOfficeShift(
-    { mode: "life", destination, role, world },
-    {
-      getItem: (key) => source.getItem(key),
-      setItem() {
-        throw new Error("Office journal is read-only");
-      },
+  const storage = {
+    getItem: (key: string) => source.getItem(key),
+    setItem() {
+      throw new Error("Office journal is read-only");
     },
-  );
+  };
+  const scope = { mode: "life", destination, role, world };
+  const progress = readOfficeShift(scope, storage);
   if (progress.state !== "ready")
     return { title, state: "unavailable" } as const;
 
@@ -60,12 +61,37 @@ export function readOfficeJournal(
         detail: "Bạn đã đặt phòng họp 302 cho khung giờ 16:00.",
         next: "Quay lại gặp Lý Mai để báo giờ họp mới và số phòng.",
       } as const;
-    case "completed":
+    case "completed": {
+      const followUp = readOfficeConflict(scope, storage);
+      const followUpTitle = "Xử lý trùng lịch phòng họp";
+      if (followUp.state !== "ready")
+        return { title: followUpTitle, state: "unavailable" } as const;
+      if (followUp.progress.stage !== "available") {
+        if (followUp.progress.stage === "completed") {
+          const slot = officeConflictSlots[followUp.progress.branch];
+          return {
+            title: followUpTitle,
+            state: "completed",
+            detail: `Lý Mai đã xác nhận cuộc họp lúc ${slot.time} tại phòng họp ${slot.room}.`,
+            next: slot.note,
+          } as const;
+        }
+        return {
+          title: followUpTitle,
+          state: "in-progress",
+          detail: "Bạn đang xử lý lịch họp trùng giờ kiểm tra thiết bị.",
+          next:
+            followUp.progress.stage === "selected"
+              ? "Quay lại gặp Lý Mai để báo giờ và phòng họp mới."
+              : "Đến Bảng lịch phòng họp để kiểm tra phương án đổi giờ hoặc đổi phòng.",
+        } as const;
+      }
       return {
         title,
         state: "completed",
         detail:
           "Bạn đã báo cho Lý Mai rằng cuộc họp sẽ diễn ra lúc 16:00 tại phòng họp 302.",
       } as const;
+    }
   }
 }

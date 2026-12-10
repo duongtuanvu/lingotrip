@@ -92,7 +92,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] H17-B02: nhật ký văn phòng và nhà máy, đọc tiến độ thật và cập nhật cùng lượt chơi. [Chi tiết](phases/h17/OFFICE_FACTORY_JOURNAL.md).
 - [x] H18: sinh viên đọc thông báo đổi phòng, xác định nhóm học và báo lại. [Chi tiết](phases/h18/STUDENT_CLASSROOM.md).
 - [ ] H19: nhân viên nhà máy tạm giữ đúng thùng và báo cách xử lý.
-- [ ] H20: nhân viên văn phòng xử lý lịch trùng qua lựa chọn đổi giờ hoặc đổi phòng.
+- [x] H20: nhân viên văn phòng xử lý lịch trùng qua lựa chọn đổi giờ hoặc đổi phòng. [Chi tiết](phases/h20/OFFICE_CONFLICT.md).
 - [ ] Nghiệm thu các tuyến Bắc Kinh theo [đối chiếu Phase H](phases/h/CAREER_COVERAGE.md).
 
 ### Phase I: checklist batch
