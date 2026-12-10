@@ -23,7 +23,7 @@ export type LifeClockLoad =
 
 export type LifeClockWrite = LifeClockLoad | { state: "changed" };
 
-function storageKey({
+export function lifeClockStorageKey({
   destination,
   world,
 }: LifeClockScope): string | undefined {
@@ -41,7 +41,7 @@ export function loadLifeClock(
   scope: LifeClockScope,
   storage: StorageIO,
 ): LifeClockLoad {
-  const key = storageKey(scope);
+  const key = lifeClockStorageKey(scope);
   return key
     ? readClock(key, scope.destination, storage)
     : { state: "invalid" };
@@ -78,7 +78,7 @@ export async function saveLifeClock(
   storage: StorageIO,
   locks: Pick<LockManager, "request"> | undefined,
 ): Promise<LifeClockWrite> {
-  const key = storageKey(scope);
+  const key = lifeClockStorageKey(scope);
   const next = decodeLifeClock(clock);
   if (
     !key ||

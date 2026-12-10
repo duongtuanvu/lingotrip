@@ -17,13 +17,20 @@ import {
   type LifeWaterQuote,
 } from "../../../packages/core/life-water-purchase.ts";
 
+import type { LifeClock } from "../../../packages/core/life-clock.ts";
+import {
+  confirmLifeLodging,
+  type LifeLodgingOffer,
+} from "../../../packages/core/life-lodging.ts";
+
 type StorageIO = Pick<Storage, "getItem" | "setItem">;
 type Locks = Pick<LockManager, "request">;
 type Scope = Readonly<{ destination: LifeDestination; world: string }>;
 type Problem = "invalid" | "unavailable" | "unsupported";
 type Rejection =
   | Extract<InventoryResult, { ok: false }>["reason"]
-  | "out-of-stock";
+  | "out-of-stock"
+  | "active-stay";
 
 export type LifeWalletRead =
   | { state: "saved"; inventory: InventoryState; revision: number }
@@ -37,7 +44,8 @@ export type LifeWalletWrite =
 type Command =
   | { kind: "initialize" }
   | { kind: "transact"; expectedRevision: number; entry: LifeWalletEntry }
-  | { kind: "purchase-water"; quote: LifeWaterQuote };
+  | { kind: "purchase-water"; quote: LifeWaterQuote }
+  | { kind: "book-lodging"; offer: LifeLodgingOffer; clock: LifeClock };
 
 function route(scope: Scope) {
   if (scope.destination !== "china")
@@ -120,6 +128,19 @@ export async function writeLifeWallet(
           lines: [],
           applied: [],
         };
+      } else if (command.kind === "book-lodging") {
+        if (current.state !== "saved") return { state: "changed" };
+        const result = confirmLifeLodging(
+          { mode: "life", ...scope, entity: "front-desk" },
+          current.inventory,
+          command.clock,
+          command.offer,
+        );
+        if (!result.ok) {
+          if (result.reason === "changed") return { state: "changed" };
+          return { state: "rejected", reason: result.reason };
+        }
+        inventory = result.state;
       } else if (command.kind === "purchase-water") {
         if (current.state !== "saved") return { state: "changed" };
         const context = { mode: "life", ...scope };
