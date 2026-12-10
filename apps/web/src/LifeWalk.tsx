@@ -103,6 +103,10 @@ import {
   marketAppointmentKey,
   type MarketMeetingPresence,
 } from "./life-market-appointment-storage.ts";
+import {
+  readLifeWeather,
+  type LifeWeatherCondition,
+} from "../../../packages/core/life-weather.ts";
 import { LifeLogisticsPanel } from "./LifeLogisticsPanel.tsx";
 import {
   inspectLogistics,
@@ -458,6 +462,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     destination === "china" &&
     new URLSearchParams(window.location.search).get("life-clock") === "preview";
   const [zone, setZone] = useState("");
+  const [weather, setWeather] = useState<LifeWeatherCondition>();
   const [position, setPosition] = useState("");
   const favorPosition = useRef({ x: 0, y: 0, world: "" });
   function isAtMarketFavor(at: string) {
@@ -1208,6 +1213,20 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               : undefined;
           ambientUpdate.current = () => {
             const clock = readAmbientClock();
+            const localWeather =
+              current.world === "dongcheng"
+                ? readLifeWeather(
+                    {
+                      mode: "life",
+                      preview: previewClock,
+                      destination,
+                      world: current.world,
+                    },
+                    clock,
+                  )
+                : undefined;
+            setWeather(localWeather?.condition);
+            currentGame?.setLifeWeather(localWeather);
             currentGame?.setLifeLight(
               clock ? readLifeDayPhase(clock) : undefined,
             );
@@ -1288,6 +1307,19 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             {lifeRoles[c.role]} ·{" "}
             {lifeWorldById(destination, zone)?.title ?? start.title}
           </p>
+          {zone === "dongcheng" && weather && (
+            <p
+              className="life-weather-status"
+              role="status"
+              aria-label="Thời tiết trong game"
+            >
+              {weather === "rain"
+                ? "Trời đang mưa."
+                : weather === "cloudy"
+                  ? "Trời nhiều mây."
+                  : "Trời quang."}
+            </p>
+          )}
         </div>
         <nav aria-label="Rời khu đi thử" className="life-walk-actions">
           {destination === "china" &&

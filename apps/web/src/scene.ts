@@ -198,6 +198,8 @@ import {
   startMarketMeetingMotion,
   stepMarketMeetingMotion,
 } from "./life-market-meeting-motion.ts";
+import type { LifeWeather } from "../../../packages/core/life-weather.ts";
+import { rainPattern, weatherLayerAlpha } from "./life-weather-render.ts";
 import { attachMarketActorContact } from "./market-actor-contact.ts";
 import {
   marketContactPatch,
@@ -610,6 +612,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     !!factoryClock &&
     readLifeSchedule("logistics", factoryClock).dayStatus === "active";
   let marketMeetingInput: MarketAppointmentInput | undefined;
+  let weather: LifeWeather | undefined;
+  const motionPreference = ambientPreview
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : undefined;
   let airportConversation = initialAirportOverheard;
   let lastOverheardKey: string | undefined;
   function showOverheard(view?: AirportConversationView) {
@@ -1286,16 +1292,86 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.refreshLabel();
     }
     private lifeAmbient?: Phaser.GameObjects.Rectangle;
+    private weatherGraphics?: Phaser.GameObjects.Graphics;
+    private weatherFrame?: {
+      episode: string;
+      phase: number;
+      pattern: ReturnType<typeof rainPattern>;
+      remainder: number;
+    };
 
     refreshLifeAmbient() {
       if (!this.lifeAmbient) return;
       const style = lifeAmbientPalette(lifeLight);
-      this.lifeAmbient
-        .setFillStyle(style.color, style.alpha)
-        .setVisible(style.alpha > 0);
+      const active = this.weatherGraphics ? weather : undefined;
+      const alpha = weatherLayerAlpha(active?.condition, style.alpha);
+      const color =
+        style.alpha || !active || active.condition === "clear"
+          ? style.color
+          : 0x405b71;
+      this.lifeAmbient.setFillStyle(color, alpha).setVisible(alpha > 0);
       const data = this.game.canvas.dataset;
       if (lifeLight) data.lifeLight = lifeLight;
       else delete data.lifeLight;
+      if (active) data.lifeWeather = active.condition;
+      else delete data.lifeWeather;
+      if (active?.condition !== "rain") this.clearRain();
+    }
+
+    private clearRain() {
+      this.weatherGraphics?.clear();
+      this.weatherFrame = undefined;
+      const data = this.game.canvas.dataset;
+      delete data.lifeWeatherMotion;
+      delete data.lifeWeatherParticleCount;
+    }
+
+    private paintRain(delta: number, reduced: boolean) {
+      const graphics = this.weatherGraphics;
+      if (!graphics || weather?.condition !== "rain") return;
+      const data = this.game.canvas.dataset;
+      if (reduced || motionPreference?.matches) {
+        if (data.lifeWeatherMotion !== "static") {
+          this.clearRain();
+          data.lifeWeatherMotion = "static";
+          data.lifeWeatherParticleCount = "0";
+        }
+        return;
+      }
+      if (document.hidden || hooks.paused()) return;
+      const dt = Math.min(50, Math.max(0, delta));
+      if (!Number.isFinite(dt)) return;
+      if (this.weatherFrame?.episode !== weather.episode)
+        this.weatherFrame = {
+          episode: weather.episode,
+          phase: 0,
+          pattern: rainPattern(weather.episode),
+          remainder: 0,
+        };
+      const frame = this.weatherFrame;
+      frame.remainder += dt;
+      if (frame.remainder < 32 && data.lifeWeatherMotion === "animated") return;
+      frame.phase += frame.remainder / 1000;
+      frame.remainder = 0;
+      const { x, y, width, height } = this.cameras.main.worldView;
+      if (width <= 0 || height <= 0) return;
+      const zoom = this.cameras.main.zoom;
+      if (!Number.isFinite(zoom) || zoom <= 0) return;
+      graphics
+        .clear()
+        .lineStyle(Math.max(0.9, 1.1 / zoom), 0xdaf2ff, 0.72)
+        .beginPath();
+      for (const drop of frame.pattern) {
+        const length = drop.length / zoom;
+        const sx = x + ((drop.x + frame.phase * drop.speed * 0.12) % 1) * width;
+        const sy = y + ((drop.y + frame.phase * drop.speed) % 1) * height;
+        graphics.moveTo(sx, sy).lineTo(sx - length * 0.32, sy + length);
+      }
+      graphics.strokePath();
+      if (data.lifeWeatherMotion !== "animated") {
+        data.lifeWeatherMotion = "animated";
+        data.lifeWeatherParticleCount = String(frame.pattern.length);
+      }
     }
     private player!: Phaser.GameObjects.Image;
     private factoryCartons: Phaser.GameObjects.Image[] = [];
@@ -2864,6 +2940,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           .rectangle(b.left, b.top, b.width, b.height)
           .setOrigin(0, 0)
           .setDepth(LIFE_AMBIENT_DEPTH);
+        if (this.layered && map.id === "dongcheng")
+          this.weatherGraphics = this.add
+            .graphics()
+            .setDepth(LIFE_AMBIENT_DEPTH + 1);
         this.refreshLifeAmbient();
       }
       if (ambientPreview && map.id === airportOverheard.world) {
@@ -3834,6 +3914,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         delete this.game.canvas.dataset.lifeFactoryNpcBadge;
         delete this.game.canvas.dataset.lifeFactoryNpcPhase;
         delete this.game.canvas.dataset.lifeFactoryWorkPose;
+        this.clearRain();
+        this.weatherGraphics = undefined;
+        delete this.game.canvas.dataset.lifeWeather;
         this.lifeAmbient = undefined;
         delete this.game.canvas.dataset.lifeLight;
         resize?.disconnect();
@@ -4552,6 +4635,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     update(_time: number, delta: number) {
       const current = hooks.get();
+      this.paintRain(delta, current.settings.reducedMotion);
       this.stepFactoryNpc(delta, current.settings.reducedMotion);
       this.stepFactoryWork(delta, current.settings.reducedMotion);
       this.stepOfficeWork(delta, current.settings.reducedMotion);
@@ -4910,6 +4994,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (!ambientPreview || factoryLunch === next) return;
       factoryLunch = next;
       scene?.updateFactoryDuty();
+    },
+    setLifeWeather: (next: LifeWeather | undefined) => {
+      if (!ambientPreview || next?.episode === weather?.episode) return;
+      weather = next;
+      scene?.refreshLifeAmbient();
     },
     setLifeLight: (phase: LifeDayPhase | undefined) => {
       if (!ambientPreview || phase === lifeLight) return;
