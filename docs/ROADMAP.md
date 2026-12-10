@@ -61,7 +61,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] G09: chọn và trả tiền mua 1 chai nước bằng ví Life, nhận đồ vào túi. [Chi tiết](phases/g09/LIFE_SHOP_WATER.md).
 - [x] G10: đặt một đêm ở khách sạn Bắc Kinh, xác nhận trả theo ngày và nghỉ tại giường. [Chi tiết](phases/g10/LIFE_LODGING.md).
 - [x] G11: Vương Lệ ghi nhớ buổi thực hành có nhận công; không tính điểm từ lời chào. [Chi tiết](phases/g11/LIFE_NPC_MEMORY.md).
-- [x] G12: lời nhắn thực hành ngày sau từ Vương Lệ, mở qua vật thể trong Life Bắc Kinh. [Chi tiết](phases/g12/FOLLOW_UP_NOTE.md).
+- [x] G12: lời nhắn thực hành ngày sau từ Vương Lệ, mở qua vật thể trong Life Bắc Kinh. [Kiểm chứng lại ở J07-B01](phases/j07/LIFE_PHONE.md#hộp-thư-dùng-lại-lời-nhắn-g12).
 - [x] G13: xác minh hành trình tích hợp Life qua nhiều ngày từ thao tác thật. [Chi tiết](phases/g13/BEIJING_LIFE_LOOP.md).
 - [x] G14: chỗ nghỉ theo tuần, có hạn và chi phí xác nhận rõ; giữ chỗ nghỉ một đêm và dữ liệu cũ. [Chi tiết](phases/g14/WEEKLY_STAY.md).
 - [x] G15: căn hộ mẫu Life có cửa tại phố Đông Thành, độc lập với khách sạn và Travel. [Chi tiết](phases/g15/DONGCHENG_APARTMENT.md).
@@ -241,6 +241,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] J06: có hoạt động thể thao chơi được với NPC và dạo công viên trong bản thử Bắc Kinh.
   - [x] J06-B01: tập ba lượt cầu lông với Lâm Ninh; không phí, có giờ và quyền nghỉ, giữ chuyến dạo với Marta. [Hồ sơ](phases/j06/BEIHAI_BADMINTON.md).
 - [ ] J07: điện thoại trong game, tin nhắn, lời mời, lịch và ghi chú học tập.
+  - [x] J07-B01: hộp thư Vương Lệ và lịch hiện hành, dùng dữ liệu Life gốc. [Hồ sơ](phases/j07/LIFE_PHONE.md).
+  - [ ] J07-B02: phản hồi soạn sẵn, ghi chú và nhắc ôn tập trong game.
 - [ ] J08: gia đình và quan hệ xã hội, lựa chọn tự nguyện theo hoàn cảnh.
 - [ ] J09: lương theo kỳ, chi phí định kỳ, tiết kiệm/gửi tiền mô phỏng; chống giao dịch lặp.
 - [ ] J10: cốt truyện nhiều nhánh và mục tiêu cuộc đời dựa vào profile, không cố định nghề.

@@ -19,7 +19,7 @@
 | G             | MERGED CHECKLIST                | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
 | H             | ENGINEERING_COMPLETE (Bắc Kinh) | Bảy tuyến H22 đã được kiểm thử liền mạch; không phải nghiệm thu production.                                                                                                                                                                                                        |
 | I             | IN_PROGRESS: I02                | I01 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                    |
-| J             | IN_PROGRESS: J07                | J01–J06 đạt kỹ thuật trong bản thử Bắc Kinh. [Cầu lông Bắc Hải](phases/j06/BEIHAI_BADMINTON.md) kết thúc J06; tiếp theo điện thoại và lịch trong game.                                                                                                                             |
+| J             | IN_PROGRESS: J07-B02            | J01–J06 đạt kỹ thuật trong bản thử Bắc Kinh; [J07-B01](phases/j07/LIFE_PHONE.md) có hộp thư và lịch. Còn phản hồi, ghi chú và nhắc ôn tập.                                                                                                                                         |
 | K–L           | Future                          | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
 ## Các batch E3 sau v4
@@ -153,7 +153,7 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 - G09: ở cửa hàng tiện lợi Bắc Kinh, chọn một chai nước và thanh toán 3 CNY mô phỏng; trừ tiền và thêm nước cùng giao dịch Life.
 - G10: đặt một đêm giá 5 CNY mô phỏng, lượt ở hết hạn ngày hôm sau. Nghỉ tại giường đưa đồng hồ tới 08:00, không trừ phí lần hai.
 - G11: Vương Lệ ghi nhớ buổi thực hành sau khi người chơi nhận tiền công, giữ qua tải lại và không thưởng lại khi chào.
-- G12: từ ngày trong game sau buổi thực hành đã nhận công, Bảng hỗ trợ trong phòng có lời nhắn từ Vương Lệ; xác nhận một lần, không thưởng hoặc chạm dữ liệu Travel. [Bằng chứng](phases/g12/FOLLOW_UP_NOTE.md).
+- G12: từ ngày trong game sau buổi thực hành đã nhận công, Bảng hỗ trợ trong phòng có lời nhắn từ Vương Lệ; xác nhận một lần, không thưởng hoặc chạm dữ liệu Travel. [Kiểm chứng lại ở J07-B01](phases/j07/LIFE_PHONE.md#hộp-thư-dùng-lại-lời-nhắn-g12).
 - G13: kiểm thử tích hợp từ ví 0 CNY, nhận công 8 CNY, trả 5 CNY, đi vào/ra phòng, qua ngày và đọc lời nhắn. [Bằng chứng](phases/g13/BEIJING_LIFE_LOOP.md).
 - G14: thêm lựa chọn 7 đêm tại khách sạn Bắc Kinh trong Life, giá 28 CNY mô phỏng, chỉ trả khi xác nhận. [Chi tiết](phases/g14/WEEKLY_STAY.md).
 - G15: căn hộ mẫu Đông Thành chỉ dành cho Life Bắc Kinh, có lối vào/ra, nội thất có va chạm và lưu vị trí. Chưa thu tiền thăm hoặc cho thuê. [Chi tiết](phases/g15/DONGCHENG_APARTMENT.md).
@@ -636,3 +636,7 @@ Có thể đi vào quán, gọi đồ với Từ An, mang ly từ quầy đến 
 ## J06-B01: Cầu lông tại Bắc Hải
 
 Tập ba lượt với Lâm Ninh tại sân có lưới, vật thể và hai điểm đón cầu. Vị trí thật của nhân vật quyết định thao tác trả cầu; có đường cầu, chế độ giảm chuyển động, giờ mở sân và quyền nghỉ. Không tính phí hoặc sửa ví, đồng hồ và dữ liệu chuyến đi. [Kiểm thử và ảnh](phases/j06/BEIHAI_BADMINTON.md). J06 đạt kỹ thuật trong bản thử Bắc Kinh; tiếp theo J07. Không phải nghiệm thu production.
+
+## J07-B01: Hộp thư và lịch Life
+
+Điện thoại hiển thị lời nhắn Vương Lệ sau buổi thực hành thật và sang ngày mới, dùng lại trạng thái đã đọc ở khách sạn. Lịch hiển thị ca làm, ca học và bữa tối Tôn Mỹ đã nhận lời theo thời gian trong game; chỉ đọc, không chạm ví và không thay lời mời. [Hồ sơ và ảnh](phases/j07/LIFE_PHONE.md). Tiếp tục J07-B02; chưa phát hành production.
