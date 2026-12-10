@@ -332,9 +332,12 @@ import {
 } from "../../../packages/core/world.ts";
 import { avatars, type Profile } from "../../../packages/core/profile.ts";
 
+import { createLogisticsParcel } from "./life-logistics-parcel-art.ts";
+
 type Hooks = {
   experience: ExperienceId;
   isolatedWalk?: boolean;
+  lifeLogisticsParcel?: () => boolean;
   lifeAppearance?: LifeWalkArt;
   stationTicket?: (state: StationTicketState) => void;
   stationTicketBlocked?: (notice: string) => void;
@@ -483,6 +486,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private sidePilot = false;
     private footTrace = false;
     private plantFeet = false;
+    private logisticsParcel?: Phaser.GameObjects.Container;
     private carrySideSupport = false;
     private footLock = restFootLock;
     private marketLayout?: ReturnType<typeof marketFloorPosition>;
@@ -2431,6 +2435,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         .image(p.x, p.y, hooks.get().avatar)
         .setOrigin(0.5, 0.91)
         .setDepth(p.y);
+      delete this.game.canvas.dataset.lifeLogisticsParcel;
+      this.logisticsParcel =
+        map.id === "market" && hooks.lifeLogisticsParcel
+          ? createLogisticsParcel(this)
+          : undefined;
       this.playerKey = hooks.get().avatar;
       this.playerBack = !!this.surface;
       this.applyPlayer();
@@ -3415,6 +3424,24 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         } else if (data.sideFootTrace !== undefined) delete data.sideFootTrace;
       }
       this.playerHeight();
+      if (this.logisticsParcel) {
+        const show = hooks.lifeLogisticsParcel?.() === true;
+        this.logisticsParcel.setVisible(show);
+        if (show) {
+          const direction = data.facing === "side-left" ? -1 : 1;
+          const height = this.player.displayHeight;
+          this.logisticsParcel
+            .setPosition(
+              this.player.x + direction * height * 0.18,
+              this.player.y - height * 0.33,
+            )
+            .setScale(Math.min(1.3, height / 92))
+            .setDepth(
+              this.player.depth + (data.facing === "back" ? -0.08 : 0.08),
+            );
+          data.lifeLogisticsParcel = "salt";
+        } else if (data.lifeLogisticsParcel) delete data.lifeLogisticsParcel;
+      }
       if (this.actorContact) {
         if (!getChibi(this.playerKey)) {
           this.playerFeet?.destroy();

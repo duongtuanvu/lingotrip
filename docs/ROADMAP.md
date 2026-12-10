@@ -70,4 +70,5 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 ### Phase H: checklist batch
 
 - [x] H01: ca logistics đầu tiên ở chợ Bắc Kinh, từ yêu cầu, nhận diện nhãn đến bàn giao. [Chi tiết](phases/h01/MARKET_LOGISTICS.md).
-- [ ] H02: thể hiện kiện đã đóng gói và đang mang trong cảnh, khôi phục khi tải lại, gỡ khi bàn giao hoặc hết ca.
+- [x] H02: thể hiện gói đã dán nhãn khi người chơi mang, khôi phục khi tải lại và gỡ khi bàn giao hoặc hết ca. [Chi tiết](phases/h02/CARRY_MARKET_PARCEL.md).
+- [ ] H03: ca logistics thứ hai, nhãn đường trắng và bước cân trước bàn giao; giữ nguyên các ca đã lưu.

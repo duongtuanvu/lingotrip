@@ -103,10 +103,15 @@ const path = [
 test("accept the logistics task, learn the label and hand it back across distinct market spots", async ({
   page,
   isMobile,
-}) => {
+}, testInfo) => {
   test.setTimeout(85000);
   await seed(page);
   const p = panel(page);
+  const canvas = stage(page).locator("canvas");
+  await expect(canvas).not.toHaveAttribute(
+    "data-life-logistics-parcel",
+    "salt",
+  );
   await tap(page, isMobile, vendor, 34);
   await p.getByRole("button", { name: "Nhận yêu cầu đóng gói" }).click();
   await expect(p).toContainText("Bạn hãy tới bàn đóng gói");
@@ -116,22 +121,37 @@ test("accept the logistics task, learn the label and hand it back across distinc
   await expect(p).toBeVisible();
   await p.getByRole("button", { name: "白糖", exact: true }).click();
   await expect(p).toContainText("白糖 là đường trắng");
+  await expect(canvas).not.toHaveAttribute(
+    "data-life-logistics-parcel",
+    "salt",
+  );
   expect(
     await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).phase, key),
   ).toBe("accepted");
   await p.getByRole("button", { name: "盐", exact: true }).click();
   await expect(p).toContainText("Bạn đã đóng gói một túi muối");
+  await expect(canvas).toHaveAttribute("data-life-logistics-parcel", "salt");
+  if (process.env.LINGO_H02_SHOTS) {
+    await canvas.screenshot({
+      path: `${process.env.LINGO_H02_SHOTS}/parcel-${testInfo.project.name}.png`,
+    });
+  }
   await page.reload();
   await expect(stage(page).locator("canvas")).toHaveAttribute(
     "data-scene",
     "market",
   );
+  await expect(canvas).toHaveAttribute("data-life-logistics-parcel", "salt");
   await walk(page, isMobile, [...path].reverse());
   await tap(page, isMobile, vendor, 34);
   await p
     .getByRole("button", { name: "Bàn giao một túi muối cho Tôn Mỹ" })
     .click();
   await expect(p).toContainText("Bạn đã bàn giao xong");
+  await expect(canvas).not.toHaveAttribute(
+    "data-life-logistics-parcel",
+    "salt",
+  );
   expect(
     await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).phase, key),
   ).toBe("handed-off");
@@ -158,4 +178,40 @@ test("at noon logistics doesn't open a new assignment", async ({
     panel(page).getByRole("button", { name: "Nhận yêu cầu đóng gói" }),
   ).toHaveCount(0);
   expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBeNull();
+});
+
+test("a carried parcel clears as the in-game clock crosses noon", async ({
+  page,
+}) => {
+  await page.addInitScript(
+    ({ key }) => {
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(
+          key,
+          JSON.stringify({ version: 1, day: 1, phase: "labeled" }),
+        );
+        localStorage.setItem(
+          "lingotrip:life:clock:v1:china",
+          JSON.stringify({
+            version: 1,
+            destination: "china",
+            clock: { version: 1, elapsedMinutes: 705 },
+          }),
+        );
+      }
+    },
+    { key },
+  );
+  await seed(page);
+  const canvas = stage(page).locator("canvas");
+  await expect(canvas).toHaveAttribute("data-life-logistics-parcel", "salt");
+  await page.getByRole("button", { name: "Chờ 15 phút", exact: true }).click();
+  await expect(page.getByLabel("Thời gian trong game")).toHaveText(/12:00/);
+  await expect(canvas).not.toHaveAttribute(
+    "data-life-logistics-parcel",
+    "salt",
+  );
+  expect(
+    await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).phase, key),
+  ).toBe("labeled");
 });
