@@ -48,6 +48,7 @@ const cards = {
 export function mountInteractionDock(
   worldHost: HTMLElement,
   onDialogueLayout: (top?: number) => void,
+  onDialogueState?: (id?: string) => void,
 ) {
   const panel = document.createElement("section");
   panel.className = "context-dock";
@@ -74,7 +75,10 @@ export function mountInteractionDock(
     const wasFocused = panel.contains(document.activeElement);
     panel.querySelector("audio")?.pause();
     panel.hidden = true;
-    if (panel.dataset.dialogue === "true") onDialogueLayout();
+    if (panel.dataset.dialogue === "true") {
+      onDialogueLayout();
+      onDialogueState?.();
+    }
     delete panel.dataset.dialogue;
     panel.replaceChildren();
     if (returnFocus || wasFocused) {
@@ -219,6 +223,7 @@ export function mountInteractionDock(
     panel.hidden = false;
     reportDialogueLayout();
     title.focus({ preventScroll: true });
+    if ("dialogue" in card) onDialogueState?.(id);
   }
 
   return { open, close };

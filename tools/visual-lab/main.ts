@@ -74,6 +74,7 @@ import {
   parcelStudyCollision,
   parcelStudyOrigin,
 } from "./parcel-study.ts";
+import { attendantTalkId, mountAttendantTalk } from "./attendant-talk.ts";
 import { mountPhonePreview } from "./phone-preview.ts";
 import { deskActionLength, deskComposition, deskPose } from "./desk-action.ts";
 import "./style.css";
@@ -124,6 +125,8 @@ const dialoguePortrait = matchMedia(
   "(max-width: 38rem) and (orientation: portrait)",
 );
 let dialogueTop: number | undefined;
+const talkExperiment =
+  new URLSearchParams(location.search).get("talk-study") === "1";
 const phoneExperiment =
   new URLSearchParams(location.search).get("phone-study") === "1";
 const parcelExperiment =
@@ -135,11 +138,18 @@ type ParcelPhase =
   | "carry"
   | "carried"
   | "lowerAtOrigin";
-const interactionDock = mountInteractionDock(worldHost, (top) => {
-  dialogueTop = top;
-  if (dialoguePortrait.matches && game.scene.isActive("visual-lab"))
-    (game.scene.getScene("visual-lab") as LabScene).configureCamera();
-});
+const interactionDock = mountInteractionDock(
+  worldHost,
+  (top) => {
+    dialogueTop = top;
+    if (dialoguePortrait.matches && game.scene.isActive("visual-lab"))
+      (game.scene.getScene("visual-lab") as LabScene).configureCamera();
+  },
+  (id) => {
+    if (game.scene.isActive("visual-lab"))
+      (game.scene.getScene("visual-lab") as LabScene).attendantDialogue(id);
+  },
+);
 dialoguePortrait.addEventListener("change", () => {
   if (game.scene.isActive("visual-lab"))
     (game.scene.getScene("visual-lab") as LabScene).configureCamera();
@@ -279,6 +289,7 @@ class LabScene extends Phaser.Scene {
   private walkPoseArt?: ReturnType<typeof createPreviewSprite>;
   private laneState?: { mode: LaneMode; phase: "approach" | "move" };
   private laneControls: HTMLButtonElement[] = [];
+  private attendantTalk?: ReturnType<typeof mountAttendantTalk>;
   private phonePreview?: ReturnType<typeof mountPhonePreview>;
   private parcelActor?: ReturnType<typeof createPreviewSprite>;
   private parcelBox?: ReturnType<typeof createPreviewSprite>;
@@ -344,6 +355,10 @@ class LabScene extends Phaser.Scene {
     if (styleId === "premium" && roomId === "apartment")
       required.add("lab-door-open-wood");
     this.textureAssets = queuePreviewPack(this, styleId, required);
+    if (talkExperiment && roomId === "workplace" && styleId === "premium") {
+      for (const [id, asset] of queuePreviewPack(this, "talk-study"))
+        this.textureAssets.set(id, asset);
+    }
     if (phoneExperiment && roomId === "workplace" && styleId === "premium") {
       for (const [id, asset] of queuePreviewPack(this, "phone-study"))
         this.textureAssets.set(id, asset);
@@ -752,6 +767,8 @@ class LabScene extends Phaser.Scene {
       delete worldHost.dataset.lanePhase;
       delete worldHost.dataset.laneMode;
       delete worldHost.dataset.laneFrame;
+      this.attendantTalk?.dispose();
+      this.attendantTalk = undefined;
       this.phonePreview?.dispose();
       this.phonePreview = undefined;
       this.streetStroller?.dispose();
@@ -876,6 +893,11 @@ class LabScene extends Phaser.Scene {
     worldHost.dataset.lighting = evening ? "evening" : "day";
   }
 
+  attendantDialogue(id?: string) {
+    if (id === attendant.id) this.attendantTalk?.cue();
+    else this.attendantTalk?.close();
+  }
+
   private addProp(prop: Prop) {
     const { left, top, right, bottom } = prop.footprint;
     const [a, b, c, d] = [
@@ -919,6 +941,15 @@ class LabScene extends Phaser.Scene {
     if (art) {
       if (roomId === "cafe") drawCafeGroundShadow(ground, prop.footprint);
       art.sprite.setDepth(depth);
+      const talk = this.textureAssets.get(attendantTalkId);
+      if (prop.id === attendant.id && talk && this.textures.exists(talk.key)) {
+        this.attendantTalk = mountAttendantTalk(
+          art.sprite,
+          talk.key,
+          worldHost,
+          () => reduceCamera.matches,
+        );
+      }
       if (art.asset.id === "lab-door-open-wood") {
         this.woodDoor = art.sprite.setFrame(0);
         worldHost.dataset.doorFrame = "0";
@@ -1570,6 +1601,7 @@ class LabScene extends Phaser.Scene {
 
   update(_now: number, delta: number) {
     if (!this.initialized) return;
+    this.attendantTalk?.update(delta);
     this.streetStroller?.update(
       position,
       delta,

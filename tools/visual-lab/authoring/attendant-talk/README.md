@@ -1,0 +1,11 @@
+# D04 distinct logistics attendant acknowledgement art proof
+
+Uses the exact project-created female logistics attendant Blender model, not the player or the earlier generic staff figure. Same chest badge, bun/hair, clothes, lighting, 45° azimuth/30° elevation and 2.71m orthographic camera as the Lab standing sprite. New poses are neutral, first mouth beat, brief nod, second mouth beat with a small open-right-hand gesture, and settle. The two subtle mouth shapes are not phonemes. This is an original nonverbal visual sequence, not lip-sync, speech synthesis, scene dialogue, or a person-data sample. No networking or sound.
+
+Original floor pixel is (136,247.2053) for every transparent 272×304 cell. Both standing soles remain Z=0; source alpha for the entire row range y>=228 is identical in all five poses. Frame 0's full alpha matches the existing Lab texture, pinned by SHA in metadata. Atlas uses one actor layer, no floor or shadow baked. Keep the NPC's existing root, ID and geometry and place expansion behind a bounded preview if later integrated.
+
+attendant-talk-contact.jpg shows the five actual Blender renders with an illustrative floor/shadow; attendant-talk-face-detail.jpg is a tightly cropped and enlarged comparison of the same renders, not a preview UI. Any future playback should last only for one cue and settle back to the original standing idle, with no animation under reduced motion. Timing is independent of audio and must not try to synchronize a message word-by-word.
+
+No Phaser/runtime, mobile legibility, interpolation, or production integration has been verified. No changes outside this isolated original asset stage.
+
+Final asset: attendant-talk.webp (816×608, 3×2 grid, five used RGBA cells), 25,770 bytes, SHA-256 ee5d551bc35da6a07360c6757ca6632a1601b6d5e8b9e454f6a7d6a77ca2ba1c. Existing Lab idle tested has SHA-256 58b9ca533aedf5e1a7b00f6ab9d0b73c3c6fe7a12d5509377bf0afc0ca79c8d9. Encoded neutral matches its alpha exactly, not bit-identical RGB: measured mean abs channel difference 2.153/255 over alpha>240 (max 16), due to render and compression variation. All five packed alpha planes match their source PNG losslessly. Both final assembled proof and detail crop were visually inspected.
