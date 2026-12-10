@@ -360,3 +360,7 @@ Lời chào người quen dựa trên lần bàn giao đã có trả công, xu�
 ## I07-B03: Giúp Tôn Mỹ hoặc từ chối
 
 Đường đi, nhận đồ và bàn giao thật, trạng thái đang mang qua reload; từ chối không mất quyền chơi. 6 Node và 10 Chromium desktop/375px mô phỏng đạt. I07 đạt kỹ thuật trong bản thử Tôn Mỹ. [Chi tiết](phases/i07/MARKET_TAPE_FAVOR.md). Tiếp I08.
+
+## I08-B01: Quy tắc khung hẹn sau ca
+
+Hai giờ tự chọn ở chợ; đổi một lần hoặc hủy, từ chối, hết hạn không phạt. 3 Node qua. [Chi tiết](phases/i08/MARKET_APPOINTMENT_CORE.md). Chưa ghép lịch lưu hoặc cuộc gặp thực tế.
