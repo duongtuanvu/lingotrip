@@ -15,11 +15,13 @@ export function LifeFactoryQuality({
   scope,
   storage,
   close,
+  onProgressChanged,
 }: {
   at: FactoryQualityAction["at"];
   scope: FactoryScope;
   storage: Pick<Storage, "getItem" | "setItem">;
   close: () => void;
+  onProgressChanged: () => void;
 }) {
   const [view, setView] = useState(() => readFactoryQuality(scope, storage));
   const [feedback, setFeedback] =
@@ -39,6 +41,8 @@ export function LifeFactoryQuality({
         storage,
         navigator.locks,
       );
+      if (result.state === "progress" || result.state === "completed")
+        onProgressChanged();
       setView(readFactoryQuality(scope, storage));
       setFeedback(result.state);
     } finally {

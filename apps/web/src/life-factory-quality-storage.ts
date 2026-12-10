@@ -33,7 +33,10 @@ const isFactory = (scope: FactoryScope) =>
   scope.world === factoryQualityTargets.world &&
   scope.role === "factory";
 
-function readStored(io: IO): Stored | undefined {
+/** Validate the saved factory activity without reading the clock or writing. */
+export function readFactoryQualitySnapshot(
+  io: Pick<Storage, "getItem">,
+): Stored | undefined {
   const raw = io.getItem(factoryQualityKey);
   if (raw === null) return fresh;
   const input = JSON.parse(raw);
@@ -56,7 +59,7 @@ function readStored(io: IO): Stored | undefined {
 export function readFactoryQuality(scope: FactoryScope, io: IO) {
   if (!isFactory(scope)) return { state: "closed" } as const;
   try {
-    const value = readStored(io);
+    const value = readFactoryQualitySnapshot(io);
     const clockRead = loadLifeClock(scope, io);
     const clock =
       clockRead.state === "saved"
