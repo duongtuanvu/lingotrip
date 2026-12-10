@@ -10,7 +10,7 @@
 | D | IN_PROGRESS | D00 Art Bible; D01 có [bộ concept A/B/C](art/evidence/d01-lobby/matched-style-comparison.jpg) cùng bố cục. D02/D03/D04 đang làm; D05/D06 đang tích hợp và kiểm chứng ([spec](art/GAME_FIRST_UX.md)), chưa phê duyệt; ảnh concept không thay bằng chứng gameplay. |
 | E1 | Gate 1 approved (B) | [Hồ sơ đúng bản #242](../tools/visual-lab/review/gate/GATE_1_REVIEW.md): 6 luồng A/B/C, hai video thật, số đo loopback. Đã duyệt B cho E2 riêng. |
 | E2 | Gate 2 APPROVED (nhà hàng v7) | [Hồ sơ duyệt](phases/e2/CARTOON_REVIEW.md#v7--kết-quả-duyệt); bản thử riêng đã xác minh. Code v7 chưa vào main. |
-| E3 | IN_PROGRESS / Gate 3 APPROVED | [Chợ, khách sạn và ga tàu](phases/e3/ROLLOUT_READINESS.md) tách batch theo map, không phát hành production. |
+| E3 | PR_OPEN (16 map) | [Bảng PR và kiểm thử](phases/e3/STATUS.md), giữ bản cũ, chưa merge hoặc phát hành. |
 | F–L | Future | Chỉ chuẩn bị thiết kế Life Simulation trước các gates đồ họa. |
 
 [Xem hồ sơ UX](ux/PROGRESS.md) · [RPG](rpg/PROGRESS.md) · [Language](language/PROGRESS.md) · [Tiến độ trước chuyển hướng](../PROGRESS.md).
