@@ -612,3 +612,7 @@ Gọi đồ uống với Lâm Hiểu, lấy ly ở quầy, uống tại bàn r�
 ## J05-B04: Trà nóng và nước chanh buổi tối
 
 Quán Hutong có thêm đồ uống không cồn từ 18:00 đến trước 21:00 trong bản thử. Người chơi có thể không gọi. Món đã gọi trước giờ đóng vẫn nhận, uống và thanh toán đúng một lần sau 21:00. [Bằng chứng](phases/j05/EVENING_CAFE.md). Không phải quán nhậu riêng; vẫn còn phần chia hóa đơn theo đồng ý.
+
+## J05-B05A: Xác minh thỏa thuận trả riêng theo món
+
+Chỉ áp dụng cho đúng bàn, cùng lời hẹn và hóa đơn chưa trả. Đồng ý hoặc từ chối không làm đổi ví; biên lai trả riêng chỉ hiện với khoản Life đúng giá, không cộng tiền món của Tôn Mỹ. [Hồ sơ](phases/j05/ITEMIZED_BILL_CONSENT.md). Chưa nối cảnh.

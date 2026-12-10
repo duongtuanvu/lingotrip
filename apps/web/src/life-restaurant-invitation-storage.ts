@@ -1,4 +1,14 @@
 import {
+  readPaidLifeRestaurantSplit,
+  lifeRestaurantSplitKey,
+} from "./life-restaurant-split.ts";
+import {
+  lifeRestaurantDiningScope,
+  lifeRestaurantDiningStorageKey,
+  inspectLifeRestaurantSettlement,
+} from "./life-restaurant-dining.ts";
+import { loadLifeRestaurantDining } from "./life-restaurant-dining-storage.ts";
+import {
   readLifeRestaurantCompanionMemory,
   restaurantCompanionMemoryKey,
 } from "./life-restaurant-companion-memory.ts";
@@ -97,37 +107,84 @@ export async function writeRestaurantInvitation(
   try {
     return await locks.request(clock, () =>
       locks.request(marketAppointmentKey, () =>
-        locks.request(restaurantInvitationKey, (): WriteResult => {
-          const evidence = loadMarketAppointment(market, storage);
-          if (!evidence || !nearSun(getPresence())) return { state: "changed" };
-          const current = raw(storage);
-          if (approval.type === "cancel") {
-            const prior = storage.getItem(restaurantCompanionMemoryKey);
-            const wallet = loadLifeWallet(market, storage);
-            if (
-              prior &&
-              wallet.state === "saved" &&
-              readLifeRestaurantCompanionMemory(
-                scope,
-                evidence,
-                current,
-                wallet.inventory,
-                JSON.parse(prior),
-              )
-            )
+        locks.request(
+          restaurantInvitationKey,
+          async (): Promise<WriteResult> => {
+            const evidence = loadMarketAppointment(market, storage);
+            if (!evidence || !nearSun(getPresence()))
               return { state: "changed" };
-          }
-          const record = advanceLifeRestaurantInvitation(
-            scope,
-            evidence,
-            current,
-            approval,
-            true,
-          );
-          if (!record) return { state: "changed" };
-          storage.setItem(restaurantInvitationKey, JSON.stringify(record));
-          return { state: "saved", record };
-        }),
+            const current = raw(storage);
+            if (approval.type === "cancel") {
+              const prior = storage.getItem(restaurantCompanionMemoryKey);
+              const wallet = loadLifeWallet(market, storage);
+              if (
+                prior &&
+                wallet.state === "saved" &&
+                readLifeRestaurantCompanionMemory(
+                  scope,
+                  evidence,
+                  current,
+                  wallet.inventory,
+                  JSON.parse(prior),
+                )
+              )
+                return { state: "changed" };
+              if (
+                wallet.state === "saved" &&
+                storage.getItem(lifeRestaurantSplitKey) !== null
+              ) {
+                const committed = await locks.request(
+                  lifeRestaurantDiningStorageKey,
+                  () => {
+                    const dining = loadLifeRestaurantDining(
+                      lifeRestaurantDiningScope,
+                      storage,
+                    );
+                    const currentWallet = loadLifeWallet(market, storage);
+                    if (
+                      dining.state !== "saved" ||
+                      currentWallet.state !== "saved"
+                    )
+                      return false;
+                    const bill = inspectLifeRestaurantSettlement(
+                      lifeRestaurantDiningScope,
+                      dining.visit,
+                      currentWallet.inventory,
+                    );
+                    const visit =
+                      bill.state === "recoverable" ? bill.visit : dining.visit;
+                    const metadata = storage.getItem(lifeRestaurantSplitKey);
+                    return !!(
+                      metadata &&
+                      readPaidLifeRestaurantSplit(
+                        {
+                          scope: { ...scope, world: "restaurant" },
+                          appointment: evidence,
+                          invitation: current,
+                          visit,
+                          wallet: currentWallet.inventory,
+                        },
+                        JSON.parse(metadata),
+                      )
+                    );
+                  },
+                );
+                if (committed || !nearSun(getPresence()))
+                  return { state: "changed" };
+              }
+            }
+            const record = advanceLifeRestaurantInvitation(
+              scope,
+              evidence,
+              current,
+              approval,
+              true,
+            );
+            if (!record) return { state: "changed" };
+            storage.setItem(restaurantInvitationKey, JSON.stringify(record));
+            return { state: "saved", record };
+          },
+        ),
       ),
     );
   } catch {
