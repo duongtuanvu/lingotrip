@@ -18,7 +18,7 @@ lines=[
     '',
     f"Chromium {r['chromium']} headless, Playwright 1.56.1, Phaser Canvas, Linux {r['host']['kernel']} x64, máy cloud báo CPU {r['host']['cpu']}, {r['host']['availableParallelism']} luồng khả dụng và {r['host']['memTotalBytes']/2**30:.2f} GiB RAM nhìn thấy. Không khóa tải máy hay xác minh GPU độc lập.",
     '',
-    'Desktop 1.024×768, DPR 1; mô phỏng Pixel 7 375×812, DPR 2,625, touch enabled. Cả hai dùng cùng đầu vào phím thật của Playwright để so sánh tải render, không đo độ trễ chạm. Ba context mới cho mỗi profile, HTTP cache tắt, tải bản build qua loopback cổng ngẫu nhiên với HTTP không nén, mở phong cách Cozy rồi đổi Premium. Sau đó lần lượt vào Phố → Căn hộ → Café → Workplace → Store. Mỗi phòng lấy mẫu sáu nhịp phím mũi tên đối xứng, mỗi nhịp 300 ms; yêu cầu tối thiểu 20 khoảng lấy mẫu có tọa độ nhân vật thay đổi.',
+    'Desktop 1.024×768, DPR 1; mô phỏng Pixel 7 375×812, DPR 2,625, touch enabled. Cả hai dùng cùng đầu vào phím thật của Playwright để so sánh tải render, không đo độ trễ chạm. Ba context mới cho mỗi profile, HTTP cache tắt, tải bản build qua loopback cổng ngẫu nhiên với HTTP không nén, mở phong cách Cozy rồi đổi Premium. Sau đó lần lượt vào Phố → Phòng khách → Khu căn hộ → Café → Workplace → Store. Mỗi phòng lấy mẫu sáu nhịp phím mũi tên đối xứng, mỗi nhịp 300 ms; yêu cầu tối thiểu 20 khoảng lấy mẫu có tọa độ nhân vật thay đổi.',
     '',
     '## Khoảng thời gian giữa các callback rAF khi đang đi',
     '',

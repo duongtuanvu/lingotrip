@@ -75,20 +75,20 @@ try {
       await session.send("Network.setCacheDisabled", { cacheDisabled: true });
       await page.goto(origin, { waitUntil: "load" });
       await page.waitForSelector('#world[data-ready="true"]');
+      async function select(selector, value) {
+        await page.getByRole("button", {name: "Cài đặt", exact:true}).click();
+        const panel = page.getByRole("region",{name:"Cài đặt cảnh"});
+        await panel.locator(selector).selectOption(value);
+        await panel.getByRole("button",{name:"Đóng cài đặt"}).click();
+      }
       const initial = await summary(page);
-      await page.locator("#style").evaluate(el => {
-        el.value = "premium"; el.dispatchEvent(new Event("change"));
-      });
+      await select("#style", "premium");
       await page.waitForSelector('#world[data-ready="true"][data-style="premium"]');
       const premium = await summary(page);
       const benchmark = { id, iteration, coldInitial: added([], initial), premiumActivation: added(initial, premium), rooms: {}, external };
       let before = premium;
-      for (const room of ["street", "apartment", "cafe", "workplace", "store"]) {
-        await page.locator("#room").evaluate((el, id) => {
-          assertRoom(el, id);
-          function assertRoom(el, id) { if (![...el.options].some(option => option.value === id)) throw new Error("missing room " + id); }
-          el.value = id; el.dispatchEvent(new Event("change"));
-        }, room);
+      for (const room of ["street", "apartment", "annex", "cafe", "workplace", "store"]) {
+        await select("#room", room);
         await page.waitForSelector(`#world[data-ready="true"][data-room="${room}"]`);
         const host = page.locator("#world");
         await host.evaluate(el => el.focus({ preventScroll: true }));
