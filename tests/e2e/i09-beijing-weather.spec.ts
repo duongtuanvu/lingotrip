@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { streetRainActor } from "../../apps/web/src/life-street-rain-actor.ts";
 import { lifeOffice } from "../../packages/core/life-office-world.ts";
 
 const normal = "/?life=walk&destination=china";
@@ -16,6 +17,7 @@ async function seed(
   page: Page,
   reducedMotion: "reduce" | "no-preference",
   corrupt = false,
+  shelterScene = false,
 ) {
   await page.emulateMedia({ reducedMotion });
   await page.addInitScript(
@@ -39,28 +41,36 @@ async function seed(
       },
       "lingotrip:life:walk:v1:china": {
         version: 1,
-        walk: { world: lifeOffice.street, position: { x: 8.24, y: 4.7 } },
+        walk: {
+          world: lifeOffice.street,
+          position: shelterScene ? { x: 2, y: 5.1 } : { x: 8.24, y: 4.7 },
+        },
       },
       [clockKey]: {
         version: 1,
         destination: "china",
         clock: {
           version: corrupt ? 99 : 1,
-          elapsedMinutes: 8 * 1440 + 11 * 60 + 45,
+          elapsedMinutes: 8 * 1440 + (shelterScene ? 17 : 11) * 60 + 45,
         },
       },
       [travelKey]: "unchanged-Travel",
     },
   );
 }
-async function tap(page: Page, mobile: boolean, world: string) {
+async function tap(
+  page: Page,
+  mobile: boolean,
+  world: string,
+  badge = "data-life-office-door-hit",
+) {
   const render = canvas(page);
   await expect(render).toBeAttached();
   await render.scrollIntoViewIfNeeded();
   await expect(render).toHaveAttribute("data-scene", world);
   await expect(render).toHaveAttribute("data-renderer", "layered");
   await expect(render).toHaveAttribute("data-camera-zoom", /\d/);
-  await expect(render).toHaveAttribute("data-life-office-door-hit", /,/);
+  await expect(render).toHaveAttribute(badge, /,/);
   // A new scene is reported before its smooth camera and flex layout settle.
   await expect
     .poll(() =>
@@ -82,15 +92,15 @@ async function tap(page: Page, mobile: boolean, world: string) {
       }),
     )
     .toBe(true);
-  const { x, y } = await render.evaluate((element) => {
+  const { x, y } = await render.evaluate((element, badge) => {
     const box = element.getBoundingClientRect();
-    const [px, py] = element.dataset.lifeOfficeDoorHit!.split(",").map(Number);
+    const [px, py] = element.getAttribute(badge)!.split(",").map(Number);
     const zoom = Number(element.dataset.cameraZoom);
     return {
       x: box.x + box.width / 2 + (px - Number(element.dataset.cameraX)) * zoom,
       y: box.y + box.height / 2 + (py - Number(element.dataset.cameraY)) * zoom,
     };
-  });
+  }, badge);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
@@ -249,4 +259,43 @@ test("weather audio loads only after consent and stops on indoor entry", async (
     true,
   );
   await rested?.dispose();
+});
+
+test("Lý Văn walks with his umbrella to the shelter and returns when the rain stops", async ({
+  page,
+  isMobile,
+}, info) => {
+  test.setTimeout(55_000);
+  await seed(page, "no-preference", false, true);
+  await page.goto(preview);
+  const view = canvas(page);
+  await expect(view).toHaveAttribute("data-scene", "dongcheng");
+  await expect(weather(page)).toHaveText("Trời đang mưa.");
+  const home = { x: 10.7, y: 5.7 };
+  const target = streetRainActor.waitingPoint;
+  const attr = "data-life-rain-actor-position";
+  const at = async (p: { x: number; y: number }) => {
+    const pos = await view.getAttribute(attr);
+    if (!pos) return Infinity;
+    const [x, y] = pos.split(",").map(Number);
+    return Math.hypot(x - p.x, y - p.y);
+  };
+  await expect
+    .poll(async () => Math.min(await at(home), await at(target)))
+    .toBeGreaterThan(0.2);
+  await expect.poll(() => at(target), { timeout: 16000 }).toBeLessThan(0.08);
+  await tap(page, isMobile, "dongcheng", "data-life-rain-actor-badge");
+  await expect(
+    page.getByRole("status").filter({ hasText: /^Lý Văn$/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Khu đi thử Life" }),
+  ).toHaveAttribute("data-position", "2.00,5.10");
+  await view.screenshot({
+    path: info.outputPath("ly-van-umbrella.png"),
+    scale: "css",
+  });
+  await page.getByRole("button", { name: "Chờ 15 phút", exact: true }).click();
+  await expect(weather(page)).toHaveText("Trời nhiều mây.");
+  await expect.poll(() => at(home), { timeout: 16000 }).toBeLessThan(0.08);
 });
