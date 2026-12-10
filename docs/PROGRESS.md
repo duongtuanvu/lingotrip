@@ -300,3 +300,7 @@ Phaser di chuyển đúng một Lâm từ phòng kiểm tra ra Đông Thành và
 ## I03-B06: Nhường lối ở cửa
 
 Hai kịch bản Chromium desktop/375px mô phỏng kiểm chứng Lâm dừng, nhường người chơi rồi đi tiếp khi đã thông lối. I03 đạt kỹ thuật trong bản thử tuyến nhà máy ↔ Đông Thành. [Chi tiết](phases/i03/FACTORY_NPC_YIELD.md). Tiếp I04-B01.
+
+## I04-B01: Công việc kiểm tra nhãn tại nhà máy
+
+Trong ca và đúng chỗ, Lâm thực hiện chu kỳ nhấc/đọc/đặt nhãn mẫu trên cảnh; không đánh dấu các thùng H15 hộ người chơi. 3 Node và 2 Chromium desktop/375px mô phỏng đạt. [Phạm vi và bằng chứng](phases/i04/FACTORY_LABEL_WORK.md). Tiếp văn phòng và logistics.
