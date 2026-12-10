@@ -1,3 +1,4 @@
+import { LifeCharacterCreator } from "./LifeCharacterCreator.tsx";
 import { StationTicketPractice } from "./StationTicketPractice.tsx";
 import {
   stationTicketGate,
@@ -167,6 +168,7 @@ const classicAvatars = ["player", "player-moss", "player-dusk"] as const;
 
 type Panel =
   | "profile"
+  | "life-creator"
   | "journal"
   | "settings"
   | "nearby"
@@ -2543,6 +2545,12 @@ function App({
                     <h2 id="panel-title">Lữ khách của bạn</h2>
                   </>
                 )}
+                {panel === "life-creator" && (
+                  <>
+                    <div className="eyebrow">CUỘC SỐNG MỚI</div>
+                    <h2 id="panel-title">Tạo nhân vật</h2>
+                  </>
+                )}
                 {panel === "settings" && (
                   <>
                     <div className="eyebrow">TRẢI NGHIỆM</div>
@@ -2669,7 +2677,26 @@ function App({
                   Lưu hồ sơ <Icon name="check" />
                 </button>
                 {notice && <small role="alert">{notice}</small>}
+                <button
+                  type="button"
+                  className="life-profile-launch"
+                  onClick={() => setPanel("life-creator")}
+                >
+                  Tạo nhân vật cho hành trình mới
+                </button>
               </form>
+            )}
+            {panel === "life-creator" && (
+              <LifeCharacterCreator
+                destination={experience.id === "london" ? "uk" : "china"}
+                name={profile.name}
+                look={
+                  profile.avatar === "traveler-male"
+                    ? "traveler-male"
+                    : "traveler-female"
+                }
+                onBack={() => setPanel("profile")}
+              />
             )}
             {panel === "settings" && (
               <>

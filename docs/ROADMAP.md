@@ -33,3 +33,9 @@ F–L là định hướng dài hạn. Chỉ thiết kế, không xây runtime t
 - [x] Khách sạn: nói chuyện với lễ tân, nhận thẻ mẫu, chọn tầng và vào phòng ([#269](https://github.com/duongtuanvu/lingotrip/pull/269)).
 
 Ba luồng mới là bản thử có cờ Cartoon + map actions, không chuyển thành mặc định. Đánh dấu trên đây là trạng thái đã merge và kiểm tra kỹ thuật; không đồng nghĩa sản phẩm đã qua nghiệm thu thiết bị thật hay được duyệt phát hành chính thức.
+
+### Phase F: checklist batch
+
+- [x] F01: tạo và lưu riêng hồ sơ nhân vật Life, giữ nguyên chuyến đi cũ ([#265](https://github.com/duongtuanvu/lingotrip/pull/265)).
+- [ ] F02: hoàn thiện ngoại hình, điểm xuất phát và luồng bắt đầu hành trình Life từ hồ sơ F01.
+- [ ] F03: gắn các bộ ngoại hình vào nhân vật khi chơi trên bản sản phẩm. Bản Studio riêng không thay kiểm thử tích hợp.

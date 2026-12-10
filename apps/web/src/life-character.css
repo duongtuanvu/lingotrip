@@ -1,0 +1,70 @@
+.life-creator,
+.life-creator-fields {
+  display: grid;
+  gap: 0.9rem;
+}
+.life-creator p {
+  margin: 0;
+}
+.life-creator label,
+.life-creator-details {
+  display: grid;
+  gap: 0.4rem;
+}
+.life-creator-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.life-creator fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.life-looks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+.life-looks label {
+  justify-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.35rem;
+}
+.life-looks img {
+  display: block;
+  object-fit: contain;
+  max-width: 100%;
+}
+.life-looks label span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.3rem;
+}
+.life-creator input:not([type="radio"]),
+.life-creator select {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+}
+.life-creator-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  justify-content: flex-end;
+}
+.life-creator-actions button,
+.life-profile-launch {
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+}
+@media (max-width: 530px) {
+  .life-creator-body {
+    grid-template-columns: 1fr;
+  }
+}
