@@ -51,6 +51,12 @@ const lifeSchedules = {
     startMinuteOfDay: 8 * 60,
     endMinuteOfDay: 12 * 60,
   },
+  factory: {
+    kind: "work",
+    weekdays,
+    startMinuteOfDay: 8 * 60,
+    endMinuteOfDay: 12 * 60,
+  },
   office: {
     kind: "work",
     weekdays,

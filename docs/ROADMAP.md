@@ -86,7 +86,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] H13: định hướng tân sinh viên Life ở Sân ga mùa hạ, đọc giờ, nhận tài liệu, điểm danh và về vị trí trước đó. [Chi tiết](phases/h13/STUDENT_ORIENTATION.md).
 - [x] H14-B01: văn phòng Đông Thành có cửa thật, đi được và lưu/tải lại trong phòng. [Chi tiết](phases/h14/OFFICE_SPATIAL.md).
 - [x] H14-B02: mở nghề văn phòng với ca dời lịch họp, tra bảng phòng và báo lại cho Lý Mai. [Chi tiết](phases/h14/OFFICE_SHIFT.md).
-- [ ] H15: tình huống kiểm tra nhãn trong khu thực hành nhà máy; thử mẫu trước khi đưa vào map.
+- [x] H15: nghề nhà máy với phòng thực hành, kiểm tra bốn nhãn và báo cáo cho quản ca Lâm. [Chi tiết](phases/h15/FACTORY_QUALITY.md).
 - [x] H16: nối ca logistics sau H08, kiểm nhãn, đặt hàng ở xe chờ và xác nhận nơi nhận với Tôn Mỹ. [Chi tiết](phases/h16/DISPATCH_DESTINATION.md).
 - [x] H17: nhật ký nghề đọc tiến độ thực và cho biết bước tiếp theo; không ghi thêm thành tích. [Chi tiết](phases/h17/CAREER_JOURNAL.md).
 - [ ] Mở rộng tiếp ở nơi có bản đồ và tình huống học phù hợp; chưa đưa nghề chỉ có tên vào Studio.

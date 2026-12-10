@@ -1,6 +1,7 @@
 import { restaurantWorkTargets } from "./life-restaurant-work.ts";
 import { retailTargets } from "./life-retail.ts";
 import { lifeOfficeWorld } from "./life-office-world.ts";
+import { lifeFactoryWorld } from "./life-factory-world.ts";
 import { lifeWorldById } from "./life-worlds.ts";
 import type { LifeCharacter, LifeDestination } from "./life-character.ts";
 import type { Point } from "./world.ts";
@@ -59,6 +60,14 @@ export function resolveLifeStart(
       title: "Ngày đầu tại văn phòng Đông Thành",
       intro:
         "Bạn đang ở văn phòng. Hãy gặp Lý Mai để nhận yêu cầu đổi lịch họp.",
+    };
+  if (destination === "china" && beginning === "settling" && role === "factory")
+    return {
+      world: lifeFactoryWorld.id,
+      position: { ...lifeFactoryWorld.spawn },
+      title: "Ca đầu tại phòng kiểm tra nhãn",
+      intro:
+        "Bạn đang ở phòng thực hành. Hãy gặp quản ca Lâm để nhận yêu cầu kiểm tra nhãn.",
     };
   const scenario =
     destination === "china" && beginning === "settling" && role === "retail"

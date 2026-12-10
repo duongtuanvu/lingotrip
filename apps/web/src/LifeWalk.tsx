@@ -93,6 +93,11 @@ import {
 } from "../../../packages/core/life-student-orientation.ts";
 import { LifeCareerJournal } from "./LifeCareerJournal.tsx";
 import { LifeOfficeShift } from "./LifeOfficeShift.tsx";
+import { LifeFactoryQuality } from "./LifeFactoryQuality.tsx";
+import {
+  factoryQualityTargets,
+  type FactoryQualityAction,
+} from "../../../packages/core/life-factory-quality.ts";
 import {
   officeShiftTargets,
   type OfficeShiftAction,
@@ -257,6 +262,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   }>();
   const [retailPanel, setRetailPanel] = useState<{
     at: RetailSpot;
+    revision: number;
+  }>();
+  const [factoryPanel, setFactoryPanel] = useState<{
+    at: FactoryQualityAction["at"];
     revision: number;
   }>();
   const [officePanel, setOfficePanel] = useState<{
@@ -560,6 +569,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               setRestaurantWorkPanel(undefined);
               setStudentPanel(undefined);
               setOfficePanel(undefined);
+              setFactoryPanel(undefined);
               setDestinationPanel(undefined);
               setDestinationOffer(false);
             }
@@ -573,6 +583,21 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             setNoteError(false);
             setDestinationPanel(undefined);
             setDestinationOffer(false);
+            if (
+              destination === "china" &&
+              c.role === "factory" &&
+              current.world === factoryQualityTargets.world &&
+              (entity.id === factoryQualityTargets.supervisor ||
+                entity.id === factoryQualityTargets.bench)
+            ) {
+              const at = entity.id;
+              setFactoryPanel((previous) => ({
+                at,
+                revision: (previous?.revision ?? 0) + 1,
+              }));
+              return;
+            }
+            setFactoryPanel(undefined);
             if (
               destination === "china" &&
               c.role === "office" &&
@@ -870,6 +895,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           Buổi tập trung tân sinh viên diễn ra tại Sân ga mùa hạ. Hãy gặp chị
           Lan trong giờ học.
         </p>
+      )}
+      {factoryPanel && (
+        <LifeFactoryQuality
+          key={factoryPanel.revision}
+          at={factoryPanel.at}
+          scope={{ mode: "life", destination, world: zone, role: c.role }}
+          storage={storage}
+          close={() => setFactoryPanel(undefined)}
+        />
       )}
       {officePanel && (
         <LifeOfficeShift
