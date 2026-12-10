@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "packId": "talk-study-attendant-01",
+  "budgetBytes": 27000,
+  "totalTextureBytes": 25770,
+  "totalTexturePixels": 496128,
+  "assets": [
+    {
+      "id": "study-attendant-talk",
+      "type": "spritesheet",
+      "key": "talk-study-attendant-01:study-attendant-talk",
+      "path": "textures/attendant-talk.webp",
+      "bytes": 25770,
+      "sha256": "ee5d551bc35da6a07360c6757ca6632a1601b6d5e8b9e454f6a7d6a77ca2ba1c",
+      "width": 816,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 6,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original project Blender source",
+        "license": "Original project asset, internal preview scope",
+        "source": "D04 distinct logistics attendant acknowledgement study",
+        "version": "attendant-talk-01"
+      },
+      "animations": [
+        {
+          "key": "talk-study-attendant-01:study-attendant-talk:beats",
+          "frames": [
+            {
+              "key": "talk-study-attendant-01:study-attendant-talk",
+              "frame": 0
+            },
+            {
+              "key": "talk-study-attendant-01:study-attendant-talk",
+              "frame": 1
+            },
+            {
+              "key": "talk-study-attendant-01:study-attendant-talk",
+              "frame": 2
+            },
+            {
+              "key": "talk-study-attendant-01:study-attendant-talk",
+              "frame": 3
+            },
+            {
+              "key": "talk-study-attendant-01:study-attendant-talk",
+              "frame": 4
+            }
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        }
+      ]
+    }
+  ]
+}

@@ -85,3 +85,5 @@
 - D03 [nhà hàng thử riêng](../tools/visual-lab/RESTAURANT_EVIDENCE.md): 3 Chromium trên bản ghép menu desktop/375/320 và 2 Node; build/typecheck, giữ tầm nhìn nhân vật ở bàn và quầy. WebKit #237 riêng: 5 ca qua, 1 trang tự đóng trước tương tác và cùng ca đó chạy lại 3/3 đạt; giữ kết quả gốc, chưa thử iPhone thật.
 
 - D04 [đi bộ/chạy trên cùng lối đi](../tools/visual-lab/authoring/run/RUNTIME-HANDOFF.md): 10 tư thế chạy riêng, hướng SW, có dừng tại điểm hiện tại và giảm chuyển động. Staging 6 Chromium; bản ghép có 1 lượt mất trang khi build trùng và thử lại đúng ca 2/2 đạt, giữ lỗi gốc. 6 Chromium menu trên bản ghép mở 7 mẫu thật + mặc định. Không mở chạy tổng quát.
+
+- D04 [cử chỉ hội thoại trên NPC thật](../tools/visual-lab/authoring/attendant-talk/RUNTIME-HANDOFF.md): 5 tư thế trên cùng sprite, không tự đồng bộ khẩu hình và không đọc dữ liệu; 4 ca riêng, 3 hội thoại gốc, 6 Chromium menu trên bản ghép; 375/320 đều là mô phỏng.

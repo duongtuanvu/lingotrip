@@ -5,6 +5,7 @@ const roomsForInteraction = {
   "sofa-study": "apartment",
   "phone-study": "workplace",
   "parcel-study": "workplace",
+  "talk-study": "workplace",
 } as const;
 
 export function mountStudyMenu(panel: HTMLElement, world: HTMLElement) {

@@ -1,0 +1,102 @@
+{
+  "basis": "project-original coordination-attendant Blender source",
+  "baseSourceSha256": "5775096f3ae2536c7456d3dc5c7eff4be945aacce8cde86fef812fe723eea5fc",
+  "projection": {
+    "azimuth": 45,
+    "elevation": 30,
+    "orthoScaleM": 2.71
+  },
+  "cellPx": [
+    272,
+    304
+  ],
+  "groundPx": [
+    136,
+    247.2053
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "name": "neutral",
+      "headPitchDeg": 0,
+      "headYawDeg": 0,
+      "stylizedMouthRadiusM": 0,
+      "palmGesture": false,
+      "durationMs": 170,
+      "floorSoleM": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "index": 1,
+      "name": "first beat",
+      "headPitchDeg": 3,
+      "headYawDeg": 1,
+      "stylizedMouthRadiusM": 0.016,
+      "palmGesture": false,
+      "durationMs": 155,
+      "floorSoleM": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "index": 2,
+      "name": "brief acknowledgement",
+      "headPitchDeg": 7,
+      "headYawDeg": 2,
+      "stylizedMouthRadiusM": 0.009,
+      "palmGesture": false,
+      "durationMs": 130,
+      "floorSoleM": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "index": 3,
+      "name": "second beat with hand",
+      "headPitchDeg": 4,
+      "headYawDeg": -2,
+      "stylizedMouthRadiusM": 0.02,
+      "palmGesture": true,
+      "durationMs": 165,
+      "floorSoleM": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "index": 4,
+      "name": "settle",
+      "headPitchDeg": 1,
+      "headYawDeg": -1,
+      "stylizedMouthRadiusM": 0.005,
+      "palmGesture": false,
+      "durationMs": 170,
+      "floorSoleM": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "asset": {
+    "file": "attendant-talk.webp",
+    "sheetSizePx": [
+      816,
+      608
+    ],
+    "frameCount": 5,
+    "bytes": 25770,
+    "sha256": "ee5d551bc35da6a07360c6757ca6632a1601b6d5e8b9e454f6a7d6a77ca2ba1c"
+  },
+  "neutralAlphaMatchesExistingLab": true,
+  "fixedFeetAlphaRegionPx": [
+    0,
+    228,
+    272,
+    304
+  ],
+  "existingLabAssetSha256": "58b9ca533aedf5e1a7b00f6ab9d0b73c3c6fe7a12d5509377bf0afc0ca79c8d9"
+}
