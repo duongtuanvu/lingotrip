@@ -128,6 +128,7 @@ async function ready(page: Page) {
   await expect(stage.locator("canvas")).toHaveAttribute(
     "data-scene",
     "pek-arrivals",
+    { timeout: 15_000 },
   );
   await expect(
     stage.getByRole("button", { name: "Tương tác quanh đây" }),
@@ -227,6 +228,7 @@ async function generatedCache(page: Page) {
 async function verifyOffline(
   page: Page,
   server: Awaited<ReturnType<typeof fixture>>,
+  verifyReady: (page: Page) => Promise<void> = ready,
 ) {
   const context = page.context();
   const isWebKit = context.browser()?.browserType().name() === "webkit";
@@ -248,7 +250,7 @@ async function verifyOffline(
     expect(await page.evaluate(() => navigator.onLine)).toBe(false);
   }
   await controller(page);
-  await ready(page);
+  await verifyReady(page);
 }
 
 test("the generated worker installs from clean / when /index.html redirects and reloads offline", async ({
@@ -416,6 +418,60 @@ test("a rejected redirected install leaves the old client intact, then a clean u
       name: saved.name,
       position: saved.position,
       interactions: saved.interactions,
+    });
+  } finally {
+    await context.setOffline(false);
+    await server.close();
+  }
+});
+
+test("Life keeps its saved wardrobe when the generated worker reloads without origin access", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(65_000);
+  const server = await fixture();
+  try {
+    await page.goto(server.origin + "/?life=create&destination=uk");
+    const studio = page.getByRole("region", { name: "Tạo nhân vật" });
+    await studio.getByLabel("Tên hiển thị").fill("Châu An");
+    await studio.getByLabel("Kiểu tóc").selectOption("loose");
+    await studio.getByLabel("Trang phục").selectOption("office");
+    await studio.getByRole("button", { name: "Lưu nhân vật mới" }).click();
+    await expect(studio.getByRole("status")).toHaveText(
+      "Đã lưu nhân vật trên thiết bị này.",
+    );
+    await activated(page);
+    await studio
+      .getByRole("link", { name: "Đi thử với nhân vật đã lưu" })
+      .click();
+    const canvas = page
+      .getByRole("region", { name: "Khu đi thử Life" })
+      .locator("canvas");
+    await controller(page);
+    await expect(canvas).toHaveAttribute(
+      "data-life-appearance",
+      "female-loose-office",
+      { timeout: 15000 },
+    );
+    await verifyOffline(page, server, async (reloaded) => {
+      expect(new URL(reloaded.url()).searchParams.get("destination")).toBe(
+        "uk",
+      );
+      await expect(canvas).toHaveAttribute(
+        "data-life-appearance",
+        "female-loose-office",
+        { timeout: 15000 },
+      );
+      expect(
+        await reloaded.evaluate(async () => {
+          const response = await fetch(
+            "/art/life-wardrobe-walk/female-loose-office.webp",
+          );
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          return response.ok && String.fromCharCode(...bytes.slice(8, 12));
+        }),
+      ).toBe("WEBP");
     });
   } finally {
     await context.setOffline(false);

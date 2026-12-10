@@ -44,3 +44,6 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] F03-B01: gắn atlas theo tóc/trang phục Life đã lưu vào luồng Đi thử Life, giữ nguyên avatar du lịch và NPC.
   - Xác minh trên ứng viên chính xác ở Bắc Kinh và London: nhân vật đứng/đi theo hướng, qua cổng, tải lại và mở lại offline. Kiểm tra desktop, 375 px giả lập và chế độ giảm chuyển động.
   - Nếu thiếu một ảnh bắt buộc, dùng cả bộ ảnh gốc thay vì đổi ngoại hình giữa các khung. Không gộp pose ngồi/ăn hoặc Phase G vào batch này. Bản Studio riêng không thay kiểm thử tích hợp.
+- [ ] F04: góc xem nhân vật; giữ [#275](https://github.com/duongtuanvu/lingotrip/pull/275) cho đến khi bản thử đồ họa đạt và được duyệt.
+- [x] F05: kiểm tra Service Worker phục hồi trang phục Life ngoại tuyến trên Chromium và WebKit Linux; không thay cho kiểm tra iPhone thật.
+- [ ] F06: mẫu chibi nam/nữ đẹp hơn bộ hiện tại; so sánh trong map với cùng tỷ lệ và góc camera. Kiểm tra ảnh, mặt trước/ngang/sau, đứng/đi, độ ổn định giữa khung và chân chạm sàn. Chỉ thay art của game sau khi bản thử được duyệt.

@@ -126,3 +126,9 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 - D06 [Học sâu tại quầy café](../tools/visual-lab/DEEP_LESSON_EVIDENCE.md): bài học/đáp án rõ nghĩa, không lưu điểm, trở về quầy và giữ focus/vị trí. 4 Chromium trên bản ghép talk + deep desktop/375, 8 scoped và 42 Node ở staging, không tuyên bố máy thật.
 
 - Bản E1 review #242 độc lập; hồ sơ khép các mẫu Talk và Học sâu. Chờ quyết định, chưa mở E2/E3 hoặc phát hành.
+
+### Nghiệm thu Phase F
+
+- F03: đã xác nhận web phục vụ gói `index-SnK6znDE.js`, khớp [#274](https://github.com/duongtuanvu/lingotrip/pull/274), `fc3b3b1`.
+- F04 (đổi góc xem): [#275](https://github.com/duongtuanvu/lingotrip/pull/275) đang giữ để rà lại đồ họa. Chủ dự án yêu cầu chất lượng cao hơn bộ chibi đang chơi, không chỉ gần giống.
+- F05: ba ca Service Worker trên Chromium 375 px và ba ca trên WebKit Linux 375 px đạt, gồm mở lại Life ở London với trang phục đã lưu sau khi ngắt origin trên WebKit. Không thay đổi logic runtime. [Bằng chứng và giới hạn](phases/f05/OFFLINE_ACCEPTANCE.md).
