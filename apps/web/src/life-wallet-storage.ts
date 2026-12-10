@@ -1,5 +1,4 @@
-import { worldById } from "../../../packages/core/content.ts";
-import { experienceOwnsWorld } from "../../../packages/core/experiences.ts";
+import { lifeWorldById } from "../../../packages/core/life-worlds.ts";
 import {
   readInventory,
   type InventoryResult,
@@ -50,11 +49,7 @@ type Command =
 function route(scope: Scope) {
   if (scope.destination !== "china")
     return scope.destination === "uk" ? "unsupported" : "invalid";
-  if (
-    !worldById.has(scope.world) ||
-    !experienceOwnsWorld("beijing", scope.world)
-  )
-    return "invalid";
+  if (!lifeWorldById("china", scope.world)) return "invalid";
   // One independent Life wallet per destination, shared by its valid maps.
   return "lingotrip:life:wallet:v1:china";
 }

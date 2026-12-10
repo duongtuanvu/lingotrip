@@ -1,3 +1,4 @@
+import { lifeHome } from "../../../packages/core/life-worlds.ts";
 import { usesLayeredAirport } from "./airport-arrivals.ts";
 import { usesLayeredBeihai } from "./beihai-park.ts";
 import { usesLayeredConvenience } from "./convenience-interior.ts";
@@ -20,6 +21,7 @@ export function sceneLayout(id: string, search: string) {
   const locations = {
     restaurant: usesLayeredRestaurant(id, search),
     hotel: usesLayeredHotel(id, search),
+    apartment: id === lifeHome.world,
     hotelRoom: id === "hotel-guest-room",
     trainRoom: id === "dongzhimen-train-vestibule",
     station: usesLayeredStation(id, search),

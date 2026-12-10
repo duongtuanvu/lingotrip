@@ -1,18 +1,25 @@
-import { worldById } from "../../../packages/core/content.ts";
-import { experienceOwnsWorld } from "../../../packages/core/experiences.ts";
-import {
-  lifeDestinations,
-  type LifeDestination,
-} from "../../../packages/core/life-character.ts";
+import { lifeHome, lifeWorldById } from "../../../packages/core/life-worlds.ts";
+import type { LifeDestination } from "../../../packages/core/life-character.ts";
+import { lifeApartmentLayout } from "./life-apartment.ts";
+import { dongchengStreet, usesLayeredDongcheng } from "./dongcheng-street.ts";
 import { browserSavePosition } from "./save.ts";
 import { designMarketFloor, usesMarketFloor } from "./market-floor-plan.ts";
 import { recoverMarketPosition } from "./market-navigation.ts";
-import type { Point } from "../../../packages/core/world.ts";
+import type { Point, World } from "../../../packages/core/world.ts";
 
 export type LifeWalk = { world: string; position: Point };
 const key = (destination: LifeDestination) =>
   `lingotrip:life:walk:v1:${destination}`;
 type StorageIO = Pick<Storage, "getItem" | "setItem">;
+const lifeStreetLayouts = new WeakMap<World, World>();
+function lifeStreetLayout(world: World) {
+  let layout = lifeStreetLayouts.get(world);
+  if (!layout) {
+    layout = dongchengStreet(world, true);
+    lifeStreetLayouts.set(world, layout);
+  }
+  return layout;
+}
 
 function readPoint(
   input: unknown,
@@ -29,12 +36,20 @@ function readPoint(
     !Number.isFinite(row.position.y)
   )
     return;
-  const world = worldById.get(row.world);
+  const world = lifeWorldById(destination, row.world);
+  if (!world) return;
   if (
-    !world ||
-    !experienceOwnsWorld(lifeDestinations[destination].experience, world.id)
-  )
-    return;
+    world.id === lifeHome.world ||
+    (destination === "china" && usesLayeredDongcheng(world.id, search))
+  ) {
+    const p = row.position;
+    if (p.x < 0 || p.y < 0 || p.x >= world.width || p.y >= world.height) return;
+    const layout =
+      world.id === lifeHome.world
+        ? lifeApartmentLayout(world)
+        : lifeStreetLayout(world);
+    return { world: world.id, position: recoverMarketPosition(layout, p) };
+  }
   if (usesMarketFloor(world.id, search)) {
     const floor = designMarketFloor(world, search);
     const p = row.position;

@@ -1,9 +1,5 @@
-import { worldById } from "../../../packages/core/content.ts";
-import { experienceOwnsWorld } from "../../../packages/core/experiences.ts";
-import {
-  lifeDestinations,
-  type LifeDestination,
-} from "../../../packages/core/life-character.ts";
+import { lifeWorldById } from "../../../packages/core/life-worlds.ts";
+import type { LifeDestination } from "../../../packages/core/life-character.ts";
 import {
   decodeLifeClock,
   type LifeClock,
@@ -27,12 +23,7 @@ export function lifeClockStorageKey({
   destination,
   world,
 }: LifeClockScope): string | undefined {
-  if (
-    !Object.hasOwn(lifeDestinations, destination) ||
-    !worldById.has(world) ||
-    !experienceOwnsWorld(lifeDestinations[destination].experience, world)
-  )
-    return;
+  if (!lifeWorldById(destination, world)) return;
   // A portal within the same destination must not reset the clock.
   return `lingotrip:life:clock:v1:${destination}`;
 }
