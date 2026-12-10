@@ -1,3 +1,4 @@
+import { lifeOffice } from "../../../packages/core/life-office-world.ts";
 import { lifeHome } from "../../../packages/core/life-worlds.ts";
 import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
@@ -153,7 +154,36 @@ const helpKiosk: FurnitureAsset = {
     slab(0.05, 0.06, 0.51, 0.38, 34, 2, dark),
   ],
 };
+const officeFrontage: FurnitureAsset = {
+  w: lifeOffice.facade.right - lifeOffice.facade.left,
+  d: lifeOffice.facade.bottom - lifeOffice.facade.top,
+  parts: [
+    slab(0, 0, 1.36, 1.14, 0, 57, concrete),
+    slab(0, 1.12, 0.23, 0.46, 0, 31, dark),
+    slab(1.13, 1.12, 0.23, 0.46, 0, 31, dark),
+    slab(0, 1.1, 1.36, 0.48, 31, 26, concrete),
+    slab(0.13, 1.58, 1.1, 0.025, 39, 13, glass),
+    slab(0.64, 1.58, 0.05, 0.03, 39, 13, dark),
+    slab(0.06, 1.46, 1.24, 0.29, 28, 5, jade),
+    slab(0.41, 1.75, 0.54, 0.019, 29, 2, light),
+    slab(0.04, 0.03, 1.28, 1.51, 57, 3, dark),
+  ],
+};
+const officeDoor: FurnitureAsset = {
+  w: 0.9,
+  d: 0.31,
+  parts: [
+    slab(0, 0, 0.9, 0.31, 0, 2, dark),
+    slab(0, 0.05, 0.08, 0.052, 2, 24, jade),
+    slab(0.82, 0.05, 0.08, 0.052, 2, 24, jade),
+    slab(0, 0.05, 0.9, 0.052, 26, 2, jade),
+    slab(0.09, 0.07, 0.11, 0.029, 3, 20, glass),
+    slab(0.7, 0.07, 0.11, 0.029, 3, 20, glass),
+  ],
+};
 const assets: Readonly<Record<string, FurnitureAsset>> = {
+  [lifeOffice.facadeId]: officeFrontage,
+  [lifeOffice.door]: officeDoor,
   tower: frontage(3.1, 2.3, 98, blue),
   "to-hotel": frontage(3.25, 2.35, 88, jade),
   "to-shop": frontage(2.45, 1.85, 39, coral),
@@ -274,22 +304,41 @@ export function dongchengStreet(base: World, exposeLifeHome = false): World {
   if (base.id !== "dongcheng") return base;
   const entities = base.entities.map((e) => ({ ...e, ...positions[e.id] }));
   if (exposeLifeHome)
-    entities.push({
-      id: lifeHome.door,
-      kind: "portal",
-      ...lifeHome.entrance,
-      target: lifeHome.world,
-      label: "Xem căn hộ mẫu Đông Thành",
-    });
+    entities.push(
+      {
+        id: lifeHome.door,
+        kind: "portal",
+        ...lifeHome.entrance,
+        target: lifeHome.world,
+        label: "Xem căn hộ mẫu Đông Thành",
+      },
+      {
+        id: lifeOffice.facadeId,
+        kind: "building",
+        x: (lifeOffice.facade.left + lifeOffice.facade.right) / 2,
+        y: (lifeOffice.facade.top + lifeOffice.facade.bottom) / 2,
+      },
+      {
+        id: lifeOffice.door,
+        kind: "portal",
+        ...lifeOffice.entrance,
+        target: lifeOffice.world,
+        label: "Vào văn phòng Đông Thành",
+      },
+    );
   const world = spatialNavigation(
     { ...base, entities },
     exposeLifeHome
-      ? [...grounds, { left: 2.0, top: 2.7, right: 3.1, bottom: 4.2 }]
+      ? [
+          ...grounds,
+          { left: 2.0, top: 2.7, right: 3.1, bottom: 4.2 },
+          lifeOffice.ground,
+        ]
       : grounds,
     Object.fromEntries(
       entities.flatMap((e) => {
         const size = dongchengFurniture.size(e.id);
-        return size ? [[e.id, size] as const] : [];
+        return size && e.id !== lifeOffice.door ? [[e.id, size] as const] : [];
       }),
     ),
   );
@@ -304,7 +353,10 @@ export function dongchengStreet(base: World, exposeLifeHome = false): World {
     x: positions["back-metro"].x,
     y: 5.35,
   };
-  if (exposeLifeHome) approaches[lifeHome.door] = { ...lifeHome.doorstep };
+  if (exposeLifeHome) {
+    approaches[lifeHome.door] = { ...lifeHome.doorstep };
+    approaches[lifeOffice.door] = { ...lifeOffice.doorstep };
+  }
   return { ...world, navigation: { ...navigation, approaches } };
 }
 
@@ -342,6 +394,11 @@ export function paintDongchengStreet(
   if (world.entities.some(({ id }) => id === lifeHome.door)) {
     patch(2.0, 2.7, 1.1, 1.42, cartoon ? 0xf3e7d6 : 0xc3cfd1);
     patch(2.0, 3.68, 1.1, 0.08, 0xb5a68e);
+  }
+  if (world.entities.some(({ id }) => id === lifeOffice.door)) {
+    const { left, right, top, bottom } = lifeOffice.ground;
+    patch(left, top, right - left, bottom - top, 0xe0e9e6);
+    patch(left, top + 0.22, right - left, 0.07, 0x88a3a0);
   }
   for (const walk of [...sidewalk, ...frontagePaths]) {
     for (let x = walk.left, i = 0; x < walk.right; x += 0.72, i++)
