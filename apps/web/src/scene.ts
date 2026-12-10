@@ -362,6 +362,13 @@ import {
   paintLifeOffice,
 } from "./life-office-layout.ts";
 import { homeSofaRepair } from "../../../packages/core/life-home-sofa-repair.ts";
+import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
+import {
+  lifeCafeInterior,
+  lifeCafeExteriorFurniture,
+  lifeCafeFurniture,
+  paintLifeCafe,
+} from "./life-cafe-interior.ts";
 import { lifeHome, lifeWorldById } from "../../../packages/core/life-worlds.ts";
 import {
   lifeApartmentFurniture,
@@ -473,6 +480,7 @@ type Hooks = {
   lifeAmbientPreview?: boolean;
   lifeMarketFoodPreview?: boolean;
   lifeHomeMealPreview?: boolean;
+  lifeCafePreview?: boolean;
   lifeRestaurantDiningPreview?: boolean;
   isLifeRestaurantCompanionDue?: () => boolean;
   lifeHomeCleaningPreview?: boolean;
@@ -602,6 +610,7 @@ type SceneWithHooks = Phaser.Scene & {
   nearest: () => Entity | undefined;
 };
 const view = (x: number, y: number) => project({ x, y });
+const lifeCafeBaristaArt = "life-cafe-barista-v1";
 const themes: Record<string, [string, number, number]> = {
   airport: ["#a7bfc2", 0xb5c9c5, 0xe6dfbf],
   metro: ["#92acb1", 0x99b2ac, 0xc1c8aa],
@@ -3009,6 +3018,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.lifeDinnerSeatTexture,
           "/art/chibi/life-dinner-sun-seated-v1.webp",
         );
+      if (hooks.lifeCafePreview && !this.textures.exists(lifeCafeBaristaArt))
+        this.load.image(
+          lifeCafeBaristaArt,
+          "/art/chibi/life-cafe-barista-v1.webp",
+        );
       if (polish && sideWalkPilot(search))
         for (const atlas of [
           ...Object.values(chibiSideAtlases),
@@ -3308,6 +3322,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.publishedHours = undefined;
       delete this.game.canvas.dataset.lifeConvenienceDoorHit;
       delete this.game.canvas.dataset.lifeRestaurantDoorHit;
+      delete this.game.canvas.dataset.lifeCafeDoorBadge;
+      delete this.game.canvas.dataset.lifeCafeExitBadge;
+      delete this.game.canvas.dataset.lifeCafeBaristaBadge;
       delete this.game.canvas.dataset.lifeOfficeDoorHit;
       this.airportActors.clear();
       this.airportSpeech = undefined;
@@ -3378,6 +3395,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         hotel,
         hotelRoom,
         apartment,
+        lifeCafeRoom,
         office,
         factory,
         trainRoom,
@@ -3511,33 +3529,35 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       // Each surface covers a clear corridor in the artwork. The old hidden
       // scenery colliders would otherwise block visible floor.
 
-      const interior = factory
-        ? factoryLayout
-        : office
-          ? officeLayout
-          : apartment
-            ? (world: World) => {
-                const base = lifeApartmentLayout(
-                  world,
-                  hooks.lifeHomeCarePreview,
-                  hooks.lifeHomeLaundryPreview,
-                );
-                const slot = hooks.getLifeHomeDecorSlot?.();
-                return (
-                  (slot &&
-                    previewHomePlant(
-                      {
-                        mode: "life",
-                        destination: "china",
-                        world: lifeHome.world,
-                      },
-                      base,
-                      slot,
-                    )?.world) ||
-                  base
-                );
-              }
-            : undefined;
+      const interior = lifeCafeRoom
+        ? lifeCafeInterior
+        : factory
+          ? factoryLayout
+          : office
+            ? officeLayout
+            : apartment
+              ? (world: World) => {
+                  const base = lifeApartmentLayout(
+                    world,
+                    hooks.lifeHomeCarePreview,
+                    hooks.lifeHomeLaundryPreview,
+                  );
+                  const slot = hooks.getLifeHomeDecorSlot?.();
+                  return (
+                    (slot &&
+                      previewHomePlant(
+                        {
+                          mode: "life",
+                          destination: "china",
+                          world: lifeHome.world,
+                        },
+                        base,
+                        slot,
+                      )?.world) ||
+                    base
+                  );
+                }
+              : undefined;
       this.world = interior
         ? interior(map)
         : this.layered
@@ -3566,7 +3586,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                                 : londonTube
                                   ? londonTubePlatform(map)
                                   : hutong
-                                    ? hutongLane(map)
+                                    ? hutongLane(
+                                        map,
+                                        exposeLifeHome && hooks.lifeCafePreview,
+                                      )
                                     : beihai
                                       ? beihaiPark(map)
                                       : courtyard
@@ -3813,6 +3836,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         else if (hotel) paintHotelInterior(this, this.world, cartoonHotel);
         else if (hotelRoom) paintHotelGuestRoom(this, this.world, cartoonGuest);
         else if (apartment) paintLifeApartment(this, this.world);
+        else if (lifeCafeRoom) paintLifeCafe(this, this.world);
         else if (office) paintLifeOffice(this, this.world);
         else if (factory) paintLifeFactory(this, this.world);
         else if (station) {
@@ -3855,7 +3879,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         height: number;
       }[] = [];
       this.actorContact =
-        (restaurant ||
+        (lifeCafeRoom ||
+          restaurant ||
           hotel ||
           hotelRoom ||
           apartment ||
@@ -3901,8 +3926,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             ? stationTrainBoardArt
             : entity,
         );
-        const look =
-          entity.look && this.textures.exists(entity.look)
+        const cafeBarista =
+          lifeCafeRoom &&
+          entity.id === lifeCafe.barista &&
+          this.textures.exists(lifeCafeBaristaArt);
+        const look = cafeBarista
+          ? lifeCafeBaristaArt
+          : entity.look && this.textures.exists(entity.look)
             ? entity.look
             : entity.kind;
         const urban = modernTheme(this.world.theme);
@@ -4016,105 +4046,118 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           Object.hasOwn(marketFreshFixtureLooks, entity.id);
         const built = builtFresh
           ? marketFreshFurniture.image(this, entity.id, p, 0)
-          : builtHome
-            ? homeFurniture.image(this, fixtureId, p, 0)
-            : builtTrain
-              ? stationTrainFurniture.image(this, entity.id, p, 0)
-              : builtGuest
-                ? ((cartoonGuest
-                    ? guestRoomCartoonImage(this, entity.id, p)
-                    : undefined) ??
-                  hotelGuestRoomFurniture.image(this, entity.id, p, 0))
-                : starterStation
-                  ? tutorialStationFurniture.image(this, entity.id, p, 0)
-                  : palace
-                    ? palaceFurniture.image(this, entity.id, p, 0)
-                    : dongcheng
-                      ? dongchengFurniture.image(this, entity.id, p, 0)
-                      : hotel
-                        ? ((cartoonHotel
-                            ? hotelCartoonImage(this, entity.id, p)
-                            : undefined) ??
-                          hotelFurnitureImage(
-                            this,
-                            entity.id,
-                            p,
-                            fixtureHeight,
-                          ))
-                        : restaurant
-                          ? ((premiumRestaurant
-                              ? restaurantPilotProp(
-                                  this,
-                                  entity.id,
-                                  p,
-                                  fixtureHeight,
-                                )
-                              : undefined) ??
-                            diningFurniture.image(
-                              this,
-                              entity.id === lifeRestaurantCompanionSeat.id
-                                ? lifeRestaurantCompanionSeat.artId
-                                : entity.id,
-                              p,
-                              fixtureHeight,
-                            ))
-                          : station
-                            ? stationFurniture.image(this, entity.id, p, 0)
-                            : convenience
-                              ? convenienceFurniture.image(
-                                  this,
-                                  entity.id,
-                                  p,
-                                  fixtureHeight,
-                                )
-                              : airport
-                                ? ((cartoonAirport
-                                    ? airportCartoonImage(this, entity.id, p)
-                                    : undefined) ??
-                                  airportFurniture.image(this, entity.id, p, 0))
-                                : londonCafe
-                                  ? ((cartoonCafe
-                                      ? londonCafeCartoonImage(
-                                          this,
-                                          entity.id,
-                                          p,
-                                        )
-                                      : undefined) ??
-                                    londonCafeFurniture.image(
+          : lifeCafeRoom
+            ? lifeCafeFurniture.image(this, entity.id, p, 0)
+            : hutong && entity.id === lifeCafe.facadeId
+              ? lifeCafeExteriorFurniture.image(this, entity.id, p, 0)
+              : builtHome
+                ? homeFurniture.image(this, fixtureId, p, 0)
+                : builtTrain
+                  ? stationTrainFurniture.image(this, entity.id, p, 0)
+                  : builtGuest
+                    ? ((cartoonGuest
+                        ? guestRoomCartoonImage(this, entity.id, p)
+                        : undefined) ??
+                      hotelGuestRoomFurniture.image(this, entity.id, p, 0))
+                    : starterStation
+                      ? tutorialStationFurniture.image(this, entity.id, p, 0)
+                      : palace
+                        ? palaceFurniture.image(this, entity.id, p, 0)
+                        : dongcheng
+                          ? dongchengFurniture.image(this, entity.id, p, 0)
+                          : hotel
+                            ? ((cartoonHotel
+                                ? hotelCartoonImage(this, entity.id, p)
+                                : undefined) ??
+                              hotelFurnitureImage(
+                                this,
+                                entity.id,
+                                p,
+                                fixtureHeight,
+                              ))
+                            : restaurant
+                              ? ((premiumRestaurant
+                                  ? restaurantPilotProp(
                                       this,
                                       entity.id,
                                       p,
-                                      0,
-                                    ))
-                                  : londonTube
-                                    ? londonTubeFurniture.image(
+                                      fixtureHeight,
+                                    )
+                                  : undefined) ??
+                                diningFurniture.image(
+                                  this,
+                                  entity.id === lifeRestaurantCompanionSeat.id
+                                    ? lifeRestaurantCompanionSeat.artId
+                                    : entity.id,
+                                  p,
+                                  fixtureHeight,
+                                ))
+                              : station
+                                ? stationFurniture.image(this, entity.id, p, 0)
+                                : convenience
+                                  ? convenienceFurniture.image(
+                                      this,
+                                      entity.id,
+                                      p,
+                                      fixtureHeight,
+                                    )
+                                  : airport
+                                    ? ((cartoonAirport
+                                        ? airportCartoonImage(
+                                            this,
+                                            entity.id,
+                                            p,
+                                          )
+                                        : undefined) ??
+                                      airportFurniture.image(
                                         this,
                                         entity.id,
                                         p,
                                         0,
-                                      )
-                                    : hutong
-                                      ? hutongFurniture.image(
+                                      ))
+                                    : londonCafe
+                                      ? ((cartoonCafe
+                                          ? londonCafeCartoonImage(
+                                              this,
+                                              entity.id,
+                                              p,
+                                            )
+                                          : undefined) ??
+                                        londonCafeFurniture.image(
                                           this,
                                           entity.id,
                                           p,
                                           0,
-                                        )
-                                      : beihai
-                                        ? beihaiFurniture.image(
+                                        ))
+                                      : londonTube
+                                        ? londonTubeFurniture.image(
                                             this,
                                             entity.id,
                                             p,
                                             0,
                                           )
-                                        : courtyard
-                                          ? courtyardFurniture.image(
+                                        : hutong
+                                          ? hutongFurniture.image(
                                               this,
                                               entity.id,
                                               p,
                                               0,
                                             )
-                                          : undefined;
+                                          : beihai
+                                            ? beihaiFurniture.image(
+                                                this,
+                                                entity.id,
+                                                p,
+                                                0,
+                                              )
+                                            : courtyard
+                                              ? courtyardFurniture.image(
+                                                  this,
+                                                  entity.id,
+                                                  p,
+                                                  0,
+                                                )
+                                              : undefined;
         const meetingActor =
           entity.id === marketAppointment.npc ? this.marketMeeting : undefined;
         const factoryNpc =
@@ -4133,7 +4176,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           entity.kind === "npc"
         )
           this.foodSunSprites.push(sprite);
-        if (!built)
+        if (cafeBarista)
+          sprite.setOrigin(0.5, 0.985).setScale(87 / sprite.frame.realHeight);
+        else if (!built)
           applyClay(
             sprite,
             cityLook,
@@ -4225,6 +4270,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           else if (palace) palaceFurniture.contact(this, entity.id, p);
           else if (dongcheng) dongchengFurniture.contact(this, entity.id, p);
           else if (restaurant) diningFurniture.contact(this, entity.id, p);
+          else if (lifeCafeRoom) lifeCafeFurniture.contact(this, entity.id, p);
+          else if (hutong && entity.id === lifeCafe.facadeId)
+            lifeCafeExteriorFurniture.contact(this, entity.id, p);
           else if (station) stationFurniture.contact(this, entity.id, p);
           else if (convenience)
             convenienceFurniture.contact(this, entity.id, p);
@@ -4617,6 +4665,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             },
           };
           hitTargets.push(hit);
+          if (hooks.lifeCafePreview) {
+            const badge = `${hit.badge.x},${hit.badge.y}`;
+            if (entity.id === lifeCafe.door)
+              this.game.canvas.dataset.lifeCafeDoorBadge = badge;
+            if (entity.id === lifeCafe.exit)
+              this.game.canvas.dataset.lifeCafeExitBadge = badge;
+            if (entity.id === lifeCafe.barista)
+              this.game.canvas.dataset.lifeCafeBaristaBadge = badge;
+          }
           if (
             hooks.lifeRestaurantDiningPreview &&
             this.pilotEnabled &&
@@ -5653,6 +5710,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   e.id === lifeFactory.exit
                 ? { ...lifeFactory.doorstep }
                 : undefined) ??
+            (hooks.lifeCafePreview &&
+            e.id === lifeCafe.exit &&
+            next.id === lifeCafe.street
+              ? lifeCafe.doorstep
+              : undefined) ??
             (next.id !== stationTrainIds.platform ||
             usesLayeredStation(next.id, window.location.search)
               ? stationTrainArrival(this.world.id, e.id, next)

@@ -688,6 +688,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const host = useRef<HTMLDivElement>(null);
   const previewEpoch = useRef(0);
   const diningStage = useRef<HTMLElement>(null);
+  const cafeRoomPreview =
+    destination === "china" &&
+    new URLSearchParams(window.location.search).get("life-cafe") === "preview";
   const companionPreview =
     destination === "china" &&
     new URLSearchParams(window.location.search).get(
@@ -3017,6 +3020,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         currentGame = createGame(host.current, {
           experience,
           isolatedWalk: true,
+          lifeCafePreview: cafeRoomPreview && !walk.readOnly,
           lifeRestaurantDiningPreview: diningPreview && !walk.readOnly,
           isLifeRestaurantCompanionDue:
             companionPreview && !walk.readOnly ? companionDue : undefined,
@@ -3766,6 +3770,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     homeRepairPreview,
     diningPreview,
     companionPreview,
+    cafeRoomPreview,
   ]);
 
   if (character.state !== "saved")

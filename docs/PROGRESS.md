@@ -596,3 +596,7 @@ Buộc cùng phiên hội thoại, đúng ghế và lời mời, có biên lai t
 ## J05-B02C2: Ngồi ăn cùng Tôn Mỹ và gặp lại ở chợ
 
 Tôn Mỹ có tư thế ngồi riêng khi người chơi vào đúng ghế. Sau khi đã trò chuyện lúc dùng bữa và thanh toán qua ví Life, người chơi có thể chủ động ghi nhớ. Quay về chợ trên cùng hồ sơ thấy lời cảm ơn, không bị tính thêm. [Bằng chứng](phases/j05/SHARED_DINNER_JOURNEY.md). Bữa ăn chung đã kiểm chứng trong bản thử; tiếp theo là quán cà phê.
+
+## J05-B03A: Quán cà phê trong ngõ Hutong
+
+Trong bản thử Life Bắc Kinh, đã qua cửa thật để vào quán, tới Lâm Hiểu, tải lại giữ vị trí rồi đi ra cửa. Tắt cờ khi lưu trong quán thì quay về vị trí an toàn ở Hutong và tiếp tục ghi được vị trí. [Bằng chứng](phases/j05/BEIJING_CAFE_ROOM.md). Chưa gọi đồ hoặc trả tiền trên giao diện.
