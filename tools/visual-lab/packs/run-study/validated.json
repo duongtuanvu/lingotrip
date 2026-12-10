@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "packId": "run-study-sw-d04-v1",
+  "budgetBytes": 52000,
+  "totalTextureBytes": 50442,
+  "totalTexturePixels": 826880,
+  "assets": [
+    {
+      "id": "study-adult-run-sw",
+      "type": "spritesheet",
+      "key": "run-study-sw-d04-v1:study-adult-run-sw",
+      "path": "textures/adult-run-sw.webp",
+      "bytes": 50442,
+      "sha256": "1728b1e918de38d2ebeee90275ad25cd27242e2919c54121bea4a907567ea7f7",
+      "width": 1360,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 10,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original project-created Blender art",
+        "license": "Original project asset, internal preview scope",
+        "source": "D04 dedicated grounded SW run study",
+        "version": "run-study-01"
+      },
+      "animations": [
+        {
+          "key": "run-study-sw-d04-v1:study-adult-run-sw:study",
+          "frames": [
+            {
+              "key": "run-study-sw-d04-v1:study-adult-run-sw",
+              "frame": 0
+            },
+            {
+              "key": "run-study-sw-d04-v1:study-adult-run-sw",
+              "frame": 1
+            },
+            {
+              "key": "run-study-sw-d04-v1:study-adult-run-sw",
+              "frame": 2
+            },
+            {
+              "key": "run-study-sw-d04-v1:study-adult-run-sw",
+              "frame": 3
+            },
+            {
+              "key": "run-study-sw-d04-v1:study-adult-run-sw",
+              "frame": 4
+            },
+            {
+              "key": "run-study-sw-d04-v1:study-adult-run-sw",
+              "frame": 5
+            },
+            {
+              "key": "run-study-sw-d04-v1:study-adult-run-sw",
+              "frame": 6
+            },
+            {
+              "key": "run-study-sw-d04-v1:study-adult-run-sw",
+              "frame": 7
+            },
+            {
+              "key": "run-study-sw-d04-v1:study-adult-run-sw",
+              "frame": 8
+            },
+            {
+              "key": "run-study-sw-d04-v1:study-adult-run-sw",
+              "frame": 9
+            }
+          ],
+          "frameRate": 17,
+          "repeat": 0
+        }
+      ]
+    }
+  ]
+}

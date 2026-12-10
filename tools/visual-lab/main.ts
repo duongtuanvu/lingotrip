@@ -86,6 +86,17 @@ import {
 } from "./apartment-annex-art.ts";
 
 import { drawRestaurantFloor, drawRestaurantShell } from "./restaurant-art.ts";
+import {
+  laneClear,
+  laneEnd,
+  laneLength,
+  laneStart,
+  runHeight,
+  runFloorContact,
+  sampleRun,
+  studyMetersPerSecond,
+  walkStudyStride,
+} from "./run-study.ts";
 import { drawParkFloor, drawParkShell } from "./park-art.ts";
 import { drawMetroFloor, drawMetroShell } from "./metro-art.ts";
 import { platformSprites } from "./metro-room.ts";
@@ -100,6 +111,9 @@ const streetMotionControl = document.querySelector<HTMLElement>(
 const worldHost = document.querySelector<HTMLDivElement>("#world")!;
 const restaurantExperiment =
   new URLSearchParams(location.search).get("restaurant-study") === "1";
+const runExperiment =
+  new URLSearchParams(location.search).get("run-study") === "1";
+type LaneMode = "walk" | "run";
 const parkExperiment =
   new URLSearchParams(location.search).get("park-study") === "1";
 const metroExperiment =
@@ -261,6 +275,10 @@ class LabScene extends Phaser.Scene {
   private sofaElapsed = 0;
   private sofaRestPose = false;
   private sofaButton?: HTMLButtonElement;
+  private runPoseArt?: ReturnType<typeof createPreviewSprite>;
+  private walkPoseArt?: ReturnType<typeof createPreviewSprite>;
+  private laneState?: { mode: LaneMode; phase: "approach" | "move" };
+  private laneControls: HTMLButtonElement[] = [];
   private phonePreview?: ReturnType<typeof mountPhonePreview>;
   private parcelActor?: ReturnType<typeof createPreviewSprite>;
   private parcelBox?: ReturnType<typeof createPreviewSprite>;
@@ -340,6 +358,10 @@ class LabScene extends Phaser.Scene {
     }
     if (roomId === "restaurant") {
       for (const [id, asset] of queuePreviewPack(this, "restaurant"))
+        this.textureAssets.set(id, asset);
+    }
+    if (runExperiment && roomId === "park" && styleId === "premium") {
+      for (const [id, asset] of queuePreviewPack(this, "run-study"))
         this.textureAssets.set(id, asset);
     }
     if (roomId === "park") {
@@ -628,6 +650,54 @@ class LabScene extends Phaser.Scene {
     }
     if (this.textureAssets.has("study-small-kraft-parcel"))
       this.prepareParcel();
+    this.laneState = undefined;
+    this.runPoseArt = undefined;
+    this.walkPoseArt = undefined;
+    this.laneControls = [];
+    delete worldHost.dataset.lanePhase;
+    delete worldHost.dataset.laneMode;
+    delete worldHost.dataset.laneFrame;
+    delete worldHost.dataset.laneResult;
+    if (this.textureAssets.has("study-adult-run-sw") && laneClear(this.world)) {
+      this.runPoseArt = createPreviewSprite(
+        this,
+        this.textureAssets,
+        "study-adult-run-sw",
+        0,
+        0,
+        runHeight,
+      );
+      this.walkPoseArt = createPreviewSprite(
+        this,
+        this.textureAssets,
+        "adult-player-walk-sw",
+        0,
+        0,
+        runHeight,
+      );
+      if (this.runPoseArt && this.walkPoseArt) {
+        this.runPoseArt.sprite.setVisible(false);
+        this.walkPoseArt.sprite.setVisible(false);
+        const guide = this.add.graphics().setDepth(-89);
+        const start = project(laneStart),
+          end = project(laneEnd);
+        guide.lineStyle(2.1, 0xcd9c52, 0.76);
+        for (let i = 0; i < 9; i++) {
+          const at = (v: number) =>
+            new Phaser.Math.Vector2(
+              Phaser.Math.Linear(start.x, end.x, v),
+              Phaser.Math.Linear(start.y, end.y, v),
+            );
+          guide.strokePoints([at(i / 9), at((i + 0.55) / 9)]);
+        }
+        guide.strokeCircle(start.x, start.y, 4.6);
+        guide.strokeCircle(end.x, end.y, 4.6);
+      } else {
+        this.runPoseArt?.sprite.destroy();
+        this.walkPoseArt?.sprite.destroy();
+        this.runPoseArt = this.walkPoseArt = undefined;
+      }
+    }
     this.placeActor();
     this.phonePreview = mountPhonePreview(this, this.textureAssets, worldHost, {
       allowed: () =>
@@ -678,6 +748,10 @@ class LabScene extends Phaser.Scene {
     this.input.on("pointerdown", this.onFloorPointer, this);
     this.scale.on("resize", this.configureCamera, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.laneState = undefined;
+      delete worldHost.dataset.lanePhase;
+      delete worldHost.dataset.laneMode;
+      delete worldHost.dataset.laneFrame;
       this.phonePreview?.dispose();
       this.phonePreview = undefined;
       this.streetStroller?.dispose();
@@ -950,6 +1024,21 @@ class LabScene extends Phaser.Scene {
       this.parcelButton.addEventListener("click", () => this.toggleParcel());
       actions.append(this.parcelButton);
     }
+    if (this.runPoseArt && this.walkPoseArt) {
+      this.laneControls = [
+        ["Đi bộ trên đoạn thử", () => this.beginLane("walk")],
+        ["Chạy trên đoạn thử", () => this.beginLane("run")],
+        ["Dừng ở vị trí hiện tại", () => this.endLane("cancelled")],
+      ].map(([label, action]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label as string;
+        button.addEventListener("click", action as () => void);
+        actions.append(button);
+        return button;
+      });
+      this.laneControls[2].disabled = true;
+    }
     if (this.phonePreview) actions.append(this.phonePreview.button);
     for (const prop of this.props) {
       const button = document.createElement("button");
@@ -962,6 +1051,121 @@ class LabScene extends Phaser.Scene {
       button.addEventListener("click", () => this.routeToProp(prop));
       actions.append(button);
     }
+  }
+
+  private beginLane(mode: LaneMode) {
+    if (
+      !this.runPoseArt ||
+      !this.walkPoseArt ||
+      this.laneState ||
+      !laneClear(this.world)
+    )
+      return;
+    if (mode === "run" && reduceCamera.matches) {
+      message.textContent =
+        "Chế độ giảm chuyển động tắt đoạn chạy thử. Bạn vẫn có thể đi bộ.";
+      return;
+    }
+    const path = route(this.world, position, laneStart);
+    if (distance(path.at(-1) ?? position, laneStart) > 0.001) {
+      message.textContent = "Không tìm được lối tới vạch thử.";
+      return;
+    }
+    interactionDock.close();
+    heldKeys.clear();
+    this.targetProp = undefined;
+    this.waypoints = path;
+    this.laneState = { mode, phase: "approach" };
+    this.laneControls[0].disabled = this.laneControls[1].disabled = true;
+    this.laneControls[2].disabled = false;
+    worldHost.dataset.lanePhase = "approach";
+    worldHost.dataset.laneMode = mode;
+    delete worldHost.dataset.laneFrame;
+    delete worldHost.dataset.laneResult;
+  }
+
+  private endLane(result: "finished" | "cancelled") {
+    if (!this.laneState) return;
+    this.laneState = undefined;
+    this.shadow.setAlpha(1);
+    this.waypoints = [];
+    heldKeys.clear();
+    this.runPoseArt?.sprite.setVisible(false);
+    this.walkPoseArt?.sprite.setVisible(false);
+    this.walkingSprite?.sprite.setVisible(false);
+    for (const entry of this.directedWalk.values())
+      entry.sprite.setVisible(false);
+    this.actorSprite?.sprite.setVisible(true);
+    this.placeActor();
+    this.laneControls[0].disabled = this.laneControls[1].disabled = false;
+    this.laneControls[2].disabled = true;
+    delete worldHost.dataset.lanePhase;
+    delete worldHost.dataset.laneMode;
+    delete worldHost.dataset.laneFrame;
+    worldHost.dataset.laneResult = result;
+    message.textContent =
+      result === "finished"
+        ? "Bạn đã tới cuối đoạn thử. Bạn có thể đi tiếp."
+        : "Bạn đã dừng ở vị trí hiện tại.";
+  }
+
+  private advanceLane(delta: number) {
+    const state = this.laneState;
+    if (!state) return false;
+    if (heldKeys.size || (state.mode === "run" && reduceCamera.matches)) {
+      this.endLane("cancelled");
+      return true;
+    }
+    if (state.phase !== "move") return false;
+    const remaining = laneEnd.y - position.y;
+    const metres = Math.min(
+      remaining,
+      (Math.min(65, delta) / 1000) * studyMetersPerSecond[state.mode],
+    );
+    if (remaining < 0.0005) {
+      this.endLane("finished");
+      return true;
+    }
+    const got = move(this.world, position, { x: 0, y: metres });
+    if (Math.abs(got.y - position.y - metres) > 0.0001) {
+      this.endLane("cancelled");
+      return true;
+    }
+    position = got;
+    this.placeActor();
+    const travel = Math.min(laneLength, position.y - laneStart.y);
+    const running = state.mode === "run";
+    const sample = running
+      ? sampleRun(travel)
+      : {
+          index: Math.floor(((travel % walkStudyStride) / walkStudyStride) * 6),
+          visualBacktrack: 0,
+          airborne: false,
+        };
+    const poseArt = running ? this.runPoseArt! : this.walkPoseArt!;
+    const at = project({
+      x: position.x,
+      y: position.y - sample.visualBacktrack,
+    });
+    this.actorSprite?.sprite.setVisible(false);
+    this.walkingSprite?.sprite.setVisible(false);
+    for (const entry of this.directedWalk.values())
+      entry.sprite.setVisible(false);
+    poseArt.sprite
+      .setVisible(true)
+      .setPosition(at.x, at.y)
+      .setDepth(at.y + 0.018);
+    poseArt.sprite.setFrame(sample.index);
+    const contact = running ? runFloorContact(sample.index) : { x: 0, y: 0 };
+    const floor = project({
+      x: position.x + contact.x,
+      y: position.y - sample.visualBacktrack + contact.y,
+    });
+    this.shadow
+      .setPosition(floor.x, floor.y)
+      .setAlpha(sample.airborne ? 0.64 : 1);
+    worldHost.dataset.laneFrame = String(sample.index);
+    return true;
   }
 
   private parcelWorld(onFloor: boolean) {
@@ -1277,6 +1481,10 @@ class LabScene extends Phaser.Scene {
   }
 
   private routeToProp(prop: Prop) {
+    if (this.laneState) {
+      this.endLane("cancelled");
+      return;
+    }
     if (this.phonePreview?.active()) return;
     if (this.doorOpening || this.sofaActive || this.parcelPhase) return;
     interactionDock.close();
@@ -1291,6 +1499,10 @@ class LabScene extends Phaser.Scene {
   }
 
   private onFloorPointer(pointer: Phaser.Input.Pointer) {
+    if (this.laneState) {
+      this.endLane("cancelled");
+      return;
+    }
     if (this.phonePreview?.active()) return;
     if (this.doorOpening || this.sofaActive || this.parcelPhase) return;
     const target = unproject(
@@ -1364,6 +1576,7 @@ class LabScene extends Phaser.Scene {
       !reduceCamera.matches && streetMotion.value === "on" && !document.hidden,
     );
     if (followControl.value === "on") this.updateCamera(delta);
+    if (this.advanceLane(delta)) return;
     if (this.phonePreview?.active()) {
       heldKeys.clear();
       this.phonePreview.update(delta);
@@ -1392,11 +1605,22 @@ class LabScene extends Phaser.Scene {
       this.waypoints = [];
       this.targetProp = undefined;
     } else {
-      while (this.waypoints[0] && distance(position, this.waypoints[0]) < 0.025)
+      while (
+        this.waypoints[0] &&
+        distance(position, this.waypoints[0]) < (this.laneState ? 0.001 : 0.025)
+      )
         this.waypoints.shift();
       if (this.waypoints[0]) {
         dx = this.waypoints[0].x - position.x;
         dy = this.waypoints[0].y - position.y;
+      } else if (this.laneState?.phase === "approach") {
+        if (distance(position, laneStart) > 0.001) this.endLane("cancelled");
+        else {
+          this.laneState.phase = "move";
+          worldHost.dataset.lanePhase = "move";
+          this.advanceLane(delta);
+        }
+        return;
       } else if (this.parcelPhase === "approach") {
         if (
           distance(position, parcelStudyOrigin) < 0.025 &&
