@@ -23,3 +23,7 @@ Bản thường giữ nút mua ngay. Các bài cân lại 500 g và đơn đóng
 - Chromium desktop và mobile giả lập 375 px: di chuyển trong lối chợ bằng chuột/chạm, cân, đóng gói, thanh toán một lần, mở lại phiếu và hủy. Kịch bản mua ngay cũ được kiểm tra riêng.
 - Trong ca mua hai quả: cân 420 g; ví 300 → 296 CNY, tồn quầy 8 → 6 quả, hành lý nhận 2 quả. Một bút toán -4 CNY.
 - Worker không chạy trong lượt này; phần hội thoại dùng nội dung đóng gói sẵn. Chưa thử WebKit hay điện thoại thật. Không kết luận CI hoặc nghiệm thu phát hành từ các lượt kiểm tra local.
+
+## Hồi quy bổ sung trên cùng bản build
+
+Bốn ca bổ sung đạt: mua trực tiếp trên Cartoon khi tắt cờ thao tác và khôi phục đơn qua Service Worker trong chế độ ngoại tuyến, mỗi kịch bản trên Chromium desktop và 375 px. Đơn ngoại tuyến hoàn tất cân, đóng gói và trả tiền; sau lần tải lại ngoại tuyến thứ hai, còn đúng một khoản ghi nợ và một phiếu. Lần desktop hoàn tất sau khi chuyển Chromium sang bộ nhớ chia sẻ; các lượt desktop trước đó có tiến trình trình duyệt bị lỗi hoặc canvas bị mất. Đây là kiểm thử môi trường giả lập, không phải Safari hoặc PWA trên điện thoại thật.
