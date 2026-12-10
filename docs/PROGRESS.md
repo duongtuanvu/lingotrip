@@ -1,21 +1,44 @@
 # Tiến độ chính thức · ACTIVE
 
-| Phase | Trạng thái | Bằng chứng / còn lại |
-|---|---|---|
-| 00 | MERGED | PR #202, a517dc7; master plan, điểm nối và bốn gate. |
-| A | Audited checkpoint | #201 / c5f1510; xem [audit chuyển hướng](BASELINE_AUDIT.md). Không có PR mở lúc kiểm tra. |
-| B engineering | Verification executed | [Hồ sơ RC c5f1510](../tools/visual-lab/review/verified/ENGINEERING_BASELINE.md): Worker Chromium 145 PASS/3 skip. Client tách lượt, giữ nguyên lỗi gốc và ghi chạy lại; không tuyên bố một lượt xanh trọn bộ. |
-| B production | UNVERIFIED / BLOCKING_RELEASE | [Checklist máy thật](phases/ux09/PHYSICAL_DEVICE_ACCEPTANCE.md), chưa nghiệm thu. |
-| C | SKIPPED | Chủ dự án yêu cầu bỏ vì MiniMax cần quyền/key. Không tích hợp, không gọi API và không có chi phí. |
-| D | IN_PROGRESS | D00 Art Bible; D01 có [bộ concept A/B/C](art/evidence/d01-lobby/matched-style-comparison.jpg) cùng bố cục. D02/D03/D04 đang làm; D05/D06 đang tích hợp và kiểm chứng ([spec](art/GAME_FIRST_UX.md)), chưa phê duyệt; ảnh concept không thay bằng chứng gameplay. |
-| E1 | Gate 1 approved (B) | [Hồ sơ đúng bản #242](../tools/visual-lab/review/gate/GATE_1_REVIEW.md): 6 luồng A/B/C, hai video thật, số đo loopback. Đã duyệt B cho E2 riêng. |
-| E2 | Gate 2 APPROVED (nhà hàng v7) | [Hồ sơ duyệt](phases/e2/CARTOON_REVIEW.md#v7--kết-quả-duyệt); bản thử riêng đã xác minh. Code v7 chưa vào main. |
-| E3 | PR_OPEN (16 map) | [Bảng PR và kiểm thử](phases/e3/STATUS.md), giữ bản cũ, chưa merge hoặc phát hành. |
-| F–L | Future | Chỉ chuẩn bị thiết kế Life Simulation trước các gates đồ họa. |
+| Phase         | Trạng thái                    | Bằng chứng / còn lại                                                                                                                                                                                                                                                               |
+| ------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 00            | MERGED                        | PR #202, a517dc7; master plan, điểm nối và bốn gate.                                                                                                                                                                                                                               |
+| A             | Audited checkpoint            | #201 / c5f1510; xem [audit chuyển hướng](BASELINE_AUDIT.md). Không có PR mở lúc kiểm tra.                                                                                                                                                                                          |
+| B engineering | Verification executed         | [Hồ sơ RC c5f1510](../tools/visual-lab/review/verified/ENGINEERING_BASELINE.md): Worker Chromium 145 PASS/3 skip. Client tách lượt, giữ nguyên lỗi gốc và ghi chạy lại; không tuyên bố một lượt xanh trọn bộ.                                                                      |
+| B production  | UNVERIFIED / BLOCKING_RELEASE | [Checklist máy thật](phases/ux09/PHYSICAL_DEVICE_ACCEPTANCE.md), chưa nghiệm thu.                                                                                                                                                                                                  |
+| C             | SKIPPED                       | Chủ dự án yêu cầu bỏ vì MiniMax cần quyền/key. Không tích hợp, không gọi API và không có chi phí.                                                                                                                                                                                  |
+| D             | IN_PROGRESS                   | D00 Art Bible; D01 có [bộ concept A/B/C](art/evidence/d01-lobby/matched-style-comparison.jpg) cùng bố cục. D02/D03/D04 đang làm; D05/D06 đang tích hợp và kiểm chứng ([spec](art/GAME_FIRST_UX.md)), chưa phê duyệt; ảnh concept không thay bằng chứng gameplay.                   |
+| E1            | Gate 1 approved (B)           | [Hồ sơ đúng bản #242](../tools/visual-lab/review/gate/GATE_1_REVIEW.md): 6 luồng A/B/C, hai video thật, số đo loopback. Đã duyệt B cho E2 riêng.                                                                                                                                   |
+| E2            | Gate 2 APPROVED (nhà hàng v7) | [Hồ sơ duyệt](phases/e2/CARTOON_REVIEW.md#v7--kết-quả-duyệt); nghiệm thu bản thử riêng, không đồng nghĩa toàn bộ bản thử v7 hoặc production đã phát hành.                                                                                                                          |
+| E3            | MERGED · v4 (16 map)          | [PR #266](https://github.com/duongtuanvu/lingotrip/pull/266), `41f1e8a`; giữ Classic và cờ luyện tập riêng. [Hồ sơ v4](ux/PHYSICAL-MAP-PASS-TEST.md) ghi 56 ca Chromium trước merge; 6 ca chợ theo phạm vi bên dưới đã đạt trên build sau merge. Không phải nghiệm thu production. |
+| F01           | PR_OPEN · chưa merge          | [PR #265](https://github.com/duongtuanvu/lingotrip/pull/265); hồ sơ nhân vật Life lưu riêng trên thiết bị. Chưa có luồng Life trong main, không thay save du lịch.                                                                                                                 |
+| F02–L         | Future                        | Chưa xác nhận merge các batch này; kết quả F01 không chứng minh có Life Simulation hoặc production.                                                                                                                                                                                |
+
+## Các batch E3 sau v4
+
+| Batch                | Merge vào main                                                        | Kiểm thử local                                                                                                          |
+| -------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Đơn táo và hồi quy   | [#267](https://github.com/duongtuanvu/lingotrip/pull/267) · `afc35ff` | Build/TS; 18 Node; 6 ca Chromium và 4 ca bổ sung desktop/375 px (mua nhanh, Service Worker offline).                    |
+| Vé tàu Đông Trực Môn | [#270](https://github.com/duongtuanvu/lingotrip/pull/270) · `cc8e478` | Sau khi đưa chợ vào main: build/TS; 6 Node và 8 Chromium desktop/375 px (ga + chợ), đều đạt.                            |
+| Nhận phòng khách sạn | [#269](https://github.com/duongtuanvu/lingotrip/pull/269) · `c422bc1` | Trên PR: 6/6 ca hồi quy E3/UX06 khi chạy tuần tự. Trên bản ghép cuối: build/TS, 8 Node, 10 Chromium desktop/375 px đạt. |
+
+Kiểm thử trình duyệt trên môi trường giả lập với dữ liệu local; không thay hoặc xác nhận GitHub CI, không kiểm thử điện thoại thật. Không deploy thủ công. Bản web đã được xác minh nạp gói đơn táo sau #267, không tự suy diễn bản web đã cập nhật các PR tiếp theo.
+
+## Xác minh sau merge v4
+
+Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (mỗi luồng một ca desktop và một ca 375 px giả lập).
+
+1. Mua hàng thật: ghi đúng tiền, tồn kho và nhiệm vụ; túi đồ đọc lại đúng sau tải lại.
+2. Bài cân đã sửa: nhận đúng 500 g, không trừ tiền.
+3. Giao gói hàng: kiểm hai nhãn trước khi giao, không ghi giao dịch mua.
+
+Đây là các luồng chợ trên mã đã merge, không phải bộ hồi quy chạy lại trên 16 bản đồ, không phải đơn táo batch mới và không xác nhận GitHub Actions, deploy hay thiết bị thật.
 
 [Xem hồ sơ UX](ux/PROGRESS.md) · [RPG](rpg/PROGRESS.md) · [Language](language/PROGRESS.md) · [Tiến độ trước chuyển hướng](../PROGRESS.md).
 
 > Các mục dưới đây là nhật ký của những lần kiểm tra trước. Dùng bảng trên và [NEXT_ACTION.md](NEXT_ACTION.md) để xác định trạng thái hiện tại.
+
+- Mốc E2 nhà hàng v7 trước khi áp dụng v4: bản thử riêng `5165739ec01c40da9b4a2b299aa0d96d510dee01`, ghi nhận trên nhánh `docs/e2-v7-acceptance-e3-readiness` từ main `071950ff4b7ce40cf44bd2c23e22b28aa78704a2` (#247). Build/typecheck, 22 Node và Chromium desktop/375 px đã đạt trong phạm vi bản thử. Không dùng mốc này để xác nhận trạng thái main hiện tại.
 
 - D03 apartment authoring: [Phaser local evidence](../tools/visual-lab/TEST_EVIDENCE.md), 7 asset-pack tests and 2 Chromium desktop/375px; isolated from normal game. No actual phone or E1 acceptance.
 

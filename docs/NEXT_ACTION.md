@@ -1,8 +1,9 @@
 # Next Action · ACTIVE
 
-- **Phase / batch:** E3 có 16 PR theo map; xem [trạng thái từng map](phases/e3/STATUS.md). E2 nhà hàng v7 đã nghiệm thu.
-- **Branch ghi nhận:** `docs/e2-v7-acceptance-e3-readiness`, từ main `071950ff4b7ce40cf44bd2c23e22b28aa78704a2` (#247). Bản thử v7 vẫn tách riêng; code v7 chưa vào main.
-- **Last verified checkpoint:** Preview v7 `5165739ec01c40da9b4a2b299aa0d96d510dee01`; build/typecheck, 22 Node và Chromium desktop/375 px đạt trong phạm vi bản thử.
-- **Next eligible action:** Hoàn tất kiểm tra bản ghép riêng, xử lý merge theo từng map chỉ sau khi xác minh không tự phát hành. Không mở Life Simulation hoặc production tự động.
-- **Approval:** Gate 1 duyệt B cho riêng E2; Gate 2 duyệt nhà hàng v7; Gate 3 duyệt áp dụng từng map và giữ bản cũ; **Production PENDING**.
-- **Blockers:** Phase C đã bỏ. Thiết bị thật, VoiceOver và GPU/FPS trên thiết bị thật chưa xác minh; chặn phát hành, không chặn chuẩn bị kỹ thuật. Xem [BLOCKERS](BLOCKERS.md).
+- **Phase / batch:** E3 v4 cho 16 bản đồ đã merge vào main qua [PR #266](https://github.com/duongtuanvu/lingotrip/pull/266). Bản Cartoon giữ tùy chọn Classic; thao tác luyện tập v4 vẫn cần `?visual-style=cartoon&map-actions=preview`.
+- **Branch / last verified checkpoint:** main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6` sau merge #266. Postmerge Chromium **6/6** trên desktop và viewport 375 px giả lập: (1) mua hàng thật ghi đúng tiền, tồn kho, nhiệm vụ và túi đồ sau tải lại; (2) bài cân 500 g sau khi sửa đáp án không trừ tiền; (3) kiểm hai nhãn gói hàng trước khi giao không tạo giao dịch. Ba luồng này không phải một lượt hồi quy toàn sản phẩm.
+- **E3 đã merge:** đơn táo #267 (`afc35ff`), vé mẫu Đông Trực Môn #270 (`cc8e478`) và nhận phòng #269 (`c422bc1`), có kiểm thử cục bộ theo từng bước ghép. Xem [checklist](ROADMAP.md#phase-e3-checklist-batch) và [kết quả](PROGRESS.md#các-batch-e3-sau-v4).
+- **Next eligible action:** Xác minh gói web sau khi merge; giữ các luồng mới sau cờ preview. Hoàn tất xác minh F01 trên main mới nhất trước khi xét merge, không mở runtime Phase G. Khi batch hoàn tất, cập nhật checklist, Progress và file này cùng PR hoặc trong PR tài liệu nối tiếp.
+- **Phase F:** [PR #265 / F01](https://github.com/duongtuanvu/lingotrip/pull/265) vẫn mở, chưa merge. Đây là hồ sơ nhân vật Life lưu riêng trên thiết bị, không phải runtime Life Simulation. Chưa xác nhận merge F02 hoặc G–L.
+- **Approval:** Gate 1 duyệt B cho E2; Gate 2 duyệt nhà hàng v7 trong bản thử riêng; Gate 3 cho phép áp dụng theo bản v4 đã duyệt. **Production PENDING.** Merge code không phải nghiệm thu production.
+- **Blockers:** Phase C đã bỏ. Máy thật (bao gồm Safari/iPhone, Android, PWA và offline), VoiceOver, GPU/FPS và hiệu năng duy trì trên thiết bị thật chưa xác minh; chặn phát hành, không chặn công việc kỹ thuật độc lập. GitHub Actions gặp giới hạn thanh toán, không ghi CI PASS hoặc bỏ qua branch protection. Xem [BLOCKERS](BLOCKERS.md).
