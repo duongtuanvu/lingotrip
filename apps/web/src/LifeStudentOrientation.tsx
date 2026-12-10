@@ -16,11 +16,15 @@ export function LifeStudentOrientation({
   context,
   storage,
   close,
+  onProgressChanged,
+  onClassroom,
 }: {
   at: StudentOrientationAction["entity"];
   context: StudentOrientationContext;
   storage: Pick<Storage, "getItem" | "setItem">;
   close: () => void;
+  onProgressChanged: () => void;
+  onClassroom: () => void;
 }) {
   const [view, setView] = useState(() =>
     readStudentOrientation(context, storage),
@@ -51,6 +55,7 @@ export function LifeStudentOrientation({
             navigator.locks,
           )
         : { state: "unavailable" };
+      if (result.state === "ready") onProgressChanged();
       setView(readStudentOrientation(context, storage));
       setFeedback(
         result.state === "incorrect"
@@ -156,7 +161,16 @@ export function LifeStudentOrientation({
           </p>
         );
       case "completed":
-        return <p>Bạn đã điểm danh và nhận một bộ tài liệu tân sinh viên.</p>;
+        return (
+          <>
+            <p>Bạn đã điểm danh và nhận một bộ tài liệu tân sinh viên.</p>
+            {at === targets.guide && (
+              <button type="button" onClick={onClassroom}>
+                Xem thông báo đổi phòng học
+              </button>
+            )}
+          </>
+        );
     }
   }
 

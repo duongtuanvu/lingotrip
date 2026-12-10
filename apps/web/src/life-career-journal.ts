@@ -45,6 +45,7 @@ import {
 } from "./life-logistics-exception.ts";
 import { restaurantWorkKey } from "./life-restaurant-work-storage.ts";
 import { retailKey, retailSubstituteKey } from "./life-retail-storage.ts";
+import { readStudentClassroom } from "./life-student-classroom-storage.ts";
 import { readStudentOrientation } from "./life-student-orientation-storage.ts";
 import { loadLifeWallet } from "./life-wallet-storage.ts";
 
@@ -231,11 +232,35 @@ export function readLifeCareerJournal(
       const view = readStudentOrientation(scope, storage);
       if (view.state !== "ready") return unavailable;
       const active = readLifeSchedule(role, clock).dayStatus === "active";
-      if (view.stage === "completed")
-        return note(
-          "completed",
-          "Bạn đã nhận tài liệu và xác nhận đúng giờ điểm danh.",
+      if (view.stage === "completed") {
+        const classroom = readStudentClassroom(
+          { ...scope, mode: "life" },
+          storage,
         );
+        const title = "Thông báo đổi phòng học";
+        if (classroom.state !== "ready") return { title, state: "unavailable" };
+        if (classroom.stage === "available")
+          return note(
+            "completed",
+            "Bạn đã nhận tài liệu và xác nhận đúng giờ điểm danh.",
+            "Gặp lại chị Lan để nhận thông báo đổi phòng học.",
+          );
+        if (classroom.stage === "completed")
+          return {
+            title,
+            state: "completed",
+            detail: "Bạn đã báo đúng nhóm và phòng học mới cho chị Lan.",
+          };
+        return {
+          title,
+          state: "in-progress",
+          detail: "Bạn đã nhận thông báo đổi phòng học.",
+          next:
+            classroom.stage === "location-selected"
+              ? "Gặp lại chị Lan và báo đúng nhóm, phòng học mới."
+              : "Đến Biển tập trung và điểm danh để kiểm tra nhóm và phòng học.",
+        };
+      }
       if (view.stage === "start")
         return note(
           active ? "available" : "not-started",
