@@ -287,6 +287,26 @@ cartoonObjects.pavilion = {
     slab(0.12, 1.84, 3.88, 0.025, 55, 2, brass),
   ],
 };
+cartoonObjects["day-calendar"] = {
+  ...decor["day-calendar"],
+  parts: [
+    ...softMaterials(decor["day-calendar"]).parts.slice(0, 4),
+    slab(0.068, 0.241, 0.744, 0.034, 27.2, 13.5, sunGlaze),
+    slab(0.074, 0.278, 0.732, 0.019, 37.1, 3.2, terracotta),
+    ...[0.23, 0.62].map((x) => slab(x, 0.279, 0.043, 0.025, 39, 3.1, frame)),
+    ...Array.from({ length: 21 }, (_, i) =>
+      slab(
+        0.142 + (i % 7) * 0.086,
+        0.283,
+        0.055,
+        0.013,
+        28.6 + Math.floor(i / 7) * 2.75,
+        1.7,
+        i === 10 ? terracotta : i % 7 === 6 ? brass : frame,
+      ),
+    ),
+  ],
+};
 const front = cartoonObjects["station-door"];
 front.parts.push(
   ...[0.14, 0.94].map((x) => slab(x, 0.303, 0.62, 0.014, 18, 2.4, mint)),

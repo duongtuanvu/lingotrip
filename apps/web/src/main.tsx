@@ -1,4 +1,21 @@
 import { LifeCharacterCreator } from "./LifeCharacterCreator.tsx";
+import { StationTicketPractice } from "./StationTicketPractice.tsx";
+import {
+  stationTicketGate,
+  stationTicketMachine,
+  stationTicketPreview,
+  type StationTicketState,
+} from "./station-ticket.ts";
+import { londonCafeInterior } from "./london-cafe-interior.ts";
+import { londonTubePlatform } from "./london-tube-platform.ts";
+import { tutorialStation } from "./tutorial-station.ts";
+import {
+  physicalSeatPreview,
+  physicalSeatTarget,
+  physicalSeatTexture,
+} from "./physical-seat.ts";
+import { MapActionPreview } from "./MapActionPreview.tsx";
+import { previewActionAt } from "./map-actions.ts";
 import { restaurantMealOverlay } from "./restaurant-meal-overlay.ts";
 import { RestaurantMealDock } from "./RestaurantMealDock.tsx";
 import { RestaurantGreetingDock } from "./RestaurantGreetingDock.tsx";
@@ -25,6 +42,12 @@ import {
   restaurantZoomSteps,
 } from "./restaurant-pilot-controls.ts";
 import { marketBagOwnership } from "./market-bag-ownership.ts";
+import {
+  canPlayMarketOrder,
+  marketOrderGrams,
+  marketOrderPacking,
+  marketOrderScale,
+} from "./market-order.ts";
 import { marketAppleOffer, marketAppleStock } from "./market-shop.ts";
 import { createMarketQuest } from "./market-quest.ts";
 import { createJourneySignals } from "./journey-signals.ts";
@@ -97,6 +120,12 @@ import { getChibi } from "./chibi-art.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { isBeijingWorld, worldById } from "../../../packages/core/content.ts";
+import {
+  advanceHotelCheckIn,
+  hotelCheckInPreview,
+  hotelCheckInTargets,
+  type HotelCheckIn,
+} from "./hotel-check-in-preview.ts";
 import { HotelElevatorPanel } from "./HotelElevatorPanel.tsx";
 import { hotelGuestRoomPortal, hotelPreview } from "./hotel-interior.ts";
 import { usesLayeredStation } from "./station-platform.ts";
@@ -303,6 +332,8 @@ function App({
     [nearbyEntity, setNearbyEntity] = useState<Entity | undefined>(undefined),
     [notice, setNotice] = useState(""),
     [storageOk, setStorageOk] = useState(true);
+  const [stationTicketState, setStationTicketState] =
+    useState<StationTicketState>("idle");
   const [quests, setQuests] = useState(loadQuests);
   const [questStorage, setQuestStorage] = useState(true);
   const questRef = useRef(quests);
@@ -333,6 +364,21 @@ function App({
   const shop = useRef<ReturnType<typeof openAdventureInventory>>(undefined);
   const [shopQuantity, setShopQuantity] = useState(1);
   const [shopFeedback, setShopFeedback] = useState("");
+  const [, refreshAppleOrder] = useState(0);
+  const [appleFeedback, setAppleFeedback] = useState("");
+  function appleAction(
+    action: () => boolean | undefined,
+    success: string,
+    failure = "Không thể lưu đơn táo. Bạn hãy tải lại trang rồi thử lại.",
+  ) {
+    if (action()) {
+      setAppleFeedback(success);
+      refreshAppleOrder((value) => value + 1);
+      game.current?.showPackedApples(
+        shop.current?.appleOrder()?.phase === "pay",
+      );
+    } else setAppleFeedback(failure);
+  }
   const [correctingOrder, setCorrectingOrder] = useState(false);
   const [clueFeedback, setClueFeedback] = useState("");
   const [bagMark, setBagMark] = useState<"ask" | "inspect" | "return">();
@@ -409,6 +455,9 @@ function App({
     running: false,
   });
   const [pilotSeat, setPilotSeat] = useState<PilotSeatId>();
+  const [physicalSeat, setPhysicalSeat] = useState<Entity>();
+  const [practiceLamp, setPracticeLamp] = useState(false);
+  const [hotelCheckIn, setHotelCheckIn] = useState<HotelCheckIn>("awaiting");
   const [pilotMeal, setPilotMeal] = useState<RestaurantMeal>();
   const pilotMealRef = useRef<RestaurantMeal>(undefined);
   const [mealStorageFailed, setMealStorageFailed] = useState(false);
@@ -623,6 +672,8 @@ function App({
             }, world),
           get: () => current.current,
           paused: () => paused.current,
+          stationTicket: setStationTicketState,
+          stationTicketBlocked: setNotice,
           pilotControls: setPilotControls,
           pilotGreeting: openPilotGreeting,
           pilotMealAnchor: (width, height, x, y, zoom) => {
@@ -660,6 +711,8 @@ function App({
             );
             world.dataset.mealAnchor = "ready";
           },
+          physicalSeat: setPhysicalSeat,
+          practiceLamp: setPracticeLamp,
           pilotSeat: (seat) => {
             if (!seat && stage.current) {
               delete stage.current.dataset.mealAnchor;
@@ -680,6 +733,9 @@ function App({
             if (position && usesMarketFloor(p.world, window.location.search))
               paintMarketHudPoint(position);
             resumeDelivery(p.world);
+            game.current?.showPackedApples(
+              adventureInventory?.appleOrder()?.phase === "pay",
+            );
             setReady(true);
           },
           move: (position, persist = true) => {
@@ -712,6 +768,15 @@ function App({
             );
           },
           open: (entity) => {
+            setAppleFeedback("");
+            if (
+              canPlayMarketOrder(current.current.world, window.location.search)
+            ) {
+              const order = adventureInventory?.appleOrder();
+              if (entity.id === marketOrderScale && order?.phase === "weigh")
+                game.current?.showOrderScale(order.quantity);
+              else game.current?.showOrderScale(0);
+            }
             setClueFeedback("");
             setBagFeedback("");
             setGuideFeedback("");
@@ -815,6 +880,26 @@ function App({
   }, [notice]);
   const w = worldById.get(profile.world)!;
   const layoutQuery = window.location.search;
+  const worldObjects = useMemo(() => {
+    const authored = w.entities;
+    if (!physicalSeatPreview(layoutQuery)) return authored;
+    const extra =
+      w.id === "london-cafe"
+        ? londonCafeInterior(w).entities
+        : w.id === "london-tube"
+          ? londonTubePlatform(w).entities
+          : w.id === "station"
+            ? tutorialStation(w).entities
+            : [];
+    return authored.concat(
+      extra.filter(
+        (e) =>
+          physicalSeatTarget(w.id, e.id, layoutQuery) &&
+          !authored.some((base) => base.id === e.id),
+      ),
+    );
+  }, [w, layoutQuery]);
+
   useEffect(() => {
     const phase = pilotMeal?.phase;
     const plate = !pilotSeat
@@ -839,6 +924,11 @@ function App({
       selectLondonTutorialMiniMapWorld(w, layoutQuery),
     [w, layoutQuery],
   );
+  const applePreview =
+    beijing && canPlayMarketOrder(w.id, window.location.search);
+  const appleOrder = applePreview ? shop.current?.appleOrder() : undefined;
+  const orderOnScale =
+    appleOrder?.phase === "weigh" && dialog?.id === marketOrderScale;
   const orderLabel = dialog && marketQuest.current?.orderAt(w.id, dialog.id);
   const marketEventQuestion = dialog && game.current?.marketQuestion(dialog.id);
   const marketEventStatus =
@@ -869,6 +959,16 @@ function App({
   function creditQuest() {
     if (!dialog || !conversation) return;
     signals.current?.completeConversation(dialog.id, conversation.id);
+    if (
+      w.id === hotelCheckInTargets.world &&
+      dialog.id === hotelCheckInTargets.reception &&
+      conversation.id === hotelCheckInTargets.conversation &&
+      hotelCheckInPreview(window.location.search)
+    )
+      setHotelCheckIn((state) =>
+        advanceHotelCheckIn(state, "reservation-confirmed"),
+      );
+
     if (conversation.id === orderCorrectionConversation.id)
       return marketQuest.current?.view(w.id).postcard
         ? "Bạn đã sửa đơn gọi nhầm và nhận một bưu thiếp khu phố."
@@ -1007,11 +1107,48 @@ function App({
           : dialogTab;
   const spatialMarket = usesMarketFloor(w.id, window.location.search);
   const offlineLearning = learning.state === "unavailable" && !navigator.onLine;
+  const canPracticeHotelCheckIn =
+    w.id === hotelCheckInTargets.world &&
+    hotelCheckInPreview(layoutQuery) &&
+    hotelPreview(layoutQuery);
+  const showDemoKeyGuide =
+    canPracticeHotelCheckIn &&
+    dialog?.id === hotelCheckInTargets.reception &&
+    hotelCheckIn === "ready";
+  const showDemoKeyStand =
+    canPracticeHotelCheckIn &&
+    dialog?.id === hotelCheckInTargets.keyStand &&
+    hotelCheckIn !== "awaiting";
+  function routeToHotelPracticeTarget(id: string) {
+    if (
+      current.current.world !== hotelCheckInTargets.world ||
+      !canPracticeHotelCheckIn
+    )
+      return;
+    const target = w.entities.find((entity) => entity.id === id);
+    if (target) interact(target);
+  }
   const showHotelFloorSelector =
     w.id === "hotel" &&
     dialog?.id === "floor-directory" &&
     dialog.kind === "object" &&
     hotelPreview(window.location.search);
+  const mapAction =
+    dialog?.kind === "object"
+      ? previewActionAt(w.id, dialog.id, window.location.search)
+      : undefined;
+  const stationTicketAction =
+    dialog?.kind === "object" &&
+    stationTicketPreview(w.id, window.location.search) &&
+    (dialog.id === stationTicketMachine || dialog.id === stationTicketGate);
+  const seatAction =
+    dialog?.kind === "object" && physicalSeatTexture(profile.avatar)
+      ? physicalSeatTarget(w.id, dialog.id, window.location.search)
+      : undefined;
+  const lampAction =
+    w.id === "hotel-guest-room" &&
+    dialog?.id === "guest-room-lamp" &&
+    physicalSeatPreview(layoutQuery);
   const pointLearningMessage =
     learning.state === "loading"
       ? "Đang kiểm tra học liệu…"
@@ -1022,9 +1159,14 @@ function App({
             : routeHint
               ? undefined
               : "Bạn đang ngoại tuyến. Hãy kết nối mạng để kiểm tra học liệu tại điểm này."
-          : showHotelFloorSelector
+          : showHotelFloorSelector ||
+              showDemoKeyStand ||
+              mapAction ||
+              seatAction ||
+              stationTicketAction
             ? undefined
             : "Điểm này hiện chỉ để khám phá."));
+
   const vendorDock = dialog?.id === "sun" && spatialMarket;
   const conversationCard =
     dialog &&
@@ -1070,7 +1212,12 @@ function App({
       conversationOrSample: !!(conversation || releasedDialogue),
       specialActivity: !!(
         showHotelFloorSelector ||
+        showDemoKeyGuide ||
+        showDemoKeyStand ||
         orderLabel ||
+        (applePreview &&
+          (dialog.id === marketOrderScale ||
+            dialog.id === marketOrderPacking)) ||
         marketEventQuestion ||
         marketEventFeedback ||
         marketQuest.current?.guideAt(w.id, dialog.id) ||
@@ -1264,6 +1411,17 @@ function App({
               </button>
             </div>
           )}
+        {ready && physicalSeat && !dialog && !panel && (
+          <div
+            className="pilot-life-actions"
+            role="group"
+            aria-label="Chỗ ngồi trong map"
+          >
+            <button type="button" onClick={() => game.current?.standFromSeat()}>
+              Đứng dậy
+            </button>
+          </div>
+        )}
         {ready && pilotSeat && !dialog && !panel && (
           <div className="pilot-meal-overlay">
             {pilotMeal && (
@@ -1565,15 +1723,26 @@ function App({
           <>
             <div className="dialog-top">
               <div className="dialog-hero">
-                <DialogPortrait
-                  key={dialoguePortraitUrl ?? dialog.id}
-                  url={dialoguePortraitUrl}
-                  look={dialog.kind === "npc" ? dialog.look || "npc" : "object"}
-                />
+                {!mapAction &&
+                  !seatAction &&
+                  !lampAction &&
+                  !stationTicketAction && (
+                    <DialogPortrait
+                      key={dialoguePortraitUrl ?? dialog.id}
+                      url={dialoguePortraitUrl}
+                      look={
+                        dialog.kind === "npc" ? dialog.look || "npc" : "object"
+                      }
+                    />
+                  )}
                 <div className="dialog-hero-text">
                   <div className="eyebrow">
                     {dialog.role ||
-                      (dialog.kind === "npc" ? "GẶP GỠ" : "KHÁM PHÁ")}
+                      (dialog.kind === "npc"
+                        ? "GẶP GỠ"
+                        : mapAction || stationTicketAction
+                          ? "THAO TÁC THỬ"
+                          : "KHÁM PHÁ")}
                   </div>
                   <h2 id="panel-title">{dialog.label}</h2>
                 </div>
@@ -1605,34 +1774,189 @@ function App({
                     Còn {marketAppleStock(inventory)} quả táo. Giá 2 CNY mỗi
                     quả, dùng tiền trong trò chơi.
                   </p>
-                  <label>
-                    Số quả táo
-                    <select
-                      value={shopQuantity}
-                      onChange={(e) => setShopQuantity(Number(e.target.value))}
+                  {(!appleOrder ||
+                    appleOrder.phase === "paid" ||
+                    !applePreview) && (
+                    <label>
+                      Số quả táo
+                      <select
+                        value={shopQuantity}
+                        onChange={(e) =>
+                          setShopQuantity(Number(e.target.value))
+                        }
+                      >
+                        {[1, 2, 3, 4, 5].map((count) => (
+                          <option value={count} key={count}>
+                            {count} quả táo
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {applePreview ? (
+                    <section aria-label="Đơn mua táo">
+                      {appleOrder?.phase === "weigh" && (
+                        <p>
+                          Bạn hãy mang {appleOrder.quantity} quả táo đến cân ở
+                          quầy tính tiền.
+                        </p>
+                      )}
+                      {appleOrder?.phase === "pack" && (
+                        <p>Bạn hãy mang táo đến bàn đóng gói.</p>
+                      )}
+                      {appleOrder?.phase === "pay" && (
+                        <>
+                          <p>
+                            Túi có {appleOrder.quantity} quả táo. Tổng cộng{" "}
+                            {(appleOrder.quantity * marketAppleOffer.unitFen) /
+                              100}{" "}
+                            CNY.
+                          </p>
+                          <button
+                            type="button"
+                            className="primary"
+                            onClick={() =>
+                              appleAction(
+                                () => shop.current?.payAppleOrder(),
+                                "",
+                                "Không thể thanh toán. Bạn hãy kiểm tra số dư, hàng còn lại hoặc tải lại trang.",
+                              )
+                            }
+                          >
+                            Thanh toán và nhận táo
+                          </button>
+                        </>
+                      )}
+                      {appleOrder?.phase === "paid" && (
+                        <p role="status">
+                          Bạn đã thanh toán{" "}
+                          {(appleOrder.quantity * marketAppleOffer.unitFen) /
+                            100}{" "}
+                          CNY. {appleOrder.quantity} quả táo đã được cất vào
+                          hành lý.
+                        </p>
+                      )}
+                      {!appleOrder || appleOrder.phase === "paid" ? (
+                        <button
+                          type="button"
+                          className="primary"
+                          disabled={
+                            !inventoryDurable ||
+                            !shop.current?.canBuyMarketApples(shopQuantity)
+                          }
+                          onClick={() =>
+                            appleAction(
+                              () => shop.current?.startAppleOrder(shopQuantity),
+                              "",
+                            )
+                          }
+                        >
+                          Bắt đầu đơn táo
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            appleAction(
+                              () => shop.current?.cancelAppleOrder(),
+                              "Bạn đã hủy đơn. Ví và hàng trong túi không thay đổi.",
+                            )
+                          }
+                        >
+                          Hủy đơn táo
+                        </button>
+                      )}
+                      {!inventoryDurable && (
+                        <p>Không thể lưu đơn trên thiết bị này.</p>
+                      )}
+                      {appleFeedback && <p role="status">{appleFeedback}</p>}
+                    </section>
+                  ) : (
+                    <button
+                      type="button"
+                      className="primary"
+                      disabled={!shop.current?.canBuyMarketApples(shopQuantity)}
+                      onClick={() => {
+                        if (shop.current?.buyMarketApples(shopQuantity))
+                          setShopFeedback(
+                            `Bạn đã mua ${shopQuantity} quả táo và cất vào hành lý.`,
+                          );
+                      }}
                     >
-                      {[1, 2, 3, 4, 5].map((count) => (
-                        <option value={count} key={count}>
-                          {count} quả táo
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button
-                    type="button"
-                    className="primary"
-                    disabled={!shop.current?.canBuyMarketApples(shopQuantity)}
-                    onClick={() => {
-                      if (shop.current?.buyMarketApples(shopQuantity))
-                        setShopFeedback(
-                          `Bạn đã mua ${shopQuantity} quả táo và cất vào hành lý.`,
-                        );
-                    }}
-                  >
-                    Mua táo
-                  </button>
+                      Mua táo
+                    </button>
+                  )}
                   {shopFeedback && <p role="status">{shopFeedback}</p>}
                 </details>
+              )}
+            {applePreview &&
+              dialog.id === marketOrderScale &&
+              (orderOnScale || appleFeedback) && (
+                <section
+                  className="word-card"
+                  aria-label="Cân táo cho đơn hàng"
+                >
+                  <h3>Cân táo cho đơn hàng</h3>
+                  {orderOnScale && (
+                    <>
+                      <p>
+                        Cân hiển thị {marketOrderGrams(appleOrder.quantity)} g.
+                        Bạn đọc được khối lượng nào?
+                      </p>
+                      <p lang="zh-Hans">请问，这些苹果有多重？</p>
+                      {[
+                        marketOrderGrams(appleOrder.quantity) - 20,
+                        marketOrderGrams(appleOrder.quantity),
+                        marketOrderGrams(appleOrder.quantity) + 30,
+                      ].map((grams) => (
+                        <button
+                          type="button"
+                          key={grams}
+                          onClick={() =>
+                            appleAction(
+                              () => shop.current?.weighAppleOrder(grams),
+                              "Bạn đã cân xong. Hãy mang táo đến bàn đóng gói.",
+                              grams === marketOrderGrams(appleOrder.quantity)
+                                ? undefined
+                                : "Chưa đúng số trên cân. Bạn hãy đọc lại số gam.",
+                            )
+                          }
+                        >
+                          {grams} g
+                        </button>
+                      ))}
+                    </>
+                  )}
+                  {appleFeedback && <p role="status">{appleFeedback}</p>}
+                </section>
+              )}
+            {applePreview &&
+              dialog.id === marketOrderPacking &&
+              (appleOrder?.phase === "pack" || appleFeedback) && (
+                <section className="word-card" aria-label="Đóng gói đơn táo">
+                  <h3>Đóng gói đơn táo</h3>
+                  {appleOrder?.phase === "pack" && (
+                    <>
+                      <p>
+                        Bạn hãy cho {appleOrder.quantity} quả táo đã cân vào túi
+                        giấy.
+                      </p>
+                      <button
+                        type="button"
+                        className="primary"
+                        onClick={() =>
+                          appleAction(
+                            () => shop.current?.packAppleOrder(),
+                            "Bạn đã đóng túi. Hãy gặp Tôn Mỹ để thanh toán và nhận táo.",
+                          )
+                        }
+                      >
+                        Đóng gói táo
+                      </button>
+                    </>
+                  )}
+                  {appleFeedback && <p role="status">{appleFeedback}</p>}
+                </section>
               )}
             {(marketQuest.current?.guideAt(w.id, dialog.id) ||
               guideFeedback) && (
@@ -1971,6 +2295,59 @@ function App({
                 )}
               </div>
             )}
+            {(showDemoKeyGuide || showDemoKeyStand) && (
+              <section className="dialog-stack" aria-label="Nhận thẻ phòng mẫu">
+                {showDemoKeyGuide ? (
+                  <>
+                    <p>
+                      Lễ tân đã xác nhận đặt phòng trong bài tập. Bạn có thể đến
+                      khay thẻ để nhận một thẻ phòng mẫu.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        routeToHotelPracticeTarget(hotelCheckInTargets.keyStand)
+                      }
+                    >
+                      Đi đến khay thẻ phòng
+                    </button>
+                  </>
+                ) : hotelCheckIn === "ready" ? (
+                  <>
+                    <p>
+                      Thẻ mẫu chỉ dùng để thực hành. Bạn không cần cung cấp
+                      thông tin cá nhân.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHotelCheckIn((state) =>
+                          advanceHotelCheckIn(state, "collect-card"),
+                        )
+                      }
+                    >
+                      Nhận một thẻ phòng mẫu
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p role="status">
+                      Bạn đã nhận một thẻ phòng mẫu. Phòng nghỉ nằm ở tầng 2.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        routeToHotelPracticeTarget(
+                          hotelCheckInTargets.directory,
+                        )
+                      }
+                    >
+                      Đi đến bảng chọn tầng
+                    </button>
+                  </>
+                )}
+              </section>
+            )}
             {showHotelFloorSelector && (
               <>
                 <p>Chọn tầng để đi đến cửa phòng nghỉ.</p>
@@ -1991,6 +2368,68 @@ function App({
               </>
             )}
             <div className="dialog-stack">
+              {lampAction && (
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => {
+                    if (game.current?.togglePracticeLamp()) close();
+                    else setNotice("Hãy tới cạnh đèn để bật công tắc.");
+                  }}
+                >
+                  {practiceLamp ? "Tắt đèn" : "Bật đèn"}
+                </button>
+              )}
+              {seatAction && (
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => {
+                    const id = dialog.id;
+                    close();
+                    requestAnimationFrame(() => {
+                      if (!game.current?.sitAt(id))
+                        setNotice(
+                          "Chưa thể tới chỗ ngồi này từ vị trí hiện tại.",
+                        );
+                    });
+                  }}
+                >
+                  Ngồi xuống
+                </button>
+              )}
+              {stationTicketAction && (
+                <StationTicketPractice
+                  key={dialog.id}
+                  entity={dialog.id}
+                  state={stationTicketState}
+                  onAction={(action) => {
+                    if (!game.current?.stationTicketAction(action))
+                      setNotice(
+                        "Thao tác chưa thực hiện được. Hãy đến sát đồ vật và thử lại.",
+                      );
+                  }}
+                />
+              )}
+              {mapAction && !stationTicketAction && !orderOnScale && (
+                <MapActionPreview
+                  key={w.id + ":" + dialog.id}
+                  action={mapAction}
+                  onStepChange={
+                    mapAction.world === "market" &&
+                    mapAction.entity === "market-scale"
+                      ? (step) => game.current?.showPracticeScale(step)
+                      : undefined
+                  }
+                  onViewInScene={
+                    mapAction.world === "market" &&
+                    mapAction.entity === "market-scale"
+                      ? close
+                      : undefined
+                  }
+                />
+              )}
+
               {(activeDialogTab === "all" || activeDialogTab === "talk") && (
                 <>
                   {note && <p className="world-clue">{note}</p>}
@@ -2826,14 +3265,27 @@ function App({
             {panel === "nearby" && (
               <NearbyPanel
                 key={w.id}
-                entities={w.entities.concat(
-                  w.id === "hotel" && hotelPreview(window.location.search)
-                    ? [hotelGuestRoomPortal]
-                    : usesLayeredStation(w.id, window.location.search)
-                      ? [stationTrainBoardPortal]
-                      : [],
-                  runtime?.world === w.id ? runtime.targets : [],
-                )}
+                entities={worldObjects
+                  .map((entity): Entity => {
+                    const seat = physicalSeatTarget(
+                      w.id,
+                      entity.id,
+                      layoutQuery,
+                    );
+                    return seat &&
+                      (!entity.label || entity.id === "waiting-area") &&
+                      physicalSeatTexture(profile.avatar)
+                      ? { ...entity, kind: "object", label: seat.label }
+                      : entity;
+                  })
+                  .concat(
+                    w.id === "hotel" && hotelPreview(window.location.search)
+                      ? [hotelGuestRoomPortal]
+                      : usesLayeredStation(w.id, window.location.search)
+                        ? [stationTrainBoardPortal]
+                        : [],
+                    runtime?.world === w.id ? runtime.targets : [],
+                  )}
                 position={profile.position}
                 worldId={w.id}
                 interactions={profile.interactions}

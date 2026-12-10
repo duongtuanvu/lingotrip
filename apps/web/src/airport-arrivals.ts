@@ -326,6 +326,19 @@ export function paintAirportArrivals(
   ] as const) {
     strip(x - 1.1, 9.87, 2.2, 1.62, c, 0.34);
     strip(x - 1.1, 9.83, 2.2, 0.06, c, 0.87);
+    if (cartoon) {
+      // Painted floor arrows distinguish the two exit lanes without adding walls.
+      const arrow = [
+        { x: x - 0.08, y: 10.11 },
+        { x: x + 0.08, y: 10.11 },
+        { x: x + 0.08, y: 10.83 },
+        { x: x + 0.29, y: 10.83 },
+        { x, y: 11.2 },
+        { x: x - 0.29, y: 10.83 },
+        { x: x - 0.08, y: 10.83 },
+      ].map(layerProject);
+      lanes.fillStyle(0xfff8e6, 0.92).fillPoints(arrow, true);
+    }
   }
   const wall = scene.add.graphics().setDepth(-17);
   const vertical = (

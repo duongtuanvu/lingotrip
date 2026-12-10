@@ -12,6 +12,8 @@ khi bản ghi đã đổi, không tự đè bản ghi hỏng hoặc phiên bản
 Không dùng D1, đồng bộ, AI hay mạng để lưu.
 
 ## Kiểm thử
+
+- Bản ghép sau E3 qua 14 ca Chromium desktop và touch giả lập 375 px, gồm lưu offline, hai điểm đến, hai tab cùng ghi, chống ghi đè phiên bản chưa hỗ trợ và hành vi khi thiếu Web Locks. Trình duyệt không hỗ trợ Web Locks không ghi hồ sơ thay vì ghi thiếu an toàn.
 - Build/TypeScript, scoped ESLint, 4 Node (chuẩn hóa, ID, không ghi đè dữ liệu
   chuyến đi, kiểm tra bản ghi cũ/hỏng/không ghi được).
 - Hai luồng Chromium desktop và touch giả lập 375 px: mở creator, chọn hồ sơ,

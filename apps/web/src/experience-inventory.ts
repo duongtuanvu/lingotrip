@@ -23,12 +23,20 @@ import { marketHelperOwner } from "../../../packages/core/inventory-owners.ts";
 import type { Profile } from "../../../packages/core/profile.ts";
 import { readMarketStep, type MarketStep } from "./market-pilot.ts";
 
+import {
+  isAppleQuantity,
+  marketOrderGrams,
+  readAppleOrder,
+  type AppleOrder,
+} from "./market-order.ts";
+
 type Store = Pick<Storage, "getItem" | "setItem">;
 type Save = {
   version: 1;
   experience: ExperienceId;
   marketStep: MarketStep;
   stock: InventoryState;
+  appleOrder?: AppleOrder;
 };
 const instanceId = "market-paper-bag";
 const slot = "ground:market:paper-bag";
@@ -97,7 +105,18 @@ export function readAdventureInventory(
       )
   )
     return;
-  return { version: 1, experience, marketStep: step, stock };
+  const appleOrder =
+    experience === "beijing"
+      ? readAppleOrder(raw.appleOrder, stock)
+      : undefined;
+  // Optional preview state never invalidates the player's existing inventory.
+  return {
+    version: 1,
+    experience,
+    marketStep: step,
+    stock,
+    ...(appleOrder ? { appleOrder } : {}),
+  };
 }
 
 export function openAdventureInventory(
@@ -176,6 +195,68 @@ export function openAdventureInventory(
   }
   persist();
 
+  function atMarket() {
+    return experience === "beijing" && currentWorld() === "market";
+  }
+
+  function canBuyMarketApples(quantity: number) {
+    return (
+      experience === "beijing" &&
+      isAppleQuantity(quantity) &&
+      marketAppleStock(state.stock) >= quantity &&
+      state.stock.fen >= quantity * marketAppleOffer.unitFen
+    );
+  }
+
+  function stageMarketSale(quantity: number) {
+    const offer = marketAppleOffer;
+    let staged = state.stock;
+    if (!staged.applied.includes(offer.stockAction)) {
+      const seed = transactInventory(staged, {
+        id: offer.stockAction,
+        type: "grant",
+        line: {
+          kind: "stack",
+          item: offer.item,
+          owner: offer.owner,
+          count: offer.startingStock,
+        },
+      });
+      if (!seed.ok) return undefined;
+      staged = seed.state;
+    }
+    const actionId =
+      "market-apple-buy-" +
+      staged.applied.filter((key) => key.startsWith("market-apple-buy-"))
+        .length;
+    const result = transactInventory(staged, {
+      id: actionId,
+      type: "buy",
+      merchant: offer.owner,
+      priceFen: quantity * offer.unitFen,
+      item: { kind: "stack", item: offer.item, count: quantity },
+    });
+    if (!result.ok) return undefined;
+    return { stock: result.state, actionId };
+  }
+
+  // Save the receipt, wallet and both inventory owners together. Storage
+  // failure or an already-observed concurrent edit leaves live state untouched.
+  function commit(updated: Save) {
+    if (!storage || !durable) return false;
+    try {
+      if (storage.getItem(key) !== onDisk) return false;
+      const payload = JSON.stringify(updated);
+      storage.setItem(key, payload);
+      onDisk = payload;
+      state = updated;
+    } catch {
+      return false;
+    }
+    notify(state.stock, true);
+    return true;
+  }
+
   return {
     payRestaurantMeal: ({
       id,
@@ -221,54 +302,70 @@ export function openAdventureInventory(
       state.stock.wallet.some(
         (entry) => entry.id === id && entry.deltaFen === -amountFen,
       ),
-    canBuyMarketApples: (quantity: number) =>
-      experience === "beijing" &&
-      Number.isSafeInteger(quantity) &&
-      quantity >= 1 &&
-      quantity <= 5 &&
-      marketAppleStock(state.stock) >= quantity &&
-      state.stock.fen >= quantity * marketAppleOffer.unitFen,
+    canBuyMarketApples,
     buyMarketApples: (quantity: number) => {
-      const offer = marketAppleOffer;
+      if (currentWorld() !== "market" || !canBuyMarketApples(quantity))
+        return false;
+      const sale = stageMarketSale(quantity);
+      if (!sale) return false;
+      state = { ...state, stock: sale.stock };
+      persist();
+      onMarketPurchase?.(sale.actionId, quantity);
+      return true;
+    },
+    appleOrder: () => state.appleOrder,
+    startAppleOrder: (quantity: number) => {
       if (
-        experience !== "beijing" ||
-        !Number.isSafeInteger(quantity) ||
-        quantity < 1 ||
-        quantity > 5 ||
-        marketAppleStock(state.stock) < quantity ||
-        state.stock.fen < quantity * offer.unitFen
+        !atMarket() ||
+        !canBuyMarketApples(quantity) ||
+        (state.appleOrder && state.appleOrder.phase !== "paid")
       )
         return false;
-      let staged = state.stock;
-      if (!staged.applied.includes(offer.stockAction)) {
-        const seed = transactInventory(staged, {
-          id: offer.stockAction,
-          type: "grant",
-          line: {
-            kind: "stack",
-            item: offer.item,
-            owner: offer.owner,
-            count: offer.startingStock,
+      return commit({ ...state, appleOrder: { phase: "weigh", quantity } });
+    },
+    weighAppleOrder: (grams: number) => {
+      const order = state.appleOrder;
+      if (
+        !atMarket() ||
+        order?.phase !== "weigh" ||
+        grams !== marketOrderGrams(order.quantity)
+      )
+        return false;
+      return commit({ ...state, appleOrder: { ...order, phase: "pack" } });
+    },
+    packAppleOrder: () => {
+      const order = state.appleOrder;
+      if (!atMarket() || order?.phase !== "pack") return false;
+      return commit({ ...state, appleOrder: { ...order, phase: "pay" } });
+    },
+    cancelAppleOrder: () => {
+      if (!atMarket() || !state.appleOrder || state.appleOrder.phase === "paid")
+        return false;
+      return commit({ ...state, appleOrder: undefined });
+    },
+    payAppleOrder: () => {
+      const order = state.appleOrder;
+      if (
+        !atMarket() ||
+        order?.phase !== "pay" ||
+        !canBuyMarketApples(order.quantity)
+      )
+        return false;
+      const sale = stageMarketSale(order.quantity);
+      if (
+        !sale ||
+        !commit({
+          ...state,
+          stock: sale.stock,
+          appleOrder: {
+            phase: "paid",
+            quantity: order.quantity,
+            receipt: sale.actionId,
           },
-        });
-        if (!seed.ok) return false;
-        staged = seed.state;
-      }
-      const actionId =
-        "market-apple-buy-" +
-        staged.applied.filter((key) => key.startsWith("market-apple-buy-"))
-          .length;
-      const result = transactInventory(staged, {
-        id: actionId,
-        type: "buy",
-        merchant: offer.owner,
-        priceFen: quantity * offer.unitFen,
-        item: { kind: "stack", item: offer.item, count: quantity },
-      });
-      if (!result.ok) return false;
-      state = { ...state, stock: result.state };
-      persist();
-      onMarketPurchase?.(actionId, quantity);
+        })
+      )
+        return false;
+      onMarketPurchase?.(sale.actionId, order.quantity);
       return true;
     },
     grantMarketEventItem: (item: string, count: number, effectId: string) => {

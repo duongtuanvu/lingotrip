@@ -1,4 +1,7 @@
-import { usesMarketFloor } from "./market-floor-plan.ts";
+import {
+  marketCartoonNorthEdge,
+  usesMarketFloor,
+} from "./market-floor-plan.ts";
 
 /** Opt-in for this map only. Legacy geometry and the standard look remain available. */
 export function usesMarketCartoon(world: string, search: string): boolean {
@@ -21,11 +24,33 @@ function prop(id: string, height: number, origin: readonly [number, number]) {
 
 // Packed from models in tools/visual-lab/authoring/market-cartoon; the
 // foot-point is projected from z=0 in the same 31×22 world coordinate basis.
-export const marketCartoonProps = {
-  "market-scale": prop("market-scale", 40.662, [0.5, 0.71502]),
-  "packing-station": prop("packing-station", 47.903, [0.5, 0.70137]),
-  "fruit-sample": prop("fruit-sample", 37.816, [0.5, 0.70684]),
-} as const;
+const decoration = (
+  id: string,
+  height: number,
+  origin: readonly [number, number],
+) =>
+  ({
+    ...prop(id, height, origin),
+    interaction: "none",
+  }) as const;
+const northWall = decoration("north-brick-wall", 111, [0.5, 68 / 111]);
+const northFront = decoration("north-service-front", 150, [0.5, 107 / 150]);
+
+type MarketCartoonAsset =
+  | ReturnType<typeof prop>
+  | ReturnType<typeof decoration>;
+export const marketCartoonProps: Readonly<Record<string, MarketCartoonAsset>> =
+  {
+    ...Object.fromEntries(
+      marketCartoonNorthEdge.map(
+        ({ id, kind }) =>
+          [id, kind === "building" ? northFront : northWall] as const,
+      ),
+    ),
+    "market-scale": prop("market-scale", 40.662, [0.5, 0.71502]),
+    "packing-station": prop("packing-station", 47.903, [0.5, 0.70137]),
+    "fruit-sample": prop("fruit-sample", 37.816, [0.5, 0.70684]),
+  } as const;
 
 export function marketCartoonProp(id: string) {
   return Object.hasOwn(marketCartoonProps, id)

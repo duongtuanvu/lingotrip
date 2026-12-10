@@ -380,12 +380,20 @@ const cartoonAssets: Record<string, FurnitureAsset> = {
   "garden-pot": {
     ...pot,
     parts: [
-      slab(0.11, 0.09, 0.5, 0.5, 0, 13, terracottaTrim),
-      slab(0.06, 0.05, 0.6, 0.58, 13, 4, limewashedBrick),
-      slab(0.125, 0.115, 0.47, 0.45, 17, 1, wood),
-      slab(0.19, 0.15, 0.33, 0.39, 18, 11, paintedEvergreen),
-      slab(0.16, 0.11, 0.42, 0.4, 26, 10, treetop),
-      slab(0.22, 0.19, 0.27, 0.26, 34, 8, treetop),
+      // A separate saucer, rim and visible soil distinguish the planter from
+      // a small tree or a solid column at gameplay camera scale.
+      slab(0.065, 0.045, 0.585, 0.57, 0, 2.4, terracottaTrim),
+      slab(0.11, 0.09, 0.5, 0.5, 2.4, 9.5, terracottaTrim),
+      slab(0.08, 0.065, 0.56, 0.55, 11.9, 2.3, bronze),
+      slab(0.06, 0.05, 0.6, 0.58, 14.2, 3, terracottaTrim),
+      slab(0.125, 0.115, 0.47, 0.45, 17.2, 1, wood),
+      slab(0.3, 0.27, 0.06, 0.065, 17.8, 13.2, paintedEvergreen),
+      slab(0.16, 0.24, 0.26, 0.14, 24, 2.1, treetop),
+      slab(0.32, 0.135, 0.2, 0.15, 26, 3, paintedEvergreen),
+      slab(0.29, 0.29, 0.24, 0.145, 29, 2.3, treetop),
+      slab(0.25, 0.18, 0.14, 0.19, 32, 2.5, treetop),
+      slab(0.35, 0.235, 0.15, 0.12, 36, 2.8, paintedEvergreen),
+      slab(0.29, 0.23, 0.11, 0.115, 38.6, 3, treetop),
     ],
   },
 };

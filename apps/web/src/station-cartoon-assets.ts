@@ -48,7 +48,10 @@ const vending = asset(0.64, 0.64, [
   slab(0.14, 0.617, 0.25, 0.022, 16, 3, cream),
   slab(0.2, 0.638, 0.16, 0.006, 17, 1, ocean),
   slab(0.43, 0.617, 0.11, 0.02, 15, 5, amber),
-  slab(0.19, 0.617, 0.26, 0.025, 8, 4, ocean),
+  // A contrasting protruding paper ticket distinguishes the tray from a reader.
+  slab(0.13, 0.606, 0.38, 0.046, 7, 5.7, ocean),
+  slab(0.215, 0.636, 0.21, 0.017, 9.7, 2.7, cream),
+  slab(0.246, 0.65, 0.145, 0.005, 10.4, 0.65, coral),
 ]);
 
 const fareReader = asset(0.64, 0.64, [

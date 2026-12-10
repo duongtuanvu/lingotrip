@@ -121,12 +121,17 @@ const receipt: FurnitureAsset = {
   d: 0.48,
   parts: [
     slab(0.035, 0.031, 0.38, 0.418, 0, 5.7, slate),
-    slab(0.056, 0.047, 0.338, 0.386, 5.7, 3.1, jade),
-    slab(0.101, 0.12, 0.248, 0.06, 8.8, 1, slate),
-    slab(0.124, 0.163, 0.202, 0.224, 8.8, 1.2, cream),
-    ...[0.211, 0.242, 0.273].map((y) =>
-      slab(0.145, y, 0.159, 0.009, 10, 0.2, slate),
+    // Contrasting printer housing and a high-contrast strip of receipt paper
+    // identify the fixture without making it look like the adjacent card reader.
+    slab(0.047, 0.045, 0.356, 0.39, 5.7, 3.7, peach),
+    slab(0.072, 0.065, 0.302, 0.33, 9.4, 1.0, cream),
+    slab(0.091, 0.12, 0.267, 0.054, 10.4, 0.95, slate),
+    slab(0.112, 0.154, 0.224, 0.24, 10.65, 0.85, cream),
+    slab(0.113, 0.384, 0.223, 0.024, 10.4, 1.1, cream),
+    ...[0.198, 0.231, 0.266, 0.299].map((y, i) =>
+      slab(0.136, y, i === 3 ? 0.1 : 0.174, 0.015, 11.5, 0.2, slate),
     ),
+    slab(0.364, 0.099, 0.029, 0.032, 10.35, 0.55, leaf),
   ],
 };
 
