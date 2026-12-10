@@ -352,6 +352,19 @@ import { avatars, type Profile } from "../../../packages/core/profile.ts";
 
 import { createLogisticsParcel } from "./life-logistics-parcel-art.ts";
 
+import type { LifeClock } from "../../../packages/core/life-clock.ts";
+import {
+  factoryNpcDesiredRegion,
+  finishFactoryNpcTransfer,
+  loadFactoryNpcRegion,
+  readFactoryNpcTransfer,
+  type FactoryNpcTransfer,
+} from "../../../packages/core/life-factory-npc-handoff.ts";
+import {
+  factoryStreetArrivalPoint,
+  factoryStreetRestPoint,
+  positionFactoryStreetSupervisor,
+} from "./life-factory-street-npc.ts";
 import type { LifeDayPhase } from "../../../packages/core/life-clock-policy.ts";
 import {
   LIFE_AMBIENT_DEPTH,
@@ -369,6 +382,7 @@ type Hooks = {
   experience: ExperienceId;
   isolatedWalk?: boolean;
   lifeAmbientPreview?: boolean;
+  lifeFactoryClock?: () => LifeClock | undefined;
   lifeFactoryPanelOpen?: () => boolean;
   lifeLogisticsParcel?: () => "salt" | "sugar" | undefined;
   lifeFactoryQuarantine?: () => FactoryQuarantineRecord | undefined;
@@ -505,6 +519,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     hooks.lifeAmbientPreview === true;
   let lifeLight: LifeDayPhase | undefined;
   let factoryLunch = false;
+  let factoryClock = hooks.lifeFactoryClock?.();
+  const factoryScope = { mode: "life", destination: "china" } as const;
   const densityEnabled =
     new URLSearchParams(window.location.search).get("canvas-density") !== "1";
   // Keep Phaser's normal RESIZE path on low-DPI/explicit classic screens.
@@ -515,7 +531,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       base: World;
       home: Point;
       point: Point;
-      target: boolean;
+      active: boolean;
+      destination?: Point;
+      transfer?: FactoryNpcTransfer;
       path?: NonNullable<ReturnType<typeof planNpcPath>>;
       elapsed: number;
       sprite?: Phaser.GameObjects.Image;
@@ -527,11 +545,91 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       hit?: WorldHit;
     };
 
-    updateFactoryDuty() {
+    private factoryWorld(base: World, point?: Point) {
+      if (base.id === lifeFactory.street)
+        return positionFactoryStreetSupervisor(base, point);
+      if (point) return positionFactorySupervisor(base, point);
+      const id = lifeFactory.supervisor;
+      if (!base.navigation) return base;
+      const footprints = { ...base.navigation.footprints };
+      const approaches = { ...base.navigation.approaches };
+      delete footprints[id];
+      delete approaches[id];
+      return {
+        ...base,
+        entities: base.entities.filter((e) => e.id !== id),
+        navigation: { ...base.navigation, footprints, approaches },
+      };
+    }
+
+    private showFactoryNpc(active: boolean) {
       const npc = this.factoryNpc;
       if (!npc) return;
-      const destination = factoryLunch ? factoryLunchPoint : npc.home;
-      npc.target = factoryLunch;
+      npc.active = active;
+      npc.sprite?.setVisible(active);
+      npc.shadow?.setVisible(active);
+      npc.badge?.setVisible(active);
+      npc.speech?.setVisible(active);
+      npc.contact?.update();
+      if (npc.hit) {
+        npc.hit.blocksOnly = !active;
+        npc.hit.body =
+          active && npc.sprite
+            ? npc.sprite.getBounds()
+            : { x: Infinity, y: Infinity, width: 0, height: 0 };
+      }
+      const data = this.game.canvas.dataset;
+      if (active) {
+        data.lifeFactoryNpcPosition = `${npc.point.x.toFixed(3)},${npc.point.y.toFixed(3)}`;
+        data.lifeFactoryNpcPhase =
+          npc.base.id === lifeFactory.world ? "inside" : "outside";
+        if (npc.hit) {
+          this.badgeAnchors.set(lifeFactory.supervisor, npc.hit.badge);
+          data.lifeFactoryNpcBadge = `${npc.hit.badge.x.toFixed(3)},${npc.hit.badge.y.toFixed(3)}`;
+        }
+      } else {
+        this.badgeAnchors.delete(lifeFactory.supervisor);
+        delete data.lifeFactoryNpcPosition;
+        delete data.lifeFactoryNpcPhase;
+        delete data.lifeFactoryNpcBadge;
+      }
+    }
+
+    updateFactoryDuty() {
+      const npc = this.factoryNpc;
+      if (!npc || !npc.sprite) return;
+      const region =
+        npc.base.id === lifeFactory.world
+          ? lifeFactory.world
+          : lifeFactory.street;
+      if (!npc.active) {
+        if (
+          factoryNpcDesiredRegion(factoryClock) !== region ||
+          hooks.paused() ||
+          hooks.lifeFactoryPanelOpen?.() ||
+          document.hidden
+        )
+          return;
+        const nextWorld = this.factoryWorld(npc.base, npc.point);
+        if (!canStand(nextWorld, this.point)) return;
+        this.world = this.collision = nextWorld;
+        this.showFactoryNpc(true);
+      }
+      const transfer = readFactoryNpcTransfer(
+        factoryScope,
+        factoryClock,
+        region,
+        region,
+      );
+      const destination =
+        transfer?.target ??
+        (region === lifeFactory.world && factoryLunch
+          ? factoryLunchPoint
+          : npc.home);
+      if (npc.destination && distance(npc.destination, destination) < 0.001)
+        return;
+      npc.transfer = transfer;
+      npc.destination = destination;
       npc.elapsed = 0;
       npc.path = planNpcPath(
         npc.base,
@@ -544,7 +642,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
 
     private stepFactoryNpc(delta: number, reduced: boolean) {
       const npc = this.factoryNpc;
-      if (!npc?.path || !npc.sprite || !npc.hit) return;
+      if (!npc?.active) {
+        if (npc) this.updateFactoryDuty();
+        return;
+      }
+      if (!npc.path || !npc.sprite || !npc.hit) return;
       const paused =
         hooks.paused() ||
         hooks.lifeFactoryPanelOpen?.() ||
@@ -560,7 +662,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         sprite.setAngle(0);
         return;
       }
-      const nextWorld = positionFactorySupervisor(npc.base, next.at);
+      const nextWorld = this.factoryWorld(npc.base, next.at);
       if (!canStand(nextWorld, this.point)) {
         sprite.setAngle(0);
         return;
@@ -595,6 +697,23 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.badgeAnchors.set(lifeFactory.supervisor, npc.hit.badge);
       this.game.canvas.dataset.lifeFactoryNpcBadge = `${npc.hit.badge.x.toFixed(3)},${npc.hit.badge.y.toFixed(3)}`;
       this.game.canvas.dataset.lifeFactoryNpcPosition = `${next.at.x.toFixed(3)},${next.at.y.toFixed(3)}`;
+      if (
+        next.state === "arrived" &&
+        npc.transfer &&
+        finishFactoryNpcTransfer(
+          factoryScope,
+          factoryClock,
+          npc.transfer.from,
+          npc.base.id,
+          { portalId: npc.transfer.portalId, at: npc.point },
+          paused,
+        )
+      ) {
+        this.world = this.collision = this.factoryWorld(npc.base);
+        npc.destination = undefined;
+        npc.transfer = undefined;
+        this.showFactoryNpc(false);
+      }
       if (
         this.hoveredId === lifeFactory.supervisor ||
         this.nearEntityId === lifeFactory.supervisor
@@ -1779,6 +1898,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.factoryNpc = undefined;
       delete this.game.canvas.dataset.lifeFactoryNpcPosition;
       delete this.game.canvas.dataset.lifeFactoryNpcBadge;
+      delete this.game.canvas.dataset.lifeFactoryNpcPhase;
       this.factoryCartons = [];
       this.carriedCarton = undefined;
       this.factoryCartonState = undefined;
@@ -2082,29 +2202,35 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.refreshMarketWalker();
           }
         });
-      if (ambientPreview && factory) {
+      let factoryVisualWorld: World | undefined;
+      if (
+        ambientPreview &&
+        (factory ||
+          (dongcheng &&
+            this.world.entities.some((e) => e.id === lifeFactory.door)))
+      ) {
+        factoryClock = hooks.lifeFactoryClock?.();
         const base = this.world;
         const original = base.entities.find(
           (e) => e.id === lifeFactory.supervisor,
         );
-        if (original) {
-          const home = { x: original.x, y: original.y };
-          const lunchWorld = positionFactorySupervisor(base, factoryLunchPoint);
-          const point =
-            factoryLunch && canStand(lunchWorld, savedPosition)
-              ? factoryLunchPoint
-              : home;
-          this.factoryNpc = {
-            base,
-            home,
-            point,
-            target: factoryLunch,
-            elapsed: 0,
-          };
-          this.world = positionFactorySupervisor(base, point);
-          this.game.canvas.dataset.lifeFactoryNpcPosition = `${point.x.toFixed(3)},${point.y.toFixed(3)}`;
-          if (point === home && factoryLunch) this.updateFactoryDuty();
-        }
+        const home =
+          factory && original
+            ? { x: original.x, y: original.y }
+            : factoryStreetRestPoint;
+        const active =
+          loadFactoryNpcRegion(factoryScope, factoryClock) === base.id;
+        const preferred = factory && factoryLunch ? factoryLunchPoint : home;
+        const fallback = factory ? home : factoryStreetArrivalPoint;
+        const point = canStand(
+          this.factoryWorld(base, preferred),
+          savedPosition,
+        )
+          ? preferred
+          : fallback;
+        factoryVisualWorld = this.factoryWorld(base, point);
+        this.factoryNpc = { base, home, point, active, elapsed: 0 };
+        this.world = active ? factoryVisualWorld : this.factoryWorld(base);
       }
       this.point = this.layered
         ? recoverMarketPosition(this.world, savedPosition)
@@ -2228,7 +2354,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.nearEntityId = undefined;
       this.lastQuestTarget = undefined;
       const seenInteractions = new Set(hooks.get().interactions);
-      for (const entity of this.world.entities) {
+      for (const entity of (factoryVisualWorld ?? this.world).entities) {
         if (
           (beihai && entity.id === "large-lake") ||
           (courtyard && entity.id === "pond")
@@ -2799,6 +2925,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           }
         }
       }
+      if (this.factoryNpc) {
+        this.showFactoryNpc(this.factoryNpc.active);
+        this.updateFactoryDuty();
+      }
       if (cartoonFixtures.length)
         this.game.canvas.dataset.marketCartoonFixtures =
           cartoonFixtures.join(",");
@@ -2905,6 +3035,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.factoryNpc = undefined;
         delete this.game.canvas.dataset.lifeFactoryNpcPosition;
         delete this.game.canvas.dataset.lifeFactoryNpcBadge;
+        delete this.game.canvas.dataset.lifeFactoryNpcPhase;
         this.lifeAmbient = undefined;
         delete this.game.canvas.dataset.lifeLight;
         resize?.disconnect();
@@ -3932,6 +4063,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     render: { antialias: true },
   });
   return {
+    setFactoryClock: (clock: LifeClock | undefined) => {
+      if (!ambientPreview) return;
+      factoryClock = clock;
+      scene?.updateFactoryDuty();
+    },
     setFactoryLunch: (next: boolean) => {
       if (!ambientPreview || factoryLunch === next) return;
       factoryLunch = next;

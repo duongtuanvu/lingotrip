@@ -118,6 +118,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I03-B02: Lâm đi trong phòng, giữ vùng chạm và khôi phục sau tải lại. [Chi tiết](phases/i03/FACTORY_NPC_WALK.md).
   - [x] I03-B03: giữ đúng trạng thái qua cửa thật khi người chơi chuyển bản đồ. [Chi tiết](phases/i03/FACTORY_DOOR_CONTINUITY.md).
   - [x] I03-B04: quy tắc bàn giao một NPC giữa hai vùng, chưa ghép cảnh.
+  - [x] I03-B05: nhân vật đi tới cửa thật theo cả hai hướng trong bản thử. [Kiểm thử](phases/i03/FACTORY_NPC_PORTALS.md).
+  - [ ] I03-B06: nhường người chơi đứng chắn lối, đi tiếp khi thông lối.
 - [ ] I04: NPC thực hiện công việc thật theo nghề, player thao tác vật thể, nghỉ trưa/tan ca.
 - [ ] I05: hội thoại NPC–NPC nhiều lượt theo ngữ cảnh, player nghe/tham gia tùy chọn.
 - [ ] I06: giờ mở/đóng cửa, đổi ca, đường ra và phương án gặp lại.

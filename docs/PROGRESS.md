@@ -292,3 +292,7 @@ Người chơi ra/vào qua cửa thật. Lâm không xuất hiện ngoài phố 
 ## I03-B04: Quy tắc chuyển vùng
 
 Chỉ đổi vùng sau khi NPC đang được quan sát đã tới đúng cửa, dùng giờ Life hiện tại. [Chi tiết](phases/i03/FACTORY_NPC_HANDOFF_RULE.md). Chưa ghép cảnh.
+
+## I03-B05: Lâm đi tới cửa thật từ cả hai phía
+
+Phaser di chuyển đúng một Lâm từ phòng kiểm tra ra Đông Thành và ngược lại theo lịch. 8 Node và 10 Chromium desktop/375px mô phỏng qua; cửa vẫn hoạt động khi Lâm đứng ngoài. [Chi tiết](phases/i03/FACTORY_NPC_PORTALS.md). I03-B06 kiểm tra khi tuyến gặp người chơi đứng chắn.
