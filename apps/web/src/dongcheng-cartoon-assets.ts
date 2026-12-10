@@ -91,13 +91,23 @@ const bus = prop(1.58, 0.64, [
   slab(1.1, 0.626, 0.33, 0.02, 32, 2.1, warm),
 ]);
 
+// Warm enamel and a bright envelope plate distinguish it from the teal
+// wayfinding boards and kiosks without expanding its existing footprint.
+const post = ["#e9a084", "#c97055", "#9d5043"] as const;
 const mailbox = prop(0.53, 0.4, [
   slab(0.13, 0.08, 0.27, 0.25, 0, 4, ink),
-  slab(0.16, 0.11, 0.21, 0.17, 4, 6, teal),
-  slab(0.04, 0.037, 0.45, 0.32, 10, 17, teal),
-  slab(0.072, 0.066, 0.39, 0.26, 27, 3.5, pearl),
-  slab(0.13, 0.357, 0.27, 0.026, 21, 2.15, ink),
-  slab(0.19, 0.356, 0.15, 0.02, 15, 2.6, warm),
+  slab(0.16, 0.11, 0.21, 0.17, 4, 6, ink),
+  slab(0.04, 0.037, 0.45, 0.32, 10, 17, post),
+  slab(0.058, 0.058, 0.42, 0.274, 26.7, 2.2, clay),
+  slab(0.073, 0.078, 0.39, 0.232, 28.9, 1.45, post),
+  // Forward hood over a recessed letter slot. No floor extension.
+  slab(0.09, 0.344, 0.35, 0.04, 22.4, 2.5, clay),
+  slab(0.125, 0.358, 0.28, 0.018, 20.1, 2.3, ink),
+  slab(0.155, 0.355, 0.222, 0.018, 12.6, 5.8, stone),
+  slab(0.178, 0.373, 0.175, 0.01, 14.1, 0.6, post),
+  ...[0.22, 0.265].map((x, i) =>
+    slab(x, 0.372, 0.05, 0.009, 15 - i * 0.5, 0.7, post),
+  ),
 ]);
 
 const tree = prop(0.84, 0.7, [

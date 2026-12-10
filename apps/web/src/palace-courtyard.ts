@@ -268,6 +268,32 @@ for (const id of ["lantern1", "lantern2"]) {
     ...[0.17, 0.32].map((x) => slab(x, 0.4, 0.016, 0.012, 36, 10, mahogany)),
   );
 }
+// Thin framing implies the clear glass: an opaque projected pane would hide the ceramics.
+tinted["display-cabinet"] = {
+  ...assets["display-cabinet"],
+  parts: [
+    ...warmFinish(exhibit("ceramic")).parts.slice(0, 3),
+    slab(0.09, 0.12, 0.98, 0.48, 22, 1.8, porcelain),
+    slab(0.29, 0.29, 0.23, 0.2, 23.8, 2, jade),
+    slab(0.25, 0.26, 0.31, 0.26, 25.8, 5.3, jade),
+    slab(0.285, 0.29, 0.24, 0.2, 31.1, 4, jade),
+    slab(0.345, 0.333, 0.12, 0.11, 35.1, 3.7, jade),
+    slab(0.325, 0.314, 0.16, 0.15, 38.8, 1.4, jade),
+    slab(0.713, 0.33, 0.16, 0.13, 23.8, 2, porcelain),
+    slab(0.66, 0.28, 0.27, 0.23, 25.8, 2.5, porcelain),
+    slab(0.63, 0.253, 0.33, 0.28, 28.3, 1.3, copper),
+    ...[
+      [0.08, 0.12],
+      [1.02, 0.12],
+      [0.08, 0.68],
+      [1.02, 0.68],
+    ].map(([x, y]) => slab(x, y, 0.045, 0.04, 22, 20, glassCase)),
+    ...[0.122, 0.68].map((y) =>
+      slab(0.081, y, 0.984, 0.04, 42, 1.4, glassCase),
+    ),
+    slab(0.89, 0.633, 0.13, 0.072, 22, 1.6, copper),
+  ],
+};
 const cartoonFurniture = createFurnitureRenderer(
   "palace-court-cartoon-v1-",
   tinted,

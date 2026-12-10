@@ -67,6 +67,23 @@ const clock = prop(1.25, 0.26, [
       stone,
     );
   }),
+  ...Array.from({ length: 12 }, (_, hour) => {
+    const angle = (hour / 12) * Math.PI * 2;
+    return slab(
+      0.612 + Math.sin(angle) * 0.278,
+      0.276,
+      hour % 3 === 0 ? 0.036 : 0.022,
+      0.009,
+      28.1 + Math.cos(angle) * 8.45,
+      hour % 3 === 0 ? 1.15 : 0.65,
+      ink,
+    );
+  }),
+  // Small route board with separate rows beneath the 9 o'clock dial.
+  slab(0.193, 0.212, 0.864, 0.046, 5, 10, ink),
+  slab(0.25, 0.258, 0.74, 0.014, 10.6, 2.25, teal),
+  slab(0.25, 0.258, 0.74, 0.014, 7.1, 1.7, steel),
+  ...[7.1, 10.6].map((z) => slab(0.822, 0.273, 0.127, 0.009, z, 1.55, gold)),
   slab(0.611, 0.275, 0.033, 0.011, 28, 7.8, ink),
   slab(0.47, 0.277, 0.17, 0.013, 27.8, 1.35, coral),
   slab(0.617, 0.277, 0.032, 0.015, 20, 1.6, ink),
