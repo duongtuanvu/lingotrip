@@ -103,6 +103,17 @@ import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
 import { lifeBistro } from "../../../packages/core/life-bistro-world.ts";
 import { LifeBistroPanel, LifeCafePanel } from "./LifeCafePanel.tsx";
 import { LifePhone } from "./LifePhone.tsx";
+import {
+  LifeSunBirthdayPanel,
+  type SunBirthdayPanelAction,
+  type SunBirthdayStage,
+  type SunBirthdayTarget,
+} from "./LifeSunBirthdayPanel.tsx";
+import {
+  lifeSunBirthday,
+  readLifeSunBirthday,
+  writeLifeSunBirthday,
+} from "./life-sun-birthday.ts";
 import { LifeBadmintonPanel } from "./LifeBadmintonPanel.tsx";
 import { lifeBadmintonCourt } from "./life-beihai-badminton-court.ts";
 import {
@@ -958,6 +969,19 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const previewClock =
     destination === "china" &&
     new URLSearchParams(window.location.search).get("life-clock") === "preview";
+  const friendshipPreview =
+    previewClock &&
+    new URLSearchParams(window.location.search).get("life-friendship") ===
+      "preview";
+  const [birthdayPanel, setBirthdayPanel] = useState<{
+    at: SunBirthdayTarget;
+    stage: SunBirthdayStage;
+    busy?: boolean;
+    hint?: string;
+  }>();
+  const birthdayAction = useRef<
+    ((type: SunBirthdayPanelAction | "close") => void) | undefined
+  >(undefined);
   const [zone, setZone] = useState("");
   const [weather, setWeather] = useState<LifeWeatherCondition>();
   const [position, setPosition] = useState("");
@@ -1408,6 +1432,91 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       destination: "china",
       world: lifeHome.world,
     } as const;
+    let birthdayAt: SunBirthdayTarget | undefined;
+    let birthdayEpoch = 0;
+    let birthdayBusy = false;
+    const birthdayScope = {
+      mode: "life",
+      destination,
+      world: lifeSunBirthday.world,
+      role: c.role,
+      preview: friendshipPreview,
+    } as const;
+    function closeBirthday() {
+      birthdayAt = undefined;
+      birthdayEpoch++;
+      birthdayBusy = false;
+      if (active) setBirthdayPanel(undefined);
+    }
+    function showBirthday(hint?: string) {
+      const candidate = readLifeSunBirthday(birthdayScope, storage);
+      if (!active || !birthdayAt || candidate.state === "unavailable") {
+        closeBirthday();
+        return false;
+      }
+      setBirthdayPanel({
+        at: birthdayAt,
+        stage: candidate.state,
+        busy: birthdayBusy,
+        hint,
+      });
+      return true;
+    }
+    birthdayAction.current = (type) => {
+      if (type === "close") return closeBirthday();
+      const at = birthdayAt;
+      if (
+        !active ||
+        !at ||
+        birthdayBusy ||
+        walk.readOnly ||
+        trainingLock.current
+      )
+        return;
+      const expected = readLifeSunBirthday(birthdayScope, storage);
+      if (expected.state === "unavailable") return;
+      const epoch = birthdayEpoch;
+      birthdayBusy = true;
+      showBirthday();
+      void writeLifeSunBirthday(
+        birthdayScope,
+        {
+          type,
+          expected: {
+            state: expected.state,
+            firstWorkDay: expected.firstWorkDay,
+          },
+          sceneEpoch: epoch,
+        },
+        storage,
+        navigator.locks,
+        () => {
+          if (
+            !active ||
+            current.world !== lifeSunBirthday.world ||
+            walk.readOnly ||
+            document.hidden ||
+            phonePaused.current ||
+            trainingLock.current ||
+            birthdayEpoch !== epoch ||
+            birthdayAt !== at
+          )
+            return;
+          const live = currentGame?.getLifeSunBirthdayScene(at);
+          return live ? { ...live, sceneEpoch: epoch } : undefined;
+        },
+      ).then((result) => {
+        if (!active || birthdayEpoch !== epoch) return;
+        birthdayBusy = false;
+        showBirthday(
+          result.state === "changed" ||
+            result.state === "invalid" ||
+            result.state === "unavailable"
+            ? "Chưa lưu được lựa chọn này. Hãy đứng cạnh Tôn Mỹ hoặc bàn thiệp rồi thử lại."
+            : undefined,
+        );
+      });
+    };
     let badmintonSession: LifeBadmintonSession | undefined;
     let badmintonOpen = false;
     const badmintonClock = () => {
@@ -3633,6 +3742,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               : undefined,
           lifeBeihaiReady: refreshBeihai,
           lifeBadmintonPreview: badmintonPreview && !walk.readOnly,
+          lifeSunBirthdayPreview:
+            friendshipPreview && c.role === "logistics" && !walk.readOnly,
           lifeRainCardReady: (ready) => {
             if (!active) return;
             if (ready) queueRainCard({ kind: "prepare" });
@@ -3710,6 +3821,14 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             }
             if (repairOpen && !liveRepair(repairEpoch)) closeRepair();
             if (plantOpen && !livePlant(plantEpoch)) closePlant();
+            if (birthdayAt) {
+              const live = currentGame?.getLifeSunBirthdayScene(birthdayAt);
+              if (
+                !live ||
+                Math.hypot(p.x - live.approach.x, p.y - live.approach.y) > 0.55
+              )
+                closeBirthday();
+            }
             if (careOpen && !liveCare(careEpoch)) closeCare();
             if (wardrobeOpen && !liveWardrobe(wardrobeEpoch)) closeWardrobe();
             if (mealAt) {
@@ -3752,6 +3871,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             closeCafe();
             closeBistro();
             closeBadminton();
+            closeBirthday();
             closeMeal();
             closeWardrobe();
             closeCare();
@@ -3789,6 +3909,19 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           },
           open: (entity) => {
             if (!active) return;
+            if (birthdayAt) closeBirthday();
+            if (
+              friendshipPreview &&
+              c.role === "logistics" &&
+              !walk.readOnly &&
+              current.world === lifeSunBirthday.world &&
+              (entity.id === lifeSunBirthday.npc ||
+                entity.id === lifeSunBirthday.card)
+            ) {
+              birthdayAt = entity.id;
+              showBirthday();
+              if (entity.id === lifeSunBirthday.card) return;
+            }
             if (
               badmintonPreview &&
               !walk.readOnly &&
@@ -4347,6 +4480,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       });
     return () => {
       active = false;
+      birthdayAction.current = undefined;
       badmintonAction.current = undefined;
       badmintonAtMark.current = undefined;
       foodAction.current = undefined;
@@ -4400,6 +4534,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     cafeRoomPreview,
     bistroRoomPreview,
     badmintonPreview,
+    friendshipPreview,
     cafeEveningPreview,
     splitPreview,
   ]);
@@ -4886,6 +5021,16 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             />
           )}
         </div>
+      )}
+      {zone === lifeSunBirthday.world && birthdayPanel && (
+        <LifeSunBirthdayPanel
+          at={birthdayPanel.at}
+          stage={birthdayPanel.stage}
+          busy={birthdayPanel.busy === true}
+          hint={birthdayPanel.hint}
+          onAct={(type) => birthdayAction.current?.(type)}
+          onClose={() => birthdayAction.current?.("close")}
+        />
       )}
       {zone === lifeBadmintonCourt.world && badmintonPanel && (
         <LifeBadmintonPanel
