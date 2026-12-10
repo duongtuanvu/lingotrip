@@ -8,6 +8,8 @@ import { workplaceRoom } from "./workplace-room.ts";
 
 import { annexEntry, apartmentAnnex } from "./apartment-annex.ts";
 
+import { metroRoom } from "./metro-room.ts";
+
 export type StyleId = "cozy" | "premium" | "urban";
 export const palettes = {
   cozy: {
@@ -51,7 +53,8 @@ export type RoomId =
   | "cafe"
   | "workplace"
   | "store"
-  | "annex";
+  | "annex"
+  | "metro";
 export type Prop = {
   id: string;
   label: string;
@@ -76,7 +79,8 @@ export type Prop = {
     | "store-cashier"
     | "store-glass-door"
     | "annex-portal"
-    | "annex-furnishing";
+    | "annex-furnishing"
+    | "metro-edge-inspection";
 
   interactionFrame?: { footprint: NavigationRect; height: number };
   npc?: true;
@@ -102,6 +106,7 @@ export type Room = {
   dividers?: readonly NavigationRect[];
 };
 export const rooms: Record<RoomId, Room> = {
+  metro: metroRoom,
   street: {
     id: "street",
     label: "Phố · Bố cục thử",

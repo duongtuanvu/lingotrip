@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "packId": "metro-station-trial-v1",
+  "budgetBytes": 65000,
+  "totalTextureBytes": 31590,
+  "totalTexturePixels": 589824,
+  "assets": [
+    {
+      "id": "metro-ticket-kiosk",
+      "type": "image",
+      "key": "metro-station-trial-v1:metro-ticket-kiosk",
+      "path": "textures/metro-ticket-kiosk.webp",
+      "bytes": 8488,
+      "sha256": "79a00b9aa9d703c6b336469aad3c3bd6e61554762e29b3156f814142de8e696c",
+      "width": 384,
+      "height": 384,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8416432291666666
+      },
+      "collisionFootprint": {
+        "x": -0.4,
+        "y": -0.35,
+        "width": 0.8,
+        "depth": 0.69
+      },
+      "interactionFootprint": {
+        "x": -0.36,
+        "y": 0.84,
+        "width": 0.72,
+        "depth": 0.35
+      },
+      "provenance": {
+        "kind": "original",
+        "credit": "Original LingoTrip local Blender station-prop trial",
+        "license": "Original project model; Noto Sans CJK SC sign glyphs (SIL OFL 1.1)",
+        "source": "Local metro Blender geometry and Noto Sans CJK SC lettering; not operator branding",
+        "version": "metro-neutral-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "metro-transit-gate",
+      "type": "image",
+      "key": "metro-station-trial-v1:metro-transit-gate",
+      "path": "textures/metro-transit-gate.webp",
+      "bytes": 9354,
+      "sha256": "823aba9f2cb30660d93f7377fa0aa2b53bcb0cf8cf157200936f265577415129",
+      "width": 384,
+      "height": 384,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.4999997395833333,
+        "y": 0.7390591145833333
+      },
+      "collisionFootprint": {
+        "x": -0.245,
+        "y": -0.67,
+        "width": 0.965,
+        "depth": 1.34
+      },
+      "interactionFootprint": {
+        "x": -0.36,
+        "y": 0.9,
+        "width": 0.72,
+        "depth": 0.35
+      },
+      "provenance": {
+        "kind": "original",
+        "credit": "Original LingoTrip local Blender station-prop trial",
+        "license": "Original project model; Noto Sans CJK SC sign glyphs (SIL OFL 1.1)",
+        "source": "Local metro Blender geometry and Noto Sans CJK SC lettering; not operator branding",
+        "version": "metro-neutral-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "metro-platform-edge",
+      "type": "image",
+      "key": "metro-station-trial-v1:metro-platform-edge",
+      "path": "textures/metro-platform-edge.webp",
+      "bytes": 7044,
+      "sha256": "e6b96bd2c0509c287ba7d6c2ba73945a80774f4b3586d7162e80f6fee5a22eec",
+      "width": 384,
+      "height": 384,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5265111979166667
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "Original LingoTrip local Blender station-prop trial",
+        "license": "Original project model; Noto Sans CJK SC sign glyphs (SIL OFL 1.1)",
+        "source": "Local metro Blender geometry and Noto Sans CJK SC lettering; not operator branding",
+        "version": "metro-neutral-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "metro-wayfinding-post",
+      "type": "image",
+      "key": "metro-station-trial-v1:metro-wayfinding-post",
+      "path": "textures/metro-wayfinding-post.webp",
+      "bytes": 6704,
+      "sha256": "b51229d34fb4912e1aa85eaaee5b58016c3a96b4a2666e8a261d3d63bdc8c5e8",
+      "width": 384,
+      "height": 384,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8547911458333334
+      },
+      "collisionFootprint": {
+        "x": -0.22,
+        "y": -0.215,
+        "width": 0.44,
+        "depth": 0.43
+      },
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "Original LingoTrip local Blender station-prop trial",
+        "license": "Original project model; Noto Sans CJK SC sign glyphs (SIL OFL 1.1)",
+        "source": "Local metro Blender geometry and Noto Sans CJK SC lettering; not operator branding",
+        "version": "metro-neutral-v1"
+      },
+      "animations": []
+    }
+  ]
+}

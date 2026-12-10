@@ -65,3 +65,5 @@
 - D03 [khu phòng ngủ/bếp/phòng tắm](../tools/visual-lab/ANNEX_EVIDENCE.md): 3 Chromium tích hợp desktop/375/320 đi từ cửa, đến từng vật dụng rồi về đúng điểm; 5 Node hình học/sơ đồ, build/typecheck đạt. Chưa mô phỏng sử dụng bếp/vòi/buồng tắm. WebKit Linux trên bản riêng #226: 4/4 luồng căn hộ và hội thoại desktop/375 mô phỏng, không phải Safari máy thật.
 
 - E1 #229: bản thử chỉ chủ dự án đã được cập nhật; hai clip Chromium desktop/375, 22 ảnh và [36 mẫu rAF địa phương](../tools/visual-lab/review/verified/BASELINE_229.md). Không có kết luận FPS thiết bị thật.
+
+- D03 [ga metro thử độc lập](../tools/visual-lab/METRO_EVIDENCE.md): 2 Node, 3 Chromium desktop/375/320, typecheck/build. Đi tới máy vé, vòng cổng đóng, không bước xuống ray; không bán vé/đón tàu. Bản #229 trước đó đã qua thêm 6 WebKit Linux Annex/sofa desktop và 375px mô phỏng; đây không phải Safari trên máy thật.
