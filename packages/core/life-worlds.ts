@@ -14,6 +14,7 @@ export const lifeHome = {
   bed: "life-home-bed",
   kitchen: "life-home-kitchen",
   wardrobe: "life-home-wardrobe",
+  careDoor: "life-home-care-door",
   table: "life-home-table",
   doorstep: { x: 2.55, y: 3.6 },
   entrance: { x: 2.55, y: 2.94 },

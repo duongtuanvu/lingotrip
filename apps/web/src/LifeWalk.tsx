@@ -1,4 +1,10 @@
 import {
+  homeCareActions,
+  quoteHomeCare,
+  type HomeCareAction,
+  type HomeCareQuote,
+} from "../../../packages/core/life-apartment-care.ts";
+import {
   lifeOutfits,
   lifeWardrobeChoices,
   type LifeOutfit,
@@ -121,6 +127,7 @@ import {
   writeLifeWallet,
   writeLifeHomeMeal,
   writeLifeHomeOutfit,
+  writeLifeHomeCare,
   type LifeHomeMealPresence,
   type LifeFoodPaymentPresence,
 } from "./life-wallet-storage.ts";
@@ -637,6 +644,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     destination === "china" &&
     new URLSearchParams(window.location.search).get("life-home-wardrobe") ===
       "preview";
+  const homeCarePreview =
+    destination === "china" &&
+    new URLSearchParams(window.location.search).get("life-home-care") ===
+      "preview";
+  const [homeCarePanel, setHomeCarePanel] = useState<{
+    enabled: readonly HomeCareAction[];
+    pending: boolean;
+    notice: string;
+  }>();
+  const homeCareAction = useRef<
+    ((action: HomeCareAction | "close") => void) | undefined
+  >(undefined);
   const [wardrobePanel, setWardrobePanel] = useState<{
     outfit: LifeOutfit;
     ready: boolean;
@@ -1105,6 +1124,101 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       destination: "china",
       world: lifeHome.world,
     } as const;
+    let careEpoch = 0;
+    let careOpen = false;
+    let carePending = false;
+    let careDraft: Partial<Record<HomeCareAction, HomeCareQuote>> = {};
+    function closeCare() {
+      careEpoch++;
+      careOpen = false;
+      careDraft = {};
+      if (active) setHomeCarePanel(undefined);
+    }
+    function liveCare(epoch: number): LifeHomeMealPresence | undefined {
+      if (
+        !active ||
+        !careOpen ||
+        careEpoch !== epoch ||
+        current.world !== lifeHome.world ||
+        walk.readOnly ||
+        trainingLock.current
+      )
+        return;
+      const view = currentGame?.getHomeMealScene(lifeHome.careDoor);
+      if (
+        !view ||
+        view.navigating ||
+        !view.approach ||
+        Math.hypot(
+          view.player.x - view.approach.x,
+          view.player.y - view.approach.y,
+        ) > 0.42
+      )
+        return;
+      return {
+        ...view,
+        ...homeScope,
+        active: true,
+        layered: true,
+        sceneEpoch: epoch,
+        target: lifeHome.careDoor,
+      };
+    }
+    function showCare(notice = "") {
+      if (!active || !careOpen) return;
+      const clock = loadLifeClock(homeScope, storage);
+      const wallet = loadLifeWallet(homeScope, storage);
+      careDraft = {};
+      if (!carePending && clock.state === "saved" && wallet.state === "saved") {
+        for (const action of ["wash", "shower"] as const) {
+          const quote = quoteHomeCare(
+            homeScope,
+            wallet.inventory,
+            clock.clock,
+            action,
+          );
+          if (quote) careDraft[action] = quote;
+        }
+      }
+      const enabled = Object.keys(careDraft) as HomeCareAction[];
+      setHomeCarePanel({
+        enabled,
+        pending: carePending,
+        notice:
+          notice ||
+          (!carePending && !enabled.length
+            ? "Bạn cần một lượt thuê còn đủ thời gian để dùng khu vệ sinh."
+            : ""),
+      });
+    }
+    homeCareAction.current = async (action) => {
+      if (action === "close") {
+        closeCare();
+        return;
+      }
+      const quote = careDraft[action],
+        epoch = careEpoch;
+      if (!quote || carePending || !liveCare(epoch)) return;
+      carePending = true;
+      showCare();
+      const result = await writeLifeHomeCare(
+        homeScope,
+        { quote, sceneEpoch: epoch, getPresence: () => liveCare(epoch) },
+        storage,
+        navigator.locks,
+      );
+      carePending = false;
+      if (!active) return;
+      if (result.state === "saved") setClockRevision((n) => n + 1);
+      if (careEpoch !== epoch) return;
+      showCare(
+        result.state === "saved"
+          ? action === "wash"
+            ? "Bạn đã rửa mặt."
+            : "Bạn đã tắm sau cửa đóng."
+          : "Chưa thực hiện được. Bạn hãy kiểm tra giờ, lượt thuê và vị trí.",
+      );
+    };
     let wardrobeEpoch = 0;
     let wardrobeOpen = false;
     let wardrobePending = false;
@@ -2135,6 +2249,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           lifeMarketFoodPreview: marketFoodPreview && !walk.readOnly,
           lifeHomeMealPreview: homeMealPreview && !walk.readOnly,
           lifeHomeWardrobePreview: homeWardrobePreview && !walk.readOnly,
+          lifeHomeCarePreview: homeCarePreview && !walk.readOnly,
           lifeBeihaiReady: refreshBeihai,
           lifeRainCardReady: (ready) => {
             if (!active) return;
@@ -2193,6 +2308,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               const a = currentGame?.getMarketFoodScene(foodAt)?.approach;
               if (!a || Math.hypot(a.x - p.x, a.y - p.y) > 0.48) closeFood();
             }
+            if (careOpen && !liveCare(careEpoch)) closeCare();
             if (wardrobeOpen && !liveWardrobe(wardrobeEpoch)) closeWardrobe();
             if (mealAt) {
               const at = currentGame?.getHomeMealScene(mealAt)?.approach;
@@ -2233,6 +2349,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             closeFood(true);
             closeMeal();
             closeWardrobe();
+            closeCare();
             closeUrgentPanel.current?.();
             currentGame?.setMarketUrgentTag(undefined);
             waterDraft.current = undefined;
@@ -2501,6 +2618,23 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             setLogisticsPanel(undefined);
             if (destination === "china" && current.world === lifeHome.world) {
               if (
+                homeCarePreview &&
+                !walk.readOnly &&
+                entity.id === lifeHome.careDoor
+              ) {
+                careEpoch++;
+                careOpen = true;
+                if (liveCare(careEpoch)) {
+                  closeWardrobe();
+                  closeMeal();
+                  setApartmentPanel(undefined);
+                  showCare();
+                  return;
+                }
+                closeCare();
+              }
+              if (careOpen) closeCare();
+              if (
                 homeWardrobePreview &&
                 !walk.readOnly &&
                 entity.id === lifeHome.wardrobe &&
@@ -2724,6 +2858,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       foodAction.current = undefined;
       homeMealAction.current = undefined;
       wardrobeAction.current = undefined;
+      homeCareAction.current = undefined;
       beihaiAction.current = undefined;
       closeBeihaiPanel.current = undefined;
       rainCardAction.current = undefined;
@@ -2751,6 +2886,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     mixedFoodPreview,
     homeMealPreview,
     homeWardrobePreview,
+    homeCarePreview,
   ]);
 
   if (character.state !== "saved")
@@ -3224,6 +3360,41 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               : undefined
           }
         />
+      )}
+      {homeCarePanel && (
+        <section
+          className="life-walk-clock life-hotel-note"
+          aria-label="Khu vệ sinh riêng"
+          aria-busy={homeCarePanel.pending}
+        >
+          <h2>Khu vệ sinh riêng</h2>
+          <p>Nhân vật thực hiện sinh hoạt sau cửa đóng.</p>
+          {homeCarePanel.notice && <p role="status">{homeCarePanel.notice}</p>}
+          {(["wash", "shower"] as const).map((action) => {
+            const option = homeCareActions[action];
+            return (
+              <button
+                type="button"
+                key={action}
+                disabled={
+                  homeCarePanel.pending ||
+                  !homeCarePanel.enabled.includes(action)
+                }
+                onClick={() => homeCareAction.current?.(action)}
+              >
+                {option.title} ({option.minutes} phút) ·{" "}
+                <span lang="zh-CN">{option.hanzi}</span>{" "}
+                <span lang="zh-Latn">{option.pinyin}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => homeCareAction.current?.("close")}
+          >
+            Quay lại căn hộ
+          </button>
+        </section>
       )}
       {wardrobePanel && (
         <section

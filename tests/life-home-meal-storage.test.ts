@@ -4,6 +4,7 @@ import {
   loadLifeWallet,
   writeLifeHomeMeal,
   writeLifeHomeOutfit,
+  writeLifeHomeCare,
   writeLifeWallet,
   type LifeHomeMealPresence,
 } from "../apps/web/src/life-wallet-storage.ts";
@@ -300,5 +301,57 @@ test("wardrobe rechecks lease and actual fixture inside clock-wallet-character l
     walletKey,
     homeCharacter,
   ]);
+  assert.equal(f.records.get(walletKey), beforeWallet);
+});
+
+test("only one duplicate request advances the clock under lock at the private care door", async () => {
+  const f = fixture();
+  const beforeWallet = f.records.get(walletKey);
+  const care = {
+    ...live,
+    target: lifeHome.careDoor,
+    player: { x: 1.45, y: 4.45 },
+    objects: [
+      {
+        id: lifeHome.careDoor,
+        kind: "object",
+        visible: true,
+        x: 0.62,
+        y: 4.45,
+      },
+    ],
+  } as const satisfies LifeHomeMealPresence;
+  const quote = {
+    action: "shower",
+    leaseId: lease,
+    before: 480,
+    after: 495,
+  } as const;
+  const command = {
+    quote,
+    sceneEpoch: live.sceneEpoch,
+    getPresence: () => care,
+  };
+  const wrong = await writeLifeHomeCare(
+    scope,
+    {
+      ...command,
+      getPresence: () => ({ ...care, player: { x: 4.5, y: 6.4 } }),
+    },
+    f.storage,
+    f.locks,
+  );
+  assert.deepEqual(wrong, { state: "changed" });
+  assert.deepEqual(f.writes, []);
+  const [one, again] = await Promise.all([
+    writeLifeHomeCare(scope, command, f.storage, f.locks),
+    writeLifeHomeCare(scope, command, f.storage, f.locks),
+  ]);
+  assert.deepEqual(one, {
+    state: "saved",
+    clock: { version: 1, elapsedMinutes: 495 },
+  });
+  assert.deepEqual(again, { state: "changed" });
+  assert.deepEqual(f.writes, [clockKey]);
   assert.equal(f.records.get(walletKey), beforeWallet);
 });

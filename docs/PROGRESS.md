@@ -528,3 +528,7 @@ Tủ cho chọn bộ thường ngày/công sở, chỉ ghi nếu còn hạn thu�
 ## J03-B02A: Hành động vệ sinh và giờ trong game
 
 Rửa mặt 5 phút, tắm 15 phút mô phỏng. Luồng từ chối thao tác chạm/vượt giờ trả phòng hoặc lệnh đã cũ; không sửa ví. 23 Node đạt theo phạm vi. [Hồ sơ](phases/j03/CARE_CLOCK.md). Chưa có cửa phòng tắm hoặc ghi dữ liệu trong gameplay.
+
+## J03-B02B: Rửa mặt và tắm sau cửa riêng
+
+Cửa đặt ở tường căn hộ, chạm và đi đến được. Rửa mặt cộng 5 phút, tắm cộng 15 phút mô phỏng; chỉ đồng hồ đổi, hết thuê không ghi. [Hồ sơ và ảnh](phases/j03/PRIVATE_HOME_CARE.md). Tiếp theo giặt/phơi; chưa phát hành.
