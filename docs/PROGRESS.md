@@ -544,3 +544,7 @@ Có thể chọn giặt/phơi 20 phút, không trừ tiền hoặc đổi bộ �
 ## J03-B04: Sinh hoạt từ buổi tối tới sáng cùng một nhân vật
 
 Đổi đồ, tắm, giặt/phơi, ngủ và thức dậy 08:00 hôm sau; tải lại vẫn giữ đủ bộ đồ, vị trí, món cũ và ví. Hai Chromium desktop/375 và một WPE WebKit Linux 375 đạt. [Hồ sơ và ảnh](phases/j03/EVENING_TO_MORNING.md). J03 đạt trong bản thử; tiếp theo J04.
+
+## J04-B01A: Chọn hai vị trí chậu an toàn
+
+Tạo bố cục xem trước tách khỏi dữ liệu lưu, kiểm tra không chồng đồ, không chặn cửa/giường hoặc các điểm sinh hoạt có bật. 10 Node đạt theo phạm vi. [Hồ sơ](phases/j04/SAFE_PLANT_PLACEMENT.md). Chưa mua được hoặc đặt vật thể trong game.

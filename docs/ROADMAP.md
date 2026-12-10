@@ -207,6 +207,9 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] J03-B03B: vật thể giặt/phơi, ghi đồng hồ và kiểm thử trình duyệt. [Hồ sơ](phases/j03/LAUNDRY_IN_APARTMENT.md).
   - [x] J03-B04: vòng sinh hoạt cùng một hồ sơ, gồm nghỉ và thức dậy. [Hồ sơ](phases/j03/EVENING_TO_MORNING.md).
 - [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
+  - [x] J04-B01A: hai vị trí đặt chậu an toàn theo lưới căn hộ. [Hồ sơ](phases/j04/SAFE_PLANT_PLACEMENT.md).
+  - [ ] J04-B01B: quyền sở hữu, một lần mua, di chuyển/tháo chậu và tải lại.
+  - [ ] J04-B01C: chậu hiện trong cảnh và thao tác đặt qua trình duyệt.
 - [ ] J05: nhà hàng/café/quán nhậu, gặp bạn, gọi món/ăn/uống/trò chuyện/thanh toán Life.
 - [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.
 - [ ] J07: điện thoại trong game, tin nhắn, lời mời, lịch và ghi chú học tập.
