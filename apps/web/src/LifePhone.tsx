@@ -23,6 +23,17 @@ import {
   writeLifePhoneStudyNote,
 } from "./life-phone-study-note.ts";
 
+import {
+  LifeHomeCheckinPanel,
+  type HomeCheckinPanelAction,
+} from "./LifeHomeCheckinPanel.tsx";
+import {
+  lifeHomeCheckinKey,
+  readLifeHomeCheckin,
+  writeLifeHomeCheckin,
+  type LifeHomeCheckinPresence,
+} from "./life-home-checkin.ts";
+
 const hotelSource = {
   destination: "china",
   world: hotelNoteTarget.world,
@@ -37,6 +48,7 @@ const sources = [
   marketAppointmentKey,
   lifePhoneWangReplyKey,
   lifePhoneStudyNoteKey,
+  lifeHomeCheckinKey,
 ];
 const formatMinute = (minutes: number) =>
   `${Math.floor(minutes / 60)
@@ -46,15 +58,23 @@ const formatMinute = (minutes: number) =>
 export function LifePhone({
   world,
   role,
+  checkinPreview,
+  getCheckinPresence,
   onDismiss,
 }: {
   world: string;
   role: LifeCharacter["role"];
+  checkinPreview: boolean;
+  getCheckinPresence: () => LifeHomeCheckinPresence | undefined;
   onDismiss: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const pendingRef = useRef(false);
-  const [tab, setTab] = useState<"inbox" | "calendar" | "study">("inbox");
+  const [tab, setTab] = useState<"inbox" | "calendar" | "study" | "checkin">(
+    "inbox",
+  );
+  const [checkinNotice, setCheckinNotice] = useState("");
+  const [checkinBusy, setCheckinBusy] = useState(false);
   const [draft, setDraft] = useState<{
     text: string;
     remindTomorrow: boolean;
@@ -82,6 +102,16 @@ export function LifePhone({
     world,
     preview: true,
   } as const;
+  const checkinScope = {
+    ...scope,
+    preview: checkinPreview,
+    clockPreview: true,
+    phonePreview: true,
+  };
+  const checkin =
+    storage && checkinPreview
+      ? readLifeHomeCheckin(checkinScope, storage)
+      : undefined;
   const reply = storage && readLifePhoneWangReply(hotelSource, storage);
   const study = storage && readLifePhoneStudyNote(scope, storage);
   const studyDraft =
@@ -213,6 +243,52 @@ export function LifePhone({
     }
   }
 
+  async function actOnCheckin(action: HomeCheckinPanelAction) {
+    if (
+      !storage ||
+      actionPending.current ||
+      !dialog.current?.open ||
+      document.hidden ||
+      !checkin ||
+      checkin.state === "unavailable"
+    )
+      return;
+    const live = getCheckinPresence();
+    if (!live) {
+      setCheckinNotice("Bạn hãy đứng trong căn hộ đã thuê để tiếp tục.");
+      return;
+    }
+    actionPending.current = true;
+    setCheckinBusy(true);
+    setCheckinNotice("");
+    try {
+      const result = await writeLifeHomeCheckin(
+        checkinScope,
+        {
+          ...action,
+          expected: checkin,
+          sceneEpoch: live.sceneEpoch,
+        },
+        storage,
+        navigator.locks,
+        () => (dialog.current?.open ? getCheckinPresence() : undefined),
+      );
+      if (!dialog.current?.open) return;
+      if (
+        result.state === "unavailable" ||
+        result.state === "changed" ||
+        result.state === "invalid"
+      )
+        setCheckinNotice(
+          "Chưa lưu được lựa chọn. Kiểm tra vị trí rồi thử lại.",
+        );
+      refresh((n) => n + 1);
+    } finally {
+      actionPending.current = false;
+      if (dialog.current?.open) setCheckinBusy(false);
+    }
+  }
+
   return (
     <dialog
       ref={dialog}
@@ -252,6 +328,15 @@ export function LifePhone({
         >
           Ghi chú
         </button>
+        {checkinPreview && (
+          <button
+            type="button"
+            aria-pressed={tab === "checkin"}
+            onClick={() => setTab("checkin")}
+          >
+            Hỏi thăm
+          </button>
+        )}
       </div>
       {tab === "inbox" ? (
         <section aria-label="Hộp thư">
@@ -353,6 +438,13 @@ export function LifePhone({
             </>
           )}
         </section>
+      ) : tab === "checkin" ? (
+        <LifeHomeCheckinPanel
+          view={checkin}
+          busy={checkinBusy}
+          notice={checkinNotice}
+          act={(a) => void actOnCheckin(a)}
+        />
       ) : (
         <section aria-label="Ghi chú học tập">
           <h3>Ghi chú ôn câu về nước nóng</h3>

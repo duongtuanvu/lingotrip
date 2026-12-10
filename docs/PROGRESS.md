@@ -19,7 +19,7 @@
 | G             | MERGED CHECKLIST                | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
 | H             | ENGINEERING_COMPLETE (Bắc Kinh) | Bảy tuyến H22 đã được kiểm thử liền mạch; không phải nghiệm thu production.                                                                                                                                                                                                        |
 | I             | IN_PROGRESS: I02                | I01 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                    |
-| J             | IN_PROGRESS: J08-B02            | J01–J07 đạt kỹ thuật trong bản thử Bắc Kinh. [J08-B01](phases/j08/SUN_BIRTHDAY.md) có một tuyến tình bạn; còn nhánh gia đình/bạn bè tự chọn và phủ thêm hồ sơ.                                                                                                                     |
+| J             | IN_PROGRESS: J08-B03            | J01–J07 đạt kỹ thuật trong bản thử Bắc Kinh. [J08-B01](phases/j08/SUN_BIRTHDAY.md) có tình bạn ở chợ; [J08-B02](phases/j08/HOME_CHECKIN.md) có hỏi thăm tại căn hộ; tiếp theo quan hệ theo nghề.                                                                                   |
 | K–L           | Future                          | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
 ## Các batch E3 sau v4
@@ -648,3 +648,7 @@ Phản hồi Vương Lệ là một câu soạn sẵn sau khi đọc lời nhắ
 ## J08-B01: Thiệp sinh nhật tự chọn với Tôn Mỹ
 
 Dựa vào quan hệ I07 đã xác minh; có lời mời tự chọn, làm thiệp tại bàn, trao tay tại chợ và ghi nhớ lời chúc sau tải lại. Từ chối không phạt. Không thay ví, đồng hồ, lịch hẹn hoặc dữ liệu Travel/London. [Bằng chứng](phases/j08/SUN_BIRTHDAY.md). J08 còn nhánh gia đình/bạn bè theo hồ sơ, không chuyển J09.
+
+## J08-B02: Hỏi thăm người thân hoặc bạn tại căn hộ
+
+Hồ sơ có hợp đồng thuê còn hiệu lực có thể chọn hai hội thoại hư cấu trên điện thoại khi thực sự ở trong căn hộ, hoặc để lúc khác mà không bị phạt. Lời hỏi và câu trả lời giữ lại sau tải lại, không có gửi liên hệ thật và không đổi ví hay giờ. [Hồ sơ](phases/j08/HOME_CHECKIN.md). Chuyển J08-B03, chưa nghiệm thu toàn J08.

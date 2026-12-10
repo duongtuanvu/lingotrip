@@ -618,6 +618,7 @@ type SceneWithHooks = Phaser.Scene & {
     id: string,
   ) => Omit<LifeSunBirthdayPresence, "sceneEpoch"> | undefined;
   getHomeMealScene: (id: string) => HomeMealScene | undefined;
+  getLifeHomeCheckinPoint: () => Point | undefined;
   renderHomeMeal: () => void;
   refreshHomeDecor: () => void;
   refreshHomeSofa: () => void;
@@ -840,6 +841,25 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       sprite: Phaser.GameObjects.Image;
     }[] = [];
     private homeMealPlate?: Phaser.GameObjects.Graphics;
+
+    getLifeHomeCheckinPoint(): Point | undefined {
+      if (
+        !hooks.isolatedWalk ||
+        hooks.experience !== "beijing" ||
+        !this.layered ||
+        this.world?.id !== lifeHome.world ||
+        hooks.get().world !== lifeHome.world ||
+        !this.scene.isActive() ||
+        document.hidden ||
+        !this.player?.active ||
+        !this.player.visible ||
+        this.path.length > 0 ||
+        this.target ||
+        !canStand(this.collision, this.point)
+      )
+        return;
+      return { ...this.point };
+    }
 
     getHomeMealScene(id: string): HomeMealScene | undefined {
       if (
@@ -6793,6 +6813,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     getMarketFoodScene: (id: string) => scene?.getMarketFoodScene(id),
     getLifeSunBirthdayScene: (id: string) => scene?.getLifeSunBirthdayScene(id),
     getHomeMealScene: (id: string) => scene?.getHomeMealScene(id),
+    getLifeHomeCheckinPoint: () => scene?.getLifeHomeCheckinPoint(),
     refreshHomeDecor: () => scene?.refreshHomeDecor(),
     refreshHomeSofa: () => scene?.refreshHomeSofa(),
     setHomeMealStage: (stage: HomeMealStage | undefined) => {

@@ -245,7 +245,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J07-B02: phản hồi soạn sẵn, ghi chú và nhắc ôn tập trong game. [Hồ sơ](phases/j07/LIFE_PHONE.md#j07-b02--phản-hồi-và-ghi-chú-ôn-tập).
 - [ ] J08: gia đình và quan hệ xã hội, lựa chọn tự nguyện theo hoàn cảnh.
   - [x] J08-B01: thiệp sinh nhật tự nguyện với Tôn Mỹ, ghi nhớ và không phạt khi từ chối. [Hồ sơ](phases/j08/SUN_BIRTHDAY.md).
-  - [ ] J08-B02: liên lạc tự chọn với người thân hoặc bạn theo hồ sơ, không thu dữ liệu liên hệ thật.
+  - [x] J08-B02: liên lạc tự chọn với người thân hoặc bạn tại căn hộ, không thu dữ liệu liên hệ thật. [Hồ sơ](phases/j08/HOME_CHECKIN.md).
+  - [ ] J08-B03: phủ quan hệ bạn bè và đồng nghiệp cho một nghề khác ngoài logistics; nội dung tình cảm chỉ khi có điều kiện phù hợp.
 - [ ] J09: lương theo kỳ, chi phí định kỳ, tiết kiệm/gửi tiền mô phỏng; chống giao dịch lặp.
 - [ ] J10: cốt truyện nhiều nhánh và mục tiêu cuộc đời dựa vào profile, không cố định nghề.
 - [ ] J11: nghiệm thu hành trình Life nhiều ngày/tuần, ít nhất hai vai trò, ngày nghỉ và save/offline.
