@@ -7,7 +7,11 @@ import {
 } from "../packages/core/life-logistics-shift.ts";
 import {
   applyLogistics,
+  claimLogisticsWage,
+  logisticsWageFen,
+  nextLogisticsWage,
   inspectLogistics,
+  legacyLogisticsKey,
   logisticsKey,
 } from "../apps/web/src/life-logistics-storage.ts";
 
@@ -92,7 +96,7 @@ test("desktop and tab writes do not overwrite invalid or stale Life records", as
     (await applyLogistics(scope, accept, 1, io, locks)).state,
     "saved",
   );
-  assert.deepEqual(lockOrder, [clockKey, logisticsKey]);
+  assert.deepEqual(lockOrder, [clockKey, legacyLogisticsKey]);
   assert.equal(
     (await applyLogistics(scope, accept, 1, io, locks)).state,
     "stale",
@@ -148,4 +152,110 @@ test("new sugar orders require 500 grams, while legacy even-day salt remains sal
   const original = advanceLogistics(scope, clock, legacy, handoff);
   assert(original.state === "saved");
   assert.equal(original.record.product, "salt");
+});
+
+test("new market wages survive rollover, wallet write failure and concurrent retry", async () => {
+  const data = new Map<string, string>();
+  const wallet = "lingotrip:life:wallet:v1:china";
+  const travel = "lingotrip:rpg:inventory:beijing:v1";
+  data.set(travel, "preserved");
+  let failWrite: string | undefined;
+  const io = {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem(k: string, v: string) {
+      if (k === failWrite) throw new Error("Storage failure");
+      data.set(k, v);
+    },
+  };
+  const queues = new Map<string, Promise<unknown>>();
+  const locks = {
+    request(name: string, work: () => unknown) {
+      const task = (queues.get(name) ?? Promise.resolve()).then(work);
+      queues.set(
+        name,
+        task.catch(() => undefined),
+      );
+      return task;
+    },
+  } as Pick<LockManager, "request">;
+  await applyLogistics(scope, accept, 1, io, locks);
+  await applyLogistics(scope, label, 1, io, locks);
+  assert.equal(await claimLogisticsWage(scope, 1, io, locks), "missing");
+  assert.equal(data.has(wallet), false);
+  failWrite = logisticsKey;
+  assert.equal(
+    (await applyLogistics(scope, handoff, 1, io, locks)).state,
+    "unavailable",
+  );
+  assert.equal(JSON.parse(data.get(logisticsKey)!).phase, "labeled");
+  assert.equal(nextLogisticsWage(scope, io), undefined);
+  failWrite = undefined;
+  await applyLogistics(scope, handoff, 1, io, locks);
+  data.set(
+    clockKey,
+    JSON.stringify({
+      version: 1,
+      destination: "china",
+      clock: createLifeClock(1920),
+    }),
+  );
+  await applyLogistics(scope, accept, 2, io, locks);
+  // An old running tab can still write its own unpaid record, but cannot lose the receipt.
+  data.set(
+    legacyLogisticsKey,
+    JSON.stringify({ version: 1, day: 2, phase: "accepted" }),
+  );
+  assert.equal(nextLogisticsWage(scope, io), 1);
+  assert.equal(
+    await claimLogisticsWage({ ...scope, world: "hotel" }, 1, io, locks),
+    "missing",
+  );
+  failWrite = wallet;
+  assert.equal(await claimLogisticsWage(scope, 1, io, locks), "unavailable");
+  assert.equal(nextLogisticsWage(scope, io), 1);
+  failWrite = logisticsKey;
+  assert.deepEqual(
+    await Promise.all([
+      claimLogisticsWage(scope, 1, io, locks),
+      claimLogisticsWage(scope, 1, io, locks),
+    ]),
+    ["paid", "paid"],
+  );
+  assert.equal(nextLogisticsWage(scope, io), undefined);
+  assert.equal(JSON.parse(data.get(wallet)!).inventory.fen, logisticsWageFen);
+  assert.deepEqual(JSON.parse(data.get(wallet)!).inventory.applied, [
+    "life-wage-logistics-day-1",
+  ]);
+  assert.equal(data.get(travel), "preserved");
+});
+
+test("legacy practice is never back-paid, even if finished after updating", async () => {
+  const value = JSON.stringify({ version: 1, day: 1, phase: "labeled" });
+  const data = new Map([[legacyLogisticsKey, value]]);
+  const io = {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => void data.set(k, v),
+  };
+  const locks = {
+    request: async (_: string, work: () => unknown) => work(),
+  } as Pick<LockManager, "request">;
+  assert.equal(
+    (await applyLogistics(scope, handoff, 1, io, locks)).state,
+    "saved",
+  );
+  assert.equal(nextLogisticsWage(scope, io), undefined);
+  assert.equal(await claimLogisticsWage(scope, 1, io, locks), "missing");
+  assert.equal(data.get(legacyLogisticsKey), value);
+  data.set(
+    logisticsKey,
+    JSON.stringify({
+      version: 2,
+      day: 1,
+      phase: "handed-off",
+      paidShift: true,
+      earnedDays: [1, 1],
+    }),
+  );
+  assert.equal(await claimLogisticsWage(scope, 1, io, locks), "missing");
+  assert.equal(inspectLogistics(scope, io).state, "unavailable");
 });

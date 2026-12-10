@@ -11,7 +11,8 @@ const panel = (page: Page) =>
 const floor = designMarketFloor(worldById.get("market")!);
 const vendor = floor.entities.find((e) => e.id === "sun")!;
 const packing = floor.entities.find((e) => e.id === "packing-station")!;
-const key = "lingotrip:life:career:logistics:v1:china";
+const key = "lingotrip:life:career:logistics:v2:china";
+const legacyKey = "lingotrip:life:career:logistics:v1:china";
 const lifeWallet = "lingotrip:life:wallet:v1:china";
 const travelKey = "lingotrip:rpg:inventory:beijing:v1";
 async function tap(page: Page, mobile: boolean, to: Point, lift = 0) {
@@ -169,6 +170,22 @@ test("accept the logistics task, learn the label and hand it back across distinc
       [lifeWallet, travelKey],
     ),
   ).toEqual([null, '"travel-intact"']);
+  const pay = { name: "Nhận 6 CNY tiền công ca ngày 1" };
+  await expect(p.getByRole("button", pay)).toBeVisible();
+  await page.reload();
+  await expect(canvas).toHaveAttribute("data-scene", "market");
+  await tap(page, isMobile, vendor, 34);
+  await p.getByRole("button", pay).click();
+  await expect(p.getByRole("status")).toContainText(
+    "Ví Life đã ghi nhận 6 CNY",
+  );
+  await expect(p.getByRole("button", pay)).toHaveCount(0);
+  expect(
+    await page.evaluate((k) => {
+      const { inventory } = JSON.parse(localStorage.getItem(k)!);
+      return [inventory.fen, inventory.applied];
+    }, lifeWallet),
+  ).toEqual([600, ["life-wage-logistics-day-1"]]);
 });
 test("at noon logistics doesn't open a new assignment", async ({
   page,
@@ -203,7 +220,7 @@ test("a carried parcel clears as the in-game clock crosses noon", async ({
         );
       }
     },
-    { key },
+    { key: legacyKey },
   );
   await seed(page);
   const canvas = stage(page).locator("canvas");
@@ -215,7 +232,10 @@ test("a carried parcel clears as the in-game clock crosses noon", async ({
     "salt",
   );
   expect(
-    await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).phase, key),
+    await page.evaluate(
+      (k) => JSON.parse(localStorage.getItem(k)!).phase,
+      legacyKey,
+    ),
   ).toBe("labeled");
 });
 

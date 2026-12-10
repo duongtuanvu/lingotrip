@@ -6,7 +6,13 @@ import {
   type LogisticsSpot,
 } from "../../../packages/core/life-logistics-shift.ts";
 import { marketParcelQuestion } from "../../../packages/language/market-parcel-label.ts";
-import { applyLogistics, inspectLogistics } from "./life-logistics-storage.ts";
+import {
+  applyLogistics,
+  claimLogisticsWage,
+  inspectLogistics,
+  logisticsWageLabel,
+  nextLogisticsWage,
+} from "./life-logistics-storage.ts";
 
 export function LifeLogisticsPanel({
   at,
@@ -14,16 +20,21 @@ export function LifeLogisticsPanel({
   storage,
   close,
   onProgress,
+  onWage,
 }: {
   at: LogisticsSpot;
   scope: LogisticsContext;
   storage: Pick<Storage, "getItem" | "setItem">;
   close: () => void;
   onProgress: () => void;
+  onWage: () => void;
 }) {
   const [shift, setShift] = useState(() => inspectLogistics(scope, storage));
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [wageDay, setWageDay] = useState(() =>
+    nextLogisticsWage(scope, storage),
+  );
   const pending = useRef(false);
   const sugar = shift.state === "open" && shift.product === "sugar";
   const item = sugar ? "đường trắng" : "muối";
@@ -42,6 +53,7 @@ export function LifeLogisticsPanel({
       );
       setShift(inspectLogistics(scope, storage));
       onProgress();
+      setWageDay(nextLogisticsWage(scope, storage));
       setNotice(
         result.state === "wrong-label"
           ? sugar
@@ -51,9 +63,38 @@ export function LifeLogisticsPanel({
             ? "Khối lượng chưa đúng. Túi đường trắng cần nặng 500 g."
             : result.state === "unavailable"
               ? "Chưa lưu được buổi thực hành. Bạn có thể thử lại."
-              : result.state === "closed"
-                ? "Ca làm đã thay đổi. Bạn có thể gặp Tôn Mỹ trong ca tiếp theo."
-                : "",
+              : result.state === "wage-capacity"
+                ? "Bạn hãy nhận một khoản công đã có trước khi bàn giao đơn này."
+                : result.state === "closed"
+                  ? "Ca làm đã thay đổi. Bạn có thể gặp Tôn Mỹ trong ca tiếp theo."
+                  : "",
+      );
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function claim() {
+    if (pending.current || wageDay === undefined || at !== logisticsTargets.npc)
+      return;
+    pending.current = true;
+    setBusy(true);
+    try {
+      const result = await claimLogisticsWage(
+        scope,
+        wageDay,
+        storage,
+        navigator.locks,
+      );
+      setWageDay(nextLogisticsWage(scope, storage));
+      onWage();
+      setNotice(
+        result === "paid"
+          ? `Ví Life đã ghi nhận ${logisticsWageLabel} tiền công mô phỏng cho ca ngày ${wageDay}.`
+          : result === "missing"
+            ? "Khoản công này không còn chờ nhận. Bạn có thể kiểm tra ví Life."
+            : "Chưa ghi nhận được tiền công. Khoản công vẫn chờ nhận nếu ví chưa ghi khoản này.",
       );
     } finally {
       pending.current = false;
@@ -160,7 +201,8 @@ export function LifeLogisticsPanel({
         <p>
           Tôn Mỹ cần gửi một túi {item}
           {sugar ? " nặng 500 g" : ""}. Bạn có thể giúp cô ấy đóng gói và bàn
-          giao túi {item}.
+          giao túi {item}. Tiền công mô phỏng là {logisticsWageLabel} sau khi
+          bàn giao đúng.
         </p>
         <button
           type="button"
@@ -198,6 +240,11 @@ export function LifeLogisticsPanel({
         <p>Chưa đọc được bản lưu công việc logistics.</p>
       )}
       {shift.state === "open" && task()}
+      {at === logisticsTargets.npc && wageDay !== undefined && (
+        <button type="button" disabled={busy} onClick={() => void claim()}>
+          Nhận {logisticsWageLabel} tiền công ca ngày {wageDay}
+        </button>
+      )}
       {notice && <p role="status">{notice}</p>}
     </section>
   );

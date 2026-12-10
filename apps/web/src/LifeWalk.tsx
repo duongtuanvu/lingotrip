@@ -68,7 +68,11 @@ import {
   type LogisticsProduct,
 } from "../../../packages/core/life-logistics-shift.ts";
 import { LifeLogisticsPanel } from "./LifeLogisticsPanel.tsx";
-import { inspectLogistics, logisticsKey } from "./life-logistics-storage.ts";
+import {
+  inspectLogistics,
+  legacyLogisticsKey,
+  logisticsKey,
+} from "./life-logistics-storage.ts";
 import "./life-walk.css";
 
 const storage = {
@@ -449,6 +453,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       if (
         event.key === null ||
         event.key === logisticsKey ||
+        event.key === legacyLogisticsKey ||
         event.key === `lingotrip:life:clock:v1:${destination}`
       )
         syncParcel(current.world);
@@ -676,6 +681,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           storage={storage}
           close={() => setLogisticsPanel(undefined)}
           onProgress={() => syncParcel(zone)}
+          onWage={() => setWalletRevision((n) => n + 1)}
         />
       )}
       {apartmentPanel && (
