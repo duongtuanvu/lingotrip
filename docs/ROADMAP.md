@@ -243,10 +243,11 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] J07: điện thoại trong game, tin nhắn, lời mời, lịch và ghi chú học tập.
   - [x] J07-B01: hộp thư Vương Lệ và lịch hiện hành, dùng dữ liệu Life gốc. [Hồ sơ](phases/j07/LIFE_PHONE.md).
   - [x] J07-B02: phản hồi soạn sẵn, ghi chú và nhắc ôn tập trong game. [Hồ sơ](phases/j07/LIFE_PHONE.md#j07-b02--phản-hồi-và-ghi-chú-ôn-tập).
-- [ ] J08: gia đình và quan hệ xã hội, lựa chọn tự nguyện theo hoàn cảnh.
+- [x] J08: gia đình và quan hệ xã hội tự chọn trong bản thử Bắc Kinh; chưa bật nội dung tình cảm hoặc giả định tuổi trưởng thành.
   - [x] J08-B01: thiệp sinh nhật tự nguyện với Tôn Mỹ, ghi nhớ và không phạt khi từ chối. [Hồ sơ](phases/j08/SUN_BIRTHDAY.md).
   - [x] J08-B02: liên lạc tự chọn với người thân hoặc bạn tại căn hộ, không thu dữ liệu liên hệ thật. [Hồ sơ](phases/j08/HOME_CHECKIN.md).
-  - [ ] J08-B03: phủ quan hệ bạn bè và đồng nghiệp cho một nghề khác ngoài logistics; nội dung tình cảm chỉ khi có điều kiện phù hợp.
+  - [x] J08-B03: giúp Lý Mai ở văn phòng qua tủ hồ sơ thật; từ chối không phạt và ghi nhớ sau tải lại. [Hồ sơ](phases/j08/OFFICE_FRIENDSHIP.md).
 - [ ] J09: lương theo kỳ, chi phí định kỳ, tiết kiệm/gửi tiền mô phỏng; chống giao dịch lặp.
+  - [ ] J09-B01: tiết kiệm tự nguyện theo tuần và trả lại ví, bảo toàn số tiền và giữ lương/thuê nhà cũ.
 - [ ] J10: cốt truyện nhiều nhánh và mục tiêu cuộc đời dựa vào profile, không cố định nghề.
 - [ ] J11: nghiệm thu hành trình Life nhiều ngày/tuần, ít nhất hai vai trò, ngày nghỉ và save/offline.

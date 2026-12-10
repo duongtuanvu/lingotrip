@@ -103,6 +103,17 @@ import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
 import { lifeBistro } from "../../../packages/core/life-bistro-world.ts";
 import { LifeBistroPanel, LifeCafePanel } from "./LifeCafePanel.tsx";
 import { LifePhone } from "./LifePhone.tsx";
+import { lifeOffice } from "../../../packages/core/life-office-world.ts";
+import {
+  LifeOfficeFriendshipPanel,
+  type OfficeFriendshipChoice,
+} from "./LifeOfficeFriendshipPanel.tsx";
+import { lifeOfficeFriendshipFixture } from "./life-office-friendship-copy.ts";
+import {
+  readLifeOfficeFriendship,
+  writeLifeOfficeFriendship,
+  type LifeOfficeFriendshipAvailable,
+} from "./life-office-friendship.ts";
 import type { LifeHomeCheckinPresence } from "./life-home-checkin.ts";
 import {
   LifeSunBirthdayPanel,
@@ -974,6 +985,22 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     previewClock &&
     new URLSearchParams(window.location.search).get("life-friendship") ===
       "preview";
+  const officeFriendshipPreview =
+    previewClock &&
+    new URLSearchParams(window.location.search).get(
+      "life-office-friendship",
+    ) === "preview";
+  const [officeFriendPanel, setOfficeFriendPanel] = useState<{
+    at: string;
+    state: LifeOfficeFriendshipAvailable["state"];
+    busy: boolean;
+    wrong: boolean;
+    fresh: boolean;
+    notice?: string;
+  }>();
+  const officeFriendAction = useRef<
+    ((action: OfficeFriendshipChoice | "close" | "work") => void) | undefined
+  >(undefined);
   const [birthdayPanel, setBirthdayPanel] = useState<{
     at: SunBirthdayTarget;
     stage: SunBirthdayStage;
@@ -1470,6 +1497,103 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       };
     };
     haltPhoneNavigation.current = () => currentGame?.cancelNavigation();
+    let officeFriendAt: string | undefined;
+    let officeFriendEpoch = 0;
+    let officeFriendBusy = false;
+    const officeFriendScope = {
+      mode: "life",
+      destination,
+      world: lifeOffice.world,
+      role: c.role,
+      preview: officeFriendshipPreview,
+    } as const;
+    function closeOfficeFriend() {
+      officeFriendAt = undefined;
+      officeFriendEpoch++;
+      officeFriendBusy = false;
+      if (active) setOfficeFriendPanel(undefined);
+    }
+    function showOfficeFriend(wrong = false, fresh = false, notice?: string) {
+      const next = readLifeOfficeFriendship(officeFriendScope, storage);
+      if (!active || !officeFriendAt || next.state === "unavailable") {
+        closeOfficeFriend();
+        return false;
+      }
+      setOfficeFriendPanel({
+        at: officeFriendAt,
+        state: next.state,
+        busy: officeFriendBusy,
+        wrong,
+        fresh,
+        notice,
+      });
+      return true;
+    }
+    officeFriendAction.current = (choice) => {
+      if (choice === "close") return closeOfficeFriend();
+      const at = officeFriendAt;
+      if (
+        !active ||
+        !at ||
+        officeFriendBusy ||
+        walk.readOnly ||
+        trainingLock.current
+      )
+        return;
+      if (choice === "work") {
+        if (at !== lifeOffice.coworker) return;
+        closeOfficeFriend();
+        const followUp = readOfficeConflict(officeFriendScope, storage);
+        setOfficePanel((previous) => ({
+          kind:
+            followUp.state === "ready" &&
+            followUp.progress.stage !== "available"
+              ? "conflict"
+              : "shift",
+          at: lifeOffice.coworker,
+          revision: (previous?.revision ?? 0) + 1,
+        }));
+        return;
+      }
+      const expected = readLifeOfficeFriendship(officeFriendScope, storage);
+      if (expected.state === "unavailable") return;
+      const epoch = officeFriendEpoch;
+      officeFriendBusy = true;
+      showOfficeFriend();
+      void writeLifeOfficeFriendship(
+        officeFriendScope,
+        { ...choice, expected, sceneEpoch: epoch },
+        storage,
+        navigator.locks,
+        () => {
+          if (
+            !active ||
+            current.world !== lifeOffice.world ||
+            walk.readOnly ||
+            document.hidden ||
+            phonePaused.current ||
+            trainingLock.current ||
+            officeFriendEpoch !== epoch ||
+            officeFriendAt !== at
+          )
+            return;
+          const live = currentGame?.getLifeOfficeFriendshipScene(at);
+          return live ? { ...live, sceneEpoch: epoch } : undefined;
+        },
+      ).then((result) => {
+        if (!active || officeFriendEpoch !== epoch) return;
+        officeFriendBusy = false;
+        showOfficeFriend(
+          result.state === "wrong",
+          choice.type === "deliver" && result.state === "completed",
+          result.state === "invalid" ||
+            result.state === "changed" ||
+            result.state === "unavailable"
+            ? "Chưa lưu được thao tác. Bạn hãy đứng cạnh Lý Mai hoặc tủ hồ sơ rồi thử lại."
+            : undefined,
+        );
+      });
+    };
     let birthdayAt: SunBirthdayTarget | undefined;
     let birthdayEpoch = 0;
     let birthdayBusy = false;
@@ -3780,6 +3904,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               : undefined,
           lifeBeihaiReady: refreshBeihai,
           lifeBadmintonPreview: badmintonPreview && !walk.readOnly,
+          lifeOfficeFriendshipPreview:
+            officeFriendshipPreview && c.role === "office" && !walk.readOnly,
           lifeSunBirthdayPreview:
             friendshipPreview && c.role === "logistics" && !walk.readOnly,
           lifeRainCardReady: (ready) => {
@@ -3859,6 +3985,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             }
             if (repairOpen && !liveRepair(repairEpoch)) closeRepair();
             if (plantOpen && !livePlant(plantEpoch)) closePlant();
+            if (officeFriendAt) {
+              const currentFriend =
+                currentGame?.getLifeOfficeFriendshipScene(officeFriendAt);
+              if (
+                !currentFriend ||
+                Math.hypot(
+                  p.x - currentFriend.approach.x,
+                  p.y - currentFriend.approach.y,
+                ) > 0.55
+              )
+                closeOfficeFriend();
+            }
             if (birthdayAt) {
               const live = currentGame?.getLifeSunBirthdayScene(birthdayAt);
               if (
@@ -3910,6 +4048,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             closeBistro();
             closeBadminton();
             closeBirthday();
+            closeOfficeFriend();
             closeMeal();
             closeWardrobe();
             closeCare();
@@ -3947,6 +4086,22 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           },
           open: (entity) => {
             if (!active) return;
+            if (officeFriendAt) closeOfficeFriend();
+            if (
+              officeFriendshipPreview &&
+              c.role === "office" &&
+              !walk.readOnly &&
+              current.world === lifeOffice.world &&
+              (entity.id === lifeOffice.coworker ||
+                entity.id === lifeOfficeFriendshipFixture.id)
+            ) {
+              officeFriendAt = entity.id;
+              if (showOfficeFriend()) {
+                setOfficePanel(undefined);
+                return;
+              }
+              if (entity.id === lifeOfficeFriendshipFixture.id) return;
+            }
             if (birthdayAt) closeBirthday();
             if (
               friendshipPreview &&
@@ -4520,6 +4675,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       active = false;
       checkinPresence.current = undefined;
       haltPhoneNavigation.current = undefined;
+      officeFriendAction.current = undefined;
       birthdayAction.current = undefined;
       badmintonAction.current = undefined;
       badmintonAtMark.current = undefined;
@@ -4575,6 +4731,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     bistroRoomPreview,
     badmintonPreview,
     friendshipPreview,
+    officeFriendshipPreview,
     checkinPreview,
     phoneReady,
     cafeEveningPreview,
@@ -5175,6 +5332,19 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             })
           }
           close={() => setFactoryPanel(undefined)}
+        />
+      )}
+      {zone === lifeOffice.world && officeFriendPanel && (
+        <LifeOfficeFriendshipPanel
+          state={officeFriendPanel.state}
+          atCabinet={officeFriendPanel.at === lifeOfficeFriendshipFixture.id}
+          busy={officeFriendPanel.busy}
+          wrong={officeFriendPanel.wrong}
+          fresh={officeFriendPanel.fresh}
+          notice={officeFriendPanel.notice}
+          act={(choice) => officeFriendAction.current?.(choice)}
+          onWork={() => officeFriendAction.current?.("work")}
+          onClose={() => officeFriendAction.current?.("close")}
         />
       )}
       {officePanel?.kind === "conflict" && (

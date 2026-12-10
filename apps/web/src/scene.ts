@@ -478,6 +478,8 @@ import {
   paintLifeSunBirthdayCard,
 } from "./life-sun-birthday-market.ts";
 import type { LifeSunBirthdayPresence } from "./life-sun-birthday.ts";
+import { lifeOfficeFriendshipFixture } from "./life-office-friendship-copy.ts";
+import type { LifeOfficeFriendshipPresence } from "./life-office-friendship.ts";
 import {
   initialBeihaiWalkPose,
   moveBeihaiWalker,
@@ -552,6 +554,7 @@ type Hooks = {
   lifeBeihaiReady?: () => void;
   lifeBadmintonPreview?: boolean;
   lifeSunBirthdayPreview?: boolean;
+  lifeOfficeFriendshipPreview?: boolean;
   lifeRainCardReady?: (ready: boolean) => void;
   lifeStationDeparture?: (view: LifeStationDeparture | undefined) => void;
   lifeTransitLeaving?: (
@@ -614,6 +617,9 @@ type SceneWithHooks = Phaser.Scene & {
   refreshStationDemo: () => void;
   getMarketUrgentPoint: () => Point | undefined;
   getMarketFoodScene: (id: string) => MarketFoodScene | undefined;
+  getLifeOfficeFriendshipScene: (
+    id: string,
+  ) => Omit<LifeOfficeFriendshipPresence, "sceneEpoch"> | undefined;
   getLifeSunBirthdayScene: (
     id: string,
   ) => Omit<LifeSunBirthdayPresence, "sceneEpoch"> | undefined;
@@ -995,6 +1001,51 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.lifeHomeDecorDeskBadge;
       delete this.game.canvas.dataset.lifeHomePlantPosition;
       delete this.game.canvas.dataset.lifeHomeRoutePortal;
+    }
+
+    private officeFriendshipViews = new Map<string, Phaser.GameObjects.Image>();
+
+    getLifeOfficeFriendshipScene(
+      id: string,
+    ): Omit<LifeOfficeFriendshipPresence, "sceneEpoch"> | undefined {
+      if (
+        !hooks.lifeOfficeFriendshipPreview ||
+        !hooks.isolatedWalk ||
+        hooks.experience !== "beijing" ||
+        !this.layered ||
+        this.world?.id !== lifeOffice.world ||
+        this.world.id !== hooks.get().world ||
+        !this.scene.isActive() ||
+        hooks.paused() ||
+        document.hidden ||
+        (id !== lifeOffice.coworker && id !== lifeOfficeFriendshipFixture.id)
+      )
+        return;
+      const sprite = this.officeFriendshipViews.get(id);
+      const entity = this.entity(id);
+      const approach = this.world.navigation?.approaches[id];
+      if (!sprite?.active || !sprite.visible || !entity || !approach) return;
+      return {
+        mode: "life",
+        destination: "china",
+        world: lifeOffice.world,
+        role: "office",
+        preview: true,
+        active: true,
+        layered: true,
+        navigating:
+          !!this.target ||
+          this.path.length > 0 ||
+          Object.entries(this.controls ?? {}).some(
+            ([k, key]) =>
+              ["W", "A", "S", "D", "UP", "DOWN", "LEFT", "RIGHT"].includes(
+                k.toUpperCase(),
+              ) && key.isDown,
+          ),
+        player: { ...this.point },
+        approach: { ...approach },
+        target: { id, x: entity.x, y: entity.y, visible: true, settled: true },
+      };
     }
 
     private sunBirthdayViews = new Map<string, Phaser.GameObjects.Image>();
@@ -3828,6 +3879,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.clearLifeBadmintonRally();
       this.badmintonPartner = undefined;
       delete this.game.canvas.dataset.lifeBadmintonPartnerBadge;
+      this.officeFriendshipViews.clear();
+      delete this.game.canvas.dataset.lifeOfficeFriendshipMaiBadge;
+      delete this.game.canvas.dataset.lifeOfficeFriendshipCabinetBadge;
       this.sunBirthdayViews.clear();
       delete this.game.canvas.dataset.lifeSunBirthdaySunBadge;
       delete this.game.canvas.dataset.lifeSunBirthdayCardBadge;
@@ -4120,6 +4174,31 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           : this.surface
             ? { ...exterior, entities: exterior.entities.filter(actionable) }
             : exterior;
+      if (
+        this.layered &&
+        hooks.isolatedWalk &&
+        hooks.experience === "beijing" &&
+        hooks.lifeOfficeFriendshipPreview &&
+        this.world.id === lifeOffice.world &&
+        this.world.navigation
+      ) {
+        this.world = {
+          ...this.world,
+          entities: this.world.entities.map((entity) =>
+            entity.id === lifeOfficeFriendshipFixture.id
+              ? { ...entity, label: "Tủ hồ sơ" }
+              : entity,
+          ),
+          navigation: {
+            ...this.world.navigation,
+            approaches: {
+              ...this.world.navigation.approaches,
+              [lifeOfficeFriendshipFixture.id]:
+                lifeOfficeFriendshipFixture.approach,
+            },
+          },
+        };
+      }
       if (
         this.layered &&
         hooks.isolatedWalk &&
@@ -5242,6 +5321,19 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             },
           };
           hitTargets.push(hit);
+          if (
+            office &&
+            hooks.lifeOfficeFriendshipPreview &&
+            (entity.id === lifeOffice.coworker ||
+              entity.id === lifeOfficeFriendshipFixture.id)
+          ) {
+            this.officeFriendshipViews.set(entity.id, sprite);
+            const badge = `${hit.badge.x},${hit.badge.y}`;
+            if (entity.id === lifeOffice.coworker)
+              this.game.canvas.dataset.lifeOfficeFriendshipMaiBadge = badge;
+            else
+              this.game.canvas.dataset.lifeOfficeFriendshipCabinetBadge = badge;
+          }
           if (
             hooks.lifeSunBirthdayPreview &&
             map.id === lifeSunBirthdayMarket.world &&
@@ -6812,6 +6904,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     getMarketUrgentPoint: () => scene?.getMarketUrgentPoint(),
     getMarketFoodScene: (id: string) => scene?.getMarketFoodScene(id),
     getLifeSunBirthdayScene: (id: string) => scene?.getLifeSunBirthdayScene(id),
+    getLifeOfficeFriendshipScene: (id: string) =>
+      scene?.getLifeOfficeFriendshipScene(id),
     getHomeMealScene: (id: string) => scene?.getHomeMealScene(id),
     getLifeHomeCheckinPoint: () => scene?.getLifeHomeCheckinPoint(),
     refreshHomeDecor: () => scene?.refreshHomeDecor(),
