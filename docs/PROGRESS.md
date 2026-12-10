@@ -87,3 +87,5 @@
 - D04 [đi bộ/chạy trên cùng lối đi](../tools/visual-lab/authoring/run/RUNTIME-HANDOFF.md): 10 tư thế chạy riêng, hướng SW, có dừng tại điểm hiện tại và giảm chuyển động. Staging 6 Chromium; bản ghép có 1 lượt mất trang khi build trùng và thử lại đúng ca 2/2 đạt, giữ lỗi gốc. 6 Chromium menu trên bản ghép mở 7 mẫu thật + mặc định. Không mở chạy tổng quát.
 
 - D04 [cử chỉ hội thoại trên NPC thật](../tools/visual-lab/authoring/attendant-talk/RUNTIME-HANDOFF.md): 5 tư thế trên cùng sprite, không tự đồng bộ khẩu hình và không đọc dữ liệu; 4 ca riêng, 3 hội thoại gốc, 6 Chromium menu trên bản ghép; 375/320 đều là mô phỏng.
+
+- D06 [Học sâu tại quầy café](../tools/visual-lab/DEEP_LESSON_EVIDENCE.md): bài học/đáp án rõ nghĩa, không lưu điểm, trở về quầy và giữ focus/vị trí. 4 Chromium trên bản ghép talk + deep desktop/375, 8 scoped và 42 Node ở staging, không tuyên bố máy thật.
