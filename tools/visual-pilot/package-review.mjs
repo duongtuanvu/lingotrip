@@ -23,7 +23,7 @@ seed.position = { x: 5.25, y: 8.75 };
 const navigation = `<nav id="pilot-review" aria-label="So sánh đồ họa">
   <span><b>Nhà hàng Bắc Kinh</b><small>Bản thử riêng · tiến độ tách khỏi game chính</small></span>
   <div><a id="pilot-original" href="/?visual-pilot=restaurant-original">Bản hiện tại</a>
-  <a id="pilot-premium" href="/?visual-pilot=restaurant-b">B · Tinh tế</a></div>
+  <a id="pilot-premium" href="/?visual-pilot=restaurant-b">Thử 3D</a></div>
 </nav>`;
 await writeFile(
   index,

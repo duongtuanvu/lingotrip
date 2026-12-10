@@ -95,6 +95,8 @@ import { usesMarketFloor } from "./market-floor-plan.ts";
 import { marketFloorRaster } from "./world-art-registry.ts";
 import "./styles.css";
 import "./modern-hud.css";
+import "./restaurant-pilot-hud.css";
+import { usesRestaurantPremiumPilot } from "./restaurant-interior.ts";
 import { usesCompactSceneDialogue } from "./scene-dialogue-layout.ts";
 import "./scene-dialogue-layout.css";
 
@@ -884,6 +886,11 @@ function App({
     <main
       className={profile.settings.largeText ? "app large" : "app"}
       data-hud={modernHud ? "modern" : undefined}
+      data-visual-hud={
+        usesRestaurantPremiumPilot(w.id, layoutQuery)
+          ? "restaurant-3d"
+          : undefined
+      }
     >
       <header className="top">
         <div className="brand">

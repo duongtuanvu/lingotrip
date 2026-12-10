@@ -30,11 +30,15 @@ try {
         const readyMs = await p.evaluate(() => Math.round(performance.now()));
         assert.equal(await canvas.getAttribute("data-visual-pilot"), style === "b" ? "restaurant-b" : null);
         assert.equal(await stage.getAttribute("data-position"), "5.25,8.75");
+        assert.equal(
+          await p.locator("main.app").getAttribute("data-visual-hud"),
+          style === "b" ? "restaurant-3d" : null,
+        );
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         const loaded = await p.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((url) => url.includes("/art/restaurant-pilot/")));
-        assert.equal(new Set(loaded).size, style === "b" ? 3 : 0);
+        assert.equal(new Set(loaded).size, style === "b" ? 7 : 0);
         const selected = p.getByRole("navigation", { name: "So sánh đồ họa" }).locator("[aria-current=true]");
-        assert.equal(await selected.textContent(), style === "b" ? "B · Tinh tế" : "Bản hiện tại");
+        assert.equal(await selected.textContent(), style === "b" ? "Thử 3D" : "Bản hiện tại");
         const frame = await p.evaluate(() => new Promise((resolve) => {
           let last;
           const a = [];
@@ -51,7 +55,7 @@ try {
         }));
         if (repetition === 1) {
           await p.screenshot({ path: `${output}/${mobile ? "375" : "desktop"}-${style}.jpg`, type: "jpeg", quality: 78 });
-          const flip = style === "b" ? "Bản hiện tại" : "B · Tinh tế";
+          const flip = style === "b" ? "Bản hiện tại" : "Thử 3D";
           await p.getByRole("link", { name: flip, exact: true }).click();
           await canvas.waitFor({ state: "visible" });
           assert.equal(await selected.textContent(), flip);

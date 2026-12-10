@@ -1,0 +1,65 @@
+/* Dimensional controls for the opt-in restaurant pilot only. */
+.app[data-visual-hud="restaurant-3d"] {
+  --pilot-ink: #20364c;
+  --pilot-lip: #a8c1cb;
+  --pilot-ivory: #fdfaf2;
+  --pilot-aqua: #dcecee;
+}
+
+.app[data-visual-hud="restaurant-3d"] .stage {
+  border: 1px solid #94aebd;
+  border-radius: 18px;
+  box-shadow:
+    0 5px 0 #98afb9,
+    0 15px 24px #24374624;
+}
+
+.app[data-visual-hud="restaurant-3d"] .game-controls button,
+.app[data-visual-hud="restaurant-3d"] .map-button {
+  color: #f3faff;
+  background: linear-gradient(155deg, #395873, #253b52 76%);
+  border: 1px solid #68839a;
+  box-shadow:
+    inset 0 1px #a7c6d775,
+    0 3px 0 #182c41,
+    0 6px 9px #22334535;
+}
+
+.app[data-visual-hud="restaurant-3d"] .game-controls .explore-btn {
+  color: #18364b;
+  background: linear-gradient(155deg, #e2f2f2, #b6d8db 80%);
+  border-color: #eff9f8;
+  box-shadow:
+    inset 0 1px #fff,
+    0 3px 0 #6b99a2,
+    0 7px 11px #22334540;
+}
+
+.app[data-visual-hud="restaurant-3d"] .tools button {
+  color: var(--pilot-ink);
+  background: linear-gradient(150deg, var(--pilot-ivory), var(--pilot-aqua));
+  border: 1px solid #c2d6dc;
+  box-shadow:
+    inset 0 1px white,
+    0 3px 0 var(--pilot-lip);
+}
+
+.app[data-visual-hud="restaurant-3d"]
+  :is(.game-controls, .tools)
+  button:active {
+  box-shadow: inset 0 2px 3px #1a304c30;
+}
+
+.app[data-visual-hud="restaurant-3d"]
+  :is(.game-controls, .tools)
+  button:focus-visible {
+  outline: 3px solid #13758b;
+  outline-offset: 3px;
+}
+
+.app[data-visual-hud="restaurant-3d"] .dialog-top {
+  background: linear-gradient(140deg, #fffdfa, #e9f3f4);
+  border: 1px solid #d7e6e8;
+  border-radius: 13px;
+  box-shadow: inset 0 1px white;
+}
