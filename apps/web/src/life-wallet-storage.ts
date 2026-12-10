@@ -1,3 +1,7 @@
+import {
+  confirmLifeHomeCleaning,
+  type HomeCleaningTerms,
+} from "../../../packages/core/life-home-cleaning.ts";
 import { transactHomePlant } from "../../../packages/core/life-home-plant-ownership.ts";
 import {
   confirmHomeLaundry,
@@ -634,18 +638,40 @@ export function writeLifeHomeLaundry(
     confirmHomeLaundry,
   );
 }
-async function applyHomeRoutine<Quote extends HomeCareQuote | HomeLaundryQuote>(
+export function writeLifeHomeCleaning(
+  scope: Scope,
+  input: TimedInput<HomeCleaningTerms>,
+  storage: StorageIO,
+  locks: Locks | undefined,
+) {
+  return applyHomeRoutine(
+    scope,
+    input,
+    storage,
+    locks,
+    lifeHome.table,
+    confirmLifeHomeCleaning,
+  );
+}
+async function applyHomeRoutine<
+  Quote extends HomeCareQuote | HomeLaundryQuote | HomeCleaningTerms,
+>(
   scope: Scope,
   input: TimedInput<Quote>,
   storage: StorageIO,
   locks: Locks | undefined,
-  target: typeof lifeHome.careDoor | typeof lifeHome.laundry,
+  target:
+    | typeof lifeHome.careDoor
+    | typeof lifeHome.laundry
+    | typeof lifeHome.table,
   confirm: (
     scope: typeof homeMealScope,
     inventory: unknown,
     clock: unknown,
     approved: Quote,
-  ) => ReturnType<typeof confirmHomeCare>,
+  ) =>
+    | ReturnType<typeof confirmHomeCare>
+    | ReturnType<typeof confirmLifeHomeCleaning>,
 ): Promise<LifeClockWrite> {
   if (
     scope.destination !== "china" ||

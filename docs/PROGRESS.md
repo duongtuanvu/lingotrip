@@ -19,7 +19,7 @@
 | G             | MERGED CHECKLIST                | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
 | H             | ENGINEERING_COMPLETE (Bắc Kinh) | Bảy tuyến H22 đã được kiểm thử liền mạch; không phải nghiệm thu production.                                                                                                                                                                                                        |
 | I             | IN_PROGRESS: I02                | I01 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                    |
-| J             | PLANNED                         | [J01–J11](phases/j/LIFE_JOURNEY.md); phụ thuộc H/I. Chưa có runtime theo phạm vi mới.                                                                                                                                                                                              |
+| J             | IN_PROGRESS: J04                | J01–J03 đã đạt kỹ thuật trong bản thử; J04 đã có chậu cây và lau bàn; tiếp theo sửa đồ. [J01–J11](phases/j/LIFE_JOURNEY.md).                                                                                                                                                       |
 | K–L           | Future                          | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
 ## Các batch E3 sau v4
@@ -560,3 +560,7 @@ Cùng hai yêu cầu chỉ mua một lần; việc đặt không trừ thêm và
 ## J04-B01C: Mua, đặt, dời và cất chậu trong cảnh
 
 Tại bàn hồ sơ thuê có thể mua chậu cây ¥8,00 mô phỏng, chọn hai vị trí thật và cất. Tải lại giữ nguyên phương án; chỉ lần mua trừ tiền. [Hồ sơ và ảnh](phases/j04/PLANT_IN_APARTMENT.md). Mục J04-B01 hoàn thành trong bản thử; dọn/sửa vẫn còn.
+
+## J04-B02: Lau bàn mà không làm mất bữa ăn
+
+Thao tác tại bàn thật trong bản thử, mất 5 phút mô phỏng, không trừ tiền. Nếu bàn còn món ăn hoặc đĩa thì vẫn phải làm đúng bước J02. [Hồ sơ kiểm thử](phases/j04/WIPE_THE_TABLE.md). J04-B03 sửa đồ nội thất là batch kế tiếp.

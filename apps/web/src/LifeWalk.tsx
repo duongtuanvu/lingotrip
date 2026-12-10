@@ -25,6 +25,10 @@ import {
 import { readApartmentLease } from "../../../packages/core/life-apartment-lease.ts";
 import { readLifeHomeMeal } from "../../../packages/core/life-home-meal.ts";
 import { tomatoEggSupper } from "../../../packages/core/life-home-recipe.ts";
+import {
+  planLifeHomeCleaning,
+  type HomeCleaningTerms,
+} from "../../../packages/core/life-home-cleaning.ts";
 import { LifeHomeMealPanel } from "./LifeHomeMealPanel.tsx";
 import { LifeStationDepartureSign } from "./LifeStationDepartureSign.tsx";
 import { LifeTransitRecoveryPanel } from "./LifeTransitRecoveryPanel.tsx";
@@ -139,6 +143,7 @@ import {
   loadLifeWallet,
   writeLifeWallet,
   writeLifeHomeMeal,
+  writeLifeHomeCleaning,
   writeLifeHomeOutfit,
   writeLifeHomeCare,
   writeLifeHomeLaundry,
@@ -631,6 +636,7 @@ type HomeMealStep = (typeof tomatoEggSupper.steps)[number];
 type HomeMealTarget = HomeMealStep["station"];
 type HomeMealPanelView = {
   at: HomeMealTarget;
+  cleaning?: { enabled: boolean; notice: string };
   step: HomeMealStep;
   canAct: boolean;
   notice: string;
@@ -654,6 +660,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const homeMealPreview =
     destination === "china" &&
     new URLSearchParams(window.location.search).get("life-home-meal") ===
+      "preview";
+  const homeCleaningPreview =
+    destination === "china" &&
+    new URLSearchParams(window.location.search).get("life-home-cleaning") ===
       "preview";
   const homeWardrobePreview =
     destination === "china" &&
@@ -705,7 +715,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   >(undefined);
   const [homeMealPanel, setHomeMealPanel] = useState<HomeMealPanelView>();
   const homeMealAction = useRef<
-    ((kind: "commit" | "close") => void) | undefined
+    ((kind: "commit" | "close" | "wipe") => void) | undefined
   >(undefined);
   const [foodPanel, setFoodPanel] = useState<MarketFoodOptions>();
   const [foodPending, setFoodPending] = useState(false);
@@ -1535,14 +1545,20 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       "action" | "target" | "base" | "expectedRevision" | "expectedLeaseId"
     >;
     let mealDraft: HomeDraft | undefined;
+    let cleaningDraft: HomeCleaningTerms | undefined;
     function closeMeal() {
       mealEpoch++;
       mealAt = undefined;
       mealDraft = undefined;
+      cleaningDraft = undefined;
       if (active) setHomeMealPanel(undefined);
     }
-    function refreshMeal(notice = "") {
-      if (!active || !homeMealPreview || current.world !== lifeHome.world)
+    function refreshMeal(notice = "", cleaningNotice = "") {
+      if (
+        !active ||
+        (!homeMealPreview && !homeCleaningPreview) ||
+        current.world !== lifeHome.world
+      )
         return;
       const wallet = loadLifeWallet(homeScope, storage);
       const time = loadLifeClock(homeScope, storage);
@@ -1563,7 +1579,16 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         tomatoEggSupper.steps[0];
       const at = mealAt;
       mealDraft = undefined;
+      cleaningDraft = undefined;
+      const cleaning = homeCleaningPreview && at === lifeHome.table;
+      const cleaningPlan =
+        cleaning && wallet.state === "saved" && time.state === "saved"
+          ? planLifeHomeCleaning(homeScope, wallet.inventory, time.clock)
+          : undefined;
+      if (!submittingMeal && !walk.readOnly && cleaningPlan?.ok)
+        cleaningDraft = cleaningPlan.terms;
       if (
+        homeMealPreview &&
         !submittingMeal &&
         wallet.state === "saved" &&
         meal &&
@@ -1584,6 +1609,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       setHomeMealPanel({
         at,
         step,
+        cleaning: cleaning
+          ? {
+              enabled: !!cleaningDraft,
+              notice:
+                cleaningNotice ||
+                (cleaningPlan?.ok || submittingMeal
+                  ? ""
+                  : cleaningPlan?.reason === "table-occupied"
+                    ? "Bàn còn món ăn hoặc đĩa. Bạn hãy dùng bữa và dọn đĩa trước."
+                    : "Bạn cần một lượt thuê còn đủ thời gian và dữ liệu bữa ăn hợp lệ."),
+            }
+          : undefined,
         canAct: !!mealDraft,
         pending: submittingMeal,
         notice:
@@ -1601,7 +1638,13 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         return;
       }
       const approved = mealDraft;
-      if (!approved || !mealAt || submittingMeal) return;
+      const cleaning = cleaningDraft;
+      if (
+        !mealAt ||
+        submittingMeal ||
+        (kind === "wipe" ? !cleaning : !approved)
+      )
+        return;
       submittingMeal = true;
       const epoch = mealEpoch;
       const at = mealAt;
@@ -1627,9 +1670,34 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           target: at,
         };
       }
+      const authorization = { sceneEpoch: epoch, getPresence: presence };
+      if (kind === "wipe" && cleaning) {
+        const result = await writeLifeHomeCleaning(
+          homeScope,
+          { quote: cleaning, ...authorization },
+          storage,
+          navigator.locks,
+        );
+        submittingMeal = false;
+        if (!active) return;
+        if (result.state === "saved") setClockRevision((n) => n + 1);
+        if (mealEpoch === epoch)
+          refreshMeal(
+            "",
+            result.state === "saved"
+              ? "Bạn đã lau sạch mặt bàn."
+              : "Chưa lau được bàn. Bạn hãy kiểm tra lượt thuê, vị trí và bữa ăn.",
+          );
+        else refreshMeal();
+        return;
+      }
+      if (!approved) {
+        submittingMeal = false;
+        return;
+      }
       const result = await writeLifeHomeMeal(
         homeScope,
-        { ...approved, sceneEpoch: epoch, getPresence: presence },
+        { ...approved, ...authorization },
         storage,
         navigator.locks,
       );
@@ -2443,6 +2511,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           lifeAmbientPreview: previewClock,
           lifeMarketFoodPreview: marketFoodPreview && !walk.readOnly,
           lifeHomeMealPreview: homeMealPreview && !walk.readOnly,
+          lifeHomeCleaningPreview: homeCleaningPreview && !walk.readOnly,
           lifeHomeWardrobePreview: homeWardrobePreview && !walk.readOnly,
           lifeHomeCarePreview: homeCarePreview && !walk.readOnly,
           lifeHomeLaundryPreview: homeLaundryPreview && !walk.readOnly,
@@ -2873,9 +2942,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               }
               if (wardrobeOpen) closeWardrobe();
               if (
-                homeMealPreview &&
                 !walk.readOnly &&
-                (entity.id === lifeHome.kitchen || entity.id === lifeHome.table)
+                ((homeMealPreview && entity.id === lifeHome.kitchen) ||
+                  ((homeMealPreview || homeCleaningPreview) &&
+                    entity.id === lifeHome.table))
               ) {
                 const view = currentGame?.getHomeMealScene(entity.id);
                 if (
@@ -3113,6 +3183,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     marketFoodPreview,
     mixedFoodPreview,
     homeMealPreview,
+    homeCleaningPreview,
     homeWardrobePreview,
     homeCarePreview,
     homeLaundryPreview,
@@ -3737,6 +3808,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       )}
       {homeMealPanel && (
         <LifeHomeMealPanel
+          showMeal={homeMealPreview}
+          cleaning={homeMealPanel.cleaning}
+          onWipe={() => homeMealAction.current?.("wipe")}
           target={homeMealPanel.at}
           step={homeMealPanel.step}
           canAct={homeMealPanel.canAct}

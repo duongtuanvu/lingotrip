@@ -24,6 +24,8 @@ Thức dậy, vệ sinh, tắm, thay đồ, giặt/quần áo, nghỉ ngơi và 
 
 Dọn dẹp, sửa vật dụng, chọn/đặt đồ nội thất trong phạm vi nhà đã thuê/sở hữu mô phỏng. Vật thể có footprint, không chặn cửa/giường; save vị trí, giá và quyền sở hữu qua ledger chung, có reset/fallback. Tận dụng G15/G16, không xây lại bản đồ.
 
+Đã thử [mua/đặt/cất chậu cây](../j04/PLANT_IN_APARTMENT.md) và [lau bàn](../j04/WIPE_THE_TABLE.md). Tiếp theo là sửa đồ nội thất và bằng chứng liền mạch của J04.
+
 ## J05 — Nhà hàng, café, quán nhậu
 
 Chọn đi một mình hoặc với người quen; đặt chỗ/ngồi, xem menu, hỏi món, gọi món, ăn/uống, trò chuyện, thanh toán và chia tiền khi đã đồng ý. Dùng lại nhà hàng v7, đưa vào ví Life không trừ Travel; bổ sung café/quán ăn tối/quán nhậu có map phù hợp. Đồ uống có cồn chỉ là lựa chọn mô phỏng dành cho nhân vật trưởng thành, luôn có đồ không cồn và quyền từ chối; không thưởng ép uống, không giao dịch ngoài đời. Cuộc hẹn I08 phải có kết quả quan hệ từ hành động thật.
