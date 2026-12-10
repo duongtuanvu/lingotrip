@@ -1,4 +1,9 @@
 import {
+  inspectLifeBistroSettlement,
+  lifeBistroScope,
+  type LifeBistroVisit,
+} from "./life-bistro-visit.ts";
+import {
   inspectLifeCafeSettlement,
   lifeCafeScope,
   type LifeCafeVisit,
@@ -926,12 +931,36 @@ export async function writeLifeCafeDebit(
   );
 }
 
+export async function writeLifeBistroDebit(
+  scope: Scope,
+  visit: LifeBistroVisit,
+  authorized: () => boolean,
+  storage: StorageIO,
+  locks: Locks | undefined,
+): Promise<LifeWalletWrite> {
+  if (
+    scope.destination !== "china" ||
+    scope.world !== lifeBistroScope.world ||
+    visit.phase !== "bill"
+  )
+    return { state: "invalid" };
+  return writeLifeVenueDebit(
+    scope,
+    (inventory) =>
+      inspectLifeBistroSettlement(lifeBistroScope, visit, inventory),
+    authorized,
+    storage,
+    locks,
+  );
+}
+
 async function writeLifeVenueDebit(
   scope: Scope,
   inspect: (
     inventory: InventoryState,
   ) =>
     | ReturnType<typeof inspectLifeCafeSettlement>
+    | ReturnType<typeof inspectLifeBistroSettlement>
     | ReturnType<typeof inspectLifeRestaurantSettlement>,
   authorized: () => boolean,
   storage: StorageIO,

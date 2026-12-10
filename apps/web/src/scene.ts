@@ -367,6 +367,7 @@ import type {
   LifeCafeTarget,
 } from "./life-cafe-visit-storage.ts";
 import type { LifeCafeVisit } from "./life-cafe-visit.ts";
+import type { LifeBistroVisit } from "./life-bistro-visit.ts";
 import { lifeBistro } from "../../../packages/core/life-bistro-world.ts";
 import {
   lifeBistroInterior,
@@ -486,6 +487,38 @@ type MarketFoodScene = {
 
 type BeihaiPresence = { player: Point; actor: Point };
 
+export type LifeBistroSceneTarget =
+  | typeof lifeBistro.host
+  | typeof lifeBistro.tray
+  | typeof lifeBistro.table;
+type LifeRefreshmentCupView = {
+  world: typeof lifeCafe.world | typeof lifeBistro.world;
+  pickup: string;
+  table: string;
+  dataset: "lifeCafeDrink" | "lifeBistroDrink";
+  pickupY: number;
+  tableY: number;
+  tableOffset?: Point;
+};
+const lifeCafeCupView: LifeRefreshmentCupView = {
+  world: lifeCafe.world,
+  pickup: lifeCafe.pickup,
+  table: lifeCafe.table,
+  dataset: "lifeCafeDrink",
+  pickupY: 30,
+  tableY: 17,
+};
+const lifeBistroCupView: LifeRefreshmentCupView = {
+  world: lifeBistro.world,
+  pickup: lifeBistro.tray,
+  table: lifeBistro.table,
+  dataset: "lifeBistroDrink",
+  pickupY: 30,
+  tableY: 33,
+  // Place the returned cup on the visible edge, not the table's centerpiece.
+  tableOffset: { x: 0, y: 0.14 },
+};
+
 type Hooks = {
   experience: ExperienceId;
   isolatedWalk?: boolean;
@@ -598,6 +631,12 @@ type SceneWithHooks = Phaser.Scene & {
     id: LifeCafeTarget,
   ) => Omit<LifeCafePresence, "sceneEpoch"> | undefined;
   showLifeCafeDrink: (visit?: LifeCafeVisit) => void;
+  getLifeBistroScene: (id: LifeBistroSceneTarget) =>
+    | (Omit<LifeCafePresence, "sceneEpoch" | "target"> & {
+        target: LifeBistroSceneTarget;
+      })
+    | undefined;
+  showLifeBistroDrink: (visit?: LifeBistroVisit) => void;
   setLifeCafeEvening: (open: boolean) => void;
   cancelNavigation: () => void;
   stationTicketAction: (action: StationTicketAction) => boolean;
@@ -2479,12 +2518,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (next) this.interact(next);
     }
 
-    private cafeFixtures = new Map<
-      LifeCafeTarget,
+    private refreshmentFixtures = new Map<
+      LifeCafeTarget | LifeBistroSceneTarget,
       { entity: Entity; sprite: Phaser.GameObjects.Image }
     >();
-    private cafeCup?: Phaser.GameObjects.Graphics;
-    private cafeCupVisit?: LifeCafeVisit;
+    private refreshmentCup?: Phaser.GameObjects.Graphics;
+    private refreshmentCupPlacement?: {
+      view: LifeRefreshmentCupView;
+      phase: Exclude<
+        LifeCafeVisit | LifeBistroVisit,
+        { phase: "menu" }
+      >["phase"];
+    };
     private cafeEveningGlow?: Phaser.GameObjects.Graphics;
     setLifeCafeEvening(open: boolean) {
       if (!hooks.lifeCafePreview || this.world?.id !== lifeCafe.world) return;
@@ -2513,14 +2558,25 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.game.canvas.dataset.lifeCafeEvening = "open";
     }
     getLifeCafeScene(id: LifeCafeTarget) {
+      if (hooks.lifeCafePreview)
+        return this.getLifeRefreshmentScene(lifeCafe.world, id);
+    }
+    getLifeBistroScene(id: LifeBistroSceneTarget) {
       if (
-        !hooks.lifeCafePreview ||
-        this.world?.id !== lifeCafe.world ||
-        !this.layered ||
-        document.hidden
+        hooks.lifeBistroPreview &&
+        hooks.isolatedWalk &&
+        hooks.experience === "beijing" &&
+        hooks.get().world === lifeBistro.world &&
+        this.scene.isActive()
       )
-        return;
-      const fixture = this.cafeFixtures.get(id);
+        return this.getLifeRefreshmentScene(lifeBistro.world, id);
+    }
+    private getLifeRefreshmentScene<
+      WorldId extends LifeRefreshmentCupView["world"],
+      Target extends LifeCafeTarget | LifeBistroSceneTarget,
+    >(world: WorldId, id: Target) {
+      if (this.world?.id !== world || !this.layered || document.hidden) return;
+      const fixture = this.refreshmentFixtures.get(id);
       if (!fixture || !fixture.sprite.active) return;
       const navigating =
         !!this.target ||
@@ -2535,7 +2591,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       return {
         mode: "life",
         destination: "china",
-        world: lifeCafe.world,
+        world,
         active: true,
         layered: true,
         navigating,
@@ -2550,17 +2606,32 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       };
     }
     showLifeCafeDrink(visit?: LifeCafeVisit) {
-      this.cafeCup?.destroy();
-      this.cafeCup = undefined;
-      this.cafeCupVisit = undefined;
-      delete this.game.canvas.dataset.lifeCafeDrink;
+      if (!hooks.lifeCafePreview || this.world?.id !== lifeCafe.world) return;
+      this.showLifeRefreshmentDrink(lifeCafeCupView, visit);
+    }
+    showLifeBistroDrink(visit?: LifeBistroVisit) {
       if (
-        !hooks.lifeCafePreview ||
-        this.world?.id !== lifeCafe.world ||
-        !visit ||
-        visit.phase === "menu"
+        !hooks.lifeBistroPreview ||
+        !hooks.isolatedWalk ||
+        hooks.experience !== "beijing" ||
+        this.world?.id !== lifeBistro.world
       )
         return;
+      this.showLifeRefreshmentDrink(lifeBistroCupView, visit);
+    }
+    private clearLifeRefreshmentDrink() {
+      this.refreshmentCup?.destroy();
+      this.refreshmentCup = undefined;
+      this.refreshmentCupPlacement = undefined;
+      delete this.game.canvas.dataset.lifeCafeDrink;
+      delete this.game.canvas.dataset.lifeBistroDrink;
+    }
+    private showLifeRefreshmentDrink(
+      view: LifeRefreshmentCupView,
+      visit?: LifeCafeVisit | LifeBistroVisit,
+    ) {
+      this.clearLifeRefreshmentDrink();
+      if (!visit || visit.phase === "menu") return;
       const empty =
         visit.phase === "drunk" ||
         visit.phase === "bill" ||
@@ -2570,26 +2641,29 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         unsweetenedCoffee: 0x6b432b,
         hotTea: 0xb2793c,
         lemonade: 0xe9c959,
+        hotBlackTea: 0xa15f36,
+        warmSoyMilk: 0xf4e5be,
       }[visit.drinkId];
-      this.cafeCup = this.add.graphics();
-      const cup = this.cafeCup;
+      const cup = this.add.graphics();
+      this.refreshmentCup = cup;
       cup.fillStyle(0x334348, 0.26).fillEllipse(0, 1, 12, 5);
       cup.fillStyle(0xf7eee0).fillRoundedRect(-4, -10, 8, 10, 2);
       cup.lineStyle(1, 0x9d7051).strokeCircle(4, -5, 3);
       cup.fillStyle(empty ? 0xcdbda7 : tone).fillEllipse(0, -9.5, 7, 2.8);
-      this.cafeCupVisit = visit;
-      this.placeLifeCafeDrink();
-      this.game.canvas.dataset.lifeCafeDrink = empty
+      this.refreshmentCupPlacement = { view, phase: visit.phase };
+      this.placeLifeRefreshmentDrink();
+      this.game.canvas.dataset[view.dataset] = empty
         ? "table-empty"
         : visit.phase === "ordered"
           ? "on-pickup"
           : "carrying";
     }
-    private placeLifeCafeDrink() {
-      const cup = this.cafeCup,
-        visit = this.cafeCupVisit;
-      if (!cup || !visit) return;
-      if (visit.phase === "picked-up") {
+    private placeLifeRefreshmentDrink() {
+      const cup = this.refreshmentCup,
+        placement = this.refreshmentCupPlacement;
+      if (!cup || !placement || this.world.id !== placement.view.world) return;
+      const { view, phase } = placement;
+      if (phase === "picked-up") {
         const player = this.player;
         if (player?.active)
           cup
@@ -2597,12 +2671,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             .setDepth(player.depth + 0.25);
         return;
       }
-      const id = visit.phase === "ordered" ? lifeCafe.pickup : lifeCafe.table;
-      const target = this.world.entities.find((e) => e.id === id);
-      if (!target) return;
-      const p = this.project(target);
+      const pickup = phase === "ordered";
+      const fixture = this.world.entities.find(
+        (e) => e.id === (pickup ? view.pickup : view.table),
+      );
+      if (!fixture) return;
+      const p = this.project(fixture);
+      const offset = pickup ? undefined : view.tableOffset;
+      const at = offset
+        ? this.project({ x: fixture.x + offset.x, y: fixture.y + offset.y })
+        : { x: p.x + 4, y: p.y };
       cup
-        .setPosition(p.x + 4, p.y - (id === lifeCafe.pickup ? 30 : 17))
+        .setPosition(at.x, at.y - (pickup ? view.pickupY : view.tableY))
         .setDepth(p.y + 0.5);
     }
 
@@ -3519,14 +3599,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.lifeCafeBaristaBadge;
       delete this.game.canvas.dataset.lifeCafePickupBadge;
       delete this.game.canvas.dataset.lifeCafeTableBadge;
-      this.cafeFixtures.clear();
+      delete this.game.canvas.dataset.lifeBistroTrayBadge;
+      delete this.game.canvas.dataset.lifeBistroTableBadge;
+      this.refreshmentFixtures.clear();
       this.cafeEveningGlow?.destroy();
       this.cafeEveningGlow = undefined;
       delete this.game.canvas.dataset.lifeCafeEvening;
-      this.cafeCup?.destroy();
-      this.cafeCup = undefined;
-      this.cafeCupVisit = undefined;
-      delete this.game.canvas.dataset.lifeCafeDrink;
+      this.clearLifeRefreshmentDrink();
       delete this.game.canvas.dataset.lifeOfficeDoorHit;
       this.airportActors.clear();
       this.airportSpeech = undefined;
@@ -4905,8 +4984,19 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               this.game.canvas.dataset.lifeBistroDoorBadge = badge;
             if (entity.id === lifeBistro.exit)
               this.game.canvas.dataset.lifeBistroExitBadge = badge;
-            if (entity.id === lifeBistro.host)
-              this.game.canvas.dataset.lifeBistroHostBadge = badge;
+            if (
+              entity.id === lifeBistro.host ||
+              entity.id === lifeBistro.tray ||
+              entity.id === lifeBistro.table
+            ) {
+              this.refreshmentFixtures.set(entity.id, { entity, sprite });
+              if (entity.id === lifeBistro.host)
+                this.game.canvas.dataset.lifeBistroHostBadge = badge;
+              if (entity.id === lifeBistro.tray)
+                this.game.canvas.dataset.lifeBistroTrayBadge = badge;
+              if (entity.id === lifeBistro.table)
+                this.game.canvas.dataset.lifeBistroTableBadge = badge;
+            }
           }
           if (hooks.lifeCafePreview) {
             const badge = `${hit.badge.x},${hit.badge.y}`;
@@ -4919,7 +5009,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               entity.id === lifeCafe.pickup ||
               entity.id === lifeCafe.table
             ) {
-              this.cafeFixtures.set(entity.id, { entity, sprite });
+              this.refreshmentFixtures.set(entity.id, { entity, sprite });
               if (entity.id === lifeCafe.barista)
                 this.game.canvas.dataset.lifeCafeBaristaBadge = badge;
               if (entity.id === lifeCafe.pickup)
@@ -6200,6 +6290,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                         this.beihaiWalker.pose.at,
                         beihaiWeekend.arrival,
                       ) < 1e-6) ||
+                    (this.world.id === lifeBistro.world &&
+                      this.target === lifeBistro.table) ||
                     this.world.id === lifeHome.world ||
                     this.world.id === lifeOffice.world ||
                     this.world.id === lifeFactory.world ||
@@ -6313,7 +6405,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         } else if (data.sideFootTrace !== undefined) delete data.sideFootTrace;
       }
       this.playerHeight();
-      if (this.cafeCupVisit?.phase === "picked-up") this.placeLifeCafeDrink();
+      if (this.refreshmentCupPlacement?.phase === "picked-up")
+        this.placeLifeRefreshmentDrink();
       if (this.marketUrgentMode === "ready" && this.marketUrgentParcel) {
         const sign = data.facing === "side-left" ? -1 : 1;
         const height = this.player.displayHeight;
@@ -6454,6 +6547,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     getLifeCafeScene: (id: LifeCafeTarget) => scene?.getLifeCafeScene(id),
     showLifeCafeDrink: (visit?: LifeCafeVisit) =>
       scene?.showLifeCafeDrink(visit),
+    getLifeBistroScene: (id: LifeBistroSceneTarget) =>
+      scene?.getLifeBistroScene(id),
+    showLifeBistroDrink: (visit?: LifeBistroVisit) =>
+      scene?.showLifeBistroDrink(visit),
     setLifeCafeEvening: (open: boolean) => scene?.setLifeCafeEvening(open),
     showPracticeScale: (step: number) => scene?.showPracticeScale(step),
     showOrderScale: (quantity: number) => scene?.showOrderScale(quantity),
