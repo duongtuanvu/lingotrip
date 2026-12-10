@@ -7,6 +7,7 @@ import {
 import {
   lifeConvenienceHours,
   lifeRestaurantHours,
+  lifeOfficeHours,
   readLifePlaceHours,
   resolveLifeShopEntry,
   type LifePlaceHoursScope,
@@ -154,4 +155,27 @@ test("restaurant service is distinct from shop hours and restaurant worker shift
       ?.target,
     venue.world,
   );
+});
+
+test("office visitor hours skip the weekend without changing its worker schedule", () => {
+  const venue = { ...shop, ...lifeOfficeHours };
+  const at = (minute: number) =>
+    readLifePlaceHours(venue, createLifeClock(minute));
+  assert.deepEqual(at(539), {
+    state: "closed",
+    access: "unchanged",
+    nextOpening: { day: 1, minuteOfDay: 540, minutesUntil: 1 },
+  });
+  assert.deepEqual(at(540), {
+    state: "open",
+    access: "unchanged",
+    closesAt: 1020,
+  });
+  assert.deepEqual(at(4 * 1440 + 1020), {
+    state: "closed",
+    access: "unchanged",
+    nextOpening: { day: 8, minuteOfDay: 540, minutesUntil: 3840 },
+  });
+  assert.equal(at(6 * 1440 + 540).state, "closed");
+  assert.equal(at(7 * 1440 + 540).state, "open");
 });

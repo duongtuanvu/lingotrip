@@ -1,6 +1,7 @@
 import {
   decodeLifeClock,
   LIFE_MINUTES_PER_DAY,
+  lifeWeekdays,
   readLifeCalendar,
 } from "./life-clock.ts";
 
@@ -18,6 +19,24 @@ export const lifeRestaurantHours = {
   opensAt: 10 * 60,
   closesAt: 21 * 60,
 } as const;
+export const lifeOfficeHours = {
+  world: "dongcheng",
+  portal: "life-office-door",
+  target: "beijing-life-office",
+  opensAt: 9 * 60,
+  closesAt: 17 * 60,
+  weekdays: ["monday", "tuesday", "wednesday", "thursday", "friday"],
+} as const;
+export const lifeHourVenues = [
+  lifeConvenienceHours,
+  lifeRestaurantHours,
+  lifeOfficeHours,
+] as const;
+export type LifeHourVenue = (typeof lifeHourVenues)[number];
+export type LifePlaceHoursDisplay = Readonly<{
+  venue: LifeHourVenue;
+  view: LifePlaceHoursView;
+}>;
 export type LifePlaceHoursScope = Readonly<{
   mode: string;
   destination: string;
@@ -44,7 +63,7 @@ export function readLifePlaceHours(
   scope: LifePlaceHoursScope,
   savedClock: unknown,
 ): LifePlaceHoursView {
-  const venue = [lifeConvenienceHours, lifeRestaurantHours].find(
+  const venue = lifeHourVenues.find(
     ({ world, portal, target }) =>
       scope.world === world &&
       scope.portal === portal &&
@@ -61,18 +80,23 @@ export function readLifePlaceHours(
     return { state: "unsupported", access: "unchanged" };
   const clock = decodeLifeClock(savedClock);
   if (!clock) return { state: "unknown", access: "unchanged" };
-  const { day, minuteOfDay } = readLifeCalendar(clock);
-  if (minuteOfDay >= opensAt && minuteOfDay < closesAt)
+  const { day, minuteOfDay, weekday } = readLifeCalendar(clock);
+  const works = (value: (typeof lifeWeekdays)[number]) =>
+    !("weekdays" in venue) || venue.weekdays.some((entry) => entry === value);
+  const today = works(weekday);
+  if (today && minuteOfDay >= opensAt && minuteOfDay < closesAt)
     return { state: "open", access: "unchanged", closesAt };
-  const tomorrow = minuteOfDay >= closesAt;
+  let offset = today && minuteOfDay < opensAt ? 0 : 1;
+  const current = lifeWeekdays.indexOf(weekday);
+  while (!works(lifeWeekdays[(current + offset) % lifeWeekdays.length]))
+    offset++;
   return {
     state: "closed",
     access: "unchanged",
     nextOpening: {
-      day: day + (tomorrow ? 1 : 0),
+      day: day + offset,
       minuteOfDay: opensAt,
-      minutesUntil:
-        opensAt - minuteOfDay + (tomorrow ? LIFE_MINUTES_PER_DAY : 0),
+      minutesUntil: opensAt - minuteOfDay + offset * LIFE_MINUTES_PER_DAY,
     },
   };
 }

@@ -1,6 +1,8 @@
 import {
   lifeConvenienceHours,
   lifeRestaurantHours,
+  lifeOfficeHours,
+  type LifeHourVenue,
   type LifePlaceHoursView,
 } from "../../../packages/core/life-place-hours.ts";
 
@@ -10,22 +12,27 @@ export function lifeHoursLabel(minute: number) {
 
 export function LifeConvenienceHoursSign({
   view,
-  restaurant = false,
+  venue = lifeConvenienceHours,
 }: {
-  restaurant?: boolean;
+  venue?: LifeHourVenue;
   view: Exclude<LifePlaceHoursView, { state: "unsupported" }>;
 }) {
-  const venue = restaurant ? lifeRestaurantHours : lifeConvenienceHours;
-  const place = restaurant ? "Nhà hàng" : "Cửa hàng";
+  const place =
+    venue === lifeOfficeHours
+      ? "Văn phòng"
+      : venue === lifeRestaurantHours
+        ? "Nhà hàng"
+        : "Cửa hàng";
+  const label =
+    venue === lifeOfficeHours
+      ? "Giờ mở cửa văn phòng"
+      : venue === lifeRestaurantHours
+        ? "Giờ mở cửa nhà hàng"
+        : "Giờ mở cửa cửa hàng tiện lợi";
   const opening = lifeHoursLabel(venue.opensAt);
   const closing = lifeHoursLabel(venue.closesAt);
   return (
-    <section
-      className="life-place-hours"
-      aria-label={
-        restaurant ? "Giờ mở cửa nhà hàng" : "Giờ mở cửa cửa hàng tiện lợi"
-      }
-    >
+    <section className="life-place-hours" aria-label={label}>
       <strong>
         {view.state === "open"
           ? `${place} đang mở cửa`
@@ -34,7 +41,8 @@ export function LifeConvenienceHoursSign({
             : "Chưa xác định giờ mở cửa"}
       </strong>
       <span>
-        {opening}–{closing} hằng ngày
+        {opening}–{closing}{" "}
+        {venue === lifeOfficeHours ? "từ thứ Hai đến thứ Sáu" : "hằng ngày"}
       </span>
       {view.state === "closed" && (
         <p>

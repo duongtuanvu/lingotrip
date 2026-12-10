@@ -371,7 +371,11 @@ import {
 import type { AirportConversationView } from "./LifeAirportOverheard.tsx";
 import {
   lifeConvenienceHours,
+  lifeOfficeHours,
   lifeRestaurantHours,
+  lifeHourVenues,
+  type LifeHourVenue,
+  type LifePlaceHoursDisplay,
   readLifePlaceHours,
   resolveLifeShopEntry,
   type LifePlaceHoursView,
@@ -408,7 +412,7 @@ type Hooks = {
   lifeAmbientPreview?: boolean;
   lifeRetailStaff?: boolean;
   lifeShopClosed?: () => void;
-  lifePlaceHours?: (view: LifePlaceHoursView | undefined) => void;
+  lifePlaceHours?: (view: LifePlaceHoursDisplay | undefined) => void;
   lifeOverheard?: (view: AirportConversationView | undefined) => void;
   lifeOverheardBlocked?: () => boolean;
   lifeFactoryClock?: () => LifeClock | undefined;
@@ -608,13 +612,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
   const customScale = densityEnabled && window.devicePixelRatio >= 2;
   class Trip extends Phaser.Scene {
     private world!: World;
-    private convenienceHours?: {
-      sign: Phaser.GameObjects.Text;
-      approach: Point;
-      value?: LifePlaceHoursView;
-      reported?: LifePlaceHoursView;
-      venue: typeof lifeConvenienceHours | typeof lifeRestaurantHours;
-    };
+    private placeSigns = new Map<
+      string,
+      {
+        sign: Phaser.GameObjects.Text;
+        approach: Point;
+        venue: LifeHourVenue;
+        view?: LifePlaceHoursView;
+      }
+    >();
+    private publishedHours?: LifePlaceHoursView;
     private airportSpeech?: Phaser.GameObjects.Text;
     private airportTalkMs = 0;
     private airportTalkFrozen = false;
@@ -747,8 +754,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       );
     }
 
-    private readScenePlaceHours(clock: LifeClock | undefined) {
-      const venue = this.convenienceHours?.venue ?? lifeConvenienceHours;
+    private readScenePlaceHours(
+      venue: LifeHourVenue,
+      clock: LifeClock | undefined,
+    ) {
       return readLifePlaceHours(
         {
           ...factoryScope,
@@ -763,36 +772,40 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
 
     refreshPlaceHours() {
-      const shop = this.convenienceHours;
-      if (!shop) return;
-      shop.value = this.readScenePlaceHours(factoryClock);
-      const { state } = shop.value;
-      shop.sign.setText(
-        state === "open"
-          ? "营业中 · Mở cửa"
-          : state === "closed"
-            ? "休息中 · Đóng cửa"
-            : shop.venue === lifeRestaurantHours
-              ? "10:00–21:00"
-              : "08:00–20:00",
-      );
-      shop.sign.setBackgroundColor(
-        state === "open"
-          ? "#def6e5"
-          : state === "closed"
-            ? "#fff0cd"
-            : "#fffef5",
-      );
+      for (const entry of this.placeSigns.values()) {
+        const { sign, venue } = entry;
+        entry.view = this.readScenePlaceHours(venue, factoryClock);
+        const { state } = entry.view;
+        sign.setText(
+          state === "open"
+            ? "营业中 · Mở cửa"
+            : state === "closed"
+              ? "休息中 · Đóng cửa"
+              : `${venue.opensAt / 60}:00–${venue.closesAt / 60}:00`,
+        );
+        sign.setBackgroundColor(
+          state === "open"
+            ? "#def6e5"
+            : state === "closed"
+              ? "#fff0cd"
+              : "#fffef5",
+        );
+      }
     }
 
     private reportPlaceHours() {
-      const shop = this.convenienceHours;
-      if (!shop) return;
-      const visible =
-        distance(this.point, shop.approach) <= 2.2 ? shop.value : undefined;
-      if (shop.reported === visible) return;
-      shop.reported = visible;
-      hooks.lifePlaceHours?.(visible);
+      let nearby: LifePlaceHoursDisplay | undefined;
+      let best = 2.2;
+      for (const { approach, view, venue } of this.placeSigns.values()) {
+        const gap = distance(this.point, approach);
+        if (view && gap <= best) {
+          best = gap;
+          nearby = { venue, view };
+        }
+      }
+      if (this.publishedHours === nearby?.view) return;
+      this.publishedHours = nearby?.view;
+      hooks.lifePlaceHours?.(nearby);
     }
 
     private airportTalkContext(): AirportOverheardContext {
@@ -2288,10 +2301,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.game.canvas.dataset.facing = this.playerBack ? "back" : "front";
     }
     create() {
-      if (this.convenienceHours) hooks.lifePlaceHours?.(undefined);
-      this.convenienceHours = undefined;
+      if (this.publishedHours) hooks.lifePlaceHours?.(undefined);
+      this.placeSigns.clear();
+      this.publishedHours = undefined;
       delete this.game.canvas.dataset.lifeConvenienceDoorHit;
       delete this.game.canvas.dataset.lifeRestaurantDoorHit;
+      delete this.game.canvas.dataset.lifeOfficeDoorHit;
       this.airportActors.clear();
       this.airportSpeech = undefined;
       this.airportTalkMs = 0;
@@ -3185,16 +3200,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           (entity.id === "liu" || entity.id === "zhang")
         )
           this.airportActors.set(entity.id, sprite);
-        if (
+        const hoursVenue =
           ambientPreview &&
           this.layered &&
-          ((dongcheng &&
-            entity.id === lifeConvenienceHours.portal &&
-            entity.target === lifeConvenienceHours.target) ||
-            (hutong &&
-              entity.id === lifeRestaurantHours.portal &&
-              entity.target === lifeRestaurantHours.target))
-        ) {
+          lifeHourVenues.find(
+            (venue) =>
+              venue.world === map.id &&
+              venue.portal === entity.id &&
+              venue.target === entity.target,
+          );
+        if (hoursVenue) {
           const approach = this.world.navigation?.approaches[entity.id];
           if (approach) {
             const sign = this.add
@@ -3208,11 +3223,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               })
               .setOrigin(0.5, 1)
               .setDepth(3050);
-            this.convenienceHours = {
+            this.placeSigns.set(hoursVenue.portal, {
               sign,
               approach,
-              venue: hutong ? lifeRestaurantHours : lifeConvenienceHours,
-            };
+              venue: hoursVenue,
+            });
             this.refreshPlaceHours();
           }
         }
@@ -3424,6 +3439,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           ) {
             this.game.canvas.dataset.lifeRestaurantDoorHit = `${hit.badge.x},${hit.badge.y}`;
           }
+          if (
+            ambientPreview &&
+            ((dongcheng && entity.id === lifeOfficeHours.portal) ||
+              (office && entity.id === lifeOffice.exit))
+          ) {
+            this.game.canvas.dataset.lifeOfficeDoorHit = `${hit.badge.x},${hit.badge.y}`;
+          }
           if (factoryNpc) {
             factoryNpc.sprite = sprite;
             factoryNpc.hit = hit;
@@ -3550,10 +3572,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       resize?.observe(parent);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         this.cancelPilotTap();
-        if (this.convenienceHours) hooks.lifePlaceHours?.(undefined);
-        this.convenienceHours = undefined;
+        if (this.publishedHours) hooks.lifePlaceHours?.(undefined);
+        this.placeSigns.clear();
+        this.publishedHours = undefined;
         delete this.game.canvas.dataset.lifeConvenienceDoorHit;
         delete this.game.canvas.dataset.lifeRestaurantDoorHit;
+        delete this.game.canvas.dataset.lifeOfficeDoorHit;
         this.airportActors.clear();
         this.airportSpeech = undefined;
         this.airportTalkMs = 0;
@@ -4166,13 +4190,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
       if (e.kind === "portal" && e.target) {
         if (
-          this.convenienceHours &&
+          this.placeSigns.has(lifeConvenienceHours.portal) &&
           e.id === lifeConvenienceHours.portal &&
           e.target === lifeConvenienceHours.target &&
           isConvenienceDoor(this.world.id, e.id, window.location.search)
         ) {
           const live = hooks.lifeFactoryClock?.();
-          const hours = this.readScenePlaceHours(live);
+          const hours = this.readScenePlaceHours(lifeConvenienceHours, live);
           if (
             !resolveLifeShopEntry(hours, hooks.lifeRetailStaff === true).allowed
           ) {
