@@ -19,7 +19,7 @@
 | G             | MERGED CHECKLIST                | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
 | H             | ENGINEERING_COMPLETE (Bắc Kinh) | Bảy tuyến H22 đã được kiểm thử liền mạch; không phải nghiệm thu production.                                                                                                                                                                                                        |
 | I             | IN_PROGRESS: I02                | I01 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                    |
-| J             | IN_PROGRESS: J06                | J01–J05 đạt kỹ thuật trong bản thử Bắc Kinh. [Đông Ngõ](phases/j05/EAST_HUTONG_BISTRO.md#j05-b06b2--chơi-trọn-lượt-ở-đông-ngõ) kết thúc J05; tiếp theo sân thể thao có NPC.                                                                                                        |
+| J             | IN_PROGRESS: J07                | J01–J06 đạt kỹ thuật trong bản thử Bắc Kinh. [Cầu lông Bắc Hải](phases/j06/BEIHAI_BADMINTON.md) kết thúc J06; tiếp theo điện thoại và lịch trong game.                                                                                                                             |
 | K–L           | Future                          | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
 ## Các batch E3 sau v4
@@ -632,3 +632,7 @@ Có lối vào riêng, bàn chung, quầy trà, đèn vàng và nhân viên Từ
 ## J05-B06B2: Hoàn tất dịch vụ không cồn tại Đông Ngõ
 
 Có thể đi vào quán, gọi đồ với Từ An, mang ly từ quầy đến bàn, uống, xin hóa đơn, trả tiền một lần, tải lại và ra đúng cửa. Không bật rượu bia. [Kiểm thử và ảnh](phases/j05/EAST_HUTONG_BISTRO.md#j05-b06b2--chơi-trọn-lượt-ở-đông-ngõ). J05 đạt kỹ thuật trong bản thử Bắc Kinh; chuyển J06. Không phải nghiệm thu production.
+
+## J06-B01: Cầu lông tại Bắc Hải
+
+Tập ba lượt với Lâm Ninh tại sân có lưới, vật thể và hai điểm đón cầu. Vị trí thật của nhân vật quyết định thao tác trả cầu; có đường cầu, chế độ giảm chuyển động, giờ mở sân và quyền nghỉ. Không tính phí hoặc sửa ví, đồng hồ và dữ liệu chuyến đi. [Kiểm thử và ảnh](phases/j06/BEIHAI_BADMINTON.md). J06 đạt kỹ thuật trong bản thử Bắc Kinh; tiếp theo J07. Không phải nghiệm thu production.
