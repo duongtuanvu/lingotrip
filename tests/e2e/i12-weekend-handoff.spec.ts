@@ -7,7 +7,14 @@ const clockKey = "lingotrip:life:clock:v1:china";
 const profileKey = "lingotrip:life:character:v1:china";
 const travelKey = "lingotrip:rpg:inventory:beijing:v1";
 const board = (page: Page) =>
-  page.getByRole("region", { name: "Chuyến tàu mô phỏng", exact: true });
+  page
+    .getByRole("region", { name: "Chuyến tàu mô phỏng", exact: true })
+    .filter({
+      has: page.getByRole("heading", {
+        name: "Chuyến tàu mô phỏng",
+        exact: true,
+      }),
+    });
 const area = (page: Page) =>
   page.getByRole("region", { name: "Khu đi thử Life" });
 const scene = (page: Page) => area(page).locator("canvas");
@@ -126,7 +133,10 @@ test("a Friday missed train remains optional after Saturday midnight and intact 
   await expect(scene(page)).toHaveAttribute("data-scene", world);
   await expect(output(page)).toContainText(/Ngày 6.*00:10/);
   await tap(page, isMobile, attendant);
-  await expect(board(page)).toContainText("Ngày 5 · 23:00");
+  // On WebKit the physical walk around the seats can take more than 5 seconds.
+  await expect(board(page)).toContainText("Ngày 5 · 23:00", {
+    timeout: 15_000,
+  });
   await expect(
     board(page).getByRole("button", { name: "Ngày 6 · 06:00" }),
   ).toBeVisible();
@@ -148,6 +158,7 @@ test("a Friday missed train remains optional after Saturday midnight and intact 
   await tap(page, isMobile, attendant);
   await expect(board(page)).toContainText(
     "Bạn có thể ghim một chuyến mô phỏng ở bảng giờ tàu.",
+    { timeout: 15_000 },
   );
   await expect(
     board(page).getByRole("button", { name: "Ngày 6 · 06:00" }),
