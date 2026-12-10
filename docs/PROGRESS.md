@@ -1,4 +1,4 @@
-# Tiến độ chính thức · ACTIVE
+| E1 | In progress | Bản riêng sơ bộ #226 đã mở chỉ cho chủ dự án; chưa đưa đi Gate 1. Còn hoàn thiện các không gian, chuyển động và hồ sơ đối chiếu bản cuối. |n độ chính thức · ACTIVE
 
 | Phase | Trạng thái | Bằng chứng / còn lại |
 |---|---|---|
@@ -57,3 +57,5 @@
 - E1 [công cụ bàn giao và đo sơ bộ](../tools/visual-lab/review/README.md): 4 kiểm thử gói ZIP, quay luồng thật, 30 lượt đo chuyển động; không gửi hoặc phê duyệt Gate 1 từ bản địa phương. Chromium client bù của RC kỹ thuật đã ra 213 đạt/3 bỏ qua như dự kiến/2 lỗi gốc; hai ca lỗi cửa sổ trình duyệt không tái hiện trong 6 lượt chạy lại, không sửa expected và không tính lượt gốc là đạt. Worker-backed 148 ca đang chạy riêng.
 
 - D06 [bố cục hội thoại mobile](../tools/visual-lab/MOBILE_DIALOGUE_EVIDENCE.md): camera Phaser giữ hai nhân vật trong khung thật tại 320/375px, không thay zoom/vị trí. 3 Node và 3 Chromium trên bản ghép sprite riêng, typecheck/build đạt. Hồi quy riêng đã qua ở nhánh chuẩn bị; máy thật chưa test.
+
+- D04 [ngồi/đứng có xoay và lùi tới ghế](../tools/visual-lab/authoring/sofa/RUNTIME-HANDOFF.md): 6 ca Chromium tích hợp trên desktop/375px và build/typecheck, giữ vị trí đi bộ hợp lệ; pack 114.462 byte tải theo cờ thử nghiệm. Lab riêng mở tại #226; game chính và phạm vi duyệt chưa đổi.

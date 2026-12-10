@@ -1,0 +1,236 @@
+{
+  "camera": {
+    "azimuth": 45,
+    "elevation": 30,
+    "orthoScaleM": 2.71
+  },
+  "cellPx": [
+    272,
+    304
+  ],
+  "groundPx": [
+    136,
+    247.2053
+  ],
+  "worldAdvanceM": 0.34,
+  "frames": [
+    {
+      "index": 0,
+      "yaw": 180,
+      "rootModelY": -0.34,
+      "soleR": [
+        -0.116,
+        -0.186,
+        0
+      ],
+      "soleL": [
+        0.116,
+        -0.186,
+        0
+      ],
+      "durationMs": 100
+    },
+    {
+      "index": 1,
+      "yaw": 145,
+      "rootModelY": -0.34,
+      "soleR": [
+        -0.116,
+        -0.186,
+        0
+      ],
+      "soleL": [
+        -0.155,
+        -0.31,
+        0.066
+      ],
+      "durationMs": 105
+    },
+    {
+      "index": 2,
+      "yaw": 103,
+      "rootModelY": -0.34,
+      "soleR": [
+        -0.116,
+        -0.186,
+        0
+      ],
+      "soleL": [
+        -0.16,
+        -0.5,
+        0
+      ],
+      "durationMs": 100
+    },
+    {
+      "index": 3,
+      "yaw": 62,
+      "rootModelY": -0.34,
+      "soleR": [
+        0.128,
+        -0.3,
+        0.076
+      ],
+      "soleL": [
+        -0.16,
+        -0.5,
+        0
+      ],
+      "durationMs": 105
+    },
+    {
+      "index": 4,
+      "yaw": 24,
+      "rootModelY": -0.34,
+      "soleR": [
+        0.116,
+        -0.494,
+        0
+      ],
+      "soleL": [
+        -0.16,
+        -0.5,
+        0
+      ],
+      "durationMs": 100
+    },
+    {
+      "index": 5,
+      "yaw": 0,
+      "rootModelY": -0.34,
+      "soleR": [
+        0.116,
+        -0.494,
+        0
+      ],
+      "soleL": [
+        -0.135,
+        -0.493,
+        0.046
+      ],
+      "durationMs": 95
+    },
+    {
+      "index": 6,
+      "yaw": 0,
+      "rootModelY": -0.34,
+      "soleR": [
+        0.116,
+        -0.494,
+        0
+      ],
+      "soleL": [
+        -0.116,
+        -0.494,
+        0
+      ],
+      "durationMs": 90
+    },
+    {
+      "index": 7,
+      "yaw": 0,
+      "rootModelY": -0.269,
+      "soleR": [
+        0.116,
+        -0.494,
+        0
+      ],
+      "soleL": [
+        -0.118,
+        -0.4,
+        0.075
+      ],
+      "durationMs": 90
+    },
+    {
+      "index": 8,
+      "yaw": 0,
+      "rootModelY": -0.191,
+      "soleR": [
+        0.116,
+        -0.494,
+        0
+      ],
+      "soleL": [
+        -0.116,
+        -0.267,
+        0.095
+      ],
+      "durationMs": 90
+    },
+    {
+      "index": 9,
+      "yaw": 0,
+      "rootModelY": -0.127,
+      "soleR": [
+        0.116,
+        -0.494,
+        0
+      ],
+      "soleL": [
+        -0.116,
+        -0.154,
+        0
+      ],
+      "durationMs": 105
+    },
+    {
+      "index": 10,
+      "yaw": 0,
+      "rootModelY": -0.085,
+      "soleR": [
+        0.117,
+        -0.399,
+        0.08
+      ],
+      "soleL": [
+        -0.116,
+        -0.154,
+        0
+      ],
+      "durationMs": 85
+    },
+    {
+      "index": 11,
+      "yaw": 0,
+      "rootModelY": -0.032,
+      "soleR": [
+        0.117,
+        -0.267,
+        0.088
+      ],
+      "soleL": [
+        -0.116,
+        -0.154,
+        0
+      ],
+      "durationMs": 85
+    },
+    {
+      "index": 12,
+      "yaw": 0,
+      "rootModelY": 0,
+      "soleR": [
+        0.116,
+        -0.154,
+        0
+      ],
+      "soleL": [
+        -0.116,
+        -0.154,
+        0
+      ],
+      "durationMs": 95
+    }
+  ],
+  "asset": {
+    "file": "sofa-dock-atlas.webp",
+    "bytes": 68768,
+    "sha256": "d0acacebd26186fc3b568ac6e26643f54e8ffd70a37cd387e32dacdd7409db30",
+    "sheetSizePx": [
+      1088,
+      1216
+    ]
+  },
+  "terminalSitFrameAlphaMatch": true
+}

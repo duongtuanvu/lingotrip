@@ -50,12 +50,26 @@ import {
   drawWorkplaceProp,
 } from "./workplace-art.ts";
 import { drawStoreFloor, drawStoreProp } from "./store-art.ts";
+import {
+  dockFacingSofa,
+  seatedPose,
+  sitMotion,
+  sofaDock,
+  sofaFootprint,
+  sofaFrameHeight,
+  sofaPose,
+  sofaPosePivot,
+  sofaShadow,
+  standMotion,
+} from "./sofa-motion.ts";
 import { deskActionLength, deskComposition, deskPose } from "./desk-action.ts";
 import "./style.css";
 import { mountInteractionDock } from "./interaction-dock.ts";
 import { attendant } from "./workplace-attendant.ts";
 
 const worldHost = document.querySelector<HTMLDivElement>("#world")!;
+const sofaExperiment =
+  new URLSearchParams(location.search).get("sofa-study") === "1";
 const dialoguePortrait = matchMedia(
   "(max-width: 38rem) and (orientation: portrait)",
 );
@@ -178,6 +192,12 @@ class LabScene extends Phaser.Scene {
   private targetProp: Prop | undefined;
   private actor!: Phaser.GameObjects.Container;
   private actorSprite?: ReturnType<typeof createPreviewSprite>;
+  private sofaDockArt?: ReturnType<typeof createPreviewSprite>;
+  private sofaSitArt?: ReturnType<typeof createPreviewSprite>;
+  private sofaActive?: "approach" | "sitting" | "seated" | "standing";
+  private sofaElapsed = 0;
+  private sofaRestPose = false;
+  private sofaButton?: HTMLButtonElement;
   private deskWork?: ReturnType<typeof createPreviewSprite>;
   private deskIdle?: ReturnType<typeof createPreviewSprite>;
   private deskFeet?: Point;
@@ -234,6 +254,10 @@ class LabScene extends Phaser.Scene {
     if (styleId === "premium" && roomId === "apartment")
       required.add("lab-door-open-wood");
     this.textureAssets = queuePreviewPack(this, styleId, required);
+    if (sofaExperiment && roomId === "apartment" && styleId === "premium") {
+      for (const [id, asset] of queuePreviewPack(this, "sofa-study"))
+        this.textureAssets.set(id, asset);
+    }
   }
 
   create() {
@@ -251,7 +275,30 @@ class LabScene extends Phaser.Scene {
       roomId === "workplace" && this.textureAssets.has(attendant.assetId)
         ? [...room.props, attendant]
         : room.props;
+    if (
+      this.textureAssets.has("apartment-sofa-calibrated") &&
+      this.textureAssets.has("adult-sofa-dock") &&
+      this.textureAssets.has("adult-sofa-sit")
+    ) {
+      this.props = this.props.map((prop) =>
+        prop.id === "flat-sofa"
+          ? {
+              ...prop,
+              assetId: "apartment-sofa-calibrated",
+              footprint: sofaFootprint,
+              artHeight: sofaFrameHeight,
+            }
+          : prop,
+      );
+    }
     this.world = roomGeometry({ ...room, props: this.props });
+    this.sofaDockArt = undefined;
+    this.sofaSitArt = undefined;
+    this.sofaActive = undefined;
+    this.sofaButton = undefined;
+    this.sofaRestPose = false;
+    delete worldHost.dataset.sofaAction;
+    delete worldHost.dataset.sofaFrame;
     this.palette = palettes[styleId];
     this.waypoints = [];
     this.targetProp = undefined;
@@ -320,11 +367,13 @@ class LabScene extends Phaser.Scene {
     );
     // Preserve the contact model's pixel-to-world scale from the D04 trial.
     const walkingFrameHeight = 304 / 2.478788;
-    const actorHeight = hasDirectionalAtlas
-      ? walkingFrameHeight * (2.62 / 2.71)
-      : roomId === "street"
-        ? 82
-        : 107;
+    const actorHeight = this.textureAssets.has("apartment-sofa-calibrated")
+      ? sofaFrameHeight
+      : hasDirectionalAtlas
+        ? walkingFrameHeight * (2.62 / 2.71)
+        : roomId === "street"
+          ? 82
+          : 107;
     this.actorSprite = createPreviewSprite(
       this,
       this.textureAssets,
@@ -411,6 +460,29 @@ class LabScene extends Phaser.Scene {
         this.deskWork = undefined;
         this.deskIdle = undefined;
       }
+    }
+    if (
+      this.textureAssets.has("apartment-sofa-calibrated") &&
+      canStand(this.world, sofaDock)
+    ) {
+      this.sofaDockArt = createPreviewSprite(
+        this,
+        this.textureAssets,
+        "adult-sofa-dock",
+        0,
+        0,
+        sofaFrameHeight,
+      );
+      this.sofaSitArt = createPreviewSprite(
+        this,
+        this.textureAssets,
+        "adult-sofa-sit",
+        0,
+        0,
+        sofaFrameHeight,
+      );
+      this.sofaDockArt?.sprite.setVisible(false);
+      this.sofaSitArt?.sprite.setVisible(false);
     }
     this.placeActor();
     this.applyLighting();
@@ -649,6 +721,14 @@ class LabScene extends Phaser.Scene {
       work.addEventListener("click", () => this.requestDeskAction());
       actions.append(work);
     }
+    if (this.sofaDockArt && this.sofaSitArt) {
+      const sofa = document.createElement("button");
+      sofa.type = "button";
+      sofa.textContent = "Thử ngồi trên ghế sofa";
+      sofa.addEventListener("click", () => this.toggleSofa());
+      this.sofaButton = sofa;
+      actions.append(sofa);
+    }
     for (const prop of this.props) {
       const button = document.createElement("button");
       button.type = "button";
@@ -660,6 +740,90 @@ class LabScene extends Phaser.Scene {
       button.addEventListener("click", () => this.routeToProp(prop));
       actions.append(button);
     }
+  }
+
+  private toggleSofa() {
+    if (!this.sofaDockArt || !this.sofaSitArt || this.doorOpening) return;
+    if (reduceCamera.matches && !this.sofaActive) {
+      message.textContent =
+        "Chế độ giảm chuyển động không phát động tác ngồi. Bạn vẫn có thể học từ ghế sofa.";
+      return;
+    }
+    if (this.sofaActive === "seated") {
+      this.sofaActive = "standing";
+      this.sofaElapsed = 0;
+      this.sofaButton!.disabled = true;
+      return;
+    }
+    if (this.sofaActive) return;
+    interactionDock.close();
+    const path = route(this.world, position, sofaDock);
+    if (!path.length || distance(path.at(-1)!, sofaDock) > 0.001) return;
+    heldKeys.clear();
+    this.targetProp = undefined;
+    this.waypoints = path;
+    this.sofaActive = "approach";
+    worldHost.dataset.sofaAction = "approach";
+    this.sofaButton!.disabled = true;
+  }
+
+  private paintSofaPose(pose: NonNullable<ReturnType<typeof sofaPose>>) {
+    const active = pose.asset === "dock" ? this.sofaDockArt! : this.sofaSitArt!;
+    if (worldHost.dataset.sofaFrame === pose.asset + ":" + pose.frame) return;
+    const at = project(sofaPosePivot);
+    this.sofaDockArt!.sprite.setVisible(pose.asset === "dock");
+    this.sofaSitArt!.sprite.setVisible(pose.asset === "sit");
+    active.sprite
+      .setFrame(pose.frame)
+      .setPosition(at.x, at.y)
+      .setDepth(
+        Math.max(
+          at.y + 0.05,
+          project({ x: sofaFootprint.right, y: sofaFootprint.bottom }).y + 0.05,
+        ),
+      );
+    this.actorSprite?.sprite.setVisible(false);
+    this.walkingSprite?.sprite.setVisible(false);
+    for (const entry of this.directedWalk.values())
+      entry.sprite.setVisible(false);
+    const heels = project(sofaShadow(pose));
+    this.shadow.setPosition(heels.x, heels.y);
+    delete worldHost.dataset.movementFrame;
+    delete worldHost.dataset.movementArt;
+    worldHost.dataset.sofaFrame = pose.asset + ":" + pose.frame;
+  }
+
+  private advanceSofa(delta: number) {
+    if (this.sofaActive === "seated") return true;
+    if (this.sofaActive !== "sitting" && this.sofaActive !== "standing")
+      return false;
+    worldHost.dataset.sofaAction = this.sofaActive;
+    const pose = sofaPose(
+      this.sofaActive === "sitting" ? sitMotion : standMotion,
+      this.sofaElapsed,
+    );
+    if (pose) {
+      this.paintSofaPose(pose);
+      this.sofaElapsed += Math.min(65, delta);
+      return true;
+    }
+    if (this.sofaActive === "sitting") {
+      this.sofaActive = "seated";
+      this.paintSofaPose(seatedPose);
+      this.sofaButton!.textContent = "Đứng dậy khỏi ghế sofa";
+      this.sofaButton!.disabled = false;
+      worldHost.dataset.sofaAction = "seated";
+      return true;
+    }
+    this.sofaActive = undefined;
+    // Hold the animation's exact entry frame after reversing, rather than
+    // popping back to the default south-facing idle pose at the same point.
+    this.sofaRestPose = true;
+    this.paintSofaPose(dockFacingSofa);
+    this.sofaButton!.textContent = "Thử ngồi trên ghế sofa";
+    this.sofaButton!.disabled = false;
+    delete worldHost.dataset.sofaAction;
+    return true;
   }
 
   private requestDeskAction() {
@@ -729,7 +893,7 @@ class LabScene extends Phaser.Scene {
   }
 
   private routeToProp(prop: Prop) {
-    if (this.doorOpening) return;
+    if (this.doorOpening || this.sofaActive) return;
     interactionDock.close();
     this.stopDeskAction();
     this.targetProp = prop;
@@ -742,7 +906,7 @@ class LabScene extends Phaser.Scene {
   }
 
   private onFloorPointer(pointer: Phaser.Input.Pointer) {
-    if (this.doorOpening) return;
+    if (this.doorOpening || this.sofaActive) return;
     const target = unproject(
       pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2,
     );
@@ -809,7 +973,7 @@ class LabScene extends Phaser.Scene {
   update(_now: number, delta: number) {
     if (!this.initialized) return;
     if (followControl.value === "on") this.updateCamera(delta);
-    if (this.doorOpening) return;
+    if (this.doorOpening || this.advanceSofa(delta)) return;
     const limit = Math.min(65, delta) * 0.00335;
     const keyDirection: Point = { x: 0, y: 0 };
     for (const key of heldKeys) {
@@ -818,6 +982,10 @@ class LabScene extends Phaser.Scene {
     }
     let dx = keyDirection.x,
       dy = keyDirection.y;
+    if (this.sofaActive === "approach") {
+      dx = dy = 0;
+      heldKeys.clear();
+    }
     if (dx || dy) {
       this.stopDeskAction();
       this.waypoints = [];
@@ -828,6 +996,17 @@ class LabScene extends Phaser.Scene {
       if (this.waypoints[0]) {
         dx = this.waypoints[0].x - position.x;
         dy = this.waypoints[0].y - position.y;
+      } else if (this.sofaActive === "approach") {
+        if (distance(position, sofaDock) < 0.025 && !reduceCamera.matches) {
+          this.sofaActive = "sitting";
+          this.sofaElapsed = 0;
+          this.advanceSofa(0);
+        } else {
+          this.sofaActive = undefined;
+          this.sofaButton!.disabled = false;
+          delete worldHost.dataset.sofaAction;
+        }
+        return;
       } else if (this.deskPending) {
         if (this.deskFeet && distance(position, this.deskFeet) < 0.025)
           this.beginDeskAction();
@@ -852,6 +1031,12 @@ class LabScene extends Phaser.Scene {
       const ratio = Math.min(1, limit / length);
       const next = move(this.world, position, { x: dx * ratio, y: dy * ratio });
       if (distance(next, position) > 0.00001) {
+        if (this.sofaRestPose) {
+          this.sofaRestPose = false;
+          this.sofaDockArt?.sprite.setVisible(false);
+          this.sofaSitArt?.sprite.setVisible(false);
+          delete worldHost.dataset.sofaFrame;
+        }
         const before = position;
         position = next;
         this.placeActor();
@@ -897,6 +1082,7 @@ class LabScene extends Phaser.Scene {
         this.targetProp = undefined;
       }
     }
+    if (this.sofaRestPose) return;
     if (this.directedWalk.size) {
       for (const entry of this.directedWalk.values())
         entry.sprite.setVisible(false);

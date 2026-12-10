@@ -1,0 +1,391 @@
+{
+  "camera": {
+    "azimuth": 45,
+    "elevation": 30,
+    "orthoScale": 2.71
+  },
+  "cellPx": [
+    272,
+    304
+  ],
+  "sourceArtSha256": "0a045c01ac2fb04c4812da38f28a02e55a6666ddc8a47dbae12b9f651c82c9cf",
+  "modelReference": {
+    "seatTopZ": 0.478,
+    "sofaLocalCentreY": 0.34,
+    "actorFaces": "model -Y; screen SW",
+    "standHeightModelM": 2.024
+  },
+  "poses": [
+    {
+      "frame": 0,
+      "pose": "standing",
+      "atMs": 0,
+      "groundPx": [
+        136.0,
+        247.2053
+      ],
+      "heelCentresM": [
+        [
+          -0.116,
+          -0.154,
+          0.047
+        ],
+        [
+          0.116,
+          -0.154,
+          0.047
+        ]
+      ],
+      "seatPelvisGapM": 0.187,
+      "hipM": [
+        0,
+        0.022,
+        0.81
+      ],
+      "kneeM": [
+        -0.13,
+        0.48
+      ],
+      "forwardTiltDeg": 0,
+      "framePx": [
+        0,
+        0,
+        272,
+        304
+      ],
+      "sha256": "61384a3dd24af8e34db39290b245e8b65f4b2d5a0351330841f8017734c0445a",
+      "alphaBoundsPx": [
+        95,
+        44,
+        173,
+        266
+      ]
+    },
+    {
+      "frame": 1,
+      "pose": "anticipate",
+      "atMs": 110,
+      "groundPx": [
+        136.0,
+        247.2053
+      ],
+      "heelCentresM": [
+        [
+          -0.116,
+          -0.154,
+          0.047
+        ],
+        [
+          0.116,
+          -0.154,
+          0.047
+        ]
+      ],
+      "seatPelvisGapM": 0.154,
+      "hipM": [
+        0,
+        0.034,
+        0.777
+      ],
+      "kneeM": [
+        -0.155,
+        0.477
+      ],
+      "forwardTiltDeg": 7,
+      "framePx": [
+        272,
+        0,
+        272,
+        304
+      ],
+      "sha256": "fa8bcfbf907843ac47c03718ee8f0a6300275bfd035181fc08f29d6d4caae112",
+      "alphaBoundsPx": [
+        91,
+        52,
+        171,
+        266
+      ]
+    },
+    {
+      "frame": 2,
+      "pose": "lower",
+      "atMs": 245,
+      "groundPx": [
+        136.0,
+        247.2053
+      ],
+      "heelCentresM": [
+        [
+          -0.116,
+          -0.154,
+          0.047
+        ],
+        [
+          0.116,
+          -0.154,
+          0.047
+        ]
+      ],
+      "seatPelvisGapM": 0.081,
+      "hipM": [
+        0,
+        0.085,
+        0.704
+      ],
+      "kneeM": [
+        -0.19,
+        0.505
+      ],
+      "forwardTiltDeg": 12,
+      "framePx": [
+        544,
+        0,
+        272,
+        304
+      ],
+      "sha256": "2e886004d46c71f6a8134fbfa6edc8ec12afa0d7e0584be781ec55db862f6a54",
+      "alphaBoundsPx": [
+        88,
+        62,
+        174,
+        266
+      ]
+    },
+    {
+      "frame": 3,
+      "pose": "make-contact",
+      "atMs": 385,
+      "groundPx": [
+        136.0,
+        247.2053
+      ],
+      "heelCentresM": [
+        [
+          -0.116,
+          -0.154,
+          0.047
+        ],
+        [
+          0.116,
+          -0.154,
+          0.047
+        ]
+      ],
+      "seatPelvisGapM": 0.006,
+      "hipM": [
+        0,
+        0.198,
+        0.629
+      ],
+      "kneeM": [
+        -0.23,
+        0.564
+      ],
+      "forwardTiltDeg": 7,
+      "framePx": [
+        816,
+        0,
+        272,
+        304
+      ],
+      "sha256": "8e53bcf3abd9d5b239ea03eef9c8d4dc6b4b38383989d5a62cf194b928c17c0d",
+      "alphaBoundsPx": [
+        95,
+        60,
+        183,
+        266
+      ]
+    },
+    {
+      "frame": 4,
+      "pose": "seated",
+      "atMs": 500,
+      "groundPx": [
+        136.0,
+        247.2053
+      ],
+      "heelCentresM": [
+        [
+          -0.116,
+          -0.154,
+          0.047
+        ],
+        [
+          0.116,
+          -0.154,
+          0.047
+        ]
+      ],
+      "seatPelvisGapM": 0.0,
+      "hipM": [
+        0,
+        0.235,
+        0.623
+      ],
+      "kneeM": [
+        -0.246,
+        0.568
+      ],
+      "forwardTiltDeg": -4,
+      "framePx": [
+        0,
+        304,
+        272,
+        304
+      ],
+      "sha256": "6517e4b20ccd43ccc756287f9d8b6f03e37dab829790ef2af19108c2ed6abae5",
+      "alphaBoundsPx": [
+        95,
+        51,
+        195,
+        266
+      ]
+    },
+    {
+      "frame": 5,
+      "pose": "prepare-stand",
+      "atMs": 880,
+      "groundPx": [
+        136.0,
+        247.2053
+      ],
+      "heelCentresM": [
+        [
+          -0.116,
+          -0.154,
+          0.047
+        ],
+        [
+          0.116,
+          -0.154,
+          0.047
+        ]
+      ],
+      "seatPelvisGapM": 0.016,
+      "hipM": [
+        0,
+        0.206,
+        0.639
+      ],
+      "kneeM": [
+        -0.244,
+        0.553
+      ],
+      "forwardTiltDeg": 16,
+      "framePx": [
+        272,
+        304,
+        272,
+        304
+      ],
+      "sha256": "0dc257e8aa1bf89a54471c33ba975d6a0a7da0eb670d41d4ebaa4629ff7aee48",
+      "alphaBoundsPx": [
+        93,
+        67,
+        183,
+        266
+      ]
+    },
+    {
+      "frame": 6,
+      "pose": "rise",
+      "atMs": 1040,
+      "groundPx": [
+        136.0,
+        247.2053
+      ],
+      "heelCentresM": [
+        [
+          -0.116,
+          -0.154,
+          0.047
+        ],
+        [
+          0.116,
+          -0.154,
+          0.047
+        ]
+      ],
+      "seatPelvisGapM": 0.093,
+      "hipM": [
+        0,
+        0.088,
+        0.716
+      ],
+      "kneeM": [
+        -0.173,
+        0.497
+      ],
+      "forwardTiltDeg": 12,
+      "framePx": [
+        544,
+        304,
+        272,
+        304
+      ],
+      "sha256": "522958582cda0d8c9b1733d7d29224cbe95fee880d9ac9a023071248c3394753",
+      "alphaBoundsPx": [
+        88,
+        60,
+        174,
+        266
+      ]
+    },
+    {
+      "frame": 7,
+      "pose": "recover",
+      "atMs": 1205,
+      "groundPx": [
+        136.0,
+        247.2053
+      ],
+      "heelCentresM": [
+        [
+          -0.116,
+          -0.154,
+          0.047
+        ],
+        [
+          0.116,
+          -0.154,
+          0.047
+        ]
+      ],
+      "seatPelvisGapM": 0.181,
+      "hipM": [
+        0,
+        0.023,
+        0.804
+      ],
+      "kneeM": [
+        -0.133,
+        0.48
+      ],
+      "forwardTiltDeg": 2,
+      "framePx": [
+        816,
+        304,
+        272,
+        304
+      ],
+      "sha256": "e0f7e6cbb2e4ba8a8db9cd2bdbc267fd1d7f21b76fc70c63b65b4b99a7b4b4d0",
+      "alphaBoundsPx": [
+        95,
+        46,
+        171,
+        266
+      ]
+    }
+  ],
+  "atlas": {
+    "file": "actor-sofa-sit-stand.webp",
+    "dimensionsPx": [
+      1088,
+      608
+    ],
+    "bytes": 40160,
+    "sha256": "49b1531bda395edb6e11f9fa5e0b2a160aca57cf306c8493ab28acf0325b68d3"
+  },
+  "browser": "UNVERIFIED",
+  "posesCount": 8
+}

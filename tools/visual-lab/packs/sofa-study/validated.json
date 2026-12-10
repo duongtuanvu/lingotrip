@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "packId": "sofa-study-v1",
+  "budgetBytes": 120000,
+  "totalTextureBytes": 114462,
+  "totalTexturePixels": 2067200,
+  "assets": [
+    {
+      "id": "apartment-sofa-calibrated",
+      "type": "image",
+      "key": "sofa-study-v1:apartment-sofa-calibrated",
+      "path": "textures/apartment-sofa-calibrated.webp",
+      "bytes": 5534,
+      "sha256": "423f0d309ab309964206efbcfffeb5ccbe7926641837029e403d3bf16ad2e20c",
+      "width": 272,
+      "height": 304,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender artwork",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local original sofa dock authoring",
+        "version": "sofa-staged-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "adult-sofa-sit",
+      "type": "spritesheet",
+      "key": "sofa-study-v1:adult-sofa-sit",
+      "path": "textures/actor-sofa-sit-stand.webp",
+      "bytes": 40160,
+      "sha256": "49b1531bda395edb6e11f9fa5e0b2a160aca57cf306c8493ab28acf0325b68d3",
+      "width": 1088,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 8,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender artwork",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local original sofa dock authoring",
+        "version": "sofa-staged-v1"
+      },
+      "animations": [
+        {
+          "key": "sofa-study-v1:adult-sofa-sit:frames",
+          "frames": [
+            {
+              "key": "sofa-study-v1:adult-sofa-sit",
+              "frame": 0
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-sit",
+              "frame": 1
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-sit",
+              "frame": 2
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-sit",
+              "frame": 3
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-sit",
+              "frame": 4
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-sit",
+              "frame": 5
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-sit",
+              "frame": 6
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-sit",
+              "frame": 7
+            }
+          ],
+          "frameRate": 10,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "adult-sofa-dock",
+      "type": "spritesheet",
+      "key": "sofa-study-v1:adult-sofa-dock",
+      "path": "textures/sofa-dock-atlas.webp",
+      "bytes": 68768,
+      "sha256": "d0acacebd26186fc3b568ac6e26643f54e8ffd70a37cd387e32dacdd7409db30",
+      "width": 1088,
+      "height": 1216,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 16,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender artwork",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local original sofa dock authoring",
+        "version": "sofa-staged-v1"
+      },
+      "animations": [
+        {
+          "key": "sofa-study-v1:adult-sofa-dock:frames",
+          "frames": [
+            {
+              "key": "sofa-study-v1:adult-sofa-dock",
+              "frame": 0
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-dock",
+              "frame": 1
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-dock",
+              "frame": 2
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-dock",
+              "frame": 3
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-dock",
+              "frame": 4
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-dock",
+              "frame": 5
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-dock",
+              "frame": 6
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-dock",
+              "frame": 7
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-dock",
+              "frame": 8
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-dock",
+              "frame": 9
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-dock",
+              "frame": 10
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-dock",
+              "frame": 11
+            },
+            {
+              "key": "sofa-study-v1:adult-sofa-dock",
+              "frame": 12
+            }
+          ],
+          "frameRate": 10,
+          "repeat": 0
+        }
+      ]
+    }
+  ]
+}
