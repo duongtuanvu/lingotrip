@@ -16,6 +16,8 @@ type Props = {
   balanceFen?: number;
   balanceLabel?: string;
   pending?: boolean;
+  personalShare?: boolean;
+  holdForAgreement?: boolean;
   children?: ReactNode;
   paymentError?: Exclude<RestaurantMealPaymentResult, "paid">;
   onAction: (action: RestaurantMealAction) => void;
@@ -29,6 +31,8 @@ export function RestaurantMealDock({
   balanceFen,
   balanceLabel = "Ví",
   pending = false,
+  personalShare = false,
+  holdForAgreement = false,
   children,
   paymentError,
   onAction,
@@ -152,8 +156,12 @@ export function RestaurantMealDock({
       {bill && (
         <>
           <p role="status">
-            {state.phase === "paid" ? "Đã thanh toán" : "Tổng hóa đơn"}:{" "}
-            {cny(bill.amountFen)}
+            {state.phase === "paid"
+              ? "Đã thanh toán"
+              : personalShare
+                ? "Phần bạn cần trả"
+                : "Tổng hóa đơn"}
+            : {cny(bill.amountFen)}
             {balanceFen !== undefined && (
               <>
                 {" "}
@@ -177,10 +185,11 @@ export function RestaurantMealDock({
               )}
               <button
                 type="button"
-                disabled={!canPay || pending}
+                disabled={!canPay || pending || holdForAgreement}
                 onClick={() => onPay(bill)}
               >
-                Thanh toán {cny(bill.amountFen)}
+                {personalShare ? "Trả phần của bạn:" : "Thanh toán"}{" "}
+                {cny(bill.amountFen)}
               </button>
             </>
           )}

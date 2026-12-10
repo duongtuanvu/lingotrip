@@ -616,3 +616,7 @@ Quán Hutong có thêm đồ uống không cồn từ 18:00 đến trước 21:0
 ## J05-B05A: Xác minh thỏa thuận trả riêng theo món
 
 Chỉ áp dụng cho đúng bàn, cùng lời hẹn và hóa đơn chưa trả. Đồng ý hoặc từ chối không làm đổi ví; biên lai trả riêng chỉ hiện với khoản Life đúng giá, không cộng tiền món của Tôn Mỹ. [Hồ sơ](phases/j05/ITEMIZED_BILL_CONSENT.md). Chưa nối cảnh.
+
+## J05-B05B: Trả riêng theo món trong cảnh nhà hàng
+
+Tôn Mỹ có bát mì bò riêng và chủ động đề nghị trả riêng. Người chơi có thể từ chối hoặc xác nhận; khi đồng ý, màn hình hiện từng món và tổng hai món nhưng ví Life chỉ trừ phần người chơi đã gọi. Biên lai sau tải lại giữ nguyên. [Kiểm thử và ảnh mobile](phases/j05/ITEMIZED_DINNER_JOURNEY.md).

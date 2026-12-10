@@ -488,6 +488,7 @@ type Hooks = {
   lifeCafePreview?: boolean;
   lifeRestaurantDiningPreview?: boolean;
   isLifeRestaurantCompanionDue?: () => boolean;
+  lifeCompanionPoseChanged?: () => void;
   lifeHomeCleaningPreview?: boolean;
   getLifeHomeSofaRepaired?: () => boolean;
   lifeHomeWardrobePreview?: boolean;
@@ -602,6 +603,7 @@ type SceneWithHooks = Phaser.Scene & {
   refreshLifeRestaurantCompanion: () => boolean;
   canTalkToLifeRestaurantCompanion: () => boolean;
   isLifeRestaurantCompanionSeated: () => boolean;
+  showLifeCompanionOrder: (visible: boolean) => void;
   getLifeRestaurantSeat: () =>
     | {
         seatId: PilotSeatId;
@@ -2595,6 +2597,37 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         .setDepth(p.y + 0.5);
     }
 
+    private lifeCompanionBowl?: Phaser.GameObjects.Graphics;
+    showLifeCompanionOrder(visible: boolean) {
+      if (!visible) {
+        this.lifeCompanionBowl?.destroy();
+        this.lifeCompanionBowl = undefined;
+        delete this.game.canvas.dataset.lifeDinnerCompanionOrder;
+        return;
+      }
+      if (
+        this.lifeCompanionBowl?.active ||
+        !this.isLifeRestaurantCompanionSeated()
+      )
+        return;
+      const table = this.entity("table1");
+      if (!table) return;
+      const p = this.project({ x: table.x + 0.32, y: table.y + 0.32 });
+      const bowl = this.add
+        .graphics()
+        .setPosition(p.x, p.y - 20)
+        .setDepth(this.project(table).y + 0.7);
+      bowl.fillStyle(0x33494a, 0.34).fillEllipse(0, 1, 20, 10);
+      bowl.fillStyle(0xf5ece2).fillEllipse(0, -1, 19, 12);
+      bowl.fillStyle(0x8c482b).fillEllipse(0, -3, 15, 7);
+      bowl.lineStyle(1.05, 0xf2d192);
+      for (let i = 0; i < 3; i++)
+        bowl.strokeEllipse(-1 + i, -4 + i * 0.6, 8, 3);
+      bowl.fillStyle(0x5e8a4e).fillCircle(4, -3, 2);
+      this.lifeCompanionBowl = bowl;
+      this.game.canvas.dataset.lifeDinnerCompanionOrder = "beefNoodles";
+    }
+
     private readonly lifeDinnerSeatTexture = "life-dinner-sun-seated-v1";
     private shiftLifeDinnerPose(seated: boolean) {
       const figure = this.lifeDinnerCompanion;
@@ -2619,6 +2652,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.game.canvas.dataset.lifeDinnerCompanionPose = seated
         ? "seated"
         : "standing";
+      if (!seated) this.showLifeCompanionOrder(false);
+      hooks.lifeCompanionPoseChanged?.();
     }
 
     isLifeRestaurantCompanionSeated() {
@@ -2637,6 +2672,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       seated: boolean;
     };
     private clearLifeDinnerCompanion() {
+      this.showLifeCompanionOrder(false);
       const figure = this.lifeDinnerCompanion;
       figure?.actor.destroy();
       figure?.shadow?.destroy();
@@ -6374,6 +6410,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       scene?.isLifeRestaurantCompanionSeated() ?? false,
     canTalkToLifeRestaurantCompanion: () =>
       scene?.canTalkToLifeRestaurantCompanion() ?? false,
+    showLifeCompanionOrder: (visible: boolean) =>
+      scene?.showLifeCompanionOrder(visible),
     pilotEat: () => scene?.pilotEat(),
     pilotPlate: (dish?: RestaurantDishId | "empty" | "noodles-empty") =>
       scene?.pilotPlate(dish),

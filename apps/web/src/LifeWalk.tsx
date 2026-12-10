@@ -116,6 +116,18 @@ import {
   type LifeCafeBill,
 } from "./life-cafe-visit.ts";
 import type { createGame } from "./scene.ts";
+import {
+  lifeRestaurantSplitKey,
+  restaurantSplitCompanion,
+  restaurantSplitLines,
+  type LifeRestaurantSplit,
+} from "./life-restaurant-split.ts";
+import {
+  readRestaurantSplitDecision,
+  readRestaurantSplitOffer,
+  readRestaurantSplitReceipt,
+  writeRestaurantSplitDecision,
+} from "./life-restaurant-split-storage.ts";
 import { RestaurantMealDock } from "./RestaurantMealDock.tsx";
 import { restaurantMealOverlay } from "./restaurant-meal-overlay.ts";
 import {
@@ -738,6 +750,16 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       new URLSearchParams(window.location.search).get(
         "life-restaurant-dining",
       ) === "preview");
+  const splitPreview =
+    companionPreview &&
+    new URLSearchParams(window.location.search).get("life-restaurant-split") ===
+      "preview";
+  const [itemizedBill, setItemizedBill] = useState<LifeRestaurantSplit>();
+  const [itemizedNotice, setItemizedNotice] = useState("");
+  const [itemizedBusy, setItemizedBusy] = useState(false);
+  const itemizedAction = useRef<
+    ((act: "offer" | "accept" | "decline") => void) | undefined
+  >(undefined);
   const [companionHere, setCompanionHere] = useState(false);
   const [companionTalk, setCompanionTalk] = useState<
     "closed" | "greet" | "dish"
@@ -1458,6 +1480,71 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         paired: true,
       };
     }
+    let splitView: LifeRestaurantSplit | undefined;
+    let splitBusy = false;
+    function updateItemized(view?: LifeRestaurantSplit) {
+      splitView = view;
+      if (!active) return;
+      setItemizedBill(view);
+      currentGame?.showLifeCompanionOrder(
+        view?.stage === "offered" || view?.stage === "agreed",
+      );
+    }
+    function refreshItemized() {
+      if (
+        !active ||
+        !splitPreview ||
+        current.world !== "restaurant" ||
+        !diningVisit
+      )
+        return;
+      const scope = dinnerScope();
+      const paid = readRestaurantSplitReceipt(scope, storage);
+      const pending = readRestaurantSplitDecision(scope, storage, () =>
+        liveDinnerPair(diningEpoch),
+      );
+      updateItemized(paid ?? pending);
+    }
+    async function selectItemized(decision: "accept" | "decline") {
+      if (splitBusy || splitView?.stage !== "offered") return;
+      const epoch = diningEpoch,
+        offer = splitView;
+      splitBusy = true;
+      setItemizedBusy(true);
+      setItemizedNotice("");
+      const result = await writeRestaurantSplitDecision(
+        dinnerScope(),
+        { offer, decision },
+        storage,
+        navigator.locks,
+        () => liveDinnerPair(epoch),
+      );
+      splitBusy = false;
+      if (!active) return;
+      setItemizedBusy(false);
+      if (epoch !== diningEpoch) return;
+      if (result.state === "saved") updateItemized(result.record);
+      else {
+        refreshItemized();
+        setItemizedNotice(
+          "Chưa lưu được lựa chọn. Bạn hãy kiểm tra ghế ngồi và hỏi lại Tôn Mỹ.",
+        );
+      }
+    }
+    itemizedAction.current = (act) => {
+      if (!active || !splitPreview || diningPending || splitBusy) return;
+      if (act === "offer") {
+        const offered = readRestaurantSplitOffer(dinnerScope(), storage, () =>
+          liveDinnerPair(diningEpoch),
+        );
+        setItemizedNotice(
+          offered
+            ? ""
+            : "Chưa thấy đề nghị trả riêng. Bạn hãy kiểm tra giờ hẹn và vị trí.",
+        );
+        updateItemized(offered);
+      } else void selectItemized(act);
+    };
     function currentDinnerEvidence() {
       const scope = dinnerScope();
       const evidence = loadMarketAppointment(
@@ -1565,6 +1652,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     function seated(seat?: PilotSeatId) {
       setCompanionTalk("closed");
       clearDinnerProof();
+      updateItemized(undefined);
+      setItemizedNotice("");
       diningEpoch++;
       diningSeat = seat;
       diningVisit = undefined;
@@ -1623,6 +1712,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         if (diningVisit && diningVisit.meal.id !== result.visit.meal.id)
           clearDinnerProof();
         diningVisit = result.visit;
+        refreshItemized();
         const memory = companionPreview
           ? readRestaurantCompanionMemory(dinnerScope(), storage)
           : undefined;
@@ -1690,15 +1780,16 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       const expectedId = diningVisit.meal.id;
       if (action === "restart")
         void runDining({ ...ticket, kind: "restart", expectedId });
-      else if ("amountFen" in action)
-        void runDining({
-          ...ticket,
-          kind: "pay",
-          expectedId,
-          billId: action.id,
-          amountFen: action.amountFen,
-        });
-      else
+      else if ("amountFen" in action) {
+        if (splitView?.stage !== "offered")
+          void runDining({
+            ...ticket,
+            kind: "pay",
+            expectedId,
+            billId: action.id,
+            amountFen: action.amountFen,
+          });
+      } else
         void runDining({
           ...ticket,
           kind: "act",
@@ -3060,6 +3151,11 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     syncParcel(current.world);
     syncQuarantine(current.world);
     function syncFromTab(event: StorageEvent) {
+      if (
+        splitPreview &&
+        (event.key === null || event.key === lifeRestaurantSplitKey)
+      )
+        refreshItemized();
       if (event.key === null || event.key === "lingotrip:life:clock:v1:china")
         refreshCafeEvening.current?.();
       if (
@@ -3185,6 +3281,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           isolatedWalk: true,
           lifeCafePreview: cafeRoomPreview && !walk.readOnly,
           lifeRestaurantDiningPreview: diningPreview && !walk.readOnly,
+          lifeCompanionPoseChanged: splitPreview ? refreshItemized : undefined,
           isLifeRestaurantCompanionDue:
             companionPreview && !walk.readOnly ? companionDue : undefined,
           pilotSeat: diningPreview && !walk.readOnly ? seated : undefined,
@@ -3924,6 +4021,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       cafeInteract.current = undefined;
       refreshCafeEvening.current = undefined;
       companionAction.current = undefined;
+      itemizedAction.current = undefined;
       refreshCompanion.current = undefined;
       beihaiAction.current = undefined;
       closeBeihaiPanel.current = undefined;
@@ -3961,6 +4059,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     companionPreview,
     cafeRoomPreview,
     cafeEveningPreview,
+    splitPreview,
   ]);
 
   if (character.state !== "saved")
@@ -4100,7 +4199,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                 state={dining.visit.meal}
                 balanceFen={dining.balance}
                 balanceLabel="Ví Life"
-                pending={dining.pending}
+                personalShare={itemizedBill?.stage === "agreed"}
+                holdForAgreement={itemizedBill?.stage === "offered"}
+                pending={dining.pending || itemizedBusy}
                 paymentError={dining.issue}
                 onAction={(action) => diningAction.current?.(action)}
                 onPay={(bill) => diningAction.current?.(bill)}
@@ -4111,6 +4212,100 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                     : undefined
                 }
               >
+                {splitPreview &&
+                  (itemizedBill ||
+                    (companionHere &&
+                      dining.seatId === "restaurant-seat-1")) && (
+                    <div>
+                      {!itemizedBill && dining.visit.meal.phase === "bill" && (
+                        <button
+                          type="button"
+                          disabled={dining.pending}
+                          onClick={() => itemizedAction.current?.("offer")}
+                        >
+                          Hỏi Tôn Mỹ về hóa đơn
+                        </button>
+                      )}
+                      {itemizedBill?.stage === "declined" && (
+                        <p role="status">
+                          Bạn không đồng ý trả riêng. Hóa đơn cho món của bạn
+                          vẫn giữ nguyên.
+                        </p>
+                      )}
+                      {(itemizedBill?.stage === "offered" ||
+                        itemizedBill?.stage === "agreed") &&
+                        (() => {
+                          const lines = restaurantSplitLines(itemizedBill);
+                          if (!lines) return null;
+                          const format = (fen: number) =>
+                            `${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 }).format(fen / 100)} CNY`;
+                          const paid = dining.visit.meal.phase === "paid";
+                          return (
+                            <section
+                              className="life-itemized-bill"
+                              aria-label={
+                                paid
+                                  ? "Hóa đơn đã trả riêng"
+                                  : "Trả riêng theo món"
+                              }
+                            >
+                              <h3>
+                                {paid
+                                  ? "Hóa đơn đã trả riêng"
+                                  : "Trả riêng theo món"}
+                              </h3>
+                              {itemizedBill.stage === "offered" && (
+                                <>
+                                  <p lang="zh-Hans">
+                                    {restaurantSplitCompanion.zh}
+                                  </p>
+                                  <p lang="zh-Latn">
+                                    {restaurantSplitCompanion.pinyin}
+                                  </p>
+                                  <p>{restaurantSplitCompanion.vi}</p>
+                                </>
+                              )}
+                              <dl>
+                                <dt>Món của bạn: {lines.player.label}</dt>
+                                <dd>{format(lines.player.amountFen)}</dd>
+                                <dt>Món của Tôn Mỹ: {lines.companion.label}</dt>
+                                <dd>{format(lines.companion.amountFen)}</dd>
+                                <dt>Tổng hai món</dt>
+                                <dd>{format(lines.totalFen)}</dd>
+                              </dl>
+                              <p>
+                                {paid ? "Bạn đã trả" : "Phần của bạn"}:{" "}
+                                {format(lines.amountDueFen)}. Ví Life của bạn
+                                không tính món của Tôn Mỹ.
+                              </p>
+                              {itemizedBill.stage === "offered" && (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={itemizedBusy}
+                                    onClick={() =>
+                                      itemizedAction.current?.("accept")
+                                    }
+                                  >
+                                    Đồng ý, mỗi người trả phần mình
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={itemizedBusy}
+                                    onClick={() =>
+                                      itemizedAction.current?.("decline")
+                                    }
+                                  >
+                                    Không đồng ý
+                                  </button>
+                                </>
+                              )}
+                            </section>
+                          );
+                        })()}
+                      {itemizedNotice && <p role="status">{itemizedNotice}</p>}
+                    </div>
+                  )}
                 {companionHere &&
                   dining.seatId === "restaurant-seat-1" &&
                   (companionTalk === "closed" ? (

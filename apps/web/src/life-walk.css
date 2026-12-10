@@ -184,3 +184,21 @@
   background: #e9f3f4;
   color: #1c3b50;
 }
+
+.life-itemized-bill dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 0.25rem 0.6rem;
+  margin: 0.4rem 0;
+}
+
+.life-itemized-bill dd {
+  margin: 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.life-itemized-bill dt:last-of-type,
+.life-itemized-bill dd:last-of-type {
+  font-weight: 650;
+}
