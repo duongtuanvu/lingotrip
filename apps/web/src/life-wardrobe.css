@@ -1,0 +1,81 @@
+.life-wardrobe {
+  min-inline-size: 0;
+  margin: 0;
+  border: 1px solid #c5d1d7;
+  border-radius: 0.85rem;
+  padding: 0.75rem;
+}
+
+.life-wardrobe > legend {
+  padding-inline: 0.4rem;
+  font-weight: 700;
+}
+
+.life-wardrobe-view {
+  display: grid;
+  grid-template-columns: minmax(5rem, 0.7fr) minmax(0, 1fr);
+  gap: 0.8rem;
+  align-items: center;
+}
+
+.life-wardrobe-frame {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  aspect-ratio: 272 / 304;
+  max-inline-size: 11rem;
+  border: 1px solid #d7e0e4;
+  border-radius: 0.8rem;
+  background: radial-gradient(ellipse at 52% 42%, #fdf8e6, #dce8ea 100%);
+}
+
+.life-wardrobe-frame img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  object-fit: contain;
+}
+
+.life-wardrobe-options {
+  display: grid;
+  gap: 0.7rem;
+  min-inline-size: 0;
+}
+
+.life-wardrobe-options label {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.28rem;
+  font-size: 0.875rem;
+}
+
+.life-wardrobe-options select {
+  min-block-size: 44px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-inline: 0.45rem;
+}
+
+.life-wardrobe-note {
+  margin: 0.55rem 0 0;
+  color: #415364;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 400px) {
+  .life-wardrobe-frame {
+    align-self: center;
+  }
+
+  .life-wardrobe-view {
+    gap: 0.5rem;
+    grid-template-columns: minmax(3.8rem, 0.57fr) minmax(0, 1fr);
+  }
+}
+
+.life-wardrobe-placeholder {
+  padding: 0.35rem;
+  color: #415364;
+  font-size: 0.75rem;
+  text-align: center;
+}

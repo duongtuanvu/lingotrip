@@ -1,3 +1,9 @@
+import {
+  isLifeHairForLook,
+  isLifeOutfit,
+  type LifeHair,
+  type LifeOutfit,
+} from "./life-wardrobe.ts";
 import { experiences } from "./experiences.ts";
 import { cleanName } from "./profile.ts";
 
@@ -32,6 +38,8 @@ export type LifeCharacter = {
   role: keyof typeof lifeRoles;
   beginning: keyof typeof lifeBeginnings;
   goal: keyof typeof lifeGoals;
+  hair?: LifeHair;
+  outfit?: LifeOutfit;
 };
 
 function option<T extends object>(values: T, key: unknown): key is keyof T {
@@ -51,6 +59,8 @@ export function readLifeCharacter(value: unknown): LifeCharacter | undefined {
     !option(lifeGoals, c.goal)
   )
     return;
+  if (c.hair !== undefined && !isLifeHairForLook(c.look, c.hair)) return;
+  if (c.outfit !== undefined && !isLifeOutfit(c.outfit)) return;
   const name = cleanName(c.name);
   if (!/^[\p{L}\p{N} .‘’'-]{2,28}$/u.test(name)) return;
   return {
@@ -60,6 +70,8 @@ export function readLifeCharacter(value: unknown): LifeCharacter | undefined {
     role: c.role,
     beginning: c.beginning,
     goal: c.goal,
+    ...(c.hair === undefined ? {} : { hair: c.hair }),
+    ...(c.outfit === undefined ? {} : { outfit: c.outfit }),
   };
 }
 

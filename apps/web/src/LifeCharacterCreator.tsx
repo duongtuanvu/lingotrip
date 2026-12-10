@@ -1,3 +1,8 @@
+import { LifeWardrobePreview } from "./LifeWardrobePreview.tsx";
+import {
+  isLifeHairForLook,
+  defaultLifeHair,
+} from "../../../packages/core/life-wardrobe.ts";
 import { useRef, useState } from "react";
 import {
   lifeBeginnings,
@@ -68,7 +73,6 @@ export function LifeCharacterCreator({
   const [saving, setSaving] = useState(false);
   const pending = useRef(false);
   const c = draft.character;
-
   function update<K extends keyof LifeCharacter>(
     key: K,
     value: LifeCharacter[K],
@@ -165,9 +169,20 @@ export function LifeCharacterCreator({
                       type="radio"
                       name="look"
                       checked={id === c.look}
-                      onChange={() =>
-                        update("look", id as LifeCharacter["look"])
-                      }
+                      onChange={() => {
+                        const next = id as LifeCharacter["look"];
+                        setFeedback(undefined);
+                        setDraft((prev) => ({
+                          ...prev,
+                          character: {
+                            ...prev.character,
+                            look: next,
+                            hair: isLifeHairForLook(next, prev.character.hair)
+                              ? prev.character.hair
+                              : defaultLifeHair(next),
+                          },
+                        }));
+                      }}
                     />
                     {label}
                   </span>
@@ -224,6 +239,13 @@ export function LifeCharacterCreator({
             </label>
           </div>
         </div>
+        <LifeWardrobePreview
+          look={c.look}
+          hair={c.hair}
+          outfit={c.outfit}
+          onHairChange={(hair) => update("hair", hair)}
+          onOutfitChange={(outfit) => update("outfit", outfit)}
+        />
         <div className="life-creator-actions">
           <button type="button" onClick={onBack}>
             Quay lại hồ sơ chuyến đi
