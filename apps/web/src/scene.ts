@@ -459,12 +459,19 @@ const modernProps: Record<string, string> = {
 };
 export function createGame(parent: HTMLElement, hooks: Hooks) {
   let scene!: SceneWithHooks;
-  const clarity = new URLSearchParams(window.location.search).get(
-    "market-clarity",
-  );
+  const params = new URLSearchParams(window.location.search);
+  const clarity = params.get("market-clarity");
   const requestedDensity =
-    clarity === "hidpi3" ? 3 : clarity === "hidpi" ? 2 : 1;
+    clarity === "hidpi5"
+      ? 5
+      : clarity === "hidpi3"
+        ? 3
+        : clarity === "hidpi"
+          ? 2
+          : 1;
   const densityPreview = requestedDensity > 1;
+  const sharpMarketText =
+    clarity === "hidpi5" || params.get("market-text") === "sharp";
 
   class Trip extends Phaser.Scene {
     private world!: World;
@@ -487,11 +494,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       // Keep the increase bounded to scenes and viewports this prototype covers.
       let density = 1;
       if (this.marketDensityEligible) {
-        for (const candidate of [3, 2]) {
+        for (const candidate of [5, 3, 2]) {
+          // 5× is an explicit supersampling experiment, only on a DPR3+
+          // screen small enough to stay below the separate preview budget.
+          const minimumDpr = candidate === 5 ? 3 : candidate;
+          const budget = candidate === 5 ? 4_200_000 : 2_500_000;
           if (
             candidate <= requestedDensity &&
-            candidate <= window.devicePixelRatio &&
-            width * height * candidate ** 2 <= 2_500_000
+            minimumDpr <= window.devicePixelRatio &&
+            width * height * candidate ** 2 <= budget
           ) {
             density = candidate;
             break;
@@ -2994,10 +3005,26 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         if (hud.marketPrompt !== mode) hud.marketPrompt = mode;
         if (hud.marketPromptId !== entity.id) hud.marketPromptId = entity.id;
       }
+      if (densityPreview && sharpMarketText && hud) {
+        const labelResolution = this.renderDensity;
+        if (this.labelText.style.resolution !== labelResolution) {
+          // Phaser Canvas reads the frame's source resolution when sizing the
+          // sprite; keep it in sync as Text.setResolution rerasterizes glyphs.
+          this.labelText.frame.source.resolution = labelResolution;
+          this.labelText.setResolution(labelResolution);
+        }
+      }
       this.labelText
         .setWordWrapWidth(compact ? 116 : speech ? 150 : 0)
         .setText(speech ? entity.label + "\n" + speech : entity.label)
         .setScale(scale);
+      if (densityPreview && hud) {
+        const density = String(this.labelText.frame.source.resolution);
+        const pixels = String(this.labelText.canvas.width);
+        if (hud.marketLabelDensity !== density)
+          hud.marketLabelDensity = density;
+        if (hud.marketLabelPixels !== pixels) hud.marketLabelPixels = pixels;
+      }
       const padX = (compact ? 6 : 8) * scale;
       const padY = (compact ? 3 : 4) * scale;
       const boxW = this.labelText.displayWidth + padX * 2;
