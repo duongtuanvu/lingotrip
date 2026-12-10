@@ -3,7 +3,7 @@ test("learns a luggage word from a world object, saves it and reviews after relo
   page,
 }) => {
   await mockRelease(page);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(page.locator("canvas")).toBeVisible();
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   await page
@@ -37,7 +37,7 @@ test("switches cards at the same hotspot and searches saved words after reload",
   page,
 }) => {
   await mockRelease(page);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(page.locator("canvas")).toBeVisible();
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   await page
@@ -161,7 +161,7 @@ test("rejects unapproved content across object, NPC and old notebook progress", 
   await mockRelease(page, () =>
     fixture.map((r) => ({ ...r, status: "DRAFT" })),
   );
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(page.locator("canvas")).toBeVisible();
   await openBaggage(page);
   await expect(page.getByText("Điểm này hiện chỉ để khám phá.")).toBeVisible();
@@ -191,7 +191,7 @@ test("revalidates on reopen after revocation and never serves stale content offl
 }) => {
   let active = true;
   await mockRelease(page, () => (active ? fixture : []));
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(page.locator("canvas")).toBeVisible();
   await openBaggage(page);
   await expect(
@@ -255,7 +255,7 @@ test("published practice distinguishes alternate answers from unknown and wrong-
     ...fixture.slice(1),
     exercise,
   ]);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(page.locator("canvas")).toBeVisible();
   await openBaggage(page);
   const card = page.getByRole("region", { name: "Bài tập đã xuất bản" });
@@ -304,7 +304,7 @@ test("device listening uses an installed Mandarin voice, supports a slow rate an
     });
   });
   await mockRelease(page);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(page.locator("canvas")).toBeVisible();
   await openBaggage(page);
   await page.getByRole("button", { name: "Nghe từ", exact: true }).click();
@@ -340,7 +340,7 @@ test("device listening explains when the only voice is remote", async ({
     }),
   );
   await mockRelease(page);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(page.locator("canvas")).toBeVisible();
   await openBaggage(page);
   const card = page.getByRole("region", { name: "Thẻ từ đã xuất bản" });

@@ -1,4 +1,9 @@
 import { LifeCharacterCreator } from "./LifeCharacterCreator.tsx";
+import {
+  rememberLifeDestination,
+  resolveLifeEntry,
+  travelEntryHref,
+} from "./life-entry.ts";
 import { StationTicketPractice } from "./StationTicketPractice.tsx";
 import {
   stationTicketGate,
@@ -2684,6 +2689,9 @@ function App({
                 >
                   Tạo nhân vật cho hành trình mới
                 </button>
+                <a className="life-preview-link" href="/?mode=life">
+                  Vào chế độ Life
+                </a>
               </form>
             )}
             {panel === "life-creator" && (
@@ -3318,29 +3326,40 @@ function DestinationApp() {
 }
 
 const root = createRoot(document.getElementById("root")!);
-const lifeQuery = new URLSearchParams(location.search);
-const lifeView = lifeQuery.get("life");
-if (lifeView === "walk" || lifeView === "create") {
-  const destination = lifeQuery.get("destination") === "uk" ? "uk" : "china";
+const entryStorage = {
+  getItem: (key: string) => window.localStorage.getItem(key),
+  setItem: (key: string, value: string) =>
+    window.localStorage.setItem(key, value),
+};
+const entry = resolveLifeEntry(
+  location.pathname,
+  location.search,
+  entryStorage,
+);
+if (entry.view === "travel") root.render(<DestinationApp />);
+else {
+  const { view, destination, standard } = entry;
+  if (view === "walk" && standard)
+    rememberLifeDestination(destination, entryStorage);
   void import("./LifeWalk.tsx")
     .then(({ LifeWalk, LifeStudio }) =>
       root.render(
-        lifeView === "walk" ? (
-          <LifeWalk destination={destination} />
+        view === "walk" ? (
+          <LifeWalk destination={destination} standard={standard} />
         ) : (
-          <LifeStudio />
+          <LifeStudio destination={destination} standard={standard} />
         ),
       ),
     )
     .catch(() =>
       root.render(
         <main>
-          <p>Không thể mở khu Life.</p>
-          <a href="/">Quay về game</a>
+          <p>Không thể mở chế độ Life.</p>
+          <a href={travelEntryHref}>Chơi chế độ Du lịch</a>
         </main>,
       ),
     );
-} else root.render(<DestinationApp />);
+}
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   window.addEventListener("load", () => {
     void navigator.serviceWorker.register("/sw.js").catch(() => {});

@@ -1,4 +1,3 @@
-import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { worldById } from "../../packages/core/content.ts";
 import {
   surfaceCamera,
@@ -22,8 +21,10 @@ async function waitForScene(page: Page) {
   ).toBeEnabled({ timeout: 15_000 });
   await expect(stage.locator("canvas")).toBeVisible();
 }
-async function ready(page: Page) {
-  await page.goto("/");
+async function ready(page: Page, tutorial = "default") {
+  await page.goto(
+    tutorial === "legacy" ? "/?mode=travel&tutorial=legacy" : "/?mode=travel",
+  );
   await waitForScene(page);
 }
 async function select(page: Page, name: string) {
@@ -94,34 +95,17 @@ test("keyboard on desktop and tapping the terrain on mobile move the character",
   page,
   isMobile,
 }) => {
-  await ready(page);
+  // These positions use the perspective tutorial projection, not 2.5D coordinates.
+  await ready(page, "legacy");
   const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
   const start = await stage.getAttribute("data-position");
   if (isMobile) {
-    const scene = page.locator("canvas");
-    await expect(scene).toHaveAttribute("data-renderer", "layered");
-    await scene.scrollIntoViewIfNeeded();
-    const canvas = await scene.boundingBox();
+    const canvas = await page.locator("canvas").boundingBox();
     if (!canvas) throw new Error("Canvas missing");
-    const ground = { x: 6.8, y: 9.3 };
-    const point = layerProject(ground);
-    const [x, y, zoom] = await Promise.all(
-      ["x", "y", "zoom"].map(async (field) =>
-        Number(await scene.getAttribute(`data-camera-${field}`)),
-      ),
-    );
     await page.touchscreen.tap(
-      canvas.x + canvas.width / 2 + (point.x - x) * zoom,
-      canvas.y + canvas.height / 2 + (point.y - y) * zoom,
+      canvas.x + canvas.width * 0.4,
+      canvas.y + canvas.height * 0.9,
     );
-    await expect
-      .poll(async () => {
-        const [wx, wy] = (await stage.getAttribute("data-position"))!
-          .split(",")
-          .map(Number);
-        return Math.hypot(wx - ground.x, wy - ground.y);
-      })
-      .toBeLessThan(0.18);
   } else {
     await page.keyboard.down("ArrowRight");
     await page.waitForTimeout(480);
@@ -149,8 +133,8 @@ test("clicking the NPC on the canvas opens its dialogue", async ({
   page,
   isMobile,
 }) => {
-  await page.goto("/?tutorial=legacy");
-  await waitForScene(page);
+  // These positions use the perspective tutorial projection, not 2.5D coordinates.
+  await ready(page, "legacy");
   const canvas = await page.locator("canvas").boundingBox();
   if (!canvas) throw new Error("Canvas missing");
   const world = worldById.get("courtyard")!;

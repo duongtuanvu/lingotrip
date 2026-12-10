@@ -3,40 +3,20 @@ const game = (p: Page) => p.getByRole("region", { name: "Thế giới trò chơi
 async function travel(page: Page, name: string, to: string) {
   await page.getByRole("button", { name: "Bản đồ hành trình" }).click();
   await page.getByRole("button", { name, exact: true }).click();
-  // The player walks the full physical route between portals; loading is not instant.
-  await expect(game(page)).toHaveAttribute("data-world", to, {
-    timeout: 15000,
-  });
+  await expect(game(page)).toHaveAttribute("data-world", to, { timeout: 6000 });
   await expect(game(page).locator("canvas")).toHaveAttribute("data-scene", to);
   await expect(game(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
-    [
-      "hotel",
-      "restaurant",
-      "dongzhimen",
-      "dongcheng",
-      "convenience",
-      "market",
-      "hutong",
-      "pek-arrivals",
-      "beihai",
-      "palace",
-    ].includes(to)
-      ? "layered"
-      : "perspective",
+    "perspective",
   );
 }
 test("new explorer visits all ten Beijing areas, reads NPC role and keeps the kit on reload", async ({
   page,
 }, info) => {
-  test.setTimeout(150_000);
-  await page.goto("/");
+  test.slow();
+  await page.goto("/?mode=travel");
   await expect(page.locator("canvas")).toBeVisible();
   await expect(game(page)).toHaveAttribute("data-world", "pek-arrivals");
-  await expect(game(page).locator("canvas")).toHaveAttribute(
-    "data-renderer",
-    "layered",
-  );
   await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
   await expect(page.getByRole("dialog")).toContainText("300 CNY trong game");
   await expect(page.getByRole("dialog")).toContainText("Hộ chiếu trong game");

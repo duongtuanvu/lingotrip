@@ -70,6 +70,11 @@ import {
 } from "../../../packages/core/life-clock-policy.ts";
 import { LifeCharacterCreator } from "./LifeCharacterCreator.tsx";
 import {
+  lifeEntryCapability,
+  lifeEntryHref,
+  travelEntryHref,
+} from "./life-entry.ts";
+import {
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -791,7 +796,13 @@ type HomeMealPanelView = {
   pending: boolean;
 };
 
-export function LifeWalk({ destination }: { destination: LifeDestination }) {
+export function LifeWalk({
+  destination,
+  standard = false,
+}: {
+  destination: LifeDestination;
+  standard?: boolean;
+}) {
   const [character, setCharacter] = useState(() =>
     loadLifeCharacter(destination, storage),
   );
@@ -799,10 +810,11 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     character.state === "saved" ? character.value.character.role : undefined;
   const query = new URLSearchParams(window.location.search);
   const previewClock =
-    destination === "china" && query.get("life-clock") === "preview";
+    destination === "china" &&
+    lifeEntryCapability(query, "life-clock", standard);
   const storyPreview =
     previewClock &&
-    query.get("life-story") === "preview" &&
+    lifeEntryCapability(query, "life-story", standard) &&
     (savedRole === "logistics" || savedRole === "office");
   const host = useRef<HTMLDivElement>(null);
   const previewEpoch = useRef(0);
@@ -5037,10 +5049,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   if (character.state !== "saved")
     return (
       <main className="life-walk">
-        <a href="/">Quay lại chuyến đi</a>
+        <a href={travelEntryHref}>Chơi chế độ Du lịch</a>
         <h1>Chưa có nhân vật để vào khu đi thử</h1>
         <p>Tạo và lưu nhân vật trong Studio trước.</p>
-        <a href={`/?life=create&destination=${destination}`}>
+        <a href={lifeEntryHref(destination, "create", standard)}>
           Mở Studio nhân vật
         </a>
       </main>
@@ -5066,7 +5078,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     <main className="life-walk">
       <header className="life-walk-header">
         <div>
-          <p>{lifeDestinations[destination].label} · Khu đi thử</p>
+          <p>
+            {lifeDestinations[destination].label} ·{" "}
+            {standard ? "Life" : "Khu đi thử"}
+          </p>
           <h1>{c.name}</h1>
           <p>
             {lifeRoles[c.role]} ·{" "}
@@ -5196,10 +5211,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               }}
             />
           )}
-          <a href={`/?life=create&destination=${destination}`}>
+          <a href={lifeEntryHref(destination, "create", standard)}>
             Chỉnh nhân vật
           </a>
-          <a href="/">Quay lại chuyến đi</a>
+          <a href={travelEntryHref}>Chơi chế độ Du lịch</a>
         </nav>
       </header>
       {phoneReady && phoneOpen && (
@@ -6301,18 +6316,24 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   );
 }
 
-export function LifeStudio() {
-  const destination =
-    new URLSearchParams(location.search).get("destination") === "uk"
-      ? "uk"
-      : "china";
+export function LifeStudio({
+  destination = "china",
+  standard = false,
+}: {
+  destination?: LifeDestination;
+  standard?: boolean;
+}) {
   return (
     <main className="life-walk life-studio">
       <header className="life-walk-header">
         <div>
           <p>LINGOTRIP · CUỘC SỐNG MỚI</p>
           <h1>Studio nhân vật</h1>
-          <p>Tạo nhân vật riêng và đi thử ở Bắc Kinh hoặc London.</p>
+          <p>
+            {standard
+              ? "Tạo nhân vật để bắt đầu cuộc sống mới ở Bắc Kinh hoặc London. Bạn có thể quay lại chế độ Du lịch bất cứ lúc nào."
+              : "Tạo nhân vật riêng và đi thử ở Bắc Kinh hoặc London."}
+          </p>
         </div>
       </header>
       <section className="life-studio-card" aria-label="Tạo nhân vật">
@@ -6320,7 +6341,8 @@ export function LifeStudio() {
           destination={destination}
           name="Lữ khách"
           look="traveler-female"
-          onBack={() => location.assign("/")}
+          standard={standard}
+          onBack={() => location.assign(travelEntryHref)}
         />
       </section>
     </main>
