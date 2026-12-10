@@ -189,7 +189,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] J01-B03F: nối ví/túi và kiểm tra biên nhận v4. [Hồ sơ](phases/j01/FRESH_FOOD_PAYMENT.md).
     - [x] J01-B03G: mua trứng/thịt tại vật thể thật và nghiệm thu mua lương thực J01. [Hồ sơ](phases/j01/FRESH_FOOD_GAMEPLAY.md).
 - [ ] J02: nấu ăn, bày món, ăn và dọn tại nhà; thao tác vật thể và nguyên liệu thật trong game.
-  - [ ] J02-B01A: công thức, thuật ngữ, bước và vị trí sử dụng bếp.
+  - [x] J02-B01A: công thức, thuật ngữ, bước và vị trí sử dụng bếp. [Hồ sơ](phases/j02/TOMATO_EGG_RECIPE.md).
   - [ ] J02-B01B: tiêu hao nguyên liệu đúng một lần và lưu tiến trình món.
   - [ ] J02-B01C: bếp, bàn, dọn và kiểm thử vòng mua → nấu → ăn → dọn.
 - [ ] J03: sinh hoạt cá nhân, thay đồ, tắm/giặt/ngủ với tương tác và animation phù hợp.

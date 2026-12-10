@@ -496,3 +496,7 @@ v4 dùng khóa ví Life và một lần trừ cho cả giỏ; thiếu tiền/hà
 ## J01-B03G: Chốt luồng mua thực phẩm ở chợ Bắc Kinh
 
 Người chơi chọn hai quả trứng và một khay gà tại đúng vật thể, cân 410 g, đóng gói, xác nhận với Tôn Mỹ và mở lại biên nhận ¥14,00 sau tải. Mốc J01 đạt trong bản thử kỹ thuật; G09/Travel và giỏ cũ vẫn độc lập. [Bằng chứng](phases/j01/FRESH_FOOD_GAMEPLAY.md). Tiếp theo J02: nấu, bày, ăn và dọn ở căn hộ. Chưa phát hành production.
+
+## J02-B01A: Công thức và hành trình bếp–bàn–bếp
+
+Món trứng xào cà chua dùng hai quả cà chua và hai quả trứng. Từng bước có câu mẫu tiếng Trung, pinyin, tiếng Việt và đúng vật thể trong căn hộ, không đổi bố cục. [Hồ sơ](phases/j02/TOMATO_EGG_RECIPE.md). Chưa trừ nguyên liệu hay mở tính năng nấu trong trò chơi.
