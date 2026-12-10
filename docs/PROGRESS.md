@@ -164,3 +164,4 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 - H05: hành trình nghề logistics mở nhiệm vụ đối chiếu tên hàng và khối lượng sau một ca đã trả công; cân và Tôn Mỹ là hai điểm tương tác thật, có giải thích đáp án sai và giữ tiến độ sau tải lại. [Chi tiết và kiểm thử](phases/h05/ORDER_CHECK_CAREER.md).
 
 - H08: gặp Tôn Mỹ nhận phiếu sai khối lượng; giữ túi đường thiếu cân, yêu cầu sửa phiếu, kiểm tra lại ở cân và báo duyệt. 10 Node và 2 Chromium desktop/375 px đạt trong lần chạy độc lập. [Bằng chứng](phases/h08/DISPATCH_EXCEPTION.md).
+- H06: mở ca làm lễ tân cho hồ sơ dịch vụ đã thực hành với Vương Lệ. Làm rõ ý khách rồi yêu cầu trả thẻ; thử sai có giải thích, giữ dữ liệu phòng và ví. [Bằng chứng](phases/h06/HOTEL_CHECKOUT_WORK.md).

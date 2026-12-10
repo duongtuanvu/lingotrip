@@ -13,6 +13,7 @@ import { readLifeNpcMemory } from "../../../packages/core/life-npc-memory.ts";
 import type { LifeWalletEntry } from "../../../packages/core/life-wallet.ts";
 import { hotelConversation } from "../../../packages/language/hotel-conversation.ts";
 import { ConversationCard } from "./ConversationCard.tsx";
+import { LifeHotelCheckoutWork } from "./LifeHotelCheckoutWork.tsx";
 import { loadLifeClock, type LifeClockScope } from "./life-clock-storage.ts";
 import { loadLifeWallet, writeLifeWallet } from "./life-wallet-storage.ts";
 
@@ -66,6 +67,7 @@ export function LifeHotelTraining({
   const [accepted, setAccepted] = useState<LifeClock>();
   const [receipt, setReceipt] = useState<Wage>();
   const [memory, setMemory] = useState(() => hotelMemory(scope));
+  const [checkout, setCheckout] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [finished, setFinished] = useState(false);
   const [notice, setNotice] = useState("");
@@ -155,6 +157,15 @@ export function LifeHotelTraining({
     }
   }
 
+  if (checkout)
+    return (
+      <LifeHotelCheckoutWork
+        scope={{ ...scope, role }}
+        storage={storage}
+        close={() => setCheckout(false)}
+      />
+    );
+
   return (
     <section aria-label="Thực hành tại quầy lễ tân">
       {memory && (
@@ -164,6 +175,11 @@ export function LifeHotelTraining({
             ở quầy lễ tân. Khi nào rảnh, bạn có thể quay lại luyện thêm.
           </p>
         </aside>
+      )}
+      {memory && role === "hospitality" && (!accepted || finished) && (
+        <button type="button" onClick={() => setCheckout(true)}>
+          Làm ca trả phòng
+        </button>
       )}
       {!accepted && alreadyPaid && <p>Bạn đã nhận tiền công cho ca này.</p>}
       {!accepted && offer && !alreadyPaid && (
