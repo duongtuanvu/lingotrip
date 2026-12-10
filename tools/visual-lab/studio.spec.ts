@@ -253,3 +253,72 @@ test("decodes both authored angles and all three expressions only on the support
     /female-office-opposite-surprised-.*\.webp$/,
   );
 });
+
+test("switches the same adult man into genuine office clothes without borrowing the casual walk", async ({
+  page,
+  isMobile,
+}, info) => {
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+  await page.goto("./studio.html");
+  const outfit = page.getByRole("combobox", {
+    name: "Phối đồ cho nhân vật nam",
+  });
+  const portrait = page.getByRole("img", { name: "Nhân vật: Nam" });
+  const walk = page.getByRole("button", { name: "Phát thử bước đi" });
+  const canvas = page.locator(".lt-character-motion");
+  await expect(outfit).toHaveValue("casual");
+  const casualSrc = await portrait.getAttribute("src");
+  expect(requests.some((url) => /male-office-.*\.webp$/.test(url))).toBe(false);
+  await page.screenshot({
+    path: info.outputPath("male-casual.png"),
+    fullPage: true,
+  });
+
+  if (isMobile) await walk.tap();
+  else {
+    await walk.focus();
+    await page.keyboard.press("Enter");
+  }
+  await expect(canvas).toBeVisible();
+  await outfit.selectOption("office");
+  await expect(canvas).toBeHidden();
+  await expect(walk).toBeDisabled();
+  await expect(portrait).toHaveAttribute("src", /male-office-.*\.webp$/);
+  const px = await portrait.evaluate(async (im: HTMLImageElement) => {
+    await im.decode();
+    const image = document.createElement("canvas");
+    image.width = im.naturalWidth;
+    image.height = im.naturalHeight;
+    const ctx = image.getContext("2d")!;
+    ctx.drawImage(im, 0, 0);
+    return [image.width, image.height, ctx.getImageData(0, 0, 1, 1).data[3]];
+  });
+  expect(px).toEqual([272, 304, 0]);
+  await expect(
+    page.getByText(/Blazer, sơ mi và cà vạt công sở, tóc ngắn/),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Trang phục công sở hiện chỉ có tư thế đứng/),
+  ).toBeVisible();
+  for (const name of ["Kiểu tóc", "Góc nhìn", "Biểu cảm"])
+    await expect(page.getByRole("combobox", { name })).toBeHidden();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+  await page.screenshot({
+    path: info.outputPath("male-office.png"),
+    fullPage: true,
+  });
+
+  await outfit.selectOption("casual");
+  await expect(portrait).toHaveAttribute("src", casualSrc!);
+  await expect(walk).toBeEnabled();
+  await outfit.selectOption("office");
+  await page.reload();
+  await expect(outfit).toHaveValue("casual");
+  await expect(portrait).toHaveAttribute("src", casualSrc!);
+  expect(
+    await page.evaluate(() => [localStorage.length, sessionStorage.length]),
+  ).toEqual([0, 0]);
+});
