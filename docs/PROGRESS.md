@@ -296,3 +296,7 @@ Chỉ đổi vùng sau khi NPC đang được quan sát đã tới đúng cửa,
 ## I03-B05: Lâm đi tới cửa thật từ cả hai phía
 
 Phaser di chuyển đúng một Lâm từ phòng kiểm tra ra Đông Thành và ngược lại theo lịch. 8 Node và 10 Chromium desktop/375px mô phỏng qua; cửa vẫn hoạt động khi Lâm đứng ngoài. [Chi tiết](phases/i03/FACTORY_NPC_PORTALS.md). I03-B06 kiểm tra khi tuyến gặp người chơi đứng chắn.
+
+## I03-B06: Nhường lối ở cửa
+
+Hai kịch bản Chromium desktop/375px mô phỏng kiểm chứng Lâm dừng, nhường người chơi rồi đi tiếp khi đã thông lối. I03 đạt kỹ thuật trong bản thử tuyến nhà máy ↔ Đông Thành. [Chi tiết](phases/i03/FACTORY_NPC_YIELD.md). Tiếp I04-B01.
