@@ -87,6 +87,11 @@ import {
   restaurantPremiumFurniture,
 } from "./restaurant-furniture.ts";
 import {
+  hotelCartoonImage,
+  loadHotelCartoonArt,
+  usesHotelCartoon,
+} from "./hotel-cartoon.ts";
+import {
   hotelFurnitureImage,
   paintFurnitureContact,
 } from "./hotel-furniture.ts";
@@ -558,6 +563,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         airport,
         station,
       } = sceneLayout(id, search);
+      if (hotel && usesHotelCartoon(search)) loadHotelCartoonArt(this);
       const surface = layered ? undefined : worldSurface(id);
       const key = surfaceTexture(id);
       for (const existing of this.textures.getTextureKeys()) {
@@ -1006,12 +1012,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (premiumRestaurant)
         this.game.canvas.dataset.visualPilot = "restaurant-b";
       else delete this.game.canvas.dataset.visualPilot;
+      const cartoonHotel = hotel && usesHotelCartoon(window.location.search);
+      if (cartoonHotel) this.game.canvas.dataset.hotelArt = "cartoon";
+      else delete this.game.canvas.dataset.hotelArt;
       this.frameSet = sceneFrames(this);
       if (this.layered) {
         if (starterStation) paintTutorialStation(this, this.world);
         else if (palace) paintPalaceCourtyard(this, this.world);
         else if (dongcheng) paintDongchengStreet(this, this.world);
-        else if (hotel) paintHotelInterior(this, this.world);
+        else if (hotel) paintHotelInterior(this, this.world, cartoonHotel);
         else if (hotelRoom) paintHotelGuestRoom(this, this.world);
         else if (station) {
           paintStationPlatform(this, this.world);
@@ -1185,7 +1194,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                 : dongcheng
                   ? dongchengFurniture.image(this, entity.id, p, 0)
                   : hotel
-                    ? hotelFurnitureImage(this, entity.id, p, fixtureHeight)
+                    ? ((cartoonHotel
+                        ? hotelCartoonImage(this, entity.id, p)
+                        : undefined) ??
+                      hotelFurnitureImage(this, entity.id, p, fixtureHeight))
                     : restaurant
                       ? ((premiumRestaurant
                           ? restaurantPilotProp(this, entity.id, p)
