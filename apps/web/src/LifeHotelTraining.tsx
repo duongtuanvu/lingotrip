@@ -14,6 +14,8 @@ import type { LifeWalletEntry } from "../../../packages/core/life-wallet.ts";
 import { hotelConversation } from "../../../packages/language/hotel-conversation.ts";
 import { ConversationCard } from "./ConversationCard.tsx";
 import { LifeHotelCheckoutWork } from "./LifeHotelCheckoutWork.tsx";
+import { LifeHotelLateCheckout } from "./LifeHotelLateCheckout.tsx";
+import { readHotelLateCheckout } from "./life-hotel-late-checkout.ts";
 import { loadLifeClock, type LifeClockScope } from "./life-clock-storage.ts";
 import { loadLifeWallet, writeLifeWallet } from "./life-wallet-storage.ts";
 
@@ -68,6 +70,7 @@ export function LifeHotelTraining({
   const [receipt, setReceipt] = useState<Wage>();
   const [memory, setMemory] = useState(() => hotelMemory(scope));
   const [checkout, setCheckout] = useState(false);
+  const [lateCheckout, setLateCheckout] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [finished, setFinished] = useState(false);
   const [notice, setNotice] = useState("");
@@ -157,6 +160,16 @@ export function LifeHotelTraining({
     }
   }
 
+  if (lateCheckout)
+    return (
+      <LifeHotelLateCheckout
+        scope={{ ...scope, role }}
+        storage={storage}
+        at="wang"
+      />
+    );
+
+  const lateCheckoutView = readHotelLateCheckout({ ...scope, role }, storage);
   if (checkout)
     return (
       <LifeHotelCheckoutWork
@@ -179,6 +192,11 @@ export function LifeHotelTraining({
       {memory && role === "hospitality" && (!accepted || finished) && (
         <button type="button" onClick={() => setCheckout(true)}>
           Làm ca trả phòng
+        </button>
+      )}
+      {lateCheckoutView.state === "ready" && (!accepted || finished) && (
+        <button type="button" onClick={() => setLateCheckout(true)}>
+          Xử lý yêu cầu trả phòng muộn
         </button>
       )}
       {!accepted && alreadyPaid && <p>Bạn đã nhận tiền công cho ca này.</p>}
