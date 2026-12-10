@@ -1,3 +1,5 @@
+import { useLifeClockPreview } from "./use-life-clock-preview.ts";
+import type { LifeClockRate } from "../../../packages/core/life-clock-policy.ts";
 import { LifeCharacterCreator } from "./LifeCharacterCreator.tsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { lifeHome, lifeWorldById } from "../../../packages/core/life-worlds.ts";
@@ -154,11 +156,17 @@ function LifeWalkClock({
   role,
   refreshToken,
   onClockChanged,
+  preview,
+  suspended,
+  previewEpoch,
 }: {
   scope: LifeClockScope;
   ready: boolean;
   refreshToken: number;
   onClockChanged: () => void;
+  preview: boolean;
+  suspended: boolean;
+  previewEpoch: { current: number };
   role: LifeCharacter["role"];
 }) {
   const [record, setRecord] = useState(() => loadLifeClock(scope, storage));
@@ -178,6 +186,8 @@ function LifeWalkClock({
     return () => window.removeEventListener("storage", changes);
   }, [destination, world, refreshToken]);
   const [waiting, setWaiting] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [rate, setRate] = useState<LifeClockRate>("normal");
   const [notice, setNotice] = useState("");
   const pending = useRef(false);
   const valid = record.state === "empty" || record.state === "saved";
@@ -199,10 +209,26 @@ function LifeWalkClock({
   const nextShift =
     schedule && schedule.dayStatus !== "active" ? schedule.minutesUntilNext : 0;
 
+  useLifeClockPreview({
+    scope,
+    enabled: preview && running && ready && valid,
+    suspended,
+    rate,
+    epoch: previewEpoch,
+    manualPending: pending,
+    storage,
+    onCommit: (result) => {
+      setRecord(result);
+      if (result.state === "saved") onClockChanged();
+    },
+    onError: () => setRunning(false),
+  });
+
   async function wait(minutes: number) {
     if (!ready || !valid || !locks || pending.current || !canAdvance(minutes))
       return;
     pending.current = true;
+    previewEpoch.current++;
     setWaiting(true);
     setNotice("");
     try {
@@ -255,6 +281,35 @@ function LifeWalkClock({
           Chờ đến ca làm tiếp theo
         </button>
       )}
+      {preview && (
+        <div aria-label="Thử đồng hồ chạy khi chơi">
+          <button
+            type="button"
+            disabled={!ready || !valid || !locks}
+            onClick={() => {
+              previewEpoch.current++;
+              setRunning((previous) => !previous);
+            }}
+          >
+            {running ? "Tạm dừng đồng hồ" : "Chạy đồng hồ"}
+          </button>
+          <label>
+            Tốc độ đồng hồ
+            <select
+              value={rate}
+              onChange={(event) => {
+                previewEpoch.current++;
+                setRate(event.target.value as LifeClockRate);
+              }}
+            >
+              <option value="slow">Chậm</option>
+              <option value="normal">Thường</option>
+              <option value="fast">Nhanh</option>
+            </select>
+          </label>
+          {running && suspended && <p>Đồng hồ tạm dừng trong lúc bạn đọc.</p>}
+        </div>
+      )}
       {(problem || notice) && <p role="status">{problem || notice}</p>}
       {valid && <LifeSchedulePanel role={role} clock={clock} />}
     </section>
@@ -264,6 +319,10 @@ function LifeWalkClock({
 export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [character] = useState(() => loadLifeCharacter(destination, storage));
   const host = useRef<HTMLDivElement>(null);
+  const previewEpoch = useRef(0);
+  const previewClock =
+    destination === "china" &&
+    new URLSearchParams(window.location.search).get("life-clock") === "preview";
   const [zone, setZone] = useState("");
   const [position, setPosition] = useState("");
   const [ready, setReady] = useState(false);
@@ -614,6 +673,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           },
           visit: (world, p) => {
             if (!lifeWorldById(destination, world)) return;
+            previewEpoch.current++;
             waterDraft.current = undefined;
             current.world = world;
             syncParcel(world);
@@ -640,6 +700,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           },
           open: (entity) => {
             if (!active) return;
+            previewEpoch.current++;
             setHint(entity.label ?? entity.id);
             setHotelNote(undefined);
             setNoteError(false);
@@ -986,7 +1047,24 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         ready={ready}
         role={c.role}
         refreshToken={clockRevision}
+        preview={previewClock}
+        suspended={Boolean(
+          training ||
+            waterOpen ||
+            lodgingMode ||
+            hotelNote ||
+            apartmentPanel ||
+            logisticsPanel ||
+            destinationPanel ||
+            retailPanel ||
+            factoryPanel ||
+            officePanel ||
+            studentPanel ||
+            restaurantWorkPanel,
+        )}
+        previewEpoch={previewEpoch}
         onClockChanged={() => {
+          refreshCareer();
           syncParcel(zone);
           syncQuarantine(zone);
         }}
