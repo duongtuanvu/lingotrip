@@ -72,4 +72,5 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] H01: ca logistics đầu tiên ở chợ Bắc Kinh, từ yêu cầu, nhận diện nhãn đến bàn giao. [Chi tiết](phases/h01/MARKET_LOGISTICS.md).
 - [x] H02: thể hiện gói đã dán nhãn khi người chơi mang, khôi phục khi tải lại và gỡ khi bàn giao hoặc hết ca. [Chi tiết](phases/h02/CARRY_MARKET_PARCEL.md).
 - [x] H03: ca logistics đường trắng có thêm bước cân 500 g trước bàn giao. [Chi tiết](phases/h03/SUGAR_WEIGHT_ORDER.md).
-- [ ] H04: công mô phỏng sau bàn giao hợp lệ, không mất khoản đủ điều kiện khi tải lại, qua ngày hoặc đổi tab; không trả trùng.
+- [x] H04: công mô phỏng sau bàn giao hợp lệ, không mất khoản đủ điều kiện khi tải lại, qua ngày hoặc đổi tab; không trả trùng. [Chi tiết](phases/h04/LOGISTICS_WAGES.md).
+- [ ] H05: Tôn Mỹ có lời nhắn nghề nghiệp và một bước tiến công việc có ý nghĩa sau khi người chơi hoàn thành ca đủ điều kiện.
