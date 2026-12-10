@@ -1,3 +1,7 @@
+import { readApartmentLease } from "../../../packages/core/life-apartment-lease.ts";
+import { readLifeHomeMeal } from "../../../packages/core/life-home-meal.ts";
+import { tomatoEggSupper } from "../../../packages/core/life-home-recipe.ts";
+import { LifeHomeMealPanel } from "./LifeHomeMealPanel.tsx";
 import { LifeStationDepartureSign } from "./LifeStationDepartureSign.tsx";
 import { LifeTransitRecoveryPanel } from "./LifeTransitRecoveryPanel.tsx";
 import {
@@ -110,6 +114,8 @@ import {
 import {
   loadLifeWallet,
   writeLifeWallet,
+  writeLifeHomeMeal,
+  type LifeHomeMealPresence,
   type LifeFoodPaymentPresence,
 } from "./life-wallet-storage.ts";
 import { LifeMarketFoodPanel } from "./LifeMarketFoodPanel.tsx";
@@ -593,6 +599,16 @@ function LifeWalkClock({
   );
 }
 
+type HomeMealStep = (typeof tomatoEggSupper.steps)[number];
+type HomeMealTarget = HomeMealStep["station"];
+type HomeMealPanelView = {
+  at: HomeMealTarget;
+  step: HomeMealStep;
+  canAct: boolean;
+  notice: string;
+  pending: boolean;
+};
+
 export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [character] = useState(() => loadLifeCharacter(destination, storage));
   const host = useRef<HTMLDivElement>(null);
@@ -605,6 +621,14 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const marketFoodPreview =
     mixedFoodPreview ||
     (destination === "china" && marketFoodMode === "preview");
+  const homeMealPreview =
+    destination === "china" &&
+    new URLSearchParams(window.location.search).get("life-home-meal") ===
+      "preview";
+  const [homeMealPanel, setHomeMealPanel] = useState<HomeMealPanelView>();
+  const homeMealAction = useRef<
+    ((kind: "commit" | "close") => void) | undefined
+  >(undefined);
   const [foodPanel, setFoodPanel] = useState<MarketFoodOptions>();
   const [foodPending, setFoodPending] = useState(false);
   const [foodError, setFoodError] = useState("");
@@ -1055,6 +1079,134 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       position: initial.position,
     };
     const experience = lifeDestinations[destination].experience;
+    const homeScope = {
+      mode: "life",
+      destination: "china",
+      world: lifeHome.world,
+    } as const;
+    let mealAt: HomeMealTarget | undefined;
+    let mealEpoch = 0;
+    let submittingMeal = false;
+    type HomeDraft = Pick<
+      Parameters<typeof writeLifeHomeMeal>[1],
+      "action" | "target" | "base" | "expectedRevision" | "expectedLeaseId"
+    >;
+    let mealDraft: HomeDraft | undefined;
+    function closeMeal() {
+      mealEpoch++;
+      mealAt = undefined;
+      mealDraft = undefined;
+      if (active) setHomeMealPanel(undefined);
+    }
+    function refreshMeal(notice = "") {
+      if (!active || !homeMealPreview || current.world !== lifeHome.world)
+        return;
+      const wallet = loadLifeWallet(homeScope, storage);
+      const time = loadLifeClock(homeScope, storage);
+      const meal =
+        wallet.state === "saved"
+          ? readLifeHomeMeal(homeScope, wallet.inventory)
+          : undefined;
+      const lease =
+        wallet.state === "saved" && time.state === "saved"
+          ? readApartmentLease(homeScope, wallet.inventory, time.clock)
+          : undefined;
+      currentGame?.setHomeMealStage(meal?.current?.stage);
+      if (!mealAt) return;
+      const state = meal?.current;
+      const from = state && state.stage !== "cleaned" ? state.stage : "ready";
+      const step =
+        tomatoEggSupper.steps.find((s) => s.from === from) ??
+        tomatoEggSupper.steps[0];
+      const at = mealAt;
+      mealDraft = undefined;
+      if (
+        !submittingMeal &&
+        wallet.state === "saved" &&
+        meal &&
+        lease &&
+        !walk.readOnly &&
+        step.station === at
+      ) {
+        const base = step.action === "prep" ? wallet.revision : state?.base;
+        if (base !== undefined)
+          mealDraft = {
+            action: step.action,
+            target: at,
+            expectedLeaseId: lease.id,
+            base,
+            expectedRevision: wallet.revision,
+          };
+      }
+      setHomeMealPanel({
+        at,
+        step,
+        canAct: !!mealDraft,
+        pending: submittingMeal,
+        notice:
+          notice ||
+          (!lease
+            ? "Bạn cần thuê căn hộ trước khi nấu ăn."
+            : !meal
+              ? "Không mở được dữ liệu bữa ăn."
+              : ""),
+      });
+    }
+    homeMealAction.current = async (kind) => {
+      if (kind === "close") {
+        closeMeal();
+        return;
+      }
+      const approved = mealDraft;
+      if (!approved || !mealAt || submittingMeal) return;
+      submittingMeal = true;
+      const epoch = mealEpoch;
+      const at = mealAt;
+      refreshMeal();
+      function presence(): LifeHomeMealPresence | undefined {
+        if (
+          !active ||
+          walk.readOnly ||
+          current.world !== lifeHome.world ||
+          mealAt !== at ||
+          mealEpoch !== epoch ||
+          trainingLock.current
+        )
+          return;
+        const view = currentGame?.getHomeMealScene(at);
+        if (!view) return;
+        return {
+          ...view,
+          ...homeScope,
+          active: true,
+          layered: true,
+          sceneEpoch: epoch,
+          target: at,
+        };
+      }
+      const result = await writeLifeHomeMeal(
+        homeScope,
+        { ...approved, sceneEpoch: epoch, getPresence: presence },
+        storage,
+        navigator.locks,
+      );
+      submittingMeal = false;
+      if (!active) return;
+      if (result.state === "saved") setWalletRevision((n) => n + 1);
+      if (mealEpoch !== epoch) {
+        refreshMeal();
+        return;
+      }
+      refreshMeal(
+        result.state === "saved"
+          ? approved.action === "clean"
+            ? "Bạn đã dọn đĩa xong."
+            : ""
+          : result.state === "rejected" && result.reason === "ingredients"
+            ? "Bạn cần hai quả cà chua và hai quả trứng gà để nấu món này."
+            : "Chưa lưu được bước này. Bạn hãy kiểm tra vị trí, lượt thuê và thử lại.",
+      );
+    };
     let foodCart = emptyLifeMarketFoodCart();
     let mixedCart = emptyLifeMarketMixedCart();
     const foodStage = () =>
@@ -1847,6 +1999,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           isolatedWalk: true,
           lifeAmbientPreview: previewClock,
           lifeMarketFoodPreview: marketFoodPreview && !walk.readOnly,
+          lifeHomeMealPreview: homeMealPreview && !walk.readOnly,
           lifeBeihaiReady: refreshBeihai,
           lifeRainCardReady: (ready) => {
             if (!active) return;
@@ -1905,6 +2058,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               const a = currentGame?.getMarketFoodScene(foodAt)?.approach;
               if (!a || Math.hypot(a.x - p.x, a.y - p.y) > 0.48) closeFood();
             }
+            if (mealAt) {
+              const at = currentGame?.getHomeMealScene(mealAt)?.approach;
+              if (!at || Math.hypot(p.x - at.x, p.y - at.y) > 0.48) closeMeal();
+            }
             if (beihaiAt === beihaiWeekend.lookout) refreshBeihai();
             if (
               beihaiAt === beihaiWeekend.npc &&
@@ -1938,6 +2095,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             previewEpoch.current++;
             closeBeihaiPanel.current?.();
             closeFood(true);
+            closeMeal();
             closeUrgentPanel.current?.();
             currentGame?.setMarketUrgentTag(undefined);
             waterDraft.current = undefined;
@@ -2206,6 +2364,28 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             setLogisticsPanel(undefined);
             if (destination === "china" && current.world === lifeHome.world) {
               if (
+                homeMealPreview &&
+                !walk.readOnly &&
+                (entity.id === lifeHome.kitchen || entity.id === lifeHome.table)
+              ) {
+                const view = currentGame?.getHomeMealScene(entity.id);
+                if (
+                  view?.approach &&
+                  !view.navigating &&
+                  Math.hypot(
+                    view.player.x - view.approach.x,
+                    view.player.y - view.approach.y,
+                  ) <= 0.42
+                ) {
+                  mealEpoch++;
+                  mealAt = entity.id;
+                  setApartmentPanel(undefined);
+                  refreshMeal();
+                  return;
+                }
+              }
+              if (mealAt) closeMeal();
+              if (
                 entity.id === lifeHome.leaseDesk ||
                 entity.id === lifeHome.bed
               ) {
@@ -2316,6 +2496,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             showPosition();
             if (active) {
               setReady(true);
+              refreshMeal();
               refreshUrgent();
               refreshBeihai();
             }
@@ -2393,6 +2574,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     return () => {
       active = false;
       foodAction.current = undefined;
+      homeMealAction.current = undefined;
       beihaiAction.current = undefined;
       closeBeihaiPanel.current = undefined;
       rainCardAction.current = undefined;
@@ -2418,6 +2600,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     previewClock,
     marketFoodPreview,
     mixedFoodPreview,
+    homeMealPreview,
   ]);
 
   if (character.state !== "saved")
@@ -2890,6 +3073,17 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                 }
               : undefined
           }
+        />
+      )}
+      {homeMealPanel && (
+        <LifeHomeMealPanel
+          target={homeMealPanel.at}
+          step={homeMealPanel.step}
+          canAct={homeMealPanel.canAct}
+          pending={homeMealPanel.pending}
+          notice={homeMealPanel.notice}
+          onAct={() => homeMealAction.current?.("commit")}
+          onClose={() => homeMealAction.current?.("close")}
         />
       )}
       {apartmentPanel && (

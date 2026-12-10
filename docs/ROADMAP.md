@@ -194,6 +194,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] J02-B01B1: giao dịch trong bộ nhớ, trạng thái và đọc lại. [Hồ sơ](phases/j02/MEAL_TRANSACTION.md).
     - [x] J02-B01B2: khóa ví, thuê căn hộ và xác minh có mặt trước khi ghi. [Hồ sơ](phases/j02/MEAL_WALLET_LOCK.md).
   - [ ] J02-B01C: bếp, bàn, dọn và kiểm thử vòng mua → nấu → ăn → dọn.
+    - [x] J02-B01C1: các hành động tại vật thể căn hộ và đĩa theo bước. [Hồ sơ](phases/j02/PLAYABLE_HOME_MEAL.md).
+    - [ ] J02-B01C2: vòng đầy đủ từ chợ tới căn hộ, phản hồi thao tác và nghiệm thu.
 - [ ] J03: sinh hoạt cá nhân, thay đồ, tắm/giặt/ngủ với tương tác và animation phù hợp.
 - [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
 - [ ] J05: nhà hàng/café/quán nhậu, gặp bạn, gọi món/ăn/uống/trò chuyện/thanh toán Life.

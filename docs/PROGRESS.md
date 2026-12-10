@@ -508,3 +508,7 @@ Nấu tiêu hao đúng hai quả trứng và hai quả cà chua, không trừ ti
 ## J02-B01B2: Lưu nguyên tử và kiểm tra mã thuê căn hộ
 
 Lệnh bếp dùng cùng khóa ví, chỉ ghi khi còn hạn thuê và đúng vị trí/phiên cảnh. Lặp thao tác không trừ thêm nguyên liệu. [Hồ sơ](phases/j02/MEAL_WALLET_LOCK.md). Chưa nối bếp/bàn vào giao diện nên chưa chơi được J02.
+
+## J02-B01C1: Nấu, bày, ăn và dọn chơi được trong căn hộ thử
+
+Tương tác trực tiếp với bếp/bàn, đĩa hiện đúng chỗ và phục hồi khi tải lại. Thử các bước trong căn hộ trên trình duyệt; chưa chứng minh toàn tuyến mua–về–nấu. [Hồ sơ và ảnh](phases/j02/PLAYABLE_HOME_MEAL.md).
