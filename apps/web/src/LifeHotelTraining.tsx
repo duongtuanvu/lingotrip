@@ -9,6 +9,7 @@ import {
   createLifeClock,
   type LifeClock,
 } from "../../../packages/core/life-clock.ts";
+import { readLifeNpcMemory } from "../../../packages/core/life-npc-memory.ts";
 import type { LifeWalletEntry } from "../../../packages/core/life-wallet.ts";
 import { hotelConversation } from "../../../packages/language/hotel-conversation.ts";
 import { ConversationCard } from "./ConversationCard.tsx";
@@ -34,6 +35,15 @@ function readStartClock(scope: LifeClockScope) {
   if (result.state === "empty") return createLifeClock(8 * 60);
 }
 
+export function hotelMemory(scope: LifeClockScope) {
+  const wallet = loadLifeWallet(scope, storage);
+  if (wallet.state !== "saved") return;
+  return readLifeNpcMemory(
+    { mode: "life", ...scope, npc: lifeHotelTrainingTarget.npc },
+    wallet.inventory,
+  );
+}
+
 type Wage = Extract<LifeWalletEntry, { kind: "wage" }>;
 
 export function LifeHotelTraining({
@@ -55,6 +65,7 @@ export function LifeHotelTraining({
   const [clock, setClock] = useState(() => readStartClock(scope));
   const [accepted, setAccepted] = useState<LifeClock>();
   const [receipt, setReceipt] = useState<Wage>();
+  const [memory, setMemory] = useState(() => hotelMemory(scope));
   const [claiming, setClaiming] = useState(false);
   const [finished, setFinished] = useState(false);
   const [notice, setNotice] = useState("");
@@ -123,10 +134,12 @@ export function LifeHotelTraining({
       );
       if (result.state === "saved") {
         setFinished(true);
+        setMemory(hotelMemory(scope));
         setNotice(`Đã nhận ${amount(receipt.amountFen)} vào ví Life.`);
         onWalletChanged();
       } else if (result.state === "rejected" && result.reason === "duplicate") {
         setFinished(true);
+        setMemory(hotelMemory(scope));
         setNotice("Bạn đã nhận tiền công cho ca này.");
         onWalletChanged();
       } else if (result.state === "changed") {
@@ -144,6 +157,14 @@ export function LifeHotelTraining({
 
   return (
     <section aria-label="Thực hành tại quầy lễ tân">
+      {memory && (
+        <aside aria-label="Vương Lệ nhớ buổi thực hành">
+          <p>
+            <strong>Vương Lệ:</strong> Tôi nhớ bạn đã hoàn thành buổi thực hành
+            ở quầy lễ tân. Khi nào rảnh, bạn có thể quay lại luyện thêm.
+          </p>
+        </aside>
+      )}
       {!accepted && alreadyPaid && <p>Bạn đã nhận tiền công cho ca này.</p>}
       {!accepted && offer && !alreadyPaid && (
         <>
