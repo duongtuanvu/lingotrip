@@ -268,3 +268,7 @@ Bản thử dừng trước lúc tan ca và cần xác nhận nếu chờ sẽ k
 ## I01-B05: Nghiệm thu bản thử Life Bắc Kinh
 
 Kiểm thử Web Locks thật giữa hai tab và tải lại khi mất mạng qua Service Worker. I01 đủ điều kiện kỹ thuật để mở I02; không đổi hành vi mặc định. [Bằng chứng](phases/i01/PREVIEW_ACCEPTANCE.md).
+
+## I02-B01: Lịch mô phỏng cho Lý Mai và Lâm
+
+Hai NPC lấy trạng thái và ca kế tiếp từ đồng hồ/lịch Life đang có. Chưa đổi UI hoặc vị trí. [Phạm vi](phases/i02/NPC_SCHEDULES.md).
