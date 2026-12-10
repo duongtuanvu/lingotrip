@@ -80,3 +80,13 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.life-wallet-panel {
+  margin: 0.65rem 0;
+}
+
+.life-wallet-panel details {
+  flex-basis: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

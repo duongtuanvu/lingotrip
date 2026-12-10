@@ -26,6 +26,7 @@ import { resolveLifeWalkArt } from "./life-walk-appearance.ts";
 import { openLifeWalk, persistLifeWalk } from "./life-walk-save.ts";
 import type { createGame } from "./scene.ts";
 import { LifeSchedulePanel } from "./LifeSchedulePanel.tsx";
+import { LifeWalletPanel } from "./LifeWalletPanel.tsx";
 import "./life-walk.css";
 
 const storage = {
@@ -272,6 +273,13 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           </div>
         )}
       </section>
+      {destination === "china" && (
+        <LifeWalletPanel
+          destination={destination}
+          world={zone || start.world}
+          ready={ready}
+        />
+      )}
       {error && <p role="alert">{error}</p>}
       {(!zone || zone === start.world) && <p>{start.intro}</p>}
       <p role="status">
