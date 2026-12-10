@@ -1,3 +1,4 @@
+import { lifeHome } from "../../../packages/core/life-worlds.ts";
 import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
@@ -269,12 +270,22 @@ const frontagePaths = [
 ];
 const grounds = [...sidewalk, dongchengCrosswalk, ...frontagePaths];
 
-export function dongchengStreet(base: World): World {
+export function dongchengStreet(base: World, exposeLifeHome = false): World {
   if (base.id !== "dongcheng") return base;
   const entities = base.entities.map((e) => ({ ...e, ...positions[e.id] }));
+  if (exposeLifeHome)
+    entities.push({
+      id: lifeHome.door,
+      kind: "portal",
+      ...lifeHome.entrance,
+      target: lifeHome.world,
+      label: "Xem căn hộ mẫu Đông Thành",
+    });
   const world = spatialNavigation(
     { ...base, entities },
-    grounds,
+    exposeLifeHome
+      ? [...grounds, { left: 2.0, top: 2.7, right: 3.1, bottom: 4.2 }]
+      : grounds,
     Object.fromEntries(
       entities.flatMap((e) => {
         const size = dongchengFurniture.size(e.id);
@@ -293,6 +304,7 @@ export function dongchengStreet(base: World): World {
     x: positions["back-metro"].x,
     y: 5.35,
   };
+  if (exposeLifeHome) approaches[lifeHome.door] = { ...lifeHome.doorstep };
   return { ...world, navigation: { ...navigation, approaches } };
 }
 
@@ -327,6 +339,10 @@ export function paintDongchengStreet(
   patch(0, 0, world.width, world.height, cartoon ? 0xabc2b9 : 0x9caeaa);
   patch(0.68, 0.5, 15.6, 3.55, cartoon ? 0xc6d8ca : 0x9dadb2);
   patch(0, 6.48, world.width, 2.0, cartoon ? 0x52677b : 0x505d68);
+  if (world.entities.some(({ id }) => id === lifeHome.door)) {
+    patch(2.0, 2.7, 1.1, 1.42, cartoon ? 0xf3e7d6 : 0xc3cfd1);
+    patch(2.0, 3.68, 1.1, 0.08, 0xb5a68e);
+  }
   for (const walk of [...sidewalk, ...frontagePaths]) {
     for (let x = walk.left, i = 0; x < walk.right; x += 0.72, i++)
       for (let y = walk.top, j = 0; y < walk.bottom; y += 0.54, j++)

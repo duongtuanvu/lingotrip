@@ -1,0 +1,76 @@
+import { worldById } from "./content.ts";
+import { experienceOwnsWorld } from "./experiences.ts";
+import { lifeDestinations, type LifeDestination } from "./life-character.ts";
+import type { World } from "./world.ts";
+
+export const lifeHome = {
+  world: "beijing-life-apartment",
+  street: "dongcheng",
+  door: "life-apartment-door",
+  exit: "life-apartment-exit",
+  doorstep: { x: 2.55, y: 3.6 },
+  entrance: { x: 2.55, y: 2.94 },
+} as const;
+
+const apartment: World = {
+  id: lifeHome.world,
+  title: "Căn hộ mẫu Đông Thành",
+  subtitle: "Căn hộ cho xem trong chế độ Life",
+  width: 9,
+  height: 8,
+  spawn: { x: 4.5, y: 6.4 },
+  tiles: Array<number>(9 * 8).fill(0),
+  entities: [
+    {
+      id: lifeHome.exit,
+      kind: "portal",
+      x: 4.5,
+      y: 7.27,
+      label: "Ra phố Đông Thành",
+      target: lifeHome.street,
+    },
+    {
+      id: "life-home-bed",
+      kind: "object",
+      x: 1.85,
+      y: 1.61,
+      label: "Giường ngủ",
+    },
+    {
+      id: "life-home-wardrobe",
+      kind: "object",
+      x: 4.26,
+      y: 0.86,
+      label: "Tủ quần áo",
+    },
+    {
+      id: "life-home-kitchen",
+      kind: "object",
+      x: 7.1,
+      y: 0.73,
+      label: "Bếp căn hộ",
+    },
+    {
+      id: "life-home-sofa",
+      kind: "object",
+      x: 7.21,
+      y: 4.5,
+      label: "Ghế sofa",
+    },
+    {
+      id: "life-home-table",
+      kind: "object",
+      x: 6.9,
+      y: 5.98,
+      label: "Bàn trà",
+    },
+  ],
+};
+
+/** Life-only destinations are deliberately absent from the Travel registry. */
+export function lifeWorldById(destination: LifeDestination, id: string) {
+  if (!Object.hasOwn(lifeDestinations, destination)) return;
+  if (destination === "china" && id === lifeHome.world) return apartment;
+  if (experienceOwnsWorld(lifeDestinations[destination].experience, id))
+    return worldById.get(id);
+}

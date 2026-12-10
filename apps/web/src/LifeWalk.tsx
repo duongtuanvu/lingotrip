@@ -1,7 +1,6 @@
 import { LifeCharacterCreator } from "./LifeCharacterCreator.tsx";
 import { useEffect, useRef, useState } from "react";
-import { worldById } from "../../../packages/core/content.ts";
-import { experienceOwnsWorld } from "../../../packages/core/experiences.ts";
+import { lifeHome, lifeWorldById } from "../../../packages/core/life-worlds.ts";
 import { fresh, type Profile } from "../../../packages/core/profile.ts";
 import {
   lifeDestinations,
@@ -58,6 +57,7 @@ import {
   findHotelNote,
   hotelNoteTarget,
 } from "./life-hotel-note.ts";
+import { usesLayeredDongcheng } from "./dongcheng-street.ts";
 import "./life-walk.css";
 
 const storage = {
@@ -376,6 +376,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     const base = fresh(initial.world);
     const current: Profile = {
       ...base,
+      // The validated Life save may refer to a Life-only map. The shared
+      // Travel profile constructor deliberately falls back for unknown maps.
+      world: initial.world,
       settings: {
         ...base.settings,
         reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -416,7 +419,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             if (persist) storePosition();
           },
           visit: (world, p) => {
-            if (!experienceOwnsWorld(experience, world)) return;
+            if (!lifeWorldById(destination, world)) return;
             waterDraft.current = undefined;
             current.world = world;
             current.position = p;
@@ -548,7 +551,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           <p>{lifeDestinations[destination].label} · Khu đi thử</p>
           <h1>{c.name}</h1>
           <p>
-            {lifeRoles[c.role]} · {worldById.get(zone)?.title ?? start.title}
+            {lifeRoles[c.role]} ·{" "}
+            {lifeWorldById(destination, zone)?.title ?? start.title}
           </p>
         </div>
         <nav aria-label="Rời khu đi thử" className="life-walk-actions">
@@ -712,6 +716,16 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       </dialog>
       {error && <p role="alert">{error}</p>}
       {(!zone || zone === start.world) && <p>{start.intro}</p>}
+      {destination === "china" &&
+        usesLayeredDongcheng(zone, window.location.search) && (
+          <p>Ở chân tòa nhà màu xanh, bạn có thể mở cửa để xem căn hộ mẫu.</p>
+        )}
+      {zone === lifeHome.world && (
+        <p>
+          Bạn đang xem căn hộ mẫu. Lượt xem này không mất phí và chưa phải là
+          đặt thuê.
+        </p>
+      )}
       {zone === lifeHotelTrainingTarget.world && c.role === "hospitality" && (
         <p>
           Trong ca làm, bạn có thể gặp Vương Lệ ở quầy lễ tân để thực hành nhận

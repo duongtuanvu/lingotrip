@@ -151,3 +151,4 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 - G12: từ ngày trong game sau buổi thực hành đã nhận công, Bảng hỗ trợ trong phòng có lời nhắn từ Vương Lệ; xác nhận một lần, không thưởng hoặc chạm dữ liệu Travel. [Bằng chứng](phases/g12/FOLLOW_UP_NOTE.md).
 - G13: kiểm thử tích hợp từ ví 0 CNY, nhận công 8 CNY, trả 5 CNY, đi vào/ra phòng, qua ngày và đọc lời nhắn. [Bằng chứng](phases/g13/BEIJING_LIFE_LOOP.md).
 - G14: thêm lựa chọn 7 đêm tại khách sạn Bắc Kinh trong Life, giá 28 CNY mô phỏng, chỉ trả khi xác nhận. [Chi tiết](phases/g14/WEEKLY_STAY.md).
+- G15: căn hộ mẫu Đông Thành chỉ dành cho Life Bắc Kinh, có lối vào/ra, nội thất có va chạm và lưu vị trí. Chưa thu tiền thăm hoặc cho thuê. [Chi tiết](phases/g15/DONGCHENG_APARTMENT.md).
