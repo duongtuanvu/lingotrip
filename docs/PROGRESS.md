@@ -348,3 +348,7 @@ Biển ngoài văn phòng theo lịch ngày làm việc và báo thứ Hai sau g
 ## I06-B06: Bảng chuyến tàu mô phỏng
 
 Ga Đông Trực Môn báo chuyến ngày sau khi qua 23:00, không đổi đường ra hay luật lên tàu. 9 Node và 2 Chromium desktop/375px mô phỏng qua. I06 đạt kỹ thuật ở các địa điểm thử, tiếp I07. [Chi tiết](phases/i06/DONGZHIMEN_DEMO_DEPARTURES.md).
+
+## I07-B01: Người quen ở chợ dựa trên việc đã làm
+
+Tôn Mỹ có thể nhận lại người đã hoàn thành bàn giao hợp lệ, từ ngày sau; không tạo điểm xã hội hoặc tiền công. 3 Node qua. [Chi tiết](phases/i07/MARKET_ACQUAINTANCE_CORE.md). Chưa ghép lời nhắn.

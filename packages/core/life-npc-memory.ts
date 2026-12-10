@@ -3,7 +3,13 @@ import {
   getLifeHotelTrainingOffer,
   lifeHotelTrainingTarget,
 } from "./life-hotel-training.ts";
-import { createLifeClock, LIFE_MINUTES_PER_DAY } from "./life-clock.ts";
+import {
+  createLifeClock,
+  decodeLifeClock,
+  LIFE_MINUTES_PER_DAY,
+  readLifeCalendar,
+} from "./life-clock.ts";
+import { logisticsDay, logisticsTargets } from "./life-logistics-shift.ts";
 
 export type LifeNpcMemory = Readonly<{
   id: "completed-hotel-training";
@@ -71,4 +77,71 @@ export function readLifeNpcMemory(
       firstPracticeDay: day,
     };
   }
+}
+
+export type LifeLogisticsNpcMemory = Readonly<{
+  id: "market-first-paid-handoff";
+  npc: typeof logisticsTargets.npc;
+  firstWorkDay: number;
+  relationship: "work-acquaintance";
+}>;
+const logisticsMemoryScope = {
+  mode: "life",
+  destination: "china",
+  world: logisticsTargets.world,
+  role: "logistics",
+  npc: logisticsTargets.npc,
+} as const;
+const logisticsReceipt = /^life-wage-logistics-day-([1-9][0-9]{0,12})$/u;
+// The historical H04 receipt amount is not a new payment policy.
+const h04ReceiptFen = 600;
+const firstShiftMinute = 8 * 60;
+
+/** Read-only memory on a later logical day, not a trust counter or payment. */
+export function readLifeLogisticsNpcMemory(
+  context: unknown,
+  inventory: unknown,
+  clock: unknown,
+): LifeLogisticsNpcMemory | undefined {
+  if (!context || typeof context !== "object" || Array.isArray(context)) return;
+  const scope = context as Record<string, unknown>;
+  if (
+    !Object.entries(logisticsMemoryScope).every(
+      ([key, value]) => Object.hasOwn(scope, key) && scope[key] === value,
+    )
+  )
+    return;
+  const now = decodeLifeClock(clock);
+  const saved = readInventory(inventory, "beijing");
+  if (!now || saved?.openingFen !== 0) return;
+  const currentDay = readLifeCalendar(now).day;
+  let firstWorkDay: number | undefined;
+  for (const entry of saved.wallet) {
+    if (entry.deltaFen !== h04ReceiptFen) continue;
+    const matched = logisticsReceipt.exec(entry.id);
+    if (!matched) continue;
+    const day = Number(matched[1]);
+    if (
+      !Number.isSafeInteger(day) ||
+      day >= currentDay ||
+      day - 1 >
+        Math.floor(
+          (Number.MAX_SAFE_INTEGER - firstShiftMinute) / LIFE_MINUTES_PER_DAY,
+        )
+    )
+      continue;
+    const shiftClock = createLifeClock(
+      (day - 1) * LIFE_MINUTES_PER_DAY + firstShiftMinute,
+    );
+    if (logisticsDay(logisticsMemoryScope, shiftClock) !== day) continue;
+    if (firstWorkDay === undefined || day < firstWorkDay) firstWorkDay = day;
+  }
+  return firstWorkDay === undefined
+    ? undefined
+    : {
+        id: "market-first-paid-handoff",
+        npc: logisticsTargets.npc,
+        firstWorkDay,
+        relationship: "work-acquaintance",
+      };
 }
