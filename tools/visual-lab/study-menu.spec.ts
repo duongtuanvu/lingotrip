@@ -46,7 +46,7 @@ test("sample switcher is reachable and lands only existing opt-in experiments", 
   await expect(
     panel.getByRole("link", { name: /^Cảnh mặc định/ }),
   ).toHaveAttribute("aria-current", "page");
-  await expect(panel.getByRole("link")).toHaveCount(6);
+  await expect(panel.getByRole("link")).toHaveCount(8);
   for (const link of await panel.getByRole("link").all()) {
     await link.scrollIntoViewIfNeeded();
     expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -65,6 +65,13 @@ test("sample switcher is reachable and lands only existing opt-in experiments", 
   for (const [name, query, room, action] of [
     ["Công viên", "?park-study=1", "park", null],
     ["Ga tàu điện", "?metro-study=1", "metro", null],
+    ["Nhà hàng", "?restaurant-study=1", "restaurant", null],
+    [
+      "So sánh dáng chạy",
+      "?park-study=1&run-study=1",
+      "park",
+      "Chạy trên đoạn thử",
+    ],
     [
       "Ngồi ghế sofa",
       "?sofa-study=1#mo-mau",

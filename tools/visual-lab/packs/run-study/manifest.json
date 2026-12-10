@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "packId": "run-study-sw-d04-v1",
+  "budgetBytes": 52000,
+  "assets": [
+    {
+      "id": "study-adult-run-sw",
+      "bytes": 50442,
+      "sha256": "1728b1e918de38d2ebeee90275ad25cd27242e2919c54121bea4a907567ea7f7",
+      "texture": "textures/adult-run-sw.webp",
+      "frame": {
+        "width": 272,
+        "height": 304
+      },
+      "anchor": {
+        "x": 136,
+        "y": 247.2053
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original project-created Blender art",
+        "license": "Original project asset, internal preview scope",
+        "source": "D04 dedicated grounded SW run study",
+        "version": "run-study-01"
+      },
+      "animations": [
+        {
+          "key": "study",
+          "frames": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+          "frameRate": 17,
+          "repeat": 0
+        }
+      ]
+    }
+  ]
+}

@@ -11,12 +11,10 @@ export function mountStudyMenu(panel: HTMLElement, world: HTMLElement) {
   const current = new URL(window.location.href);
   const active = [...current.searchParams].filter(([, value]) => value === "1");
   const flag = active.length === 1 ? active[0][0] : undefined;
-  if (!active.length || flag) {
-    const match = [...panel.querySelectorAll<HTMLAnchorElement>("a")].find(
-      (link) => new URL(link.href).search === current.search,
-    );
-    match?.setAttribute("aria-current", "page");
-  }
+  const match = [...panel.querySelectorAll<HTMLAnchorElement>("a")].find(
+    (link) => new URL(link.href).search === current.search,
+  );
+  match?.setAttribute("aria-current", "page");
   if (
     current.hash !== "#mo-mau" ||
     !flag ||

@@ -83,3 +83,5 @@
 - E1 menu **Mẫu thử** mở đúng năm mẫu thực và cảnh mặc định: 6 Chromium đường dẫn thật + 6 phạm vi HUD, gồm 320/375 giả lập, menu cuộn hẹp và khôi phục focus. Không thay các liên kết cũ hoặc mở Gate 1.
 
 - D03 [nhà hàng thử riêng](../tools/visual-lab/RESTAURANT_EVIDENCE.md): 3 Chromium trên bản ghép menu desktop/375/320 và 2 Node; build/typecheck, giữ tầm nhìn nhân vật ở bàn và quầy. WebKit #237 riêng: 5 ca qua, 1 trang tự đóng trước tương tác và cùng ca đó chạy lại 3/3 đạt; giữ kết quả gốc, chưa thử iPhone thật.
+
+- D04 [đi bộ/chạy trên cùng lối đi](../tools/visual-lab/authoring/run/RUNTIME-HANDOFF.md): 10 tư thế chạy riêng, hướng SW, có dừng tại điểm hiện tại và giảm chuyển động. Staging 6 Chromium; bản ghép có 1 lượt mất trang khi build trùng và thử lại đúng ca 2/2 đạt, giữ lỗi gốc. 6 Chromium menu trên bản ghép mở 7 mẫu thật + mặc định. Không mở chạy tổng quát.

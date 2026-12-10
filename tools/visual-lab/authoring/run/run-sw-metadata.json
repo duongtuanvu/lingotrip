@@ -1,0 +1,289 @@
+{
+  "projection": {
+    "azimuth": 45,
+    "elevation": 30,
+    "orthoScaleM": 2.71
+  },
+  "view": "SW, model forward \u2212Y projected toward +v",
+  "cellPx": [
+    272,
+    304
+  ],
+  "floorPinPx": [
+    136,
+    247.2053
+  ],
+  "stepAdvanceM": 0.64,
+  "cycleAdvanceM": 1.28,
+  "frames": [
+    {
+      "index": 0,
+      "stage": "land",
+      "leadSide": -1,
+      "rootTravelM": 0.0,
+      "durationMs": 58,
+      "contactCount": 1,
+      "contacts": [
+        {
+          "side": -1,
+          "zeroLift": true,
+          "minMeshZM": 0.0,
+          "shoeCentreRelativeYM": -0.25,
+          "modelPitchDeg": -8,
+          "contactRelativeYM": -0.13474
+        },
+        {
+          "side": 1,
+          "zeroLift": false,
+          "minMeshZM": 0.112535,
+          "shoeCentreRelativeYM": 0.33,
+          "modelPitchDeg": 25,
+          "contactRelativeYM": 0.22399
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "stage": "load",
+      "leadSide": -1,
+      "rootTravelM": 0.13,
+      "durationMs": 60,
+      "contactCount": 1,
+      "contacts": [
+        {
+          "side": -1,
+          "zeroLift": true,
+          "minMeshZM": 0.0,
+          "shoeCentreRelativeYM": -0.12,
+          "modelPitchDeg": 0,
+          "contactRelativeYM": -0.12
+        },
+        {
+          "side": 1,
+          "zeroLift": false,
+          "minMeshZM": 0.25568,
+          "shoeCentreRelativeYM": 0.185,
+          "modelPitchDeg": 40,
+          "contactRelativeYM": 0.09325
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "stage": "drive",
+      "leadSide": -1,
+      "rootTravelM": 0.28,
+      "durationMs": 56,
+      "contactCount": 1,
+      "contacts": [
+        {
+          "side": -1,
+          "zeroLift": true,
+          "minMeshZM": 0.0,
+          "shoeCentreRelativeYM": 0.03,
+          "modelPitchDeg": 0,
+          "contactRelativeYM": 0.03
+        },
+        {
+          "side": 1,
+          "zeroLift": false,
+          "minMeshZM": 0.234631,
+          "shoeCentreRelativeYM": -0.055,
+          "modelPitchDeg": -7,
+          "contactRelativeYM": 0.06136
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "stage": "toe-off",
+      "leadSide": -1,
+      "rootTravelM": 0.45,
+      "durationMs": 55,
+      "contactCount": 1,
+      "contacts": [
+        {
+          "side": -1,
+          "zeroLift": true,
+          "minMeshZM": 0.0,
+          "shoeCentreRelativeYM": 0.2,
+          "modelPitchDeg": 28,
+          "contactRelativeYM": 0.09926
+        },
+        {
+          "side": 1,
+          "zeroLift": false,
+          "minMeshZM": 0.160372,
+          "shoeCentreRelativeYM": -0.238,
+          "modelPitchDeg": -19,
+          "contactRelativeYM": -0.12231
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "stage": "flight",
+      "leadSide": -1,
+      "rootTravelM": 0.57,
+      "durationMs": 57,
+      "contactCount": 0,
+      "contacts": [
+        {
+          "side": -1,
+          "zeroLift": false,
+          "minMeshZM": 0.118202,
+          "shoeCentreRelativeYM": 0.273,
+          "modelPitchDeg": 33,
+          "contactRelativeYM": 0.18167
+        },
+        {
+          "side": 1,
+          "zeroLift": false,
+          "minMeshZM": 0.100707,
+          "shoeCentreRelativeYM": -0.295,
+          "modelPitchDeg": -12,
+          "contactRelativeYM": -0.16963
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "stage": "land",
+      "leadSide": 1,
+      "rootTravelM": 0.64,
+      "durationMs": 58,
+      "contactCount": 1,
+      "contacts": [
+        {
+          "side": -1,
+          "zeroLift": false,
+          "minMeshZM": 0.112535,
+          "shoeCentreRelativeYM": 0.33,
+          "modelPitchDeg": 25,
+          "contactRelativeYM": 0.22399
+        },
+        {
+          "side": 1,
+          "zeroLift": true,
+          "minMeshZM": 0.0,
+          "shoeCentreRelativeYM": -0.25,
+          "modelPitchDeg": -8,
+          "contactRelativeYM": -0.13474
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "stage": "load",
+      "leadSide": 1,
+      "rootTravelM": 0.77,
+      "durationMs": 60,
+      "contactCount": 1,
+      "contacts": [
+        {
+          "side": -1,
+          "zeroLift": false,
+          "minMeshZM": 0.25568,
+          "shoeCentreRelativeYM": 0.185,
+          "modelPitchDeg": 40,
+          "contactRelativeYM": 0.09325
+        },
+        {
+          "side": 1,
+          "zeroLift": true,
+          "minMeshZM": 0.0,
+          "shoeCentreRelativeYM": -0.12,
+          "modelPitchDeg": 0,
+          "contactRelativeYM": -0.12
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "stage": "drive",
+      "leadSide": 1,
+      "rootTravelM": 0.92,
+      "durationMs": 56,
+      "contactCount": 1,
+      "contacts": [
+        {
+          "side": -1,
+          "zeroLift": false,
+          "minMeshZM": 0.234631,
+          "shoeCentreRelativeYM": -0.055,
+          "modelPitchDeg": -7,
+          "contactRelativeYM": 0.06136
+        },
+        {
+          "side": 1,
+          "zeroLift": true,
+          "minMeshZM": 0.0,
+          "shoeCentreRelativeYM": 0.03,
+          "modelPitchDeg": 0,
+          "contactRelativeYM": 0.03
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "stage": "toe-off",
+      "leadSide": 1,
+      "rootTravelM": 1.09,
+      "durationMs": 55,
+      "contactCount": 1,
+      "contacts": [
+        {
+          "side": -1,
+          "zeroLift": false,
+          "minMeshZM": 0.160372,
+          "shoeCentreRelativeYM": -0.238,
+          "modelPitchDeg": -19,
+          "contactRelativeYM": -0.12231
+        },
+        {
+          "side": 1,
+          "zeroLift": true,
+          "minMeshZM": 0.0,
+          "shoeCentreRelativeYM": 0.2,
+          "modelPitchDeg": 28,
+          "contactRelativeYM": 0.09926
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "stage": "flight",
+      "leadSide": 1,
+      "rootTravelM": 1.21,
+      "durationMs": 57,
+      "contactCount": 0,
+      "contacts": [
+        {
+          "side": -1,
+          "zeroLift": false,
+          "minMeshZM": 0.100707,
+          "shoeCentreRelativeYM": -0.295,
+          "modelPitchDeg": -12,
+          "contactRelativeYM": -0.16963
+        },
+        {
+          "side": 1,
+          "zeroLift": false,
+          "minMeshZM": 0.118202,
+          "shoeCentreRelativeYM": 0.273,
+          "modelPitchDeg": 33,
+          "contactRelativeYM": 0.18167
+        }
+      ]
+    }
+  ],
+  "asset": {
+    "file": "adult-run-sw.webp",
+    "sizePx": [
+      1360,
+      608
+    ],
+    "bytes": 50442,
+    "sha256": "1728b1e918de38d2ebeee90275ad25cd27242e2919c54121bea4a907567ea7f7"
+  }
+}
