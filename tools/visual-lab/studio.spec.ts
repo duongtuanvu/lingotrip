@@ -322,3 +322,81 @@ test("switches the same adult man into genuine office clothes without borrowing 
     await page.evaluate(() => [localStorage.length, sessionStorage.length]),
   ).toEqual([0, 0]);
 });
+
+test("shows one genuine café uniform and low bun without inventing pose combinations", async ({
+  page,
+  isMobile,
+}, info) => {
+  const requested: string[] = [];
+  page.on("request", (r) => requested.push(r.url()));
+  await page.goto("./studio.html");
+  const chooseFemale = page.getByText("Nữ", { exact: true });
+  if (isMobile) await chooseFemale.tap();
+  else await page.getByRole("radio", { name: "Nữ", exact: true }).check();
+
+  const hair = page.getByRole("combobox", { name: "Kiểu tóc" });
+  const outfit = page.getByRole("combobox", {
+    name: "Trang phục",
+    exact: true,
+  });
+  const view = page.getByRole("combobox", { name: "Góc nhìn" });
+  const face = page.getByRole("combobox", { name: "Biểu cảm" });
+  const portrait = page.getByRole("img", { name: "Nhân vật: Nữ" });
+  await expect(outfit).toHaveValue("office");
+  expect(
+    requested.some((url) => /female-hospitality-.*\.webp$/.test(url)),
+  ).toBe(false);
+  await view.selectOption("opposite");
+  await face.selectOption("smile");
+  await outfit.selectOption("hospitality");
+  await expect(portrait).toHaveAttribute("src", /female-hospitality-.*\.webp$/);
+  expect(
+    await portrait.evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const ctx = c.getContext("2d")!;
+      ctx.drawImage(img, 0, 0);
+      return [c.width, c.height, ctx.getImageData(0, 0, 1, 1).data[3]];
+    }),
+  ).toEqual([272, 304, 0]);
+  const figure = page.locator("figcaption");
+  await expect(figure).toContainText("Tóc búi thấp");
+  await expect(figure).toContainText("tạp dề phục vụ quán cà phê");
+  await expect(
+    page.getByText(/chỉ có tóc búi thấp, một góc nhìn và tư thế đứng/),
+  ).toBeVisible();
+  for (const locator of [hair, view, face]) await expect(locator).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Phát thử bước đi" }),
+  ).toBeDisabled();
+  await expect(page.locator(".lt-character-motion")).toBeHidden();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+  await page.screenshot({
+    path: info.outputPath("hospitality-studio.png"),
+    fullPage: true,
+  });
+
+  await outfit.selectOption("office");
+  await expect(hair).toHaveValue("tied");
+  await expect(view).toHaveValue("opposite");
+  await expect(face).toHaveValue("smile");
+  await expect(portrait).toHaveAttribute(
+    "src",
+    /female-office-opposite-smile-.*\.webp$/,
+  );
+  await hair.selectOption("loose");
+  await outfit.selectOption("hospitality");
+  await outfit.selectOption("casual");
+  await expect(hair).toHaveValue("loose");
+  await expect(portrait).toHaveAttribute(
+    "src",
+    /female-loose-casual-.*\.webp$/,
+  );
+  expect(
+    await page.evaluate(() => [localStorage.length, sessionStorage.length]),
+  ).toEqual([0, 0]);
+});

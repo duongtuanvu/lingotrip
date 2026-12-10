@@ -6,6 +6,10 @@ const FRAME_COUNT = 6;
 const FRAME_DELAY = 100;
 const assets = {
   male: new URL("./assets/male.webp", import.meta.url).href,
+  femaleHospitality: new URL(
+    "./assets/female-hospitality.webp",
+    import.meta.url,
+  ).href,
   maleOffice: new URL("./assets/male-office.webp", import.meta.url).href,
   attendant: new URL("./assets/npc.webp", import.meta.url).href,
   walk: new URL("./assets/walk-sheet.webp", import.meta.url).href,
@@ -29,6 +33,8 @@ const outfits = {
 };
 type Hair = keyof typeof hairstyles;
 type Outfit = keyof typeof outfits;
+type FemaleOutfit = Outfit | "hospitality";
+const hospitalityLabel = "Đồng phục phục vụ quán cà phê";
 const wardrobe: Record<Hair, Record<Outfit, string>> = {
   tied: {
     office: new URL("./assets/female-tied-office.webp", import.meta.url).href,
@@ -114,7 +120,7 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
       </label>
     </div>
     <div class="lt-character-wardrobe" data-female-wardrobe hidden>
-      <label>Kiểu tóc
+      <label data-female-hair>Kiểu tóc
         <select id="${group}-hair">
           <option value="tied">${hairstyles.tied}</option>
           <option value="loose">${hairstyles.loose}</option>
@@ -124,6 +130,7 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
         <select id="${group}-outfit">
           <option value="office">${outfits.office}</option>
           <option value="casual">${outfits.casual}</option>
+          <option value="hospitality">${hospitalityLabel}</option>
         </select>
       </label>
     </div>
@@ -169,6 +176,8 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
   const maleOutfitInput = root.querySelector<HTMLSelectElement>(
     `#${group}-male-outfit`,
   )!;
+  const femaleHairControl =
+    root.querySelector<HTMLElement>("[data-female-hair]")!;
   const hairInput = root.querySelector<HTMLSelectElement>(`#${group}-hair`)!;
   const outfitInput = root.querySelector<HTMLSelectElement>(
     `#${group}-outfit`,
@@ -189,7 +198,7 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
   let active: Subject = "male";
   let maleOutfit: Outfit = "casual";
   let hair: Hair = "tied";
-  let outfit: Outfit = "office";
+  let outfit: FemaleOutfit = "office";
   let view: View = "original";
   let expression: Expression = "neutral";
 
@@ -210,22 +219,31 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
   function refresh() {
     portrait.alt = `Nhân vật: ${subjects[active].name}`;
     const faceSupported = supportsFacePreview();
+    const hospitality = active === "female" && outfit === "hospitality";
     const asset =
       active === "female"
-        ? faceSupported
-          ? facePreviews[view][expression]
-          : wardrobe[hair][outfit]
+        ? outfit === "hospitality"
+          ? assets.femaleHospitality
+          : faceSupported
+            ? facePreviews[view][expression]
+            : wardrobe[hair][outfit]
         : active === "male" && maleOutfit === "office"
           ? assets.maleOffice
           : assets[active];
     faceOptions.hidden = !faceSupported;
     faceNote.hidden = active !== "female" || faceSupported;
+    faceNote.textContent = hospitality
+      ? "Đồng phục này chỉ có tóc búi thấp, một góc nhìn và tư thế đứng."
+      : "Để đổi góc nhìn và biểu cảm, hãy chọn tóc buộc cao và áo blazer công sở.";
+    femaleHairControl.hidden = hospitality;
     if (portrait.getAttribute("src") !== asset) portrait.src = asset;
     wardrobeOptions.hidden = active !== "female";
     maleWardrobeOptions.hidden = active !== "male";
     caption.textContent =
       active === "female"
-        ? `Nữ. ${hairstyles[hair]}, ${outfits[outfit].toLowerCase()}.${faceSupported ? ` ${cameraViews[view]}. ${expressions[expression]}.` : ""}`
+        ? outfit === "hospitality"
+          ? "Nữ. Tóc búi thấp, sơ mi và tạp dề phục vụ quán cà phê."
+          : `Nữ. ${hairstyles[hair]}, ${outfits[outfit].toLowerCase()}.${faceSupported ? ` ${cameraViews[view]}. ${expressions[expression]}.` : ""}`
         : active === "male"
           ? `Nam. ${maleWardrobe[maleOutfit]}, tóc ngắn.`
           : `${subjects[active].name}. ${subjects[active].outfit}`;
@@ -299,9 +317,16 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
     }
     if (input === hairInput || input === outfitInput) {
       if (active !== "female") return;
-      if (hairInput.value === "tied" || hairInput.value === "loose")
+      if (
+        outfit !== "hospitality" &&
+        (hairInput.value === "tied" || hairInput.value === "loose")
+      )
         hair = hairInput.value;
-      if (outfitInput.value === "office" || outfitInput.value === "casual")
+      if (
+        outfitInput.value === "office" ||
+        outfitInput.value === "casual" ||
+        outfitInput.value === "hospitality"
+      )
         outfit = outfitInput.value;
       refresh();
       return;
