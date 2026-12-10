@@ -252,3 +252,7 @@ H22-B03 bổ sung ba tuyến còn lại: logistics, bán lẻ, nhà hàng. Tổn
 ## I01-B01: Chính sách đồng hồ Life
 
 Bộ tính phút chơi chủ động và buổi trong ngày đã có test độc lập. Không thay đổi bản lưu, chưa nối runtime. [Phạm vi](phases/i01/CLOCK_POLICY.md).
+
+## I01-B02: Đồng hồ khi chơi trong bản thử
+
+Chạy/tạm dừng/chỉnh tốc độ, chỉ cộng khi tab hoạt động, giữ cơ chế khóa và bản lưu v1. [Chi tiết](phases/i01/LIVE_CLOCK_PREVIEW.md). Chưa bật theo mặc định.

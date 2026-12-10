@@ -6,6 +6,7 @@ import {
 } from "../../../packages/core/life-clock.ts";
 
 type StorageIO = Pick<Storage, "getItem" | "setItem">;
+type Locks = Pick<LockManager, "request">;
 
 export type LifeClockScope = Readonly<{
   /** The existing Life save identifies a playthrough by destination. */
@@ -18,6 +19,7 @@ export type LifeClockLoad =
   | { state: "empty" | "invalid" | "unavailable" };
 
 export type LifeClockWrite = LifeClockLoad | { state: "changed" };
+export type PassiveLifeClockWrite = LifeClockWrite | { state: "skipped" };
 
 export function lifeClockStorageKey({
   destination,
@@ -69,6 +71,60 @@ export async function saveLifeClock(
   storage: StorageIO,
   locks: Pick<LockManager, "request"> | undefined,
 ): Promise<LifeClockWrite> {
+  return saveScopedLifeClock(
+    scope,
+    clock,
+    expectedElapsedMinutes,
+    storage,
+    locks,
+  );
+}
+
+/**
+ * The caller owns foreground/lecture/lifecycle state and supplies a synchronous
+ * guard. Evaluate it while holding the regular clock lock, not when queuing.
+ */
+export function savePassiveLifeClock(
+  scope: LifeClockScope,
+  clock: LifeClock,
+  expectedElapsedMinutes: number | null,
+  storage: StorageIO,
+  locks: Locks | undefined,
+  canCommit: () => boolean,
+): Promise<PassiveLifeClockWrite> {
+  return saveScopedLifeClock(
+    scope,
+    clock,
+    expectedElapsedMinutes,
+    storage,
+    locks,
+    canCommit,
+  );
+}
+
+function saveScopedLifeClock(
+  scope: LifeClockScope,
+  clock: LifeClock,
+  expectedElapsedMinutes: number | null,
+  storage: StorageIO,
+  locks: Locks | undefined,
+): Promise<LifeClockWrite>;
+function saveScopedLifeClock(
+  scope: LifeClockScope,
+  clock: LifeClock,
+  expectedElapsedMinutes: number | null,
+  storage: StorageIO,
+  locks: Locks | undefined,
+  canCommit: () => boolean,
+): Promise<PassiveLifeClockWrite>;
+async function saveScopedLifeClock(
+  scope: LifeClockScope,
+  clock: LifeClock,
+  expectedElapsedMinutes: number | null,
+  storage: StorageIO,
+  locks: Locks | undefined,
+  canCommit?: () => boolean,
+): Promise<PassiveLifeClockWrite> {
   const key = lifeClockStorageKey(scope);
   const next = decodeLifeClock(clock);
   if (
@@ -90,6 +146,7 @@ export async function saveLifeClock(
       const current =
         previous.state === "saved" ? previous.clock.elapsedMinutes : null;
       if (current !== expectedElapsedMinutes) return { state: "changed" };
+      if (canCommit && canCommit() !== true) return { state: "skipped" };
       if (current !== next.elapsedMinutes)
         storage.setItem(
           key,
