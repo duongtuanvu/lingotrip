@@ -209,6 +209,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
   - [x] J04-B01A: hai vị trí đặt chậu an toàn theo lưới căn hộ. [Hồ sơ](phases/j04/SAFE_PLANT_PLACEMENT.md).
   - [ ] J04-B01B: quyền sở hữu, một lần mua, di chuyển/tháo chậu và tải lại.
+    - [x] J04-B01B1: nhật ký mua/dời/cất chậu trong bộ nhớ. [Hồ sơ](phases/j04/PLANT_OWNERSHIP.md).
+    - [ ] J04-B01B2: khóa ví, quyền thuê và kiểm tra có mặt trong cảnh.
   - [ ] J04-B01C: chậu hiện trong cảnh và thao tác đặt qua trình duyệt.
 - [ ] J05: nhà hàng/café/quán nhậu, gặp bạn, gọi món/ăn/uống/trò chuyện/thanh toán Life.
 - [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.
