@@ -25,6 +25,9 @@ import { loadLifeCharacter } from "./life-character-save.ts";
 import { resolveLifeWalkArt } from "./life-walk-appearance.ts";
 import { openLifeWalk, persistLifeWalk } from "./life-walk-save.ts";
 import type { createGame } from "./scene.ts";
+import { lifeHotelTrainingTarget } from "../../../packages/core/life-hotel-training.ts";
+import { readLifeSchedule } from "../../../packages/core/life-schedule.ts";
+import { LifeHotelTraining } from "./LifeHotelTraining.tsx";
 import { LifeSchedulePanel } from "./LifeSchedulePanel.tsx";
 import { LifeWalletPanel } from "./LifeWalletPanel.tsx";
 import "./life-walk.css";
@@ -71,18 +74,23 @@ function LifeWalkClock({
       : record.state === "unavailable" || !locks
         ? "Trình duyệt không thể lưu đồng hồ trên thiết bị này."
         : "";
-  const canAdvance =
-    clock.elapsedMinutes <= Number.MAX_SAFE_INTEGER - waitMinutes;
+  const canAdvance = (minutes: number) =>
+    clock.elapsedMinutes <= Number.MAX_SAFE_INTEGER - minutes;
+  const schedule =
+    valid && role === "hospitality" ? readLifeSchedule(role, clock) : undefined;
+  const nextShift =
+    schedule && schedule.dayStatus !== "active" ? schedule.minutesUntilNext : 0;
 
-  async function wait() {
-    if (!ready || !valid || !locks || pending.current || !canAdvance) return;
+  async function wait(minutes: number) {
+    if (!ready || !valid || !locks || pending.current || !canAdvance(minutes))
+      return;
     pending.current = true;
     setWaiting(true);
     setNotice("");
     try {
       const result = await saveLifeClock(
         scope,
-        advanceLifeClock(clock, waitMinutes),
+        advanceLifeClock(clock, minutes),
         record.state === "saved" ? clock.elapsedMinutes : null,
         storage,
         locks,
@@ -112,11 +120,22 @@ function LifeWalkClock({
       </output>
       <button
         type="button"
-        disabled={!ready || !valid || !locks || waiting || !canAdvance}
-        onClick={() => void wait()}
+        disabled={
+          !ready || !valid || !locks || waiting || !canAdvance(waitMinutes)
+        }
+        onClick={() => void wait(waitMinutes)}
       >
         Chờ 15 phút
       </button>
+      {nextShift > waitMinutes && (
+        <button
+          type="button"
+          disabled={!ready || !locks || waiting || !canAdvance(nextShift)}
+          onClick={() => void wait(nextShift)}
+        >
+          Chờ đến ca làm tiếp theo
+        </button>
+      )}
       {(problem || notice) && <p role="status">{problem || notice}</p>}
       {valid && <LifeSchedulePanel role={role} clock={clock} />}
     </section>
@@ -131,6 +150,20 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [ready, setReady] = useState(false);
   const [hint, setHint] = useState("");
   const [error, setError] = useState("");
+  const [walletRevision, setWalletRevision] = useState(0);
+  const [training, setTraining] = useState(false);
+  const trainingLock = useRef(false);
+  const trainingDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = trainingDialog.current;
+    if (training && dialog && !dialog.open) dialog.showModal();
+    if (!training && dialog?.open) dialog.close();
+  }, [training]);
+
+  function closeTraining() {
+    trainingLock.current = false;
+    setTraining(false);
+  }
 
   useEffect(() => {
     if (character.state !== "saved" || !host.current) return;
@@ -199,14 +232,25 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             storePosition();
           },
           open: (entity) => {
-            if (active) setHint(entity.label ?? entity.id);
+            if (!active) return;
+            setHint(entity.label ?? entity.id);
+            if (
+              destination === "china" &&
+              c.role === "hospitality" &&
+              current.world === lifeHotelTrainingTarget.world &&
+              entity.kind === "npc" &&
+              entity.id === lifeHotelTrainingTarget.npc
+            ) {
+              trainingLock.current = true;
+              setTraining(true);
+            }
           },
           ready: (p) => {
             if (p) current.position = p;
             showPosition();
             if (active) setReady(true);
           },
-          paused: () => !active,
+          paused: () => !active || trainingLock.current,
           blocked: () => {
             if (active)
               setHint(
@@ -278,10 +322,41 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           destination={destination}
           world={zone || start.world}
           ready={ready}
+          refreshToken={walletRevision}
         />
       )}
+      <dialog
+        ref={trainingDialog}
+        aria-labelledby="life-training-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          closeTraining();
+        }}
+      >
+        {training && (
+          <>
+            <header className="dialog-top">
+              <h2 id="life-training-title">Thực hành với Vương Lệ</h2>
+              <button type="button" onClick={closeTraining}>
+                Đóng
+              </button>
+            </header>
+            <LifeHotelTraining
+              role={c.role}
+              scope={{ destination, world: lifeHotelTrainingTarget.world }}
+              onWalletChanged={() => setWalletRevision((value) => value + 1)}
+            />
+          </>
+        )}
+      </dialog>
       {error && <p role="alert">{error}</p>}
       {(!zone || zone === start.world) && <p>{start.intro}</p>}
+      {zone === lifeHotelTrainingTarget.world && c.role === "hospitality" && (
+        <p>
+          Trong ca làm, bạn có thể gặp Vương Lệ ở quầy lễ tân để thực hành nhận
+          phòng.
+        </p>
+      )}
       <p role="status">
         {hint ||
           "Bấm hoặc chạm vào lối đi để di chuyển. Vị trí khu đi thử được lưu riêng."}

@@ -8,6 +8,7 @@ import {
 } from "../../../packages/language/conversation.ts";
 
 type HistoryItem = {
+  choiceId: string;
   npcZh: string;
   npcVi: string;
   choiceZh: string;
@@ -24,7 +25,7 @@ export function ConversationCard({
   scenario: Conversation;
   npcLabel: string;
   locale?: string;
-  onComplete?: () => string | undefined;
+  onComplete?: (choiceIds: readonly string[]) => string | undefined;
   onQuest?: () => void;
 }) {
   const [turn, setTurn] = useState<{
@@ -132,7 +133,10 @@ export function ConversationCard({
                   if (!target) return;
                   const questFeedback =
                     "outcome" in target && target.outcome === "complete"
-                      ? onComplete?.()
+                      ? onComplete?.([
+                          ...turn.history.map((item) => item.choiceId),
+                          selected.id,
+                        ])
                       : undefined;
                   setTurn({
                     nodeId: selected.next,
@@ -141,6 +145,7 @@ export function ConversationCard({
                     history: [
                       ...turn.history,
                       {
+                        choiceId: selected.id,
                         npcZh: node.npc.zh,
                         npcVi: node.npc.vi,
                         choiceZh: selected.zh,

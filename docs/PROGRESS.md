@@ -144,3 +144,4 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 - G05: hỗ trợ ghi lương/chi theo mã phát sinh trên bộ tính ví Bắc Kinh; chưa nối vào gameplay và không đổi ví Travel.
 - G06: ví Life Bắc Kinh có nơi lưu riêng, từ chối giao dịch lỗi/lặp và giữ nguyên ví Travel. Chưa có UI hay giao dịch tự động.
 - G07: có giao diện ví Life ở Bắc Kinh; chỉ tạo ví khi người chơi yêu cầu, không tự phát tiền.
+- G08: người chơi Life làm dịch vụ thực hành nhận phòng với Vương Lệ trong ca, rồi chủ động nhận 8 CNY mô phỏng. Câu trả lời sai hoặc tải lại không tự cấp tiền.
