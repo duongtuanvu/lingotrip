@@ -432,3 +432,7 @@ Tách luồng ca làm và giờ mở cửa văn phòng khỏi luồng lỡ tàu 
 ## I12-B02: Cùng một hồ sơ đi làm, về nhà rồi tới Bắc Hải
 
 Một lượt chơi thật từ văn phòng thứ Sáu qua căn hộ, ngủ, tải lại rồi tới Bắc Hải gặp Marta và xác nhận dạo hồ. Hai lượt Chromium desktop/375 px đạt; hai lượt WebKit Linux ở ga đạt sau khi chờ đủ đường đi thật. Có thêm 8 bài theo phạm vi ở 320 px và ngang 812×375. [Hồ sơ và ảnh](phases/i12/OFFICE_HOME_BEIHAI.md). Chưa chốt Phase I hoặc production.
+
+## I12-B03: Hồi quy đồng hồ, NPC và đo hiệu năng Bắc Hải
+
+22 bài Chromium theo phạm vi desktop/375 px đạt sau khi sửa cách ghi chuỗi động tác Lâm trong test; không thay đổi app. Phép đo Bắc Hải có 6 lượt trên ba viewport; mô phỏng 320 px dọc vẫn có khung dài hơn desktop dưới tải chung. [Bài kiểm thử](phases/i12/REGRESSION_EVIDENCE.md) và [số liệu](phases/i12/PERFORMANCE.md). Chưa nghiệm thu hiệu năng thiết bị thật và chưa đóng I12.

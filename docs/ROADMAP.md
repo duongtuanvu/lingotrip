@@ -164,7 +164,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [ ] I12: nghiệm thu thế giới sống tích hợp qua ngày làm/ngày nghỉ, save/reload và browser thật.
   - [x] I12-B01: hai luồng chuyển ngày ở văn phòng và ga Đông Trực Môn. [Bằng chứng](phases/i12/FRIDAY_SATURDAY.md).
   - [x] I12-B02: cùng hồ sơ đi làm, ngủ ở nhà, tải lại rồi tới Bắc Hải; kiểm tra WebKit và offline theo phạm vi. [Bằng chứng](phases/i12/OFFICE_HOME_BEIHAI.md).
-  - [ ] I12-B03: đối chiếu tương tác NPC, pause/clock, tài nguyên và hiệu năng; chốt phạm vi nghiệm thu kỹ thuật.
+  - [x] I12-B03: hồi quy tương tác NPC, pause/clock, đo frame-time/tài nguyên. [Bằng chứng](phases/i12/REGRESSION_EVIDENCE.md).
+  - [ ] I12-B04: kết hợp mốc bắt đầu ca, luồng NPC và lựa chọn nghề trên cùng hồ sơ; nghiệm thu kỹ thuật theo đặc tả.
 
 ### Phase J: checklist batch
 
