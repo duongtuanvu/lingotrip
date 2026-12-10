@@ -1,6 +1,7 @@
 import { worldById } from "./content.ts";
 import { experienceOwnsWorld } from "./experiences.ts";
 import { lifeDestinations, type LifeDestination } from "./life-character.ts";
+import { lifeOffice, lifeOfficeWorld } from "./life-office-world.ts";
 import type { World } from "./world.ts";
 
 export const lifeHome = {
@@ -79,7 +80,10 @@ const apartment: World = {
 /** Life-only destinations are deliberately absent from the Travel registry. */
 export function lifeWorldById(destination: LifeDestination, id: string) {
   if (!Object.hasOwn(lifeDestinations, destination)) return;
-  if (destination === "china" && id === lifeHome.world) return apartment;
+  if (destination === "china") {
+    if (id === lifeHome.world) return apartment;
+    if (id === lifeOffice.world) return lifeOfficeWorld;
+  }
   if (experienceOwnsWorld(lifeDestinations[destination].experience, id))
     return worldById.get(id);
 }

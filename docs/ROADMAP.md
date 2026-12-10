@@ -84,7 +84,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] H11: xử lý tình huống hết hàng ở cửa hàng tiện lợi; xác nhận với khách trước khi chuẩn bị và bàn giao. [Chi tiết](phases/h11/RETAIL_SUBSTITUTE.md).
 - [x] H12: xử lý yêu cầu trả phòng muộn tại khách sạn qua Bảng dịch vụ; xác nhận giới hạn và không gia hạn thuê phòng của người chơi. [Chi tiết](phases/h12/HOTEL_LATE_CHECKOUT.md).
 - [x] H13: định hướng tân sinh viên Life ở Sân ga mùa hạ, đọc giờ, nhận tài liệu, điểm danh và về vị trí trước đó. [Chi tiết](phases/h13/STUDENT_ORIENTATION.md).
-- [ ] H14: văn phòng Đông Thành, bố trí đi được và tác vụ đổi lịch họp; chưa mở nghề tới khi tích hợp xong.
+- [x] H14-B01: văn phòng Đông Thành có cửa thật, đi được và lưu/tải lại trong phòng. [Chi tiết](phases/h14/OFFICE_SPATIAL.md).
+- [ ] H14-B02: nối tác vụ đổi lịch họp với Lý Mai và bảng lịch; chưa mở nghề tới khi tích hợp xong.
 - [ ] H15: tình huống kiểm tra nhãn trong khu thực hành nhà máy; thử mẫu trước khi đưa vào map.
 - [x] H16: nối ca logistics sau H08, kiểm nhãn, đặt hàng ở xe chờ và xác nhận nơi nhận với Tôn Mỹ. [Chi tiết](phases/h16/DISPATCH_DESTINATION.md).
 - [x] H17: nhật ký nghề đọc tiến độ thực và cho biết bước tiếp theo; không ghi thêm thành tích. [Chi tiết](phases/h17/CAREER_JOURNAL.md).
