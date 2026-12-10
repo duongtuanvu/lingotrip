@@ -3317,7 +3317,30 @@ function DestinationApp() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<DestinationApp />);
+const root = createRoot(document.getElementById("root")!);
+const lifeQuery = new URLSearchParams(location.search);
+const lifeView = lifeQuery.get("life");
+if (lifeView === "walk" || lifeView === "create") {
+  const destination = lifeQuery.get("destination") === "uk" ? "uk" : "china";
+  void import("./LifeWalk.tsx")
+    .then(({ LifeWalk, LifeStudio }) =>
+      root.render(
+        lifeView === "walk" ? (
+          <LifeWalk destination={destination} />
+        ) : (
+          <LifeStudio />
+        ),
+      ),
+    )
+    .catch(() =>
+      root.render(
+        <main>
+          <p>Không thể mở khu Life.</p>
+          <a href="/">Quay về game</a>
+        </main>,
+      ),
+    );
+} else root.render(<DestinationApp />);
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   window.addEventListener("load", () => {
     void navigator.serviceWorker.register("/sw.js").catch(() => {});
