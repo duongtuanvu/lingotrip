@@ -456,3 +456,7 @@ Dùng sổ Life hiện có, tồn thử hữu hạn, một lần trừ tiền v�
 ## J01-B01D: Luồng mua chuối chơi được trong bản thử
 
 Sạp trái cây, cân, bàn đóng gói và Tôn Mỹ dùng cùng cảnh chợ. Hủy, thiếu tiền hoặc đổi tab không làm trừ thêm; biên nhận tồn tại qua tải lại và Travel/G09 giữ nguyên. [Luồng kiểm thử và ảnh](phases/j01/BEIJING_BANANA_PILOT.md). Chuối là lát cắt đầu tiên, chưa hoàn thành J01. Tiếp theo giỏ nhiều món với cà chua và gạo.
+
+## J01-B02A: Báo giá nhiều dòng, tách giá theo quả và theo khối lượng
+
+Cà chua theo quả và gạo theo bước 100 g, liên kết đúng vật thể/từ vựng, mã v2 kiểm tra độc lập và biên nhận v1 giữ nguyên. [Hồ sơ](phases/j01/MIXED_BASKET_V2.md). Chưa bật giao dịch hay UI cho giỏ v2.
