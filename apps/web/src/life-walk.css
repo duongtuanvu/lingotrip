@@ -287,3 +287,66 @@
 .life-wallet-savings output {
   color: #174e4a;
 }
+
+.life-story-trigger,
+.life-story-header button {
+  min-height: 44px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #7494a3;
+  border-radius: 8px;
+  background: #e9f3f4;
+  color: #1c3b50;
+}
+.life-story-trigger:disabled {
+  opacity: 0.6;
+}
+.life-story-dialog {
+  width: min(33rem, calc(100% - 1.5rem));
+  max-height: min(85vh, 85dvh);
+  padding: 0.9rem;
+  overscroll-behavior: contain;
+  color: #21384b;
+  background: #fffdf6;
+}
+.life-story-header,
+.life-story-step-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+}
+.life-story-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.life-story-goal {
+  font-weight: 700;
+}
+.life-story-steps {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.7rem 0;
+  padding-inline-start: 1.2rem;
+}
+.life-story-steps li {
+  padding: 0.35rem 0.45rem;
+  border-left: 2px solid #91afb8;
+}
+.life-story-step-title span {
+  padding: 0.12rem 0.36rem;
+  border-radius: 6px;
+  background: #ebf2f6;
+  color: #25465a;
+  font-size: 0.82rem;
+}
+.life-story-steps [data-complete="true"] span {
+  background: #e1f0e5;
+  color: #214632;
+}
+.life-story-steps li p {
+  margin: 0.35rem 0 0;
+}
+.life-story-note {
+  margin: 0.5rem 0 0;
+}

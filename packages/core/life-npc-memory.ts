@@ -97,12 +97,12 @@ const logisticsReceipt = /^life-wage-logistics-day-([1-9][0-9]{0,12})$/u;
 const h04ReceiptFen = 600;
 const firstShiftMinute = 8 * 60;
 
-/** Read-only memory on a later logical day, not a trust counter or payment. */
-export function readLifeLogisticsNpcMemory(
+/** Old and new payroll share the same exact per-day, earned Life receipt. */
+export function readFirstLifeLogisticsPaidDay(
   context: unknown,
   inventory: unknown,
   clock: unknown,
-): LifeLogisticsNpcMemory | undefined {
+): number | undefined {
   if (!context || typeof context !== "object" || Array.isArray(context)) return;
   const scope = context as Record<string, unknown>;
   if (
@@ -114,7 +114,7 @@ export function readLifeLogisticsNpcMemory(
   const now = decodeLifeClock(clock);
   const saved = readInventory(inventory, "beijing");
   if (!now || saved?.openingFen !== 0) return;
-  const currentDay = readLifeCalendar(now).day;
+  const { day: currentDay, minuteOfDay } = readLifeCalendar(now);
   let firstWorkDay: number | undefined;
   for (const entry of saved.wallet) {
     if (entry.deltaFen !== h04ReceiptFen) continue;
@@ -123,7 +123,8 @@ export function readLifeLogisticsNpcMemory(
     const day = Number(matched[1]);
     if (
       !Number.isSafeInteger(day) ||
-      day >= currentDay ||
+      day > currentDay ||
+      (day === currentDay && minuteOfDay < firstShiftMinute) ||
       day - 1 >
         Math.floor(
           (Number.MAX_SAFE_INTEGER - firstShiftMinute) / LIFE_MINUTES_PER_DAY,
@@ -136,12 +137,24 @@ export function readLifeLogisticsNpcMemory(
     if (logisticsDay(logisticsMemoryScope, shiftClock) !== day) continue;
     if (firstWorkDay === undefined || day < firstWorkDay) firstWorkDay = day;
   }
-  return firstWorkDay === undefined
-    ? undefined
-    : {
-        id: "market-first-paid-handoff",
-        npc: logisticsTargets.npc,
-        firstWorkDay,
-        relationship: "work-acquaintance",
-      };
+  return firstWorkDay;
+}
+
+/** Read-only memory on a later logical day, not a trust counter or payment. */
+export function readLifeLogisticsNpcMemory(
+  context: unknown,
+  inventory: unknown,
+  clock: unknown,
+): LifeLogisticsNpcMemory | undefined {
+  const now = decodeLifeClock(clock);
+  if (!now) return;
+  const firstWorkDay = readFirstLifeLogisticsPaidDay(context, inventory, now);
+  if (firstWorkDay === undefined || firstWorkDay >= readLifeCalendar(now).day)
+    return;
+  return {
+    id: "market-first-paid-handoff",
+    npc: logisticsTargets.npc,
+    firstWorkDay,
+    relationship: "work-acquaintance",
+  };
 }
