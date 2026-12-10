@@ -4,11 +4,11 @@
 |---|---|---|
 | 00 | MERGED | PR #202, a517dc7; master plan, điểm nối và bốn gate. |
 | A | Audited checkpoint | #201 / c5f1510; xem [audit chuyển hướng](BASELINE_AUDIT.md). Không có PR mở lúc kiểm tra. |
-| B engineering | Testing | Chốt một RC c5f1510, 289 Node, 6 WebKit Linux, 3 migration D1 local, Worker integration, bản dựng và gói offline đã qua. Full Chromium client/Worker chưa có kết quả cuối. |
+| B engineering | Verification executed | [Hồ sơ RC c5f1510](../tools/visual-lab/review/verified/ENGINEERING_BASELINE.md): Worker Chromium 145 PASS/3 skip. Client tách lượt, giữ nguyên lỗi gốc và ghi chạy lại; không tuyên bố một lượt xanh trọn bộ. |
 | B production | UNVERIFIED / BLOCKING_RELEASE | [Checklist máy thật](phases/ux09/PHYSICAL_DEVICE_ACCEPTANCE.md), chưa nghiệm thu. |
 | C | SKIPPED | Chủ dự án yêu cầu bỏ vì MiniMax cần quyền/key. Không tích hợp, không gọi API và không có chi phí. |
 | D | IN_PROGRESS | D00 Art Bible; D01 có [bộ concept A/B/C](art/evidence/d01-lobby/matched-style-comparison.jpg) cùng bố cục. D02/D03/D04 đang làm; D05/D06 đang tích hợp và kiểm chứng ([spec](art/GAME_FIRST_UX.md)), chưa phê duyệt; ảnh concept không thay bằng chứng gameplay. |
-| E1 | In progress | Bản riêng sơ bộ #226 đã mở chỉ cho chủ dự án; chưa đưa đi Gate 1. Còn hoàn thiện các không gian, chuyển động và hồ sơ đối chiếu bản cuối. |
+| E1 | In progress | [Bản riêng #229](../tools/visual-lab/review/verified/PREVIEW_229.md), 36 lượt đo và clip browser; chưa yêu cầu Gate 1. |
 | E2/E3 | Waiting for gates | Không thay asset mặc định, không triển khai pilot trước Gate 1. |
 | F–L | Future | Chỉ chuẩn bị thiết kế Life Simulation trước các gates đồ họa. |
 
@@ -63,3 +63,5 @@
 - D02 [Studio có trang phục công sở cho cùng nhân vật nam](../tools/visual-lab/authoring/studio-male-wardrobe/README.md): bộ mới nguyên gốc, giữ bản đi bộ chỉ cho trang phục thường; 12 Chromium desktop/375px, 25 Node và kiểm tra build/type trong staging. Ma trận nhân vật nữ giữ nguyên.
 
 - D03 [khu phòng ngủ/bếp/phòng tắm](../tools/visual-lab/ANNEX_EVIDENCE.md): 3 Chromium tích hợp desktop/375/320 đi từ cửa, đến từng vật dụng rồi về đúng điểm; 5 Node hình học/sơ đồ, build/typecheck đạt. Chưa mô phỏng sử dụng bếp/vòi/buồng tắm. WebKit Linux trên bản riêng #226: 4/4 luồng căn hộ và hội thoại desktop/375 mô phỏng, không phải Safari máy thật.
+
+- E1 #229: bản thử chỉ chủ dự án đã được cập nhật; hai clip Chromium desktop/375, 22 ảnh và [36 mẫu rAF địa phương](../tools/visual-lab/review/verified/BASELINE_229.md). Không có kết luận FPS thiết bị thật.
