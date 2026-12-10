@@ -473,6 +473,12 @@ import {
 } from "./life-beihai-badminton-court.ts";
 import type { LifeBadmintonPresence } from "./life-beihai-badminton.ts";
 import {
+  lifeSunBirthdayMarket,
+  withLifeSunBirthdayMarket,
+  paintLifeSunBirthdayCard,
+} from "./life-sun-birthday-market.ts";
+import type { LifeSunBirthdayPresence } from "./life-sun-birthday.ts";
+import {
   initialBeihaiWalkPose,
   moveBeihaiWalker,
 } from "./life-beihai-weekend-motion.ts";
@@ -545,6 +551,7 @@ type Hooks = {
   getLifeHomeDecorSlot?: () => LifeHomeDecorSlot | undefined;
   lifeBeihaiReady?: () => void;
   lifeBadmintonPreview?: boolean;
+  lifeSunBirthdayPreview?: boolean;
   lifeRainCardReady?: (ready: boolean) => void;
   lifeStationDeparture?: (view: LifeStationDeparture | undefined) => void;
   lifeTransitLeaving?: (
@@ -607,6 +614,9 @@ type SceneWithHooks = Phaser.Scene & {
   refreshStationDemo: () => void;
   getMarketUrgentPoint: () => Point | undefined;
   getMarketFoodScene: (id: string) => MarketFoodScene | undefined;
+  getLifeSunBirthdayScene: (
+    id: string,
+  ) => Omit<LifeSunBirthdayPresence, "sceneEpoch"> | undefined;
   getHomeMealScene: (id: string) => HomeMealScene | undefined;
   renderHomeMeal: () => void;
   refreshHomeDecor: () => void;
@@ -967,6 +977,60 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.lifeHomeRoutePortal;
     }
 
+    private sunBirthdayViews = new Map<string, Phaser.GameObjects.Image>();
+
+    getLifeSunBirthdayScene(
+      id: string,
+    ): Omit<LifeSunBirthdayPresence, "sceneEpoch"> | undefined {
+      if (
+        !hooks.lifeSunBirthdayPreview ||
+        !hooks.isolatedWalk ||
+        hooks.experience !== "beijing" ||
+        !this.layered ||
+        this.world?.id !== lifeSunBirthdayMarket.world ||
+        this.world.id !== hooks.get().world ||
+        !this.scene.isActive() ||
+        hooks.paused() ||
+        document.hidden ||
+        (id !== lifeSunBirthdayMarket.npc && id !== lifeSunBirthdayMarket.card)
+      )
+        return;
+      const sprite = this.sunBirthdayViews.get(id);
+      const entity = this.entity(id);
+      const approach = this.world.navigation?.approaches[id];
+      if (!sprite?.active || !sprite.visible || !entity || !approach) return;
+      const meeting =
+        id === lifeSunBirthdayMarket.npc ? this.marketMeeting : undefined;
+      const actor = meeting?.motion.at ?? entity;
+      return {
+        mode: "life",
+        destination: "china",
+        world: lifeSunBirthdayMarket.world,
+        role: "logistics",
+        preview: true,
+        active: true,
+        layered: true,
+        navigating:
+          !!this.target ||
+          this.path.length > 0 ||
+          Object.entries(this.controls ?? {}).some(
+            ([key, button]) =>
+              ["W", "A", "S", "D", "UP", "DOWN", "LEFT", "RIGHT"].includes(
+                key.toUpperCase(),
+              ) && button.isDown,
+          ),
+        player: { ...this.point },
+        approach: { ...approach },
+        target: {
+          id,
+          x: actor.x,
+          y: actor.y,
+          visible: true,
+          settled: !meeting?.motion.path,
+        },
+      };
+    }
+
     getMarketFoodScene(id: string): MarketFoodScene | undefined {
       if (
         !hooks.lifeMarketFoodPreview ||
@@ -1134,6 +1198,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const data = this.game.canvas.dataset;
       data.lifeMarketMeetingPosition = `${m.motion.at.x.toFixed(3)},${m.motion.at.y.toFixed(3)}`;
       data.lifeMarketMeetingBadge = `${m.hit.badge.x.toFixed(3)},${m.hit.badge.y.toFixed(3)}`;
+      if (hooks.lifeSunBirthdayPreview)
+        data.lifeSunBirthdaySunBadge = data.lifeMarketMeetingBadge;
     }
 
     private stepMarketMeeting(delta: number, reduced: boolean) {
@@ -3742,6 +3808,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.clearLifeBadmintonRally();
       this.badmintonPartner = undefined;
       delete this.game.canvas.dataset.lifeBadmintonPartnerBadge;
+      this.sunBirthdayViews.clear();
+      delete this.game.canvas.dataset.lifeSunBirthdaySunBadge;
+      delete this.game.canvas.dataset.lifeSunBirthdayCardBadge;
       this.refreshmentFixtures.clear();
       this.cafeEveningGlow?.destroy();
       this.cafeEveningGlow = undefined;
@@ -4031,6 +4100,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           : this.surface
             ? { ...exterior, entities: exterior.entities.filter(actionable) }
             : exterior;
+      if (
+        this.layered &&
+        hooks.isolatedWalk &&
+        hooks.experience === "beijing" &&
+        hooks.lifeSunBirthdayPreview &&
+        this.world.id === lifeSunBirthdayMarket.world
+      )
+        this.world = withLifeSunBirthdayMarket(this.world);
       if (
         layered &&
         !hooks.isolatedWalk &&
@@ -4490,135 +4567,150 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           hooks.isolatedWalk &&
           hooks.lifeMarketFoodPreview &&
           Object.hasOwn(marketFreshFixtureLooks, entity.id);
-        const built = builtFresh
-          ? marketFreshFurniture.image(this, entity.id, p, 0)
-          : lifeBistroRoom
-            ? lifeBistroFurniture.image(this, entity.id, p, 0)
-            : hutong && entity.id === lifeBistro.facadeId
-              ? lifeBistroExteriorFurniture.image(this, entity.id, p, 0)
-              : lifeCafeRoom
-                ? lifeCafeFurniture.image(this, entity.id, p, 0)
-                : hutong && entity.id === lifeCafe.facadeId
-                  ? lifeCafeExteriorFurniture.image(this, entity.id, p, 0)
-                  : builtHome
-                    ? homeFurniture.image(this, fixtureId, p, 0)
-                    : builtTrain
-                      ? stationTrainFurniture.image(this, entity.id, p, 0)
-                      : builtGuest
-                        ? ((cartoonGuest
-                            ? guestRoomCartoonImage(this, entity.id, p)
-                            : undefined) ??
-                          hotelGuestRoomFurniture.image(this, entity.id, p, 0))
-                        : starterStation
-                          ? tutorialStationFurniture.image(
-                              this,
-                              entity.id,
-                              p,
-                              0,
-                            )
-                          : palace
-                            ? palaceFurniture.image(this, entity.id, p, 0)
-                            : dongcheng
-                              ? dongchengFurniture.image(this, entity.id, p, 0)
-                              : hotel
-                                ? ((cartoonHotel
-                                    ? hotelCartoonImage(this, entity.id, p)
-                                    : undefined) ??
-                                  hotelFurnitureImage(
-                                    this,
-                                    entity.id,
-                                    p,
-                                    fixtureHeight,
-                                  ))
-                                : restaurant
-                                  ? ((premiumRestaurant
-                                      ? restaurantPilotProp(
-                                          this,
-                                          entity.id,
-                                          p,
-                                          fixtureHeight,
-                                        )
-                                      : undefined) ??
-                                    diningFurniture.image(
+        const built =
+          hooks.lifeSunBirthdayPreview &&
+          map.id === lifeSunBirthdayMarket.world &&
+          entity.id === lifeSunBirthdayMarket.card
+            ? paintLifeSunBirthdayCard(this, p)
+            : builtFresh
+              ? marketFreshFurniture.image(this, entity.id, p, 0)
+              : lifeBistroRoom
+                ? lifeBistroFurniture.image(this, entity.id, p, 0)
+                : hutong && entity.id === lifeBistro.facadeId
+                  ? lifeBistroExteriorFurniture.image(this, entity.id, p, 0)
+                  : lifeCafeRoom
+                    ? lifeCafeFurniture.image(this, entity.id, p, 0)
+                    : hutong && entity.id === lifeCafe.facadeId
+                      ? lifeCafeExteriorFurniture.image(this, entity.id, p, 0)
+                      : builtHome
+                        ? homeFurniture.image(this, fixtureId, p, 0)
+                        : builtTrain
+                          ? stationTrainFurniture.image(this, entity.id, p, 0)
+                          : builtGuest
+                            ? ((cartoonGuest
+                                ? guestRoomCartoonImage(this, entity.id, p)
+                                : undefined) ??
+                              hotelGuestRoomFurniture.image(
+                                this,
+                                entity.id,
+                                p,
+                                0,
+                              ))
+                            : starterStation
+                              ? tutorialStationFurniture.image(
+                                  this,
+                                  entity.id,
+                                  p,
+                                  0,
+                                )
+                              : palace
+                                ? palaceFurniture.image(this, entity.id, p, 0)
+                                : dongcheng
+                                  ? dongchengFurniture.image(
                                       this,
-                                      entity.id ===
-                                        lifeRestaurantCompanionSeat.id
-                                        ? lifeRestaurantCompanionSeat.artId
-                                        : entity.id,
+                                      entity.id,
                                       p,
-                                      fixtureHeight,
-                                    ))
-                                  : station
-                                    ? stationFurniture.image(
+                                      0,
+                                    )
+                                  : hotel
+                                    ? ((cartoonHotel
+                                        ? hotelCartoonImage(this, entity.id, p)
+                                        : undefined) ??
+                                      hotelFurnitureImage(
                                         this,
                                         entity.id,
                                         p,
-                                        0,
-                                      )
-                                    : convenience
-                                      ? convenienceFurniture.image(
+                                        fixtureHeight,
+                                      ))
+                                    : restaurant
+                                      ? ((premiumRestaurant
+                                          ? restaurantPilotProp(
+                                              this,
+                                              entity.id,
+                                              p,
+                                              fixtureHeight,
+                                            )
+                                          : undefined) ??
+                                        diningFurniture.image(
                                           this,
-                                          entity.id,
+                                          entity.id ===
+                                            lifeRestaurantCompanionSeat.id
+                                            ? lifeRestaurantCompanionSeat.artId
+                                            : entity.id,
                                           p,
                                           fixtureHeight,
-                                        )
-                                      : airport
-                                        ? ((cartoonAirport
-                                            ? airportCartoonImage(
-                                                this,
-                                                entity.id,
-                                                p,
-                                              )
-                                            : undefined) ??
-                                          airportFurniture.image(
+                                        ))
+                                      : station
+                                        ? stationFurniture.image(
                                             this,
                                             entity.id,
                                             p,
                                             0,
-                                          ))
-                                        : londonCafe
-                                          ? ((cartoonCafe
-                                              ? londonCafeCartoonImage(
-                                                  this,
-                                                  entity.id,
-                                                  p,
-                                                )
-                                              : undefined) ??
-                                            londonCafeFurniture.image(
+                                          )
+                                        : convenience
+                                          ? convenienceFurniture.image(
                                               this,
                                               entity.id,
                                               p,
-                                              0,
-                                            ))
-                                          : londonTube
-                                            ? londonTubeFurniture.image(
+                                              fixtureHeight,
+                                            )
+                                          : airport
+                                            ? ((cartoonAirport
+                                                ? airportCartoonImage(
+                                                    this,
+                                                    entity.id,
+                                                    p,
+                                                  )
+                                                : undefined) ??
+                                              airportFurniture.image(
                                                 this,
                                                 entity.id,
                                                 p,
                                                 0,
-                                              )
-                                            : hutong
-                                              ? hutongFurniture.image(
+                                              ))
+                                            : londonCafe
+                                              ? ((cartoonCafe
+                                                  ? londonCafeCartoonImage(
+                                                      this,
+                                                      entity.id,
+                                                      p,
+                                                    )
+                                                  : undefined) ??
+                                                londonCafeFurniture.image(
                                                   this,
                                                   entity.id,
                                                   p,
                                                   0,
-                                                )
-                                              : beihai
-                                                ? beihaiFurniture.image(
+                                                ))
+                                              : londonTube
+                                                ? londonTubeFurniture.image(
                                                     this,
                                                     entity.id,
                                                     p,
                                                     0,
                                                   )
-                                                : courtyard
-                                                  ? courtyardFurniture.image(
+                                                : hutong
+                                                  ? hutongFurniture.image(
                                                       this,
                                                       entity.id,
                                                       p,
                                                       0,
                                                     )
-                                                  : undefined;
+                                                  : beihai
+                                                    ? beihaiFurniture.image(
+                                                        this,
+                                                        entity.id,
+                                                        p,
+                                                        0,
+                                                      )
+                                                    : courtyard
+                                                      ? courtyardFurniture.image(
+                                                          this,
+                                                          entity.id,
+                                                          p,
+                                                          0,
+                                                        )
+                                                      : undefined;
         const meetingActor =
           entity.id === marketAppointment.npc ? this.marketMeeting : undefined;
         const factoryNpc =
@@ -5130,6 +5222,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             },
           };
           hitTargets.push(hit);
+          if (
+            hooks.lifeSunBirthdayPreview &&
+            map.id === lifeSunBirthdayMarket.world &&
+            (entity.id === lifeSunBirthdayMarket.npc ||
+              entity.id === lifeSunBirthdayMarket.card)
+          ) {
+            this.sunBirthdayViews.set(entity.id, sprite);
+            const badge = `${hit.badge.x},${hit.badge.y}`;
+            if (entity.id === lifeSunBirthdayMarket.npc)
+              this.game.canvas.dataset.lifeSunBirthdaySunBadge = badge;
+            else this.game.canvas.dataset.lifeSunBirthdayCardBadge = badge;
+          }
           if (beihai && entity.id === lifeBadmintonCourt.npc) {
             this.badmintonPartner = sprite;
             this.game.canvas.dataset.lifeBadmintonPartnerBadge = `${hit.badge.x},${hit.badge.y}`;
@@ -6454,6 +6558,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                         this.beihaiWalker.pose.at,
                         beihaiWeekend.arrival,
                       ) < 1e-6) ||
+                    (this.world.id === lifeSunBirthdayMarket.world &&
+                      hooks.lifeSunBirthdayPreview &&
+                      this.target === lifeSunBirthdayMarket.card) ||
                     (this.world.id === lifeBadmintonCourt.world &&
                       this.target === lifeBadmintonCourt.npc) ||
                     (this.world.id === lifeBistro.world &&
@@ -6684,6 +6791,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     },
     getMarketUrgentPoint: () => scene?.getMarketUrgentPoint(),
     getMarketFoodScene: (id: string) => scene?.getMarketFoodScene(id),
+    getLifeSunBirthdayScene: (id: string) => scene?.getLifeSunBirthdayScene(id),
     getHomeMealScene: (id: string) => scene?.getHomeMealScene(id),
     refreshHomeDecor: () => scene?.refreshHomeDecor(),
     refreshHomeSofa: () => scene?.refreshHomeSofa(),
