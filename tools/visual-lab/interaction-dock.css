@@ -122,3 +122,8 @@
     margin-block: 0.15rem;
   }
 }
+
+/* Keep the mint default for dark UI; use a dark ring on the light lesson dock. */
+.context-dock :focus-visible {
+  outline-color: #245c50;
+}
