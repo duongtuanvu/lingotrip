@@ -1,3 +1,4 @@
+import { marketCartoonStone } from "./market-cartoon.ts";
 import {
   marketSeamOpacity,
   marketSeamRuns,
@@ -83,6 +84,7 @@ export function paintLayeredMarket(
   scene: Phaser.Scene,
   world: World,
   polish = false,
+  cartoon = false,
 ) {
   const base = scene.add.graphics().setDepth(-30);
   const pavement = scene.add.graphics().setDepth(-20);
@@ -240,7 +242,9 @@ export function paintLayeredMarket(
       pavement
         .fillStyle(
           surface
-            ? marketStone(x, y, surface)
+            ? cartoon
+              ? marketCartoonStone(marketStone(x, y, surface))
+              : marketStone(x, y, surface)
             : palette[(x * 13 + y * 9) % palette.length],
         )
         .fillPoints(quad, true);

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { fresh } from "../../packages/core/profile.ts";
 
-for (const lighting of ["standard", "lit"] as const) {
+for (const lighting of ["standard", "lit", "cartoon"] as const) {
   test(`the ${lighting} market can recover the lost bag and reload before one reward`, async ({
     page,
     isMobile,
@@ -16,12 +16,16 @@ for (const lighting of ["standard", "lit"] as const) {
     await page.goto(
       lighting === "lit"
         ? "/?layered=market&marketLayout=polish&marketLight=aisle"
-        : "/",
+        : lighting === "cartoon"
+          ? "/?visual-style=cartoon"
+          : "/",
     );
     const canvas = page
       .getByRole("region", { name: "Thế giới trò chơi" })
       .locator("canvas");
     await expect(canvas).toHaveAttribute("data-market-layout", "polish");
+    if (lighting === "cartoon")
+      await expect(canvas).toHaveAttribute("data-market-cartoon", "v1");
     if (lighting === "lit")
       await expect(canvas).toHaveAttribute("data-market-aisle-light", "baked");
     const close = async () =>
@@ -66,6 +70,8 @@ for (const lighting of ["standard", "lit"] as const) {
     await close();
     await page.reload();
     await expect(canvas).toHaveAttribute("data-market-layout", "polish");
+    if (lighting === "cartoon")
+      await expect(canvas).toHaveAttribute("data-market-cartoon", "v1");
     if (lighting === "lit")
       await expect(canvas).toHaveAttribute("data-market-aisle-light", "baked");
     await expect(await approach("Tiểu Hà")).toContainText(
