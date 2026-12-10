@@ -137,7 +137,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I06-B06: chuyến tàu mô phỏng và lối ra công cộng. [Bằng chứng](phases/i06/DONGZHIMEN_DEMO_DEPARTURES.md).
 - [ ] I07: quan hệ xã hội và ký ức hai chiều dựa vào hành động.
   - [x] I07-B01: suy ra người quen từ biên nhận bàn giao đúng ca. [Chi tiết](phases/i07/MARKET_ACQUAINTANCE_CORE.md).
-  - [ ] I07-B02: lời nhắn đúng NPC, xem sau vài ngày, không lặp khi đã đọc.
+  - [x] I07-B02: lời nhắn đúng NPC sau ngày làm, không lặp khi đã đọc. [Bằng chứng](phases/i07/MARKET_ACQUAINTANCE_NOTE.md).
+  - [ ] I07-B03: chọn giúp lấy một cuộn băng dính hoặc từ chối, có kết quả riêng không thưởng tiền.
 - [ ] I08: lời mời đi ăn/café/tụ tập, hẹn/đổi giờ/từ chối và gặp thật.
 - [ ] I09: thời tiết và môi trường động, phản ứng NPC và tối ưu hiệu năng.
 - [ ] I10: sự kiện bất ngờ có điều kiện, seed/cooldown, lựa chọn và hậu quả.

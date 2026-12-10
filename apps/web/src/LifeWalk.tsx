@@ -1481,6 +1481,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       )}
       {logisticsPanel && !destinationPanel && (
         <LifeLogisticsPanel
+          memoryPreview={previewClock}
           key={logisticsPanel.revision}
           at={logisticsPanel.at}
           scope={{ destination, world: zone, role: c.role }}

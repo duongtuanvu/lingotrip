@@ -1,3 +1,4 @@
+import { LifeMarketAcquaintance } from "./LifeMarketAcquaintance.tsx";
 import { useRef, useState } from "react";
 import { LifeLogisticsExceptionPanel } from "./LifeLogisticsExceptionPanel.tsx";
 import {
@@ -29,6 +30,7 @@ export function LifeLogisticsPanel({
   onProgress,
   onWage,
   onDestination,
+  memoryPreview = false,
 }: {
   at: LogisticsSpot;
   scope: LogisticsContext;
@@ -37,6 +39,7 @@ export function LifeLogisticsPanel({
   onProgress: () => void;
   onWage: () => void;
   onDestination?: () => void;
+  memoryPreview?: boolean;
 }) {
   const [shift, setShift] = useState(() => inspectLogistics(scope, storage));
   const [notice, setNotice] = useState("");
@@ -332,6 +335,9 @@ export function LifeLogisticsPanel({
       className="life-walk-clock life-hotel-note"
       aria-label="Thực hành logistics ở chợ"
     >
+      {memoryPreview && at === logisticsTargets.npc && (
+        <LifeMarketAcquaintance scope={scope} storage={storage} />
+      )}
       <strong>
         {at === logisticsTargets.station
           ? "Bàn đóng gói của chợ"
