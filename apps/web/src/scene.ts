@@ -204,6 +204,7 @@ import {
   positionStreetRainActor,
   streetRainActor,
 } from "./life-street-rain-actor.ts";
+import { createLifeRainCardRuntime } from "./life-rain-card-runtime.ts";
 import { rainPattern, weatherLayerAlpha } from "./life-weather-render.ts";
 import { attachMarketActorContact } from "./market-actor-contact.ts";
 import {
@@ -431,6 +432,7 @@ type Hooks = {
   experience: ExperienceId;
   isolatedWalk?: boolean;
   lifeAmbientPreview?: boolean;
+  lifeRainCardReady?: (ready: boolean) => void;
   lifeStationDeparture?: (view: LifeStationDeparture | undefined) => void;
   lifeRetailStaff?: boolean;
   lifeShopClosed?: () => void;
@@ -487,6 +489,13 @@ type SceneWithHooks = Phaser.Scene & {
   updateFactoryDuty: () => void;
   refreshPlaceHours: () => void;
   refreshStationDemo: () => void;
+  setRainCardVisible: (visible: boolean) => boolean;
+  getRainCardPresence: () =>
+    | {
+        actor: { id: string; world: string; at: Point; settled: boolean };
+        player: Point;
+      }
+    | undefined;
   marketMeetingPresence: () =>
     | { actor: Point; player: Point; settled: boolean }
     | undefined;
@@ -802,6 +811,74 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       speechAnchor?: Point;
       umbrella?: Phaser.GameObjects.Graphics;
     };
+
+    private rainCardRuntime?: ReturnType<typeof createLifeRainCardRuntime>;
+    private rainCardVisual?: ReturnType<typeof renderRuntimeEntity>;
+    private rainCardReady = false;
+
+    getRainCardPresence() {
+      const actor = this.rainActor;
+      if (
+        !actor?.sprite?.visible ||
+        !actor.sprite.active ||
+        this.world.id !== streetRainActor.world
+      )
+        return;
+      return {
+        actor: {
+          id: streetRainActor.id,
+          world: this.world.id,
+          at: { ...actor.motion.point },
+          settled:
+            weather?.condition === "rain" &&
+            distance(actor.motion.point, streetRainActor.waitingPoint) < 1e-6,
+        },
+        player: { ...this.point },
+      };
+    }
+
+    setRainCardVisible(visible: boolean) {
+      if (!visible) {
+        if (this.rainCardVisual?.hit)
+          this.badgeAnchors.delete(this.rainCardVisual.hit.id);
+        this.rainCardVisual?.destroy();
+        this.rainCardVisual = undefined;
+        this.rainCardRuntime?.hide();
+        delete this.game.canvas.dataset.lifeRainCardBadge;
+        return true;
+      }
+      if (!this.getRainCardPresence()?.actor.settled) return false;
+      if (this.rainCardVisual) return true;
+      this.rainCardRuntime ??= createLifeRainCardRuntime(this.world);
+      if (!this.rainCardRuntime?.show()) return false;
+      const row = this.rainCardRuntime.item();
+      if (!row) return false;
+      const next = renderRuntimeEntity(
+        this,
+        row,
+        this.project(row),
+        0.62,
+        this.frameSet,
+        hooks.get().settings.reducedMotion,
+      );
+      if (!next.hit) {
+        next.destroy();
+        this.rainCardRuntime.hide();
+        return false;
+      }
+      this.rainCardVisual = next;
+      this.badgeAnchors.set(row.id, next.hit.badge);
+      this.game.canvas.dataset.lifeRainCardBadge = `${next.hit.badge.x},${next.hit.badge.y}`;
+      return true;
+    }
+
+    private checkRainCardReadiness() {
+      const ready = this.getRainCardPresence()?.actor.settled === true;
+      if (this.rainCardReady === ready) return;
+      this.rainCardReady = ready;
+      if (!ready) this.setRainCardVisible(false);
+      hooks.lifeRainCardReady?.(ready);
+    }
 
     private markRainActor() {
       const actor = this.rainActor;
@@ -2284,13 +2361,17 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
 
     private entity(id: string) {
+      const lifeTarget = this.rainCardRuntime?.target();
       return (
         this.world.entities.find((e) => e.id === id) ??
-        this.dynamicTargets.find((e) => e.id === id)
+        this.dynamicTargets.find((e) => e.id === id) ??
+        (lifeTarget?.id === id ? lifeTarget : undefined)
       );
     }
 
     private inputTargets(staticHits: WorldHit[]) {
+      const lifeHit = this.rainCardVisual?.hit;
+      if (lifeHit) return staticHits.concat(this.dynamicHits, lifeHit);
       return this.dynamicHits.length
         ? staticHits.concat(this.dynamicHits)
         : staticHits;
@@ -4063,6 +4144,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         delete this.game.canvas.dataset.lifeOfficeWorkPose;
         this.factoryNpc = undefined;
         this.rainActor = undefined;
+        this.setRainCardVisible(false);
+        this.rainCardRuntime = undefined;
+        this.checkRainCardReadiness();
         delete this.game.canvas.dataset.lifeRainActorPosition;
         delete this.game.canvas.dataset.lifeRainActorBadge;
         delete this.game.canvas.dataset.lifeFactoryNpcPosition;
@@ -4560,8 +4644,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.labelText.setPosition(clampedX, labelY).setVisible(true);
     }
     nearest() {
+      const lifeTarget = this.rainCardRuntime?.target();
       return this.world.entities
-        .concat(this.dynamicTargets)
+        .concat(this.dynamicTargets, lifeTarget ? [lifeTarget] : [])
         .filter(actionable)
         .sort((a, b) => distance(a, this.point) - distance(b, this.point))[0];
     }
@@ -4790,6 +4875,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               : { ...next.spawn }),
         );
         this.scene.restart();
+      } else if (e.id === this.rainCardRuntime?.target()?.id) {
+        hooks.open(e);
       } else if (e.id.startsWith("dyn:")) {
         const result =
           this.marketEvent?.read(e) ??
@@ -4813,6 +4900,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const current = hooks.get();
       this.paintRain(delta, current.settings.reducedMotion);
       this.stepRainActor(delta, current.settings.reducedMotion);
+      if (this.rainActor) this.checkRainCardReadiness();
       this.stepFactoryNpc(delta, current.settings.reducedMotion);
       this.stepFactoryWork(delta, current.settings.reducedMotion);
       this.stepOfficeWork(delta, current.settings.reducedMotion);
@@ -5172,6 +5260,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       factoryLunch = next;
       scene?.updateFactoryDuty();
     },
+    setRainCardVisible: (visible: boolean) =>
+      scene?.setRainCardVisible(visible) ?? false,
+    getRainCardPresence: () => scene?.getRainCardPresence(),
     setLifeWeather: (next: LifeWeather | undefined) => {
       if (!ambientPreview || next?.episode === weather?.episode) return;
       weather = next;

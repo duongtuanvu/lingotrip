@@ -395,4 +395,8 @@ Sự kiện tùy chọn có điều kiện trời mưa và NPC đã đến nhà 
 
 ## I10-B02A: Nhật ký cục bộ của sự kiện
 
-Khóa ghi đọc lại vị trí và giờ, không áp hiệu ứng trùng, không ghi lên Travel, kiểm tra bản lưu trước khi khôi phục. [Chi tiết](phases/i10/LIFE_RAIN_ROUTE_CARD_SESSION.md). Kế tiếp là nối với thẻ thật trong cảnh.
+Khóa ghi đọc lại vị trí và giờ, không áp hiệu ứng trùng, không ghi lên Travel, kiểm tra bản lưu trước khi khôi phục. [Chi tiết](phases/i10/LIFE_RAIN_ROUTE_CARD_SESSION.md). Đã merge [#362](https://github.com/duongtuanvu/lingotrip/pull/362), `621e50b`. 6 Node đạt.
+
+## I10-B02B: Trả thẻ cho Lý Văn trong cảnh
+
+Thẻ hiện trên lối cạnh nhà chờ, có câu luyện đọc, chọn lại khi sai, tùy chọn từ chối, và bàn giao xác nhận tại NPC thật. [Hồ sơ và ảnh](phases/i10/DONGCHENG_ROUTE_CARD_PLAY.md). Chưa xong Phase I10; kế tiếp là tình huống công việc và giao thông.
