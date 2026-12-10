@@ -12,6 +12,10 @@ Giữ React/TypeScript, Phaser 2.5D nhiều lớp và một hệ tọa độ; h�
 
 D00–D04 tiếp tục theo Art Bible, D05 thiết kế game-first shell/HUD theo viewport và D06 thiết kế hội thoại nhập vai, thẻ học tại đồ vật và học sâu theo yêu cầu. Cả hai chỉ làm trong Lab độc lập, giữ engine học/gameplay và dữ liệu hiện có. Xem [phạm vi và nghiệm thu D05/D06](art/GAME_FIRST_UX.md). Gate 1 phải duyệt cả art lẫn UI/UX, Gate 2 pilot thật và Gate 3 rollout vẫn tách biệt.
 
+## Phase I/J — Thế giới sống và vòng đời hoàn chỉnh
+
+Sau phạm vi nghề H, Phase I phải đồng bộ đồng hồ, ca làm, NPC tự sinh hoạt/di chuyển/làm việc/trò chuyện, giờ địa điểm, quan hệ, lời mời, thời tiết và sự kiện theo ngữ cảnh. Phase J hoàn thiện mua thực phẩm, nấu ăn, sinh hoạt tại nhà, ăn uống/gặp gỡ, thể thao, điện thoại, gia đình, kinh tế định kỳ và cốt truyện theo mục tiêu. Người chơi tự chọn cách sống, không phải chuỗi quiz hoặc bắt buộc một nghề. Không thêm AI runtime, engine hay API trả phí; dùng chung đồng hồ/ví/event/save và map hiện có, thêm map khi thiếu. Xem [I01–I12](phases/i/LIVING_WORLD.md) và [J01–J11](phases/j/LIFE_JOURNEY.md). Nghiệm thu I12/J11 bằng vòng chơi tích hợp và ảnh/video browser thật, không coi số PR/test là chất lượng sản phẩm. Giữ phê duyệt đồ họa và production riêng.
+
 ## Điều phối
 
 [Roadmap](ROADMAP.md) định nghĩa phạm vi và nghiệm thu. [Progress](PROGRESS.md) ghi bằng chứng theo SHA. [Next action](NEXT_ACTION.md) là **nguồn duy nhất chọn batch tiếp theo**. [Gates](APPROVAL_GATES.md) và [blockers](BLOCKERS.md) phân biệt quyền triển khai, phát hành và trở ngại môi trường. [Decisions](DECISIONS.md) lưu các quyết định. Tài liệu dưới thư mục chuyên môn là tham chiếu; giữ lịch sử và không làm lại batch đã merge.
