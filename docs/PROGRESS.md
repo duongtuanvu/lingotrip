@@ -320,3 +320,7 @@ Bốn lượt NPC, một câu hỏi tự chọn của người chơi, phạm vi 
 ## I05-B02: Hội thoại xuất hiện trong sân bay
 
 Bong bóng theo đúng NPC, bảng ba dòng, hỏi thêm tự chọn và giọng đọc cục bộ nếu có. 2 Chromium desktop/375px mô phỏng qua; không bật mặc định. [Bằng chứng](phases/i05/AIRPORT_OVERHEARD_PREVIEW.md). Tiếp kiểm tra dừng/tiếp tục.
+
+## I05-B03: Tạm ẩn và tiếp tục đúng lượt nói
+
+Cử chỉ nhỏ nhận biết người nói, giữ yên nếu bật giảm chuyển động. Browser desktop/375px xác minh ẩn dài hơn một lượt và tiếp tục đúng câu. I05 đạt kỹ thuật trong bản thử sân bay. [Chi tiết](phases/i05/AIRPORT_OVERHEARD_PAUSE.md); tiếp I06.

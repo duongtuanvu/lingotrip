@@ -451,6 +451,7 @@ type SceneWithHooks = Phaser.Scene & {
   updateFactoryDuty: () => void;
   joinOverheard: () => void;
   dismissOverheard: () => void;
+  toggleOverheard: () => void;
   showPracticeScale: (step: number) => void;
   showOrderScale: (quantity: number) => void;
   showPackedApples: (visible: boolean) => void;
@@ -579,11 +580,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
   function showOverheard(view?: AirportConversationView) {
     const key = !view
       ? undefined
-      : "joined" in view
-        ? "joined"
-        : "turn" in view
-          ? view.turn?.zh
-          : "join";
+      : "paused" in view
+        ? "paused"
+        : "joined" in view
+          ? "joined"
+          : "turn" in view
+            ? view.turn?.zh
+            : "join";
     if (key === lastOverheardKey) return;
     lastOverheardKey = key;
     hooks.lifeOverheard?.(view);
@@ -597,6 +600,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private airportSpeech?: Phaser.GameObjects.Text;
     private airportTalkMs = 0;
     private airportTalkFrozen = false;
+    private airportManualPause = false;
+    private airportLean?: Phaser.GameObjects.Image;
     private airportActors = new Map<string, Phaser.GameObjects.Image>();
     private logisticsWork?: {
       sprite: Phaser.GameObjects.Image;
@@ -759,14 +764,29 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       showOverheard({ joined: true });
     }
 
+    toggleOverheard() {
+      if (airportConversation.stage !== "running") return;
+      this.airportManualPause = !this.airportManualPause;
+      this.airportTalkMs = 0;
+      this.airportTalkFrozen = true;
+      this.stepAirportTalk(0, hooks.get().settings.reducedMotion);
+    }
+
+    private clearAirportGesture() {
+      this.airportLean?.setAngle(0);
+      this.airportLean = undefined;
+      delete this.game.canvas.dataset.lifeOverheardGesture;
+    }
+
     dismissOverheard() {
       airportConversation = { stage: "closed" };
+      this.clearAirportGesture();
       this.airportSpeech?.setVisible(false);
       delete this.game.canvas.dataset.lifeOverheardSpeaker;
       showOverheard();
     }
 
-    private stepAirportTalk(delta: number) {
+    private stepAirportTalk(delta: number, reduced: boolean) {
       if (
         !ambientPreview ||
         !this.airportSpeech ||
@@ -781,7 +801,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const context = this.airportTalkContext();
       const advance = this.airportTalkFrozen ? 0 : this.airportTalkMs;
       this.airportTalkMs = 0;
-      this.airportTalkFrozen = frozen;
+      this.airportTalkFrozen = frozen || this.airportManualPause;
+      if (this.airportManualPause && !frozen) {
+        if (!airportOverheardView(airportConversation, context)) {
+          this.dismissOverheard();
+          return;
+        }
+        this.clearAirportGesture();
+        this.airportSpeech.setVisible(false);
+        delete this.game.canvas.dataset.lifeOverheardSpeaker;
+        showOverheard({ paused: true });
+        return;
+      }
       const wasJoined =
         airportConversation.stage === "finished" && airportConversation.joined;
       airportConversation = pulseAirportOverheard(
@@ -799,7 +830,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           .setPosition(actor.x, actor.y - actor.displayHeight - 18)
           .setVisible(true);
         this.game.canvas.dataset.lifeOverheardSpeaker = line.speaker;
+        if (!reduced) {
+          if (this.airportLean !== actor) this.clearAirportGesture();
+          this.airportLean = actor;
+          const partner = this.airportActors.get(
+            line.speaker === "liu" ? "zhang" : "liu",
+          );
+          const sign = partner && partner.x < actor.x ? -1 : 1;
+          actor.setAngle(sign * 1.4);
+          this.game.canvas.dataset.lifeOverheardGesture = line.speaker;
+        } else this.clearAirportGesture();
       } else {
+        this.clearAirportGesture();
         this.airportSpeech.setVisible(false);
         delete this.game.canvas.dataset.lifeOverheardSpeaker;
       }
@@ -2184,6 +2226,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.airportSpeech = undefined;
       this.airportTalkMs = 0;
       this.airportTalkFrozen = false;
+      this.airportManualPause = false;
+      this.airportLean = undefined;
+      delete this.game.canvas.dataset.lifeOverheardGesture;
       delete this.game.canvas.dataset.lifeOverheardSpeaker;
       showOverheard();
       this.logisticsWork = undefined;
@@ -4109,7 +4154,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.stepFactoryWork(delta, current.settings.reducedMotion);
       this.stepOfficeWork(delta, current.settings.reducedMotion);
       this.stepLogisticsWork(delta, current.settings.reducedMotion);
-      this.stepAirportTalk(delta);
+      this.stepAirportTalk(delta, current.settings.reducedMotion);
       if (this.playerKey !== current.avatar) {
         this.playerKey = current.avatar;
         this.applyPlayer();
@@ -4438,6 +4483,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
   return {
     joinOverheard: () => scene?.joinOverheard(),
     dismissOverheard: () => scene?.dismissOverheard(),
+    toggleOverheard: () => scene?.toggleOverheard(),
     setLifeWorkClock: (clock: LifeClock | undefined) => {
       if (!ambientPreview) return;
       factoryClock = clock;
