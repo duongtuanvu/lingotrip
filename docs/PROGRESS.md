@@ -312,3 +312,7 @@ Lý Mai tự thao tác với phiếu lịch họp; dừng khi mở H20 hoặc h�
 ## I04-B03: Tôn Mỹ đóng gói ở chợ
 
 Tôn Mỹ tự thao tác với gói giấy trong ca logistics. 4 Chromium desktop/375px mô phỏng đạt, gồm hành trình thật nhận công, kiểm tra hàng và bàn giao. I04 đạt kỹ thuật trong bản thử ba nghề. [Chi tiết](phases/i04/MARKET_PACKING_WORK.md). Tiếp I05.
+
+## I05-B01: Quy tắc hội thoại sân bay
+
+Bốn lượt NPC, một câu hỏi tự chọn của người chơi, phạm vi nghe, phiên hữu hạn và tạm dừng. 4 Node test qua; chưa hiển thị trên cảnh. [Chi tiết](phases/i05/AIRPORT_OVERHEARD_CORE.md).
