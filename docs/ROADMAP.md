@@ -59,4 +59,5 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] G07: mở ví Life Bắc Kinh theo thao tác, xem số dư và lịch sử. [Chi tiết](phases/g07/LIFE_WALLET_UI.md).
 - [x] G08: buổi thực hành có trả công tại lễ tân Bắc Kinh; nhận đúng một lần mỗi ca. [Chi tiết](phases/g08/FIRST_PAID_TRAINING.md).
 - [x] G09: chọn và trả tiền mua 1 chai nước bằng ví Life, nhận đồ vào túi. [Chi tiết](phases/g09/LIFE_SHOP_WATER.md).
-- [ ] G10: lưu trú tạm trong Life Bắc Kinh, trả theo đơn xác nhận và giữ phòng đến hết kỳ.
+- [x] G10: đặt một đêm ở khách sạn Bắc Kinh, xác nhận trả theo ngày và nghỉ tại giường. [Chi tiết](phases/g10/LIFE_LODGING.md).
+- [ ] G11: quan hệ cơ bản và ghi nhớ tương tác có ý nghĩa trong Life.

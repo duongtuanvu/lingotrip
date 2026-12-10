@@ -146,3 +146,4 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 - G07: có giao diện ví Life ở Bắc Kinh; chỉ tạo ví khi người chơi yêu cầu, không tự phát tiền.
 - G08: người chơi Life làm dịch vụ thực hành nhận phòng với Vương Lệ trong ca, rồi chủ động nhận 8 CNY mô phỏng. Câu trả lời sai hoặc tải lại không tự cấp tiền.
 - G09: ở cửa hàng tiện lợi Bắc Kinh, chọn một chai nước và thanh toán 3 CNY mô phỏng; trừ tiền và thêm nước cùng giao dịch Life.
+- G10: đặt một đêm giá 5 CNY mô phỏng, lượt ở hết hạn ngày hôm sau. Nghỉ tại giường đưa đồng hồ tới 08:00, không trừ phí lần hai.

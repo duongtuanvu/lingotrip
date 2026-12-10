@@ -31,6 +31,16 @@ import { LifeHotelTraining } from "./LifeHotelTraining.tsx";
 import { LifeSchedulePanel } from "./LifeSchedulePanel.tsx";
 import { LifeWalletPanel } from "./LifeWalletPanel.tsx";
 import {
+  LifeLodgingPanel,
+  type LifeLodgingPanelStatus,
+} from "./LifeLodgingPanel.tsx";
+import {
+  inspectLifeStay,
+  submitLifeStay,
+  type LifeStayMode,
+} from "./life-lodging-actions.ts";
+import type { LifeLodgingOffer } from "../../../packages/core/life-lodging.ts";
+import {
   LifeWaterCheckout,
   type LifeWaterCheckoutStatus,
 } from "./LifeWaterCheckout.tsx";
@@ -63,12 +73,29 @@ function LifeWalkClock({
   scope,
   ready,
   role,
+  refreshToken,
 }: {
   scope: LifeClockScope;
   ready: boolean;
+  refreshToken: number;
   role: LifeCharacter["role"];
 }) {
   const [record, setRecord] = useState(() => loadLifeClock(scope, storage));
+  const { destination, world } = scope;
+  useEffect(() => {
+    const sync = () =>
+      setRecord(loadLifeClock({ destination, world }, storage));
+    sync();
+    function changes(event: StorageEvent) {
+      if (
+        event.key === null ||
+        event.key === `lingotrip:life:clock:v1:${destination}`
+      )
+        sync();
+    }
+    window.addEventListener("storage", changes);
+    return () => window.removeEventListener("storage", changes);
+  }, [destination, world, refreshToken]);
   const [waiting, setWaiting] = useState(false);
   const [notice, setNotice] = useState("");
   const pending = useRef(false);
@@ -165,6 +192,14 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const trainingLock = useRef(false);
   const trainingDialog = useRef<HTMLDialogElement>(null);
   const waterDialog = useRef<HTMLDialogElement>(null);
+  const lodgingDialog = useRef<HTMLDialogElement>(null);
+  const lodgingPending = useRef(false);
+  const lodgingOffer = useRef<LifeLodgingOffer | undefined>(undefined);
+  const [clockRevision, setClockRevision] = useState(0);
+  const [lodgingMode, setLodgingMode] = useState<LifeStayMode>();
+  const [lodgingStatus, setLodgingStatus] = useState<LifeLodgingPanelStatus>({
+    state: "invalid",
+  });
   const waterDraft = useRef<LifeWaterQuote | undefined>(undefined);
   const payingWater = useRef(false);
   const [waterOpen, setWaterOpen] = useState(false);
@@ -178,7 +213,52 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     const shop = waterDialog.current;
     if (waterOpen && shop && !shop.open) shop.showModal();
     if (!waterOpen && shop?.open) shop.close();
-  }, [training, waterOpen]);
+    const lodging = lodgingDialog.current;
+    if (lodgingMode && lodging && !lodging.open) lodging.showModal();
+    if (!lodgingMode && lodging?.open) lodging.close();
+  }, [training, waterOpen, lodgingMode]);
+
+  function openLodging(mode: LifeStayMode, scope: LifeClockScope) {
+    const checked = inspectLifeStay(scope, mode, storage);
+    lodgingOffer.current = checked.offer;
+    setLodgingStatus(checked.status);
+    trainingLock.current = true;
+    setLodgingMode(mode);
+  }
+
+  function closeLodging() {
+    if (lodgingPending.current) return;
+    lodgingOffer.current = undefined;
+    trainingLock.current = false;
+    setLodgingMode(undefined);
+  }
+
+  async function confirmLodging() {
+    if (
+      !lodgingMode ||
+      lodgingPending.current ||
+      lodgingStatus.state !== "ready"
+    )
+      return;
+    lodgingPending.current = true;
+    setLodgingStatus({ state: "busy" });
+    try {
+      const result = await submitLifeStay(
+        { destination, world: zone },
+        lodgingMode,
+        lodgingOffer.current,
+        storage,
+        navigator.locks,
+      );
+      setLodgingStatus(result);
+      if (result.state === "active") setWalletRevision((value) => value + 1);
+      if (result.state === "completed") setClockRevision((value) => value + 1);
+    } catch {
+      setLodgingStatus({ state: "unavailable" });
+    } finally {
+      lodgingPending.current = false;
+    }
+  }
 
   function closeWater() {
     if (payingWater.current) return;
@@ -324,6 +404,20 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           open: (entity) => {
             if (!active) return;
             setHint(entity.label ?? entity.id);
+            if (destination === "china") {
+              const scope = { destination, world: current.world };
+              if (current.world === "hotel" && entity.id === "front-desk") {
+                openLodging("booking", scope);
+                return;
+              }
+              if (
+                current.world === "hotel-guest-room" &&
+                entity.id === "guest-room-bed"
+              ) {
+                openLodging("rest", scope);
+                return;
+              }
+            }
             if (destination === "china" && current.world === "convenience") {
               if (entity.id === "bottle-rack" || entity.id === "chiller") {
                 const scope = { destination, world: current.world };
@@ -431,6 +525,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         scope={{ destination, world: zone || start.world }}
         ready={ready}
         role={c.role}
+        refreshToken={clockRevision}
       />
       <section
         className="stage life-walk-stage"
@@ -503,6 +598,38 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               }
               status={waterStatus}
               onConfirm={() => void payForWater()}
+            />
+          </>
+        )}
+      </dialog>
+      <dialog
+        ref={lodgingDialog}
+        aria-labelledby="life-lodging-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          closeLodging();
+        }}
+      >
+        {lodgingMode && (
+          <>
+            <header className="dialog-top">
+              <h2 id="life-lodging-title">
+                {lodgingMode === "booking"
+                  ? "Đặt một đêm tại khách sạn"
+                  : "Nghỉ tại khách sạn"}
+              </h2>
+              <button
+                type="button"
+                disabled={lodgingStatus.state === "busy"}
+                onClick={closeLodging}
+              >
+                Đóng
+              </button>
+            </header>
+            <LifeLodgingPanel
+              mode={lodgingMode}
+              status={lodgingStatus}
+              onConfirm={() => void confirmLodging()}
             />
           </>
         )}
