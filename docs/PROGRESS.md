@@ -160,3 +160,5 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 - H02: gói có nhãn 盐 xuất hiện trên nhân vật sau khi dán đúng nhãn, giữ qua tải lại và gỡ sau bàn giao hoặc hết ca. [Chi tiết](phases/h02/CARRY_MARKET_PARCEL.md).
 - H03: ca đường trắng có nhãn 白糖 và bước cân 500 g ở Cân của chợ trước khi bàn giao; không đổi các đơn muối đã bắt đầu. [Chi tiết](phases/h03/SUGAR_WEIGHT_ORDER.md).
 - H04: ca logistics mới được nhận **6 CNY mô phỏng** qua Tôn Mỹ sau khi bàn giao; lưu chờ qua ngày, không trả hồi tố/trùng. [Chi tiết và kiểm thử](phases/h04/LOGISTICS_WAGES.md).
+
+- H05: hành trình nghề logistics mở nhiệm vụ đối chiếu tên hàng và khối lượng sau một ca đã trả công; cân và Tôn Mỹ là hai điểm tương tác thật, có giải thích đáp án sai và giữ tiến độ sau tải lại. [Chi tiết và kiểm thử](phases/h05/ORDER_CHECK_CAREER.md).

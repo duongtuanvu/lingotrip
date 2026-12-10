@@ -73,4 +73,5 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] H02: thể hiện gói đã dán nhãn khi người chơi mang, khôi phục khi tải lại và gỡ khi bàn giao hoặc hết ca. [Chi tiết](phases/h02/CARRY_MARKET_PARCEL.md).
 - [x] H03: ca logistics đường trắng có thêm bước cân 500 g trước bàn giao. [Chi tiết](phases/h03/SUGAR_WEIGHT_ORDER.md).
 - [x] H04: công mô phỏng sau bàn giao hợp lệ, không mất khoản đủ điều kiện khi tải lại, qua ngày hoặc đổi tab; không trả trùng. [Chi tiết](phases/h04/LOGISTICS_WAGES.md).
-- [ ] H05: Tôn Mỹ có lời nhắn nghề nghiệp và một bước tiến công việc có ý nghĩa sau khi người chơi hoàn thành ca đủ điều kiện.
+- [x] H05: từ một ca logistics đã trả công, nhận lời mời, tới cân để hiểu yêu cầu đối chiếu phiếu hàng và báo kết quả tại Tôn Mỹ. [Chi tiết](phases/h05/ORDER_CHECK_CAREER.md).
+- [ ] H06: phát triển nghề khách sạn: tình huống xác minh trả phòng tại quầy lễ tân, với hội thoại và lựa chọn xử lý; tách khỏi đặt phòng của người chơi.

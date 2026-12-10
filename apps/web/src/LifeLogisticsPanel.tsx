@@ -14,6 +14,12 @@ import {
   nextLogisticsWage,
 } from "./life-logistics-storage.ts";
 
+import {
+  advanceLogisticsCareer,
+  inspectLogisticsCareer,
+  orderCheck,
+} from "./life-logistics-career.ts";
+
 export function LifeLogisticsPanel({
   at,
   scope,
@@ -34,6 +40,9 @@ export function LifeLogisticsPanel({
   const [busy, setBusy] = useState(false);
   const [wageDay, setWageDay] = useState(() =>
     nextLogisticsWage(scope, storage),
+  );
+  const [career, setCareer] = useState(() =>
+    inspectLogisticsCareer(scope, storage),
   );
   const pending = useRef(false);
   const sugar = shift.state === "open" && shift.product === "sugar";
@@ -89,6 +98,7 @@ export function LifeLogisticsPanel({
       );
       setWageDay(nextLogisticsWage(scope, storage));
       onWage();
+      setCareer(inspectLogisticsCareer(scope, storage));
       setNotice(
         result === "paid"
           ? `Ví Life đã ghi nhận ${logisticsWageLabel} tiền công mô phỏng cho ca ngày ${wageDay}.`
@@ -100,6 +110,105 @@ export function LifeLogisticsPanel({
       pending.current = false;
       setBusy(false);
     }
+  }
+
+  async function advanceCareer(
+    action: "accept" | "confirm" | "finish",
+    choice?: string,
+  ) {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    try {
+      const result = await advanceLogisticsCareer(
+        scope,
+        at,
+        action,
+        choice,
+        storage,
+        navigator.locks,
+      );
+      setCareer(inspectLogisticsCareer(scope, storage));
+      setNotice(
+        result === "wrong"
+          ? "核对 nghĩa là đối chiếu. Bạn hãy chú ý hai thông tin Tôn Mỹ nhắc đến: tên hàng và khối lượng."
+          : result === "unavailable"
+            ? "Chưa lưu được bước này. Bạn có thể mở lại mục công việc và thử lại."
+            : "",
+      );
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+  function careerTask() {
+    if (at === logisticsTargets.npc) {
+      if (career === "invited")
+        return (
+          <>
+            <p>
+              Tôn Mỹ: Bạn đã hoàn thành ca đóng gói. Bạn có muốn học cách kiểm
+              tra phiếu hàng trước khi gửi không?
+            </p>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void advanceCareer("accept")}
+            >
+              Nhận nhiệm vụ kiểm tra phiếu hàng
+            </button>
+          </>
+        );
+      if (career === "accepted")
+        return (
+          <p>
+            Bạn hãy tới cân của chợ và đọc lời nhắn Tôn Mỹ để kiểm tra phiếu
+            hàng.
+          </p>
+        );
+      if (career === "verified")
+        return (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void advanceCareer("finish")}
+          >
+            Báo kết quả kiểm tra cho Tôn Mỹ
+          </button>
+        );
+      if (career === "appointed")
+        return (
+          <p>
+            Tôn Mỹ: Bạn đã biết đối chiếu tên hàng và khối lượng. Từ giờ, bạn có
+            thể phụ trách bước kiểm tra phiếu hàng.
+          </p>
+        );
+    }
+    if (at === logisticsTargets.scale && career === "accepted")
+      return (
+        <>
+          <p lang="zh-Hans">{orderCheck.line}</p>
+          <small lang="zh-Latn">{orderCheck.pinyin}</small>
+          <p>Tôn Mỹ đang yêu cầu bạn kiểm tra thông tin nào trên phiếu hàng?</p>
+          {orderCheck.options.map(({ id, text }) => (
+            <button
+              key={id}
+              type="button"
+              disabled={busy}
+              onClick={() => void advanceCareer("confirm", id)}
+            >
+              {text}
+            </button>
+          ))}
+        </>
+      );
+    if (at === logisticsTargets.scale && career === "verified")
+      return (
+        <p>
+          Bạn đã đối chiếu tên hàng và khối lượng. Bạn hãy báo kết quả cho Tôn
+          Mỹ.
+        </p>
+      );
   }
 
   function task() {
@@ -245,6 +354,7 @@ export function LifeLogisticsPanel({
           Nhận {logisticsWageLabel} tiền công ca ngày {wageDay}
         </button>
       )}
+      {careerTask()}
       {notice && <p role="status">{notice}</p>}
     </section>
   );
