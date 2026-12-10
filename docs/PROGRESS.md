@@ -7,8 +7,8 @@
 | B engineering | Testing | Chốt một RC c5f1510, 289 Node, 6 WebKit Linux, 3 migration D1 local, Worker integration, bản dựng và gói offline đã qua. Full Chromium client/Worker chưa có kết quả cuối. |
 | B production | UNVERIFIED / BLOCKING_RELEASE | [Checklist máy thật](phases/ux09/PHYSICAL_DEVICE_ACCEPTANCE.md), chưa nghiệm thu. |
 | C | SKIPPED | Chủ dự án yêu cầu bỏ vì MiniMax cần quyền/key. Không tích hợp, không gọi API và không có chi phí. |
-| D | IN_PROGRESS | D00 Art Bible; D01 có [bộ concept A/B/C](art/evidence/d01-lobby/matched-style-comparison.jpg) cùng bố cục. D02/D03/D04 đang làm; D05/D06 bổ sung PLANNED ([spec](art/GAME_FIRST_UX.md)), chưa phê duyệt; ảnh concept không thay bằng chứng gameplay. |
-| E1 | Planned | Bản thử kỹ thuật Phaser độc lập chưa phải Visual Design Lab hoàn chỉnh. Cần preview chơi được, UI game-first và tương tác nhập vai, ảnh/video thật và số đo trước Gate 1. |
+| D | IN_PROGRESS | D00 Art Bible; D01 có [bộ concept A/B/C](art/evidence/d01-lobby/matched-style-comparison.jpg) cùng bố cục. D02/D03/D04 đang làm; D05/D06 đang tích hợp và kiểm chứng ([spec](art/GAME_FIRST_UX.md)), chưa phê duyệt; ảnh concept không thay bằng chứng gameplay. |
+| E1 | In progress | Bản thử kỹ thuật Phaser độc lập chưa phải Visual Design Lab hoàn chỉnh. Cần preview chơi được, UI game-first và tương tác nhập vai, ảnh/video thật và số đo trước Gate 1. |
 | E2/E3 | Waiting for gates | Không thay asset mặc định, không triển khai pilot trước Gate 1. |
 | F–L | Future | Chỉ chuẩn bị thiết kế Life Simulation trước các gates đồ họa. |
 
@@ -53,3 +53,5 @@
 - D06 [học tại chỗ và NPC riêng](../tools/visual-lab/CONTEXT_DOCK.md): ghế sofa/quầy café/nhân viên điều phối; câu tiếng Trung, pinyin, tiếng Việt, phản hồi và audio phát theo yêu cầu có nguồn. 9 Chromium desktop/375/320 và 4 ca liên kết sơ đồ/nạp phòng, typecheck/build đạt; không ghi tiến độ thật.
 
 - D06 [diện mạo riêng cho NPC điều phối](../tools/visual-lab/authoring/attendant/README.md): hướng 45°/30°, hai chân giữ tiếp xúc sàn. Không thay vị trí hoặc sprite gõ phím. 3 ca Chromium NPC desktop/375/320, typecheck/build và ngân sách texture đạt.
+
+- E1 [công cụ bàn giao và đo sơ bộ](../tools/visual-lab/review/README.md): 4 kiểm thử gói ZIP, quay luồng thật, 30 lượt đo chuyển động; không gửi hoặc phê duyệt Gate 1 từ bản địa phương. Chromium client bù của RC kỹ thuật đã ra 213 đạt/3 bỏ qua như dự kiến/2 lỗi gốc; hai ca lỗi cửa sổ trình duyệt không tái hiện trong 6 lượt chạy lại, không sửa expected và không tính lượt gốc là đạt. Worker-backed 148 ca đang chạy riêng.
