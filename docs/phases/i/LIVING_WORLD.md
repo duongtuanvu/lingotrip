@@ -1,6 +1,6 @@
 # Phase I — Living World & NPC Simulation
 
-Trạng thái: IN_PROGRESS. [I01 đạt kỹ thuật trong bản thử](../i01/PREVIEW_ACCEPTANCE.md); chuyển I02, không phải nghiệm thu production. Checklist điều phối ở [ROADMAP](../../ROADMAP.md#phase-i-checklist-batch), điểm nối ở [NEXT_ACTION](../../NEXT_ACTION.md). Không ghi đã hoàn thành chỉ vì từng có demo Lab/RPG hoặc có nhiều nhiệm vụ H. Hoàn tất phạm vi H đã cam kết trước I01; công việc I/J độc lập có thể chuẩn bị thiết kế, không mở runtime sai thứ tự.
+Trạng thái: IN_PROGRESS. [I01 đạt kỹ thuật trong bản thử](../i01/PREVIEW_ACCEPTANCE.md); I02 đã hiển thị lịch của hai NPC trong bản thử; chuyển I03. Không phải nghiệm thu production. Checklist điều phối ở [ROADMAP](../../ROADMAP.md#phase-i-checklist-batch), điểm nối ở [NEXT_ACTION](../../NEXT_ACTION.md). Không ghi đã hoàn thành chỉ vì từng có demo Lab/RPG hoặc có nhiều nhiệm vụ H. Hoàn tất phạm vi H đã cam kết trước I01; công việc I/J độc lập có thể chuẩn bị thiết kế, không mở runtime sai thứ tự.
 
 ## Mục tiêu và nền tảng
 

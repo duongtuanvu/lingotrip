@@ -110,8 +110,9 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I01-B03: bản thử ánh sáng chiều tối/đêm, giữ nhãn và thao tác. [Chi tiết](phases/i01/LIFE_AMBIENT_LIGHT.md).
   - [x] I01-B04: dừng trước khi tan ca và xác nhận chờ qua mốc. [Chi tiết](phases/i01/SHIFT_BOUNDARY.md).
   - [x] I01-B05: nghiệm thu tranh chấp giữa hai tab và mở lại ngoại tuyến qua Service Worker.
-- [ ] I02: lịch sinh hoạt theo NPC/role và ngày thường/ngày nghỉ; bảo đảm NPC nhiệm vụ có cách gặp.
+- [x] I02: nghiệm thu lịch trong bản thử hai NPC theo vai trò/ngày làm-nghỉ, giữ lối gặp NPC nhiệm vụ. [Bằng chứng](phases/i02/NPC_SCHEDULE_PREVIEW.md).
   - [x] I02-B01: quy tắc lịch hai NPC thử nghiệm, không đổi nhiệm vụ hay vị trí. [Chi tiết](phases/i02/NPC_SCHEDULES.md).
+  - [x] I02-B02: lịch trong HUD và ca kế tiếp của Lý Mai/Lâm.
 - [ ] I03: NPC đi bộ, nhường đường, qua cửa và giữa map theo lịch, không nhân đôi.
 - [ ] I04: NPC thực hiện công việc thật theo nghề, player thao tác vật thể, nghỉ trưa/tan ca.
 - [ ] I05: hội thoại NPC–NPC nhiều lượt theo ngữ cảnh, player nghe/tham gia tùy chọn.
