@@ -221,8 +221,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] J05-B01B: nối tương tác ghế thật, món ăn, bảng thao tác gọn và xác minh liền mạch trên trình duyệt. [Hồ sơ](phases/j05/SOLO_DINING_BROWSER.md).
   - [ ] J05-B02: hẹn bạn nếu đồng ý; ngồi cùng, trò chuyện và ghi nhận kết quả thật.
     - [x] J05-B02A: lời mời sau cuộc gặp I08 thật; nhận, từ chối hoặc hủy ngay tại chợ. [Hồ sơ](phases/j05/DINNER_INVITATION.md).
-    - [ ] J05-B02B: đón bạn ở vị trí thật trong nhà hàng và nói chuyện cùng bàn.
-    - [ ] J05-B02C: ghi nhận bữa ăn cùng bạn dựa trên hành động và biên lai đã xác minh.
+    - [x] J05-B02B: đón bạn cạnh ghế đối diện bàn 1 đúng giờ và trò chuyện trong cảnh. [Hồ sơ](phases/j05/DINNER_COMPANION.md).
+    - [ ] J05-B02C: ngồi cùng bạn và ghi nhận bữa ăn dựa trên hành động và biên lai đã xác minh.
   - [ ] J05-B03/B04: café và địa điểm buổi tối có lựa chọn không cồn; dùng lại cơ chế đã kiểm chứng.
 - [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.
 - [ ] J07: điện thoại trong game, tin nhắn, lời mời, lịch và ghi chú học tập.

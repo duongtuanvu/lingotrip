@@ -116,6 +116,10 @@ import {
   writeLifeRestaurantDining,
   type LifeRestaurantDiningIntent,
 } from "./life-restaurant-dining-storage.ts";
+import {
+  readRestaurantInvitation,
+  restaurantInvitationKey,
+} from "./life-restaurant-invitation-storage.ts";
 import type { PilotSeatId } from "./restaurant-seat.ts";
 import {
   beihaiWeekend,
@@ -673,11 +677,25 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const host = useRef<HTMLDivElement>(null);
   const previewEpoch = useRef(0);
   const diningStage = useRef<HTMLElement>(null);
-  const diningPreview =
+  const companionPreview =
     destination === "china" &&
     new URLSearchParams(window.location.search).get(
-      "life-restaurant-dining",
+      "life-restaurant-companion",
     ) === "preview";
+  const diningPreview =
+    destination === "china" &&
+    (companionPreview ||
+      new URLSearchParams(window.location.search).get(
+        "life-restaurant-dining",
+      ) === "preview");
+  const [companionHere, setCompanionHere] = useState(false);
+  const [companionTalk, setCompanionTalk] = useState<
+    "closed" | "greet" | "dish"
+  >("closed");
+  const companionAction = useRef<
+    ((next: "closed" | "greet" | "dish") => void) | undefined
+  >(undefined);
+  const refreshCompanion = useRef<(() => void) | undefined>(undefined);
   const [dining, setDining] = useState<{
     seatId: PilotSeatId;
     visit?: LifeRestaurantVisit;
@@ -1239,7 +1257,39 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     let diningPending = false;
     let diningAnchor = "";
     let forceDiningRefresh = false;
+    function companionDue() {
+      return (
+        companionPreview &&
+        c.role === "logistics" &&
+        current.world === "restaurant" &&
+        readRestaurantInvitation(
+          {
+            mode: "life",
+            destination: "china",
+            role: c.role,
+            world: current.world,
+            preview: true,
+          },
+          storage,
+        ).state === "arrival"
+      );
+    }
+    refreshCompanion.current = () => {
+      if (!active) return;
+      const here = currentGame?.refreshLifeRestaurantCompanion() ?? false;
+      setCompanionHere(here);
+      if (!here) setCompanionTalk("closed");
+    };
+    companionAction.current = (next) => {
+      if (
+        active &&
+        (next === "closed" ||
+          (!walk.readOnly && currentGame?.canTalkToLifeRestaurantCompanion()))
+      )
+        setCompanionTalk(next);
+    };
     function seated(seat?: PilotSeatId) {
+      setCompanionTalk("closed");
       diningEpoch++;
       diningSeat = seat;
       diningVisit = undefined;
@@ -2730,6 +2780,14 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     syncQuarantine(current.world);
     function syncFromTab(event: StorageEvent) {
       if (
+        companionPreview &&
+        (event.key === null ||
+          event.key === restaurantInvitationKey ||
+          event.key === marketAppointmentKey ||
+          event.key === "lingotrip:life:clock:v1:china")
+      )
+        refreshCompanion.current?.();
+      if (
         diningSeat &&
         (event.key === null ||
           event.key === lifeRestaurantDiningStorageKey ||
@@ -2829,6 +2887,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           experience,
           isolatedWalk: true,
           lifeRestaurantDiningPreview: diningPreview && !walk.readOnly,
+          isLifeRestaurantCompanionDue:
+            companionPreview && !walk.readOnly ? companionDue : undefined,
           pilotSeat: diningPreview && !walk.readOnly ? seated : undefined,
           pilotMealAnchor:
             diningPreview && !walk.readOnly
@@ -2987,6 +3047,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             currentGame?.setMarketUrgentTag(undefined);
             waterDraft.current = undefined;
             current.world = world;
+            setCompanionHere(false);
+            setCompanionTalk("closed");
             ambientUpdate.current?.();
             syncParcel(world);
             syncQuarantine(world);
@@ -3453,6 +3515,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             if (active) {
               setReady(true);
               refreshMeal();
+              refreshCompanion.current?.();
               refreshUrgent();
               refreshBeihai();
             }
@@ -3536,6 +3599,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       plantAction.current = undefined;
       repairAction.current = undefined;
       diningAction.current = undefined;
+      companionAction.current = undefined;
+      refreshCompanion.current = undefined;
       beihaiAction.current = undefined;
       closeBeihaiPanel.current = undefined;
       rainCardAction.current = undefined;
@@ -3569,6 +3634,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     homeDecorPreview,
     homeRepairPreview,
     diningPreview,
+    companionPreview,
   ]);
 
   if (character.state !== "saved")
@@ -3687,6 +3753,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         onClockChanged={() => {
           ambientUpdate.current?.();
           refreshCareer();
+          refreshCompanion.current?.();
           syncParcel(zone);
           syncQuarantine(zone);
         }}
@@ -3716,7 +3783,58 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                     ? () => diningAction.current?.("restart")
                     : undefined
                 }
-              />
+              >
+                {companionHere &&
+                  dining.seatId === "restaurant-seat-1" &&
+                  (companionTalk === "closed" ? (
+                    <button
+                      type="button"
+                      onClick={() => companionAction.current?.("greet")}
+                    >
+                      Trò chuyện với Tôn Mỹ
+                    </button>
+                  ) : (
+                    <section aria-label="Trò chuyện cùng Tôn Mỹ">
+                      <p>
+                        <strong>Tôn Mỹ</strong>
+                      </p>
+                      {companionTalk === "greet" ? (
+                        <>
+                          <p lang="zh-Hans">你来啦！想吃点什么？</p>
+                          <p lang="zh-Latn">
+                            Nǐ lái la! Xiǎng chī diǎn shénme?
+                          </p>
+                          <p>Bạn đến rồi! Bạn muốn ăn món gì?</p>
+                          <button
+                            type="button"
+                            onClick={() => companionAction.current?.("dish")}
+                          >
+                            Hỏi món Tôn Mỹ thích
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <p lang="zh-Hans">
+                            我最喜欢吃饺子。这里的饺子很好吃。
+                          </p>
+                          <p lang="zh-Latn">
+                            Wǒ zuì xǐhuān chī jiǎozi. Zhèlǐ de jiǎozi hěn
+                            hǎochī.
+                          </p>
+                          <p>
+                            Tôi thích ăn sủi cảo nhất. Sủi cảo ở đây ngon lắm.
+                          </p>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => companionAction.current?.("closed")}
+                      >
+                        Quay lại bữa ăn
+                      </button>
+                    </section>
+                  ))}
+              </RestaurantMealDock>
             ) : (
               <div
                 className="pilot-meal-storage"

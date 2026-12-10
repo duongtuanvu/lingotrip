@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import {
   restaurantMealBill,
   restaurantMealMenu,
@@ -16,6 +16,7 @@ type Props = {
   balanceFen?: number;
   balanceLabel?: string;
   pending?: boolean;
+  children?: ReactNode;
   paymentError?: Exclude<RestaurantMealPaymentResult, "paid">;
   onAction: (action: RestaurantMealAction) => void;
   onPay: (bill: RestaurantMealBill) => void;
@@ -28,6 +29,7 @@ export function RestaurantMealDock({
   balanceFen,
   balanceLabel = "Ví",
   pending = false,
+  children,
   paymentError,
   onAction,
   onPay,
@@ -184,6 +186,7 @@ export function RestaurantMealDock({
           )}
         </>
       )}
+      {children}
       {onRestart && (
         <div className="pilot-meal-secondary">
           <button type="button" disabled={pending} onClick={onRestart}>

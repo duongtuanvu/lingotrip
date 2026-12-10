@@ -274,6 +274,10 @@ import {
   usesRestaurantPremiumPilot,
   restaurantServiceAt,
 } from "./restaurant-interior.ts";
+import {
+  lifeRestaurantCompanionSeat,
+  withLifeRestaurantCompanionSeat,
+} from "./life-restaurant-companion-layout.ts";
 import { marketFloorRaster, marketTextureNames } from "./world-art-registry.ts";
 import {
   marketFreshFurniture,
@@ -470,6 +474,7 @@ type Hooks = {
   lifeMarketFoodPreview?: boolean;
   lifeHomeMealPreview?: boolean;
   lifeRestaurantDiningPreview?: boolean;
+  isLifeRestaurantCompanionDue?: () => boolean;
   lifeHomeCleaningPreview?: boolean;
   getLifeHomeSofaRepaired?: () => boolean;
   lifeHomeWardrobePreview?: boolean;
@@ -576,6 +581,8 @@ type SceneWithHooks = Phaser.Scene & {
   pilotGreetingNear: () => boolean;
   pilotGesture: (gesture: GreetingGesture) => void;
   pilotStand: () => void;
+  refreshLifeRestaurantCompanion: () => boolean;
+  canTalkToLifeRestaurantCompanion: () => boolean;
   getLifeRestaurantSeat: () =>
     | {
         seatId: PilotSeatId;
@@ -2441,6 +2448,72 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (next) this.interact(next);
     }
 
+    private lifeDinnerCompanion?: {
+      actor: Phaser.GameObjects.Image;
+      shadow?: Phaser.GameObjects.Image;
+      name: Phaser.GameObjects.Text;
+    };
+    private clearLifeDinnerCompanion() {
+      for (const item of Object.values(this.lifeDinnerCompanion ?? {}))
+        item?.destroy();
+      this.lifeDinnerCompanion = undefined;
+      delete this.game.canvas.dataset.lifeDinnerCompanion;
+    }
+
+    refreshLifeRestaurantCompanion() {
+      const config = lifeRestaurantCompanionSeat;
+      const due =
+        hooks.isLifeRestaurantCompanionDue?.() === true &&
+        this.world?.id === "restaurant" &&
+        this.layered &&
+        this.world.entities.some(({ id }) => id === config.id);
+      if (!due) {
+        this.clearLifeDinnerCompanion();
+        return false;
+      }
+      if (this.lifeDinnerCompanion?.actor.active) return true;
+      const art = marketFloorRaster.sun;
+      if (!this.textures.exists(art.texture)) return false;
+      const at = this.project(config.approach);
+      const actor = this.add
+        .image(at.x, at.y, art.texture)
+        .setOrigin(art.origin[0], art.origin[1])
+        .setDepth(at.y + 0.1);
+      actor.setScale(art.height / actor.frame.realHeight);
+      const shadow = paintedShadow(
+        this,
+        at.x + 3,
+        at.y + 1,
+        34,
+        14,
+        -12,
+        "market",
+      );
+      const name = this.add
+        .text(at.x, at.y - art.height - 4, "Tôn Mỹ", {
+          fontFamily: "sans-serif",
+          fontSize: "13px",
+          color: "#143a3e",
+          backgroundColor: "#f0faf5",
+          padding: { x: 5, y: 3 },
+        })
+        .setOrigin(0.5, 1)
+        .setDepth(3090);
+      this.lifeDinnerCompanion = { actor, shadow, name };
+      this.game.canvas.dataset.lifeDinnerCompanion = "sun";
+      return true;
+    }
+
+    canTalkToLifeRestaurantCompanion() {
+      return (
+        !!this.lifeDinnerCompanion?.actor?.visible &&
+        this.lifeDinnerCompanion.actor.active &&
+        this.getLifeRestaurantSeat()?.seatId ===
+          lifeRestaurantCompanionSeat.playerSeatId &&
+        hooks.isLifeRestaurantCompanionDue?.() === true
+      );
+    }
+
     getLifeRestaurantSeat() {
       const sitting = this.sitting;
       if (
@@ -2874,6 +2947,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           else this.load.image(asset.texture, asset.url);
         }
       }
+      if (
+        hooks.isLifeRestaurantCompanionDue &&
+        !polish &&
+        !this.textures.exists(marketFloorRaster.sun.texture)
+      ) {
+        this.load.image(
+          marketFloorRaster.sun.texture,
+          marketFloorRaster.sun.url,
+        );
+      }
       if (polish && sideWalkPilot(search))
         for (const atlas of [
           ...Object.values(chibiSideAtlases),
@@ -3301,6 +3384,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           layered &&
           map.id === "restaurant"
         : usesRestaurantPremiumPilot(map.id, window.location.search);
+      this.clearLifeDinnerCompanion();
       delete this.game.canvas.dataset.lifeRestaurantSeatBadge;
       delete this.game.canvas.dataset.lifeRestaurantSeat2Badge;
       this.pilotZoom = defaultRestaurantZoom;
@@ -3416,7 +3500,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   : dongcheng
                     ? dongchengStreet(map, exposeLifeHome)
                     : restaurant
-                      ? restaurantInterior(map, this.pilotEnabled)
+                      ? this.restaurantLayout(map)
                       : hotel
                         ? hotelInterior(map)
                         : station
@@ -3916,7 +4000,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                               : undefined) ??
                             diningFurniture.image(
                               this,
-                              entity.id,
+                              entity.id === lifeRestaurantCompanionSeat.id
+                                ? lifeRestaurantCompanionSeat.artId
+                                : entity.id,
                               p,
                               fixtureHeight,
                             ))
@@ -5020,6 +5106,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.world.id === lifeHome.world &&
         this.layered;
       this.renderHomeMeal();
+      this.refreshLifeRestaurantCompanion();
       hooks.ready(this.marketLayout ? this.point : undefined);
     }
     private addScenery() {
@@ -5103,6 +5190,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           ? 25
           : 50
         : 0;
+    }
+    private restaurantLayout(world: World) {
+      const restaurant = restaurantInterior(world, this.pilotEnabled);
+      return hooks.isLifeRestaurantCompanionDue
+        ? (withLifeRestaurantCompanionSeat(restaurant) ?? restaurant)
+        : restaurant;
     }
     private fit() {
       const width = this.scale.width;
@@ -5998,6 +6091,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     pilotGesture: (gesture: GreetingGesture) => scene?.pilotGesture(gesture),
     pilotStand: () => scene?.pilotStand(),
     getLifeRestaurantSeat: () => scene?.getLifeRestaurantSeat(),
+    refreshLifeRestaurantCompanion: () =>
+      scene?.refreshLifeRestaurantCompanion() ?? false,
+    canTalkToLifeRestaurantCompanion: () =>
+      scene?.canTalkToLifeRestaurantCompanion() ?? false,
     pilotEat: () => scene?.pilotEat(),
     pilotPlate: (dish?: RestaurantDishId | "empty" | "noodles-empty") =>
       scene?.pilotPlate(dish),
