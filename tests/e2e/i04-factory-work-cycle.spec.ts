@@ -131,12 +131,13 @@ test("Lâm inspects a label independently in a shift without altering H15", asyn
   await expect
     .poll(
       () =>
-        page.evaluate(() =>
-          (
-            window as Window & {
-              __lingoFactoryPoses: string[];
-            }
-          ).__lingoFactoryPoses.join(","),
+        page.evaluate(
+          () =>
+            (
+              window as typeof window & {
+                __lingoFactoryPoses?: string[];
+              }
+            ).__lingoFactoryPoses?.join(",") ?? "observer-not-installed",
         ),
       { timeout: 15_000, message: "Lâm reads and returns the label in order" },
     )

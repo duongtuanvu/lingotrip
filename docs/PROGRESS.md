@@ -436,3 +436,7 @@ Một lượt chơi thật từ văn phòng thứ Sáu qua căn hộ, ngủ, t�
 ## I12-B03: Hồi quy đồng hồ, NPC và đo hiệu năng Bắc Hải
 
 22 bài Chromium theo phạm vi desktop/375 px đạt sau khi sửa cách ghi chuỗi động tác Lâm trong test; không thay đổi app. Phép đo Bắc Hải có 6 lượt trên ba viewport; mô phỏng 320 px dọc vẫn có khung dài hơn desktop dưới tải chung. [Bài kiểm thử](phases/i12/REGRESSION_EVIDENCE.md) và [số liệu](phases/i12/PERFORMANCE.md). Chưa nghiệm thu hiệu năng thiết bị thật và chưa đóng I12.
+
+## I12-B04: Khép vòng nghiệm thu kỹ thuật Phase I
+
+Cùng một hồ sơ nghề nhà máy bắt đầu ca bằng đồng hồ thật trong game, nghe hai NPC ở sân bay, đi qua taxi và cửa xưởng, thực hành 4 nhãn với một lựa chọn sai rồi sửa đúng, tải lại và quan sát Lâm rời xưởng lúc 13:00. 2/2 Chromium desktop/375 px đạt. Kết hợp với hành trình qua đêm và ngày nghỉ B02 cùng hồi quy/hiệu năng B03, Phase I đạt kỹ thuật trong bản thử Bắc Kinh. Chưa nghiệm thu sản xuất hay hiệu năng thiết bị thật. [Hồ sơ](phases/i12/FACTORY_CORRIDOR.md).

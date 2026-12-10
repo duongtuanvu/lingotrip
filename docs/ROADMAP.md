@@ -161,11 +161,11 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] I11: hoạt động cuối tuần với Marta, đã đạt kỹ thuật trong bản thử Bắc Hải.
   - [x] I11-B01: luật dạo hồ với Marta, giờ mở và vị trí hợp lệ. [Hồ sơ](phases/i11/BEIHAI_WEEKEND_WALK_RULES.md).
   - [x] I11-B02: lời mời, đường đi và điểm hẹn thật trong cảnh, lưu/khôi phục, browser. [Hồ sơ và ảnh](phases/i11/BEIHAI_WEEKEND_PLAY.md).
-- [ ] I12: nghiệm thu thế giới sống tích hợp qua ngày làm/ngày nghỉ, save/reload và browser thật.
+- [x] I12: nghiệm thu kỹ thuật thế giới sống qua ngày làm/ngày nghỉ, save/reload và browser; phát hành vẫn riêng.
   - [x] I12-B01: hai luồng chuyển ngày ở văn phòng và ga Đông Trực Môn. [Bằng chứng](phases/i12/FRIDAY_SATURDAY.md).
   - [x] I12-B02: cùng hồ sơ đi làm, ngủ ở nhà, tải lại rồi tới Bắc Hải; kiểm tra WebKit và offline theo phạm vi. [Bằng chứng](phases/i12/OFFICE_HOME_BEIHAI.md).
   - [x] I12-B03: hồi quy tương tác NPC, pause/clock, đo frame-time/tài nguyên. [Bằng chứng](phases/i12/REGRESSION_EVIDENCE.md).
-  - [ ] I12-B04: kết hợp mốc bắt đầu ca, luồng NPC và lựa chọn nghề trên cùng hồ sơ; nghiệm thu kỹ thuật theo đặc tả.
+  - [x] I12-B04: bắt đầu ca, hội thoại hai NPC, lựa chọn nghề và Lâm qua cửa trong cùng hồ sơ. [Bằng chứng](phases/i12/FACTORY_CORRIDOR.md).
 
 ### Phase J: checklist batch
 
