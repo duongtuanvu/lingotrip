@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "packId": "phone-study-d04-v1",
+  "budgetBytes": 40000,
+  "totalTextureBytes": 35008,
+  "totalTexturePixels": 1488384,
+  "assets": [
+    {
+      "id": "study-phone-actor",
+      "type": "spritesheet",
+      "key": "phone-study-d04-v1:study-phone-actor",
+      "path": "textures/study-phone-actor.webp",
+      "bytes": 27760,
+      "sha256": "43e4b27ae3e3628622591d72f3c4cd1f3959815a62c5dfeb023c6353b9681207",
+      "width": 816,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 6,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip local original Blender art",
+        "license": "Original project asset, internal preview scope",
+        "source": "D04 standalone resident phone study",
+        "version": "phone-study-01"
+      },
+      "animations": [
+        {
+          "key": "phone-study-d04-v1:study-phone-actor:study",
+          "frames": [
+            {
+              "key": "phone-study-d04-v1:study-phone-actor",
+              "frame": 0
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-actor",
+              "frame": 1
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-actor",
+              "frame": 2
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-actor",
+              "frame": 3
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-actor",
+              "frame": 4
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-actor",
+              "frame": 5
+            }
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "study-phone-prop",
+      "type": "spritesheet",
+      "key": "phone-study-d04-v1:study-phone-prop",
+      "path": "textures/study-phone-prop.webp",
+      "bytes": 4326,
+      "sha256": "443fd96f3b3f7e73b323391db0d7fdac74c4f3329887859400b7093fc73df0f4",
+      "width": 816,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 6,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip local original Blender art",
+        "license": "Original project asset, internal preview scope",
+        "source": "D04 standalone resident phone study",
+        "version": "phone-study-01"
+      },
+      "animations": [
+        {
+          "key": "phone-study-d04-v1:study-phone-prop:study",
+          "frames": [
+            {
+              "key": "phone-study-d04-v1:study-phone-prop",
+              "frame": 0
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-prop",
+              "frame": 1
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-prop",
+              "frame": 2
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-prop",
+              "frame": 3
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-prop",
+              "frame": 4
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-prop",
+              "frame": 5
+            }
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "study-phone-grip",
+      "type": "spritesheet",
+      "key": "phone-study-d04-v1:study-phone-grip",
+      "path": "textures/study-phone-grip.webp",
+      "bytes": 2922,
+      "sha256": "53cebcbc0afe9219e27a49bdc92a990a4fae40d252e42ad210437c720ac15c29",
+      "width": 816,
+      "height": 608,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 6,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip local original Blender art",
+        "license": "Original project asset, internal preview scope",
+        "source": "D04 standalone resident phone study",
+        "version": "phone-study-01"
+      },
+      "animations": [
+        {
+          "key": "phone-study-d04-v1:study-phone-grip:study",
+          "frames": [
+            {
+              "key": "phone-study-d04-v1:study-phone-grip",
+              "frame": 0
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-grip",
+              "frame": 1
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-grip",
+              "frame": 2
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-grip",
+              "frame": 3
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-grip",
+              "frame": 4
+            },
+            {
+              "key": "phone-study-d04-v1:study-phone-grip",
+              "frame": 5
+            }
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        }
+      ]
+    }
+  ]
+}

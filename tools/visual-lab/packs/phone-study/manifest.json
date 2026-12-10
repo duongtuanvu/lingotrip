@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "packId": "phone-study-d04-v1",
+  "budgetBytes": 40000,
+  "assets": [
+    {
+      "id": "study-phone-actor",
+      "texture": "textures/study-phone-actor.webp",
+      "bytes": 27760,
+      "sha256": "43e4b27ae3e3628622591d72f3c4cd1f3959815a62c5dfeb023c6353b9681207",
+      "frame": {
+        "width": 272,
+        "height": 304
+      },
+      "anchor": {
+        "x": 136,
+        "y": 247.2053
+      },
+      "interactionFootprint": null,
+      "collisionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip local original Blender art",
+        "license": "Original project asset, internal preview scope",
+        "source": "D04 standalone resident phone study",
+        "version": "phone-study-01"
+      },
+      "animations": [
+        {
+          "key": "study",
+          "frames": [0, 1, 2, 3, 4, 5],
+          "frameRate": 8,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "study-phone-prop",
+      "texture": "textures/study-phone-prop.webp",
+      "bytes": 4326,
+      "sha256": "443fd96f3b3f7e73b323391db0d7fdac74c4f3329887859400b7093fc73df0f4",
+      "frame": {
+        "width": 272,
+        "height": 304
+      },
+      "anchor": {
+        "x": 136,
+        "y": 247.2053
+      },
+      "interactionFootprint": null,
+      "collisionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip local original Blender art",
+        "license": "Original project asset, internal preview scope",
+        "source": "D04 standalone resident phone study",
+        "version": "phone-study-01"
+      },
+      "animations": [
+        {
+          "key": "study",
+          "frames": [0, 1, 2, 3, 4, 5],
+          "frameRate": 8,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "study-phone-grip",
+      "texture": "textures/study-phone-grip.webp",
+      "bytes": 2922,
+      "sha256": "53cebcbc0afe9219e27a49bdc92a990a4fae40d252e42ad210437c720ac15c29",
+      "frame": {
+        "width": 272,
+        "height": 304
+      },
+      "anchor": {
+        "x": 136,
+        "y": 247.2053
+      },
+      "interactionFootprint": null,
+      "collisionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip local original Blender art",
+        "license": "Original project asset, internal preview scope",
+        "source": "D04 standalone resident phone study",
+        "version": "phone-study-01"
+      },
+      "animations": [
+        {
+          "key": "study",
+          "frames": [0, 1, 2, 3, 4, 5],
+          "frameRate": 8,
+          "repeat": 0
+        }
+      ]
+    }
+  ]
+}

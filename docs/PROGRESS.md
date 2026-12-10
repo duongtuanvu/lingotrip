@@ -77,3 +77,5 @@
 - D02 [đồng phục phục vụ quán và tóc búi thấp](../tools/visual-lab/authoring/studio-hospitality/README.md): góc Studio tĩnh, giữ các lựa chọn đã có; 14 Chromium scoped trước ghép, thêm 2 scoped trên bản ghép desktop/375. Không giả định bộ này đã có chuyển động trong game.
 
 - D03 [công viên thử riêng](../tools/visual-lab/PARK_EVIDENCE.md): 1 ca Node hình học, 3 Chromium desktop/375/320 và kiểm tra gói ảnh, build/typecheck. Đã sửa ghế bị tán cây che điểm bấm; kiểm tra lại cả khuất phía sau và hiện phía trước cây. Không thay game chính.
+
+- D04 [động tác xem điện thoại](../tools/visual-lab/authoring/phone/RUNTIME-HANDOFF.md): 4 Chromium desktop/375 trên bản ghép công viên, build/typecheck và Node scoped; 12 ca desk/parcel/NPC ở staging. Ba lớp ảnh, cơ chế giảm chuyển động tĩnh; không có dữ liệu, API hay tính năng liên lạc.
