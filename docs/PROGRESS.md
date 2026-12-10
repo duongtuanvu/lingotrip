@@ -224,3 +224,7 @@ H18 dùng cùng chị Lan và biển thông báo của H13. Người học phân
 ## Xử lý trùng lịch phòng họp
 
 H20 mở sau H14, cho phép đổi phòng hoặc đổi giờ với hai kết quả riêng. Phải báo đúng lựa chọn bằng tiếng Trung mới ghi hoàn thành. [Phạm vi và kiểm thử](phases/h20/OFFICE_CONFLICT.md).
+
+## Tạm giữ thùng có nhãn sai
+
+H19 mở sau H15 trong cùng ca: chọn đúng thùng từ bàn, mang đến pallet và báo quản ca. Lưu được một thùng khi đang mang hoặc đã đặt, không nhân đôi. [Bằng chứng](phases/h19/FACTORY_QUARANTINE.md).

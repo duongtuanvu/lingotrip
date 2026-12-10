@@ -7,6 +7,8 @@ import {
   factoryQualityDay,
   factoryQualityTargets,
 } from "../../../packages/core/life-factory-quality.ts";
+import { decodeFactoryQuarantine } from "../../../packages/core/life-factory-quarantine.ts";
+import { factoryQuarantineKey } from "./life-factory-quarantine-storage.ts";
 import type { CareerJournalView } from "./life-career-journal.ts";
 import { readFactoryQualitySnapshot } from "./life-factory-quality-storage.ts";
 
@@ -59,13 +61,44 @@ export function readFactoryCareerJournal(
         day: attempt.day,
       };
     }
-    if (completion)
+    if (completion) {
+      const raw = source.getItem(factoryQuarantineKey);
+      const held =
+        raw === null ? null : decodeFactoryQuarantine(JSON.parse(raw));
+      const holdTitle = "Xử lý thùng giấy có nhãn sai";
+      if (held === undefined || (held && held.day > completion.day))
+        return { title: holdTitle, state: "unavailable" };
+      if (held?.day === completion.day) {
+        if (held.stage === "reported")
+          return {
+            title: holdTitle,
+            state: "completed",
+            detail: `Bạn đã tạm giữ thùng số ${held.box} và báo quản ca Lâm.`,
+            day: held.day,
+          };
+        const steps = {
+          received: "Đến bàn kiểm tra và chọn thùng có nhãn sai.",
+          carrying: "Đặt thùng vào khu vực chờ xử lý.",
+          parked: "Gặp quản ca Lâm và báo cách xử lý.",
+        };
+        return {
+          title: holdTitle,
+          state: "in-progress",
+          detail:
+            held.stage === "received"
+              ? "Bạn đã nhận yêu cầu tạm giữ thùng có nhãn sai."
+              : `Bạn đã chọn thùng số ${held.box} có nhãn sai.`,
+          next: held.day === day && active ? steps[held.stage] : nextShift,
+          day: held.day,
+        };
+      }
       return {
         title,
         state: "completed",
         detail: "Bạn đã báo cáo đúng kết quả kiểm tra nhãn thùng giấy.",
         day: completion.day,
       };
+    }
     return {
       title,
       state: active ? "available" : "not-started",

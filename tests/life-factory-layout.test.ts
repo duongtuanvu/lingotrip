@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   factoryCartonLabels,
+  factoryCartonPlacements,
   factoryFurniture,
   factoryLayout,
 } from "../apps/web/src/life-factory-layout.ts";
@@ -132,4 +133,31 @@ test("the factory door joins the Life-only southern pavement and is absent from 
       lifeFactory.doorstep,
     ) < 0.12,
   );
+});
+
+test("quarantine pallet has a reachable separate approach without blocking the exit", () => {
+  const a = layout.navigation!.approaches;
+  checkRoute(a[lifeFactory.bench], a[lifeFactory.quarantine]);
+  checkRoute(a[lifeFactory.quarantine], a[lifeFactory.supervisor]);
+  checkRoute(a[lifeFactory.quarantine], a[lifeFactory.exit]);
+});
+
+test("one actual selected carton leaves the bench and grounds on the pallet on reload", () => {
+  for (const stage of ["received", "carrying", "parked", "reported"] as const) {
+    const objects = factoryCartonPlacements(layout, { box: 2, stage });
+    assert.deepEqual(
+      objects.filter((x) => x.location !== "bench").map((x) => x.box),
+      stage === "received" ? [] : [2],
+    );
+    const selected = objects[1];
+    if (stage === "parked" || stage === "reported") {
+      assert.equal(selected.location, "pallet");
+      if (selected.location === "pallet")
+        assert.deepEqual(selected.foot, lifeFactory.pallet);
+    }
+    assert.equal(
+      factoryCartonLabels(layout, 2, { box: 2, stage }).length,
+      stage === "carrying" ? 3 : 4,
+    );
+  }
 });
