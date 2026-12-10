@@ -170,6 +170,8 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 - Kiểm tra ghép H06/H07/H08: build/type/schema và 61 Node test trong nhóm Life/Phase H đạt. Kiểm thử trình duyệt theo từng nhánh được ghi ở hồ sơ mỗi batch.
 - H09: thêm nghề nhân viên nhà hàng Bắc Kinh. Nhận phiếu từ Cao Giai, đối chiếu món/số bát/ghi chú gia vị, tải lại và bàn giao cho bếp; không thanh toán hoặc thay đổi Travel. [Bằng chứng](phases/h09/RESTAURANT_WORK.md).
 
+- H10: khách đổi món sau khi nhân viên đã ghi phiếu; so sánh hai yêu cầu, giải thích lựa chọn sai, giữ bản sửa sau tải lại và bàn giao một lần. [Bằng chứng](phases/h10/RESTAURANT_AMENDMENT.md).
+
 ## Độ nét Canvas và chữ trên toàn bộ map
 
-Một renderer áp dụng cho 16 khu vực Travel và 1 căn hộ Life. Canvas và chữ Phaser vẽ ở 3× khi màn hình và ngân sách pixel cho phép; tự lùi 2×/1×, không đổi tọa độ chạm hoặc save. Chromium 19/19 (đủ map và resize) cộng 2/2 hồi quy London; WebKit Linux 7/7 ca độ nét và một ca chuyển khu London. Lỗi nội bộ khi giả lập offline bằng WebKit tái hiện cả trên H09 gốc. Xem [ma trận kiểm thử](phases/visual-clarity/ALL_MAP_DENSITY.md). Phase H tiếp tục từ H10.
+Một renderer áp dụng cho 16 khu vực Travel và 1 căn hộ Life. Canvas và chữ Phaser vẽ ở 3× khi màn hình và ngân sách pixel cho phép; tự lùi 2×/1×, không đổi tọa độ chạm hoặc save. Chromium 19/19 (đủ map và resize) cộng 2/2 hồi quy London; WebKit Linux 7/7 ca độ nét và một ca chuyển khu London. Lỗi nội bộ khi giả lập offline bằng WebKit tái hiện cả trên H09 gốc. Xem [ma trận kiểm thử](phases/visual-clarity/ALL_MAP_DENSITY.md). Canvas không chặn các batch Phase H.

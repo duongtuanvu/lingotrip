@@ -190,6 +190,7 @@ test("retail, Life Wallet and Travel remain intact; bad restaurant records fail 
     state: "open",
     day: 2,
     stage: undefined,
+    canAmend: true,
   });
   storage.set(restaurantWorkKey, "bad");
   assert.equal(

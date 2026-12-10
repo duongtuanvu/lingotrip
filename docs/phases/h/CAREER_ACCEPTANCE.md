@@ -19,7 +19,7 @@ Phase H đặt việc học tiếng Trung vào công việc thực tế. Việc 
 | Khách sạn | Làm thủ tục cho khách dưới vai trò lễ tân | Không nhầm khách ra ngoài với khách trả phòng; xác nhận và hướng dẫn trả thẻ, không làm thay đổi phòng người chơi |
 | Bán lẻ | Chuẩn bị và giao hàng theo yêu cầu tại cửa hàng | Phân biệt mặt hàng và số lượng, kiểm tra ở quầy; việc của nhân viên không trừ tiền mua hàng của người chơi |
 
-Các nghề nhà hàng, văn phòng, nhà máy và tuyến học tập vẫn là phạm vi phát triển, không được ghi hoàn tất vì các nghề trên đã hoạt động. Mở rộng ở nơi có bản đồ và vật thể phù hợp; không thêm lựa chọn nghề chỉ có tên rồi tính là tính năng.
+Tuyến nhà hàng có ca ghi món H09 và đổi món H10; chưa đại diện cho toàn bộ tiến triển nghề. Văn phòng, nhà máy và tuyến học tập vẫn là phạm vi phát triển, không được ghi hoàn tất vì các nghề trên đã hoạt động. Mở rộng ở nơi có bản đồ và vật thể phù hợp; không thêm lựa chọn nghề chỉ có tên rồi tính là tính năng.
 
 ## Quy tắc ghép batch
 

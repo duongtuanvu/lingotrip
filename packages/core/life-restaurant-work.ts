@@ -28,10 +28,18 @@ export type RestaurantOrder = RestaurantServing &
 export type RestaurantWorkShift = Readonly<{
   version: 1;
   day: number;
-  stage: "received" | "counted" | "confirmed" | "handed-over";
+  stage:
+    | "received"
+    | "counted"
+    | "confirmed"
+    | "handed-over"
+    | "amendment-received"
+    | "amendment-counted"
+    | "amendment-confirmed"
+    | "amendment-handed-over";
 }>;
 export type RestaurantWorkAction =
-  | { type: "receive"; at: RestaurantWorkSpot }
+  | { type: "receive" | "receive-amendment"; at: RestaurantWorkSpot }
   | { type: "count"; at: RestaurantWorkSpot; serving: RestaurantServing }
   | {
       type: "confirm";
@@ -70,7 +78,11 @@ export function decodeRestaurantWorkShift(
     (r.stage !== "received" &&
       r.stage !== "counted" &&
       r.stage !== "confirmed" &&
-      r.stage !== "handed-over")
+      r.stage !== "handed-over" &&
+      r.stage !== "amendment-received" &&
+      r.stage !== "amendment-counted" &&
+      r.stage !== "amendment-confirmed" &&
+      r.stage !== "amendment-handed-over")
   )
     return;
   return { version: 1, day: r.day, stage: r.stage };
@@ -80,6 +92,19 @@ export const restaurantOrderFor = (day: number): RestaurantOrder =>
   day % 2 === 1
     ? { dish: "tomato-egg", bowls: 2, preference: "no-scallion" }
     : { dish: "beef", bowls: 1, preference: "less-chili" };
+
+// Keep the v1 ticket pair stable so reloading an open shift cannot change its orders.
+export const restaurantAmendmentOrders = {
+  original: { dish: "tomato-egg", bowls: 1, preference: "less-chili" },
+  revised: { dish: "beef", bowls: 2, preference: "no-scallion" },
+} as const satisfies Record<"original" | "revised", RestaurantOrder>;
+
+export function canReceiveRestaurantAmendment(
+  record: RestaurantWorkShift | null,
+  day: number,
+) {
+  return record?.stage === "handed-over" && record.day < day;
+}
 
 export function advanceRestaurantWork(
   context: RestaurantWorkContext,
@@ -105,9 +130,18 @@ export function advanceRestaurantWork(
     action.at === restaurantWorkTargets.manager
   )
     return save("received");
-  const order = restaurantOrderFor(day);
   if (
-    stage === "received" &&
+    canReceiveRestaurantAmendment(record, day) &&
+    action.type === "receive-amendment" &&
+    action.at === restaurantWorkTargets.manager
+  )
+    return save("amendment-received");
+  const amendment = stage?.startsWith("amendment-");
+  const order = amendment
+    ? restaurantAmendmentOrders.revised
+    : restaurantOrderFor(day);
+  if (
+    (stage === "received" || stage === "amendment-received") &&
     action.type === "count" &&
     action.at === restaurantWorkTargets.orderCard
   ) {
@@ -115,22 +149,22 @@ export function advanceRestaurantWork(
       return { state: "wrong-dish" } as const;
     if (action.serving.bowls !== order.bowls)
       return { state: "wrong-count" } as const;
-    return save("counted");
+    return save(amendment ? "amendment-counted" : "counted");
   }
   if (
-    stage === "counted" &&
+    (stage === "counted" || stage === "amendment-counted") &&
     action.type === "confirm" &&
     action.at === restaurantWorkTargets.orderCard
   ) {
     if (action.preference !== order.preference)
       return { state: "wrong-preference" } as const;
-    return save("confirmed");
+    return save(amendment ? "amendment-confirmed" : "confirmed");
   }
   if (
-    stage === "confirmed" &&
+    (stage === "confirmed" || stage === "amendment-confirmed") &&
     action.type === "handoff" &&
     action.at === restaurantWorkTargets.pass
   )
-    return save("handed-over");
+    return save(amendment ? "amendment-handed-over" : "handed-over");
   return { state: "stale" } as const;
 }

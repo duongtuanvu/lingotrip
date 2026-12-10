@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import {
+  restaurantAmendmentOrders,
   restaurantOrderFor,
   restaurantWorkTargets,
   type RestaurantDish,
+  type RestaurantOrder,
   type RestaurantPreference,
   type RestaurantServing,
   type RestaurantWorkAction,
@@ -45,6 +47,8 @@ const servings = [
 ] as const satisfies readonly RestaurantServing[];
 const preferenceIds = ["less-chili", "as-usual", "no-scallion"] as const;
 const describe = (s: RestaurantServing) => `${s.bowls} bát ${menus[s.dish].vi}`;
+const describeOrder = (order: RestaurantOrder) =>
+  `${describe(order)}, ${preferences[order.preference].vi}`;
 
 export function LifeRestaurantWorkPanel({
   at,
@@ -104,6 +108,92 @@ export function LifeRestaurantWorkPanel({
       setSaving(false);
     }
   }
+  function amendment(stage: string) {
+    const { original, revised } = restaurantAmendmentOrders;
+    if (stage === "amendment-handed-over")
+      return (
+        <p>
+          Bếp đã nhận phiếu đã sửa: {describeOrder(revised)}. Bếp không làm món
+          trên phiếu cũ.
+        </p>
+      );
+    if (stage === "amendment-confirmed") {
+      if (at !== restaurantWorkTargets.pass)
+        return <p>Bạn đã sửa phiếu. Hãy tới Quầy nhận món để báo bếp.</p>;
+      return (
+        <>
+          <p>Hủy món trên phiếu cũ: {describeOrder(original)}.</p>
+          <p>
+            Chuyển cho bếp: <strong>{describeOrder(revised)}</strong>.
+          </p>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => void act({ type: "handoff", at })}
+          >
+            Bàn giao phiếu đã sửa
+          </button>
+        </>
+      );
+    }
+    if (at !== restaurantWorkTargets.orderCard)
+      return (
+        <p>Hãy tới Bàn giới thiệu món đạm để đọc yêu cầu mới của khách.</p>
+      );
+    return (
+      <>
+        <p>
+          <strong>Món ban đầu:</strong> {describeOrder(original)}.
+        </p>
+        <p>
+          <strong>Yêu cầu mới:</strong>{" "}
+          <span lang="zh-Hans">不好意思，我想换成两碗牛肉面，不要放葱。</span>
+          <br />
+          <span lang="zh-Latn">
+            Bù hǎoyìsi, wǒ xiǎng huàn chéng liǎng wǎn niúròumiàn, bú yào fàng
+            cōng.
+          </span>
+        </p>
+        {stage === "amendment-received" ? (
+          <>
+            <p>Khách muốn đổi sang món gì và gọi bao nhiêu bát?</p>
+            {servings.map((serving) => (
+              <button
+                key={describe(serving)}
+                type="button"
+                disabled={saving}
+                onClick={() => void act({ type: "count", at, serving })}
+              >
+                {describe(serving)}
+              </button>
+            ))}
+          </>
+        ) : (
+          <>
+            <p>Khách muốn bếp ghi chú gì cho món mới?</p>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() =>
+                void act({ type: "confirm", at, preference: "no-scallion" })
+              }
+            >
+              Không cho hành lá
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() =>
+                void act({ type: "confirm", at, preference: "less-chili" })
+              }
+            >
+              Cho ít ớt
+            </button>
+          </>
+        )}
+      </>
+    );
+  }
   function task() {
     if (view.state === "unavailable")
       return <p>Không đọc được bản lưu. Bản lưu hiện tại được giữ nguyên.</p>;
@@ -115,6 +205,7 @@ export function LifeRestaurantWorkPanel({
         </p>
       );
     if (!order) return null;
+    if (view.stage?.startsWith("amendment-")) return amendment(view.stage);
 
     const serving = describe(order);
     const preference = preferences[order.preference].vi;
@@ -224,6 +315,21 @@ export function LifeRestaurantWorkPanel({
         >
           Nhận phiếu gọi món
         </button>
+        {view.canAmend && (
+          <>
+            <p>
+              Cao Giai: Có khách muốn đổi món sau khi mình ghi phiếu. Bếp chưa
+              chuẩn bị món; bạn hãy kiểm tra yêu cầu mới trước khi báo bếp.
+            </p>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void act({ type: "receive-amendment", at })}
+            >
+              Nhận yêu cầu đổi món
+            </button>
+          </>
+        )}
       </>
     );
   }
