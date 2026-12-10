@@ -168,3 +168,4 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 - H07: thêm nhân viên cửa hàng tiện lợi ở Bắc Kinh; gặp Kiều Tân, đọc yêu cầu, chuẩn bị đúng loại và số chai, giao ở quầy. Không đổi ví và thao tác mua nước cá nhân. [Bằng chứng](phases/h07/RETAIL_CAREER.md).
 
 - Kiểm tra ghép H06/H07/H08: build/type/schema và 61 Node test trong nhóm Life/Phase H đạt. Kiểm thử trình duyệt theo từng nhánh được ghi ở hồ sơ mỗi batch.
+- H09: thêm nghề nhân viên nhà hàng Bắc Kinh. Nhận phiếu từ Cao Giai, đối chiếu món/số bát/ghi chú gia vị, tải lại và bàn giao cho bếp; không thanh toán hoặc thay đổi Travel. [Bằng chứng](phases/h09/RESTAURANT_WORK.md).
