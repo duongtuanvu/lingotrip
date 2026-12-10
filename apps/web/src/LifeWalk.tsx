@@ -1116,6 +1116,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           at={destinationPanel}
           scope={scope}
           position={avatarPoint}
+          onProgressChanged={refreshCareer}
           storage={storage}
           close={() => {
             setDestinationPanel(undefined);

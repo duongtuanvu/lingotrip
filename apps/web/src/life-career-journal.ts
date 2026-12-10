@@ -21,6 +21,7 @@ import {
 } from "../../../packages/core/life-retail.ts";
 import { readLifeSchedule } from "../../../packages/core/life-schedule.ts";
 import { studentOrientationTargets } from "../../../packages/core/life-student-orientation.ts";
+import { readDispatchJournal } from "./life-dispatch-journal.ts";
 import { loadLifeClock } from "./life-clock-storage.ts";
 import { readFactoryCareerJournal } from "./life-factory-journal.ts";
 import {
@@ -325,6 +326,10 @@ export function readLifeCareerJournal(
         "Gặp Vương Lệ để nhận yêu cầu mới.",
       );
     }
+
+    const dispatchView = readDispatchJournal(scope, storage);
+    if (dispatchView.state !== "hidden" && dispatchView.state !== "not-started")
+      return dispatchView;
 
     const stage = inspectLogisticsException(scope, storage);
     if (stage === "approved")

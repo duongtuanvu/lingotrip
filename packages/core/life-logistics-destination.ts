@@ -84,7 +84,9 @@ export function nearLogisticsDestinationCart(position: Point) {
   );
 }
 
-function decode(input: unknown): LogisticsDestinationTicket | undefined {
+export function decodeLogisticsDestinationTicket(
+  input: unknown,
+): LogisticsDestinationTicket | undefined {
   if (!input || typeof input !== "object" || Array.isArray(input)) return;
   const value = input as Partial<LogisticsDestinationTicket>;
   if (
@@ -115,7 +117,7 @@ export function readLogisticsDestination(
   if (!day) return { state: "closed" } as const;
   if (!approvedException) return { state: "locked" } as const;
   if (input === null) return { state: "offered", day } as const;
-  const saved = decode(input);
+  const saved = decodeLogisticsDestinationTicket(input);
   if (!saved || saved.startedDay > day)
     return { state: "unavailable" } as const;
   return { state: "active", day, ticket: saved } as const;

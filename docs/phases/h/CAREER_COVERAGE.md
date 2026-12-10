@@ -4,7 +4,7 @@ Mốc đối chiếu: `8a500ad` / PR #316. Cả bảy vai trò Bắc Kinh đã c
 
 | Vai trò   | Luồng đã có                                                                                                   | Còn thiếu                                                                                                                        |
 | --------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Logistics | [H16](../h16/DISPATCH_DESTINATION.md): kiểm địa chỉ và đưa gói ra xe; test dựng H08 đã xong.                  | Nhật ký chưa hiện bước H16; chưa thử từ ca đầu đến bàn giao.                                                                     |
+| Logistics | [H16](../h16/DISPATCH_DESTINATION.md): kiểm địa chỉ và đưa gói ra xe; test dựng H08 đã xong.                  | [H17-B03](../h17/DISPATCH_JOURNAL.md) đã ghi đúng bước H16; còn thử từ ca đầu đến bàn giao.                                      |
 | Khách sạn | [H12](../h12/HOTEL_LATE_CHECKOUT.md): tư vấn trả phòng muộn, không đổi phòng cá nhân; dựng điều kiện G08/H06. | Thử chuỗi mở khóa từ hồ sơ mới.                                                                                                  |
 | Bán lẻ    | [H11](../h11/RETAIL_SUBSTITUTE.md): kiểm hết sữa, chỉ chuẩn bị nước khi khách đồng ý; dựng H07 đã xong.       | Thêm nhánh khách từ chối và cách xử lý.                                                                                          |
 | Nhà hàng  | [H10](../h10/RESTAURANT_AMENDMENT.md): ghi, giao và đổi phiếu món, số bát và gia vị; dựng H09.                | Thử liền mạch từ ca đầu sang ca đổi món.                                                                                         |
@@ -16,6 +16,6 @@ London có lựa chọn hồ sơ riêng; không có bằng chứng tương đư�
 
 ## Trình tự
 
-1. H17-B02 đọc kết quả Office/Factory vào nhật ký; mở rộng H16 ở batch riêng, không đổi cấu trúc bản lưu cũ.
+1. H17-B02 và H17-B03 đã đọc các bước Office/Factory/H16 vào nhật ký. Làm H21 cho nhánh khách từ chối, không đổi cấu trúc bản lưu cũ.
 2. Nghiệm thu tích hợp H18–H20 sau khi từng tuyến đã có đủ bằng chứng cục bộ. Mỗi nhiệm vụ mở từ kết quả trước đó, có vật thể hoặc người trong map, có phương án sửa khi hiểu sai và lưu được lựa chọn. Không tự phát tiền công.
 3. Trước I01, kiểm thử tích hợp theo checklist: bắt đầu từ hồ sơ mới hoặc ghi rõ dữ liệu dựng, thử sai rồi sửa, lưu giữa và sau khi kết thúc, không lẫn vai trò, dữ liệu cá nhân, Travel hoặc London. Không lặp full suite trên main sau từng thay đổi nhỏ. Thiết bị thật và production giữ cổng riêng.

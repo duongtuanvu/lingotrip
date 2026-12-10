@@ -1,10 +1,18 @@
-import { createLifeClock } from "../../../packages/core/life-clock.ts";
+import {
+  createLifeClock,
+  readLifeCalendar,
+} from "../../../packages/core/life-clock.ts";
 import {
   advanceLogisticsDestination,
+  decodeLogisticsDestinationTicket,
   readLogisticsDestination,
   type LogisticsDestinationAction,
+  type LogisticsDestinationTicket,
 } from "../../../packages/core/life-logistics-destination.ts";
-import type { LogisticsContext } from "../../../packages/core/life-logistics-shift.ts";
+import {
+  logisticsDay,
+  type LogisticsContext,
+} from "../../../packages/core/life-logistics-shift.ts";
 import { lifeClockStorageKey, loadLifeClock } from "./life-clock-storage.ts";
 import {
   exceptionKey,
@@ -40,6 +48,71 @@ export function inspectLogisticsDestination(scope: LogisticsContext, io: IO) {
     return readLogisticsDestination(scope, clock, approved, ticket);
   } catch {
     return { state: "unavailable" } as const;
+  }
+}
+
+/**
+ * Journal view of the persisted ticket, independent of whether actions are
+ * currently possible. This does not make H16's interactive shift gate weaker.
+ */
+export function inspectLogisticsDestinationHistory(
+  scope: LogisticsContext,
+  source: Pick<Storage, "getItem">,
+):
+  | { state: "closed" | "locked" | "unavailable" }
+  | { state: "unstarted"; activeShift: boolean }
+  | {
+      state: "saved";
+      activeShift: boolean;
+      ticket: LogisticsDestinationTicket;
+    } {
+  if (
+    scope.destination !== "china" ||
+    scope.world !== "market" ||
+    scope.role !== "logistics"
+  )
+    return { state: "closed" };
+  const reads = new Map<string, string | null>();
+  let readFailed = false;
+  const io: IO = {
+    getItem(key) {
+      if (!reads.has(key)) {
+        try {
+          reads.set(key, source.getItem(key));
+        } catch (error) {
+          readFailed = true;
+          throw error;
+        }
+      }
+      return reads.get(key) ?? null;
+    },
+    setItem() {
+      throw new Error("Dispatch ticket history is read-only");
+    },
+  };
+
+  try {
+    const loaded = loadLifeClock(
+      { destination: "china", world: scope.world },
+      io,
+    );
+    if (loaded.state !== "saved" && loaded.state !== "empty")
+      return { state: "unavailable" };
+    const clock =
+      loaded.state === "saved" ? loaded.clock : createLifeClock(480);
+    const raw = io.getItem(logisticsDestinationKey);
+    const approved = inspectLogisticsException(scope, io) === "approved";
+    if (readFailed) return { state: "unavailable" };
+    if (!approved)
+      return raw === null ? { state: "locked" } : { state: "unavailable" };
+    const activeShift = logisticsDay(scope, clock) !== undefined;
+    if (raw === null) return { state: "unstarted", activeShift };
+    const ticket = decodeLogisticsDestinationTicket(JSON.parse(raw));
+    if (!ticket || ticket.startedDay > readLifeCalendar(clock).day)
+      return { state: "unavailable" };
+    return { state: "saved", activeShift, ticket };
+  } catch {
+    return { state: "unavailable" };
   }
 }
 
