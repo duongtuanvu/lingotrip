@@ -181,6 +181,9 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] J01-B02B: nhiều dòng hàng và một lần trừ, khóa ví/biên nhận nguyên tử. [Hồ sơ](phases/j01/MIXED_BASKET_PAYMENT.md).
     - [x] J01-B02C: mua giỏ nhiều món trong bản thử với sạp, cân, đóng gói và quầy thật. [Hồ sơ](phases/j01/BEIJING_MIXED_MARKET_PILOT.md).
   - [ ] J01-B03: mở rộng gia vị, trứng/thịt theo vật thể nhận biết được; kiểm tra nước G09 và nghiệm thu toàn J01.
+    - [x] J01-B03A: báo giá tỏi v3 và đường đi rổ gia vị. [Hồ sơ](phases/j01/GARLIC_QUOTE.md).
+    - [ ] J01-B03B: nối ví/túi và biên nhận v3, giữ nguyên lịch sử cũ.
+    - [ ] J01-B03C: nối UI tỏi; thêm vật thể thật cho hàng còn thiếu bằng batch độc lập.
 - [ ] J02: nấu ăn, bày món, ăn và dọn tại nhà; thao tác vật thể và nguyên liệu thật trong game.
 - [ ] J03: sinh hoạt cá nhân, thay đồ, tắm/giặt/ngủ với tương tác và animation phù hợp.
 - [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
