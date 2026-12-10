@@ -250,6 +250,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [ ] J09: lương theo kỳ, chi phí định kỳ, tiết kiệm/gửi tiền mô phỏng; chống giao dịch lặp.
   - [x] J09-B01: tiết kiệm tự nguyện theo tuần và trả lại ví, bảo toàn số tiền và giữ lương/thuê nhà cũ. [Hồ sơ](phases/j09/WEEKLY_SAVINGS.md).
   - [x] J09-B02: nhắc đến hạn và xác nhận gia hạn thuê căn hộ, giữ kỳ cũ và không tự thu. [Hồ sơ](phases/j09/APARTMENT_RENEWAL.md).
-  - [ ] J09-B03: giữ chỗ cho khoản hoàn tiết kiệm và đối chiếu dữ liệu chuẩn bị kỳ lương.
+  - [x] J09-B03: giữ chỗ cho khoản hoàn tiết kiệm trong các đường ghi ví. [Hồ sơ](phases/j09/WALLET_RETURN_RESERVE.md).
+  - [ ] J09-B04: nhận gộp theo tuần các ca logistics đã xong và chưa lĩnh; giữ cách lĩnh từng ca.
 - [ ] J10: cốt truyện nhiều nhánh và mục tiêu cuộc đời dựa vào profile, không cố định nghề.
 - [ ] J11: nghiệm thu hành trình Life nhiều ngày/tuần, ít nhất hai vai trò, ngày nghỉ và save/offline.

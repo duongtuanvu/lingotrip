@@ -166,7 +166,9 @@ export function LifeWalletPanel({
       setSavingsNotice(
         result.reason === "insufficient-funds"
           ? "Ví Life chưa đủ 5 CNY để dành."
-          : "Không thể thực hiện khoản để dành này.",
+          : result.reason === "capacity"
+            ? "Sổ Ví Life gần đầy. Ví giữ chỗ để trả các khoản đã để dành."
+            : "Không thể thực hiện khoản để dành này.",
       );
       return;
     }
@@ -243,7 +245,9 @@ export function LifeWalletPanel({
       } else {
         setRecord(loadLifeWallet(scope, storage));
         setSavingsNotice(
-          "Khoản này chưa được ghi. Hãy kiểm tra số dư và tuần trong game rồi thử lại.",
+          result.state === "rejected" && result.reason === "capacity"
+            ? "Sổ Ví Life gần đầy. Khoản này chưa ghi để giữ chỗ trả lại tiền tiết kiệm."
+            : "Khoản này chưa được ghi. Hãy kiểm tra số dư và tuần trong game rồi thử lại.",
         );
       }
     } finally {

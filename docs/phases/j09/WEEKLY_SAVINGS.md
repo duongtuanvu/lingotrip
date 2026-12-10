@@ -11,3 +11,5 @@ Khi tuần, sổ giao dịch hoặc cảnh đã thay đổi, xác nhận cũ kh�
 23 Node theo phạm vi tiết kiệm, ví, căn hộ và các luồng cũ; build, TypeScript, ESLint và Prettier. 6 Chromium desktop/375 px DPR 3 và 3 WPE WebKit Linux 375 px: không ghi trước khi xác nhận, 10→5→10 CNY có thể chi, không đổi tổng thu 12 CNY/chi 2 CNY, không lặp khi tải lại, mở đúng giới hạn khi đồng hồ game sang tuần 2. Số dư 4 CNY không để dành được. Không có kiểm thử điện thoại thật hay triển khai production.
 
 [Ảnh Ví Life sau khi để dành trên mobile](weekly-savings-mobile.webp).
+
+Cập nhật J09-B03: các giao dịch mới phải [giữ chỗ hoàn khoản đã để dành](WALLET_RETURN_RESERVE.md). Bản lưu cũ đã vượt giới hạn dự phòng vẫn được giữ nguyên; không cắt lịch sử.
