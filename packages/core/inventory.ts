@@ -84,6 +84,14 @@ export const itemCatalog = Object.freeze({
     trade: true,
     usable: true,
   },
+  banana: {
+    kind: "stack",
+    category: "food",
+    label: "Quả chuối",
+    asset: "object",
+    trade: true,
+    usable: false,
+  },
   water: {
     kind: "stack",
     category: "drink",
