@@ -50,6 +50,11 @@ import {
   paintLondonTube,
 } from "./london-tube-platform.ts";
 import {
+  londonCafeCartoonImage,
+  loadLondonCafeCartoonArt,
+  usesLondonCafeCartoon,
+} from "./london-cafe-cartoon.ts";
+import {
   londonCafeInterior,
   londonCafeFurniture,
   paintLondonCafe,
@@ -620,6 +625,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         ])
           if (!this.textures.exists(atlas.key))
             this.load.image(atlas.key, atlas.url);
+      if (usesLondonCafeCartoon(id, search)) loadLondonCafeCartoonArt(this);
       if (layered && !this.textures.exists(chibiWalkAtlas.key))
         this.load.image(chibiWalkAtlas.key, chibiWalkAtlas.url);
       if (market && !this.textures.exists(marketNpcWalkAtlas.key))
@@ -859,6 +865,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const cartoonFixtures: string[] = [];
       delete this.game.canvas.dataset.marketCartoon;
       delete this.game.canvas.dataset.marketCartoonFixtures;
+      const cartoonCafe = usesLondonCafeCartoon(map.id, window.location.search);
+      if (cartoonCafe) this.game.canvas.dataset.londonCafeArt = "cartoon";
+      else delete this.game.canvas.dataset.londonCafeArt;
       const exterior = convenienceExterior(
         restaurantExterior(map, window.location.search),
         window.location.search,
@@ -1062,7 +1071,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         else if (convenience) paintConvenienceInterior(this, this.world);
         else if (airport)
           paintAirportArrivals(this, this.world, cartoonAirport);
-        else if (londonCafe) paintLondonCafe(this, this.world);
+        else if (londonCafe) paintLondonCafe(this, this.world, cartoonCafe);
         else if (londonTube) paintLondonTube(this, this.world);
         else if (hutong) paintHutongLane(this, this.world);
         else if (beihai) paintBeihaiPark(this, this.world);
@@ -1268,7 +1277,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                                 : undefined) ??
                               airportFurniture.image(this, entity.id, p, 0))
                             : londonCafe
-                              ? londonCafeFurniture.image(this, entity.id, p, 0)
+                              ? ((cartoonCafe
+                                  ? londonCafeCartoonImage(this, entity.id, p)
+                                  : undefined) ??
+                                londonCafeFurniture.image(
+                                  this,
+                                  entity.id,
+                                  p,
+                                  0,
+                                ))
                               : londonTube
                                 ? londonTubeFurniture.image(
                                     this,

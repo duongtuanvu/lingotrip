@@ -195,17 +195,38 @@ export function londonCafeInterior(base: World): World {
   );
 }
 
-export function paintLondonCafe(scene: Phaser.Scene, world: World) {
-  paintInteriorShell(scene, world, entrance, [0xe8ddc9, 0xefe5d2], {
-    grout: 0x94806b,
-    rear: 0xac7969,
-    side: 0xc0917e,
-    edge: 0x794f45,
-    threshold: 0xb7b1a4,
-    trim: 0xa37d6d,
-    kick: 0x70554c,
-    cap: 0xc8a28c,
-  });
+export function paintLondonCafe(
+  scene: Phaser.Scene,
+  world: World,
+  cartoon = false,
+) {
+  paintInteriorShell(
+    scene,
+    world,
+    entrance,
+    cartoon ? [0xe9d7bd, 0xefe1c9] : [0xe8ddc9, 0xefe5d2],
+    cartoon
+      ? {
+          grout: 0xae997c,
+          rear: 0xc5947f,
+          side: 0xeacfb1,
+          edge: 0x597367,
+          threshold: 0xbcad93,
+          trim: 0xbba584,
+          kick: 0x5e7566,
+          cap: 0xdfc6a4,
+        }
+      : {
+          grout: 0x94806b,
+          rear: 0xac7969,
+          side: 0xc0917e,
+          edge: 0x794f45,
+          threshold: 0xb7b1a4,
+          trim: 0xa37d6d,
+          kick: 0x70554c,
+          cap: 0xc8a28c,
+        },
+  );
   const facade = scene.add.graphics().setDepth(-16);
   const face = (
     a: Point,
@@ -227,14 +248,59 @@ export function paintLondonCafe(scene: Phaser.Scene, world: World) {
     );
   };
   // Bay window with dark mullions and the colours of a street-level London storefront.
-  face({ x: 0, y: 2.72 }, { x: 0, y: 7.46 }, 6, 42, 0x546b61);
+  face(
+    { x: 0, y: 2.72 },
+    { x: 0, y: 7.46 },
+    6,
+    42,
+    cartoon ? 0x36584d : 0x546b61,
+  );
   for (let i = 0; i < 3; i++) {
     const y = 2.81 + i * 1.53;
-    face({ x: 0, y }, { x: 0, y: y + 1.4 }, 11, 39, 0xa8c5c0);
+    face(
+      { x: 0, y },
+      { x: 0, y: y + 1.4 },
+      11,
+      39,
+      cartoon ? 0xc5dedc : 0xa8c5c0,
+    );
     face({ x: 0, y }, { x: 0, y: y + 1.4 }, 13, 19, 0x86a9a7);
-    face({ x: 0, y: y + 0.14 }, { x: 0, y: y + 0.34 }, 16, 38, 0xc0d5ca);
+    face(
+      { x: 0, y: y + 0.14 },
+      { x: 0, y: y + 0.34 },
+      16,
+      38,
+      cartoon ? 0xdce9dc : 0xc0d5ca,
+    );
   }
   face({ x: 0, y: 2.73 }, { x: 0, y: 7.45 }, 3, 7, 0xe0c29b);
+  if (cartoon) {
+    // Slim joinery and warm recessed tile below the existing storefront glazing.
+    // Both use wall/floor coordinates and sit behind props and hit targets.
+    for (let i = 0; i < 7; i++) {
+      const y = 2.8 + i * 0.66;
+      face(
+        { x: 0, y },
+        { x: 0, y: y + 0.64 },
+        0.6,
+        3.1,
+        i % 2 ? 0x648173 : 0x5a776b,
+      );
+    }
+    const windowLight = scene.add.graphics().setDepth(-19);
+    for (let i = 0; i < 3; i++) {
+      const y = 3.0 + i * 1.53;
+      windowLight.fillStyle(0xffedc6, 0.21).fillPoints(
+        [
+          { x: 0.05, y },
+          { x: 2.2, y: y + 0.31 },
+          { x: 2.2, y: y + 1.21 },
+          { x: 0.05, y: y + 0.9 },
+        ].map(layerProject),
+        true,
+      );
+    }
+  }
   const mat = [
     { x: 1.9, y: 8.79 },
     { x: 3.52, y: 8.79 },
@@ -244,6 +310,6 @@ export function paintLondonCafe(scene: Phaser.Scene, world: World) {
   scene.add
     .graphics()
     .setDepth(-22)
-    .fillStyle(0x87958a, 1)
+    .fillStyle(cartoon ? 0x738f80 : 0x87958a, 1)
     .fillPoints(mat, true);
 }
