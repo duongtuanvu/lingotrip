@@ -114,6 +114,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I02-B01: quy tắc lịch hai NPC thử nghiệm, không đổi nhiệm vụ hay vị trí. [Chi tiết](phases/i02/NPC_SCHEDULES.md).
   - [x] I02-B02: lịch trong HUD và ca kế tiếp của Lý Mai/Lâm.
 - [ ] I03: NPC đi bộ, nhường đường, qua cửa và giữa map theo lịch, không nhân đôi.
+  - [x] I03-B01: lõi đường đi một chiều dùng lại bước đi RPG06; chưa nối NPC. [Chi tiết](phases/i03/NPC_PATH_CORE.md).
 - [ ] I04: NPC thực hiện công việc thật theo nghề, player thao tác vật thể, nghỉ trưa/tan ca.
 - [ ] I05: hội thoại NPC–NPC nhiều lượt theo ngữ cảnh, player nghe/tham gia tùy chọn.
 - [ ] I06: giờ mở/đóng cửa, đổi ca, đường ra và phương án gặp lại.
