@@ -47,3 +47,9 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] F04: xem góc đứng của trang phục đã chọn, dùng cùng atlas với game và giữ chân dung khi ảnh lỗi; thay cho #275.
 - [x] F05: kiểm tra Service Worker phục hồi trang phục Life ngoại tuyến trên Chromium và WebKit Linux; không thay cho kiểm tra iPhone thật.
 - [x] F06: tích hợp hai mẫu đi bộ đã duyệt cho Life; giữ nguyên sáu lựa chọn khác. [Phạm vi và bằng chứng](phases/f06/CHARACTER_WALK.md).
+
+### Phase G: checklist batch
+
+- [x] G01: đồng hồ ngày/tuần theo phút trong game, không tự tăng khi người chơi vắng. [Chi tiết](phases/g01/LIFE_CLOCK.md).
+- [ ] G02: lưu đồng hồ Life theo điểm đến, bảo vệ bản ghi và đồng bộ giữa tab.
+- [ ] G03: hiển thị thời gian và thử thao tác chờ trong Đi thử Life.

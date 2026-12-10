@@ -134,3 +134,7 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 - F05: ba ca Service Worker trên Chromium 375 px và ba ca trên WebKit Linux 375 px đạt, gồm mở lại Life ở London với trang phục đã lưu sau khi ngắt origin trên WebKit. Không thay đổi logic runtime. [Bằng chứng và giới hạn](phases/f05/OFFLINE_ACCEPTANCE.md).
 
 - F06: chủ dự án duyệt hai mẫu đi bộ từ clip thực tế. [Phạm vi và bằng chứng](phases/f06/CHARACTER_WALK.md). Giữ nguyên phần du lịch và sáu atlas còn lại.
+
+### Phase G
+
+- G01: bộ tính phút, giờ, thứ, ngày và tuần có kiểm tra tràn số và phiên bản lưu. Chưa có thay đổi giao diện hay dữ liệu người dùng.
