@@ -1,3 +1,4 @@
+import { canvasDensity, type CanvasDensity } from "./canvas-density.ts";
 import {
   lifeWalkFrame,
   lifeWalkRest,
@@ -449,6 +450,7 @@ const art = [
   ...avatars.filter((key) => !getChibi(key)),
 ];
 const surfaceTexture = (id: string) => "walkable-scene:" + id;
+
 const actionable = (e: Entity) => !!e.label;
 const modernProps: Record<string, string> = {
   portal: "city-wayfinding",
@@ -458,6 +460,10 @@ const modernProps: Record<string, string> = {
 };
 export function createGame(parent: HTMLElement, hooks: Hooks) {
   let scene!: SceneWithHooks;
+  const densityEnabled =
+    new URLSearchParams(window.location.search).get("canvas-density") !== "1";
+  // Keep Phaser's normal RESIZE path on low-DPI/explicit classic screens.
+  const customScale = densityEnabled && window.devicePixelRatio >= 2;
   class Trip extends Phaser.Scene {
     private world!: World;
     private player!: Phaser.GameObjects.Image;
@@ -483,6 +489,81 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private point!: Point;
     private surface: ReturnType<typeof worldSurface>;
     private layered = false;
+    private renderDensity: CanvasDensity = 1;
+
+    private syncDensity() {
+      const width = parent.clientWidth;
+      const height = parent.clientHeight;
+      if (width < 1 || height < 1) return;
+      const next = canvasDensity(
+        width,
+        height,
+        window.devicePixelRatio,
+        customScale,
+        this.layered,
+      );
+      const changed = next !== this.renderDensity;
+      this.renderDensity = next;
+      const canvas = this.game.canvas;
+      canvas.dataset.renderDensity = String(next);
+      if (!customScale) return;
+      if (changed) this.scale.setZoom(1 / next);
+      if (
+        changed ||
+        canvas.width !== width * next ||
+        canvas.height !== height * next
+      ) {
+        // Scale.NONE does not set CSS dimensions on a 1× resize after setZoom.
+        if (next === 1) {
+          canvas.style.width = width + "px";
+          canvas.style.height = height + "px";
+        }
+        this.scale.resize(width * next, height * next);
+      }
+    }
+
+    private logicalCamera(cam: { width: number; height: number }) {
+      return this.renderDensity === 1
+        ? cam
+        : {
+            width: cam.width / this.renderDensity,
+            height: cam.height / this.renderDensity,
+          };
+    }
+
+    private displayZoom() {
+      return this.cameras.main.zoom / this.renderDensity;
+    }
+
+    private worldText = new Set<Phaser.GameObjects.Text>();
+
+    private applyTextDensity(text: Phaser.GameObjects.Text) {
+      const density = this.renderDensity;
+      if (text.style.resolution === density) return;
+      // CanvasRenderer sizes the glyph texture with source resolution.
+      text.frame.source.resolution = density;
+      text.setResolution(density);
+    }
+
+    private trackWorldText(object: Phaser.GameObjects.GameObject) {
+      if (!(object instanceof Phaser.GameObjects.Text)) return;
+      this.worldText.add(object);
+      this.applyTextDensity(object);
+      object.once(Phaser.GameObjects.Events.DESTROY, () =>
+        this.worldText.delete(object),
+      );
+    }
+
+    private syncLabelDensity() {
+      for (const text of this.worldText) this.applyTextDensity(text);
+      if (!this.labelText?.scene) return;
+      const canvas = this.game.canvas;
+      canvas.dataset.labelDensity = String(
+        this.labelText.frame.source.resolution,
+      );
+      canvas.dataset.worldTextCount = String(this.worldText.size);
+    }
+
     private sidePilot = false;
     private footTrace = false;
     private plantFeet = false;
@@ -992,18 +1073,19 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const cam = this.cameras.main;
       const mid = cam.midPoint;
       if (this.layered) {
+        const logical = this.logicalCamera(cam);
         const view = layerCamera(
           this.world,
-          cam,
+          logical,
           screen,
-          this.layeredFraming(cam),
+          this.layeredFraming(logical),
         );
         const next = followLayerCamera(mid, view, delta, snap);
         if (next.x !== mid.x || next.y !== mid.y) cam.centerOn(next.x, next.y);
         const state = this.game.canvas.dataset;
         const x = next.x.toFixed(1),
           y = next.y.toFixed(1),
-          zoom = cam.zoom.toFixed(3);
+          zoom = this.displayZoom().toFixed(3);
         if (state.cameraX !== x) state.cameraX = x;
         if (state.cameraY !== y) state.cameraY = y;
         if (state.cameraZoom !== zoom) state.cameraZoom = zoom;
@@ -1471,6 +1553,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.game.canvas.dataset.facing = this.playerBack ? "back" : "front";
     }
     create() {
+      this.worldText.clear();
+      this.events.on(
+        Phaser.Scenes.Events.ADDED_TO_SCENE,
+        this.trackWorldText,
+        this,
+      );
       this.scalePractice = undefined;
       this.packedApples = undefined;
       delete this.game.canvas.dataset.marketAppleBag;
@@ -1549,6 +1637,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       if (this.sidePilot) this.game.canvas.dataset.walkLab = "side";
       else delete this.game.canvas.dataset.walkLab;
       this.layered = layered;
+      this.syncDensity();
       this.pilotEnabled =
         !hooks.isolatedWalk &&
         usesRestaurantPremiumPilot(map.id, window.location.search);
@@ -2425,6 +2514,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         .text(0, 0, "", {
           fontFamily: "system-ui, -apple-system, sans-serif",
           fontSize: "11px",
+          resolution: this.renderDensity,
           fontStyle: "bold",
           color: "#f8f5ee",
         })
@@ -2480,8 +2570,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       // The host can change after Phaser's window resize callback (mobile
       // rotation, breakpoint or fullscreen layout). Read the final host size.
       const resize =
-        this.layered && typeof ResizeObserver !== "undefined"
+        (this.layered || customScale) && typeof ResizeObserver !== "undefined"
           ? new ResizeObserver(() => {
+              if (customScale) {
+                this.syncDensity();
+                return;
+              }
               const width = parent.clientWidth,
                 height = parent.clientHeight;
               const canvas = this.game.canvas;
@@ -2499,6 +2593,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.cancelPilotTap();
         resize?.disconnect();
         this.scale.off("resize", this.fit, this);
+        this.events.off(
+          Phaser.Scenes.Events.ADDED_TO_SCENE,
+          this.trackWorldText,
+          this,
+        );
+        this.worldText.clear();
         for (const view of this.dynamicViews.values()) view.destroy();
         this.dynamicViews.clear();
         this.dynamicHits = [];
@@ -2519,7 +2619,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const hovered = worldHit(
           screen,
           this.inputTargets(hitTargets),
-          cam.zoom,
+          this.displayZoom(),
           false,
           this.layered,
         );
@@ -2566,7 +2666,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         const target = worldHit(
           screen,
           this.inputTargets(hitTargets),
-          cam.zoom,
+          this.displayZoom(),
           pointer.wasTouch,
           this.layered,
         );
@@ -2748,14 +2848,17 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     private fit() {
       const width = this.scale.width;
+      this.syncLabelDensity();
       if (this.layered) {
         const cam = this.cameras.main;
+        const logical = this.logicalCamera(cam);
         const at = this.project(this.point);
         cam.setZoom(
-          layerCamera(this.world, cam, at, this.layeredFraming(cam)).zoom,
+          layerCamera(this.world, logical, at, this.layeredFraming(logical))
+            .zoom * this.renderDensity,
         );
         this.follow(at);
-        if (this.marketLayout && this.labelBox) this.refreshLabel();
+        if (this.labelBox) this.refreshLabel();
         return;
       }
       if (this.surface) {
@@ -2905,10 +3008,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.labelText.setVisible(false);
         return;
       }
-      const zoom = Math.max(0.7, this.cameras.main.zoom);
+      const zoom = Math.max(0.7, this.displayZoom());
       const scale = 1 / zoom;
       const labelY = anchor.y - 22 * scale;
-      const compact = Boolean(hud) && this.scale.width <= 480;
+      const compact =
+        Boolean(hud) && this.scale.width / this.renderDensity <= 480;
       const speech = compact
         ? undefined
         : this.runtime?.registry.get(entity.id)?.speech;
@@ -3491,7 +3595,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     width: parent.clientWidth,
     height: parent.clientHeight,
     scene: Trip,
-    scale: { mode: Phaser.Scale.RESIZE },
+    scale: { mode: customScale ? Phaser.Scale.NONE : Phaser.Scale.RESIZE },
     transparent: false,
     banner: false,
     fps: { target: 60 },
