@@ -1,0 +1,112 @@
+{
+  "atlasMate": "actor-sofa-sit-stand.webp",
+  "camera": {
+    "azimuth": 45,
+    "elevation": 30,
+    "orthoScaleM": 2.71
+  },
+  "rasterPx": [
+    272,
+    304
+  ],
+  "floorPivotPx": [
+    136.0,
+    247.2053
+  ],
+  "phaseActorOriginFromSofaModelM": [
+    0,
+    -0.34,
+    0
+  ],
+  "sofaMeshBoundsM": [
+    [
+      -0.9705,
+      0.9705
+    ],
+    [
+      -0.376,
+      0.376
+    ],
+    [
+      0.0,
+      0.87
+    ]
+  ],
+  "footContacts": [
+    {
+      "groundPx": [
+        55.7269,
+        224.6781
+      ],
+      "modelM": [
+        -0.79,
+        -0.222
+      ]
+    },
+    {
+      "groundPx": [
+        93.4045,
+        205.8393
+      ],
+      "modelM": [
+        -0.79,
+        0.253
+      ]
+    },
+    {
+      "groundPx": [
+        181.0544,
+        287.3419
+      ],
+      "modelM": [
+        0.79,
+        -0.222
+      ]
+    },
+    {
+      "groundPx": [
+        218.732,
+        268.5031
+      ],
+      "modelM": [
+        0.79,
+        0.253
+      ]
+    }
+  ],
+  "seatTopZ": 0.478,
+  "asset": {
+    "file": "apartment-sofa-calibrated.webp",
+    "bytes": 5534,
+    "sha256": "423f0d309ab309964206efbcfffeb5ccbe7926641837029e403d3bf16ad2e20c",
+    "alphaBoundsPx": [
+      32,
+      117,
+      239,
+      291
+    ]
+  },
+  "labCalibration": {
+    "transform": "u=modelX; v=-modelY; one Blender metre per world unit",
+    "exactArtHeight": 122.6406001289948,
+    "sofaWorldPivot": [
+      2.725,
+      0.62
+    ],
+    "actorWorldPivot": [
+      2.725,
+      0.96
+    ],
+    "suggestedConservativeModelAabb": {
+      "left": 1.7545,
+      "top": 0.244,
+      "right": 3.6955,
+      "bottom": 0.996
+    },
+    "unchangedApproach": [
+      2.75,
+      1.75
+    ],
+    "heldPoseDepthRule": "actor in front of sofa; stable world position independent of this depth exception"
+  }
+}
