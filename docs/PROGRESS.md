@@ -182,7 +182,7 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 
 - H16: đối chiếu người nhận, trạm, tầng và quầy trên nhãn tiếng Trung; chỉ đặt gói khi tới xe, quay lại báo xác nhận với Tôn Mỹ. [Bằng chứng](phases/h16/DISPATCH_DESTINATION.md).
 
-- H14-B01: mở không gian văn phòng Đông Thành riêng trong Life; có bàn ghế, đồng nghiệp, bảng lịch và cửa hai chiều. Chưa thêm việc đổi lịch hay mở nghề. [Bằng chứng](phases/h14/OFFICE_SPATIAL.md).
+- H14-B01: mở không gian văn phòng Đông Thành riêng trong Life; có bàn ghế, đồng nghiệp, bảng lịch và cửa hai chiều. Phần không gian được nghiệm thu riêng. [Bằng chứng](phases/h14/OFFICE_SPATIAL.md).
 
 ## Độ nét Canvas và chữ trên toàn bộ map
 
@@ -195,3 +195,7 @@ Một renderer áp dụng cho 16 khu vực Travel và 1 căn hộ Life. Canvas v
 ## Tỷ lệ nhân vật chính
 
 Giảm chibi mặc định gần 7% và hai bộ HD gần 9% để cân với NPC; không đổi vùng tương tác, vật thể hay camera. [Điều chỉnh và kiểm thử](phases/visual-clarity/PLAYER_SCALE.md).
+
+## Ca văn phòng ở Đông Thành
+
+H14-B02 mở nghề văn phòng: Lý Mai giao yêu cầu dời lịch, người chơi so sánh lịch phòng và báo lựa chọn bằng tiếng Trung. [Bằng chứng](phases/h14/OFFICE_SHIFT.md).
