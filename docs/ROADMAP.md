@@ -69,9 +69,14 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 
 ### Phase H: checklist batch
 
+[Nghiệm thu từng tuyến nghề](phases/h/CAREER_ACCEPTANCE.md). Một tuyến nghề có thể được triển khai song song với tuyến khác, nhưng Phase H vẫn mở cho tới khi đạt phạm vi nghề nghiệp và cốt truyện đã thống nhất.
+
 - [x] H01: ca logistics đầu tiên ở chợ Bắc Kinh, từ yêu cầu, nhận diện nhãn đến bàn giao. [Chi tiết](phases/h01/MARKET_LOGISTICS.md).
 - [x] H02: thể hiện gói đã dán nhãn khi người chơi mang, khôi phục khi tải lại và gỡ khi bàn giao hoặc hết ca. [Chi tiết](phases/h02/CARRY_MARKET_PARCEL.md).
 - [x] H03: ca logistics đường trắng có thêm bước cân 500 g trước bàn giao. [Chi tiết](phases/h03/SUGAR_WEIGHT_ORDER.md).
 - [x] H04: công mô phỏng sau bàn giao hợp lệ, không mất khoản đủ điều kiện khi tải lại, qua ngày hoặc đổi tab; không trả trùng. [Chi tiết](phases/h04/LOGISTICS_WAGES.md).
 - [x] H05: từ một ca logistics đã trả công, nhận lời mời, tới cân để hiểu yêu cầu đối chiếu phiếu hàng và báo kết quả tại Tôn Mỹ. [Chi tiết](phases/h05/ORDER_CHECK_CAREER.md).
 - [ ] H06: phát triển nghề khách sạn: tình huống xác minh trả phòng tại quầy lễ tân, với hội thoại và lựa chọn xử lý; tách khỏi đặt phòng của người chơi.
+- [ ] H07: tuyến nhân viên cửa hàng tiện lợi; nhận yêu cầu từ Kiều Tân, chuẩn bị đúng loại/số lượng đồ uống và giao tại quầy.
+- [x] H08: xử lý đơn logistics có sai lệch; giữ hàng, cân lại và chuyển Tôn Mỹ duyệt trước khi gửi. [Chi tiết và kiểm thử](phases/h08/DISPATCH_EXCEPTION.md).
+- [ ] Kế tiếp: tuyến phục vụ nhà hàng và các nhánh xử lý phát sinh; tiếp tục kiểm nghiệm khác biệt giữa vai khách và vai nhân viên. Sau đó mở rộng nghề theo bối cảnh có bản đồ phù hợp.
