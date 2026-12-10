@@ -69,7 +69,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 
 ### Phase H: checklist batch
 
-[Nghiệm thu từng tuyến nghề](phases/h/CAREER_ACCEPTANCE.md). Một tuyến nghề có thể được triển khai song song với tuyến khác, nhưng Phase H vẫn mở cho tới khi đạt phạm vi nghề nghiệp và cốt truyện đã thống nhất.
+[Nghiệm thu từng tuyến nghề](phases/h/CAREER_ACCEPTANCE.md). Phạm vi kỹ thuật Bắc Kinh được nghiệm thu ở H22; production và nghề ngoài phạm vi giữ riêng.
 
 - [x] H01: ca logistics đầu tiên ở chợ Bắc Kinh, từ yêu cầu, nhận diện nhãn đến bàn giao. [Chi tiết](phases/h01/MARKET_LOGISTICS.md).
 - [x] H02: thể hiện gói đã dán nhãn khi người chơi mang, khôi phục khi tải lại và gỡ khi bàn giao hoặc hết ca. [Chi tiết](phases/h02/CARRY_MARKET_PARCEL.md).
@@ -97,7 +97,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] H21: khách tiếp theo từ chối đổi đồ uống; xác nhận không bán và không thu tiền. [Chi tiết](phases/h21/RETAIL_REFUSAL.md).
 - [x] H22-B01: kiểm thử liền mạch sinh viên, văn phòng và nhà máy, không dựng kết quả nhiệm vụ. [Chi tiết](phases/h22/CAREER_WALKTHROUGHS.md).
 - [x] H22-B02: kiểm thử liền mạch từ thực hành nhận công đến trả phòng muộn tại khách sạn. [Chi tiết](phases/h22/CAREER_WALKTHROUGHS.md#h22-b02--khách-sạn).
-- [ ] Nghiệm thu các tuyến Bắc Kinh theo [đối chiếu Phase H](phases/h/CAREER_COVERAGE.md).
+- [x] H22-B03: kiểm thử liền mạch logistics, bán lẻ và nhà hàng không dựng kết quả. [Chi tiết](phases/h22/CAREER_WALKTHROUGHS.md#h22-b03--logistics-bán-lẻ-và-nhà-hàng).
+- [x] Nghiệm thu kỹ thuật phạm vi Phase H tại Bắc Kinh (không phải nghiệm thu production). [Đối chiếu](phases/h/CAREER_COVERAGE.md).
 
 ### Phase I: checklist batch
 
