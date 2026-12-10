@@ -61,6 +61,7 @@ import {
 } from "../../../packages/core/life-wallet.ts";
 import {
   applyLifeSavings,
+  checkLifeSavingsReserve,
   isReservedLifeSavingsId,
   type LifeSavingsQuote,
 } from "../../../packages/core/life-savings.ts";
@@ -412,15 +413,7 @@ export async function writeLifeWallet(
         if (!next.ok) return { state: "rejected", reason: next.reason };
         inventory = next.state;
       } else return { state: "invalid" };
-      const reserved = lifeHomeMealReservedEntries(homeMealScope, inventory);
-      if (reserved === undefined) return { state: "invalid" };
-      if (reserved + inventory.applied.length > 4096)
-        return { state: "rejected", reason: "capacity" };
-      storage.setItem(
-        key,
-        JSON.stringify({ version: 1, destination: "china", inventory }),
-      );
-      return saved(inventory);
+      return persistLifeWallet(key, storage, inventory);
     });
   } catch {
     return { state: "unavailable" };
@@ -505,19 +498,7 @@ export async function writeLifeSavings(
             : next.reason === "invalid"
               ? { state: "invalid" }
               : { state: "changed" };
-        const reserved = lifeHomeMealReservedEntries(homeMealScope, next.state);
-        if (reserved === undefined) return { state: "invalid" };
-        if (reserved + next.state.applied.length > 4096)
-          return { state: "rejected", reason: "capacity" };
-        storage.setItem(
-          key,
-          JSON.stringify({
-            version: 1,
-            destination: "china",
-            inventory: next.state,
-          }),
-        );
-        return saved(next.state);
+        return persistLifeWallet(key, storage, next.state);
       }),
     );
   } catch {
@@ -668,22 +649,7 @@ export async function writeLifeApartmentRenewal(
             return { state: renewal.reason };
           return { state: "rejected", reason: renewal.reason };
         }
-        const reserved = lifeHomeMealReservedEntries(
-          homeMealScope,
-          renewal.state,
-        );
-        if (reserved === undefined) return { state: "invalid" };
-        if (reserved + renewal.state.applied.length > 4096)
-          return { state: "rejected", reason: "capacity" };
-        storage.setItem(
-          key,
-          JSON.stringify({
-            version: 1,
-            destination: "china",
-            inventory: renewal.state,
-          }),
-        );
-        return saved(renewal.state);
+        return persistLifeWallet(key, storage, renewal.state);
       }),
     );
   } catch {
@@ -750,15 +716,7 @@ export async function writeLifeHomeMeal(
           return { state: "rejected", reason: result.reason };
         }
         if (result.replay) return current;
-        storage.setItem(
-          key,
-          JSON.stringify({
-            version: 1,
-            destination: "china",
-            inventory: result.state,
-          }),
-        );
-        return saved(result.state);
+        return persistLifeWallet(key, storage, result.state);
       }),
     );
   } catch {
@@ -996,15 +954,7 @@ export async function writeLifeHomeSofaRepair(
         if (!result.ok)
           return { state: result.reason === "invalid" ? "invalid" : "changed" };
         if (!result.applied) return current;
-        storage.setItem(
-          key,
-          JSON.stringify({
-            version: 1,
-            destination: "china",
-            inventory: result.state,
-          }),
-        );
-        return saved(result.state);
+        return persistLifeWallet(key, storage, result.state);
       }),
     );
   } catch {
@@ -1070,20 +1020,36 @@ export async function writeLifeHomePlant(
           return { state: "rejected", reason: result.reason };
         }
         if (!result.applied) return current;
-        storage.setItem(
-          key,
-          JSON.stringify({
-            version: 1,
-            destination: "china",
-            inventory: result.state,
-          }),
-        );
-        return saved(result.state);
+        return persistLifeWallet(key, storage, result.state);
       }),
     );
   } catch {
     return { state: "unavailable" };
   }
+}
+
+// Call only while holding the canonical Life wallet lock. Reads and replays do not
+// pass through here: an older over-cap save stays readable and is never trimmed.
+function persistLifeWallet(
+  key: string,
+  storage: StorageIO,
+  inventory: InventoryState,
+): LifeWalletWrite {
+  const mealReserveSlots = lifeHomeMealReservedEntries(
+    homeMealScope,
+    inventory,
+  );
+  if (mealReserveSlots === undefined) return { state: "invalid" };
+  const reserve = checkLifeSavingsReserve(inventory, mealReserveSlots);
+  if (!reserve.ok)
+    return reserve.reason === "invalid"
+      ? { state: "invalid" }
+      : { state: "rejected", reason: "capacity" };
+  storage.setItem(
+    key,
+    JSON.stringify({ version: 1, destination: "china", inventory }),
+  );
+  return saved(inventory);
 }
 
 /** The dining writer holds the visit lock before entering the canonical Life wallet lock. */
@@ -1187,19 +1153,7 @@ async function writeLifeVenueDebit(
         amountFen: settlement.terms.amountFen,
       });
       if (!next.ok) return { state: "rejected", reason: next.reason };
-      const reserve = lifeHomeMealReservedEntries(homeMealScope, next.state);
-      if (reserve === undefined) return { state: "invalid" };
-      if (reserve + next.state.applied.length > 4096)
-        return { state: "rejected", reason: "capacity" };
-      storage.setItem(
-        key,
-        JSON.stringify({
-          version: 1,
-          destination: "china",
-          inventory: next.state,
-        }),
-      );
-      return saved(next.state);
+      return persistLifeWallet(key, storage, next.state);
     });
   } catch {
     return { state: "unavailable" };

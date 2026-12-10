@@ -7,6 +7,8 @@ import {
 } from "../packages/core/inventory.ts";
 import {
   applyLifeSavings,
+  checkLifeSavingsReserve,
+  readLifeSavingsReserve,
   quoteLifeSavings,
   readLifeSavings,
   type LifeSavingsAction,
@@ -165,4 +167,74 @@ test("quoted changes cannot cross a week, substitute a ledger, tamper with a quo
     applyLifeSavings(move(a.state), monday, quote.quote),
   ])
     assert.deepEqual(result, { ok: false, reason: "changed" });
+});
+
+test("reserve keeps one future journal slot per lot plus declared meal slots", () => {
+  const full = wallet();
+  full.applied = Array.from({ length: 4094 }, (_, i) => `unrelated-${i}`);
+  const after = move(full);
+  assert.deepEqual(readLifeSavingsReserve(after), {
+    state: "ready",
+    spendableFen: 500,
+    savingsFen: 500,
+    openWeeks: [1],
+    appliedCount: 4095,
+  });
+  assert.deepEqual(checkLifeSavingsReserve(after), { ok: true });
+  assert.deepEqual(checkLifeSavingsReserve(after, 1), {
+    ok: false,
+    reason: "capacity",
+  });
+  const returned = move(after, monday, returnWeekOne);
+  assert.equal(returned.applied.length, 4096);
+  assert.deepEqual(checkLifeSavingsReserve(returned), { ok: true });
+  assert.deepEqual(checkLifeSavingsReserve(returned, -1), {
+    ok: false,
+    reason: "invalid",
+  });
+  const nearFull = { ...full, applied: [...full.applied, "next-unrelated"] };
+  assert.deepEqual(quoteLifeSavings(nearFull, monday, deposit), {
+    ok: false,
+    reason: "capacity",
+  });
+});
+
+test("read preserves existing over-limit saves but candidates reserve combined headroom", () => {
+  const after = move(wallet(10_000_000));
+  assert.deepEqual(checkLifeSavingsReserve(after), { ok: true });
+  const oversizedOld = transactInventory(after, {
+    id: "past-wage",
+    type: "credit",
+    fen: 1,
+  });
+  assert.ok(oversizedOld.ok);
+  assert.equal(readLifeSavingsReserve(oversizedOld.state).state, "ready");
+  assert.equal(readLifeSavings(oversizedOld.state, monday).state, "ready");
+  assert.deepEqual(checkLifeSavingsReserve(oversizedOld.state), {
+    ok: false,
+    reason: "capacity",
+  });
+  const repaired = transactInventory(oversizedOld.state, {
+    id: "new-expense",
+    type: "debit",
+    fen: 1,
+  });
+  assert.ok(repaired.ok);
+  assert.deepEqual(checkLifeSavingsReserve(repaired.state), { ok: true });
+  assert.deepEqual(checkLifeSavingsReserve(wallet(10_000_000)), { ok: true });
+});
+
+test("no-clock reserve rejects malformed and impossible savings rows", () => {
+  for (const id of [
+    "life-savings-deposit-w01",
+    "life-savings-deposit-w9007199254740990",
+  ]) {
+    const bad = transactInventory(wallet(), { id, type: "debit", fen: 500 });
+    assert.ok(bad.ok);
+    assert.deepEqual(readLifeSavingsReserve(bad.state), { state: "invalid" });
+    assert.deepEqual(checkLifeSavingsReserve(bad.state), {
+      ok: false,
+      reason: "invalid",
+    });
+  }
 });

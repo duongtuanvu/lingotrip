@@ -4,6 +4,7 @@ import {
   type InventoryState,
 } from "./inventory.ts";
 import {
+  createLifeClock,
   decodeLifeClock,
   readLifeCalendar,
   type LifeClock,
@@ -12,6 +13,13 @@ import {
 export const LIFE_WEEKLY_SAVINGS_FEN = 500;
 const reserved = /^life-savings(?:-|$)/u;
 const savingsId = /^life-savings-(deposit|return)-w([1-9][0-9]*)$/u;
+const maxLifeWeek = readLifeCalendar(
+  createLifeClock(Number.MAX_SAFE_INTEGER),
+).week;
+// Match the underlying InventoryState capacity; this reserves part of it, not
+// a separate journal or a second balance.
+const walletFenLimit = 10_000_000;
+const journalSlotLimit = 4096;
 
 export function isReservedLifeSavingsId(id: string): boolean {
   return reserved.test(id);
@@ -21,7 +29,12 @@ export function lifeSavingsJournalKind(
   id: string,
 ): "deposit" | "return" | undefined {
   const match = savingsId.exec(id);
-  if (!match || !Number.isSafeInteger(Number(match[2]))) return;
+  if (
+    !match ||
+    !Number.isSafeInteger(Number(match[2])) ||
+    Number(match[2]) > maxLifeWeek
+  )
+    return;
   return match[1] === "deposit" ? "deposit" : "return";
 }
 
@@ -67,11 +80,9 @@ type Failure = Readonly<{
 }>;
 const fail = (reason: Failure["reason"]): Failure => ({ ok: false, reason });
 
-function fold(inventory: InventoryState, clock: LifeClock) {
+function foldLedger(inventory: InventoryState, week: number) {
   const ledger = readInventory(inventory, "beijing");
-  const time = decodeLifeClock(clock);
-  if (!ledger || !time) return;
-  const { week } = readLifeCalendar(time);
+  if (!ledger) return;
   const deposits = new Set<number>();
   const open = new Set<number>();
   const rows = new Set<string>();
@@ -106,6 +117,48 @@ function fold(inventory: InventoryState, clock: LifeClock) {
     depositedThisWeek: deposits.has(week),
     openWeeks: [...open],
   };
+}
+
+function fold(inventory: InventoryState, clock: LifeClock) {
+  const time = decodeLifeClock(clock);
+  return time ? foldLedger(inventory, readLifeCalendar(time).week) : undefined;
+}
+
+/** Read obligations from a valid journal even if the game clock is unavailable.
+ * Existing saves over today's reserve budget still remain readable.
+ */
+export function readLifeSavingsReserve(inventory: InventoryState) {
+  const current = foldLedger(inventory, maxLifeWeek);
+  if (!current) return { state: "invalid" } as const;
+  const { ledger, spendableFen, savingsFen, openWeeks } = current;
+  return {
+    state: "ready",
+    spendableFen,
+    savingsFen,
+    openWeeks,
+    appliedCount: ledger.applied.length,
+  } as const;
+}
+
+/** Check a prospective Life inventory commit; never change a historical save. */
+export function checkLifeSavingsReserve(
+  inventory: InventoryState,
+  mealReserveSlots = 0,
+) {
+  const current = readLifeSavingsReserve(inventory);
+  if (
+    current.state === "invalid" ||
+    !Number.isSafeInteger(mealReserveSlots) ||
+    mealReserveSlots < 0
+  )
+    return { ok: false, reason: "invalid" } as const;
+  if (
+    current.spendableFen + current.savingsFen > walletFenLimit ||
+    current.appliedCount + current.openWeeks.length + mealReserveSlots >
+      journalSlotLimit
+  )
+    return { ok: false, reason: "capacity" } as const;
+  return { ok: true } as const;
 }
 
 export function readLifeSavings(inventory: InventoryState, clock: LifeClock) {
@@ -146,6 +199,11 @@ export function quoteLifeSavings(
     if (depositedThisWeek) return fail("already-deposited");
     if (spendableFen < LIFE_WEEKLY_SAVINGS_FEN)
       return fail("insufficient-funds");
+    if (
+      spendableFen + savingsFen > walletFenLimit ||
+      ledger.applied.length + openWeeks.length + 2 > journalSlotLimit
+    )
+      return fail("capacity");
   } else if (!openWeeks.includes(originWeek)) return fail("unavailable");
   const id = `life-savings-${action.type}-w${originWeek}`;
   return {
@@ -206,5 +264,6 @@ export function applyLifeSavings(
       quote.expectedSpendableFen + quote.expectedSavingsFen
   )
     return fail("invalid");
-  return next;
+  const reserved = checkLifeSavingsReserve(next.state);
+  return reserved.ok ? next : reserved;
 }
