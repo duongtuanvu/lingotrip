@@ -1,0 +1,167 @@
+{
+  "metro-ticket-kiosk": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      323.191
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 2.18,
+    "artHeightLabPx": 98.6555,
+    "minGroundZM": 0.0,
+    "collisionWorldM": {
+      "left": -0.4,
+      "right": 0.4,
+      "top": -0.35,
+      "bottom": 0.34
+    },
+    "preferredApproachWorldM": {
+      "x": 0,
+      "y": 0.99
+    },
+    "shapeAABBWorldM": {
+      "left": -0.4,
+      "right": 0.4,
+      "top": -0.346,
+      "bottom": 0.3415,
+      "height": 1.851
+    },
+    "boundsAlpha16Px": [
+      109,
+      9,
+      282,
+      362
+    ],
+    "bytes": 8488,
+    "sha256": "79a00b9aa9d703c6b336469aad3c3bd6e61554762e29b3156f814142de8e696c"
+  },
+  "metro-transit-gate": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      191.9999,
+      283.7987
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 1.92,
+    "artHeightLabPx": 86.8893,
+    "minGroundZM": 0.0,
+    "collisionWorldM": {
+      "left": -0.245,
+      "right": 0.72,
+      "top": -0.67,
+      "bottom": 0.67
+    },
+    "preferredApproachWorldM": {
+      "x": 0,
+      "y": 1.05
+    },
+    "shapeAABBWorldM": {
+      "left": -0.245,
+      "right": 0.7195,
+      "top": -0.67,
+      "bottom": 0.67,
+      "height": 1.0565
+    },
+    "boundsAlpha16Px": [
+      66,
+      53,
+      318,
+      344
+    ],
+    "bytes": 9354,
+    "sha256": "823aba9f2cb30660d93f7377fa0aa2b53bcb0cf8cf157200936f265577415129"
+  },
+  "metro-platform-edge": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      202.1803
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 2.94,
+    "artHeightLabPx": 133.0492,
+    "minGroundZM": 0.0,
+    "collisionWorldM": null,
+    "preferredApproachWorldM": null,
+    "shapeAABBWorldM": {
+      "left": -1.2,
+      "right": 1.2,
+      "top": -0.59,
+      "bottom": 0.59,
+      "height": 0.181
+    },
+    "platformGeometryWorldM": {
+      "repeatAlongX": 2.4,
+      "depth": 1.18,
+      "trackSide": "+Y",
+      "warningLineY": 0.439,
+      "recommendedNoWalkFromY": 0.4
+    },
+    "boundsAlpha16Px": [
+      27,
+      104,
+      357,
+      283
+    ],
+    "bytes": 7044,
+    "sha256": "e6b96bd2c0509c287ba7d6c2ba73945a80774f4b3586d7162e80f6fee5a22eec"
+  },
+  "metro-wayfinding-post": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      328.2398
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 3.1,
+    "artHeightLabPx": 140.29,
+    "minGroundZM": 0.0,
+    "collisionWorldM": {
+      "left": -0.22,
+      "right": 0.22,
+      "top": -0.215,
+      "bottom": 0.215
+    },
+    "preferredApproachWorldM": null,
+    "shapeAABBWorldM": {
+      "left": -0.315,
+      "right": 1.263,
+      "top": -0.223,
+      "bottom": 0.207,
+      "height": 2.709
+    },
+    "overheadPlateMinClearanceM": 2.223,
+    "boundsAlpha16Px": [
+      156,
+      23,
+      309,
+      344
+    ],
+    "bytes": 6704,
+    "sha256": "b51229d34fb4912e1aa85eaaee5b58016c3a96b4a2666e8a261d3d63bdc8c5e8"
+  }
+}

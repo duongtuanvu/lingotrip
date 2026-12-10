@@ -1,0 +1,135 @@
+{
+  "metro-ticket-kiosk": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      323.191
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 2.18,
+    "artHeightLabPx": 98.6555,
+    "minGroundZM": 0.0,
+    "collisionWorldM": {
+      "left": -0.4,
+      "right": 0.4,
+      "top": -0.35,
+      "bottom": 0.34
+    },
+    "preferredApproachWorldM": {
+      "x": 0,
+      "y": 0.99
+    },
+    "shapeAABBWorldM": {
+      "left": -0.4,
+      "right": 0.4,
+      "top": -0.346,
+      "bottom": 0.3415,
+      "height": 1.851
+    }
+  },
+  "metro-transit-gate": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      191.9999,
+      283.7987
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 1.92,
+    "artHeightLabPx": 86.8893,
+    "minGroundZM": 0.0,
+    "collisionWorldM": {
+      "left": -0.245,
+      "right": 0.72,
+      "top": -0.67,
+      "bottom": 0.67
+    },
+    "preferredApproachWorldM": {
+      "x": 0,
+      "y": 1.05
+    },
+    "shapeAABBWorldM": {
+      "left": -0.245,
+      "right": 0.7195,
+      "top": -0.67,
+      "bottom": 0.67,
+      "height": 1.0565
+    }
+  },
+  "metro-platform-edge": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      202.1803
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 2.94,
+    "artHeightLabPx": 133.0492,
+    "minGroundZM": 0.0,
+    "collisionWorldM": null,
+    "preferredApproachWorldM": null,
+    "shapeAABBWorldM": {
+      "left": -1.2,
+      "right": 1.2,
+      "top": -0.59,
+      "bottom": 0.59,
+      "height": 0.181
+    },
+    "platformGeometryWorldM": {
+      "repeatAlongX": 2.4,
+      "depth": 1.18,
+      "trackSide": "+Y",
+      "warningLineY": 0.439,
+      "recommendedNoWalkFromY": 0.4
+    }
+  },
+  "metro-wayfinding-post": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      328.2398
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 3.1,
+    "artHeightLabPx": 140.29,
+    "minGroundZM": 0.0,
+    "collisionWorldM": {
+      "left": -0.22,
+      "right": 0.22,
+      "top": -0.215,
+      "bottom": 0.215
+    },
+    "preferredApproachWorldM": null,
+    "shapeAABBWorldM": {
+      "left": -0.315,
+      "right": 1.263,
+      "top": -0.223,
+      "bottom": 0.207,
+      "height": 2.709
+    },
+    "overheadPlateMinClearanceM": 2.223
+  }
+}

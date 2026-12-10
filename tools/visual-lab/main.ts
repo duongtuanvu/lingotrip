@@ -72,7 +72,12 @@ import {
   drawAnnexPortal,
 } from "./apartment-annex-art.ts";
 
+import { drawMetroFloor, drawMetroShell } from "./metro-art.ts";
+import { platformSprites } from "./metro-room.ts";
+
 const worldHost = document.querySelector<HTMLDivElement>("#world")!;
+const metroExperiment =
+  new URLSearchParams(location.search).get("metro-study") === "1";
 const sofaExperiment =
   new URLSearchParams(location.search).get("sofa-study") === "1";
 const dialoguePortrait = matchMedia(
@@ -101,13 +106,16 @@ const artStatus = document.querySelector<HTMLElement>("#art-status")!;
 const actions = document.querySelector<HTMLDivElement>("#object-actions")!;
 
 for (const room of Object.values(rooms))
-  roomControl.add(new Option(room.label, room.id));
+  if (room.id !== "metro" || metroExperiment)
+    roomControl.add(new Option(room.label, room.id));
 for (const [id, palette] of Object.entries(palettes))
   styleControl.add(new Option(palette.label, id));
 
-let roomId: RoomId = "street";
-let styleId: StyleId = "cozy";
-let position: Point = { ...rooms.street.spawn };
+let roomId: RoomId = metroExperiment ? "metro" : "street";
+let styleId: StyleId = metroExperiment ? "premium" : "cozy";
+let position: Point = { ...rooms[roomId].spawn };
+roomControl.value = roomId;
+styleControl.value = styleId;
 type Prop = (typeof rooms)[RoomId]["props"][number];
 const heldKeys = new Set<string>();
 const directions: Record<string, Point> = {
@@ -263,6 +271,10 @@ class LabScene extends Phaser.Scene {
       for (const [id, asset] of queuePreviewPack(this, "sofa-study"))
         this.textureAssets.set(id, asset);
     }
+    if (roomId === "metro") {
+      for (const [id, asset] of queuePreviewPack(this, "metro"))
+        this.textureAssets.set(id, asset);
+    }
     if (roomId === "annex") {
       for (const [id, texture] of queuePreviewPack(this, "annex"))
         this.textureAssets.set(id, texture);
@@ -342,6 +354,23 @@ class LabScene extends Phaser.Scene {
         rooms.annex,
         this.palette,
       );
+    } else if (roomId === "metro") {
+      drawMetroFloor(floor, rooms.metro, this.palette);
+      drawMetroShell(this.add.graphics().setDepth(-95), this.palette);
+      for (const tile of platformSprites) {
+        const base = project(tile);
+        const platform = createPreviewSprite(
+          this,
+          this.textureAssets,
+          "metro-platform-edge",
+          base.x,
+          base.y + tile.rootDownPx,
+          tile.artHeight,
+        );
+        if (platform) platform.sprite.setDepth(-98);
+      }
+      if (this.textureAssets.has("metro-platform-edge"))
+        this.renderedProps.push("metro-platform-edge");
     } else if (roomId === "workplace") {
       drawWorkplaceFloor(floor, rooms.workplace, this.palette);
       drawWorkplaceShell(
@@ -513,15 +542,17 @@ class LabScene extends Phaser.Scene {
     });
 
     artStatus.textContent =
-      roomId === "annex"
-        ? "Khu căn hộ dùng bốn vật dụng có mô hình riêng. Đây là bố cục xem thử."
-        : roomId === "store"
-          ? "Cửa hàng chỉ thử bố cục, lối đi và điểm tương tác; chưa có mua bán."
-          : roomId === "cafe"
-            ? "Nội thất dùng hình vẽ thử nghiệm và tài nguyên mẫu để kiểm tra lối đi; chưa duyệt đồ họa."
-            : this.textureAssets.size > 0
-              ? "Đang dùng các tài nguyên đã đóng gói cục bộ. Vật thể chưa có tài nguyên dùng khối thử; chưa duyệt art."
-              : "Tài nguyên khối mẫu chỉ dành cho kiểm tra kỹ thuật.";
+      roomId === "metro"
+        ? "Bạn có thể xem máy bán vé, đi vòng qua cổng đang đóng và đến gần dải gờ nổi. Ga thử nghiệm không bán vé hoặc đón tàu."
+        : roomId === "annex"
+          ? "Khu căn hộ dùng bốn vật dụng có mô hình riêng. Đây là bố cục xem thử."
+          : roomId === "store"
+            ? "Cửa hàng chỉ thử bố cục, lối đi và điểm tương tác; chưa có mua bán."
+            : roomId === "cafe"
+              ? "Nội thất dùng hình vẽ thử nghiệm và tài nguyên mẫu để kiểm tra lối đi; chưa duyệt đồ họa."
+              : this.textureAssets.size > 0
+                ? "Đang dùng các tài nguyên đã đóng gói cục bộ. Vật thể chưa có tài nguyên dùng khối thử; chưa duyệt art."
+                : "Tài nguyên khối mẫu chỉ dành cho kiểm tra kỹ thuật.";
     worldHost.dataset.renderedAssets = [
       ...(this.actorSprite ? [this.actorSprite.asset.id] : []),
       ...this.renderedProps,
@@ -530,17 +561,19 @@ class LabScene extends Phaser.Scene {
       performance.mark("visual-lab:ready");
     worldHost.dataset.room = roomId;
     worldHost.dataset.floorplan =
-      roomId === "apartment"
-        ? "apartment-cutaway-v2"
-        : roomId === "annex"
-          ? "apartment-annex-v1"
-          : roomId === "workplace"
-            ? "workplace-logistics-v1"
-            : roomId === "cafe"
-              ? "cafe-shop-floorplan-v1"
-              : roomId === "store"
-                ? "store-aisle-floorplan-v1"
-                : "street-sidewalk-v2";
+      roomId === "metro"
+        ? "metro-station-art-v1"
+        : roomId === "apartment"
+          ? "apartment-cutaway-v2"
+          : roomId === "annex"
+            ? "apartment-annex-v1"
+            : roomId === "workplace"
+              ? "workplace-logistics-v1"
+              : roomId === "cafe"
+                ? "cafe-shop-floorplan-v1"
+                : roomId === "store"
+                  ? "store-aisle-floorplan-v1"
+                  : "street-sidewalk-v2";
     worldHost.dataset.style = styleId;
     this.initialized = true;
     worldHost.dataset.ready = "true";
@@ -627,18 +660,22 @@ class LabScene extends Phaser.Scene {
       prop.visualAnchor ?? { x: (left + right) / 2, y: bottom },
     );
     const depth = c.y;
-    const art = createPreviewSprite(
-      this,
-      this.textureAssets,
-      prop.id === "flat-door" && this.textureAssets.has("lab-door-open-wood")
-        ? "lab-door-open-wood"
-        : prop.assetId,
-      anchor.x,
-      anchor.y,
-      prop.artHeight ?? prop.height * 1.25,
-    );
+    const edgeInspector = prop.silhouette === "metro-edge-inspection";
+    const art = edgeInspector
+      ? undefined
+      : createPreviewSprite(
+          this,
+          this.textureAssets,
+          prop.id === "flat-door" &&
+            this.textureAssets.has("lab-door-open-wood")
+            ? "lab-door-open-wood"
+            : prop.assetId,
+          anchor.x,
+          anchor.y,
+          prop.artHeight ?? prop.height * 1.25,
+        );
     const ground = this.add.graphics().setDepth(-89);
-    if (roomId !== "cafe") {
+    if (roomId !== "cafe" && !edgeInspector) {
       fill(
         ground,
         roomId === "street"
@@ -673,6 +710,7 @@ class LabScene extends Phaser.Scene {
         this.renderedProps.push(attachment.assetId);
       }
     } else if (
+      !edgeInspector &&
       !drawAnnexPortal(marker, prop, this.palette) &&
       !drawApartmentProp(marker, prop, this.palette) &&
       !drawStreetProp(marker, prop, this.palette) &&
