@@ -1,0 +1,102 @@
+{
+  "dining-stone-table": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      276.209
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 2.33,
+    "artHeightLabPx": 105.4438,
+    "minGroundZM": 0.0,
+    "maxModelZM": 1.123,
+    "collisionWorldM": {
+      "left": -0.93,
+      "right": 0.93,
+      "top": -0.6075,
+      "bottom": 0.6075
+    },
+    "preferredApproachWorldM": null
+  },
+  "dining-oak-chair-north": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      306.6738
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 1.45,
+    "artHeightLabPx": 65.6195,
+    "minGroundZM": 0.0,
+    "maxModelZM": 0.9882,
+    "collisionWorldM": {
+      "left": -0.243,
+      "right": 0.243,
+      "top": -0.249,
+      "bottom": 0.244
+    },
+    "preferredApproachWorldM": null
+  },
+  "dining-oak-chair-south": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      306.6738
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 1.45,
+    "artHeightLabPx": 65.6195,
+    "minGroundZM": 0.0,
+    "maxModelZM": 0.9882,
+    "collisionWorldM": {
+      "left": -0.243,
+      "right": 0.243,
+      "top": -0.244,
+      "bottom": 0.249
+    },
+    "preferredApproachWorldM": null
+  },
+  "dining-service-counter": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      264.1473
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 2.95,
+    "artHeightLabPx": 133.5018,
+    "minGroundZM": 0.0,
+    "maxModelZM": 1.3645,
+    "collisionWorldM": {
+      "left": -1.38,
+      "right": 1.38,
+      "top": -0.405,
+      "bottom": 0.451
+    },
+    "preferredApproachWorldM": null
+  }
+}

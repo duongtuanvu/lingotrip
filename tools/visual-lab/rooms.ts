@@ -8,6 +8,7 @@ import { workplaceRoom } from "./workplace-room.ts";
 
 import { annexEntry, apartmentAnnex } from "./apartment-annex.ts";
 
+import { restaurantRoom } from "./restaurant-room.ts";
 import { parkRoom } from "./park-room.ts";
 import { metroRoom } from "./metro-room.ts";
 
@@ -56,7 +57,8 @@ export type RoomId =
   | "store"
   | "annex"
   | "metro"
-  | "park";
+  | "park"
+  | "restaurant";
 export type Prop = {
   id: string;
   label: string;
@@ -108,6 +110,7 @@ export type Room = {
   dividers?: readonly NavigationRect[];
 };
 export const rooms: Record<RoomId, Room> = {
+  restaurant: restaurantRoom,
   park: parkRoom,
   metro: metroRoom,
   street: {
