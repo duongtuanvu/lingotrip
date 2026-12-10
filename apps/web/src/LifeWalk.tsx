@@ -3,14 +3,23 @@ import {
   type LifeShiftBoundary,
 } from "../../../packages/core/life-shift-boundary.ts";
 import { LifeNpcSchedulePanel } from "./LifeNpcSchedulePanel.tsx";
-import { lifeNpcScheduleProfiles } from "../../../packages/core/life-npc-schedule.ts";
+import {
+  lifeNpcScheduleProfiles,
+  readLifeNpcSchedule,
+} from "../../../packages/core/life-npc-schedule.ts";
 import { useLifeClockPreview } from "./use-life-clock-preview.ts";
 import {
   readLifeDayPhase,
   type LifeClockRate,
 } from "../../../packages/core/life-clock-policy.ts";
 import { LifeCharacterCreator } from "./LifeCharacterCreator.tsx";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { lifeHome, lifeWorldById } from "../../../packages/core/life-worlds.ts";
 import { fresh, type Profile } from "../../../packages/core/profile.ts";
 import {
@@ -444,12 +453,16 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     revision: number;
   }>();
   const heldCarton = useRef<FactoryQuarantineRecord | undefined>(undefined);
+  const factoryPanelOpen = useRef(false);
   const [factoryPanel, setFactoryPanel] = useState<
     (
       | { kind: "quality"; at: FactoryQualityAction["at"] }
       | { kind: "hold"; at: FactoryQuarantineAction["at"] }
     ) & { revision: number }
   >();
+  useLayoutEffect(() => {
+    factoryPanelOpen.current = !!factoryPanel;
+  }, [factoryPanel]);
   const [officePanel, setOfficePanel] = useState<{
     kind: "shift" | "conflict";
     at: OfficeShiftAction["at"];
@@ -768,6 +781,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           experience,
           isolatedWalk: true,
           lifeAmbientPreview: previewClock,
+          lifeFactoryPanelOpen: () => factoryPanelOpen.current,
           lifeLogisticsParcel: () => parcel.current,
           lifeFactoryQuarantine: () => heldCarton.current,
           lifeAppearance: resolveLifeWalkArt(c.look, c.hair, c.outfit),
@@ -821,6 +835,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                 entity.id === factoryQualityTargets.bench ||
                 entity.id === factoryQuarantineTargets.zone)
             ) {
+              factoryPanelOpen.current = true;
               const at = entity.id;
               syncQuarantine(current.world);
               const panel =
@@ -1089,12 +1104,26 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               { destination, world: current.world },
               storage,
             );
-            currentGame?.setLifeLight(
+            const clock =
               saved.state === "saved"
-                ? readLifeDayPhase(saved.clock)
+                ? saved.clock
                 : saved.state === "empty"
-                  ? readLifeDayPhase(createLifeClock(480))
-                  : undefined,
+                  ? createLifeClock(480)
+                  : undefined;
+            currentGame?.setLifeLight(
+              clock ? readLifeDayPhase(clock) : undefined,
+            );
+            const route = readLifeNpcSchedule(
+              {
+                mode: "life",
+                destination,
+                world: current.world,
+                npcId: factoryQualityTargets.supervisor,
+              },
+              clock,
+            );
+            currentGame?.setFactoryLunch(
+              route.state === "ready" && route.activity.code === "lunch-break",
             );
           };
           ambientUpdate.current();

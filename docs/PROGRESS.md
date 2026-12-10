@@ -280,3 +280,7 @@ Văn phòng và phòng kiểm tra nhãn hiển thị việc đang làm, nghỉ t
 ## I03-B01: Bộ đường đi dùng chung
 
 Tách lõi đường đi, giữ hành vi RPG06 chợ Travel; bộ đi một chiều có dừng khi bị chắn. [Phạm vi](phases/i03/NPC_PATH_CORE.md).
+
+## I03-B02: Lâm đi tới vị trí nghỉ
+
+NPC hiện có đi theo đường thật trong phòng kiểm tra; kiểm thử chạm đúng dấu hội thoại ở chỗ mới và tải lại. [Bằng chứng](phases/i03/FACTORY_NPC_WALK.md). Chưa triển khai đi giữa bản đồ.
