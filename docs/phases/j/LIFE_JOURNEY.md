@@ -1,6 +1,6 @@
 # Phase J — Complete Life Journey & Daily Activities
 
-Trạng thái: IN_PROGRESS. J01 đã đạt kỹ thuật trong bản thử; J02 tiếp theo. Dựa trên H và I đã nghiệm thu kỹ thuật; checklist ở [ROADMAP](../../ROADMAP.md#phase-j-checklist-batch). Tận dụng nhà, ví, nghề, event, quan hệ, lịch, các map hiện có. Bắc Kinh là hành trình tích hợp đầu tiên; không cố định player phải là logistics, không coi vài nhiệm vụ rời là mô phỏng hoàn chỉnh. Các giá và lịch là mô phỏng, không phải quy định ngoài đời.
+Trạng thái: IN_PROGRESS. J01 và J02 đã đạt kỹ thuật trong bản thử; J03 tiếp theo. Dựa trên H và I đã nghiệm thu kỹ thuật; checklist ở [ROADMAP](../../ROADMAP.md#phase-j-checklist-batch). Tận dụng nhà, ví, nghề, event, quan hệ, lịch, các map hiện có. Bắc Kinh là hành trình tích hợp đầu tiên; không cố định player phải là logistics, không coi vài nhiệm vụ rời là mô phỏng hoàn chỉnh. Các giá và lịch là mô phỏng, không phải quy định ngoài đời.
 
 ## J01 — Mua thực phẩm và nguyên liệu
 
@@ -9,6 +9,8 @@ Trạng thái: IN_PROGRESS. J01 đã đạt kỹ thuật trong bản thử; J02 
 Chợ/cửa hàng: chọn rau, thịt, trứng, gạo, gia vị, nước theo vật thể thật, số lượng/đơn vị, giá, hỏi người bán, cân/đóng gói và thanh toán có xác nhận; dùng chung ví Life và inventory, tồn kho và biên nhận nguyên tử, thiếu tiền/hủy không trừ, không nhân đôi khi reload. Tái sử dụng thao tác cân chợ E3, giữ Travel và dữ liệu mua nước G09.
 
 ## J02 — Nấu ăn và ăn uống tại nhà
+
+[Nghiệm thu kỹ thuật J02](../j02/MARKET_TO_MEAL_JOURNEY.md). Chưa phát hành production.
 
 Bếp có điểm tương tác, chọn công thức phù hợp văn hóa, lấy nguyên liệu, sơ chế/nấu, bày món và ăn tại bàn bằng animation/đồ vật thấy được. Học từ vựng nguyên liệu, dụng cụ, thao tác và số lượng. Tiêu hao nguyên liệu đúng một lần, món ăn lưu được; không yêu cầu minigame phức tạp hoặc phạt sinh tồn nặng. Chứng minh vòng mua → nấu → ăn → dọn trong game thật, không chỉ đổi chỉ số.
 

@@ -801,6 +801,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.lifeHomeDish;
       delete this.game.canvas.dataset.lifeHomeKitchenBadge;
       delete this.game.canvas.dataset.lifeHomeTableBadge;
+      delete this.game.canvas.dataset.lifeHomeRoutePortal;
     }
 
     getMarketFoodScene(id: string): MarketFoodScene | undefined {
@@ -4338,6 +4339,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             },
           };
           hitTargets.push(hit);
+          if (
+            hooks.lifeHomeMealPreview &&
+            entity.kind === "portal" &&
+            (entity.id === "back-hutong" ||
+              entity.id === "return-street" ||
+              entity.id === lifeHome.door)
+          ) {
+            this.game.canvas.dataset.lifeHomeRoutePortal = `${hit.badge.x},${hit.badge.y}`;
+          }
           if (
             hooks.lifeHomeMealPreview &&
             map.id === lifeHome.world &&

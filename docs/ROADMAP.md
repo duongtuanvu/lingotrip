@@ -188,14 +188,14 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] J01-B03E: từ vựng, đơn vị và báo giá v4. [Hồ sơ](phases/j01/FRESH_FOOD_QUOTE.md).
     - [x] J01-B03F: nối ví/túi và kiểm tra biên nhận v4. [Hồ sơ](phases/j01/FRESH_FOOD_PAYMENT.md).
     - [x] J01-B03G: mua trứng/thịt tại vật thể thật và nghiệm thu mua lương thực J01. [Hồ sơ](phases/j01/FRESH_FOOD_GAMEPLAY.md).
-- [ ] J02: nấu ăn, bày món, ăn và dọn tại nhà; thao tác vật thể và nguyên liệu thật trong game.
+- [x] J02: nấu ăn, bày món, ăn và dọn tại nhà, đã thử vòng đầy đủ trong bản thử Life Bắc Kinh.
   - [x] J02-B01A: công thức, thuật ngữ, bước và vị trí sử dụng bếp. [Hồ sơ](phases/j02/TOMATO_EGG_RECIPE.md).
   - [x] J02-B01B: tiêu hao nguyên liệu đúng một lần và lưu tiến trình món.
     - [x] J02-B01B1: giao dịch trong bộ nhớ, trạng thái và đọc lại. [Hồ sơ](phases/j02/MEAL_TRANSACTION.md).
     - [x] J02-B01B2: khóa ví, thuê căn hộ và xác minh có mặt trước khi ghi. [Hồ sơ](phases/j02/MEAL_WALLET_LOCK.md).
-  - [ ] J02-B01C: bếp, bàn, dọn và kiểm thử vòng mua → nấu → ăn → dọn.
+  - [x] J02-B01C: bếp, bàn, dọn và kiểm thử vòng mua → nấu → ăn → dọn.
     - [x] J02-B01C1: các hành động tại vật thể căn hộ và đĩa theo bước. [Hồ sơ](phases/j02/PLAYABLE_HOME_MEAL.md).
-    - [ ] J02-B01C2: vòng đầy đủ từ chợ tới căn hộ, phản hồi thao tác và nghiệm thu.
+    - [x] J02-B01C2: vòng đầy đủ từ chợ tới căn hộ, phản hồi thao tác và nghiệm thu bản thử. [Hồ sơ](phases/j02/MARKET_TO_MEAL_JOURNEY.md).
 - [ ] J03: sinh hoạt cá nhân, thay đồ, tắm/giặt/ngủ với tương tác và animation phù hợp.
 - [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
 - [ ] J05: nhà hàng/café/quán nhậu, gặp bạn, gọi món/ăn/uống/trò chuyện/thanh toán Life.
