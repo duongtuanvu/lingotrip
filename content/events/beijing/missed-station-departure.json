@@ -1,0 +1,25 @@
+{
+  "id": "missed-station-departure",
+  "version": 1,
+  "experience": "beijing",
+  "world": "dongzhimen",
+  "entry": "ask-attendant",
+  "requiredFlag": "missed-simulated-departure",
+  "cooldownTicks": 0,
+  "actors": [],
+  "steps": {
+    "ask-attendant": {
+      "kind": "wait",
+      "signal": "interaction",
+      "ref": "he",
+      "next": "check-board"
+    },
+    "check-board": {
+      "kind": "wait",
+      "signal": "correct-answer",
+      "ref": "life-dongzhimen-next-time",
+      "next": "understood"
+    },
+    "understood": { "kind": "finish", "outcome": "completed" }
+  }
+}

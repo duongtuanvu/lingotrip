@@ -156,6 +156,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] I10-B03A: luật ca, điều kiện đã nhận công và xác nhận H16, tiến trình xác định nhãn. [Hồ sơ](phases/i10/MARKET_URGENT_PARCEL_RULES.md).
     - [ ] I10-B03B: vật thể, tương tác thật và kiểm thử tại chợ.
   - [ ] I10-B04: lỡ chuyến mô phỏng, hỏi giờ chuyến tiếp ở Đông Trực Môn, không thu hay ghi vé.
+    - [x] I10-B04A: luật ghim/lỡ chuyến, xác nhận giờ mới và từ chối qua engine sự kiện. [Hồ sơ](phases/i10/DONGZHIMEN_MISSED_DEPARTURE_RULES.md).
+    - [ ] I10-B04B: bảng và nhân viên thật, lưu phiên/đóng khi rời ga, kiểm thử trình duyệt.
 - [ ] I11: ngày nghỉ/cuối tuần, hoạt động công cộng và NPC tham gia.
 - [ ] I12: nghiệm thu thế giới sống tích hợp qua ngày làm/ngày nghỉ, save/reload và browser thật.
 

@@ -403,4 +403,8 @@ Thẻ hiện trên lối cạnh nhà chờ, có câu luyện đọc, chọn lạ
 
 ## I10-B03A: Luật kiện thứ hai ở chợ
 
-Dùng vòng đời sự kiện hiện có và mới mở khi có dữ liệu ca trả công và H16 đã xác nhận; chọn nhãn xanh dương cho kiện thứ hai, không thay đổi phiếu cũ hay lương. [Hồ sơ](phases/i10/MARKET_URGENT_PARCEL_RULES.md). Chưa nối cảnh.
+Dùng vòng đời sự kiện hiện có và mới mở khi có dữ liệu ca trả công và H16 đã xác nhận; chọn nhãn xanh dương cho kiện thứ hai, không thay đổi phiếu cũ hay lương. [Hồ sơ](phases/i10/MARKET_URGENT_PARCEL_RULES.md). Đã merge [#364](https://github.com/duongtuanvu/lingotrip/pull/364), `b0ddfc0`. 7 Node đạt. Chưa nối cảnh.
+
+## I10-B04A: Luật lỡ chuyến mô phỏng ở Đông Trực Môn
+
+Chỉ phát sinh sau khi tự ghim chuyến và giờ đã qua, xác nhận chuyến kế tiếp từ giờ game, không mua vé hay ghi Travel. [Hồ sơ](phases/i10/DONGZHIMEN_MISSED_DEPARTURE_RULES.md). Chưa tích hợp bảng hay hội thoại trong cảnh.
