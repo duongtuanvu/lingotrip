@@ -11,6 +11,7 @@ import {
 import { paintInteriorShell } from "./restaurant-interior.ts";
 
 const threshold = lifeOffice.threshold;
+export const officeStoryDeskApproach = { x: 3.5, y: 2.1 } as const;
 
 /**
  * The painted doorposts surround an intentionally transparent opening. Its

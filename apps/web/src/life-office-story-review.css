@@ -1,0 +1,44 @@
+.life-walk-clock.life-office-story-review {
+  display: grid;
+  align-items: start;
+  width: min(100%, 38rem);
+  box-sizing: border-box;
+}
+
+.life-office-story-review > header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.life-office-story-review > header > h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.life-office-story-review .life-office-story-review-options {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.life-office-story-review-options button {
+  min-height: 2.75rem;
+  max-width: 100%;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.life-office-story-review .life-office-story-review-phrase {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.life-office-story-review-phrase > [lang="zh-Latn"] {
+  font-size: 0.9em;
+}

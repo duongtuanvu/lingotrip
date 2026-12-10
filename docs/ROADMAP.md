@@ -255,5 +255,6 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [ ] J10: cốt truyện nhiều nhánh và mục tiêu cuộc đời dựa vào profile, không cố định nghề.
   - [x] J10-B01: tuyến mở đầu và cột mốc có bằng chứng cho logistics và văn phòng; giữ tự do khám phá. [Hồ sơ](phases/j10/PROFILE_STORY_PLAN.md).
   - [x] J10-B02: đổi mục tiêu có xác nhận; giữ nghề, cảnh và cột mốc khi đổi lựa chọn. [Hồ sơ](phases/j10/CHANGE_LIFE_GOAL.md).
-  - [ ] J10-B03: nối học, quan hệ và sinh hoạt với các nhánh nghề và kiểm thử diễn tiến thực tế.
+  - [x] J10-B03: lựa chọn sau ca H20 dẫn đến hai vị trí ôn thực tế và lưu đúng câu đã chốt. [Hồ sơ](phases/j10/OFFICE_STORY_REVIEW.md).
+  - [ ] J10-B04: đổi nghề có lựa chọn, giữ tiến độ và bảo vệ ca đang dang dở.
 - [ ] J11: nghiệm thu hành trình Life nhiều ngày/tuần, ít nhất hai vai trò, ngày nghỉ và save/offline.

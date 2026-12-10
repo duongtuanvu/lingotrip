@@ -3,6 +3,7 @@ import {
   previewHomePlant,
   type LifeHomeDecorSlot,
 } from "../../../packages/core/life-home-decor.ts";
+import { officeStoryReviewTargets } from "../../../packages/core/life-office-story-review.ts";
 import { canvasDensity, type CanvasDensity } from "./canvas-density.ts";
 import {
   lifeWalkFrame,
@@ -359,6 +360,7 @@ import {
   hitsLifeOfficeDoor,
   officeFurniture,
   officeLayout,
+  officeStoryDeskApproach,
   paintLifeOffice,
 } from "./life-office-layout.ts";
 import { homeSofaRepair } from "../../../packages/core/life-home-sofa-repair.ts";
@@ -557,6 +559,7 @@ type Hooks = {
   lifeSunBirthdayPreview?: boolean;
   lifeWeeklyPayPreview?: boolean;
   lifeOfficeFriendshipPreview?: boolean;
+  lifeOfficeStoryReviewPreview?: boolean;
   lifeRainCardReady?: (ready: boolean) => void;
   lifeStationDeparture?: (view: LifeStationDeparture | undefined) => void;
   lifeTransitLeaving?: (
@@ -1034,8 +1037,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     getLifeOfficeFriendshipScene(
       id: string,
     ): Omit<LifeOfficeFriendshipPresence, "sceneEpoch"> | undefined {
+      const friendshipTarget =
+        hooks.lifeOfficeFriendshipPreview &&
+        (id === lifeOffice.coworker || id === lifeOfficeFriendshipFixture.id);
+      const reviewTarget =
+        hooks.lifeOfficeStoryReviewPreview &&
+        (id === officeStoryReviewTargets.coworker ||
+          id === officeStoryReviewTargets.workstation);
       if (
-        !hooks.lifeOfficeFriendshipPreview ||
+        (!friendshipTarget && !reviewTarget) ||
         !hooks.isolatedWalk ||
         hooks.experience !== "beijing" ||
         !this.layered ||
@@ -1043,8 +1053,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.world.id !== hooks.get().world ||
         !this.scene.isActive() ||
         hooks.paused() ||
-        document.hidden ||
-        (id !== lifeOffice.coworker && id !== lifeOfficeFriendshipFixture.id)
+        document.hidden
       )
         return;
       const sprite = this.officeFriendshipViews.get(id);
@@ -3910,6 +3919,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.badmintonPartner = undefined;
       delete this.game.canvas.dataset.lifeBadmintonPartnerBadge;
       this.officeFriendshipViews.clear();
+      delete this.game.canvas.dataset.lifeOfficeReviewMaiBadge;
+      delete this.game.canvas.dataset.lifeOfficeReviewDeskBadge;
       delete this.game.canvas.dataset.lifeOfficeFriendshipMaiBadge;
       delete this.game.canvas.dataset.lifeOfficeFriendshipCabinetBadge;
       this.sunBirthdayViews.clear();
@@ -4204,6 +4215,30 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           : this.surface
             ? { ...exterior, entities: exterior.entities.filter(actionable) }
             : exterior;
+      if (
+        this.layered &&
+        hooks.isolatedWalk &&
+        hooks.experience === "beijing" &&
+        hooks.lifeOfficeStoryReviewPreview &&
+        this.world.id === lifeOffice.world &&
+        this.world.navigation
+      ) {
+        this.world = {
+          ...this.world,
+          entities: this.world.entities.map((entity) =>
+            entity.id === officeStoryReviewTargets.workstation
+              ? { ...entity, label: "Bàn làm việc" }
+              : entity,
+          ),
+          navigation: {
+            ...this.world.navigation,
+            approaches: {
+              ...this.world.navigation.approaches,
+              [officeStoryReviewTargets.workstation]: officeStoryDeskApproach,
+            },
+          },
+        };
+      }
       if (
         this.layered &&
         hooks.isolatedWalk &&
@@ -5351,6 +5386,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             },
           };
           hitTargets.push(hit);
+          if (
+            office &&
+            hooks.lifeOfficeStoryReviewPreview &&
+            (entity.id === officeStoryReviewTargets.coworker ||
+              entity.id === officeStoryReviewTargets.workstation)
+          ) {
+            this.officeFriendshipViews.set(entity.id, sprite);
+            const point = `${hit.badge.x},${hit.badge.y}`;
+            if (entity.id === officeStoryReviewTargets.coworker)
+              this.game.canvas.dataset.lifeOfficeReviewMaiBadge = point;
+            else this.game.canvas.dataset.lifeOfficeReviewDeskBadge = point;
+          }
           if (
             office &&
             hooks.lifeOfficeFriendshipPreview &&
