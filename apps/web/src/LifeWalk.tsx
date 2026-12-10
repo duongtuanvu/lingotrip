@@ -27,6 +27,9 @@ import type { createGame } from "./scene.ts";
 import { lifeHotelTrainingTarget } from "../../../packages/core/life-hotel-training.ts";
 import { readLifeSchedule } from "../../../packages/core/life-schedule.ts";
 import { hotelMemory, LifeHotelTraining } from "./LifeHotelTraining.tsx";
+import { LifeHotelLateCheckout } from "./LifeHotelLateCheckout.tsx";
+import { readHotelLateCheckout } from "./life-hotel-late-checkout.ts";
+import { lateCheckoutTargets } from "../../../packages/core/life-hotel-late-checkout.ts";
 import { LifeSchedulePanel } from "./LifeSchedulePanel.tsx";
 import { LifeWalletPanel } from "./LifeWalletPanel.tsx";
 import {
@@ -244,7 +247,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   }>();
   const [error, setError] = useState("");
   const [walletRevision, setWalletRevision] = useState(0);
-  const [training, setTraining] = useState(false);
+  const [training, setTraining] = useState<"wang" | "guest-services">();
   const trainingLock = useRef(false);
   const trainingDialog = useRef<HTMLDialogElement>(null);
   const waterDialog = useRef<HTMLDialogElement>(null);
@@ -402,7 +405,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
 
   function closeTraining() {
     trainingLock.current = false;
-    setTraining(false);
+    setTraining(undefined);
   }
 
   const syncParcel = useCallback(
@@ -501,6 +504,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               setReady(false);
               setHint("");
               setHotelNote(undefined);
+              setTraining(undefined);
+              if (trainingDialog.current?.open) trainingLock.current = false;
               setApartmentPanel(undefined);
               setLogisticsPanel(undefined);
               setRetailPanel(undefined);
@@ -581,6 +586,22 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               const scope = { destination, world: current.world };
               if (
                 entity.kind === "object" &&
+                current.world === lateCheckoutTargets.world &&
+                entity.id === lateCheckoutTargets.policy &&
+                c.role === "hospitality"
+              ) {
+                const work = readHotelLateCheckout(
+                  { ...scope, role: c.role },
+                  storage,
+                );
+                if (work.state === "ready" && work.stage !== "available") {
+                  trainingLock.current = true;
+                  setTraining(lateCheckoutTargets.policy);
+                  return;
+                }
+              }
+              if (
+                entity.kind === "object" &&
                 current.world === hotelNoteTarget.world &&
                 entity.id === hotelNoteTarget.object
               ) {
@@ -646,7 +667,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                 hotelMemory({ destination, world: current.world }))
             ) {
               trainingLock.current = true;
-              setTraining(true);
+              setTraining("wang");
             }
           },
           ready: (p) => {
@@ -820,16 +841,32 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         {training && (
           <>
             <header className="dialog-top">
-              <h2 id="life-training-title">Thực hành với Vương Lệ</h2>
+              <h2 id="life-training-title">
+                {training === lateCheckoutTargets.policy
+                  ? "Bảng dịch vụ khách sạn"
+                  : "Thực hành với Vương Lệ"}
+              </h2>
               <button type="button" onClick={closeTraining}>
                 Đóng
               </button>
             </header>
-            <LifeHotelTraining
-              role={c.role}
-              scope={{ destination, world: lifeHotelTrainingTarget.world }}
-              onWalletChanged={() => setWalletRevision((value) => value + 1)}
-            />
+            {training === lateCheckoutTargets.policy ? (
+              <LifeHotelLateCheckout
+                at={lateCheckoutTargets.policy}
+                scope={{
+                  destination,
+                  world: lateCheckoutTargets.world,
+                  role: c.role,
+                }}
+                storage={storage}
+              />
+            ) : (
+              <LifeHotelTraining
+                role={c.role}
+                scope={{ destination, world: lifeHotelTrainingTarget.world }}
+                onWalletChanged={() => setWalletRevision((value) => value + 1)}
+              />
+            )}
           </>
         )}
       </dialog>
