@@ -1,3 +1,9 @@
+import {
+  canPlayMarketOrder,
+  isAppleQuantity,
+  marketOrderGrams,
+  marketOrderPacking,
+} from "./market-order.ts";
 import { drawPracticeScale } from "./practice-scale.ts";
 import {
   physicalSeatApproach,
@@ -345,6 +351,8 @@ type Hooks = {
 };
 type SceneWithHooks = Phaser.Scene & {
   showPracticeScale: (step: number) => void;
+  showOrderScale: (quantity: number) => void;
+  showPackedApples: (visible: boolean) => void;
   togglePracticeLamp: () => boolean;
   interact: (id: string) => void;
   cancelNavigation: () => void;
@@ -451,6 +459,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private footLock = restFootLock;
     private marketLayout?: ReturnType<typeof marketFloorPosition>;
     private scalePractice?: Phaser.GameObjects.Container;
+    private packedApples?: Phaser.GameObjects.Graphics;
     private practiceLampView?: Phaser.GameObjects.Graphics;
 
     togglePracticeLamp() {
@@ -485,6 +494,43 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
 
     showPracticeScale(step: number) {
+      this.drawMarketScale(step === 1 ? 0 : step === 2 ? 2 : undefined);
+    }
+
+    showOrderScale(quantity: number) {
+      this.drawMarketScale(isAppleQuantity(quantity) ? quantity : undefined);
+    }
+
+    showPackedApples(visible: boolean) {
+      this.packedApples?.destroy();
+      this.packedApples = undefined;
+      delete this.game.canvas.dataset.marketAppleBag;
+      if (
+        !visible ||
+        !this.marketLayout ||
+        !canPlayMarketOrder(this.world.id, location.search)
+      )
+        return;
+      const table = this.world.entities.find(
+        ({ id }) => id === marketOrderPacking,
+      );
+      if (!table) return;
+      const at = this.project(table);
+      const bag = this.add
+        .graphics()
+        .setPosition(at.x, at.y - 22)
+        .setDepth(at.y + 0.65);
+      bag.fillStyle(0x513521, 0.3).fillEllipse(2, 3, 26, 7);
+      bag.fillStyle(0xc69251).fillRoundedRect(-11, -18, 22, 20, 3);
+      bag.fillStyle(0xe8bd83).fillRoundedRect(-9, -17, 16, 18, 3);
+      bag.lineStyle(2, 0x82522f).strokeRoundedRect(-5, -24, 10, 9, 3);
+      bag.fillStyle(0xa34a31).fillCircle(0, -7, 4);
+      bag.fillStyle(0x447548).fillEllipse(2, -11, 4, 2);
+      this.packedApples = bag;
+      this.game.canvas.dataset.marketAppleBag = "packed";
+    }
+
+    private drawMarketScale(quantity?: number) {
       const query = new URLSearchParams(location.search);
       if (
         this.world?.id !== "market" ||
@@ -493,14 +539,20 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         query.get("visual-style") !== "cartoon"
       )
         return;
-      const scale = this.world.entities.find(({ id }) => id === "market-scale");
-      if (!scale || distance(this.point, scale) > 1.6) return;
       this.scalePractice?.destroy();
       this.scalePractice = undefined;
       delete this.game.canvas.dataset.practiceScale;
-      if (step !== 1 && step !== 2) return;
-      this.scalePractice = drawPracticeScale(this, this.project(scale), step);
-      this.game.canvas.dataset.practiceScale = step === 1 ? "0g" : "420g";
+      if (quantity === undefined) return;
+      const scale = this.world.entities.find(({ id }) => id === "market-scale");
+      if (!scale || distance(this.point, scale) > 1.6) return;
+      const grams = marketOrderGrams(quantity);
+      this.scalePractice = drawPracticeScale(
+        this,
+        this.project(scale),
+        grams,
+        quantity,
+      );
+      this.game.canvas.dataset.practiceScale = `${grams}g`;
     }
 
     private saveMove() {
@@ -1318,6 +1370,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     create() {
       this.scalePractice = undefined;
+      this.packedApples = undefined;
+      delete this.game.canvas.dataset.marketAppleBag;
       delete this.game.canvas.dataset.practiceScale;
       this.practiceLampView = undefined;
       delete this.game.canvas.dataset.practiceLamp;
@@ -3240,6 +3294,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
   return {
     interact: (id: string) => scene?.interact(id),
     showPracticeScale: (step: number) => scene?.showPracticeScale(step),
+    showOrderScale: (quantity: number) => scene?.showOrderScale(quantity),
+    showPackedApples: (visible: boolean) => scene?.showPackedApples(visible),
     togglePracticeLamp: () => scene?.togglePracticeLamp() ?? false,
     sitAt: (id: string) => scene?.sitAt(id) ?? false,
     standFromSeat: () => scene?.standFromSeat(),

@@ -34,6 +34,12 @@ import {
   restaurantZoomSteps,
 } from "./restaurant-pilot-controls.ts";
 import { marketBagOwnership } from "./market-bag-ownership.ts";
+import {
+  canPlayMarketOrder,
+  marketOrderGrams,
+  marketOrderPacking,
+  marketOrderScale,
+} from "./market-order.ts";
 import { marketAppleOffer, marketAppleStock } from "./market-shop.ts";
 import { createMarketQuest } from "./market-quest.ts";
 import { createJourneySignals } from "./journey-signals.ts";
@@ -341,6 +347,21 @@ function App({
   const shop = useRef<ReturnType<typeof openAdventureInventory>>(undefined);
   const [shopQuantity, setShopQuantity] = useState(1);
   const [shopFeedback, setShopFeedback] = useState("");
+  const [, refreshAppleOrder] = useState(0);
+  const [appleFeedback, setAppleFeedback] = useState("");
+  function appleAction(
+    action: () => boolean | undefined,
+    success: string,
+    failure = "Không thể lưu đơn táo. Bạn hãy tải lại trang rồi thử lại.",
+  ) {
+    if (action()) {
+      setAppleFeedback(success);
+      refreshAppleOrder((value) => value + 1);
+      game.current?.showPackedApples(
+        shop.current?.appleOrder()?.phase === "pay",
+      );
+    } else setAppleFeedback(failure);
+  }
   const [correctingOrder, setCorrectingOrder] = useState(false);
   const [clueFeedback, setClueFeedback] = useState("");
   const [bagMark, setBagMark] = useState<"ask" | "inspect" | "return">();
@@ -692,6 +713,9 @@ function App({
             if (position && usesMarketFloor(p.world, window.location.search))
               paintMarketHudPoint(position);
             resumeDelivery(p.world);
+            game.current?.showPackedApples(
+              adventureInventory?.appleOrder()?.phase === "pay",
+            );
             setReady(true);
           },
           move: (position, persist = true) => {
@@ -724,6 +748,15 @@ function App({
             );
           },
           open: (entity) => {
+            setAppleFeedback("");
+            if (
+              canPlayMarketOrder(current.current.world, window.location.search)
+            ) {
+              const order = adventureInventory?.appleOrder();
+              if (entity.id === marketOrderScale && order?.phase === "weigh")
+                game.current?.showOrderScale(order.quantity);
+              else game.current?.showOrderScale(0);
+            }
             setClueFeedback("");
             setBagFeedback("");
             setGuideFeedback("");
@@ -871,6 +904,11 @@ function App({
       selectLondonTutorialMiniMapWorld(w, layoutQuery),
     [w, layoutQuery],
   );
+  const applePreview =
+    beijing && canPlayMarketOrder(w.id, window.location.search);
+  const appleOrder = applePreview ? shop.current?.appleOrder() : undefined;
+  const orderOnScale =
+    appleOrder?.phase === "weigh" && dialog?.id === marketOrderScale;
   const orderLabel = dialog && marketQuest.current?.orderAt(w.id, dialog.id);
   const marketEventQuestion = dialog && game.current?.marketQuestion(dialog.id);
   const marketEventStatus =
@@ -1116,6 +1154,9 @@ function App({
       specialActivity: !!(
         showHotelFloorSelector ||
         orderLabel ||
+        (applePreview &&
+          (dialog.id === marketOrderScale ||
+            dialog.id === marketOrderPacking)) ||
         marketEventQuestion ||
         marketEventFeedback ||
         marketQuest.current?.guideAt(w.id, dialog.id) ||
@@ -1669,34 +1710,189 @@ function App({
                     Còn {marketAppleStock(inventory)} quả táo. Giá 2 CNY mỗi
                     quả, dùng tiền trong trò chơi.
                   </p>
-                  <label>
-                    Số quả táo
-                    <select
-                      value={shopQuantity}
-                      onChange={(e) => setShopQuantity(Number(e.target.value))}
+                  {(!appleOrder ||
+                    appleOrder.phase === "paid" ||
+                    !applePreview) && (
+                    <label>
+                      Số quả táo
+                      <select
+                        value={shopQuantity}
+                        onChange={(e) =>
+                          setShopQuantity(Number(e.target.value))
+                        }
+                      >
+                        {[1, 2, 3, 4, 5].map((count) => (
+                          <option value={count} key={count}>
+                            {count} quả táo
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {applePreview ? (
+                    <section aria-label="Đơn mua táo">
+                      {appleOrder?.phase === "weigh" && (
+                        <p>
+                          Bạn hãy mang {appleOrder.quantity} quả táo đến cân ở
+                          quầy tính tiền.
+                        </p>
+                      )}
+                      {appleOrder?.phase === "pack" && (
+                        <p>Bạn hãy mang táo đến bàn đóng gói.</p>
+                      )}
+                      {appleOrder?.phase === "pay" && (
+                        <>
+                          <p>
+                            Túi có {appleOrder.quantity} quả táo. Tổng cộng{" "}
+                            {(appleOrder.quantity * marketAppleOffer.unitFen) /
+                              100}{" "}
+                            CNY.
+                          </p>
+                          <button
+                            type="button"
+                            className="primary"
+                            onClick={() =>
+                              appleAction(
+                                () => shop.current?.payAppleOrder(),
+                                "",
+                                "Không thể thanh toán. Bạn hãy kiểm tra số dư, hàng còn lại hoặc tải lại trang.",
+                              )
+                            }
+                          >
+                            Thanh toán và nhận táo
+                          </button>
+                        </>
+                      )}
+                      {appleOrder?.phase === "paid" && (
+                        <p role="status">
+                          Bạn đã thanh toán{" "}
+                          {(appleOrder.quantity * marketAppleOffer.unitFen) /
+                            100}{" "}
+                          CNY. {appleOrder.quantity} quả táo đã được cất vào
+                          hành lý.
+                        </p>
+                      )}
+                      {!appleOrder || appleOrder.phase === "paid" ? (
+                        <button
+                          type="button"
+                          className="primary"
+                          disabled={
+                            !inventoryDurable ||
+                            !shop.current?.canBuyMarketApples(shopQuantity)
+                          }
+                          onClick={() =>
+                            appleAction(
+                              () => shop.current?.startAppleOrder(shopQuantity),
+                              "",
+                            )
+                          }
+                        >
+                          Bắt đầu đơn táo
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            appleAction(
+                              () => shop.current?.cancelAppleOrder(),
+                              "Bạn đã hủy đơn. Ví và hàng trong túi không thay đổi.",
+                            )
+                          }
+                        >
+                          Hủy đơn táo
+                        </button>
+                      )}
+                      {!inventoryDurable && (
+                        <p>Không thể lưu đơn trên thiết bị này.</p>
+                      )}
+                      {appleFeedback && <p role="status">{appleFeedback}</p>}
+                    </section>
+                  ) : (
+                    <button
+                      type="button"
+                      className="primary"
+                      disabled={!shop.current?.canBuyMarketApples(shopQuantity)}
+                      onClick={() => {
+                        if (shop.current?.buyMarketApples(shopQuantity))
+                          setShopFeedback(
+                            `Bạn đã mua ${shopQuantity} quả táo và cất vào hành lý.`,
+                          );
+                      }}
                     >
-                      {[1, 2, 3, 4, 5].map((count) => (
-                        <option value={count} key={count}>
-                          {count} quả táo
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button
-                    type="button"
-                    className="primary"
-                    disabled={!shop.current?.canBuyMarketApples(shopQuantity)}
-                    onClick={() => {
-                      if (shop.current?.buyMarketApples(shopQuantity))
-                        setShopFeedback(
-                          `Bạn đã mua ${shopQuantity} quả táo và cất vào hành lý.`,
-                        );
-                    }}
-                  >
-                    Mua táo
-                  </button>
+                      Mua táo
+                    </button>
+                  )}
                   {shopFeedback && <p role="status">{shopFeedback}</p>}
                 </details>
+              )}
+            {applePreview &&
+              dialog.id === marketOrderScale &&
+              (orderOnScale || appleFeedback) && (
+                <section
+                  className="word-card"
+                  aria-label="Cân táo cho đơn hàng"
+                >
+                  <h3>Cân táo cho đơn hàng</h3>
+                  {orderOnScale && (
+                    <>
+                      <p>
+                        Cân hiển thị {marketOrderGrams(appleOrder.quantity)} g.
+                        Bạn đọc được khối lượng nào?
+                      </p>
+                      <p lang="zh-Hans">请问，这些苹果有多重？</p>
+                      {[
+                        marketOrderGrams(appleOrder.quantity) - 20,
+                        marketOrderGrams(appleOrder.quantity),
+                        marketOrderGrams(appleOrder.quantity) + 30,
+                      ].map((grams) => (
+                        <button
+                          type="button"
+                          key={grams}
+                          onClick={() =>
+                            appleAction(
+                              () => shop.current?.weighAppleOrder(grams),
+                              "Bạn đã cân xong. Hãy mang táo đến bàn đóng gói.",
+                              grams === marketOrderGrams(appleOrder.quantity)
+                                ? undefined
+                                : "Chưa đúng số trên cân. Bạn hãy đọc lại số gam.",
+                            )
+                          }
+                        >
+                          {grams} g
+                        </button>
+                      ))}
+                    </>
+                  )}
+                  {appleFeedback && <p role="status">{appleFeedback}</p>}
+                </section>
+              )}
+            {applePreview &&
+              dialog.id === marketOrderPacking &&
+              (appleOrder?.phase === "pack" || appleFeedback) && (
+                <section className="word-card" aria-label="Đóng gói đơn táo">
+                  <h3>Đóng gói đơn táo</h3>
+                  {appleOrder?.phase === "pack" && (
+                    <>
+                      <p>
+                        Bạn hãy cho {appleOrder.quantity} quả táo đã cân vào túi
+                        giấy.
+                      </p>
+                      <button
+                        type="button"
+                        className="primary"
+                        onClick={() =>
+                          appleAction(
+                            () => shop.current?.packAppleOrder(),
+                            "Bạn đã đóng túi. Hãy gặp Tôn Mỹ để thanh toán và nhận táo.",
+                          )
+                        }
+                      >
+                        Đóng gói táo
+                      </button>
+                    </>
+                  )}
+                  {appleFeedback && <p role="status">{appleFeedback}</p>}
+                </section>
               )}
             {(marketQuest.current?.guideAt(w.id, dialog.id) ||
               guideFeedback) && (
@@ -2085,7 +2281,7 @@ function App({
                   Ngồi xuống
                 </button>
               )}
-              {mapAction && (
+              {mapAction && !orderOnScale && (
                 <MapActionPreview
                   key={w.id + ":" + dialog.id}
                   action={mapAction}
