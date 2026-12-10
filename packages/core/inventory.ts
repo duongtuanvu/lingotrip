@@ -92,6 +92,22 @@ export const itemCatalog = Object.freeze({
     trade: true,
     usable: false,
   },
+  tomato: {
+    kind: "stack",
+    category: "food",
+    label: "Quả cà chua",
+    asset: "object",
+    trade: true,
+    usable: false,
+  },
+  rice: {
+    kind: "stack",
+    category: "food",
+    label: "Gạo (phần 100 g)",
+    asset: "object",
+    trade: true,
+    usable: false,
+  },
   water: {
     kind: "stack",
     category: "drink",
