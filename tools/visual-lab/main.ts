@@ -176,6 +176,8 @@ class LabScene extends Phaser.Scene {
   private renderedProps: string[] = [];
   private shadow!: Phaser.GameObjects.Ellipse;
   private overlay!: Phaser.GameObjects.Graphics;
+  private woodDoor?: Phaser.GameObjects.Sprite;
+  private doorOpening = false;
   private center: Point = { x: 0, y: 0 };
   private loadedRoom?: RoomId;
   private loadedStyle?: StyleId;
@@ -207,6 +209,8 @@ class LabScene extends Phaser.Scene {
       required.add("workplace-desk-action");
       required.add("workplace-desk-idle");
     }
+    if (styleId === "premium" && roomId === "apartment")
+      required.add("lab-door-open-wood");
     this.textureAssets = queuePreviewPack(this, styleId, required);
   }
 
@@ -237,6 +241,9 @@ class LabScene extends Phaser.Scene {
     delete worldHost.dataset.movementFrame;
     delete worldHost.dataset.movementArt;
     this.renderedProps = [];
+    this.woodDoor = undefined;
+    this.doorOpening = false;
+    delete worldHost.dataset.doorFrame;
 
     const floor = this.add.graphics().setDepth(-100);
     if (roomId === "apartment") {
@@ -491,7 +498,9 @@ class LabScene extends Phaser.Scene {
     const art = createPreviewSprite(
       this,
       this.textureAssets,
-      prop.assetId,
+      prop.id === "flat-door" && this.textureAssets.has("lab-door-open-wood")
+        ? "lab-door-open-wood"
+        : prop.assetId,
       anchor.x,
       anchor.y,
       prop.artHeight ?? prop.height * 1.25,
@@ -512,6 +521,10 @@ class LabScene extends Phaser.Scene {
     if (art) {
       if (roomId === "cafe") drawCafeGroundShadow(ground, prop.footprint);
       art.sprite.setDepth(depth);
+      if (art.asset.id === "lab-door-open-wood") {
+        this.woodDoor = art.sprite.setFrame(0);
+        worldHost.dataset.doorFrame = "0";
+      }
       this.renderedProps.push(prop.assetId);
       for (const attachment of prop.attachments ?? []) {
         const at = project(attachment.point);
@@ -672,6 +685,7 @@ class LabScene extends Phaser.Scene {
   }
 
   private routeToProp(prop: Prop) {
+    if (this.doorOpening) return;
     this.stopDeskAction();
     this.targetProp = prop;
     this.waypoints = route(this.world, position, prop.approach);
@@ -683,6 +697,7 @@ class LabScene extends Phaser.Scene {
   }
 
   private onFloorPointer(pointer: Phaser.Input.Pointer) {
+    if (this.doorOpening) return;
     this.stopDeskAction();
     worldHost.focus({ preventScroll: true });
     const target = unproject(
@@ -703,14 +718,36 @@ class LabScene extends Phaser.Scene {
     this.targetProp = undefined;
     if (!prop || distance(position, prop.approach) >= 0.17) return;
     if (prop.exit) {
-      switchRoom(
-        prop.exit,
-        `Bạn đã đi qua ${prop.label.toLocaleLowerCase("vi")}.`,
-        prop.arrival,
-      );
+      const destination = prop.exit;
+      const travel = () =>
+        switchRoom(
+          destination,
+          `Bạn đã đi qua ${prop.label.toLocaleLowerCase("vi")}.`,
+          prop.arrival,
+        );
+      if (prop.id === "flat-door" && this.woodDoor && !reduceCamera.matches) {
+        this.playApartmentDoor(travel);
+      } else travel();
       return;
     }
     message.textContent = `Bạn đang đứng cạnh ${prop.label.toLocaleLowerCase("vi")}.`;
+  }
+
+  private playApartmentDoor(travel: () => void) {
+    const frames = [90, 100, 110, 115, 130, 190] as const;
+    this.doorOpening = true;
+    this.waypoints = [];
+    message.textContent = "Cánh cửa đang mở.";
+    const frameAt = (index: number) => {
+      if (!this.sys.isActive() || !this.woodDoor) return;
+      this.woodDoor.setFrame(index);
+      worldHost.dataset.doorFrame = String(index);
+      this.time.delayedCall(frames[index], () => {
+        if (index + 1 === frames.length) travel();
+        else frameAt(index + 1);
+      });
+    };
+    frameAt(0);
   }
 
   private placeActor() {
@@ -723,6 +760,7 @@ class LabScene extends Phaser.Scene {
   update(_now: number, delta: number) {
     if (!this.initialized) return;
     if (followControl.value === "on") this.updateCamera(delta);
+    if (this.doorOpening) return;
     const limit = Math.min(65, delta) * 0.00335;
     const keyDirection: Point = { x: 0, y: 0 };
     for (const key of heldKeys) {
