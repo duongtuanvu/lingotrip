@@ -10,6 +10,7 @@ import { selectHUDOption } from "./hud-test-controls.ts";
 for (const reduced of [false, true]) {
   test(`runs a reachable calibrated desk action (${reduced ? "reduced motion" : "all seven poses"})`, async ({
     page,
+    baseURL,
     isMobile,
   }) => {
     await page.emulateMedia({
@@ -19,7 +20,7 @@ for (const reduced of [false, true]) {
     page.on("request", (request) => {
       if (
         /^https?:/u.test(request.url()) &&
-        !request.url().startsWith("http://127.0.0.1:4294/")
+        new URL(request.url()).origin !== new URL(baseURL!).origin
       )
         external.push(request.url());
     });

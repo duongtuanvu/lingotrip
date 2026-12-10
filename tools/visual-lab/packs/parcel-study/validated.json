@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "packId": "parcel-study-v1",
+  "budgetBytes": 65000,
+  "totalTextureBytes": 61226,
+  "totalTexturePixels": 2067200,
+  "assets": [
+    {
+      "id": "study-small-kraft-parcel",
+      "type": "image",
+      "key": "parcel-study-v1:study-small-kraft-parcel",
+      "path": "textures/small-kraft-parcel.webp",
+      "bytes": 1512,
+      "sha256": "f2e7602058add066ea821df779c8ba7a0360802de37429dc3b4a408847a77965",
+      "width": 272,
+      "height": 304,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip local original Blender artwork",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local D04 Blender parcel and palm study",
+        "version": "parcel-study-01"
+      },
+      "animations": []
+    },
+    {
+      "id": "study-adult-parcel-carry",
+      "type": "spritesheet",
+      "key": "parcel-study-v1:study-adult-parcel-carry",
+      "path": "textures/adult-parcel-pick-carry.webp",
+      "bytes": 52654,
+      "sha256": "1b7db0a8c885609aab14b0c7b2fe27307f5e703e7736d8172117c1c237d5ff47",
+      "width": 1088,
+      "height": 912,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 12,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip local original Blender artwork",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local D04 Blender parcel and palm study",
+        "version": "parcel-study-01"
+      },
+      "animations": [
+        {
+          "key": "parcel-study-v1:study-adult-parcel-carry:frames",
+          "frames": [
+            {
+              "key": "parcel-study-v1:study-adult-parcel-carry",
+              "frame": 0
+            },
+            {
+              "key": "parcel-study-v1:study-adult-parcel-carry",
+              "frame": 1
+            },
+            {
+              "key": "parcel-study-v1:study-adult-parcel-carry",
+              "frame": 2
+            },
+            {
+              "key": "parcel-study-v1:study-adult-parcel-carry",
+              "frame": 3
+            },
+            {
+              "key": "parcel-study-v1:study-adult-parcel-carry",
+              "frame": 4
+            },
+            {
+              "key": "parcel-study-v1:study-adult-parcel-carry",
+              "frame": 5
+            },
+            {
+              "key": "parcel-study-v1:study-adult-parcel-carry",
+              "frame": 6
+            },
+            {
+              "key": "parcel-study-v1:study-adult-parcel-carry",
+              "frame": 7
+            },
+            {
+              "key": "parcel-study-v1:study-adult-parcel-carry",
+              "frame": 8
+            },
+            {
+              "key": "parcel-study-v1:study-adult-parcel-carry",
+              "frame": 9
+            },
+            {
+              "key": "parcel-study-v1:study-adult-parcel-carry",
+              "frame": 10
+            }
+          ],
+          "frameRate": 10,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "study-foreground-parcel-grip",
+      "type": "spritesheet",
+      "key": "parcel-study-v1:study-foreground-parcel-grip",
+      "path": "textures/study-foreground-parcel-grip.webp",
+      "bytes": 7060,
+      "sha256": "ad0dfbdbf9706c47b4f8a9284f339f5eb1ebf52b58b321f98102104c11263b1b",
+      "width": 1088,
+      "height": 912,
+      "frameConfig": {
+        "frameWidth": 272,
+        "frameHeight": 304
+      },
+      "frameCount": 12,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8131753289473684
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip local original Blender artwork",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local D04 Blender parcel and palm study",
+        "version": "parcel-study-01"
+      },
+      "animations": [
+        {
+          "key": "parcel-study-v1:study-foreground-parcel-grip:frames",
+          "frames": [
+            {
+              "key": "parcel-study-v1:study-foreground-parcel-grip",
+              "frame": 0
+            },
+            {
+              "key": "parcel-study-v1:study-foreground-parcel-grip",
+              "frame": 1
+            },
+            {
+              "key": "parcel-study-v1:study-foreground-parcel-grip",
+              "frame": 2
+            },
+            {
+              "key": "parcel-study-v1:study-foreground-parcel-grip",
+              "frame": 3
+            },
+            {
+              "key": "parcel-study-v1:study-foreground-parcel-grip",
+              "frame": 4
+            },
+            {
+              "key": "parcel-study-v1:study-foreground-parcel-grip",
+              "frame": 5
+            },
+            {
+              "key": "parcel-study-v1:study-foreground-parcel-grip",
+              "frame": 6
+            },
+            {
+              "key": "parcel-study-v1:study-foreground-parcel-grip",
+              "frame": 7
+            },
+            {
+              "key": "parcel-study-v1:study-foreground-parcel-grip",
+              "frame": 8
+            },
+            {
+              "key": "parcel-study-v1:study-foreground-parcel-grip",
+              "frame": 9
+            },
+            {
+              "key": "parcel-study-v1:study-foreground-parcel-grip",
+              "frame": 10
+            }
+          ],
+          "frameRate": 10,
+          "repeat": 0
+        }
+      ]
+    }
+  ]
+}

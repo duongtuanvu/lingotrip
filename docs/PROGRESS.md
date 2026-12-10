@@ -71,3 +71,5 @@
 - E1 [NPC đi bộ trên phố](../tools/visual-lab/STREET_STROLLER_EVIDENCE.md): mẫu nữ nguyên gốc, hai góc thật, nhường người chơi và giảm chuyển động. 5 Node và 6 Chromium trên bản ghép ga; staging 14 ca scoped. Không thêm lịch NPC hoặc giao thông.
 
 - E1 kiểm tra bàn phím và kích thước hẹp phát hiện viền focus khung sáng 1,27:1; đã sửa thành 7,58:1, không đổi viền HUD tối. 3 Chromium desktop/320/375 giả lập đạt, không suy ra VoiceOver hay nghiệm thu truy cập đầy đủ.
+
+- D04 [nhấc và mang kiện hàng, rồi đặt xuống](../tools/visual-lab/authoring/parcel/RUNTIME-HANDOFF.md), opt-in riêng. 6 Chromium desktop/375 cho luồng và đổi màu, thêm 10 ca tích hợp trước chặn vòng đời. Giữ đường đi và tái kiểm tra bàn/NPC. Không phải inventory/Life runtime hoặc chứng nhận máy thật.
