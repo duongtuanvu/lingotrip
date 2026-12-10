@@ -165,3 +165,6 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 
 - H08: gặp Tôn Mỹ nhận phiếu sai khối lượng; giữ túi đường thiếu cân, yêu cầu sửa phiếu, kiểm tra lại ở cân và báo duyệt. 10 Node và 2 Chromium desktop/375 px đạt trong lần chạy độc lập. [Bằng chứng](phases/h08/DISPATCH_EXCEPTION.md).
 - H06: mở ca làm lễ tân cho hồ sơ dịch vụ đã thực hành với Vương Lệ. Làm rõ ý khách rồi yêu cầu trả thẻ; thử sai có giải thích, giữ dữ liệu phòng và ví. [Bằng chứng](phases/h06/HOTEL_CHECKOUT_WORK.md).
+- H07: thêm nhân viên cửa hàng tiện lợi ở Bắc Kinh; gặp Kiều Tân, đọc yêu cầu, chuẩn bị đúng loại và số chai, giao ở quầy. Không đổi ví và thao tác mua nước cá nhân. [Bằng chứng](phases/h07/RETAIL_CAREER.md).
+
+- Kiểm tra ghép H06/H07/H08: build/type/schema và 61 Node test trong nhóm Life/Phase H đạt. Kiểm thử trình duyệt theo từng nhánh được ghi ở hồ sơ mỗi batch.

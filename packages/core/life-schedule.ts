@@ -39,6 +39,12 @@ const lifeSchedules = {
     startMinuteOfDay: 14 * 60,
     endMinuteOfDay: 18 * 60,
   },
+  retail: {
+    kind: "work",
+    weekdays,
+    startMinuteOfDay: 8 * 60,
+    endMinuteOfDay: 12 * 60,
+  },
   student: {
     kind: "study",
     weekdays,
