@@ -28,6 +28,50 @@ const entry: FurnitureAsset = {
     slab(-0.06, 0.06, 1.2, 0.42, 0, 3, cream),
   ],
 };
+const sofa: FurnitureAsset = {
+  w: 2.26,
+  d: 1.16,
+  parts: [
+    slab(0.03, 0.03, 2.2, 1.1, 0, 13, terracotta),
+    slab(0.03, 0, 2.2, 0.22, 12, 28, terracotta),
+    slab(0.08, 0.32, 0.14, 0.82, 12, 13, terracotta),
+    slab(2.03, 0.32, 0.14, 0.82, 12, 13, terracotta),
+    slab(0.24, 0.27, 0.86, 0.78, 12, 5, cream),
+    slab(1.14, 0.27, 0.86, 0.78, 12, 5, cream),
+    slab(0.34, 0.27, 0.36, 0.32, 17, 9, sage),
+  ],
+};
+
+const sofaWornKey = "life-home-sofa-cover-worn";
+const sofaRepairedKey = "life-home-sofa-cover-repaired";
+
+export function lifeApartmentSofaAppearance(repaired: boolean): string {
+  return repaired ? sofaRepairedKey : sofaWornKey;
+}
+
+const coverEdge = ["#d6bc9b", "#b1967f", "#8f7567"] as const;
+const looseHem = ["#8a5b50", "#704641", "#533936"] as const;
+const sofaWorn: FurnitureAsset = {
+  ...sofa,
+  parts: [
+    ...sofa.parts.slice(0, 5),
+    // This cushion has slipped forward on its support; the open seam exposes a strip of lining.
+    slab(1.23, 0.33, 0.73, 0.8, 12, 5, cream),
+    slab(1.29, 0.84, 0.53, 0.17, 17, 0.7, looseHem),
+    slab(1.37, 0.9, 0.31, 0.09, 17.7, 0.4, coverEdge),
+    slab(1.58, 0.78, 0.24, 0.13, 17.7, 2.1, cream),
+    sofa.parts[6],
+  ],
+};
+const sofaRepaired: FurnitureAsset = {
+  ...sofa,
+  parts: [
+    ...sofa.parts,
+    slab(0.27, 0.975, 0.8, 0.04, 17, 0.5, coverEdge),
+    slab(1.17, 0.975, 0.8, 0.04, 17, 0.5, coverEdge),
+  ],
+};
+
 const assets: Record<string, FurnitureAsset> = {
   [lifeHomePlant.id]: {
     w: 0.58,
@@ -95,19 +139,9 @@ const assets: Record<string, FurnitureAsset> = {
       slab(1.16, 0.91, 0.25, 0.06, 18, 2, cream),
     ],
   },
-  "life-home-sofa": {
-    w: 2.26,
-    d: 1.16,
-    parts: [
-      slab(0.03, 0.03, 2.2, 1.1, 0, 13, terracotta),
-      slab(0.03, 0, 2.2, 0.22, 12, 28, terracotta),
-      slab(0.08, 0.32, 0.14, 0.82, 12, 13, terracotta),
-      slab(2.03, 0.32, 0.14, 0.82, 12, 13, terracotta),
-      slab(0.24, 0.27, 0.86, 0.78, 12, 5, cream),
-      slab(1.14, 0.27, 0.86, 0.78, 12, 5, cream),
-      slab(0.34, 0.27, 0.36, 0.32, 17, 9, sage),
-    ],
-  },
+  "life-home-sofa": sofa,
+  [sofaWornKey]: sofaWorn,
+  [sofaRepairedKey]: sofaRepaired,
   [lifeHome.table]: {
     w: 1.25,
     d: 0.68,

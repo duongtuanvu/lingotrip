@@ -2,6 +2,11 @@ import {
   confirmLifeHomeCleaning,
   type HomeCleaningTerms,
 } from "../../../packages/core/life-home-cleaning.ts";
+import {
+  confirmHomeSofaRepair,
+  homeSofaRepair,
+  type HomeSofaRepairQuote,
+} from "../../../packages/core/life-home-sofa-repair.ts";
 import { transactHomePlant } from "../../../packages/core/life-home-plant-ownership.ts";
 import {
   confirmHomeLaundry,
@@ -407,7 +412,8 @@ export type LifeHomeMealPresence = Readonly<{
     | typeof lifeHome.wardrobe
     | typeof lifeHome.careDoor
     | typeof lifeHome.laundry
-    | typeof lifeHome.leaseDesk;
+    | typeof lifeHome.leaseDesk
+    | typeof homeSofaRepair.target;
   player: Point;
   objects: readonly (Point & { id: string; kind: string; visible: boolean })[];
 }>;
@@ -717,6 +723,68 @@ async function applyHomeRoutine<
           }),
         );
         return { state: "saved", clock: result.clock };
+      }),
+    );
+  } catch {
+    return { state: "unavailable" };
+  }
+}
+
+/** Persist a no-cost repair only at the live apartment sofa. */
+export async function writeLifeHomeSofaRepair(
+  scope: Scope,
+  input: TimedInput<HomeSofaRepairQuote>,
+  storage: StorageIO,
+  locks: Locks | undefined,
+): Promise<LifeWalletWrite> {
+  if (
+    scope.destination !== "china" ||
+    scope.world !== lifeHome.world ||
+    !input?.quote ||
+    !Number.isSafeInteger(input.sceneEpoch) ||
+    input.sceneEpoch < 0
+  )
+    return { state: "invalid" };
+  const clockKey = lifeClockStorageKey(scope);
+  if (!clockKey || !locks) return { state: "unavailable" };
+  const key = route(scope);
+  const approval = { ...input.quote };
+  const { sceneEpoch, getPresence } = input;
+  try {
+    return await locks.request(clockKey, () =>
+      locks.request(key, (): LifeWalletWrite => {
+        const time = loadLifeClock(homeMealScope, storage);
+        const current = read(key, storage);
+        if (current.state !== "saved") return current;
+        if (time.state === "unavailable" || time.state === "invalid")
+          return { state: time.state };
+        if (
+          time.state !== "saved" ||
+          !canReachHomeMeal(
+            { target: homeSofaRepair.target },
+            sceneEpoch,
+            getPresence(),
+          )
+        )
+          return { state: "changed" };
+        const result = confirmHomeSofaRepair(
+          homeMealScope,
+          current.inventory,
+          time.clock,
+          approval,
+        );
+        if (!result.ok)
+          return { state: result.reason === "invalid" ? "invalid" : "changed" };
+        if (!result.applied) return current;
+        storage.setItem(
+          key,
+          JSON.stringify({
+            version: 1,
+            destination: "china",
+            inventory: result.state,
+          }),
+        );
+        return saved(result.state);
       }),
     );
   } catch {
