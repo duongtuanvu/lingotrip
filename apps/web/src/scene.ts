@@ -359,10 +359,17 @@ import {
   lifeAmbientPalette,
 } from "./life-ambient-light.ts";
 
+import { planNpcPath, pulseNpcPath } from "../../../packages/core/npc-path.ts";
+import {
+  factoryLunchPoint,
+  positionFactorySupervisor,
+} from "./life-factory-npc-position.ts";
+
 type Hooks = {
   experience: ExperienceId;
   isolatedWalk?: boolean;
   lifeAmbientPreview?: boolean;
+  lifeFactoryPanelOpen?: () => boolean;
   lifeLogisticsParcel?: () => "salt" | "sugar" | undefined;
   lifeFactoryQuarantine?: () => FactoryQuarantineRecord | undefined;
   lifeAppearance?: LifeWalkArt;
@@ -406,6 +413,7 @@ type Hooks = {
 };
 type SceneWithHooks = Phaser.Scene & {
   refreshLifeAmbient: () => void;
+  updateFactoryDuty: () => void;
   showPracticeScale: (step: number) => void;
   showOrderScale: (quantity: number) => void;
   showPackedApples: (visible: boolean) => void;
@@ -496,12 +504,103 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     hooks.experience === "beijing" &&
     hooks.lifeAmbientPreview === true;
   let lifeLight: LifeDayPhase | undefined;
+  let factoryLunch = false;
   const densityEnabled =
     new URLSearchParams(window.location.search).get("canvas-density") !== "1";
   // Keep Phaser's normal RESIZE path on low-DPI/explicit classic screens.
   const customScale = densityEnabled && window.devicePixelRatio >= 2;
   class Trip extends Phaser.Scene {
     private world!: World;
+    private factoryNpc?: {
+      base: World;
+      home: Point;
+      point: Point;
+      target: boolean;
+      path?: NonNullable<ReturnType<typeof planNpcPath>>;
+      elapsed: number;
+      sprite?: Phaser.GameObjects.Image;
+      shadow?: Phaser.GameObjects.Image;
+      contact?: ReturnType<typeof attachMarketActorContact>;
+      badge?: Phaser.GameObjects.Arc;
+      speech?: Phaser.GameObjects.Graphics;
+      speechAnchor?: Point;
+      hit?: WorldHit;
+    };
+
+    updateFactoryDuty() {
+      const npc = this.factoryNpc;
+      if (!npc) return;
+      const destination = factoryLunch ? factoryLunchPoint : npc.home;
+      npc.target = factoryLunch;
+      npc.elapsed = 0;
+      npc.path = planNpcPath(
+        npc.base,
+        lifeFactory.supervisor,
+        npc.point,
+        destination,
+        1.2,
+      );
+    }
+
+    private stepFactoryNpc(delta: number, reduced: boolean) {
+      const npc = this.factoryNpc;
+      if (!npc?.path || !npc.sprite || !npc.hit) return;
+      const paused =
+        hooks.paused() ||
+        hooks.lifeFactoryPanelOpen?.() ||
+        document.hidden ||
+        this.target === lifeFactory.supervisor;
+      const next = pulseNpcPath(npc.path, npc.base, npc.elapsed, delta, {
+        paused,
+        player: this.point,
+      });
+      if (!next) return;
+      const sprite = npc.sprite;
+      if (next.state === "paused" || next.state === "blocked") {
+        sprite.setAngle(0);
+        return;
+      }
+      const nextWorld = positionFactorySupervisor(npc.base, next.at);
+      if (!canStand(nextWorld, this.point)) {
+        sprite.setAngle(0);
+        return;
+      }
+      npc.elapsed = next.elapsedMs;
+      if (next.state === "arrived") npc.path = undefined;
+      const before = this.project(npc.point);
+      npc.point = next.at;
+      this.world = nextWorld;
+      this.collision = this.world;
+      const p = this.project(next.at);
+      const dx = p.x - before.x;
+      const dy = p.y - before.y;
+      sprite.setPosition(p.x, p.y).setDepth(p.y);
+      if (Math.abs(dx) > 0.05) sprite.setFlipX(dx < 0);
+      sprite.setAngle(
+        reduced || next.state === "arrived"
+          ? 0
+          : Math.sin(npc.elapsed / 75) * 1.5,
+      );
+      npc.shadow?.setPosition(p.x + 6, p.y + 1);
+      npc.contact?.update();
+      if (npc.badge) npc.badge.setPosition(npc.badge.x + dx, npc.badge.y + dy);
+      if (npc.speech && npc.speechAnchor)
+        npc.speech.setPosition(
+          p.x - npc.speechAnchor.x,
+          p.y - npc.speechAnchor.y,
+        );
+      npc.hit.badge = { x: npc.hit.badge.x + dx, y: npc.hit.badge.y + dy };
+      npc.hit.body = sprite.getBounds();
+      npc.hit.depth = sprite.depth;
+      this.badgeAnchors.set(lifeFactory.supervisor, npc.hit.badge);
+      this.game.canvas.dataset.lifeFactoryNpcBadge = `${npc.hit.badge.x.toFixed(3)},${npc.hit.badge.y.toFixed(3)}`;
+      this.game.canvas.dataset.lifeFactoryNpcPosition = `${next.at.x.toFixed(3)},${next.at.y.toFixed(3)}`;
+      if (
+        this.hoveredId === lifeFactory.supervisor ||
+        this.nearEntityId === lifeFactory.supervisor
+      )
+        this.refreshLabel();
+    }
     private lifeAmbient?: Phaser.GameObjects.Rectangle;
 
     refreshLifeAmbient() {
@@ -1677,6 +1776,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.game.canvas.dataset.facing = this.playerBack ? "back" : "front";
     }
     create() {
+      this.factoryNpc = undefined;
+      delete this.game.canvas.dataset.lifeFactoryNpcPosition;
+      delete this.game.canvas.dataset.lifeFactoryNpcBadge;
       this.factoryCartons = [];
       this.carriedCarton = undefined;
       this.factoryCartonState = undefined;
@@ -1980,6 +2082,30 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.refreshMarketWalker();
           }
         });
+      if (ambientPreview && factory) {
+        const base = this.world;
+        const original = base.entities.find(
+          (e) => e.id === lifeFactory.supervisor,
+        );
+        if (original) {
+          const home = { x: original.x, y: original.y };
+          const lunchWorld = positionFactorySupervisor(base, factoryLunchPoint);
+          const point =
+            factoryLunch && canStand(lunchWorld, savedPosition)
+              ? factoryLunchPoint
+              : home;
+          this.factoryNpc = {
+            base,
+            home,
+            point,
+            target: factoryLunch,
+            elapsed: 0,
+          };
+          this.world = positionFactorySupervisor(base, point);
+          this.game.canvas.dataset.lifeFactoryNpcPosition = `${point.x.toFixed(3)},${point.y.toFixed(3)}`;
+          if (point === home && factoryLunch) this.updateFactoryDuty();
+        }
+      }
       this.point = this.layered
         ? recoverMarketPosition(this.world, savedPosition)
         : savedPosition;
@@ -2299,6 +2425,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                                             0,
                                           )
                                         : undefined;
+        const factoryNpc =
+          entity.id === lifeFactory.supervisor ? this.factoryNpc : undefined;
         const sprite =
           built ??
           this.add.image(p.x, p.y - fixtureHeight, cityLook).setDepth(p.y);
@@ -2444,7 +2572,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               "market",
             );
         } else {
-          paintedShadow(
+          const shadow = paintedShadow(
             this,
             p.x + (this.surface ? 2 : 6),
             p.y + 1,
@@ -2460,6 +2588,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                   : 19,
             -12,
           );
+          if (factoryNpc) factoryNpc.shadow = shadow;
         }
         if (polish && entity.id === "sun") {
           this.game.canvas.dataset.marketVendorTexture = sprite.texture.key;
@@ -2485,7 +2614,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             starterStation) &&
           entity.kind === "npc"
         ) {
-          attachMarketActorContact(this, sprite).update();
+          const contact = attachMarketActorContact(this, sprite);
+          contact.update();
+          if (factoryNpc) factoryNpc.contact = contact;
         }
         if (this.layered && entity.id === "produce1") {
           this.game.canvas.dataset.frontStallDepth = sprite.depth.toFixed(1);
@@ -2576,8 +2707,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               !starterStation) ||
             npc ||
             portal
-          )
-            this.add
+          ) {
+            const marker = this.add
               .circle(
                 badgeX,
                 top,
@@ -2586,8 +2717,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               )
               .setStrokeStyle(2, 0xf8f5ee)
               .setDepth(3000);
+            if (factoryNpc) factoryNpc.badge = marker;
+          }
           if (npc) {
             const speech = this.add.graphics().setDepth(3001);
+            if (factoryNpc) {
+              factoryNpc.speech = speech;
+              factoryNpc.speechAnchor = p;
+            }
             speech.fillStyle(0x1c2a36, 1);
             speech.fillRoundedRect(p.x - 4.5, top - 3.5, 9, 6, 1.4);
             speech.fillTriangle(
@@ -2609,7 +2746,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           }
           this.badgeAnchors.set(entity.id, { x: badgeX, y: top });
           const bounds = sprite.getBounds();
-          hitTargets.push({
+          const hit: WorldHit = {
             id: entity.id,
             ...(this.layered
               ? {
@@ -2653,7 +2790,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               width: bounds.width,
               height: bounds.height,
             },
-          });
+          };
+          hitTargets.push(hit);
+          if (factoryNpc) {
+            factoryNpc.sprite = sprite;
+            factoryNpc.hit = hit;
+            this.game.canvas.dataset.lifeFactoryNpcBadge = `${hit.badge.x.toFixed(3)},${hit.badge.y.toFixed(3)}`;
+          }
         }
       }
       if (cartoonFixtures.length)
@@ -2759,6 +2902,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       resize?.observe(parent);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         this.cancelPilotTap();
+        this.factoryNpc = undefined;
+        delete this.game.canvas.dataset.lifeFactoryNpcPosition;
+        delete this.game.canvas.dataset.lifeFactoryNpcBadge;
         this.lifeAmbient = undefined;
         delete this.game.canvas.dataset.lifeLight;
         resize?.disconnect();
@@ -3459,6 +3605,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     update(_time: number, delta: number) {
       const current = hooks.get();
+      this.stepFactoryNpc(delta, current.settings.reducedMotion);
       if (this.playerKey !== current.avatar) {
         this.playerKey = current.avatar;
         this.applyPlayer();
@@ -3785,6 +3932,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     render: { antialias: true },
   });
   return {
+    setFactoryLunch: (next: boolean) => {
+      if (!ambientPreview || factoryLunch === next) return;
+      factoryLunch = next;
+      scene?.updateFactoryDuty();
+    },
     setLifeLight: (phase: LifeDayPhase | undefined) => {
       if (!ambientPreview || phase === lifeLight) return;
       lifeLight = phase;
