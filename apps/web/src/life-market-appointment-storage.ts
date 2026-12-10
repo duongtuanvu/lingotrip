@@ -10,6 +10,7 @@ import {
   type LogisticsContext,
 } from "../../../packages/core/life-logistics-shift.ts";
 import { readLifeLogisticsNpcMemory } from "../../../packages/core/life-npc-memory.ts";
+import type { Point } from "../../../packages/core/world.ts";
 import { loadLifeClock } from "./life-clock-storage.ts";
 import { loadLifeWallet } from "./life-wallet-storage.ts";
 
@@ -49,25 +50,61 @@ export function loadMarketAppointment(
   }
 }
 
-export function inspectMarketAppointment(scope: LogisticsContext, io: IO) {
+export type MarketMeetingPresence = Readonly<{
+  actor: Point;
+  player: Point;
+  settled: boolean;
+}>;
+
+function withPresence(
+  current: MarketAppointmentInput,
+  presence?: MarketMeetingPresence,
+): MarketAppointmentInput {
+  return presence
+    ? {
+        ...current,
+        player: presence.player,
+        actor: {
+          id: logisticsTargets.npc,
+          world: logisticsTargets.world,
+          at: presence.actor,
+          settled: presence.settled,
+        },
+      }
+    : current;
+}
+export function inspectMarketAppointment(
+  scope: LogisticsContext,
+  io: IO,
+  presence?: MarketMeetingPresence,
+) {
   const current = loadMarketAppointment(scope, io);
-  return current && readMarketAppointment(current);
+  return current && readMarketAppointment(withPresence(current, presence));
 }
 
 export async function commitMarketAppointment(
   scope: LogisticsContext,
-  action: Exclude<MarketAppointmentAction, { type: "meet" }>,
+  action: MarketAppointmentAction,
   near: () => boolean,
   io: IO,
   locks: Pick<LockManager, "request"> | undefined,
+  presence?: () => MarketMeetingPresence | undefined,
 ) {
-  if (!locks || action.type === "meet") return false;
+  if (!locks) return false;
   try {
     return await locks.request(marketAppointmentKey, () => {
-      if (!near()) return false;
       const current = loadMarketAppointment(scope, io);
       if (!current) return false;
-      const result = advanceMarketAppointment(current, action);
+      const live = withPresence(current, presence?.());
+      const view = readMarketAppointment(live);
+      const atMeeting = view.state === "window" && view.ready;
+      if (
+        action.type === "meet"
+          ? !atMeeting
+          : !near() && !(action.type === "cancel" && atMeeting)
+      )
+        return false;
+      const result = advanceMarketAppointment(live, action);
       if (!result) return false;
       io.setItem(marketAppointmentKey, JSON.stringify(result));
       return true;

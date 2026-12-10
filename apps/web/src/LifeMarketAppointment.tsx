@@ -6,15 +6,20 @@ import {
   commitMarketAppointment,
   inspectMarketAppointment,
   marketAppointmentKey,
+  type MarketMeetingPresence,
 } from "./life-market-appointment-storage.ts";
 
 export function LifeMarketAppointment({
   scope,
   near,
   storage,
+  presence,
+  onChanged,
 }: {
   scope: LogisticsContext;
   near: () => boolean;
+  presence?: () => MarketMeetingPresence | undefined;
+  onChanged?: () => void;
   storage: Pick<Storage, "getItem" | "setItem">;
 }) {
   const [, refresh] = useState(0);
@@ -27,10 +32,10 @@ export function LifeMarketAppointment({
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, []);
-  const current = inspectMarketAppointment(scope, storage);
+  const current = inspectMarketAppointment(scope, storage, presence?.());
   if (!current || current.state === "unavailable") return null;
   async function change(action: MarketAppointmentAction) {
-    if (pending || action.type === "meet") return;
+    if (pending) return;
     setPending(true);
     setError("");
     const ok = await commitMarketAppointment(
@@ -39,10 +44,13 @@ export function LifeMarketAppointment({
       near,
       storage,
       navigator.locks,
+      presence,
     );
     setPending(false);
-    if (ok) refresh((v) => v + 1);
-    else setError("Chưa lưu được lựa chọn. Hãy kiểm tra lại giờ và vị trí.");
+    if (ok) {
+      refresh((v) => v + 1);
+      onChanged?.();
+    } else setError("Chưa lưu được lựa chọn. Hãy kiểm tra lại giờ và vị trí.");
   }
   const renderTerminal = () => {
     if (current.state === "expired")
@@ -90,6 +98,26 @@ export function LifeMarketAppointment({
             Hẹn lúc {lifeHoursLabel(current.record.slot)}, ngày{" "}
             {current.record.day}, cạnh sạp trái cây.
           </p>
+          {current.state === "window" &&
+            (current.ready ? (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() =>
+                  void change({
+                    type: "meet",
+                    day: current.record.day,
+                    expectedSlot: current.record.slot,
+                  })
+                }
+              >
+                Bắt đầu trò chuyện
+              </button>
+            ) : (
+              <p role="status">
+                Bạn và Tôn Mỹ cần có mặt đúng điểm hẹn cạnh sạp trái cây.
+              </p>
+            ))}
           {current.slots.map((slot) => (
             <button
               type="button"
@@ -122,7 +150,24 @@ export function LifeMarketAppointment({
           </button>
         </>
       ) : (
-        <p>{renderTerminal()}</p>
+        <>
+          <p>{renderTerminal()}</p>
+          {current.state === "met" && (
+            <div aria-label="Trò chuyện sau ca">
+              <p lang="zh-CN">今天辛苦了。我们在这儿休息一会儿吧。</p>
+              <p lang="zh-Latn">
+                Jīntiān xīnkǔ le. Wǒmen zài zhèr xiūxi yíhuìr ba.
+              </p>
+              <p>
+                Tôn Mỹ: Hôm nay bạn đã vất vả rồi. Chúng ta nghỉ ở đây một lát
+                nhé.
+              </p>
+              <p lang="zh-CN">好啊，谢谢你叫我一起休息。</p>
+              <p lang="zh-Latn">Hǎo a, xièxie nǐ jiào wǒ yìqǐ xiūxi.</p>
+              <p>Bạn: Được chứ. Cảm ơn bạn đã rủ tôi nghỉ cùng.</p>
+            </div>
+          )}
+        </>
       )}
       {error && <p role="status">{error}</p>}
     </section>

@@ -189,6 +189,15 @@ import {
   hotelGuestRoomGrounded,
   paintHotelGuestRoom,
 } from "./hotel-guest-room.ts";
+import {
+  marketAppointment,
+  type MarketAppointmentInput,
+} from "../../../packages/core/life-market-appointment.ts";
+import {
+  desiredMarketMeetingPlace,
+  startMarketMeetingMotion,
+  stepMarketMeetingMotion,
+} from "./life-market-meeting-motion.ts";
 import { attachMarketActorContact } from "./market-actor-contact.ts";
 import {
   marketContactPatch,
@@ -471,6 +480,9 @@ type SceneWithHooks = Phaser.Scene & {
   updateFactoryDuty: () => void;
   refreshPlaceHours: () => void;
   refreshStationDemo: () => void;
+  marketMeetingPresence: () =>
+    | { actor: Point; player: Point; settled: boolean }
+    | undefined;
   joinOverheard: () => void;
   dismissOverheard: () => void;
   toggleOverheard: () => void;
@@ -597,6 +609,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
   let logisticsWorking =
     !!factoryClock &&
     readLifeSchedule("logistics", factoryClock).dayStatus === "active";
+  let marketMeetingInput: MarketAppointmentInput | undefined;
   let airportConversation = initialAirportOverheard;
   let lastOverheardKey: string | undefined;
   function showOverheard(view?: AirportConversationView) {
@@ -671,6 +684,100 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       workFrame?: FactoryWorkFrame;
       hit?: WorldHit;
     };
+
+    private marketMeeting?: {
+      base: World;
+      home: Point;
+      motion: ReturnType<typeof startMarketMeetingMotion>;
+      sprite?: Phaser.GameObjects.Image;
+      contact?: ReturnType<typeof attachMarketActorContact>;
+      shadow?: Phaser.GameObjects.Image;
+      badge?: Phaser.GameObjects.Arc;
+      speech?: Phaser.GameObjects.Graphics;
+      speechAnchor?: Point;
+      hit?: WorldHit;
+      settled: boolean;
+    };
+
+    marketMeetingPresence() {
+      const m = this.marketMeeting;
+      if (
+        !m?.sprite?.active ||
+        !m.sprite.visible ||
+        !m.hit ||
+        !marketMeetingInput
+      )
+        return;
+      return {
+        actor: { ...m.motion.at },
+        player: { ...this.point },
+        settled: m.settled,
+      };
+    }
+
+    private collisionForWorld(): World {
+      const surface = this.runtime?.registry.collisionSurface();
+      if (!surface) return this.world;
+      if (!this.marketMeeting) return { ...this.world, ...surface };
+      const moving = this.world.entities.find(
+        ({ id }) => id === marketAppointment.npc,
+      );
+      return {
+        ...this.world,
+        entities: surface.entities.map((entity) =>
+          moving && entity.id === moving.id ? moving : entity,
+        ),
+      };
+    }
+
+    private recordMarketMeetingPosition() {
+      const m = this.marketMeeting;
+      if (!m?.hit) return;
+      const data = this.game.canvas.dataset;
+      data.lifeMarketMeetingPosition = `${m.motion.at.x.toFixed(3)},${m.motion.at.y.toFixed(3)}`;
+      data.lifeMarketMeetingBadge = `${m.hit.badge.x.toFixed(3)},${m.hit.badge.y.toFixed(3)}`;
+    }
+
+    private stepMarketMeeting(delta: number, reduced: boolean) {
+      const m = this.marketMeeting;
+      if (!m?.sprite || !m.hit) return;
+      const frame = stepMarketMeetingMotion(
+        m.base,
+        m.home,
+        this.point,
+        m.motion,
+        desiredMarketMeetingPlace(marketMeetingInput),
+        delta,
+        hooks.paused() || !!hooks.lifeLogisticsPanelOpen?.() || document.hidden,
+      );
+      const before = this.project(m.motion.at);
+      m.motion = frame.journey;
+      m.settled = frame.settledAtMeeting;
+      if (!frame.world) {
+        if (m.sprite.angle !== 0) m.sprite.setAngle(0);
+        return;
+      }
+      const p = this.project(m.motion.at);
+      const dx = p.x - before.x;
+      const dy = p.y - before.y;
+      this.world = frame.world;
+      this.collision = this.collisionForWorld();
+      m.sprite.setPosition(p.x, p.y).setDepth(p.y);
+      if (Math.abs(dx) > 0.05) m.sprite.setFlipX(dx < 0);
+      m.sprite.setAngle(
+        reduced || !m.motion.path ? 0 : Math.sin(m.motion.elapsed / 75) * 1.5,
+      );
+      if (m.shadow) m.shadow.setPosition(m.shadow.x + dx, m.shadow.y + dy);
+      m.contact?.update();
+      if (m.badge) m.badge.setPosition(m.badge.x + dx, m.badge.y + dy);
+      if (m.speech && m.speechAnchor)
+        m.speech.setPosition(p.x - m.speechAnchor.x, p.y - m.speechAnchor.y);
+      m.hit.badge = { x: m.hit.badge.x + dx, y: m.hit.badge.y + dy };
+      m.hit.body = m.sprite.getBounds();
+      m.hit.depth = m.sprite.depth;
+      this.badgeAnchors.set(marketAppointment.npc, m.hit.badge);
+      this.recordMarketMeetingPosition();
+    }
 
     private factoryWorld(base: World, point?: Point) {
       if (base.id === lifeFactory.street)
@@ -979,8 +1086,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const work = this.logisticsWork;
       if (!work) return;
       const previous = work.frame;
-      const frame = pulseWorkProp(previous, logisticsWorking, {
-        settledAtWork: true,
+      const meeting = this.marketMeeting;
+      const atPost =
+        !meeting ||
+        (!meeting.motion.path &&
+          distance(meeting.motion.at, meeting.home) < 1e-6 &&
+          desiredMarketMeetingPlace(marketMeetingInput) === "post");
+      const frame = pulseWorkProp(previous, logisticsWorking && atPost, {
+        settledAtWork: atPost,
         paused:
           hooks.paused() ||
           !!hooks.lifeLogisticsPanelOpen?.() ||
@@ -1906,9 +2019,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.dynamicViews.clear();
       this.dynamicHits = [];
       const registry = this.runtime?.registry;
-      this.collision = registry
-        ? { ...this.world, ...registry.collisionSurface() }
-        : this.world;
+      this.collision = this.collisionForWorld();
       this.dynamicTargets = registry?.interactionTargets() ?? [];
       for (const item of registry?.visible() ?? []) {
         const p = this.project(item);
@@ -2366,6 +2477,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.lifeOverheardSpeaker;
       showOverheard();
       this.logisticsWork = undefined;
+      this.marketMeeting = undefined;
+      delete this.game.canvas.dataset.lifeMarketMeetingPosition;
+      delete this.game.canvas.dataset.lifeMarketMeetingBadge;
       delete this.game.canvas.dataset.lifeLogisticsWorkPose;
       this.officeWork = undefined;
       delete this.game.canvas.dataset.lifeOfficeWorkPose;
@@ -2684,6 +2798,24 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         logisticsWorking =
           !!factoryClock &&
           readLifeSchedule("logistics", factoryClock).dayStatus === "active";
+      }
+      if (
+        ambientPreview &&
+        this.layered &&
+        map.id === marketAppointment.world
+      ) {
+        const original = this.world.entities.find(
+          ({ id }) => id === marketAppointment.npc,
+        );
+        if (original) {
+          const home = { x: original.x, y: original.y };
+          this.marketMeeting = {
+            home,
+            base: this.world,
+            motion: startMarketMeetingMotion(home),
+            settled: false,
+          };
+        }
       }
       let factoryVisualWorld: World | undefined;
       if (
@@ -3051,6 +3183,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                                             0,
                                           )
                                         : undefined;
+        const meetingActor =
+          entity.id === marketAppointment.npc ? this.marketMeeting : undefined;
         const factoryNpc =
           entity.id === lifeFactory.supervisor ? this.factoryNpc : undefined;
         const sprite =
@@ -3120,7 +3254,19 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             sprite.setOrigin(0.5, 0.5);
           sprite.setDepth(0);
         }
-        if (built && !fixtureHeight) {
+        if (meetingActor) {
+          meetingActor.shadow = paintedShadow(
+            this,
+            p.x + 2,
+            p.y + 1,
+            25,
+            7,
+            -12,
+            "market",
+          );
+          meetingActor.contact = attachMarketActorContact(this, sprite);
+          meetingActor.contact.update();
+        } else if (built && !fixtureHeight) {
           if (builtHome) {
             if (entity.kind !== "portal")
               homeFurniture.contact(this, entity.id, p);
@@ -3219,6 +3365,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         if (polish && entity.id === "sun") {
           this.game.canvas.dataset.marketVendorTexture = sprite.texture.key;
           if (
+            !meetingActor &&
             this.actorContact &&
             sprite.texture.key === "market-fruit-vendor-v1"
           )
@@ -3423,12 +3570,17 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               .setStrokeStyle(2, 0xf8f5ee)
               .setDepth(3000);
             if (factoryNpc) factoryNpc.badge = marker;
+            if (meetingActor) meetingActor.badge = marker;
           }
           if (npc) {
             const speech = this.add.graphics().setDepth(3001);
             if (factoryNpc) {
               factoryNpc.speech = speech;
               factoryNpc.speechAnchor = p;
+            }
+            if (meetingActor) {
+              meetingActor.speech = speech;
+              meetingActor.speechAnchor = p;
             }
             speech.fillStyle(0x1c2a36, 1);
             speech.fillRoundedRect(p.x - 4.5, top - 3.5, 9, 6, 1.4);
@@ -3497,6 +3649,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             },
           };
           hitTargets.push(hit);
+          if (meetingActor) {
+            meetingActor.sprite = sprite;
+            meetingActor.hit = hit;
+            this.recordMarketMeetingPosition();
+          }
           if (
             ambientPreview &&
             map.id === lifeStationDemo.world &&
@@ -3666,6 +3823,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         delete this.game.canvas.dataset.lifeOverheardSpeaker;
         showOverheard();
         this.logisticsWork = undefined;
+        this.marketMeeting = undefined;
+        delete this.game.canvas.dataset.lifeMarketMeetingPosition;
+        delete this.game.canvas.dataset.lifeMarketMeetingBadge;
         delete this.game.canvas.dataset.lifeLogisticsWorkPose;
         this.officeWork = undefined;
         delete this.game.canvas.dataset.lifeOfficeWorkPose;
@@ -4395,6 +4555,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.stepFactoryNpc(delta, current.settings.reducedMotion);
       this.stepFactoryWork(delta, current.settings.reducedMotion);
       this.stepOfficeWork(delta, current.settings.reducedMotion);
+      this.stepMarketMeeting(delta, current.settings.reducedMotion);
       this.stepLogisticsWork(delta, current.settings.reducedMotion);
       this.stepAirportTalk(delta, current.settings.reducedMotion);
       this.reportPlaceHours();
@@ -4537,6 +4698,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               (this.pilotEnabled && target && isPilotSeat(target.id)
                 ? pilotSeatApproach(this.collision, target.id)
                 : this.world.id === "dongcheng" ||
+                    (this.marketMeeting?.settled &&
+                      this.target === marketAppointment.npc) ||
                     this.world.id === lifeHome.world ||
                     this.world.id === lifeOffice.world ||
                     this.world.id === lifeFactory.world ||
@@ -4725,6 +4888,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     render: { antialias: true },
   });
   return {
+    setMarketMeetingInput: (input: MarketAppointmentInput | undefined) => {
+      if (ambientPreview) marketMeetingInput = input;
+    },
+    getMarketMeetingPresence: () => scene?.marketMeetingPresence(),
     joinOverheard: () => scene?.joinOverheard(),
     dismissOverheard: () => scene?.dismissOverheard(),
     toggleOverheard: () => scene?.toggleOverheard(),

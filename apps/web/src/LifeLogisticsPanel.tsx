@@ -1,3 +1,4 @@
+import type { MarketMeetingPresence } from "./life-market-appointment-storage.ts";
 import { LifeMarketAppointment } from "./LifeMarketAppointment.tsx";
 import { LifeMarketFavor } from "./LifeMarketFavor.tsx";
 import { LifeMarketAcquaintance } from "./LifeMarketAcquaintance.tsx";
@@ -34,6 +35,8 @@ export function LifeLogisticsPanel({
   onDestination,
   memoryPreview = false,
   favorNear,
+  meetingPresence,
+  onMeetingChanged,
 }: {
   at: LogisticsSpot;
   scope: LogisticsContext;
@@ -44,6 +47,8 @@ export function LifeLogisticsPanel({
   onDestination?: () => void;
   memoryPreview?: boolean;
   favorNear?: () => boolean;
+  meetingPresence?: () => MarketMeetingPresence | undefined;
+  onMeetingChanged?: () => void;
 }) {
   const [shift, setShift] = useState(() => inspectLogistics(scope, storage));
   const [notice, setNotice] = useState("");
@@ -347,6 +352,8 @@ export function LifeLogisticsPanel({
           scope={scope}
           near={favorNear}
           storage={storage}
+          presence={meetingPresence}
+          onChanged={onMeetingChanged}
         />
       )}
       {memoryPreview && favorNear && (

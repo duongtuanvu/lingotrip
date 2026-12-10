@@ -367,4 +367,8 @@ Hai giờ tự chọn ở chợ; đổi một lần hoặc hủy, từ chối, h
 
 ## I08-B02: Đặt, đổi, hủy hẹn với Tôn Mỹ
 
-Lời mời tại NPC hiện có, giữ quyết định qua tải lại, không phí hoặc nhắc ngoài game. 8 Chromium desktop/375px mô phỏng đạt. [Chi tiết](phases/i08/MARKET_APPOINTMENT_BOOKING.md). Tiếp cuộc gặp thật.
+Lời mời tại NPC hiện có, giữ quyết định qua tải lại, không phí hoặc nhắc ngoài game. 8 Chromium desktop/375px mô phỏng đạt. Đã merge [#355](https://github.com/duongtuanvu/lingotrip/pull/355), `6761bd8`. [Chi tiết](phases/i08/MARKET_APPOINTMENT_BOOKING.md).
+
+## I08-B03: Gặp Tôn Mỹ tại chợ
+
+NPC hiện có đi bộ tới sạp, giữ đúng vùng bấm/va chạm, chỉ mở hội thoại khi hai người tới đúng chỗ. Không đổi ví, nghề hoặc dữ liệu Travel. [Bằng chứng và giới hạn](phases/i08/MARKET_APPOINTMENT_MEETING.md). I08 đạt kỹ thuật trong phạm vi bản thử chợ; không phải nghiệm thu production.
