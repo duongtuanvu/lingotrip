@@ -1,6 +1,7 @@
 import { createLifeClock } from "../../../packages/core/life-clock.ts";
 import {
   advanceRestaurantWork,
+  canReceiveRestaurantAmendment,
   decodeRestaurantWorkShift,
   restaurantWorkDay,
   type RestaurantWorkAction,
@@ -41,6 +42,7 @@ export function inspectRestaurantWork(context: RestaurantWorkContext, io: IO) {
       state: "open",
       day,
       stage: value?.day === day ? value.stage : undefined,
+      ...(canReceiveRestaurantAmendment(value, day) ? { canAmend: true } : {}),
     } as const;
   } catch {
     return { state: "unavailable" } as const;
