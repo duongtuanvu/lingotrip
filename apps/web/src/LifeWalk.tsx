@@ -52,6 +52,14 @@ import { loadLifeCharacter } from "./life-character-save.ts";
 import { resolveLifeWalkArt } from "./life-walk-appearance.ts";
 import { openLifeWalk, persistLifeWalk } from "./life-walk-save.ts";
 import type { createGame } from "./scene.ts";
+import { lifeRainCard } from "../../../packages/core/life-rain-route-card.ts";
+import { lifeRainRouteReading } from "../../../packages/language/life-rain-route-card.ts";
+import {
+  commitLifeRainCardSession,
+  lifeRainCardSessionKey,
+  type LifeRainCardIntent,
+} from "./life-rain-card-session.ts";
+import { LifeRainCardPanel } from "./LifeRainCardPanel.tsx";
 import { lifeHotelTrainingTarget } from "../../../packages/core/life-hotel-training.ts";
 import { readLifeSchedule } from "../../../packages/core/life-schedule.ts";
 import { hotelMemory, LifeHotelTraining } from "./LifeHotelTraining.tsx";
@@ -538,6 +546,27 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
 
   const [error, setError] = useState("");
   const [walletRevision, setWalletRevision] = useState(0);
+  const [rainCardPanel, setRainCardPanel] = useState<
+    "reading" | "return" | "completed" | "cancelled"
+  >();
+  const [rainCardWrong, setRainCardWrong] = useState(false);
+  const [rainCanReturn, setRainCanReturn] = useState(false);
+  const [rainCardError, setRainCardError] = useState(false);
+  const [rainCardPending, setRainCardPending] = useState(false);
+  const rainCardRegion = useRef<HTMLDivElement>(null);
+  const revealRainCard = useRef(false);
+  useLayoutEffect(() => {
+    if (rainCardPanel && revealRainCard.current && rainCardRegion.current) {
+      revealRainCard.current = false;
+      rainCardRegion.current.focus({ preventScroll: true });
+      rainCardRegion.current.scrollIntoView({ block: "nearest" });
+    }
+  }, [rainCardPanel, rainCanReturn]);
+
+  const rainCardAction = useRef<
+    ((intent: LifeRainCardIntent) => void) | undefined
+  >(undefined);
+  const closeRainCard = useRef<(() => void) | undefined>(undefined);
   const [training, setTraining] = useState<"wang" | "guest-services">();
   const trainingLock = useRef(false);
   const trainingDialog = useRef<HTMLDialogElement>(null);
@@ -792,6 +821,155 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       position: initial.position,
     };
     const experience = lifeDestinations[destination].experience;
+    let rainCursor: string | undefined;
+    let rainQueue: Promise<void> = Promise.resolve();
+    let rainPanelWanted = false;
+    let initialRainSync = true;
+    let rainSession: string | undefined;
+    let rainGeneration = 0;
+    function resetRainCard() {
+      rainGeneration++;
+      rainCursor = undefined;
+      rainSession = undefined;
+      rainPanelWanted = false;
+      initialRainSync = true;
+      revealRainCard.current = false;
+      currentGame?.setRainCardVisible(false);
+      if (active) {
+        setRainCardPanel(undefined);
+        setRainCardWrong(false);
+        setRainCanReturn(false);
+        setRainCardError(false);
+        setRainCardPending(false);
+      }
+    }
+    function readRainCardLive() {
+      if (
+        !active ||
+        walk.readOnly ||
+        !previewClock ||
+        current.world !== lifeRainCard.world ||
+        document.hidden
+      )
+        return;
+      const livePosition = currentGame?.getRainCardPresence();
+      if (!livePosition?.actor.settled) return;
+      const clock = loadLifeClock(
+        { destination, world: current.world },
+        storage,
+      );
+      if (clock.state !== "saved") return;
+      return {
+        player: livePosition.player,
+        live: {
+          scope: {
+            mode: "life",
+            destination,
+            world: current.world,
+            preview: previewClock,
+          },
+          actor: livePosition.actor,
+          clock: clock.clock,
+          busy: trainingLock.current || overheardBlocked.current,
+        },
+      };
+    }
+    function queueRainCard(intent: LifeRainCardIntent) {
+      const requestedAt = rainGeneration;
+      const userAction = intent.kind === "interact";
+      if (userAction) {
+        setRainCardPending(true);
+        setRainCardError(false);
+      }
+      rainQueue = rainQueue
+        .then(async () => {
+          if (!active || requestedAt !== rainGeneration || !currentGame) return;
+          const run = (next: LifeRainCardIntent) =>
+            commitLifeRainCardSession(
+              next,
+              storage,
+              navigator.locks,
+              readRainCardLive,
+            );
+          let state = await run(intent);
+          if (!active || requestedAt !== rainGeneration) return;
+          if (state.state !== "active") {
+            if (state.state === "invalid-save") resetRainCard();
+            else if (userAction) setRainCardError(true);
+            return;
+          }
+          if (rainSession && rainSession !== state.instance) {
+            rainPanelWanted = false;
+            initialRainSync = true;
+            setRainCardWrong(false);
+            setRainCardPanel(undefined);
+          }
+          rainSession = state.instance;
+          for (let i = 0; i < 5; i++) {
+            const effect = state.view.effect;
+            if (!effect) break;
+            const visible = effect.action.kind === "spawn";
+            if (
+              effect.action.kind !== "spawn" &&
+              effect.action.kind !== "despawn" &&
+              effect.action.kind !== "cleanup"
+            )
+              return;
+            if (!currentGame.setRainCardVisible(visible)) return;
+            state = await run({ kind: "receipt", id: effect.id });
+            if (
+              !active ||
+              requestedAt !== rainGeneration ||
+              state.state !== "active"
+            )
+              return;
+          }
+          const phase = state.view;
+          rainCursor = phase.outcome ? undefined : phase.cursor;
+          currentGame.setRainCardVisible(
+            !phase.outcome &&
+              (phase.cursor === "read-card" ||
+                phase.cursor === "interpret-card"),
+          );
+          if (
+            phase.cursor === "give-to-li" &&
+            !phase.outcome &&
+            initialRainSync
+          )
+            rainPanelWanted = true;
+          initialRainSync = false;
+          if (phase.outcome) setRainCanReturn(false);
+          if (rainPanelWanted) {
+            const stage =
+              phase.outcome === "completed"
+                ? "completed"
+                : phase.outcome === "cancelled"
+                  ? "cancelled"
+                  : phase.cursor === "give-to-li"
+                    ? "return"
+                    : phase.cursor === "interpret-card"
+                      ? "reading"
+                      : undefined;
+            setRainCardPanel(stage);
+            if (userAction) setRainCardWrong(false);
+          }
+        })
+        .catch(() => {
+          // The optional activity must not interrupt ordinary walking.
+        })
+        .finally(() => {
+          if (active && userAction && requestedAt === rainGeneration)
+            setRainCardPending(false);
+        });
+    }
+    rainCardAction.current = queueRainCard;
+    closeRainCard.current = () => {
+      rainPanelWanted = false;
+      setRainCardPanel(undefined);
+      setRainCardWrong(false);
+      setRainCanReturn(false);
+      setRainCardError(false);
+    };
     function showPosition() {
       if (!active) return;
       setZone(current.world);
@@ -819,6 +997,12 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     function syncFromTab(event: StorageEvent) {
       if (
         event.key === null ||
+        event.key === lifeRainCardSessionKey ||
+        event.key === `lingotrip:life:clock:v1:${destination}`
+      )
+        queueRainCard({ kind: "prepare" });
+      if (
+        event.key === null ||
         event.key === `lingotrip:life:clock:v1:${destination}` ||
         event.key === marketAppointmentKey ||
         event.key === `lingotrip:life:wallet:v1:${destination}`
@@ -839,6 +1023,12 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         syncQuarantine(current.world);
     }
     window.addEventListener("storage", syncFromTab);
+    const onVisibility = () => {
+      if (!document.hidden && currentGame?.getRainCardPresence()?.actor.settled)
+        queueRainCard({ kind: "prepare" });
+    };
+    if (previewClock)
+      document.addEventListener("visibilitychange", onVisibility);
     void import("./scene.ts")
       .then(({ createGame }) => {
         if (!active || !host.current) return;
@@ -857,6 +1047,11 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           experience,
           isolatedWalk: true,
           lifeAmbientPreview: previewClock,
+          lifeRainCardReady: (ready) => {
+            if (!active) return;
+            if (ready) queueRainCard({ kind: "prepare" });
+            else resetRainCard();
+          },
           lifeStationDeparture: (view) => {
             if (active) setStationDeparture(view);
           },
@@ -919,6 +1114,26 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           },
           open: (entity) => {
             if (!active) return;
+            if (entity.id === lifeRainCard.objectId) {
+              rainPanelWanted = true;
+              revealRainCard.current = true;
+              queueRainCard(
+                rainCursor === "interpret-card"
+                  ? { kind: "prepare" }
+                  : { kind: "interact", action: { kind: "read" } },
+              );
+              return;
+            }
+            if (
+              entity.id === lifeRainCard.recipient &&
+              rainCursor === "give-to-li"
+            ) {
+              rainPanelWanted = true;
+              revealRainCard.current = true;
+              setRainCanReturn(true);
+              setRainCardPanel("return");
+              return;
+            }
             previewEpoch.current++;
             setHint(entity.label ?? entity.id);
             setHotelNote(undefined);
@@ -1228,6 +1443,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
                 : undefined;
             setWeather(localWeather?.condition);
             currentGame?.setLifeWeather(localWeather);
+            if (currentGame?.getRainCardPresence()?.actor.settled)
+              queueRainCard({ kind: "prepare" });
             currentGame?.setLifeLight(
               clock ? readLifeDayPhase(clock) : undefined,
             );
@@ -1259,7 +1476,11 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       });
     return () => {
       active = false;
+      rainCardAction.current = undefined;
+      closeRainCard.current = undefined;
       window.removeEventListener("storage", syncFromTab);
+      if (previewClock)
+        document.removeEventListener("visibilitychange", onVisibility);
       overheardActions.current = undefined;
       ambientUpdate.current = undefined;
       meetingPresence.current = undefined;
@@ -1426,6 +1647,40 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           </div>
         )}
       </section>
+      {rainCardPanel && (
+        <div ref={rainCardRegion} tabIndex={-1}>
+          <LifeRainCardPanel
+            stage={rainCardPanel}
+            wrong={rainCardWrong}
+            pending={rainCardPending}
+            canReturn={rainCanReturn}
+            failed={rainCardError}
+            onReturn={() =>
+              rainCardAction.current?.({
+                kind: "interact",
+                action: { kind: "return" },
+              })
+            }
+            onAnswer={(option) => {
+              if (option !== lifeRainRouteReading.correct) {
+                setRainCardWrong(true);
+                return;
+              }
+              rainCardAction.current?.({
+                kind: "interact",
+                action: { kind: "answer", option },
+              });
+            }}
+            onDecline={() =>
+              rainCardAction.current?.({
+                kind: "interact",
+                action: { kind: "decline" },
+              })
+            }
+            onClose={() => closeRainCard.current?.()}
+          />
+        </div>
+      )}
       {studentOrientation && zone === studentOrientationTargets.world && (
         <p>
           Buổi tập trung tân sinh viên diễn ra tại Sân ga mùa hạ. Hãy gặp chị
