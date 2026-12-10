@@ -20,6 +20,17 @@ import {
   type LifeWaterQuote,
 } from "../../../packages/core/life-water-purchase.ts";
 
+import {
+  lifeFoodCatalog,
+  parseLifeFoodBasketQuote,
+  type LifeFoodBasketQuote,
+} from "../../../packages/core/life-food-basket.ts";
+import {
+  confirmLifeFoodPurchase,
+  readLifeFoodReceipt,
+} from "../../../packages/core/life-food-purchase.ts";
+import { distance, type Point } from "../../../packages/core/world.ts";
+
 import type { LifeClock } from "../../../packages/core/life-clock.ts";
 import {
   confirmLifeLodging,
@@ -44,10 +55,79 @@ export type LifeWalletWrite =
   | { state: "changed" }
   | { state: "rejected"; reason: Rejection };
 
+/** Read from the current layered scene; saved positions or an interaction ID are not presence. */
+export type LifeFoodPaymentPresence = Readonly<{
+  mode: "life";
+  destination: "china";
+  world: "market";
+  active: boolean;
+  layered: boolean;
+  navigating: boolean;
+  sceneEpoch: number;
+  player: Point;
+  actors: readonly (Point & {
+    id: string;
+    kind: string;
+    visible: boolean;
+  })[];
+}>;
+
+type FoodPayment = Readonly<{
+  kind: "purchase-food";
+  quote: LifeFoodBasketQuote;
+  sceneEpoch: number;
+  getPresence: () => LifeFoodPaymentPresence | undefined;
+}>;
+
+const lifeFoodContext = {
+  mode: "life",
+  destination: "china",
+  world: "market",
+} as const;
+const checkoutApproach = { x: 8.3, y: 8.1 } as const;
+const checkoutMerchant = { x: 8.3, y: 7.15 } as const;
+const finite = (point: Point | undefined): point is Point =>
+  !!point && Number.isFinite(point.x) && Number.isFinite(point.y);
+
+function canPayForFood(
+  sceneEpoch: number,
+  live: LifeFoodPaymentPresence | undefined,
+) {
+  if (
+    !Number.isSafeInteger(sceneEpoch) ||
+    sceneEpoch < 0 ||
+    !live ||
+    live.sceneEpoch !== sceneEpoch ||
+    live.mode !== lifeFoodContext.mode ||
+    live.destination !== lifeFoodContext.destination ||
+    live.world !== lifeFoodContext.world ||
+    live.active !== true ||
+    live.layered !== true ||
+    live.navigating !== false ||
+    !finite(live.player) ||
+    distance(live.player, checkoutApproach) > 0.42 ||
+    !Array.isArray(live.actors)
+  )
+    return false;
+  const [sun, ...duplicates] = live.actors.filter(
+    (actor) => actor?.id === lifeFoodCatalog.banana.seller,
+  );
+  return (
+    !!sun &&
+    !duplicates.length &&
+    sun.kind === "npc" &&
+    sun.visible === true &&
+    finite(sun) &&
+    distance(sun, checkoutMerchant) <= 0.16 &&
+    distance(sun, live.player) <= 1.35
+  );
+}
+
 type Command =
   | { kind: "initialize" }
   | { kind: "transact"; expectedRevision: number; entry: LifeWalletEntry }
   | { kind: "purchase-water"; quote: LifeWaterQuote }
+  | FoodPayment
   | { kind: "rent-apartment"; quote: ApartmentLeaseQuote; clock: LifeClock }
   | { kind: "book-lodging"; offer: LifeLodgingOffer; clock: LifeClock };
 
@@ -112,6 +192,17 @@ export async function writeLifeWallet(
   if (key === "invalid" || key === "unsupported") return { state: key };
   if (!locks) return { state: "unavailable" };
   try {
+    // Capture approved terms and the caller's scene identity before waiting
+    // for the same lock as G09, rent, and every other Life wallet command.
+    const checkout =
+      command.kind === "purchase-food"
+        ? {
+            ...command,
+            quote: parseLifeFoodBasketQuote(lifeFoodContext, command.quote),
+          }
+        : undefined;
+    if (checkout && (scope.world !== lifeFoodContext.world || !checkout.quote))
+      return { state: "invalid" };
     return await locks.request(key, () => {
       const current = read(key, storage);
       if (current.state !== "saved" && current.state !== "empty")
@@ -154,6 +245,31 @@ export async function writeLifeWallet(
           return { state: "rejected", reason: result.reason };
         }
         inventory = result.state;
+      } else if (checkout) {
+        if (
+          current.state !== "saved" ||
+          !canPayForFood(checkout.sceneEpoch, checkout.getPresence())
+        )
+          return { state: "changed" };
+        const result = confirmLifeFoodPurchase(
+          lifeFoodContext,
+          current.inventory,
+          checkout.quote,
+        );
+        if (!result.ok) {
+          if (result.reason === "changed") return { state: "changed" };
+          if (
+            result.reason === "duplicate" &&
+            readLifeFoodReceipt(
+              lifeFoodContext,
+              current.inventory,
+              checkout.quote?.orderId,
+            )
+          )
+            return current;
+          return { state: "rejected", reason: result.reason };
+        }
+        inventory = result.state;
       } else if (command.kind === "purchase-water") {
         if (current.state !== "saved") return { state: "changed" };
         const context = { mode: "life", ...scope };
@@ -176,7 +292,7 @@ export async function writeLifeWallet(
           return { state: "rejected", reason: result.reason };
         }
         inventory = result.state;
-      } else {
+      } else if (command.kind === "transact") {
         if (
           current.state !== "saved" ||
           current.revision !== command.expectedRevision
@@ -189,7 +305,7 @@ export async function writeLifeWallet(
         );
         if (!next.ok) return { state: "rejected", reason: next.reason };
         inventory = next.state;
-      }
+      } else return { state: "invalid" };
       storage.setItem(
         key,
         JSON.stringify({ version: 1, destination: "china", inventory }),

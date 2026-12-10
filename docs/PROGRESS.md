@@ -448,3 +448,7 @@ Dùng sạp trái cây và Tôn Mỹ đã có, báo giá theo số quả chuối
 ## J01-B01B: Tồn kho và giao dịch chuối mô phỏng
 
 Dùng sổ Life hiện có, tồn thử hữu hạn, một lần trừ tiền và biên nhận theo sổ giao dịch. 6 Node cho giao dịch cộng 5 Node báo giá đạt; G09 đi qua bài test giữ nguyên biên nhận. [Hồ sơ](phases/j01/BANANA_INVENTORY.md). Chưa nối writer hoặc UI, chưa deploy.
+
+## J01-B01C: Cùng khóa ví Life, không ghi lại khi thử lại
+
+Đã thêm lệnh mua kiểm tra lại vị trí người chơi và Tôn Mỹ bên trong khóa; xác minh đúng revision, ghi một lần và không đụng Travel. [Hồ sơ](phases/j01/WALLET_LOCK.md). Chưa có nút mua và chưa nghiệm thu giao dịch qua giao diện.
