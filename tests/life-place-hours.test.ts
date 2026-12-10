@@ -6,6 +6,7 @@ import {
 } from "../packages/core/life-clock.ts";
 import {
   lifeConvenienceHours,
+  lifeRestaurantHours,
   readLifePlaceHours,
   resolveLifeShopEntry,
   type LifePlaceHoursScope,
@@ -119,5 +120,38 @@ test("only known-closed customer ingress is denied; staff and unknown hours pass
       false,
     ),
     { allowed: true },
+  );
+});
+
+test("restaurant service is distinct from shop hours and restaurant worker shifts", () => {
+  const venue = { ...shop, ...lifeRestaurantHours };
+  const at = (min: number) => readLifePlaceHours(venue, createLifeClock(min));
+  assert.equal(
+    readLifeSchedule("restaurant", createLifeClock(480)).dayStatus,
+    "active",
+  );
+  assert.deepEqual(at(480), {
+    state: "closed",
+    access: "unchanged",
+    nextOpening: { day: 1, minuteOfDay: 600, minutesUntil: 120 },
+  });
+  assert.deepEqual(at(600), {
+    state: "open",
+    access: "unchanged",
+    closesAt: 1260,
+  });
+  assert.deepEqual(at(1260), {
+    state: "closed",
+    access: "unchanged",
+    nextOpening: { day: 2, minuteOfDay: 600, minutesUntil: 780 },
+  });
+  const door = worldById
+    .get(venue.world)
+    ?.entities.find(({ id }) => id === venue.portal);
+  assert.equal(door?.target, venue.target);
+  assert.equal(
+    worldById.get(venue.target)?.entities.find(({ id }) => id === "leave-food")
+      ?.target,
+    venue.world,
   );
 });

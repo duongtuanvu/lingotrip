@@ -336,3 +336,7 @@ Bảng trên cảnh đổi lúc 08:00 và 20:00; người còn bên trong vẫn 
 ## I06-B03: Vào đúng giờ, vẫn ra được khi đóng
 
 Cửa hàng kiểm tra giờ lúc khách tới cửa. Lối ra, nhân viên bán lẻ, đồng hồ lỗi và bản mặc định vẫn dùng được. [Bằng chứng](phases/i06/CONVENIENCE_CUSTOMER_ENTRY.md). Tiếp theo nhà hàng; I06 chưa đóng toàn phạm vi.
+
+## I06-B04: Giờ phục vụ nhà hàng Hutong
+
+Biển theo giờ mô phỏng 10:00–21:00 riêng với ca làm. 6 Node và 14 Chromium desktop/375px mô phỏng qua, gồm ca làm nhà hàng H22. [Chi tiết](phases/i06/RESTAURANT_SERVICE_HOURS.md). Tiếp văn phòng.

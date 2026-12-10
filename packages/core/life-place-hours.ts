@@ -11,6 +11,13 @@ export const lifeConvenienceHours = {
   opensAt: 8 * 60,
   closesAt: 20 * 60,
 } as const;
+export const lifeRestaurantHours = {
+  world: "hutong",
+  portal: "dine",
+  target: "restaurant",
+  opensAt: 10 * 60,
+  closesAt: 21 * 60,
+} as const;
 export type LifePlaceHoursScope = Readonly<{
   mode: string;
   destination: string;
@@ -37,13 +44,17 @@ export function readLifePlaceHours(
   scope: LifePlaceHoursScope,
   savedClock: unknown,
 ): LifePlaceHoursView {
-  const { world, portal, target, opensAt, closesAt } = lifeConvenienceHours;
+  const venue = [lifeConvenienceHours, lifeRestaurantHours].find(
+    ({ world, portal, target }) =>
+      scope.world === world &&
+      scope.portal === portal &&
+      scope.target === target,
+  );
+  if (!venue) return { state: "unsupported", access: "unchanged" };
+  const { opensAt, closesAt } = venue;
   if (
     scope.mode !== "life" ||
     scope.destination !== "china" ||
-    scope.world !== world ||
-    scope.portal !== portal ||
-    scope.target !== target ||
     !scope.preview ||
     !scope.layered
   )
