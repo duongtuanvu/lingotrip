@@ -560,11 +560,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         sprite.setAngle(0);
         return;
       }
+      const nextWorld = positionFactorySupervisor(npc.base, next.at);
+      if (!canStand(nextWorld, this.point)) {
+        sprite.setAngle(0);
+        return;
+      }
       npc.elapsed = next.elapsedMs;
       if (next.state === "arrived") npc.path = undefined;
       const before = this.project(npc.point);
       npc.point = next.at;
-      this.world = positionFactorySupervisor(npc.base, next.at);
+      this.world = nextWorld;
       this.collision = this.world;
       const p = this.project(next.at);
       const dx = p.x - before.x;
@@ -2084,8 +2089,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         );
         if (original) {
           const home = { x: original.x, y: original.y };
+          const lunchWorld = positionFactorySupervisor(base, factoryLunchPoint);
           const point =
-            factoryLunch && distance(savedPosition, factoryLunchPoint) >= 0.5
+            factoryLunch && canStand(lunchWorld, savedPosition)
               ? factoryLunchPoint
               : home;
           this.factoryNpc = {

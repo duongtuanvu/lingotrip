@@ -22,7 +22,7 @@ const npcAttribute = "data-life-factory-npc-position";
 const manager = (page: Page) =>
   page.getByRole("region", { name: "Thực hành với quản ca Lâm" });
 
-async function seed(page: Page) {
+async function seed(page: Page, saved?: { point: Point; minute: number }) {
   const world = lifeFactoryWorld;
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(
@@ -46,12 +46,12 @@ async function seed(page: Page) {
       },
       [walkKey]: {
         version: 1,
-        walk: { world: world.id, position: world.spawn },
+        walk: { world: world.id, position: saved?.point ?? world.spawn },
       },
       [clockKey]: {
         version: 1,
         destination: "china",
-        clock: { version: 1, elapsedMinutes: 11 * 60 + 45 },
+        clock: { version: 1, elapsedMinutes: saved?.minute ?? 11 * 60 + 45 },
       },
       [travelKey]: "unchanged-travel",
     },
@@ -199,4 +199,36 @@ test("Lâm walks to lunch on screen and is actionable there, including after rel
   await expect(manager(page)).toHaveCount(1);
   await expect(manager(page)).toBeVisible();
   expect(await stored(page, stableKeys)).toEqual(protectedRecords);
+});
+
+test("reopening at lunch never displaces a player in the diagonal edge of the NPC footprint", async ({
+  page,
+}) => {
+  const player = { x: 5.95, y: 3.3 };
+  await seed(page, { point: player, minute: 12 * 60 });
+  await page.goto(preview);
+  await expect(canvas(page)).toHaveAttribute("data-scene", lifeFactory.world);
+  await expect(schedule(page)).toContainText("Nghỉ trưa");
+  const region = page.getByRole("region", { name: "Khu đi thử Life" });
+  await expect(region).toHaveAttribute("data-position", "5.95,3.30");
+  await canvas(page).scrollIntoViewIfNeeded();
+  await expect
+    .poll(async () =>
+      gap(readPoint(await canvas(page).getAttribute(npcAttribute)), initial),
+    )
+    .toBeGreaterThan(0.2);
+  await expect(region).toHaveAttribute("data-position", "5.95,3.30");
+  // The moving actor must yield, not occupy the lectern margin even though
+  // its center is more than half a tile from the player.
+  expect(
+    gap(readPoint(await canvas(page).getAttribute(npcAttribute)), lunch),
+  ).toBeGreaterThan(0.06);
+  await page.reload();
+  await expect(region).toHaveAttribute("data-position", "5.95,3.30");
+  expect(await stored(page, [walkKey])).toEqual([
+    JSON.stringify({
+      version: 1,
+      walk: { world: lifeFactory.world, position: player },
+    }),
+  ]);
 });
