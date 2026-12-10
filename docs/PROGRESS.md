@@ -10,8 +10,9 @@
 | D | IN_PROGRESS | D00 Art Bible; D01 có [bộ concept A/B/C](art/evidence/d01-lobby/matched-style-comparison.jpg) cùng bố cục. D02/D03/D04 đang làm; D05/D06 đang tích hợp và kiểm chứng ([spec](art/GAME_FIRST_UX.md)), chưa phê duyệt; ảnh concept không thay bằng chứng gameplay. |
 | E1 | Gate 1 approved (B) | [Hồ sơ đúng bản #242](../tools/visual-lab/review/gate/GATE_1_REVIEW.md): 6 luồng A/B/C, hai video thật, số đo loopback. Đã duyệt B cho E2 riêng. |
 | E2 | Gate 2 APPROVED (nhà hàng v7) | [Hồ sơ duyệt](phases/e2/CARTOON_REVIEW.md#v7--kết-quả-duyệt); bản thử riêng đã xác minh. Code v7 chưa vào main. |
-| E3 | PR_OPEN (16 map) | [Bảng PR và kiểm thử](phases/e3/STATUS.md), giữ bản cũ, chưa merge hoặc phát hành. |
-| F–L | Future | Chỉ chuẩn bị thiết kế Life Simulation trước các gates đồ họa. |
+| E3 | MERGED (16 map) | GitHub main `629a42e`; bản Cartoon opt-in, bản cũ vẫn là mặc định. Production không được xác nhận chỉ bằng merge. [Hồ sơ](phases/e3/STATUS.md). |
+| F | IN_PROGRESS | [F01 tạo hồ sơ Life](phases/f/F01_CHARACTER_CREATOR.md), lưu riêng từng điểm đến. Tóc/trang phục và mở hành trình Life là batch sau. |
+| G–L | Future | Chưa triển khai runtime mô phỏng. |
 
 [Xem hồ sơ UX](ux/PROGRESS.md) · [RPG](rpg/PROGRESS.md) · [Language](language/PROGRESS.md) · [Tiến độ trước chuyển hướng](../PROGRESS.md).
 

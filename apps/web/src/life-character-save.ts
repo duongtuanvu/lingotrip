@@ -1,0 +1,70 @@
+import {
+  readLifeCharacter,
+  type LifeCharacter,
+  type LifeDestination,
+} from "../../../packages/core/life-character.ts";
+
+const key = (destination: LifeDestination) =>
+  `lingotrip:life:character:v1:${destination}`;
+type StorageIO = Pick<Storage, "getItem" | "setItem">;
+export type LifeRecord = {
+  version: 1;
+  revision: number;
+  character: LifeCharacter;
+};
+export type LifeLoad =
+  | { state: "saved"; value: LifeRecord }
+  | { state: "empty" | "invalid" | "unavailable" };
+
+export function loadLifeCharacter(
+  destination: LifeDestination,
+  storage: StorageIO,
+): LifeLoad {
+  let raw: string | null;
+  try {
+    raw = storage.getItem(key(destination));
+  } catch {
+    return { state: "unavailable" };
+  }
+  if (raw === null) return { state: "empty" };
+  try {
+    const input = JSON.parse(raw);
+    const character = readLifeCharacter(input?.character);
+    if (
+      input?.version !== 1 ||
+      !Number.isSafeInteger(input.revision) ||
+      input.revision < 1 ||
+      !character ||
+      character.destination !== destination
+    )
+      return { state: "invalid" };
+    return {
+      state: "saved",
+      value: { version: 1, revision: input.revision, character },
+    };
+  } catch {
+    return { state: "invalid" };
+  }
+}
+
+export function saveLifeCharacter(
+  candidate: LifeCharacter,
+  revision: number,
+  storage: StorageIO,
+): LifeLoad | { state: "changed" } {
+  const character = readLifeCharacter(candidate);
+  if (!character) return { state: "invalid" };
+  const previous = loadLifeCharacter(character.destination, storage);
+  if (previous.state === "invalid" || previous.state === "unavailable")
+    return previous;
+  const current = previous.state === "saved" ? previous.value.revision : 0;
+  if (current !== revision) return { state: "changed" };
+  if (current >= Number.MAX_SAFE_INTEGER) return { state: "invalid" };
+  const value = { version: 1 as const, revision: current + 1, character };
+  try {
+    storage.setItem(key(character.destination), JSON.stringify(value));
+  } catch {
+    return { state: "unavailable" };
+  }
+  return { state: "saved", value };
+}

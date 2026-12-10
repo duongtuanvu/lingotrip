@@ -1,6 +1,6 @@
 # E3 · Theo dõi triển khai theo map
 
-**16 nhánh triển khai opt-in, 16 PR mở; chưa merge và chưa phát hành.**
+**Đã merge 16 map opt-in vào `main` tại `629a42eeb4f1d88d03d04301e8e0def47d566505`.**
 Phương án cũ vẫn là mặc định. `?visual-style=cartoon` dùng chung khi tích hợp.
 Chủ dự án đã duyệt mở rộng từng map, không cấp quyền phát hành production.
 Các PR được tạo từ main #247 `071950ff4b7ce40cf44bd2c23e22b28aa78704a2`.
@@ -30,15 +30,9 @@ Bản ghép local đầu tiên kiểm tra bốn cửa thực tế từ Đông Th
 cửa hàng, ga tàu, Hutong) và quay lại, trong Cartoon và ở hai viewport (8 ca).
 Bản ghép toàn bộ qua 60 test Node đúng phạm vi. Không thay Worker/D1.
 
-## Khi nhận quyền merge mà không phát hành
-- Mỗi PR tiếp tục nhắm main. Không force-push, không tắt CI, không bỏ bảo vệ.
-- Các PR chợ/sảnh/phòng/sân bay/café/nhà hàng cùng có hunk ở `scene.ts`;
-  hợp nhất ba phía so từ #247 và giữ cả hai nhánh tại nơi cảnh tiếp giáp.
-  Chợ và nhà hàng cũng thêm nhánh độc lập vào `layered-market.ts`; giữ lựa chọn
-  vật liệu chợ và tham số camera nhà hàng. Các hunk đã được ghép và kiểm thử
-  trong bản xem riêng, chưa giải quyết conflict trên nhánh main thật.
-- Không merge nếu cấu hình Cloudflare có thể đưa code vào production khi cập nhật
-  main. Tách phê duyệt phát hành và kiểm chứng iPhone/Safari/thiết bị thật.
+## Tích hợp vào main
+
+Chủ dự án yêu cầu merge sau khi được báo trước về Cloudflare Git. Chỉ merge các PR theo map, không chạy lệnh deploy hay migration, không đổi cấu hình Worker/D1, không bật Cartoon mặc định. Đã đối chiếu SHA blob của scene, lớp chợ và UI với gói thử đã kiểm tra. Trạng thái Cloudflare và thiết bị thật phải xác minh riêng.
 
 ## Bản ghép 16 map (xem riêng)
 
