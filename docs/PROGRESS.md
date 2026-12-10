@@ -45,3 +45,5 @@
 - D04 [thao tác bàn phím trong Lab](../tools/visual-lab/DESK_ACTION_EVIDENCE.md): bảy tư thế tại điểm đứng thật, hỗ trợ giảm chuyển động. Typecheck/build và 6 Chromium desktop/375px gồm kiểm tra hồi quy cửa hàng đã qua. Không phải NPC có lịch hoặc runtime nghề nghiệp.
 
 - D04 [cửa gỗ có bản lề](../tools/visual-lab/DOOR_EVIDENCE.md): sáu tư thế và giữ điểm xuất hiện ngoài phố; 8 Chromium kết hợp bàn và cửa, typecheck/build đạt. Không thay mặc định.
+
+- D05 [HUD game-first trong Lab](../tools/visual-lab/HUD_EVIDENCE.md): Canvas chính, menu Cài đặt/Quanh đây/Studio; chặn thao tác UI làm nhân vật đi nhầm. 6 viewport HUD, 12 ca kết hợp desktop/375px, typecheck/build đạt trên bản kết hợp bàn/cửa. Chưa nghiệm thu Gate 1.

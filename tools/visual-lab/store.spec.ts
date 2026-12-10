@@ -1,3 +1,4 @@
+import { selectHUDOption } from "./hud-test-controls.ts";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
@@ -18,7 +19,7 @@ test("uses the storefront, detours shelves, reaches the cashier and returns to t
   await page.goto("/");
   const host = page.locator("#world");
   await expect(host).toHaveAttribute("data-ready", "true");
-  await page.locator("#style").selectOption("premium");
+  await selectHUDOption(page, "#style", "premium");
   await expect(host).toHaveAttribute("data-style", "premium");
 
   const tap = async (point: Point, height = 0) => {

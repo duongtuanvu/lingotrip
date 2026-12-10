@@ -5,6 +5,8 @@ import { project, type Point } from "../../packages/core/world.ts";
 import { deskComposition } from "./desk-action.ts";
 import { rooms } from "./rooms.ts";
 
+import { selectHUDOption } from "./hud-test-controls.ts";
+
 for (const reduced of [false, true]) {
   test(`runs a reachable calibrated desk action (${reduced ? "reduced motion" : "all seven poses"})`, async ({
     page,
@@ -23,9 +25,9 @@ for (const reduced of [false, true]) {
     });
     await page.goto("/");
     const host = page.locator("#world");
-    await page.locator("#style").selectOption("premium");
+    await selectHUDOption(page, "#style", "premium");
     await expect(host).toHaveAttribute("data-style", "premium");
-    await page.locator("#room").selectOption("workplace");
+    await selectHUDOption(page, "#room", "workplace");
     await expect(host).toHaveAttribute(
       "data-floorplan",
       "workplace-logistics-v1",
@@ -48,6 +50,11 @@ for (const reduced of [false, true]) {
       });
       return { poses, watcher };
     });
+    const nearby = page.getByRole("button", {
+      name: "Quanh đây",
+      exact: true,
+    });
+    await nearby.click();
     const open = page.getByRole("button", { name: /Thử gõ bàn phím/ });
     await expect(open).toBeVisible();
     if (isMobile) await open.tap();
@@ -109,16 +116,17 @@ for (const reduced of [false, true]) {
     await expect(host).not.toHaveAttribute("data-desk-action", /./u);
     await expect(host).not.toHaveAttribute("data-position", baseline);
 
+    await nearby.click();
     await open.click();
     await expect(host).toHaveAttribute(
       "data-desk-action",
       reduced ? "still" : "work",
     );
-    await page.locator("#room").selectOption("cafe");
+    await selectHUDOption(page, "#room", "cafe");
     await expect(host).toHaveAttribute("data-room", "cafe");
     await expect(host).not.toHaveAttribute("data-desk-action", /./u);
     await expect(open).toHaveCount(0);
-    await page.locator("#room").selectOption("workplace");
+    await selectHUDOption(page, "#room", "workplace");
     await expect(host).toHaveAttribute("data-room", "workplace");
     await expect(host).not.toHaveAttribute("data-desk-action", /./u);
     expect(

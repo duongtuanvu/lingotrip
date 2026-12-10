@@ -1,0 +1,215 @@
+.game-first {
+  margin: 0;
+  block-size: 100vh;
+  block-size: 100dvh;
+  overflow: hidden;
+  color: #f3f8fa;
+  background: #131f2b;
+}
+.game-first .game-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.game-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  min-width: 0;
+  padding: 0.45rem clamp(0.5rem, 2vw, 1.1rem);
+  border-bottom: 1px solid #395163;
+  background: #192b39;
+}
+.hud-brand {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-width: 0;
+}
+.hud-brand h1 {
+  margin: 0;
+  font-size: clamp(0.95rem, 2vw, 1.3rem);
+  line-height: 1.2;
+  color: inherit;
+}
+.hud-mark {
+  display: grid;
+  flex: 0 0 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 0.72rem;
+  background: #a8e9d4;
+  color: #17342f;
+  font-weight: 820;
+}
+.hud-preview {
+  margin: 0.13rem 0 0;
+  color: #b8d9d0;
+  font-size: 0.73rem;
+}
+.hud-tools {
+  display: flex;
+  align-items: stretch;
+  gap: 0.38rem;
+  flex: none;
+  min-width: 0;
+}
+.hud-tools > button,
+.hud-tools > a {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.25rem clamp(0.35rem, 2vw, 0.8rem);
+  border: 1px solid #5b798a;
+  border-radius: 0.6rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  color: #f2f8fa;
+  background: #223d4d;
+}
+.hud-tools > button[aria-expanded="true"] {
+  color: #102e28;
+  background: #a8e9d4;
+}
+.game-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  isolation: isolate;
+  overflow: hidden;
+}
+.game-first #world {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+.game-first #world:focus-visible {
+  outline-offset: -4px;
+}
+.hud-panel {
+  position: absolute;
+  z-index: 2;
+  inset: 0.6rem 0.6rem auto auto;
+  width: min(23rem, calc(100% - 1.2rem));
+  max-height: min(23rem, 55%, calc(100% - 1.2rem));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #5b798a;
+  border-radius: 0.8rem;
+  box-shadow: 0 0.6rem 1.5rem #0008;
+  padding: 0.65rem;
+  background: #1d3140;
+}
+.hud-panel[hidden] {
+  display: none;
+}
+.hud-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+.hud-panel-heading h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.hud-panel .controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0.45rem 0 0;
+  gap: 0.48rem;
+}
+.hud-panel .controls select {
+  width: 100%;
+}
+.hud-panel .controls #reset {
+  align-self: end;
+}
+.hud-panel #art-status,
+.hud-panel-help {
+  margin: 0.45rem 0 0.2rem;
+  font-size: 0.8rem;
+}
+.game-first #object-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: 0.35rem;
+}
+.game-first #object-actions button {
+  padding-inline: 0.32rem;
+  font-size: 0.83rem;
+}
+.game-feedback {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  border-top: 1px solid #395163;
+  padding: 0.37rem 0.7rem;
+  background: #192b39;
+}
+.game-feedback p {
+  margin: 0;
+  font-size: 0.74rem;
+  overflow-wrap: anywhere;
+}
+.game-feedback #interaction {
+  color: #aee9d7;
+}
+@media (max-width: 36rem) {
+  .game-hud {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hud-tools {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hud-mark {
+    width: 1.85rem;
+    height: 1.85rem;
+    flex-basis: 1.85rem;
+    border-radius: 0.55rem;
+  }
+  .game-feedback {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+  .game-feedback p {
+    font-size: 0.68rem;
+  }
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  .game-hud {
+    flex-direction: row;
+    align-items: center;
+    padding-block: 0.25rem;
+  }
+  .hud-tools {
+    display: flex;
+  }
+  .game-feedback {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-first *,
+  .game-first *::before,
+  .game-first *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

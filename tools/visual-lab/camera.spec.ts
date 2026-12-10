@@ -1,3 +1,4 @@
+import { selectHUDOption } from "./hud-test-controls.ts";
 import { expect, test } from "@playwright/test";
 import { project } from "../../packages/core/world.ts";
 
@@ -5,17 +6,24 @@ test("zooms, follows both axes and picks the real floor without moving on settin
   page,
   isMobile,
 }) => {
+  // On the larger canvas-first stage the actor may travel while the visible
+  // map remains centered at its camera bounds. This case uses an explicitly
+  // clipped viewport, so movement on both camera axes is observable and the
+  // same coordinate-based assertions remain meaningful.
+  await page.setViewportSize(
+    isMobile ? { width: 375, height: 395 } : { width: 944, height: 600 },
+  );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const host = page.locator("#world");
-  await page.locator("#room").selectOption("apartment");
+  await selectHUDOption(page, "#room", "apartment");
   await expect(host).toHaveAttribute("data-position", "5.750,4.750");
   const initial = Number(await host.getAttribute("data-camera-zoom"));
-  await page.getByLabel("Mức thu phóng").selectOption("1.5");
+  await selectHUDOption(page, "#camera-zoom", "1.5");
   await expect
     .poll(async () => Number(await host.getAttribute("data-camera-zoom")))
     .toBeCloseTo(initial * 1.5, 2);
-  await page.getByLabel("Theo nhân vật").selectOption("on");
+  await selectHUDOption(page, "#camera-follow", "on");
   await expect(host).toHaveAttribute("data-camera-follow", "on");
   await expect(host).toHaveAttribute("data-position", "5.750,4.750");
   const before = (await host.getAttribute("data-camera"))!
@@ -49,9 +57,9 @@ test("zooms, follows both axes and picks the real floor without moving on settin
     })
     .toBeGreaterThan(1);
   const standing = await host.getAttribute("data-position");
-  await page.getByLabel("Ánh sáng").selectOption("evening");
+  await selectHUDOption(page, "#lighting", "evening");
   await expect(host).toHaveAttribute("data-lighting", "evening");
-  await page.getByLabel("Theo nhân vật").selectOption("off");
+  await selectHUDOption(page, "#camera-follow", "off");
   await expect(host).toHaveAttribute("data-camera-follow", "off");
   await expect(host).toHaveAttribute("data-position", standing!);
   await expect(
