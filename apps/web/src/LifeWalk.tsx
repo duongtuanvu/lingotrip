@@ -405,6 +405,7 @@ import {
 } from "../../../packages/core/life-weather.ts";
 import { WorldAmbience } from "./WorldAmbience.tsx";
 import { LifeLogisticsPanel } from "./LifeLogisticsPanel.tsx";
+import type { LifeSunBirthdayPresence } from "./life-sun-birthday.ts";
 import { LifeMarketUrgentPanel } from "./LifeMarketUrgentPanel.tsx";
 import { marketUrgent } from "../../../packages/core/life-market-urgent.ts";
 import {
@@ -986,6 +987,13 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     previewClock &&
     new URLSearchParams(window.location.search).get("life-friendship") ===
       "preview";
+  const weeklyPayPreview =
+    previewClock &&
+    new URLSearchParams(window.location.search).get("life-weekly-pay") ===
+      "preview";
+  const weeklyPayPresence = useRef<
+    (() => LifeSunBirthdayPresence | undefined) | undefined
+  >(undefined);
   const renewalPreview =
     previewClock &&
     new URLSearchParams(window.location.search).get(
@@ -1484,6 +1492,23 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       destination: "china",
       world: lifeHome.world,
     } as const;
+    weeklyPayPresence.current = () => {
+      if (
+        !active ||
+        !weeklyPayPreview ||
+        destination !== "china" ||
+        c.role !== "logistics" ||
+        current.world !== logisticsTargets.world ||
+        walk.readOnly ||
+        trainingLock.current ||
+        phonePaused.current ||
+        !logisticsPanelOpen.current ||
+        document.hidden
+      )
+        return;
+      const live = currentGame?.getLifeSunBirthdayScene(logisticsTargets.npc);
+      return live ? { ...live, sceneEpoch: previewEpoch.current } : undefined;
+    };
     getRenewalPresence.current = () => {
       if (
         !active ||
@@ -3958,6 +3983,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               : undefined,
           lifeBeihaiReady: refreshBeihai,
           lifeBadmintonPreview: badmintonPreview && !walk.readOnly,
+          lifeWeeklyPayPreview:
+            weeklyPayPreview && c.role === "logistics" && !walk.readOnly,
           lifeApartmentRenewalPreview: renewalPreview && !walk.readOnly,
           lifeOfficeFriendshipPreview:
             officeFriendshipPreview && c.role === "office" && !walk.readOnly,
@@ -4728,6 +4755,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       });
     return () => {
       active = false;
+      weeklyPayPresence.current = undefined;
       getRenewalPresence.current = undefined;
       liveSavingsScene.current = undefined;
       checkinPresence.current = undefined;
@@ -4791,6 +4819,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     officeFriendshipPreview,
     savingsPreview,
     renewalPreview,
+    weeklyPayPreview,
     checkinPreview,
     phoneReady,
     cafeEveningPreview,
@@ -4948,7 +4977,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         previewEpoch={previewEpoch}
         onClockChanged={() => {
           ambientUpdate.current?.();
-          if (renewalPreview) setClockRevision((n) => n + 1);
+          if (renewalPreview || weeklyPayPreview)
+            setClockRevision((n) => n + 1);
           refreshCareer();
           refreshCompanion.current?.();
           refreshCafeEvening.current?.();
@@ -5527,6 +5557,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       {logisticsPanel && !destinationPanel && (
         <LifeLogisticsPanel
           memoryPreview={previewClock}
+          weeklyPayPreview={weeklyPayPreview}
+          payRefreshToken={clockRevision + walletRevision}
+          weeklyPayPresence={() => weeklyPayPresence.current?.()}
           favorNear={() => isAtMarketFavor(logisticsPanel.at)}
           meetingPresence={() => meetingPresence.current?.()}
           onMeetingChanged={() => ambientUpdate.current?.()}

@@ -247,10 +247,13 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J08-B01: thiệp sinh nhật tự nguyện với Tôn Mỹ, ghi nhớ và không phạt khi từ chối. [Hồ sơ](phases/j08/SUN_BIRTHDAY.md).
   - [x] J08-B02: liên lạc tự chọn với người thân hoặc bạn tại căn hộ, không thu dữ liệu liên hệ thật. [Hồ sơ](phases/j08/HOME_CHECKIN.md).
   - [x] J08-B03: giúp Lý Mai ở văn phòng qua tủ hồ sơ thật; từ chối không phạt và ghi nhớ sau tải lại. [Hồ sơ](phases/j08/OFFICE_FRIENDSHIP.md).
-- [ ] J09: lương theo kỳ, chi phí định kỳ, tiết kiệm/gửi tiền mô phỏng; chống giao dịch lặp.
+- [x] J09: đạt kỹ thuật trong bản thử Bắc Kinh, gồm lương logistics theo kỳ, tiền thuê có thể gia hạn và tiết kiệm mô phỏng; chống giao dịch lặp.
   - [x] J09-B01: tiết kiệm tự nguyện theo tuần và trả lại ví, bảo toàn số tiền và giữ lương/thuê nhà cũ. [Hồ sơ](phases/j09/WEEKLY_SAVINGS.md).
   - [x] J09-B02: nhắc đến hạn và xác nhận gia hạn thuê căn hộ, giữ kỳ cũ và không tự thu. [Hồ sơ](phases/j09/APARTMENT_RENEWAL.md).
   - [x] J09-B03: giữ chỗ cho khoản hoàn tiết kiệm trong các đường ghi ví. [Hồ sơ](phases/j09/WALLET_RETURN_RESERVE.md).
-  - [ ] J09-B04: nhận gộp theo tuần các ca logistics đã xong và chưa lĩnh; giữ cách lĩnh từng ca.
+  - [x] J09-B04: nhận gộp theo tuần các ca logistics đã xong và chưa lĩnh; giữ cách lĩnh từng ca. [Hồ sơ](phases/j09/LOGISTICS_WEEKLY_PAY.md).
 - [ ] J10: cốt truyện nhiều nhánh và mục tiêu cuộc đời dựa vào profile, không cố định nghề.
+  - [ ] J10-B01: tuyến mở đầu và cột mốc có bằng chứng cho ít nhất logistics và văn phòng; giữ tự do khám phá.
+  - [ ] J10-B02: đổi kế hoạch có xác nhận, kiểm tra tính liên tục của cột mốc và tiến độ giữa các lựa chọn.
+  - [ ] J10-B03: nối học, quan hệ và sinh hoạt với các nhánh nghề và kiểm thử diễn tiến thực tế.
 - [ ] J11: nghiệm thu hành trình Life nhiều ngày/tuần, ít nhất hai vai trò, ngày nghỉ và save/offline.

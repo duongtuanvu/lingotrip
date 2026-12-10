@@ -3,14 +3,28 @@ import {
   advanceLogistics,
   decodeLogisticsRecord,
   logisticsDay,
+  logisticsTargets,
   newLogisticsProduct,
   type LogisticsAction,
   type LogisticsContext,
   type LogisticsRecord,
 } from "../../../packages/core/life-logistics-shift.ts";
+import {
+  LOGISTICS_WEEKLY_PAY_WAGE_FEN,
+  quoteLogisticsWeeklyPay,
+  type LogisticsWeeklyPayQuote,
+} from "../../../packages/core/life-logistics-weekly-pay.ts";
+import { distance } from "../../../packages/core/world.ts";
+import type { LifeSunBirthdayPresence } from "./life-sun-birthday.ts";
 import { lifeClockStorageKey, loadLifeClock } from "./life-clock-storage.ts";
 
-import { loadLifeWallet, writeLifeWallet } from "./life-wallet-storage.ts";
+import {
+  emptyLifeWallet,
+  loadLifeWallet,
+  writeLifeLogisticsWeeklyPay,
+  writeLifeWallet,
+  type LifeWalletWrite,
+} from "./life-wallet-storage.ts";
 
 type IO = Pick<Storage, "getItem" | "setItem">;
 // Keep the legacy lock name for existing tabs; they must not overwrite receipts.
@@ -20,7 +34,7 @@ type Result =
   | ReturnType<typeof advanceLogistics>
   | { state: "unavailable" | "wage-capacity" };
 const maxPending = 180;
-export const logisticsWageFen = 600;
+export const logisticsWageFen = LOGISTICS_WEEKLY_PAY_WAGE_FEN;
 export const logisticsWageLabel = `${logisticsWageFen / 100} CNY`;
 const shiftId = (day: number) => `logistics-day-${day}`;
 const journalId = (day: number) => `life-wage-${shiftId(day)}`;
@@ -91,6 +105,134 @@ export function nextLogisticsWage(scope: LogisticsContext, io: IO) {
     );
   } catch {
     return;
+  }
+}
+
+type WeeklyPayScope = LogisticsContext & Readonly<{ preview: boolean }>;
+
+export function inspectLogisticsWeeklyPay(scope: WeeklyPayScope, io: IO) {
+  if (!supported(scope) || scope.preview !== true)
+    return { state: "invalid" } as const;
+  try {
+    const shift = read(io);
+    const clock = loadLifeClock(marketWallet, io);
+    const wallet = loadLifeWallet(marketWallet, io);
+    if (
+      shift === undefined ||
+      (clock.state !== "saved" && clock.state !== "empty") ||
+      (wallet.state !== "saved" && wallet.state !== "empty")
+    )
+      return { state: "invalid" } as const;
+    if (clock.state === "empty") return { state: "none" } as const;
+    if (clock.state !== "saved") return { state: "invalid" } as const;
+    return quoteLogisticsWeeklyPay(
+      scope,
+      wallet.state === "saved" ? wallet.inventory : emptyLifeWallet(),
+      clock.clock,
+      shift?.earnedDays ?? [],
+    );
+  } catch {
+    return { state: "invalid" } as const;
+  }
+}
+
+export type LifeLogisticsWeeklyPayPresence = LifeSunBirthdayPresence;
+
+function atLivePayDesk(
+  sceneEpoch: number,
+  live: LifeLogisticsWeeklyPayPresence | undefined,
+) {
+  return (
+    !!live &&
+    live.sceneEpoch === sceneEpoch &&
+    live.mode === "life" &&
+    live.destination === "china" &&
+    live.world === logisticsTargets.world &&
+    live.role === "logistics" &&
+    live.preview === true &&
+    live.active === true &&
+    live.layered === true &&
+    live.navigating === false &&
+    live.target?.id === logisticsTargets.npc &&
+    live.target.visible === true &&
+    live.target.settled === true &&
+    !!live.player &&
+    !!live.approach &&
+    distance(live.player, live.approach) <= 0.42 &&
+    distance(live.player, live.target) <= 1.24 &&
+    distance(live.approach, live.target) <= 1.15
+  );
+}
+
+export async function claimLogisticsWeeklyPay(
+  scope: WeeklyPayScope,
+  input: Readonly<{
+    quote: LogisticsWeeklyPayQuote;
+    sceneEpoch: number;
+    getPresence: () => LifeLogisticsWeeklyPayPresence | undefined;
+  }>,
+  io: IO,
+  locks: Pick<LockManager, "request"> | undefined,
+): Promise<LifeWalletWrite> {
+  if (
+    !supported(scope) ||
+    scope.preview !== true ||
+    !input?.quote ||
+    !Number.isSafeInteger(input.sceneEpoch) ||
+    input.sceneEpoch < 0 ||
+    !Array.isArray(input.quote.days) ||
+    !Array.isArray(input.quote.expectedEarnedDays)
+  )
+    return { state: "invalid" };
+  const clockKey = lifeClockStorageKey(marketWallet);
+  if (!locks || !clockKey) return { state: "unavailable" };
+  const { sceneEpoch, getPresence } = input;
+  const quote = {
+    ...input.quote,
+    days: [...input.quote.days],
+    expectedEarnedDays: [...input.quote.expectedEarnedDays],
+  };
+  try {
+    if (!atLivePayDesk(sceneEpoch, getPresence())) return { state: "changed" };
+    return await locks.request(clockKey, () =>
+      locks.request(legacyLogisticsKey, async () => {
+        let earned: SavedShift | undefined;
+        const posted = await writeLifeLogisticsWeeklyPay(
+          scope,
+          quote,
+          () => {
+            if (!atLivePayDesk(sceneEpoch, getPresence())) return;
+            const clock = loadLifeClock(marketWallet, io);
+            const shift = read(io);
+            if (clock.state !== "saved" || !shift) return;
+            earned = shift;
+            return { clock: clock.clock, earnedDays: shift.earnedDays };
+          },
+          io,
+          locks,
+        );
+        if (posted.state === "saved" && earned) {
+          // Per-day wallet entries are authoritative even if cleanup fails.
+          try {
+            io.setItem(
+              logisticsKey,
+              JSON.stringify({
+                ...earned,
+                version: 2,
+                earnedDays: earned.earnedDays.filter(
+                  (day) => !quote.days.includes(day),
+                ),
+              }),
+            );
+          } catch {
+            // A confirmed credit is still successful.
+          }
+        }
+        return posted;
+      }),
+    );
+  } catch {
+    return { state: "unavailable" };
   }
 }
 

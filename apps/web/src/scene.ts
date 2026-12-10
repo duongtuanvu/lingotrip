@@ -555,6 +555,7 @@ type Hooks = {
   lifeBeihaiReady?: () => void;
   lifeBadmintonPreview?: boolean;
   lifeSunBirthdayPreview?: boolean;
+  lifeWeeklyPayPreview?: boolean;
   lifeOfficeFriendshipPreview?: boolean;
   lifeRainCardReady?: (ready: boolean) => void;
   lifeStationDeparture?: (view: LifeStationDeparture | undefined) => void;
@@ -1079,7 +1080,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       id: string,
     ): Omit<LifeSunBirthdayPresence, "sceneEpoch"> | undefined {
       if (
-        !hooks.lifeSunBirthdayPreview ||
+        !(
+          hooks.lifeSunBirthdayPreview ||
+          (hooks.lifeWeeklyPayPreview && id === lifeSunBirthdayMarket.npc)
+        ) ||
         !hooks.isolatedWalk ||
         hooks.experience !== "beijing" ||
         !this.layered ||
@@ -5361,16 +5365,20 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               this.game.canvas.dataset.lifeOfficeFriendshipCabinetBadge = badge;
           }
           if (
-            hooks.lifeSunBirthdayPreview &&
             map.id === lifeSunBirthdayMarket.world &&
-            (entity.id === lifeSunBirthdayMarket.npc ||
-              entity.id === lifeSunBirthdayMarket.card)
+            ((hooks.lifeWeeklyPayPreview &&
+              entity.id === lifeSunBirthdayMarket.npc) ||
+              (hooks.lifeSunBirthdayPreview &&
+                (entity.id === lifeSunBirthdayMarket.npc ||
+                  entity.id === lifeSunBirthdayMarket.card)))
           ) {
             this.sunBirthdayViews.set(entity.id, sprite);
             const badge = `${hit.badge.x},${hit.badge.y}`;
-            if (entity.id === lifeSunBirthdayMarket.npc)
-              this.game.canvas.dataset.lifeSunBirthdaySunBadge = badge;
-            else this.game.canvas.dataset.lifeSunBirthdayCardBadge = badge;
+            if (hooks.lifeSunBirthdayPreview) {
+              if (entity.id === lifeSunBirthdayMarket.npc)
+                this.game.canvas.dataset.lifeSunBirthdaySunBadge = badge;
+              else this.game.canvas.dataset.lifeSunBirthdayCardBadge = badge;
+            }
           }
           if (beihai && entity.id === lifeBadmintonCourt.npc) {
             this.badmintonPartner = sprite;
