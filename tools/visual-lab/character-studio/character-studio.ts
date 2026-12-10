@@ -6,17 +6,22 @@ const FRAME_COUNT = 6;
 const FRAME_DELAY = 100;
 const assets = {
   male: new URL("./assets/male.webp", import.meta.url).href,
+  maleOffice: new URL("./assets/male-office.webp", import.meta.url).href,
   attendant: new URL("./assets/npc.webp", import.meta.url).href,
   walk: new URL("./assets/walk-sheet.webp", import.meta.url).href,
   shadow: new URL("./assets/contact-shadow.webp", import.meta.url).href,
 };
 const subjects = {
-  male: { name: "Nam", outfit: "Áo khoác thường ngày, tóc ngắn." },
+  male: { name: "Nam", outfit: "" },
   female: { name: "Nữ", outfit: "" },
   attendant: { name: "Nhân viên tòa nhà", outfit: "Đồng phục, bộ đàm." },
 };
 type Subject = keyof typeof subjects;
 
+const maleWardrobe = {
+  casual: "Áo khoác thường ngày",
+  office: "Blazer, sơ mi và cà vạt công sở",
+};
 const hairstyles = { tied: "Tóc buộc cao", loose: "Tóc bob thả" };
 const outfits = {
   office: "Áo blazer công sở",
@@ -100,7 +105,15 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
         )
         .join("")}
     </fieldset>
-    <div class="lt-character-wardrobe" hidden>
+    <div class="lt-character-wardrobe" data-male-wardrobe hidden>
+      <label>Phối đồ cho nhân vật nam
+        <select id="${group}-male-outfit">
+          <option value="casual">${maleWardrobe.casual}</option>
+          <option value="office">${maleWardrobe.office}</option>
+        </select>
+      </label>
+    </div>
+    <div class="lt-character-wardrobe" data-female-wardrobe hidden>
       <label>Kiểu tóc
         <select id="${group}-hair">
           <option value="tied">${hairstyles.tied}</option>
@@ -148,7 +161,13 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
     ".lt-character-portrait",
   )!;
   const wardrobeOptions = root.querySelector<HTMLElement>(
-    ".lt-character-wardrobe",
+    "[data-female-wardrobe]",
+  )!;
+  const maleWardrobeOptions = root.querySelector<HTMLElement>(
+    "[data-male-wardrobe]",
+  )!;
+  const maleOutfitInput = root.querySelector<HTMLSelectElement>(
+    `#${group}-male-outfit`,
   )!;
   const hairInput = root.querySelector<HTMLSelectElement>(`#${group}-hair`)!;
   const outfitInput = root.querySelector<HTMLSelectElement>(
@@ -168,6 +187,7 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const walk = new Image();
   let active: Subject = "male";
+  let maleOutfit: Outfit = "casual";
   let hair: Hair = "tied";
   let outfit: Outfit = "office";
   let view: View = "original";
@@ -176,6 +196,10 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
   function supportsFacePreview() {
     return active === "female" && hair === "tied" && outfit === "office";
   }
+  function supportsWalk() {
+    return active === "male" && maleOutfit === "casual";
+  }
+
   let error = false;
   let disposed = false;
   let playing = false;
@@ -191,28 +215,35 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
         ? faceSupported
           ? facePreviews[view][expression]
           : wardrobe[hair][outfit]
-        : assets[active];
+        : active === "male" && maleOutfit === "office"
+          ? assets.maleOffice
+          : assets[active];
     faceOptions.hidden = !faceSupported;
     faceNote.hidden = active !== "female" || faceSupported;
     if (portrait.getAttribute("src") !== asset) portrait.src = asset;
     wardrobeOptions.hidden = active !== "female";
+    maleWardrobeOptions.hidden = active !== "male";
     caption.textContent =
       active === "female"
         ? `Nữ. ${hairstyles[hair]}, ${outfits[outfit].toLowerCase()}.${faceSupported ? ` ${cameraViews[view]}. ${expressions[expression]}.` : ""}`
-        : `${subjects[active].name}. ${subjects[active].outfit}`;
+        : active === "male"
+          ? `Nam. ${maleWardrobe[maleOutfit]}, tóc ngắn.`
+          : `${subjects[active].name}. ${subjects[active].outfit}`;
     portrait.hidden = playing;
     canvas.hidden = !playing;
-    button.disabled =
-      active !== "male" || reduceMotion.matches || error || !ctx;
+    button.disabled = !supportsWalk() || reduceMotion.matches || error || !ctx;
     button.setAttribute("aria-pressed", String(playing));
     button.textContent = playing ? "Dừng bước đi" : "Phát thử bước đi";
-    note.textContent = reduceMotion.matches
-      ? "Bản xem động tắt vì thiết bị đang bật chế độ giảm chuyển động."
-      : error || !ctx
-        ? "Không tải được bản xem động trên trình duyệt này."
-        : active !== "male"
-          ? "Nhân vật này hiện chỉ có ảnh ở tư thế đứng."
-          : "Bản thử sáu khung hình, ở một góc nhìn. Chưa dùng trong gameplay.";
+    note.textContent =
+      active === "male" && maleOutfit === "office"
+        ? "Trang phục công sở hiện chỉ có tư thế đứng. Chọn áo khoác thường ngày để xem bước đi."
+        : reduceMotion.matches
+          ? "Bản xem động tắt vì thiết bị đang bật chế độ giảm chuyển động."
+          : error || !ctx
+            ? "Không tải được bản xem động trên trình duyệt này."
+            : active !== "male"
+              ? "Nhân vật này hiện chỉ có ảnh ở tư thế đứng."
+              : "Bản thử sáu khung hình, ở một góc nhìn. Chưa dùng trong gameplay.";
   }
 
   function draw(frame: number) {
@@ -242,6 +273,17 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
 
   function onPick(event: Event) {
     const input = event.target;
+    if (input === maleOutfitInput) {
+      if (active !== "male") return;
+      if (
+        maleOutfitInput.value === "office" ||
+        maleOutfitInput.value === "casual"
+      )
+        maleOutfit = maleOutfitInput.value;
+      // Invalidate in-flight image decode as well as a playing casual clip.
+      stop();
+      return;
+    }
     if (input === viewInput || input === exprInput) {
       if (!supportsFacePreview()) return;
       if (viewInput.value === "original" || viewInput.value === "opposite")
@@ -285,7 +327,7 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
       stop();
       return;
     }
-    if (active !== "male" || reduceMotion.matches || !ctx || error) return;
+    if (!supportsWalk() || reduceMotion.matches || !ctx || error) return;
     const revision = ++playRevision;
     if (!walk.src) walk.src = assets.walk;
     try {
@@ -305,7 +347,7 @@ export function mountCharacterStudio(host: HTMLElement): () => void {
     if (
       disposed ||
       revision !== playRevision ||
-      active !== "male" ||
+      !supportsWalk() ||
       reduceMotion.matches ||
       playing ||
       document.hidden

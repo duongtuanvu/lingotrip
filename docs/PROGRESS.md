@@ -59,3 +59,5 @@
 - D06 [bố cục hội thoại mobile](../tools/visual-lab/MOBILE_DIALOGUE_EVIDENCE.md): camera Phaser giữ hai nhân vật trong khung thật tại 320/375px, không thay zoom/vị trí. 3 Node và 3 Chromium trên bản ghép sprite riêng, typecheck/build đạt. Hồi quy riêng đã qua ở nhánh chuẩn bị; máy thật chưa test.
 
 - D04 [ngồi/đứng có xoay và lùi tới ghế](../tools/visual-lab/authoring/sofa/RUNTIME-HANDOFF.md): 6 ca Chromium tích hợp trên desktop/375px và build/typecheck, giữ vị trí đi bộ hợp lệ; pack 114.462 byte tải theo cờ thử nghiệm. Lab riêng mở tại #226; game chính và phạm vi duyệt chưa đổi.
+
+- D02 [Studio có trang phục công sở cho cùng nhân vật nam](../tools/visual-lab/authoring/studio-male-wardrobe/README.md): bộ mới nguyên gốc, giữ bản đi bộ chỉ cho trang phục thường; 12 Chromium desktop/375px, 25 Node và kiểm tra build/type trong staging. Ma trận nhân vật nữ giữ nguyên.
