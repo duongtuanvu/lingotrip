@@ -256,3 +256,7 @@ Bộ tính phút chơi chủ động và buổi trong ngày đã có test độc
 ## I01-B02: Đồng hồ khi chơi trong bản thử
 
 Chạy/tạm dừng/chỉnh tốc độ, chỉ cộng khi tab hoạt động, giữ cơ chế khóa và bản lưu v1. [Chi tiết](phases/i01/LIVE_CLOCK_PREVIEW.md). Chưa bật theo mặc định.
+
+## I01-B03: Ánh sáng ngày–đêm
+
+Life Bắc Kinh trong bản thử lấy pha ánh sáng từ đồng hồ v1; kiểm ảnh canvas thật và thao tác trong cảnh. [Bằng chứng](phases/i01/LIFE_AMBIENT_LIGHT.md).

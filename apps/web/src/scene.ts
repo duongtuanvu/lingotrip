@@ -352,9 +352,17 @@ import { avatars, type Profile } from "../../../packages/core/profile.ts";
 
 import { createLogisticsParcel } from "./life-logistics-parcel-art.ts";
 
+import type { LifeDayPhase } from "../../../packages/core/life-clock-policy.ts";
+import {
+  LIFE_AMBIENT_DEPTH,
+  lifeAmbientBounds,
+  lifeAmbientPalette,
+} from "./life-ambient-light.ts";
+
 type Hooks = {
   experience: ExperienceId;
   isolatedWalk?: boolean;
+  lifeAmbientPreview?: boolean;
   lifeLogisticsParcel?: () => "salt" | "sugar" | undefined;
   lifeFactoryQuarantine?: () => FactoryQuarantineRecord | undefined;
   lifeAppearance?: LifeWalkArt;
@@ -397,6 +405,7 @@ type Hooks = {
   nearby?: (entity: Entity | undefined) => void;
 };
 type SceneWithHooks = Phaser.Scene & {
+  refreshLifeAmbient: () => void;
   showPracticeScale: (step: number) => void;
   showOrderScale: (quantity: number) => void;
   showPackedApples: (visible: boolean) => void;
@@ -482,12 +491,29 @@ const perspectiveChibiPlayerHeight = 87;
 
 export function createGame(parent: HTMLElement, hooks: Hooks) {
   let scene!: SceneWithHooks;
+  const ambientPreview =
+    hooks.isolatedWalk === true &&
+    hooks.experience === "beijing" &&
+    hooks.lifeAmbientPreview === true;
+  let lifeLight: LifeDayPhase | undefined;
   const densityEnabled =
     new URLSearchParams(window.location.search).get("canvas-density") !== "1";
   // Keep Phaser's normal RESIZE path on low-DPI/explicit classic screens.
   const customScale = densityEnabled && window.devicePixelRatio >= 2;
   class Trip extends Phaser.Scene {
     private world!: World;
+    private lifeAmbient?: Phaser.GameObjects.Rectangle;
+
+    refreshLifeAmbient() {
+      if (!this.lifeAmbient) return;
+      const style = lifeAmbientPalette(lifeLight);
+      this.lifeAmbient
+        .setFillStyle(style.color, style.alpha)
+        .setVisible(style.alpha > 0);
+      const data = this.game.canvas.dataset;
+      if (lifeLight) data.lifeLight = lifeLight;
+      else delete data.lifeLight;
+    }
     private player!: Phaser.GameObjects.Image;
     private factoryCartons: Phaser.GameObjects.Image[] = [];
     private carriedCarton?: Phaser.GameObjects.Image;
@@ -1966,6 +1992,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           ? "perspective"
           : "isometric";
       this.game.canvas.dataset.scene = map.id;
+      if (ambientPreview) {
+        const b = lifeAmbientBounds(this.world, (point) => this.project(point));
+        this.lifeAmbient = this.add
+          .rectangle(b.left, b.top, b.width, b.height)
+          .setOrigin(0, 0)
+          .setDepth(LIFE_AMBIENT_DEPTH);
+        this.refreshLifeAmbient();
+      }
       this.publishStationTicket();
       const premiumRestaurant = usesRestaurantPremiumPilot(
         map.id,
@@ -2725,6 +2759,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       resize?.observe(parent);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         this.cancelPilotTap();
+        this.lifeAmbient = undefined;
+        delete this.game.canvas.dataset.lifeLight;
         resize?.disconnect();
         this.scale.off("resize", this.fit, this);
         this.events.off(
@@ -3749,6 +3785,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     render: { antialias: true },
   });
   return {
+    setLifeLight: (phase: LifeDayPhase | undefined) => {
+      if (!ambientPreview || phase === lifeLight) return;
+      lifeLight = phase;
+      scene?.refreshLifeAmbient();
+    },
     interact: (id: string) => scene?.interact(id),
     showPracticeScale: (step: number) => scene?.showPracticeScale(step),
     showOrderScale: (quantity: number) => scene?.showOrderScale(quantity),
