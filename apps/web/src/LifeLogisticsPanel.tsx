@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { LifeLogisticsExceptionPanel } from "./LifeLogisticsExceptionPanel.tsx";
 import {
   logisticsTargets,
   type LogisticsAction,
@@ -355,6 +356,14 @@ export function LifeLogisticsPanel({
         </button>
       )}
       {careerTask()}
+      {career === "appointed" && (
+        <LifeLogisticsExceptionPanel
+          at={at}
+          scope={scope}
+          storage={storage}
+          disabled={busy}
+        />
+      )}
       {notice && <p role="status">{notice}</p>}
     </section>
   );
