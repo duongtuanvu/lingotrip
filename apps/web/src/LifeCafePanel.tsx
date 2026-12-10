@@ -9,17 +9,26 @@ import {
   type LifeCafeVisit,
   type LifeCafeVisitAction,
 } from "./life-cafe-visit.ts";
+import { lifeBistro } from "../../../packages/core/life-bistro-world.ts";
+import {
+  lifeBistroBill,
+  lifeBistroMenu,
+  lifeBistroScope,
+  type LifeBistroDrinkId,
+} from "./life-bistro-visit.ts";
+import type { LifeBistroTarget } from "./life-bistro-visit-storage.ts";
+import type {
+  LifeRefreshmentVisit,
+  LifeRefreshmentVisitAction,
+} from "./life-refreshment-rules.ts";
 import type { LifeCafeTarget } from "./life-cafe-visit-storage.ts";
 
-type Props = {
-  at: LifeCafeTarget;
-  visit?: LifeCafeVisit;
+type CommonProps<I extends string> = {
+  visit?: LifeRefreshmentVisit<I>;
   balanceFen?: number;
   pending?: boolean;
   notice?: string;
-  eveningPreview?: boolean;
-  eveningOpen?: boolean;
-  onAction: (action: LifeCafeVisitAction) => void;
+  onAction: (action: LifeRefreshmentVisitAction<I>) => void;
   onPay: (bill: LifeCafeBill) => void;
   onRestart: () => void;
   onClose: () => void;
@@ -31,21 +40,112 @@ const menu = Object.keys(lifeCafeMenu) as LifeCafeDrinkId[];
 
 export function LifeCafePanel({
   at,
+  eveningPreview = false,
+  eveningOpen = false,
+  ...props
+}: CommonProps<LifeCafeDrinkId> & {
+  at: LifeCafeTarget;
+  eveningPreview?: boolean;
+  eveningOpen?: boolean;
+  onAction: (action: LifeCafeVisitAction) => void;
+  visit?: LifeCafeVisit;
+}) {
+  return (
+    <RefreshmentPanel
+      {...props}
+      at={at}
+      host={lifeCafe.barista}
+      pickup={lifeCafe.pickup}
+      table={lifeCafe.table}
+      heading="Gọi đồ uống ở quán cà phê"
+      catalog={lifeCafeMenu}
+      ids={menu.filter(
+        (id) => !isLifeCafeEveningDrink(id) || (eveningPreview && eveningOpen),
+      )}
+      bill={lifeCafeBill(lifeCafeScope, props.visit)}
+      menuNotice={
+        eveningPreview ? (
+          eveningOpen ? (
+            <>
+              <strong>Đồ uống buổi tối</strong> · Không cồn
+            </>
+          ) : (
+            "Thực đơn buổi tối mở từ 18:00 đến trước 21:00 theo giờ trong game."
+          )
+        ) : undefined
+      }
+      decline={eveningPreview && eveningOpen ? "Chưa gọi đồ uống" : undefined}
+    />
+  );
+}
+
+export function LifeBistroPanel({
+  at,
+  open,
+  ...props
+}: CommonProps<LifeBistroDrinkId> & {
+  at: LifeBistroTarget;
+  open: boolean;
+}) {
+  return (
+    <RefreshmentPanel
+      {...props}
+      at={at}
+      host={lifeBistro.host}
+      pickup={lifeBistro.tray}
+      table={lifeBistro.table}
+      heading="Gọi đồ uống ở quán Đông Ngõ"
+      catalog={lifeBistroMenu}
+      ids={open ? (Object.keys(lifeBistroMenu) as LifeBistroDrinkId[]) : []}
+      bill={lifeBistroBill(lifeBistroScope, props.visit)}
+      menuNotice={
+        open
+          ? "Đồ uống không cồn tại quán Đông Ngõ."
+          : "Quán nhận đơn mới từ 18:00 đến trước 22:00 theo giờ trong game."
+      }
+      decline="Không gọi đồ uống"
+    />
+  );
+}
+
+type DrinkCopy =
+  | (typeof lifeCafeMenu)[LifeCafeDrinkId]
+  | (typeof lifeBistroMenu)[LifeBistroDrinkId];
+
+function RefreshmentPanel<I extends string>({
+  at,
+  host,
+  pickup,
+  table,
+  heading,
+  catalog,
+  ids,
+  bill,
+  menuNotice,
+  decline,
   visit,
   balanceFen,
   pending = false,
   notice,
-  eveningPreview = false,
-  eveningOpen = false,
   onAction,
   onPay,
   onRestart,
   onClose,
-}: Props) {
-  const atBarista = at === lifeCafe.barista;
+}: CommonProps<I> & {
+  at: string;
+  host: string;
+  pickup: string;
+  table: string;
+  heading: string;
+  catalog: Record<I, DrinkCopy>;
+  ids: readonly I[];
+  bill?: LifeCafeBill;
+  menuNotice?: React.ReactNode;
+  decline?: string;
+}) {
+  const atBarista = at === host;
   const drink =
-    visit && "drinkId" in visit ? lifeCafeMenu[visit.drinkId] : undefined;
-  const bill = lifeCafeBill(lifeCafeScope, visit);
+    visit && "drinkId" in visit ? catalog[visit.drinkId] : undefined;
   const balance =
     typeof balanceFen === "number" &&
     Number.isSafeInteger(balanceFen) &&
@@ -62,13 +162,13 @@ export function LifeCafePanel({
   return (
     <section
       className="life-walk-clock life-hotel-note"
-      aria-label="Gọi đồ uống ở quán cà phê"
+      aria-label={heading}
       aria-busy={pending}
     >
       <h2>
         {atBarista
           ? "Quầy gọi món"
-          : at === lifeCafe.pickup
+          : at === pickup
             ? "Quầy nhận đồ uống"
             : "Bàn uống nước"}
       </h2>
@@ -84,26 +184,11 @@ export function LifeCafePanel({
       {visit?.phase === "menu" &&
         (atBarista ? (
           <div>
-            {eveningPreview &&
-              (eveningOpen ? (
-                <p>
-                  <strong>Đồ uống buổi tối</strong> · Không cồn
-                </p>
-              ) : (
-                <p>
-                  Thực đơn buổi tối mở từ 18:00 đến trước 21:00 theo giờ trong
-                  game.
-                </p>
-              ))}
-            <ul>
-              {menu
-                .filter(
-                  (id) =>
-                    !isLifeCafeEveningDrink(id) ||
-                    (eveningPreview && eveningOpen),
-                )
-                .map((drinkId) => {
-                  const item = lifeCafeMenu[drinkId];
+            {menuNotice && <p>{menuNotice}</p>}
+            {ids.length > 0 && (
+              <ul>
+                {ids.map((drinkId) => {
+                  const item = catalog[drinkId];
                   return (
                     <li key={drinkId}>
                       <p>
@@ -121,10 +206,9 @@ export function LifeCafePanel({
                     </li>
                   );
                 })}
-            </ul>
-            {eveningPreview &&
-              eveningOpen &&
-              button("Chưa gọi đồ uống", onClose)}
+              </ul>
+            )}
+            {decline && button(decline, onClose)}
           </div>
         ) : (
           <p>Bạn hãy đến quầy gọi món để chọn đồ uống.</p>
@@ -132,7 +216,7 @@ export function LifeCafePanel({
       {visit?.phase === "ordered" && (
         <>
           <p>Bạn đã gọi {liquid}.</p>
-          {at === lifeCafe.pickup ? (
+          {at === pickup ? (
             button("Nhận đồ uống", () => onAction({ type: "pickup" }))
           ) : (
             <p>Bạn hãy đến quầy nhận đồ uống để lấy ly của mình.</p>
@@ -142,7 +226,7 @@ export function LifeCafePanel({
       {visit?.phase === "picked-up" && (
         <>
           <p>Bạn đã nhận {liquid}.</p>
-          {at === lifeCafe.table ? (
+          {at === table ? (
             button("Uống tại bàn", () => onAction({ type: "drink" }))
           ) : (
             <p>Bạn hãy mang ly đồ uống đến bàn.</p>

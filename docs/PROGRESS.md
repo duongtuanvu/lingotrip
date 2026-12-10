@@ -19,7 +19,7 @@
 | G             | MERGED CHECKLIST                | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
 | H             | ENGINEERING_COMPLETE (Bắc Kinh) | Bảy tuyến H22 đã được kiểm thử liền mạch; không phải nghiệm thu production.                                                                                                                                                                                                        |
 | I             | IN_PROGRESS: I02                | I01 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                    |
-| J             | IN_PROGRESS: J05                | J01–J04 đạt kỹ thuật trong bản thử Bắc Kinh. [Vòng J04](phases/j04/HOME_MAINTENANCE_JOURNEY.md); tiếp theo bữa ăn solo tại nhà hàng với ví Life.                                                                                                                                   |
+| J             | IN_PROGRESS: J06                | J01–J05 đạt kỹ thuật trong bản thử Bắc Kinh. [Đông Ngõ](phases/j05/EAST_HUTONG_BISTRO.md#j05-b06b2--chơi-trọn-lượt-ở-đông-ngõ) kết thúc J05; tiếp theo sân thể thao có NPC.                                                                                                        |
 | K–L           | Future                          | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
 ## Các batch E3 sau v4
@@ -211,7 +211,7 @@ H15 mở nghề nhà máy ở Bắc Kinh. Người chơi gặp quản ca Lâm, �
 
 ## Mở rộng phạm vi I/J theo quyết định chủ dự án
 
-I01–I12 và J01–J11 đã được lập kế hoạch, chưa triển khai/kiểm thử. I12/J11 yêu cầu vòng sống tích hợp, công việc thực, NPC tự hoạt động và hội thoại, hoạt động ngoài giờ, sự kiện và save; không đổi trạng thái nghiệm thu H hoặc Production. Xem [I](phases/i/LIVING_WORLD.md), [J](phases/j/LIFE_JOURNEY.md).
+Tại mốc lập kế hoạch H17-B02, I01–I12 và J01–J11 chưa triển khai hoặc kiểm thử (ghi chú lịch sử, xem bảng trên cho trạng thái hiện hành). I12/J11 yêu cầu vòng sống tích hợp, công việc thực, NPC tự hoạt động và hội thoại, hoạt động ngoài giờ, sự kiện và save; không đổi trạng thái nghiệm thu H hoặc Production. Xem [I](phases/i/LIVING_WORLD.md), [J](phases/j/LIFE_JOURNEY.md).
 
 ## Nhật ký văn phòng và nhà máy
 
@@ -628,3 +628,7 @@ Có lối vào riêng, bàn chung, quầy trà, đèn vàng và nhân viên Từ
 ## J05-B06B1: Quy tắc và menu phục vụ Đông Ngõ
 
 Đã tách quy tắc phục vụ để dùng chung với café nhưng giữ menu, mã lượt và biên lai riêng cho từng quán. Đông Ngõ có hồng trà nóng 8 CNY và sữa đậu nành ấm 10 CNY; chỉ gọi mới từ 18:00 đến trước 22:00 theo đồng hồ trong game. [Kiểm thử](phases/j05/EAST_HUTONG_BISTRO.md#j05-b06b1--quy-tắc-phục-vụ). Chưa nối thao tác, lưu lượt hoặc tính tiền trong cảnh.
+
+## J05-B06B2: Hoàn tất dịch vụ không cồn tại Đông Ngõ
+
+Có thể đi vào quán, gọi đồ với Từ An, mang ly từ quầy đến bàn, uống, xin hóa đơn, trả tiền một lần, tải lại và ra đúng cửa. Không bật rượu bia. [Kiểm thử và ảnh](phases/j05/EAST_HUTONG_BISTRO.md#j05-b06b2--chơi-trọn-lượt-ở-đông-ngõ). J05 đạt kỹ thuật trong bản thử Bắc Kinh; chuyển J06. Không phải nghiệm thu production.

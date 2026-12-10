@@ -215,7 +215,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J04-B02: dọn tùy chọn tại bàn thật, bảo toàn bữa ăn. [Hồ sơ](phases/j04/WIPE_THE_TABLE.md).
   - [x] J04-B03: sửa vỏ đệm ghế sofa thật, lưu trạng thái và giữ nguyên collision. [Hồ sơ](phases/j04/SOFA_REPAIR.md).
   - [x] J04-B04: kiểm chứng chậu cây, dọn bàn, sửa ghế và bữa ăn trong một lượt chơi.
-- [ ] J05: nhà hàng/café/quán nhậu, gặp bạn, gọi món/ăn/uống/trò chuyện/thanh toán Life.
+- [x] J05: nhà hàng, café và quán ăn tối riêng không cồn; gặp bạn, gọi món, ăn/uống, trò chuyện và thanh toán Life trong bản thử Bắc Kinh.
   - [x] J05-B01: bữa solo ở nhà hàng thật; ví Life trả một lần; tải lại vẫn có biên lai, ví Travel và v7 không đổi.
     - [x] J05-B01A: trạng thái khách solo, ghi khoản thanh toán Life một lần và phục hồi hóa đơn đang ghi dở. [Hồ sơ](phases/j05/SOLO_DINING_SETTLEMENT.md).
     - [x] J05-B01B: nối tương tác ghế thật, món ăn, bảng thao tác gọn và xác minh liền mạch trên trình duyệt. [Hồ sơ](phases/j05/SOLO_DINING_BROWSER.md).
@@ -233,11 +233,11 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J05-B05: đề nghị chia hóa đơn theo món, xác nhận hai phía, chỉ trả tiền phần mình; giữ biên lai.
     - [x] J05-B05A: xác minh và lưu đồng ý/từ chối; đối chiếu đúng khoản trả Life. [Hồ sơ](phases/j05/ITEMIZED_BILL_CONSENT.md).
     - [x] J05-B05B: hiện thỏa thuận và hai khoản món, kiểm chứng xuyên cảnh. [Hồ sơ](phases/j05/ITEMIZED_DINNER_JOURNEY.md).
-  - [ ] J05-B06: địa điểm ăn tối riêng, có đồ uống không cồn; không bật rượu bia nếu chưa có điều kiện phù hợp cho nhân vật trưởng thành.
+  - [x] J05-B06: địa điểm ăn tối riêng, có đồ uống không cồn; không bật rượu bia nếu chưa có điều kiện phù hợp cho nhân vật trưởng thành.
     - [x] J05-B06A: cửa thật và phòng riêng ở Đông Ngõ, ghi và phục hồi vị trí. [Hồ sơ](phases/j05/EAST_HUTONG_BISTRO.md).
-    - [ ] J05-B06B: phục vụ đồ uống không cồn, biên lai Life riêng và kiểm thử hết giờ/ra cửa.
+    - [x] J05-B06B: phục vụ đồ uống không cồn, biên lai Life riêng và kiểm thử hết giờ/ra cửa.
       - [x] J05-B06B1: quy tắc dùng chung và menu riêng Đông Ngõ, ngăn nhầm biên lai với café. [Hồ sơ](phases/j05/EAST_HUTONG_BISTRO.md#j05-b06b1--quy-tắc-phục-vụ).
-      - [ ] J05-B06B2: lưu an toàn, thao tác tại quầy/bàn và kiểm chứng vòng chơi.
+      - [x] J05-B06B2: lưu an toàn, thao tác tại quầy/bàn và kiểm chứng vòng chơi. [Hồ sơ](phases/j05/EAST_HUTONG_BISTRO.md#j05-b06b2--chơi-trọn-lượt-ở-đông-ngõ).
 - [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.
 - [ ] J07: điện thoại trong game, tin nhắn, lời mời, lịch và ghi chú học tập.
 - [ ] J08: gia đình và quan hệ xã hội, lựa chọn tự nguyện theo hoàn cảnh.

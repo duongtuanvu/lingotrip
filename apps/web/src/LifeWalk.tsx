@@ -100,7 +100,22 @@ import { loadLifeCharacter } from "./life-character-save.ts";
 import { resolveLifeWalkArt } from "./life-walk-appearance.ts";
 import { openLifeWalk, persistLifeWalk } from "./life-walk-save.ts";
 import { lifeCafe } from "../../../packages/core/life-cafe-world.ts";
-import { LifeCafePanel } from "./LifeCafePanel.tsx";
+import { lifeBistro } from "../../../packages/core/life-bistro-world.ts";
+import { LifeBistroPanel, LifeCafePanel } from "./LifeCafePanel.tsx";
+import {
+  loadLifeBistroVisit,
+  writeLifeBistroVisit,
+  type LifeBistroIntent,
+  type LifeBistroTarget,
+} from "./life-bistro-visit-storage.ts";
+import {
+  lifeBistroScope,
+  isLifeBistroOpen,
+  lifeBistroVisitStorageKey,
+  type LifeBistroVisit,
+  type LifeBistroVisitAction,
+  type LifeBistroBill,
+} from "./life-bistro-visit.ts";
 import {
   loadLifeCafeVisit,
   writeLifeCafeVisit,
@@ -740,6 +755,21 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const cafeInteract = useRef<
     | ((
         action: LifeCafeVisitAction | LifeCafeBill | "restart" | "close",
+      ) => void)
+    | undefined
+  >(undefined);
+  const refreshBistroHours = useRef<(() => void) | undefined>(undefined);
+  const [bistroPanel, setBistroPanel] = useState<{
+    at: LifeBistroTarget;
+    visit?: LifeBistroVisit;
+    balanceFen?: number;
+    pending?: boolean;
+    notice?: string;
+    open: boolean;
+  }>();
+  const bistroInteract = useRef<
+    | ((
+        action: LifeBistroVisitAction | LifeBistroBill | "restart" | "close",
       ) => void)
     | undefined
   >(undefined);
@@ -1439,6 +1469,116 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           kind: "act",
           expectedPhase: cafeVisit.phase,
           eveningPreview: cafeEveningPreview,
+          action,
+        });
+    };
+    let bistroEpoch = 0,
+      bistroPending = false;
+    let bistroAt: LifeBistroTarget | undefined,
+      bistroVisit: LifeBistroVisit | undefined;
+    function closeBistro() {
+      bistroAt = undefined;
+      bistroVisit = undefined;
+      bistroPending = false;
+      bistroEpoch++;
+      if (active) setBistroPanel(undefined);
+    }
+    function loadBistroVisual() {
+      if (!bistroRoomPreview || current.world !== lifeBistro.world) return;
+      const saved = loadLifeBistroVisit(lifeBistroScope, storage);
+      currentGame?.showLifeBistroDrink(
+        saved.state === "saved" ? saved.visit : undefined,
+      );
+    }
+    function bistroOpen() {
+      const time = loadLifeClock(lifeBistroScope, storage);
+      return time.state === "saved" && isLifeBistroOpen(time.clock);
+    }
+    refreshBistroHours.current = () => {
+      if (!active || !bistroRoomPreview || current.world !== lifeBistro.world)
+        return;
+      if (bistroAt) showBistro();
+    };
+    function showBistro(notice?: string) {
+      if (!active || !bistroAt) return;
+      const wallet = loadLifeWallet(lifeBistroScope, storage);
+      setBistroPanel({
+        at: bistroAt,
+        visit: bistroVisit,
+        balanceFen: wallet.state === "saved" ? wallet.inventory.fen : undefined,
+        pending: bistroPending,
+        notice,
+        open: bistroOpen(),
+      });
+    }
+    async function runBistro(intent: LifeBistroIntent) {
+      const at = bistroAt,
+        epoch = bistroEpoch;
+      if (!at || bistroPending || !active) return;
+      bistroPending = true;
+      showBistro();
+      const result = await writeLifeBistroVisit(
+        lifeBistroScope,
+        intent,
+        storage,
+        navigator.locks,
+        () => {
+          if (
+            !active ||
+            !bistroRoomPreview ||
+            document.hidden ||
+            walk.readOnly ||
+            trainingLock.current ||
+            current.world !== lifeBistro.world ||
+            bistroEpoch !== epoch ||
+            bistroAt !== at
+          )
+            return;
+          const live = currentGame?.getLifeBistroScene(at);
+          return live ? { ...live, sceneEpoch: epoch } : undefined;
+        },
+      );
+      if (!active || epoch !== bistroEpoch) return;
+      bistroPending = false;
+      if (result.state === "saved") {
+        bistroVisit = result.visit;
+        currentGame?.showLifeBistroDrink(bistroVisit);
+        if (bistroVisit.phase === "paid") setWalletRevision((n) => n + 1);
+        showBistro();
+      } else
+        showBistro(
+          result.state === "insufficient"
+            ? "Ví Life chưa đủ tiền. Hóa đơn vẫn chưa thanh toán."
+            : result.state === "closed"
+              ? "Quán nhận đơn mới từ 18:00 đến trước 22:00 theo giờ trong game."
+              : "Chưa lưu được. Bạn hãy đứng đúng quầy và kiểm tra trạng thái lượt gọi.",
+        );
+    }
+    function openBistro(at: LifeBistroTarget) {
+      closeBistro();
+      bistroAt = at;
+      const saved = loadLifeBistroVisit(lifeBistroScope, storage);
+      bistroVisit = saved.state === "saved" ? saved.visit : undefined;
+      showBistro();
+      if (at === lifeBistro.host)
+        void runBistro({ kind: "open", sceneEpoch: bistroEpoch });
+    }
+    bistroInteract.current = (action) => {
+      if (action === "close") {
+        closeBistro();
+        return;
+      }
+      if (!bistroAt || !bistroVisit || bistroPending) return;
+      const base = { sceneEpoch: bistroEpoch, expectedId: bistroVisit.id };
+      if (action === "restart") void runBistro({ ...base, kind: "restart" });
+      else if ("billId" in action)
+        void runBistro({ ...base, kind: "pay", ...action });
+      else
+        void runBistro({
+          ...base,
+          kind: "act",
+          expectedPhase: bistroVisit.phase,
+          bistroPreview: bistroRoomPreview,
           action,
         });
     };
@@ -3160,8 +3300,24 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         (event.key === null || event.key === lifeRestaurantSplitKey)
       )
         refreshItemized();
-      if (event.key === null || event.key === "lingotrip:life:clock:v1:china")
+      if (event.key === null || event.key === "lingotrip:life:clock:v1:china") {
         refreshCafeEvening.current?.();
+        refreshBistroHours.current?.();
+      }
+      if (
+        bistroRoomPreview &&
+        current.world === lifeBistro.world &&
+        (event.key === null ||
+          event.key === lifeBistroVisitStorageKey ||
+          event.key === "lingotrip:life:wallet:v1:china")
+      ) {
+        loadBistroVisual();
+        if (bistroAt && !bistroPending) {
+          const saved = loadLifeBistroVisit(lifeBistroScope, storage);
+          bistroVisit = saved.state === "saved" ? saved.visit : undefined;
+          showBistro();
+        }
+      }
       if (
         cafeRoomPreview &&
         current.world === lifeCafe.world &&
@@ -3406,6 +3562,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               )
                 closeCafe();
             }
+            if (bistroAt) {
+              const live = currentGame?.getLifeBistroScene(bistroAt);
+              if (
+                !live ||
+                live.navigating ||
+                Math.hypot(p.x - live.object.x, p.y - live.object.y) > 1.55
+              )
+                closeBistro();
+            }
             if (repairOpen && !liveRepair(repairEpoch)) closeRepair();
             if (plantOpen && !livePlant(plantEpoch)) closePlant();
             if (careOpen && !liveCare(careEpoch)) closeCare();
@@ -3448,6 +3613,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             closeBeihaiPanel.current?.();
             closeFood(true);
             closeCafe();
+            closeBistro();
             closeMeal();
             closeWardrobe();
             closeCare();
@@ -3485,6 +3651,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           },
           open: (entity) => {
             if (!active) return;
+            if (
+              bistroRoomPreview &&
+              !walk.readOnly &&
+              current.world === lifeBistro.world &&
+              (entity.id === lifeBistro.host ||
+                entity.id === lifeBistro.tray ||
+                entity.id === lifeBistro.table)
+            ) {
+              openBistro(entity.id);
+              return;
+            }
+            if (bistroAt) closeBistro();
             if (
               cafeRoomPreview &&
               !walk.readOnly &&
@@ -3937,7 +4115,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             if (active) {
               setReady(true);
               loadCafeVisual();
+              loadBistroVisual();
               refreshCafeEvening.current?.();
+              refreshBistroHours.current?.();
               refreshMeal();
               refreshCompanion.current?.();
               refreshUrgent();
@@ -4024,6 +4204,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       repairAction.current = undefined;
       diningAction.current = undefined;
       cafeInteract.current = undefined;
+      bistroInteract.current = undefined;
+      refreshBistroHours.current = undefined;
       refreshCafeEvening.current = undefined;
       companionAction.current = undefined;
       itemizedAction.current = undefined;
@@ -4186,6 +4368,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           refreshCareer();
           refreshCompanion.current?.();
           refreshCafeEvening.current?.();
+          refreshBistroHours.current?.();
           syncParcel(zone);
           syncQuarantine(zone);
         }}
@@ -4757,6 +4940,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           onPay={(bill) => cafeInteract.current?.(bill)}
           onRestart={() => cafeInteract.current?.("restart")}
           onClose={() => cafeInteract.current?.("close")}
+        />
+      )}
+      {bistroPanel && (
+        <LifeBistroPanel
+          {...bistroPanel}
+          onAction={(a) => bistroInteract.current?.(a)}
+          onPay={(bill) => bistroInteract.current?.(bill)}
+          onRestart={() => bistroInteract.current?.("restart")}
+          onClose={() => bistroInteract.current?.("close")}
         />
       )}
       {repairPanel && (
