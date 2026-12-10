@@ -191,3 +191,7 @@ Một renderer áp dụng cho 16 khu vực Travel và 1 căn hộ Life. Canvas v
 ## Âm lượng học nghe
 
 Đã remaster 26 bản thu từ vựng tiếng Trung trong app và xác minh độ to tăng, không vỡ đỉnh sau khi giải mã. Giọng trình duyệt và âm nền không đổi. [Số đo và kiểm thử](phases/listening-volume/README.md).
+
+## Tỷ lệ nhân vật chính
+
+Giảm chibi mặc định gần 7% và hai bộ HD gần 9% để cân với NPC; không đổi vùng tương tác, vật thể hay camera. [Điều chỉnh và kiểm thử](phases/visual-clarity/PLAYER_SCALE.md).

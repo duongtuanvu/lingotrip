@@ -111,6 +111,10 @@ test("a Life player enters the Dongcheng office, approaches the coworker and sch
   await tap(page, isMobile, lifeOffice.entrance, 18);
   await expect(canvas(page)).toHaveAttribute("data-scene", lifeOffice.world);
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
+  await expect(canvas(page)).toHaveAttribute(
+    "data-player-display-height",
+    "81.0",
+  );
   await expect(region(page)).toHaveAttribute("data-position", "4.50,6.65");
 
   await tap(page, isMobile, coworker, 12);

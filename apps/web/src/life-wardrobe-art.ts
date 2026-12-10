@@ -36,7 +36,9 @@ export function lifeWardrobeArt(
     originY: 0.90625,
     framesPerRow: 7,
     rows: 5,
-    displayHeight: hd ? 107 : 119,
+    // HD frames have less transparent padding. Keep the standard atlas
+    // unchanged and align the HD visible silhouette with nearby NPCs.
+    displayHeight: hd ? 97 : 119,
     strideMetres: 0.8,
   } as const;
 }
