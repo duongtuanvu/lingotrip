@@ -93,13 +93,57 @@ test("click or touch the standing attendant, then learn a courteous reply", asyn
     )
     .toBeGreaterThan(0);
   const beforeChoices = await host.getAttribute("data-position");
+  const originalZoom = await host.getAttribute("data-camera-zoom");
+  const assertMobileComposition = async () => {
+    if (!isMobile) return;
+    await expect(host).toHaveAttribute("data-dialogue-camera", "framed");
+    await expect
+      .poll(async () => {
+        const box = (await canvas.boundingBox())!;
+        const panel = (await dock.boundingBox())!;
+        const origin = parse((await host.getAttribute("data-camera"))!);
+        const zoomValue = Number(await host.getAttribute("data-camera-zoom"));
+        return [parse(beforeChoices!), attendant.visualAnchor].every((feet) => {
+          const projected = project(feet);
+          const x =
+            box.x + box.width / 2 + (projected.x - origin.x) * zoomValue;
+          const y =
+            box.y + box.height / 2 + (projected.y - origin.y) * zoomValue;
+          return (
+            x > box.x + 20 &&
+            x < box.x + box.width - 20 &&
+            y + 10 < panel.y &&
+            y - 85 * zoomValue > box.y + 8
+          );
+        });
+      })
+      .toBe(true);
+    await expect(host).toHaveAttribute("data-camera-zoom", originalZoom!);
+    await expect(host).toHaveAttribute("data-position", beforeChoices!);
+  };
+  await assertMobileComposition();
+  if (isMobile) {
+    for (const name of ["不客气", "谢谢"])
+      await expect(dock.getByRole("button", { name })).toBeInViewport({
+        ratio: 0.99,
+      });
+  }
+  await page.screenshot({
+    path: info.outputPath("workplace-npc-dialogue-initial.png"),
+  });
   await dock.getByRole("button", { name: "不客气" }).click();
   await expect(dock).toContainText("Chưa đúng.");
   await dock.getByRole("button", { name: "谢谢" }).click();
   await expect(dock).toContainText("Đúng rồi!");
+  await assertMobileComposition();
+  await dock.getByText(/^Đúng rồi!/).scrollIntoViewIfNeeded();
+  await page.screenshot({
+    path: info.outputPath("workplace-npc-dialogue-feedback.png"),
+  });
   await dock.getByRole("button", { name: "Nghe phát âm" }).click();
   await expect(dock).toContainText("Đang phát từ 谢谢 (xièxie).");
   await expect(host).toHaveAttribute("data-position", beforeChoices!);
+  await assertMobileComposition();
   const closeBounds = await dock
     .getByRole("button", { name: "Đóng" })
     .boundingBox();
@@ -116,6 +160,7 @@ test("click or touch the standing attendant, then learn a courteous reply", asyn
   if (isMobile) await dock.getByRole("button", { name: "Đóng" }).tap();
   else await page.keyboard.press("Escape");
   await expect(dock).not.toBeVisible();
+  await expect(host).not.toHaveAttribute("data-dialogue-camera");
   await expect(host).toBeFocused();
   const departure = await host.getAttribute("data-position");
   await tap({ x: 7.05, y: 3.4 });

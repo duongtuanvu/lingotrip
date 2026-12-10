@@ -54,7 +54,7 @@ test("enters through the office facade, follows clear logistics aisles and retur
   await expect(host).toHaveAttribute("data-position", "7.350,2.550");
   await expect(host).toHaveAttribute(
     "data-rendered-assets",
-    /workplace-standing-work-desk,workplace-laptop,workplace-warehouse-rack,workplace-parcel-and-coffee-stock/,
+    /workplace-standing-work-desk,workplace-laptop-operator,workplace-warehouse-rack,workplace-parcel-and-coffee-stock/,
   );
 
   // Sample the actual scene route, not direct position manipulation.

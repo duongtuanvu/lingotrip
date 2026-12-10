@@ -39,7 +39,11 @@ import {
   drawCafeProp,
   drawCafeGroundShadow,
 } from "./cafe-art.ts";
-import { fitWithinScene, followCenter } from "./camera-controls.ts";
+import {
+  composeDialogueCenter,
+  fitWithinScene,
+  followCenter,
+} from "./camera-controls.ts";
 import {
   drawWorkplaceFloor,
   drawWorkplaceShell,
@@ -52,7 +56,19 @@ import { mountInteractionDock } from "./interaction-dock.ts";
 import { attendant } from "./workplace-attendant.ts";
 
 const worldHost = document.querySelector<HTMLDivElement>("#world")!;
-const interactionDock = mountInteractionDock(worldHost);
+const dialoguePortrait = matchMedia(
+  "(max-width: 38rem) and (orientation: portrait)",
+);
+let dialogueTop: number | undefined;
+const interactionDock = mountInteractionDock(worldHost, (top) => {
+  dialogueTop = top;
+  if (dialoguePortrait.matches && game.scene.isActive("visual-lab"))
+    (game.scene.getScene("visual-lab") as LabScene).configureCamera();
+});
+dialoguePortrait.addEventListener("change", () => {
+  if (game.scene.isActive("visual-lab"))
+    (game.scene.getScene("visual-lab") as LabScene).configureCamera();
+});
 const roomControl = document.querySelector<HTMLSelectElement>("#room")!;
 const styleControl = document.querySelector<HTMLSelectElement>("#style")!;
 const lightingControl = document.querySelector<HTMLSelectElement>("#lighting")!;
@@ -134,6 +150,7 @@ function switchRoom(
 }
 
 function launchScene() {
+  interactionDock.close();
   worldHost.dataset.ready = "false";
   if (!game.scene.isActive("visual-lab")) return;
   heldKeys.clear();
@@ -469,6 +486,18 @@ class LabScene extends Phaser.Scene {
         zoom,
       );
     }
+    const composed =
+      dialoguePortrait.matches &&
+      dialogueTop !== undefined &&
+      roomId === "workplace"
+        ? composeDialogueCenter(
+            target,
+            [project(position), project(attendant.visualAnchor)],
+            camera,
+            dialogueTop,
+          )
+        : undefined;
+    if (composed) target = composed;
     this.center = mode
       ? followCenter(this.center, target, delta, snap || reduceCamera.matches)
       : target;
@@ -476,6 +505,8 @@ class LabScene extends Phaser.Scene {
     worldHost.dataset.camera = `${this.center.x.toFixed(2)},${this.center.y.toFixed(2)}`;
     worldHost.dataset.cameraZoom = zoom.toFixed(3);
     worldHost.dataset.cameraFollow = mode ? "on" : "off";
+    if (composed) worldHost.dataset.dialogueCamera = "framed";
+    else delete worldHost.dataset.dialogueCamera;
   }
 
   applyLighting() {
@@ -712,12 +743,12 @@ class LabScene extends Phaser.Scene {
 
   private onFloorPointer(pointer: Phaser.Input.Pointer) {
     if (this.doorOpening) return;
-    interactionDock.close();
-    this.stopDeskAction();
-    worldHost.focus({ preventScroll: true });
     const target = unproject(
       pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2,
     );
+    interactionDock.close();
+    this.stopDeskAction();
+    worldHost.focus({ preventScroll: true });
     this.targetProp = undefined;
     if (!canStand(this.world, target)) {
       this.waypoints = [];

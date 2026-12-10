@@ -82,3 +82,43 @@
   border-radius: 0.375rem;
   background: #dbe9e5;
 }
+
+@media (max-width: 38rem) and (orientation: portrait) {
+  .context-dock[data-dialogue="true"] {
+    max-height: 46%;
+    padding: 0.35rem 0.6rem;
+  }
+
+  .context-dock[data-dialogue="true"] h2,
+  .context-dock[data-dialogue="true"] p {
+    font-size: 0.86rem;
+  }
+
+  .context-dock__dialogue img {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+@media (max-width: 22rem) and (orientation: portrait) {
+  .context-dock[data-dialogue="true"] {
+    max-height: 55%;
+  }
+
+  .context-dock[data-dialogue="true"] .context-dock__header {
+    gap: 0.25rem;
+  }
+
+  .context-dock[data-dialogue="true"] .context-dock__header button {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .context-dock[data-dialogue="true"] .context-dock__body {
+    line-height: 1.25;
+  }
+
+  .context-dock[data-dialogue="true"] .context-dock__dialogue {
+    margin-block: 0.15rem;
+  }
+}
