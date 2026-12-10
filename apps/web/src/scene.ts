@@ -467,6 +467,7 @@ type Hooks = {
   lifeAmbientPreview?: boolean;
   lifeMarketFoodPreview?: boolean;
   lifeHomeMealPreview?: boolean;
+  lifeHomeCleaningPreview?: boolean;
   lifeHomeWardrobePreview?: boolean;
   lifeHomeCarePreview?: boolean;
   lifeHomeLaundryPreview?: boolean;
@@ -737,7 +738,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               ? hooks.lifeHomeLaundryPreview
               : id === lifeHome.leaseDesk
                 ? !!hooks.getLifeHomeDecorSlot
-                : hooks.lifeHomeMealPreview) ||
+                : hooks.lifeHomeMealPreview ||
+                  (id === lifeHome.table && hooks.lifeHomeCleaningPreview)) ||
         !this.homeMealReady ||
         !this.layered ||
         document.hidden
@@ -2564,6 +2566,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     private layeredFraming(cam: { width: number; height: number }) {
       if (
         (hooks.lifeHomeMealPreview ||
+          hooks.lifeHomeCleaningPreview ||
           hooks.lifeHomeWardrobePreview ||
           hooks.lifeHomeCarePreview ||
           hooks.lifeHomeLaundryPreview ||
@@ -4439,9 +4442,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.game.canvas.dataset.lifeHomeWardrobeBadge = `${hit.badge.x},${hit.badge.y}`;
           }
           if (
-            hooks.lifeHomeMealPreview &&
             map.id === lifeHome.world &&
-            (entity.id === lifeHome.kitchen || entity.id === lifeHome.table)
+            ((hooks.lifeHomeMealPreview && entity.id === lifeHome.kitchen) ||
+              ((hooks.lifeHomeMealPreview || hooks.lifeHomeCleaningPreview) &&
+                entity.id === lifeHome.table))
           ) {
             this.homeMealObjects.push({ entity, sprite });
             const badge = `${hit.badge.x},${hit.badge.y}`;
@@ -4904,6 +4908,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.homeMealReady =
         !!(
           hooks.lifeHomeMealPreview ||
+          hooks.lifeHomeCleaningPreview ||
           hooks.lifeHomeWardrobePreview ||
           hooks.lifeHomeCarePreview ||
           hooks.lifeHomeLaundryPreview ||
