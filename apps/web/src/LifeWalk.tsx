@@ -1,4 +1,12 @@
 import {
+  lifeHomeDecorSlots,
+  type LifeHomeDecorSlot,
+} from "../../../packages/core/life-home-decor.ts";
+import {
+  homePlantPrice,
+  readHomePlant,
+} from "../../../packages/core/life-home-plant-ownership.ts";
+import {
   homeLaundry,
   quoteHomeLaundry,
   type HomeLaundryQuote,
@@ -134,6 +142,7 @@ import {
   writeLifeHomeOutfit,
   writeLifeHomeCare,
   writeLifeHomeLaundry,
+  writeLifeHomePlant,
   type LifeHomeMealPresence,
   type LifeFoodPaymentPresence,
 } from "./life-wallet-storage.ts";
@@ -658,6 +667,23 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     destination === "china" &&
     new URLSearchParams(window.location.search).get("life-home-laundry") ===
       "preview";
+  const homeDecorPreview =
+    destination === "china" &&
+    new URLSearchParams(window.location.search).get("life-home-decor") ===
+      "preview";
+  const [plantPanel, setPlantPanel] = useState<{
+    owned: boolean;
+    slot?: LifeHomeDecorSlot;
+    ready: boolean;
+    pending: boolean;
+    notice: string;
+  }>();
+  const plantAction = useRef<
+    | ((
+        action: "buy" | "remove" | "lease" | "close" | LifeHomeDecorSlot,
+      ) => void)
+    | undefined
+  >(undefined);
   const [homeCarePanel, setHomeCarePanel] = useState<{
     enabled: readonly (HomeCareAction | HomeLaundryQuote["action"])[];
     laundry: boolean;
@@ -1136,6 +1162,133 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       destination: "china",
       world: lifeHome.world,
     } as const;
+    let plantEpoch = 0;
+    let plantOpen = false;
+    let plantPending = false;
+    let plantDraft: { revision: number; leaseId: string } | undefined;
+    function closePlant() {
+      plantEpoch++;
+      plantOpen = false;
+      plantDraft = undefined;
+      if (active) setPlantPanel(undefined);
+    }
+    function livePlant(epoch: number): LifeHomeMealPresence | undefined {
+      if (
+        !active ||
+        !plantOpen ||
+        plantEpoch !== epoch ||
+        current.world !== lifeHome.world ||
+        walk.readOnly ||
+        trainingLock.current
+      )
+        return;
+      const view = currentGame?.getHomeMealScene(lifeHome.leaseDesk);
+      if (
+        !view ||
+        view.navigating ||
+        !view.approach ||
+        Math.hypot(
+          view.player.x - view.approach.x,
+          view.player.y - view.approach.y,
+        ) > 0.42
+      )
+        return;
+      return {
+        ...view,
+        ...homeScope,
+        active: true,
+        layered: true,
+        sceneEpoch: epoch,
+        target: lifeHome.leaseDesk,
+      };
+    }
+    function homePlantSnapshot() {
+      const saved = loadLifeWallet(homeScope, storage);
+      const clock = loadLifeClock(homeScope, storage);
+      const lease =
+        saved.state === "saved" && clock.state === "saved"
+          ? readApartmentLease(homeScope, saved.inventory, clock.clock)
+          : undefined;
+      const plant =
+        saved.state === "saved"
+          ? readHomePlant(homeScope, saved.inventory)
+          : undefined;
+      return { saved, lease, plant };
+    }
+    function showPlant(notice = "") {
+      if (!active || !plantOpen) return;
+      const view = homePlantSnapshot();
+      plantDraft =
+        view.saved.state === "saved" &&
+        view.lease &&
+        view.plant &&
+        !plantPending
+          ? { revision: view.saved.revision, leaseId: view.lease.id }
+          : undefined;
+      setPlantPanel({
+        owned: !!view.plant?.owned,
+        slot: view.plant?.slot,
+        ready: !!plantDraft,
+        pending: plantPending,
+        notice:
+          notice ||
+          (!view.lease
+            ? "Bạn cần thuê căn hộ trước khi đặt chậu cây."
+            : !view.plant
+              ? "Không mở được dữ liệu đồ trang trí."
+              : ""),
+      });
+    }
+    plantAction.current = async (action) => {
+      if (action === "close" || action === "lease") {
+        closePlant();
+        if (action === "lease")
+          setApartmentPanel((value) => ({
+            mode: "lease",
+            revision: (value?.revision ?? 0) + 1,
+          }));
+        return;
+      }
+      const draft = plantDraft;
+      const epoch = plantEpoch;
+      if (!draft || plantPending || !livePlant(epoch)) return;
+      const captured = {
+        expectedRevision: draft.revision,
+        expectedLeaseId: draft.leaseId,
+      };
+      const command =
+        action === "buy"
+          ? ({ ...captured, action, priceFen: homePlantPrice.fen } as const)
+          : action === "remove"
+            ? ({ ...captured, action } as const)
+            : ({ ...captured, action: "place", slot: action } as const);
+      plantPending = true;
+      showPlant();
+      const result = await writeLifeHomePlant(
+        homeScope,
+        { command, sceneEpoch: epoch, getPresence: () => livePlant(epoch) },
+        storage,
+        navigator.locks,
+      );
+      plantPending = false;
+      if (!active) return;
+      if (result.state === "saved") {
+        setWalletRevision((n) => n + 1);
+        if (action !== "buy") currentGame?.refreshHomeDecor();
+      }
+      if (epoch !== plantEpoch) return;
+      showPlant(
+        result.state === "saved"
+          ? action === "buy"
+            ? "Bạn đã mua chậu cây."
+            : action === "remove"
+              ? "Bạn đã cất chậu cây."
+              : "Bạn đã đặt chậu cây."
+          : result.state === "rejected" && result.reason === "balance"
+            ? "Ví Life chưa đủ tiền mua chậu."
+            : "Chưa lưu được. Bạn hãy kiểm tra lượt thuê hoặc vị trí.",
+      );
+    };
     let careEpoch = 0;
     let careOpen = false;
     let carePending = false;
@@ -2293,6 +2446,13 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           lifeHomeWardrobePreview: homeWardrobePreview && !walk.readOnly,
           lifeHomeCarePreview: homeCarePreview && !walk.readOnly,
           lifeHomeLaundryPreview: homeLaundryPreview && !walk.readOnly,
+          getLifeHomeDecorSlot:
+            homeDecorPreview && !walk.readOnly
+              ? () => {
+                  const view = homePlantSnapshot();
+                  return view.lease ? view.plant?.slot : undefined;
+                }
+              : undefined,
           lifeBeihaiReady: refreshBeihai,
           lifeRainCardReady: (ready) => {
             if (!active) return;
@@ -2351,6 +2511,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               const a = currentGame?.getMarketFoodScene(foodAt)?.approach;
               if (!a || Math.hypot(a.x - p.x, a.y - p.y) > 0.48) closeFood();
             }
+            if (plantOpen && !livePlant(plantEpoch)) closePlant();
             if (careOpen && !liveCare(careEpoch)) closeCare();
             if (wardrobeOpen && !liveWardrobe(wardrobeEpoch)) closeWardrobe();
             if (mealAt) {
@@ -2393,6 +2554,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             closeMeal();
             closeWardrobe();
             closeCare();
+            closePlant();
             closeUrgentPanel.current?.();
             currentGame?.setMarketUrgentTag(undefined);
             waterDraft.current = undefined;
@@ -2661,6 +2823,24 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             setLogisticsPanel(undefined);
             if (destination === "china" && current.world === lifeHome.world) {
               if (
+                homeDecorPreview &&
+                !walk.readOnly &&
+                entity.id === lifeHome.leaseDesk
+              ) {
+                plantEpoch++;
+                plantOpen = true;
+                if (livePlant(plantEpoch)) {
+                  closeCare();
+                  closeWardrobe();
+                  closeMeal();
+                  setApartmentPanel(undefined);
+                  showPlant();
+                  return;
+                }
+                closePlant();
+              }
+              if (plantOpen) closePlant();
+              if (
                 !walk.readOnly &&
                 ((homeCarePreview && entity.id === lifeHome.careDoor) ||
                   (homeLaundryPreview && entity.id === lifeHome.laundry))
@@ -2906,6 +3086,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       homeMealAction.current = undefined;
       wardrobeAction.current = undefined;
       homeCareAction.current = undefined;
+      plantAction.current = undefined;
       beihaiAction.current = undefined;
       closeBeihaiPanel.current = undefined;
       rainCardAction.current = undefined;
@@ -2935,6 +3116,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     homeWardrobePreview,
     homeCarePreview,
     homeLaundryPreview,
+    homeDecorPreview,
   ]);
 
   if (character.state !== "saved")
@@ -3408,6 +3590,64 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               : undefined
           }
         />
+      )}
+      {plantPanel && (
+        <section
+          className="life-walk-clock life-hotel-note"
+          aria-label="Trang trí căn hộ"
+          aria-busy={plantPanel.pending}
+        >
+          <h2>Chậu cây nhỏ</h2>
+          {plantPanel.notice && <p role="status">{plantPanel.notice}</p>}
+          {!plantPanel.owned ? (
+            <button
+              type="button"
+              disabled={!plantPanel.ready || plantPanel.pending}
+              onClick={() => plantAction.current?.("buy")}
+            >
+              Mua chậu cây · ¥8,00
+            </button>
+          ) : (
+            <>
+              <p>
+                {plantPanel.slot
+                  ? `Đang đặt: ${lifeHomeDecorSlots[plantPanel.slot].label}.`
+                  : "Bạn đã có chậu cây. Hãy chọn một vị trí đặt."}
+              </p>
+              {(Object.keys(lifeHomeDecorSlots) as LifeHomeDecorSlot[]).map(
+                (slot) => (
+                  <button
+                    key={slot}
+                    type="button"
+                    disabled={
+                      !plantPanel.ready ||
+                      plantPanel.pending ||
+                      slot === plantPanel.slot
+                    }
+                    onClick={() => plantAction.current?.(slot)}
+                  >
+                    {lifeHomeDecorSlots[slot].label}
+                  </button>
+                ),
+              )}
+              <button
+                type="button"
+                disabled={
+                  !plantPanel.ready || plantPanel.pending || !plantPanel.slot
+                }
+                onClick={() => plantAction.current?.("remove")}
+              >
+                Cất chậu cây
+              </button>
+            </>
+          )}
+          <button type="button" onClick={() => plantAction.current?.("lease")}>
+            Xem hồ sơ thuê
+          </button>
+          <button type="button" onClick={() => plantAction.current?.("close")}>
+            Quay lại căn hộ
+          </button>
+        </section>
       )}
       {homeCarePanel && (
         <section
