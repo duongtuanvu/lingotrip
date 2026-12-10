@@ -197,6 +197,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
     - [x] J02-B01C1: các hành động tại vật thể căn hộ và đĩa theo bước. [Hồ sơ](phases/j02/PLAYABLE_HOME_MEAL.md).
     - [x] J02-B01C2: vòng đầy đủ từ chợ tới căn hộ, phản hồi thao tác và nghiệm thu bản thử. [Hồ sơ](phases/j02/MARKET_TO_MEAL_JOURNEY.md).
 - [ ] J03: sinh hoạt cá nhân, thay đồ, tắm/giặt/ngủ với tương tác và animation phù hợp.
+  - [x] J03-B01A: chọn bộ đồ đã có mà không ghi đè hồ sơ. [Hồ sơ](phases/j03/WARDROBE_SAVE.md).
+  - [ ] J03-B01B: tủ quần áo thực tế với thay đồ an toàn trong căn hộ.
 - [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
 - [ ] J05: nhà hàng/café/quán nhậu, gặp bạn, gọi món/ăn/uống/trò chuyện/thanh toán Life.
 - [ ] J06: gym, thể thao và giải trí; ít nhất một hoạt động thể thao chơi được với NPC.

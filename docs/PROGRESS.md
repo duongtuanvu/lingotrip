@@ -516,3 +516,7 @@ Tương tác trực tiếp với bếp/bàn, đĩa hiện đúng chỗ và phụ
 ## J02-B01C2: Cùng nhân vật đi chợ, về nhà và nấu
 
 Mua hai quả cà chua và hai quả trứng ở chợ (370 g mô phỏng, ¥5,00), đi qua Hutong và Đông Thành vào căn hộ, nấu, tải lại, bày, ăn và dọn. Biên nhận thanh toán còn nguyên, không trừ thêm tiền khi nấu. 58 Node, 2 Chromium desktop/375 px và 1 WPE WebKit 375 px đạt theo phạm vi. [Hồ sơ và ảnh](phases/j02/MARKET_TO_MEAL_JOURNEY.md). J02 đạt trong bản thử; chưa phát hành.
+
+## J03-B01A: Cơ chế lưu bộ đồ cho tủ căn hộ
+
+Đổi đúng trang phục, không ghi đè nhân vật đã chỉnh ở tab khác, không tạo bản ghi khi chọn lại bộ đang mặc. 11 ca Node đạt theo phạm vi. [Hồ sơ](phases/j03/WARDROBE_SAVE.md). Tương tác tủ trong game là bước tiếp theo.
