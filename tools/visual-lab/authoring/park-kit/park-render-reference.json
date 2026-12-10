@@ -1,0 +1,105 @@
+{
+  "park-slat-bench": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      255.6191
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 2.3,
+    "artHeightLabPx": 104.0861,
+    "minGroundZM": 0.0,
+    "maxModelZM": 1.0025,
+    "collisionWorldM": {
+      "left": -0.955,
+      "right": 0.955,
+      "top": -0.32,
+      "bottom": 0.336
+    },
+    "preferredApproachWorldM": {
+      "x": 0,
+      "y": 0.98
+    }
+  },
+  "park-flowering-planter": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      257.477
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 1.93,
+    "artHeightLabPx": 87.3418,
+    "minGroundZM": 0.0,
+    "maxModelZM": 0.8379,
+    "collisionWorldM": {
+      "left": -0.77,
+      "right": 0.77,
+      "top": -0.405,
+      "bottom": 0.405
+    },
+    "preferredApproachWorldM": null
+  },
+  "park-courtyard-tree": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      338.7149
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 4.42,
+    "artHeightLabPx": 200.0264,
+    "minGroundZM": 0.0,
+    "maxModelZM": 4.0556,
+    "collisionWorldM": {
+      "left": -0.615,
+      "right": 0.615,
+      "top": -0.615,
+      "bottom": 0.615
+    },
+    "preferredApproachWorldM": null
+  },
+  "park-path-light": {
+    "framePx": [
+      384,
+      384
+    ],
+    "anchorPx": [
+      192.0,
+      321.1936
+    ],
+    "camera": {
+      "azimuth": 45,
+      "elevation": 30
+    },
+    "orthoScaleM": 2.78,
+    "artHeightLabPx": 125.8084,
+    "minGroundZM": 0.0,
+    "maxModelZM": 2.2985,
+    "collisionWorldM": {
+      "left": -0.19,
+      "right": 0.19,
+      "top": -0.19,
+      "bottom": 0.19
+    },
+    "preferredApproachWorldM": null
+  }
+}

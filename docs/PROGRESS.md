@@ -75,3 +75,5 @@
 - D04 [nhấc và mang kiện hàng, rồi đặt xuống](../tools/visual-lab/authoring/parcel/RUNTIME-HANDOFF.md), opt-in riêng. 6 Chromium desktop/375 cho luồng và đổi màu, thêm 10 ca tích hợp trước chặn vòng đời. Giữ đường đi và tái kiểm tra bàn/NPC. Không phải inventory/Life runtime hoặc chứng nhận máy thật.
 
 - D02 [đồng phục phục vụ quán và tóc búi thấp](../tools/visual-lab/authoring/studio-hospitality/README.md): góc Studio tĩnh, giữ các lựa chọn đã có; 14 Chromium scoped trước ghép, thêm 2 scoped trên bản ghép desktop/375. Không giả định bộ này đã có chuyển động trong game.
+
+- D03 [công viên thử riêng](../tools/visual-lab/PARK_EVIDENCE.md): 1 ca Node hình học, 3 Chromium desktop/375/320 và kiểm tra gói ảnh, build/typecheck. Đã sửa ghế bị tán cây che điểm bấm; kiểm tra lại cả khuất phía sau và hiện phía trước cây. Không thay game chính.
