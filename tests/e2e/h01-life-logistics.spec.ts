@@ -1,0 +1,161 @@
+import { expect, test, type Page } from "@playwright/test";
+import { layerProject } from "../../apps/web/src/layered-market.ts";
+import { designMarketFloor } from "../../apps/web/src/market-floor-plan.ts";
+import { worldById } from "../../packages/core/content.ts";
+import type { Point } from "../../packages/core/world.ts";
+
+const stage = (page: Page) =>
+  page.getByRole("region", { name: "Khu đi thử Life" });
+const panel = (page: Page) =>
+  page.getByRole("region", { name: "Thực hành logistics ở chợ" });
+const floor = designMarketFloor(worldById.get("market")!);
+const vendor = floor.entities.find((e) => e.id === "sun")!;
+const packing = floor.entities.find((e) => e.id === "packing-station")!;
+const key = "lingotrip:life:career:logistics:v1:china";
+const lifeWallet = "lingotrip:life:wallet:v1:china";
+const travelKey = "lingotrip:rpg:inventory:beijing:v1";
+async function tap(page: Page, mobile: boolean, to: Point, lift = 0) {
+  const canvas = stage(page).locator("canvas");
+  await expect(canvas).toHaveAttribute("data-camera-zoom", /\d/);
+  await canvas.scrollIntoViewIfNeeded();
+  const box = (await canvas.boundingBox())!;
+  const cam = await canvas.evaluate((el) => ({
+    x: Number(el.dataset.cameraX),
+    y: Number(el.dataset.cameraY),
+    z: Number(el.dataset.cameraZoom),
+  }));
+  const p = layerProject(to);
+  const at = {
+    x: box.x + box.width / 2 + (p.x - cam.x) * cam.z,
+    y: box.y + box.height / 2 + (p.y - cam.y - lift) * cam.z,
+  };
+  expect(
+    await page.evaluate(
+      ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
+      at,
+    ),
+  ).toBe("CANVAS");
+  if (mobile) await page.touchscreen.tap(at.x, at.y);
+  else await page.mouse.click(at.x, at.y);
+}
+async function walk(page: Page, mobile: boolean, points: Point[]) {
+  for (const p of points) {
+    await tap(page, mobile, p);
+    await expect
+      .poll(
+        async () => {
+          const [x, y] = (await stage(page).getAttribute("data-position"))!
+            .split(",")
+            .map(Number);
+          return Math.hypot(x - p.x, y - p.y);
+        },
+        { timeout: 12000 },
+      )
+      .toBeLessThan(0.24);
+  }
+}
+async function seed(page: Page, off = false, role = "logistics") {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(
+    ({ off, role, travelKey }) => {
+      function restore(k: string, data: unknown) {
+        if (!localStorage.getItem(k))
+          localStorage.setItem(k, JSON.stringify(data));
+      }
+      restore("lingotrip:life:character:v1:china", {
+        version: 1,
+        revision: 1,
+        character: {
+          destination: "china",
+          name: "An",
+          role,
+          goal: "career",
+          beginning: "settling",
+          look: "traveler-male",
+        },
+      });
+      restore("lingotrip:life:walk:v1:china", {
+        version: 1,
+        walk: { world: "market", position: { x: 7.55, y: 9.1 } },
+      });
+      if (off)
+        restore("lingotrip:life:clock:v1:china", {
+          version: 1,
+          destination: "china",
+          clock: { version: 1, elapsedMinutes: 720 },
+        });
+      restore(travelKey, "travel-intact");
+    },
+    { off, role, travelKey },
+  );
+  await page.goto("/?life=walk&destination=china");
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-scene",
+    "market",
+  );
+}
+const path = [
+  { x: 9.25, y: 9.85 },
+  { x: 11.85, y: 10.65 },
+  { x: 14.85, y: 10.0 },
+];
+
+test("accept the logistics task, learn the label and hand it back across distinct market spots", async ({
+  page,
+  isMobile,
+}) => {
+  test.setTimeout(85000);
+  await seed(page);
+  const p = panel(page);
+  await tap(page, isMobile, vendor, 34);
+  await p.getByRole("button", { name: "Nhận yêu cầu đóng gói" }).click();
+  await expect(p).toContainText("Bạn hãy tới bàn đóng gói");
+  await p.getByRole("button", { name: "Đóng" }).click();
+  await walk(page, isMobile, path);
+  await tap(page, isMobile, packing, 19);
+  await expect(p).toBeVisible();
+  await p.getByRole("button", { name: "白糖", exact: true }).click();
+  await expect(p).toContainText("白糖 là đường trắng");
+  expect(
+    await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).phase, key),
+  ).toBe("accepted");
+  await p.getByRole("button", { name: "盐", exact: true }).click();
+  await expect(p).toContainText("Bạn đã đóng gói một túi muối");
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-scene",
+    "market",
+  );
+  await walk(page, isMobile, [...path].reverse());
+  await tap(page, isMobile, vendor, 34);
+  await p
+    .getByRole("button", { name: "Bàn giao một túi muối cho Tôn Mỹ" })
+    .click();
+  await expect(p).toContainText("Bạn đã bàn giao xong");
+  expect(
+    await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).phase, key),
+  ).toBe("handed-off");
+  await p.getByRole("button", { name: "Đóng" }).click();
+  await tap(page, isMobile, vendor, 34);
+  await expect(
+    p.getByRole("button", { name: /Bàn giao|Nhận yêu cầu/ }),
+  ).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      (keys) => keys.map((k) => localStorage.getItem(k)),
+      [lifeWallet, travelKey],
+    ),
+  ).toEqual([null, '"travel-intact"']);
+});
+test("at noon logistics doesn't open a new assignment", async ({
+  page,
+  isMobile,
+}) => {
+  await seed(page, true);
+  await tap(page, isMobile, vendor, 34);
+  await expect(panel(page)).toContainText("08:00 đến 12:00");
+  await expect(
+    panel(page).getByRole("button", { name: "Nhận yêu cầu đóng gói" }),
+  ).toHaveCount(0);
+  expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBeNull();
+});
