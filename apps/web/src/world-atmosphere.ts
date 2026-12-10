@@ -3,6 +3,7 @@ const themes = {
   metro: ["street", "Sảnh tàu điện"],
   "metro-car": ["interior", "Khoang lên xuống tàu"],
   street: ["street", "Đường phố Đông Thành"],
+  "life-rain": ["rain", "Mưa nhẹ ở phố Đông Thành"],
   hutong: ["courtyard", "Ngõ nhỏ Hutong"],
   hotel: ["interior", "Sảnh đón khách"],
   "hotel-room": ["interior", "Phòng nghỉ khách sạn"],

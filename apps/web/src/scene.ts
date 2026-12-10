@@ -3990,7 +3990,28 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         tapGround: boolean,
       ) => {
         if (hooks.paused()) return;
-        const screen = cam.getWorldPoint(pointer.x, pointer.y);
+        // A Life HUD can change height during a scene transition. Phaser's
+        // cached canvas bounds may still point to the previous scroll position
+        // at the first touch. Resolve that touch against the current DOM box.
+        const touch =
+          ambientPreview &&
+          pointer.wasTouch &&
+          pointer.event &&
+          "changedTouches" in pointer.event
+            ? Array.from(pointer.event.changedTouches).find(
+                ({ identifier }) => identifier === pointer.identifier,
+              )
+            : undefined;
+        const rect = touch
+          ? this.game.canvas.getBoundingClientRect()
+          : undefined;
+        const screen =
+          touch && rect && rect.width > 0 && rect.height > 0
+            ? cam.getWorldPoint(
+                ((touch.clientX - rect.left) / rect.width) * cam.width,
+                ((touch.clientY - rect.top) / rect.height) * cam.height,
+              )
+            : cam.getWorldPoint(pointer.x, pointer.y);
         const target = worldHit(
           screen,
           this.inputTargets(hitTargets),

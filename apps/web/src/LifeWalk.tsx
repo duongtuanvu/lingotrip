@@ -107,6 +107,7 @@ import {
   readLifeWeather,
   type LifeWeatherCondition,
 } from "../../../packages/core/life-weather.ts";
+import { WorldAmbience } from "./WorldAmbience.tsx";
 import { LifeLogisticsPanel } from "./LifeLogisticsPanel.tsx";
 import {
   inspectLogistics,
@@ -1334,6 +1335,30 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               </a>
             ))}
 
+          {previewClock && zone === "dongcheng" && weather && (
+            <div className="life-weather-audio">
+              <WorldAmbience
+                theme={weather === "rain" ? "life-rain" : "street"}
+                paused={
+                  !ready ||
+                  Boolean(
+                    training ||
+                      waterOpen ||
+                      lodgingMode ||
+                      hotelNote ||
+                      apartmentPanel ||
+                      logisticsPanel ||
+                      destinationPanel ||
+                      retailPanel ||
+                      factoryPanel ||
+                      officePanel ||
+                      studentPanel ||
+                      restaurantWorkPanel,
+                  )
+                }
+              />
+            </div>
+          )}
           <a href={`/?life=create&destination=${destination}`}>
             Chỉnh nhân vật
           </a>
