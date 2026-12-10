@@ -171,24 +171,27 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 
 [Đặc tả Complete Life Journey & Daily Activities](phases/j/LIFE_JOURNEY.md). Phụ thuộc H/I; ưu tiên Bắc Kinh, tái sử dụng hệ thống/map và bổ sung địa điểm thiếu. Các batch độc lập chỉ triển khai khi đủ phụ thuộc; J11 là mốc nghiệm thu trước K.
 
-- [ ] J01: mua thực phẩm/nguyên liệu bằng ví và túi Life, chọn/cân/đóng gói/thanh toán.
+- [x] J01: mua thực phẩm/nguyên liệu bằng ví và túi Life, chọn/cân/đóng gói/thanh toán trong bản thử kỹ thuật. [Nghiệm thu](phases/j01/FRESH_FOOD_GAMEPLAY.md).
   - [x] J01-B01A: quy tắc báo giá mô phỏng và mã giỏ tại sạp chuối; chưa thu tiền. [Đặc tả](phases/j01/BANANA_QUOTE.md).
   - [x] J01-B01B: tính tồn kho chuối, giao dịch nguyên tử và biên nhận trong bộ nhớ. [Hồ sơ](phases/j01/BANANA_INVENTORY.md).
   - [x] J01-B01C: lệnh ghi ví theo khóa hiện có, xác minh vị trí sống sau khóa. [Hồ sơ](phases/j01/WALLET_LOCK.md).
   - [x] J01-B01D: luồng mua chuối thật trong bản thử, giữ dữ liệu hiện có. [Hồ sơ](phases/j01/BEIJING_BANANA_PILOT.md).
-  - [ ] J01-B02: mở rộng giỏ thực phẩm theo quả và theo khối lượng, giao dịch nhiều món và kiểm chứng.
+  - [x] J01-B02: mở rộng giỏ thực phẩm theo quả và theo khối lượng, giao dịch nhiều món và kiểm chứng.
     - [x] J01-B02A: báo giá giỏ v2 cho chuối, cà chua và gạo; giữ nguyên v1. [Hồ sơ](phases/j01/MIXED_BASKET_V2.md).
     - [x] J01-B02B: nhiều dòng hàng và một lần trừ, khóa ví/biên nhận nguyên tử. [Hồ sơ](phases/j01/MIXED_BASKET_PAYMENT.md).
     - [x] J01-B02C: mua giỏ nhiều món trong bản thử với sạp, cân, đóng gói và quầy thật. [Hồ sơ](phases/j01/BEIJING_MIXED_MARKET_PILOT.md).
-  - [ ] J01-B03: mở rộng gia vị, trứng/thịt theo vật thể nhận biết được; kiểm tra nước G09 và nghiệm thu toàn J01.
+  - [x] J01-B03: mở rộng gia vị, trứng/thịt theo vật thể nhận biết được; kiểm tra nước G09 và nghiệm thu toàn J01.
     - [x] J01-B03A: báo giá tỏi v3 và đường đi rổ gia vị. [Hồ sơ](phases/j01/GARLIC_QUOTE.md).
     - [x] J01-B03B: nối ví/túi và biên nhận v3, giữ nguyên lịch sử cũ. [Hồ sơ](phases/j01/GARLIC_WALLET.md).
     - [x] J01-B03C: tỏi chơi được trong giỏ hỗn hợp ở bản thử. [Hồ sơ](phases/j01/GARLIC_SHOPPING_PILOT.md).
     - [x] J01-B03D: khay trứng/tủ thịt có hình, vùng chạm và đường đi riêng; chưa bán. [Hồ sơ](phases/j01/EGG_AND_MEAT_IN_SCENE.md).
     - [x] J01-B03E: từ vựng, đơn vị và báo giá v4. [Hồ sơ](phases/j01/FRESH_FOOD_QUOTE.md).
     - [x] J01-B03F: nối ví/túi và kiểm tra biên nhận v4. [Hồ sơ](phases/j01/FRESH_FOOD_PAYMENT.md).
-    - [ ] J01-B03G: mua trứng/thịt tại vật thể thật và nghiệm thu mua lương thực J01.
+    - [x] J01-B03G: mua trứng/thịt tại vật thể thật và nghiệm thu mua lương thực J01. [Hồ sơ](phases/j01/FRESH_FOOD_GAMEPLAY.md).
 - [ ] J02: nấu ăn, bày món, ăn và dọn tại nhà; thao tác vật thể và nguyên liệu thật trong game.
+  - [ ] J02-B01A: công thức, thuật ngữ, bước và vị trí sử dụng bếp.
+  - [ ] J02-B01B: tiêu hao nguyên liệu đúng một lần và lưu tiến trình món.
+  - [ ] J02-B01C: bếp, bàn, dọn và kiểm thử vòng mua → nấu → ăn → dọn.
 - [ ] J03: sinh hoạt cá nhân, thay đồ, tắm/giặt/ngủ với tương tác và animation phù hợp.
 - [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
 - [ ] J05: nhà hàng/café/quán nhậu, gặp bạn, gọi món/ăn/uống/trò chuyện/thanh toán Life.

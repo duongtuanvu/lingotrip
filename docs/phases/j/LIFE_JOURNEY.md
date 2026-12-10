@@ -1,8 +1,10 @@
 # Phase J — Complete Life Journey & Daily Activities
 
-Trạng thái: PLANNED. Dựa trên H và I đã nghiệm thu kỹ thuật; checklist ở [ROADMAP](../../ROADMAP.md#phase-j-checklist-batch). Tận dụng nhà, ví, nghề, event, quan hệ, lịch, các map hiện có. Bắc Kinh là hành trình tích hợp đầu tiên; không cố định player phải là logistics, không coi vài nhiệm vụ rời là mô phỏng hoàn chỉnh. Các giá và lịch là mô phỏng, không phải quy định ngoài đời.
+Trạng thái: IN_PROGRESS. J01 đã đạt kỹ thuật trong bản thử; J02 tiếp theo. Dựa trên H và I đã nghiệm thu kỹ thuật; checklist ở [ROADMAP](../../ROADMAP.md#phase-j-checklist-batch). Tận dụng nhà, ví, nghề, event, quan hệ, lịch, các map hiện có. Bắc Kinh là hành trình tích hợp đầu tiên; không cố định player phải là logistics, không coi vài nhiệm vụ rời là mô phỏng hoàn chỉnh. Các giá và lịch là mô phỏng, không phải quy định ngoài đời.
 
 ## J01 — Mua thực phẩm và nguyên liệu
+
+[Nghiệm thu kỹ thuật J01](../j01/FRESH_FOOD_GAMEPLAY.md). Chưa phát hành production.
 
 Chợ/cửa hàng: chọn rau, thịt, trứng, gạo, gia vị, nước theo vật thể thật, số lượng/đơn vị, giá, hỏi người bán, cân/đóng gói và thanh toán có xác nhận; dùng chung ví Life và inventory, tồn kho và biên nhận nguyên tử, thiếu tiền/hủy không trừ, không nhân đôi khi reload. Tái sử dụng thao tác cân chợ E3, giữ Travel và dữ liệu mua nước G09.
 

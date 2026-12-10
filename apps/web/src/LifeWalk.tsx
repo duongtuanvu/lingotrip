@@ -122,6 +122,11 @@ import {
   type LifeMarketMixedCart,
 } from "./life-market-mixed-cart.ts";
 import type { LifeFoodBasketV2Quote } from "../../../packages/core/life-food-basket-v2.ts";
+import type { LifeFoodBasketV4Quote } from "../../../packages/core/life-food-basket-v4.ts";
+import {
+  readLifeFoodReceiptV4,
+  type LifeFoodReceiptV4,
+} from "../../../packages/core/life-food-purchase-v4.ts";
 import type { LifeFoodBasketV3Quote } from "../../../packages/core/life-food-basket-v3.ts";
 import {
   readLifeFoodReceiptV3,
@@ -153,7 +158,9 @@ type MarketFoodTarget =
   | BananaFoodTarget
   | "vegetable-crate"
   | "dry-goods"
-  | "aromatics";
+  | "aromatics"
+  | "market-egg-tray"
+  | "market-meat-case";
 const marketFoodTargets = new Set<string>([
   "fruit-crate",
   "market-scale",
@@ -162,12 +169,16 @@ const marketFoodTargets = new Set<string>([
   "vegetable-crate",
   "dry-goods",
   "aromatics",
+  "market-egg-tray",
+  "market-meat-case",
 ]);
 const foodShelfProduct = {
   "fruit-crate": "banana",
   "vegetable-crate": "tomato",
   "dry-goods": "rice",
   aromatics: "garlic",
+  "market-egg-tray": "egg",
+  "market-meat-case": "chicken-pack",
 } as const;
 type MarketFoodOptions =
   | {
@@ -184,16 +195,22 @@ type MarketFoodOptions =
       quote?:
         | LifeFoodBasketQuote
         | LifeFoodBasketV2Quote
-        | LifeFoodBasketV3Quote;
-      receipt?: LifeFoodReceipt | LifeFoodReceiptV2 | LifeFoodReceiptV3;
+        | LifeFoodBasketV3Quote
+        | LifeFoodBasketV4Quote;
+      receipt?:
+        | LifeFoodReceipt
+        | LifeFoodReceiptV2
+        | LifeFoodReceiptV3
+        | LifeFoodReceiptV4;
     };
 function isBananaFoodTarget(
   target: MarketFoodTarget,
 ): target is BananaFoodTarget {
   return (
-    target !== "vegetable-crate" &&
-    target !== "dry-goods" &&
-    target !== "aromatics"
+    target === "fruit-crate" ||
+    target === "market-scale" ||
+    target === "packing-station" ||
+    target === "sun"
   );
 }
 function isFoodShelf(
@@ -1047,11 +1064,13 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       | LifeFoodBasketQuote
       | LifeFoodBasketV2Quote
       | LifeFoodBasketV3Quote
+      | LifeFoodBasketV4Quote
       | undefined;
     let foodReceipt:
       | LifeFoodReceipt
       | LifeFoodReceiptV2
       | LifeFoodReceiptV3
+      | LifeFoodReceiptV4
       | undefined;
     let foodEpoch = 0;
     let committingFood = false;
@@ -1125,17 +1144,21 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       if (wallet.state !== "saved") return;
       for (let i = wallet.inventory.wallet.length - 1; i >= 0; i--) {
         const id = wallet.inventory.wallet[i].id;
-        const receipt = id.startsWith("j01-food-v3-")
+        const receipt = id.startsWith("j01-food-v4-")
           ? mixedFoodPreview
-            ? readLifeFoodReceiptV3(foodContext, wallet.inventory, id)
+            ? readLifeFoodReceiptV4(foodContext, wallet.inventory, id)
             : undefined
-          : id.startsWith("j01-food-v2-")
+          : id.startsWith("j01-food-v3-")
             ? mixedFoodPreview
-              ? readLifeFoodReceiptV2(foodContext, wallet.inventory, id)
+              ? readLifeFoodReceiptV3(foodContext, wallet.inventory, id)
               : undefined
-            : id.startsWith("j01-food-v1-")
-              ? readLifeFoodReceipt(foodContext, wallet.inventory, id)
-              : undefined;
+            : id.startsWith("j01-food-v2-")
+              ? mixedFoodPreview
+                ? readLifeFoodReceiptV2(foodContext, wallet.inventory, id)
+                : undefined
+              : id.startsWith("j01-food-v1-")
+                ? readLifeFoodReceipt(foodContext, wallet.inventory, id)
+                : undefined;
         if (receipt) return receipt;
       }
     }
@@ -1288,23 +1311,29 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         if (!active || epoch !== foodEpoch) return;
         const receipt =
           result.state === "saved"
-            ? quote.version === 3
-              ? readLifeFoodReceiptV3(
+            ? quote.version === 4
+              ? readLifeFoodReceiptV4(
                   foodContext,
                   result.inventory,
                   quote.orderId,
                 )
-              : quote.version === 2
-                ? readLifeFoodReceiptV2(
+              : quote.version === 3
+                ? readLifeFoodReceiptV3(
                     foodContext,
                     result.inventory,
                     quote.orderId,
                   )
-                : readLifeFoodReceipt(
-                    foodContext,
-                    result.inventory,
-                    quote.orderId,
-                  )
+                : quote.version === 2
+                  ? readLifeFoodReceiptV2(
+                      foodContext,
+                      result.inventory,
+                      quote.orderId,
+                    )
+                  : readLifeFoodReceipt(
+                      foodContext,
+                      result.inventory,
+                      quote.orderId,
+                    )
             : undefined;
         if (receipt) {
           resetFoodCarts();
@@ -1319,7 +1348,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           result.reason === "out-of-stock"
         ) {
           setFoodError(
-            "Quầy không còn đủ số quả chuối bạn chọn. Bạn chưa bị trừ tiền.",
+            mixedFoodPreview
+              ? "Quầy không còn đủ hàng cho giỏ của bạn. Bạn chưa bị trừ tiền."
+              : "Quầy không còn đủ số quả chuối bạn chọn. Bạn chưa bị trừ tiền.",
           );
         } else {
           foodQuote = undefined;
