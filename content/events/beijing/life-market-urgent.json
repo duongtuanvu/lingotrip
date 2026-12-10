@@ -1,0 +1,31 @@
+{
+  "id": "life-market-urgent",
+  "version": 1,
+  "experience": "beijing",
+  "world": "market",
+  "entry": "inspect-parcel",
+  "requiredFlag": "verified-shipment",
+  "cooldownTicks": 1440,
+  "actors": [],
+  "steps": {
+    "inspect-parcel": {
+      "kind": "wait",
+      "signal": "interaction",
+      "ref": "packing-station",
+      "next": "compare-label"
+    },
+    "compare-label": {
+      "kind": "wait",
+      "signal": "correct-answer",
+      "ref": "life-market-urgent-label",
+      "next": "handoff"
+    },
+    "handoff": {
+      "kind": "wait",
+      "signal": "interaction",
+      "ref": "sun",
+      "next": "thanks"
+    },
+    "thanks": { "kind": "finish", "outcome": "completed" }
+  }
+}

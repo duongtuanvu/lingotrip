@@ -399,4 +399,8 @@ Khóa ghi đọc lại vị trí và giờ, không áp hiệu ứng trùng, khô
 
 ## I10-B02B: Trả thẻ cho Lý Văn trong cảnh
 
-Thẻ hiện trên lối cạnh nhà chờ, có câu luyện đọc, chọn lại khi sai, tùy chọn từ chối, và bàn giao xác nhận tại NPC thật. [Hồ sơ và ảnh](phases/i10/DONGCHENG_ROUTE_CARD_PLAY.md). Chưa xong Phase I10; kế tiếp là tình huống công việc và giao thông.
+Thẻ hiện trên lối cạnh nhà chờ, có câu luyện đọc, chọn lại khi sai, tùy chọn từ chối, và bàn giao xác nhận tại NPC thật. [Hồ sơ và ảnh](phases/i10/DONGCHENG_ROUTE_CARD_PLAY.md). Đã merge [#363](https://github.com/duongtuanvu/lingotrip/pull/363), `afdf40a`. 9 Node và 16 Chromium desktop/375px mô phỏng đạt. Chưa xong Phase I10; còn tình huống công việc và giao thông.
+
+## I10-B03A: Luật kiện thứ hai ở chợ
+
+Dùng vòng đời sự kiện hiện có và mới mở khi có dữ liệu ca trả công và H16 đã xác nhận; chọn nhãn xanh dương cho kiện thứ hai, không thay đổi phiếu cũ hay lương. [Hồ sơ](phases/i10/MARKET_URGENT_PARCEL_RULES.md). Chưa nối cảnh.
