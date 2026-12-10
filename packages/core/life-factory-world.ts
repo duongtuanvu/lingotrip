@@ -1,4 +1,5 @@
 import { factoryQualityTargets } from "./life-factory-quality.ts";
+import { factoryQuarantineTargets } from "./life-factory-quarantine.ts";
 import type { World } from "./world.ts";
 
 export const lifeFactory = {
@@ -13,6 +14,8 @@ export const lifeFactory = {
   exit: "life-factory-exit",
   desk: "factory-adjustable-desk",
   storage: "factory-carton-storage",
+  quarantine: factoryQuarantineTargets.zone,
+  pallet: { x: 2.35, y: 5.55, width: 1.04, depth: 0.78 },
   threshold: {
     x: 4.5,
     y: 7.43,
@@ -25,6 +28,7 @@ export const lifeFactory = {
     supervisor: { x: 3.45, y: 3.28 },
     bench: { x: 6.37, y: 5.06 },
     exit: { x: 4.5, y: 7.1 },
+    quarantine: { x: 2.35, y: 4.83 },
   },
 } as const;
 export const lifeFactoryWorld: World = {
@@ -72,6 +76,13 @@ export const lifeFactoryWorld: World = {
       x: 8.28,
       y: 1.65,
       label: "Kệ thùng giấy sạch",
+    },
+    {
+      id: lifeFactory.quarantine,
+      kind: "object",
+      x: lifeFactory.pallet.x,
+      y: lifeFactory.pallet.y,
+      label: "Khu vực chờ xử lý",
     },
   ],
 };

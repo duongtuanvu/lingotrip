@@ -21,6 +21,7 @@ export type LifeFactoryQualityPanelProps = Readonly<{
   pending?: boolean;
   onAction: (action: FactoryQualityAction) => void;
   onClose: () => void;
+  onQuarantine: () => void;
 }>;
 const messages: Partial<Record<Feedback, string>> = {
   "already-inspected": "Bạn đã đọc nhãn trên thùng giấy này.",
@@ -170,6 +171,7 @@ export function LifeFactoryQualityPanel({
   pending = false,
   onAction,
   onClose,
+  onQuarantine,
 }: LifeFactoryQualityPanelProps) {
   const title = useId();
   const day = factoryQualityDay(context, clock);
@@ -204,6 +206,11 @@ export function LifeFactoryQualityPanel({
       ) : complete ? (
         <>
           <p>Bạn đã hoàn thành báo cáo kiểm tra nhãn của ca này.</p>
+          {supervisor && (
+            <button type="button" onClick={onQuarantine}>
+              Xử lý thùng giấy có nhãn sai
+            </button>
+          )}
           <details>
             <summary>Xem hai cách báo cáo bằng tiếng Trung</summary>
             <FactoryLine line={factoryQualityLanguage.reports.standard} />

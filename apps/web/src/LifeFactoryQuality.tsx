@@ -16,12 +16,14 @@ export function LifeFactoryQuality({
   storage,
   close,
   onProgressChanged,
+  onQuarantine,
 }: {
   at: FactoryQualityAction["at"];
   scope: FactoryScope;
   storage: Pick<Storage, "getItem" | "setItem">;
   close: () => void;
   onProgressChanged: () => void;
+  onQuarantine: () => void;
 }) {
   const [view, setView] = useState(() => readFactoryQuality(scope, storage));
   const [feedback, setFeedback] =
@@ -63,6 +65,7 @@ export function LifeFactoryQuality({
           feedback={feedback}
           onAction={(action) => void act(action)}
           onClose={close}
+          onQuarantine={onQuarantine}
         />
       ) : (
         <section aria-label="Ca kiểm tra nhãn">

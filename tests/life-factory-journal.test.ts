@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFactoryCareerJournal } from "../apps/web/src/life-factory-journal.ts";
+import { factoryQuarantineBox } from "../packages/core/life-factory-quarantine.ts";
+import { factoryQuarantineKey } from "../apps/web/src/life-factory-quarantine-storage.ts";
 import { factoryQualityKey } from "../apps/web/src/life-factory-quality-storage.ts";
 import {
   createLifeClock,
@@ -19,10 +21,16 @@ const attempt = (day: number, inspectedMask: number) => ({
   inspectedMask,
 });
 const completed = (day: number) => ({ version: 1, day, stage: "reported" });
-function read(raw: string | null, day = 1, hour = 8) {
+function read(
+  raw: string | null,
+  day = 1,
+  hour = 8,
+  hold: string | null = null,
+) {
   let reads = 0;
   const storage = {
     getItem(key: string) {
+      if (key === factoryQuarantineKey) return hold;
       assert.equal(key, factoryQualityKey);
       reads++;
       return raw;
@@ -128,4 +136,21 @@ test("future, corrupt, inconsistent and inaccessible snapshots fail closed", () 
     ),
     { state: "unavailable", title },
   );
+});
+
+test("factory journal follows the stored carton, after shift and without modifying H15", () => {
+  const initial = snapshot(null, completed(1));
+  const box = factoryQuarantineBox(1);
+  const save = (stage: string) =>
+    JSON.stringify({ version: 1, day: 1, box, stage });
+  assert.match(
+    JSON.stringify(read(initial, 1, 8, save("carrying"))),
+    /Đặt thùng vào khu vực chờ xử lý/,
+  );
+  assert.match(
+    JSON.stringify(read(initial, 1, 13, save("carrying"))),
+    /ca tiếp theo/,
+  );
+  assert.equal(read(initial, 2, 13, save("reported")).state, "completed");
+  assert.equal(read(initial, 1, 8, save("fake")).state, "unavailable");
 });

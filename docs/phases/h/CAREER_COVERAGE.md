@@ -2,15 +2,15 @@
 
 Mốc đối chiếu: `8a500ad` / PR #316. Cả bảy vai trò Bắc Kinh đã có ít nhất một lượt chơi có đầu và cuối. Bằng chứng đến từ từng batch, không phải lượt nghiệm thu tích hợp. Desktop và 375 px trong các báo cáo là Chromium giả lập, không thay cho thiết bị thật.
 
-| Vai trò   | Luồng đã có                                                                                                   | Còn thiếu                                                                                              |
-| --------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Logistics | [H16](../h16/DISPATCH_DESTINATION.md): kiểm địa chỉ và đưa gói ra xe; test dựng H08 đã xong.                  | Nhật ký chưa hiện bước H16; chưa thử từ ca đầu đến bàn giao.                                           |
-| Khách sạn | [H12](../h12/HOTEL_LATE_CHECKOUT.md): tư vấn trả phòng muộn, không đổi phòng cá nhân; dựng điều kiện G08/H06. | Thử chuỗi mở khóa từ hồ sơ mới.                                                                        |
-| Bán lẻ    | [H11](../h11/RETAIL_SUBSTITUTE.md): kiểm hết sữa, chỉ chuẩn bị nước khi khách đồng ý; dựng H07 đã xong.       | Thêm nhánh khách từ chối và cách xử lý.                                                                |
-| Nhà hàng  | [H10](../h10/RESTAURANT_AMENDMENT.md): ghi, giao và đổi phiếu món, số bát và gia vị; dựng H09.                | Thử liền mạch từ ca đầu sang ca đổi món.                                                               |
-| Sinh viên | [H13](../h13/STUDENT_ORIENTATION.md): gặp chị Lan, đọc bảng, lấy tài liệu và điểm danh.                       | [H18](../h18/STUDENT_CLASSROOM.md) đã có: đổi phòng và báo lại. Còn thử liền mạch hai ca từ hồ sơ mới. |
-| Văn phòng | [H14-B02](../h14/OFFICE_SHIFT.md): nhận việc từ Lý Mai, đối chiếu giờ và phòng, báo kết quả.                  | [H20](../h20/OFFICE_CONFLICT.md) đã có hai phương án. Còn thử liền mạch H14 và H20 trong một lượt.     |
-| Nhà máy   | [H15](../h15/FACTORY_QUALITY.md): đọc bốn nhãn, phát hiện thùng sai và báo quản ca; có cửa hai chiều.         | H19: chọn đúng thùng cần tạm giữ và báo cách xử lý.                                                    |
+| Vai trò   | Luồng đã có                                                                                                   | Còn thiếu                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Logistics | [H16](../h16/DISPATCH_DESTINATION.md): kiểm địa chỉ và đưa gói ra xe; test dựng H08 đã xong.                  | Nhật ký chưa hiện bước H16; chưa thử từ ca đầu đến bàn giao.                                                                     |
+| Khách sạn | [H12](../h12/HOTEL_LATE_CHECKOUT.md): tư vấn trả phòng muộn, không đổi phòng cá nhân; dựng điều kiện G08/H06. | Thử chuỗi mở khóa từ hồ sơ mới.                                                                                                  |
+| Bán lẻ    | [H11](../h11/RETAIL_SUBSTITUTE.md): kiểm hết sữa, chỉ chuẩn bị nước khi khách đồng ý; dựng H07 đã xong.       | Thêm nhánh khách từ chối và cách xử lý.                                                                                          |
+| Nhà hàng  | [H10](../h10/RESTAURANT_AMENDMENT.md): ghi, giao và đổi phiếu món, số bát và gia vị; dựng H09.                | Thử liền mạch từ ca đầu sang ca đổi món.                                                                                         |
+| Sinh viên | [H13](../h13/STUDENT_ORIENTATION.md): gặp chị Lan, đọc bảng, lấy tài liệu và điểm danh.                       | [H18](../h18/STUDENT_CLASSROOM.md) đã có: đổi phòng và báo lại. Còn thử liền mạch hai ca từ hồ sơ mới.                           |
+| Văn phòng | [H14-B02](../h14/OFFICE_SHIFT.md): nhận việc từ Lý Mai, đối chiếu giờ và phòng, báo kết quả.                  | [H20](../h20/OFFICE_CONFLICT.md) đã có hai phương án. Còn thử liền mạch H14 và H20 trong một lượt.                               |
+| Nhà máy   | [H15](../h15/FACTORY_QUALITY.md): đọc bốn nhãn, phát hiện thùng sai và báo quản ca; có cửa hai chiều.         | [H19](../h19/FACTORY_QUARANTINE.md) đã có: mang đúng thùng đến pallet và báo quản ca. Còn thử liền mạch H15 và H19 từ hồ sơ mới. |
 
 London có lựa chọn hồ sơ riêng; không có bằng chứng tương đương bảy tuyến nghề Bắc Kinh.
 

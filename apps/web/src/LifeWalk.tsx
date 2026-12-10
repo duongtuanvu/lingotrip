@@ -101,6 +101,16 @@ import { LifeCareerJournal } from "./LifeCareerJournal.tsx";
 import { LifeOfficeConflictPanel } from "./LifeOfficeConflictPanel.tsx";
 import { readOfficeConflict } from "./life-office-conflict-storage.ts";
 import { LifeOfficeShift } from "./LifeOfficeShift.tsx";
+import { LifeFactoryQuarantine } from "./LifeFactoryQuarantine.tsx";
+import {
+  factoryQuarantineKey,
+  readFactoryQuarantine,
+} from "./life-factory-quarantine-storage.ts";
+import {
+  factoryQuarantineTargets,
+  type FactoryQuarantineAction,
+  type FactoryQuarantineRecord,
+} from "../../../packages/core/life-factory-quarantine.ts";
 import { LifeFactoryQuality } from "./LifeFactoryQuality.tsx";
 import {
   factoryQualityTargets,
@@ -272,10 +282,13 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     at: RetailSpot;
     revision: number;
   }>();
-  const [factoryPanel, setFactoryPanel] = useState<{
-    at: FactoryQualityAction["at"];
-    revision: number;
-  }>();
+  const heldCarton = useRef<FactoryQuarantineRecord | undefined>(undefined);
+  const [factoryPanel, setFactoryPanel] = useState<
+    (
+      | { kind: "quality"; at: FactoryQualityAction["at"] }
+      | { kind: "hold"; at: FactoryQuarantineAction["at"] }
+    ) & { revision: number }
+  >();
   const [officePanel, setOfficePanel] = useState<{
     kind: "shift" | "conflict";
     at: OfficeShiftAction["at"];
@@ -475,6 +488,30 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     [character, destination],
   );
 
+  const syncQuarantine = useCallback(
+    (world: string) => {
+      if (
+        character.state !== "saved" ||
+        world !== factoryQuarantineTargets.world
+      ) {
+        heldCarton.current = undefined;
+        return;
+      }
+      const view = readFactoryQuarantine(
+        {
+          mode: "life",
+          destination,
+          world,
+          role: character.value.character.role,
+        },
+        storage,
+      );
+      heldCarton.current =
+        view.state === "ready" ? (view.record ?? undefined) : undefined;
+    },
+    [character, destination],
+  );
+
   const studentOrientation =
     destination === "china" &&
     character.state === "saved" &&
@@ -540,6 +577,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     }
     showPosition();
     syncParcel(current.world);
+    syncQuarantine(current.world);
     function syncFromTab(event: StorageEvent) {
       if (
         event.key === null ||
@@ -548,6 +586,12 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         event.key === `lingotrip:life:clock:v1:${destination}`
       )
         syncParcel(current.world);
+      if (
+        event.key === null ||
+        event.key === factoryQuarantineKey ||
+        event.key === `lingotrip:life:clock:v1:${destination}`
+      )
+        syncQuarantine(current.world);
     }
     window.addEventListener("storage", syncFromTab);
     void import("./scene.ts")
@@ -557,6 +601,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           experience,
           isolatedWalk: true,
           lifeLogisticsParcel: () => parcel.current,
+          lifeFactoryQuarantine: () => heldCarton.current,
           lifeAppearance: resolveLifeWalkArt(c.look, c.hair, c.outfit),
           get: () => current,
           move: (p, persist = true) => {
@@ -569,6 +614,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             waterDraft.current = undefined;
             current.world = world;
             syncParcel(world);
+            syncQuarantine(world);
             current.position = p;
             if (active) {
               setReady(false);
@@ -601,11 +647,17 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               c.role === "factory" &&
               current.world === factoryQualityTargets.world &&
               (entity.id === factoryQualityTargets.supervisor ||
-                entity.id === factoryQualityTargets.bench)
+                entity.id === factoryQualityTargets.bench ||
+                entity.id === factoryQuarantineTargets.zone)
             ) {
               const at = entity.id;
+              syncQuarantine(current.world);
+              const panel =
+                at === factoryQuarantineTargets.zone || heldCarton.current
+                  ? ({ kind: "hold", at } as const)
+                  : ({ kind: "quality", at } as const);
               setFactoryPanel((previous) => ({
-                at,
+                ...panel,
                 revision: (previous?.revision ?? 0) + 1,
               }));
               return;
@@ -856,7 +908,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       window.removeEventListener("storage", syncFromTab);
       currentGame?.destroy();
     };
-  }, [character, destination, studentOrientation, syncParcel]);
+  }, [character, destination, studentOrientation, syncParcel, syncQuarantine]);
 
   if (character.state !== "saved")
     return (
@@ -918,7 +970,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         ready={ready}
         role={c.role}
         refreshToken={clockRevision}
-        onClockChanged={() => syncParcel(zone)}
+        onClockChanged={() => {
+          syncParcel(zone);
+          syncQuarantine(zone);
+        }}
       />
       <section
         className="stage life-walk-stage"
@@ -939,13 +994,33 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           Lan trong giờ học.
         </p>
       )}
-      {factoryPanel && (
+      {factoryPanel?.kind === "hold" && (
+        <LifeFactoryQuarantine
+          key={factoryPanel.revision}
+          at={factoryPanel.at}
+          scope={{ mode: "life", destination, world: zone, role: c.role }}
+          storage={storage}
+          onProgressChanged={(record) => {
+            heldCarton.current = record;
+            refreshCareer();
+          }}
+          close={() => setFactoryPanel(undefined)}
+        />
+      )}
+      {factoryPanel?.kind === "quality" && (
         <LifeFactoryQuality
           key={factoryPanel.revision}
           at={factoryPanel.at}
           scope={{ mode: "life", destination, world: zone, role: c.role }}
           storage={storage}
           onProgressChanged={refreshCareer}
+          onQuarantine={() =>
+            setFactoryPanel({
+              ...factoryPanel,
+              kind: "hold",
+              revision: factoryPanel.revision + 1,
+            })
+          }
           close={() => setFactoryPanel(undefined)}
         />
       )}

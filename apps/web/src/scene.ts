@@ -314,9 +314,12 @@ import {
 import { applyClay, loadDioramaSprites, sceneFrames } from "./scene-sprites.ts";
 import { worldById } from "../../../packages/core/content.ts";
 import { lifeFactory } from "../../../packages/core/life-factory-world.ts";
+import type { FactoryQuarantineRecord } from "../../../packages/core/life-factory-quarantine.ts";
 import {
   factoryFurniture,
   factoryLayout,
+  factoryCartonImage,
+  factoryCartonPlacements,
   hitsLifeFactoryDoor,
   paintLifeFactory,
 } from "./life-factory-layout.ts";
@@ -353,6 +356,7 @@ type Hooks = {
   experience: ExperienceId;
   isolatedWalk?: boolean;
   lifeLogisticsParcel?: () => "salt" | "sugar" | undefined;
+  lifeFactoryQuarantine?: () => FactoryQuarantineRecord | undefined;
   lifeAppearance?: LifeWalkArt;
   stationTicket?: (state: StationTicketState) => void;
   stationTicketBlocked?: (notice: string) => void;
@@ -485,6 +489,56 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
   class Trip extends Phaser.Scene {
     private world!: World;
     private player!: Phaser.GameObjects.Image;
+    private factoryCartons: Phaser.GameObjects.Image[] = [];
+    private carriedCarton?: Phaser.GameObjects.Image;
+    private factoryCartonState?: string;
+
+    private syncFactoryCartons() {
+      if (this.world.id !== lifeFactory.world) return;
+      const record = hooks.lifeFactoryQuarantine?.();
+      const state = record
+        ? `${record.day}:${record.box}:${record.stage}`
+        : "initial";
+      const data = this.game.canvas.dataset;
+      if (state !== this.factoryCartonState) {
+        this.factoryCartonState = state;
+        for (const sprite of this.factoryCartons) sprite.destroy();
+        this.factoryCartons = [];
+        this.carriedCarton = undefined;
+        const placements = factoryCartonPlacements(this.world, record);
+        const bench = this.world.entities.find(
+          (e) => e.id === lifeFactory.bench,
+        );
+        for (const placement of placements) {
+          const sprite =
+            placement.location === "carry"
+              ? factoryCartonImage(this, this.point, 0)
+              : factoryCartonImage(this, placement.foot, placement.lift);
+          if (!sprite) continue;
+          this.factoryCartons.push(sprite);
+          if (placement.location === "carry") this.carriedCarton = sprite;
+          else if (placement.location === "bench" && bench)
+            sprite.setDepth(
+              Math.max(sprite.depth, layerProject(bench).y + 0.03),
+            );
+          else sprite.setDepth(sprite.depth + 0.03);
+        }
+        data.lifeFactoryCartons = placements
+          .map((item) => `${item.box}:${item.location}`)
+          .join(",");
+      }
+      if (this.carriedCarton) {
+        const side = data.facing === "side-left" ? -1 : 1;
+        this.carriedCarton
+          .setPosition(
+            this.player.x + side * this.player.displayHeight * 0.14,
+            this.player.y - this.player.displayHeight * 0.35,
+          )
+          .setDepth(
+            this.player.depth + (data.facing === "back" ? -0.08 : 0.09),
+          );
+      }
+    }
     private frameSet!: ReturnType<typeof sceneFrames>;
     private playerKey: Profile["avatar"] = "player";
     private playerBack = false;
@@ -1597,6 +1651,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.game.canvas.dataset.facing = this.playerBack ? "back" : "front";
     }
     create() {
+      this.factoryCartons = [];
+      this.carriedCarton = undefined;
+      this.factoryCartonState = undefined;
+      delete this.game.canvas.dataset.lifeFactoryCartons;
       this.worldText.clear();
       this.events.on(
         Phaser.Scenes.Events.ADDED_TO_SCENE,
@@ -2600,6 +2658,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         .image(p.x, p.y, hooks.get().avatar)
         .setOrigin(0.5, 0.91)
         .setDepth(p.y);
+      this.syncFactoryCartons();
       delete this.game.canvas.dataset.lifeLogisticsParcel;
       this.logisticsParcel =
         map.id === "market" && hooks.lifeLogisticsParcel
@@ -3615,6 +3674,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         } else if (data.sideFootTrace !== undefined) delete data.sideFootTrace;
       }
       this.playerHeight();
+      this.syncFactoryCartons();
       if (this.logisticsParcel) {
         const show = hooks.lifeLogisticsParcel?.();
         this.logisticsParcel.container.setVisible(!!show);

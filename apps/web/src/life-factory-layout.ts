@@ -20,6 +20,11 @@ const boxCenters = [0.39, 1.09, 1.79, 2.49] as const;
 const boxDepth = 0.51;
 const boxBase = 26;
 const boxHeight = 8;
+const yellow = ["#f8d374", "#ca9e34", "#a17b27"] as const;
+const pallet = ["#637480", "#4d606b", "#394852"] as const;
+const zoneWidth = lifeFactory.pallet.width;
+const zoneDepth = lifeFactory.pallet.depth;
+const cartonAsset = "factory-quarantine-carton";
 const benchWidth = 2.88;
 const benchDepth = 0.96;
 const assets: Record<string, FurnitureAsset> = {
@@ -61,19 +66,29 @@ const assets: Record<string, FurnitureAsset> = {
       slab(2.65, 0.08, 0.15, 0.8, 3, 20, steel),
       slab(0.11, 0.2, 2.66, 0.53, 8, 2, steel),
       slab(0, 0, benchWidth, benchDepth, 23, 3, enamel),
-      ...boxCenters.flatMap((x) => [
-        slab(x - 0.24, 0.19, 0.48, boxDepth, boxBase, boxHeight, card),
-        slab(
-          x - 0.055,
-          0.2,
-          0.11,
-          boxDepth - 0.02,
-          boxBase + boxHeight,
-          0.5,
-          tape,
-        ),
-        slab(x - 0.19, 0.697, 0.38, 0.017, boxBase + 2, 4, enamel),
-      ]),
+    ],
+  },
+  [lifeFactory.quarantine]: {
+    w: zoneWidth,
+    d: zoneDepth,
+    parts: [
+      slab(0, 0, zoneWidth, 0.045, 0, 0.25, yellow),
+      slab(0, zoneDepth - 0.045, zoneWidth, 0.045, 0, 0.25, yellow),
+      slab(0, 0.045, 0.045, zoneDepth - 0.09, 0, 0.25, yellow),
+      slab(zoneWidth - 0.045, 0.045, 0.045, zoneDepth - 0.09, 0, 0.25, yellow),
+      slab(0.14, 0.14, 0.76, 0.5, 0, 4, pallet),
+      ...[0.17, 0.29, 0.41, 0.53].map((y) =>
+        slab(0.12, y, 0.8, 0.09, 4, 1.2, steel),
+      ),
+    ],
+  },
+  [cartonAsset]: {
+    w: 0.48,
+    d: boxDepth,
+    parts: [
+      slab(0, 0, 0.48, boxDepth, 0, boxHeight, card),
+      slab(0.185, 0.01, 0.11, boxDepth - 0.02, boxHeight, 0.5, tape),
+      slab(0.05, 0.507, 0.38, 0.017, 2, 4, enamel),
     ],
   },
   [lifeFactory.storage]: {
@@ -93,7 +108,7 @@ const assets: Record<string, FurnitureAsset> = {
 };
 
 export const factoryFurniture = createFurnitureRenderer(
-  "life-factory-v1-",
+  "life-factory-v2-",
   assets,
   0x324a50,
 );
@@ -129,21 +144,67 @@ export function factoryLayout(world: World): World {
         [lifeFactory.supervisor]: { ...lifeFactory.approaches.supervisor },
         [lifeFactory.bench]: { ...lifeFactory.approaches.bench },
         [lifeFactory.exit]: { ...lifeFactory.approaches.exit },
+        [lifeFactory.quarantine]: { ...lifeFactory.approaches.quarantine },
       },
     },
   };
 }
-/** Coordinates are in world projection; choose readable labels when wiring scene. */
-export function factoryCartonLabels(world: World, day: number) {
+/** Use a current-day, validated H19 record only. Scene owns sprite lifecycle. */
+export function factoryCartonPlacements(
+  world: World,
+  moved?: {
+    box: 1 | 2 | 3 | 4;
+    stage: "received" | "carrying" | "parked" | "reported";
+  },
+) {
   if (world.id !== lifeFactory.world) return [];
   const bench = world.entities.find(({ id }) => id === lifeFactory.bench);
   if (!bench) return [];
-  return (factoryQualitySample(day) ?? []).map((sample, index) => {
-    const p = layerProject({
-      x: bench.x - benchWidth / 2 + boxCenters[index],
-      y: bench.y - benchDepth / 2 + 0.429,
-    });
-    return { ...sample, x: p.x, y: p.y - boxBase - boxHeight - 6 };
+  return boxCenters.map((offset, index) => {
+    const box = ([1, 2, 3, 4] as const)[index];
+    if (moved?.box === box && moved.stage === "carrying")
+      return { box, location: "carry" } as const;
+    if (
+      moved?.box === box &&
+      (moved.stage === "parked" || moved.stage === "reported")
+    )
+      return {
+        box,
+        location: "pallet",
+        foot: lifeFactory.pallet,
+        lift: 5.2,
+      } as const;
+    return {
+      box,
+      location: "bench",
+      foot: {
+        x: bench.x - benchWidth / 2 + offset,
+        y: bench.y - benchDepth / 2 + 0.445,
+      },
+      lift: boxBase,
+    } as const;
+  });
+}
+
+export function factoryCartonImage(
+  scene: Phaser.Scene,
+  foot: Point,
+  lift: number,
+) {
+  return factoryFurniture.image(scene, cartonAsset, layerProject(foot), lift);
+}
+
+export function factoryCartonLabels(
+  world: World,
+  day: number,
+  moved?: Parameters<typeof factoryCartonPlacements>[1],
+) {
+  const sample = factoryQualitySample(day);
+  return factoryCartonPlacements(world, moved).flatMap((placement) => {
+    const label = sample?.[placement.box - 1];
+    if (!label || placement.location === "carry") return [];
+    const p = layerProject(placement.foot);
+    return [{ ...label, x: p.x, y: p.y - placement.lift - boxHeight - 6 }];
   });
 }
 export function paintLifeFactory(scene: Phaser.Scene, world: World) {
