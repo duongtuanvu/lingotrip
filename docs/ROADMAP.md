@@ -51,5 +51,5 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 ### Phase G: checklist batch
 
 - [x] G01: đồng hồ ngày/tuần theo phút trong game, không tự tăng khi người chơi vắng. [Chi tiết](phases/g01/LIFE_CLOCK.md).
-- [ ] G02: lưu đồng hồ Life theo điểm đến, bảo vệ bản ghi và đồng bộ giữa tab.
+- [x] G02: lưu đồng hồ Life theo điểm đến, bảo vệ bản ghi và chống hai tab ghi đè. [Chi tiết](phases/g02/LIFE_CLOCK_STORAGE.md).
 - [ ] G03: hiển thị thời gian và thử thao tác chờ trong Đi thử Life.
