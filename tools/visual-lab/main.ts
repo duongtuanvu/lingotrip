@@ -74,6 +74,7 @@ import {
   parcelStudyCollision,
   parcelStudyOrigin,
 } from "./parcel-study.ts";
+import { mountPhonePreview } from "./phone-preview.ts";
 import { deskActionLength, deskComposition, deskPose } from "./desk-action.ts";
 import "./style.css";
 import { mountInteractionDock } from "./interaction-dock.ts";
@@ -106,6 +107,8 @@ const dialoguePortrait = matchMedia(
   "(max-width: 38rem) and (orientation: portrait)",
 );
 let dialogueTop: number | undefined;
+const phoneExperiment =
+  new URLSearchParams(location.search).get("phone-study") === "1";
 const parcelExperiment =
   new URLSearchParams(location.search).get("parcel-study") === "1";
 type ParcelPhase =
@@ -249,6 +252,7 @@ class LabScene extends Phaser.Scene {
   private sofaElapsed = 0;
   private sofaRestPose = false;
   private sofaButton?: HTMLButtonElement;
+  private phonePreview?: ReturnType<typeof mountPhonePreview>;
   private parcelActor?: ReturnType<typeof createPreviewSprite>;
   private parcelBox?: ReturnType<typeof createPreviewSprite>;
   private parcelGrip?: ReturnType<typeof createPreviewSprite>;
@@ -313,6 +317,10 @@ class LabScene extends Phaser.Scene {
     if (styleId === "premium" && roomId === "apartment")
       required.add("lab-door-open-wood");
     this.textureAssets = queuePreviewPack(this, styleId, required);
+    if (phoneExperiment && roomId === "workplace" && styleId === "premium") {
+      for (const [id, asset] of queuePreviewPack(this, "phone-study"))
+        this.textureAssets.set(id, asset);
+    }
     if (parcelExperiment && roomId === "workplace" && styleId === "premium") {
       for (const [id, asset] of queuePreviewPack(this, "parcel-study"))
         this.textureAssets.set(id, asset);
@@ -605,6 +613,44 @@ class LabScene extends Phaser.Scene {
     if (this.textureAssets.has("study-small-kraft-parcel"))
       this.prepareParcel();
     this.placeActor();
+    this.phonePreview = mountPhonePreview(this, this.textureAssets, worldHost, {
+      allowed: () =>
+        !this.parcelPhase &&
+        !this.sofaActive &&
+        !this.doorOpening &&
+        !this.deskPending &&
+        this.deskTime === undefined &&
+        !this.targetProp &&
+        !this.waypoints.length &&
+        !heldKeys.size &&
+        canStand(this.world, position),
+      reduced: () => reduceCamera.matches,
+      position: () => position,
+      enter: () => {
+        interactionDock.close();
+        heldKeys.clear();
+        this.actorSprite?.sprite.setVisible(false);
+        this.walkingSprite?.sprite.setVisible(false);
+        this.parcelActor?.sprite.setVisible(false);
+        this.parcelGrip?.sprite.setVisible(false);
+        this.parcelIdle = false;
+        delete worldHost.dataset.parcelFrame;
+        for (const item of this.directedWalk.values())
+          item.sprite.setVisible(false);
+        const feet = project({ x: position.x, y: position.y + 0.154 });
+        this.shadow.setPosition(feet.x, feet.y);
+        delete worldHost.dataset.movementArt;
+        delete worldHost.dataset.movementFrame;
+        message.textContent =
+          "Bạn đang xem điện thoại mẫu. Không có thông tin cá nhân trên màn hình.";
+      },
+      exit: () => {
+        heldKeys.clear();
+        this.actorSprite?.sprite.setVisible(true);
+        this.placeActor();
+        message.textContent = "Bạn đã hạ điện thoại mẫu và có thể đi tiếp.";
+      },
+    });
     this.streetStroller =
       roomId === "street"
         ? mountStreetStroller(this, this.world, this.textureAssets, worldHost)
@@ -616,6 +662,8 @@ class LabScene extends Phaser.Scene {
     this.input.on("pointerdown", this.onFloorPointer, this);
     this.scale.on("resize", this.configureCamera, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.phonePreview?.dispose();
+      this.phonePreview = undefined;
       this.streetStroller?.dispose();
       this.streetStroller = undefined;
       streetMotionControl.hidden = true;
@@ -882,6 +930,7 @@ class LabScene extends Phaser.Scene {
       this.parcelButton.addEventListener("click", () => this.toggleParcel());
       actions.append(this.parcelButton);
     }
+    if (this.phonePreview) actions.append(this.phonePreview.button);
     for (const prop of this.props) {
       const button = document.createElement("button");
       button.type = "button";
@@ -943,6 +992,7 @@ class LabScene extends Phaser.Scene {
   }
 
   private toggleParcel() {
+    if (this.phonePreview?.active()) return;
     if (
       !this.parcelButton ||
       !this.parcelActor ||
@@ -1139,6 +1189,7 @@ class LabScene extends Phaser.Scene {
   }
 
   private requestDeskAction() {
+    if (this.phonePreview?.active()) return;
     if (this.parcelPhase) return;
     interactionDock.close();
     if (!this.deskFeet) return;
@@ -1206,6 +1257,7 @@ class LabScene extends Phaser.Scene {
   }
 
   private routeToProp(prop: Prop) {
+    if (this.phonePreview?.active()) return;
     if (this.doorOpening || this.sofaActive || this.parcelPhase) return;
     interactionDock.close();
     this.stopDeskAction();
@@ -1219,6 +1271,7 @@ class LabScene extends Phaser.Scene {
   }
 
   private onFloorPointer(pointer: Phaser.Input.Pointer) {
+    if (this.phonePreview?.active()) return;
     if (this.doorOpening || this.sofaActive || this.parcelPhase) return;
     const target = unproject(
       pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2,
@@ -1291,6 +1344,11 @@ class LabScene extends Phaser.Scene {
       !reduceCamera.matches && streetMotion.value === "on" && !document.hidden,
     );
     if (followControl.value === "on") this.updateCamera(delta);
+    if (this.phonePreview?.active()) {
+      heldKeys.clear();
+      this.phonePreview.update(delta);
+      return;
+    }
     if (
       this.doorOpening ||
       this.advanceSofa(delta) ||

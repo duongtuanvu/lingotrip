@@ -1,0 +1,377 @@
+{
+  "claim": "Original authored art study only; not integrated or available in gameplay",
+  "projection": {
+    "azimuth": 45,
+    "elevation": 30,
+    "orthoScaleM": 2.71
+  },
+  "cellPx": [
+    272,
+    304
+  ],
+  "actorGroundPx": [
+    136,
+    247.2053
+  ],
+  "phoneSizeM": [
+    0.145,
+    0.034,
+    0.248
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "stage": "low-grip",
+      "durationMs": 180,
+      "phoneCentreM": [
+        0.308,
+        -0.068,
+        0.815
+      ],
+      "phoneCentrePx": [
+        155.0371,
+        182.9419
+      ],
+      "screenNormalM": [
+        -0.18994,
+        0.89358,
+        -0.40674
+      ],
+      "contacts": [
+        {
+          "footM": [
+            -0.116,
+            -0.154,
+            0.047
+          ],
+          "palmM": [
+            -0.325,
+            -0.049,
+            0.826
+          ],
+          "thumbM": [
+            -0.29,
+            -0.083,
+            0.829
+          ],
+          "upperLengthM": 0.2483,
+          "forearmLengthM": 0.177
+        },
+        {
+          "footM": [
+            0.116,
+            -0.154,
+            0.047
+          ],
+          "palmM": [
+            0.374,
+            -0.0946,
+            0.7725
+          ],
+          "thumbM": [
+            0.3578,
+            -0.0571,
+            0.7689
+          ],
+          "upperLengthM": 0.3828,
+          "forearmLengthM": 0.1447
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "stage": "raise",
+      "durationMs": 180,
+      "phoneCentreM": [
+        0.279,
+        -0.352,
+        1.093
+      ],
+      "phoneCentrePx": [
+        130.2095,
+        166.0481
+      ],
+      "screenNormalM": [
+        -0.23572,
+        0.94543,
+        -0.22495
+      ],
+      "contacts": [
+        {
+          "footM": [
+            -0.116,
+            -0.154,
+            0.047
+          ],
+          "palmM": [
+            -0.325,
+            -0.049,
+            0.826
+          ],
+          "thumbM": [
+            -0.29,
+            -0.083,
+            0.829
+          ],
+          "upperLengthM": 0.2483,
+          "forearmLengthM": 0.177
+        },
+        {
+          "footM": [
+            0.116,
+            -0.154,
+            0.047
+          ],
+          "palmM": [
+            0.3437,
+            -0.3677,
+            1.0437
+          ],
+          "thumbM": [
+            0.3263,
+            -0.3309,
+            1.0478
+          ],
+          "upperLengthM": 0.3005,
+          "forearmLengthM": 0.1808
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "stage": "read",
+      "durationMs": 450,
+      "phoneCentreM": [
+        0.215,
+        -0.54,
+        1.384
+      ],
+      "phoneCentrePx": [
+        110.2206,
+        142.6959
+      ],
+      "screenNormalM": [
+        -0.32479,
+        0.84611,
+        -0.42262
+      ],
+      "contacts": [
+        {
+          "footM": [
+            -0.116,
+            -0.154,
+            0.047
+          ],
+          "palmM": [
+            -0.325,
+            -0.049,
+            0.826
+          ],
+          "thumbM": [
+            -0.29,
+            -0.083,
+            0.829
+          ],
+          "upperLengthM": 0.2483,
+          "forearmLengthM": 0.177
+        },
+        {
+          "footM": [
+            0.116,
+            -0.154,
+            0.047
+          ],
+          "palmM": [
+            0.2846,
+            -0.5566,
+            1.3422
+          ],
+          "thumbM": [
+            0.2628,
+            -0.5222,
+            1.3379
+          ],
+          "upperLengthM": 0.2949,
+          "forearmLengthM": 0.2838
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "stage": "thumb-check",
+      "durationMs": 210,
+      "phoneCentreM": [
+        0.215,
+        -0.54,
+        1.384
+      ],
+      "phoneCentrePx": [
+        110.2206,
+        142.6959
+      ],
+      "screenNormalM": [
+        -0.32479,
+        0.84611,
+        -0.42262
+      ],
+      "contacts": [
+        {
+          "footM": [
+            -0.116,
+            -0.154,
+            0.047
+          ],
+          "palmM": [
+            -0.325,
+            -0.049,
+            0.826
+          ],
+          "thumbM": [
+            -0.29,
+            -0.083,
+            0.829
+          ],
+          "upperLengthM": 0.2483,
+          "forearmLengthM": 0.177
+        },
+        {
+          "footM": [
+            0.116,
+            -0.154,
+            0.047
+          ],
+          "palmM": [
+            0.2846,
+            -0.5566,
+            1.3422
+          ],
+          "thumbM": [
+            0.2335,
+            -0.5185,
+            1.3678
+          ],
+          "upperLengthM": 0.2949,
+          "forearmLengthM": 0.2838
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "stage": "withdraw",
+      "durationMs": 180,
+      "phoneCentreM": [
+        0.267,
+        -0.289,
+        1.105
+      ],
+      "phoneCentrePx": [
+        134.2549,
+        161.9078
+      ],
+      "screenNormalM": [
+        -0.23572,
+        0.94543,
+        -0.22495
+      ],
+      "contacts": [
+        {
+          "footM": [
+            -0.116,
+            -0.154,
+            0.047
+          ],
+          "palmM": [
+            -0.325,
+            -0.049,
+            0.826
+          ],
+          "thumbM": [
+            -0.29,
+            -0.083,
+            0.829
+          ],
+          "upperLengthM": 0.2483,
+          "forearmLengthM": 0.177
+        },
+        {
+          "footM": [
+            0.116,
+            -0.154,
+            0.047
+          ],
+          "palmM": [
+            0.3317,
+            -0.3047,
+            1.0557
+          ],
+          "thumbM": [
+            0.3143,
+            -0.2679,
+            1.0598
+          ],
+          "upperLengthM": 0.2761,
+          "forearmLengthM": 0.1527
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "stage": "lower",
+      "durationMs": 180,
+      "phoneCentreM": [
+        0.308,
+        -0.068,
+        0.815
+      ],
+      "phoneCentrePx": [
+        155.0371,
+        182.9419
+      ],
+      "screenNormalM": [
+        -0.18994,
+        0.89358,
+        -0.40674
+      ],
+      "contacts": [
+        {
+          "footM": [
+            -0.116,
+            -0.154,
+            0.047
+          ],
+          "palmM": [
+            -0.325,
+            -0.049,
+            0.826
+          ],
+          "thumbM": [
+            -0.29,
+            -0.083,
+            0.829
+          ],
+          "upperLengthM": 0.2483,
+          "forearmLengthM": 0.177
+        },
+        {
+          "footM": [
+            0.116,
+            -0.154,
+            0.047
+          ],
+          "palmM": [
+            0.374,
+            -0.0946,
+            0.7725
+          ],
+          "thumbM": [
+            0.3578,
+            -0.0571,
+            0.7689
+          ],
+          "upperLengthM": 0.3828,
+          "forearmLengthM": 0.1447
+        }
+      ]
+    }
+  ]
+}
