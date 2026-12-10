@@ -138,3 +138,4 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 ### Phase G
 
 - G01: bộ tính phút, giờ, thứ, ngày và tuần có kiểm tra tràn số và phiên bản lưu. Chưa có thay đổi giao diện hay dữ liệu người dùng.
+- G02: lưu đồng hồ theo điểm đến, khóa khi ghi và từ chối bản cũ, lỗi hoặc bị tab khác thay đổi. Giao diện chưa gọi bộ lưu ở batch này.
