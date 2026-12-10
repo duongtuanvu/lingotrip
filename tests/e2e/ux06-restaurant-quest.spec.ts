@@ -20,7 +20,9 @@ async function boot(page: Page, pilot: boolean) {
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value));
   }, profile);
-  await page.goto(pilot ? "/?visual-pilot=restaurant-b" : "/");
+  await page.goto(
+    pilot ? "/?visual-pilot=restaurant-b" : "/?visual-style=classic",
+  );
   await expect(stage(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
     "layered",

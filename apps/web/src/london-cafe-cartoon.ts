@@ -1,3 +1,4 @@
+import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
 import type { Point } from "../../../packages/core/world.ts";
 import { londonCafeCartoonAtlas } from "./london-cafe-cartoon-atlas.ts";
@@ -7,7 +8,7 @@ export function usesLondonCafeCartoon(world: string, search: string) {
   return (
     world === "london-cafe" &&
     q.get("londonCafe") !== "legacy" &&
-    q.get("visual-style") === "cartoon"
+    useCartoonArt(q)
   );
 }
 

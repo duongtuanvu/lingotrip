@@ -1,3 +1,4 @@
+import { useMapActions } from "./visual-defaults.ts";
 import { usesStationCartoon } from "./station-platform.ts";
 
 export const stationTicketMachine = "ticket-machine";
@@ -11,12 +12,7 @@ export type StationTicketAction =
   | "board";
 
 export function stationTicketPreview(world: string, search: string) {
-  const params = new URLSearchParams(search);
-  return (
-    params.get("map-actions") === "preview" &&
-    params.get("visual-style") === "cartoon" &&
-    usesStationCartoon(world, search)
-  );
+  return useMapActions(search) && usesStationCartoon(world, search);
 }
 
 export function nextStationTicket(

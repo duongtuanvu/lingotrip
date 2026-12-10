@@ -14,10 +14,14 @@ import {
   usesRestaurantPremiumPilot,
 } from "../apps/web/src/restaurant-interior.ts";
 
-test("Style B is opt-in and only available on the layered Beijing restaurant", () => {
+test("Style B is on by default and only available on the layered Beijing restaurant", () => {
   const flag = "?visual-pilot=restaurant-b";
   assert.equal(usesRestaurantPremiumPilot("restaurant", flag), true);
-  assert.equal(usesRestaurantPremiumPilot("restaurant", ""), false);
+  assert.equal(usesRestaurantPremiumPilot("restaurant", ""), true);
+  assert.equal(
+    usesRestaurantPremiumPilot("restaurant", "?visual-style=classic"),
+    false,
+  );
   assert.equal(
     usesRestaurantPremiumPilot("restaurant", "?visual-pilot=restaurant"),
     false,
@@ -29,7 +33,7 @@ test("Style B is opt-in and only available on the layered Beijing restaurant", (
   );
 });
 
-test("Cartoon tour only opts in this restaurant and respects both fallbacks", () => {
+test("Cartoon only affects this restaurant and respects both fallbacks", () => {
   const cartoon = "?visual-style=cartoon";
   assert.equal(usesRestaurantPremiumPilot("restaurant", cartoon), true);
   assert.equal(usesRestaurantPremiumPilot("hotel", cartoon), false);

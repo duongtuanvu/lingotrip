@@ -5,10 +5,10 @@ import {
   hotelCheckInPreview,
 } from "../apps/web/src/hotel-check-in-preview.ts";
 
-test("hotel check-in is limited to the opted-in current map renderer", () => {
-  assert.equal(hotelCheckInPreview(""), false);
-  assert.equal(hotelCheckInPreview("?visual-style=cartoon"), false);
-  assert.equal(hotelCheckInPreview("?map-actions=preview"), false);
+test("hotel check-in is on by default for the current renderer", () => {
+  assert.equal(hotelCheckInPreview(""), true);
+  assert.equal(hotelCheckInPreview("?visual-style=classic"), false);
+  assert.equal(hotelCheckInPreview("?map-actions=off"), false);
   assert.equal(
     hotelCheckInPreview(
       "?visual-style=cartoon&map-actions=preview&hotel=legacy",

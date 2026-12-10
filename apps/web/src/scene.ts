@@ -1,3 +1,4 @@
+import { useMapActions } from "./visual-defaults.ts";
 import {
   canPlayMarketOrder,
   isAppleQuantity,
@@ -543,12 +544,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
 
     private drawMarketScale(quantity?: number) {
-      const query = new URLSearchParams(location.search);
       if (
         this.world?.id !== "market" ||
         !this.marketLayout ||
-        query.get("map-actions") !== "preview" ||
-        query.get("visual-style") !== "cartoon"
+        !useMapActions(location.search)
       )
         return;
       this.scalePractice?.destroy();

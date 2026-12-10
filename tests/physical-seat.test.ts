@@ -32,14 +32,14 @@ const seats = [
   ["station", "station-seating-a", tutorialStation],
 ] as const;
 
-test("physical seating is limited to explicit Cartoon action preview and actual seated art", () => {
-  assert.equal(physicalSeatTarget("beihai", "leisure-bench", ""), undefined);
+test("physical seating is on by default with Cartoon art and real seating", () => {
+  assert.ok(physicalSeatTarget("beihai", "leisure-bench", ""));
   assert.equal(
-    physicalSeatTarget("beihai", "leisure-bench", "?visual-style=cartoon"),
+    physicalSeatTarget("beihai", "leisure-bench", "?visual-style=classic"),
     undefined,
   );
   assert.equal(
-    physicalSeatTarget("beihai", "leisure-bench", "?map-actions=preview"),
+    physicalSeatTarget("beihai", "leisure-bench", "?map-actions=off"),
     undefined,
   );
   assert.equal(physicalSeatTarget("beihai", "nonexistent", preview), undefined);

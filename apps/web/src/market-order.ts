@@ -1,16 +1,13 @@
+import { useMapActions } from "./visual-defaults.ts";
 import type { InventoryState } from "../../../packages/core/inventory.ts";
+import { usesMarketFloor } from "./market-floor-plan.ts";
 import { marketAppleOffer } from "./market-shop.ts";
 
 export const marketOrderScale = "market-scale";
 export const marketOrderPacking = "packing-station";
 
 export function canPlayMarketOrder(world: string, search: string) {
-  const qs = new URLSearchParams(search);
-  return (
-    world === "market" &&
-    qs.get("visual-style") === "cartoon" &&
-    qs.get("map-actions") === "preview"
-  );
+  return usesMarketFloor(world, search) && useMapActions(search);
 }
 
 /** The weight is a deterministic sample for this stall, not a real-world conversion. */

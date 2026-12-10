@@ -1,3 +1,4 @@
+import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
 import type { Point } from "../../../packages/core/world.ts";
 import { airportCartoonAtlas } from "./airport-cartoon-atlas.ts";
@@ -7,7 +8,7 @@ export function usesAirportCartoon(world: string, search: string) {
   return (
     world === "pek-arrivals" &&
     q.get("airport") !== "legacy" &&
-    q.get("visual-style") === "cartoon"
+    useCartoonArt(q)
   );
 }
 

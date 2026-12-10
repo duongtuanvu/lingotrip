@@ -1,3 +1,4 @@
+import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
 import {
   canStand,
@@ -97,10 +98,7 @@ export function usesTrainVestibuleCartoon(id: string, search: string) {
   if (id !== stationTrainIds.room) return false;
   const params = new URLSearchParams(search);
   const local = params.get("trainArt");
-  return (
-    local === "cartoon" ||
-    (local !== "original" && params.get("visual-style") === "cartoon")
-  );
+  return local === "cartoon" || (local !== "original" && useCartoonArt(params));
 }
 
 const cartoonFurniture = createFurnitureRenderer(

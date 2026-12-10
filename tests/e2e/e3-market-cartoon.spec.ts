@@ -75,7 +75,7 @@ for (const [id, expected] of [
         ),
       );
     const position = await saved();
-    await page.goto("/");
+    await page.goto("/?visual-style=classic");
     await expect(canvas).toHaveAttribute("data-market-layout", "polish");
     await expect(canvas).not.toHaveAttribute("data-market-cartoon", "v1");
     expect(await saved()).toEqual(position);

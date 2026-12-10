@@ -8,10 +8,11 @@ import {
   usesBeihaiCartoon,
 } from "../apps/web/src/beihai-park.ts";
 
-test("Beihai Cartoon is opt-in, map-specific and respects original/legacy overrides", () => {
+test("Beihai Cartoon is on by default, map-specific and respects original/legacy overrides", () => {
   assert(usesBeihaiCartoon("beihai", "?visual-style=cartoon"));
   assert(usesBeihaiCartoon("beihai", "?beihaiArt=cartoon"));
-  assert(!usesBeihaiCartoon("beihai", ""));
+  assert(usesBeihaiCartoon("beihai", ""));
+  assert(!usesBeihaiCartoon("beihai", "?visual-style=classic"));
   assert(!usesBeihaiCartoon("palace", "?visual-style=cartoon"));
   assert(
     !usesBeihaiCartoon("beihai", "?beihaiArt=original&visual-style=cartoon"),

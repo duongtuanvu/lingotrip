@@ -1,3 +1,4 @@
+import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
 import { layerProject } from "./layered-market.ts";
@@ -245,8 +246,7 @@ export function usesHutongCartoon(id: string, query: string) {
   return (
     usesLayeredHutong(id, query) &&
     flags.get("hutongArt") !== "original" &&
-    (flags.get("hutongArt") === "cartoon" ||
-      flags.get("visual-style") === "cartoon")
+    (flags.get("hutongArt") === "cartoon" || useCartoonArt(flags))
   );
 }
 const preview = () =>

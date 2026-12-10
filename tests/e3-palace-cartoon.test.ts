@@ -9,10 +9,11 @@ import {
   usesPalaceCartoon,
 } from "../apps/web/src/palace-courtyard.ts";
 
-test("Cố Cung Cartoon is opt-in, map-specific and respects both original and legacy overrides", () => {
+test("Cố Cung Cartoon is on by default, map-specific and respects both original and legacy overrides", () => {
   assert(usesPalaceCartoon("palace", "?visual-style=cartoon"));
   assert(usesPalaceCartoon("palace", "?palaceArt=cartoon"));
-  assert(!usesPalaceCartoon("palace", ""));
+  assert(usesPalaceCartoon("palace", ""));
+  assert(!usesPalaceCartoon("palace", "?visual-style=classic"));
   assert(!usesPalaceCartoon("beihai", "?visual-style=cartoon"));
   assert(!usesPalaceCartoon("palace", "?palace=legacy&visual-style=cartoon"));
   assert(

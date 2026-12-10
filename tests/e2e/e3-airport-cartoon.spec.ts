@@ -136,10 +136,10 @@ test("legacy airport overrides Cartoon mode", async ({ page, isMobile }) => {
   await openAirport(page, isMobile, "/?airport=legacy&visual-style=cartoon");
 });
 
-test("the original layered airport is unchanged without the opt-in", async ({
+test("the original layered airport is still available in Classic", async ({
   page,
   isMobile,
 }) => {
-  const { shot } = await openAirport(page, isMobile, "/");
+  const { shot } = await openAirport(page, isMobile, "/?visual-style=classic");
   await shot("original");
 });

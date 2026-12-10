@@ -5,7 +5,7 @@ import { mapActions, previewActionAt } from "../apps/web/src/map-actions.ts";
 
 const preview = "?visual-style=cartoon&map-actions=preview";
 
-test("one two-step preview action per real object in every map", () => {
+test("one two-step action per real object in every map", () => {
   assert.deepEqual(
     mapActions.map(({ world }) => world).sort(),
     worlds.map(({ id }) => id).sort(),
@@ -23,8 +23,9 @@ test("one two-step preview action per real object in every map", () => {
     for (const step of action.steps)
       assert.ok(step.label.trim() && step.result.trim());
     assert.equal(previewActionAt(action.world, action.entity, preview), action);
+    assert.equal(previewActionAt(action.world, action.entity, ""), action);
     assert.equal(
-      previewActionAt(action.world, action.entity, "?visual-style=cartoon"),
+      previewActionAt(action.world, action.entity, "?map-actions=off"),
       undefined,
     );
     assert.equal(

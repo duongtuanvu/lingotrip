@@ -19,9 +19,10 @@ import {
   marketOrderPuzzles,
 } from "../packages/language/market-order-catalog.ts";
 
-test("Cartoon is opt-in for the layered Beijing market only", () => {
+test("Cartoon is on by default for the layered Beijing market only", () => {
   assert(usesMarketCartoon("market", "?visual-style=cartoon"));
-  assert(!usesMarketCartoon("market", ""));
+  assert(usesMarketCartoon("market", ""));
+  assert(!usesMarketCartoon("market", "?visual-style=classic"));
   assert(!usesMarketCartoon("market", "?visual-style=classic"));
   assert(
     !usesMarketCartoon("market", "?visual-style=cartoon&marketLayout=legacy"),
@@ -61,7 +62,7 @@ test("stone material preserves the color domain and does not mutate navigation",
 
 test("Cartoon north bays align while original foreground anchors and routes remain compatible", () => {
   const base = worldById.get("market")!;
-  const original = designMarketFloor(base, "");
+  const original = designMarketFloor(base, "?visual-style=classic");
   const refreshed = designMarketFloor(base, "?visual-style=cartoon");
   assert.equal(marketCartoonNorthEdge.length, 8);
   assert.equal(new Set(marketCartoonNorthEdge.map(({ y }) => y)).size, 1);

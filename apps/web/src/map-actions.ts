@@ -1,3 +1,4 @@
+import { useMapActions } from "./visual-defaults.ts";
 import { hospitalityMapActions } from "./map-actions-hospitality.ts";
 import { publicMapActions } from "./map-actions-public.ts";
 import { streetMapActions } from "./map-actions-street.ts";
@@ -19,12 +20,7 @@ export const mapActions: readonly MapAction[] = [
 ];
 
 export function previewActionAt(world: string, entity: string, search: string) {
-  const params = new URLSearchParams(search);
-  if (
-    params.get("map-actions") !== "preview" ||
-    params.get("visual-style") !== "cartoon"
-  )
-    return undefined;
+  if (!useMapActions(search)) return undefined;
   return mapActions.find(
     (action) => action.world === world && action.entity === entity,
   );

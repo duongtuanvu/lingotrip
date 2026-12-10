@@ -8,7 +8,8 @@ import {
 
 test("London train art is map-limited and always preserves the old renderer override", () => {
   const id = "london-tube";
-  assert(!usesLondonTubeCartoon(id, ""));
+  assert(usesLondonTubeCartoon(id, ""));
+  assert(!usesLondonTubeCartoon(id, "?visual-style=classic"));
   assert(usesLondonTubeCartoon(id, "?visual-style=cartoon"));
   assert(usesLondonTubeCartoon(id, "?londonTubeArt=cartoon"));
   assert(

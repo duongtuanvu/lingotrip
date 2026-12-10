@@ -1,3 +1,4 @@
+import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
 import type { Point, World } from "../../../packages/core/world.ts";
 import { layerProject } from "./layered-market.ts";
@@ -190,8 +191,7 @@ export function usesBeihaiCartoon(id: string, query: string) {
   return (
     usesLayeredBeihai(id, query) &&
     flags.get("beihaiArt") !== "original" &&
-    (flags.get("beihaiArt") === "cartoon" ||
-      flags.get("visual-style") === "cartoon")
+    (flags.get("beihaiArt") === "cartoon" || useCartoonArt(flags))
   );
 }
 

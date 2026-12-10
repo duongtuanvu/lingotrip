@@ -24,6 +24,12 @@
 
 Kiểm thử trình duyệt trên môi trường giả lập với dữ liệu local; không thay hoặc xác nhận GitHub CI, không kiểm thử điện thoại thật. Không deploy thủ công. Bản web đã được xác minh nạp gói đơn táo sau #267, không tự suy diễn bản web đã cập nhật các PR tiếp theo.
 
+## Bật Cartoon mặc định
+
+Theo yêu cầu mới của chủ dự án, URL gốc chọn đồ họa Cartoon và thao tác E3 đã duyệt, gồm ghế và gọi món nhà hàng, đơn táo, vé mẫu và nhận phòng. Đây là đổi mặc định hiển thị, không đổi save, Worker/D1 hoặc cấu hình triển khai. Link Cartoon cũ vẫn tương thích; `?visual-style=classic` chuyển về Classic và `?map-actions=off` giữ đồ họa nhưng tắt các thao tác E3 từng opt-in. Các URL legacy theo từng map vẫn được giữ.
+
+Build/TypeScript, 88 Node theo phạm vi, Playwright Chromium desktop và 375 px: xem [hồ sơ xác minh](ux/CARTOON-DEFAULT-TEST.md). Thiết bị thật và release checklist vẫn theo luồng riêng.
+
 ## Xác minh sau merge v4
 
 Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (mỗi luồng một ca desktop và một ca 375 px giả lập).

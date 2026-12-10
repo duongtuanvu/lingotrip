@@ -22,9 +22,10 @@ test("preview state enforces one ticket, a valid scan and one boarding", () => {
   assert.equal(nextStationTicket(validated, "board"), "idle");
 });
 
-test("boarding condition is limited to opted-in layered Cartoon Dongzhimen", () => {
+test("boarding condition defaults to layered Cartoon Dongzhimen", () => {
   const query = "?map-actions=preview&visual-style=cartoon";
   assert.equal(stationTicketPreview("dongzhimen", query), true);
+  assert.equal(stationTicketPreview("dongzhimen", ""), true);
   assert.equal(
     stationTicketPreview("dongzhimen", query + "&station=legacy"),
     false,
@@ -33,12 +34,9 @@ test("boarding condition is limited to opted-in layered Cartoon Dongzhimen", () 
     stationTicketPreview("dongzhimen", query + "&stationArt=original"),
     false,
   );
+  assert.equal(stationTicketPreview("dongzhimen", "?map-actions=off"), false);
   assert.equal(
-    stationTicketPreview("dongzhimen", "?map-actions=preview"),
-    false,
-  );
-  assert.equal(
-    stationTicketPreview("dongzhimen", "?visual-style=cartoon"),
+    stationTicketPreview("dongzhimen", "?visual-style=classic"),
     false,
   );
   assert.equal(

@@ -1,12 +1,10 @@
+import { useCartoonArt } from "./visual-defaults.ts";
 import type Phaser from "phaser";
 import type { Point } from "../../../packages/core/world.ts";
 import { guestRoomCartoonAtlas } from "./guest-room-cartoon-atlas.ts";
 
 export function usesGuestRoomCartoon(world: string, search: string) {
-  return (
-    world === "hotel-guest-room" &&
-    new URLSearchParams(search).get("visual-style") === "cartoon"
-  );
+  return world === "hotel-guest-room" && useCartoonArt(search);
 }
 
 const key = (id: string) => `guest-room-cartoon:${id}`;

@@ -24,9 +24,7 @@ async function seedHotel(page: Page, legacy = false) {
     if (!localStorage.getItem(key))
       localStorage.setItem(key, JSON.stringify(profile));
   }, guest);
-  await page.goto(
-    legacy ? "/?hotel=legacy" : "/?visual-style=cartoon&map-actions=preview",
-  );
+  await page.goto(legacy ? "/?hotel=legacy" : "/");
   await expect(canvas(page)).toHaveAttribute("data-scene", "hotel", {
     timeout: 15_000,
   });

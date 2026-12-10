@@ -114,7 +114,7 @@ test("Cartoon cabin preserves physical train doors, offline save, and original m
     await cdp.send("Network.enable");
     await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
   }
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?map-actions=off");
   await ready(page, stationTrainIds.platform);
   await expect
     .poll(
@@ -215,7 +215,7 @@ test("Cartoon cabin preserves physical train doors, offline save, and original m
     .toBe(stationTrainIds.platform);
 
   await context.setOffline(false);
-  await page.goto("/?visual-style=cartoon&trainArt=original");
+  await page.goto("/?trainArt=original&map-actions=off");
   await ready(page, stationTrainIds.platform);
   await tapDoor(page, isMobile, stationTrainBoardArt);
   await ready(page, stationTrainIds.room);
