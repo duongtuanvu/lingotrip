@@ -352,6 +352,12 @@ import { avatars, type Profile } from "../../../packages/core/profile.ts";
 
 import { createLogisticsParcel } from "./life-logistics-parcel-art.ts";
 
+import { readLifeNpcSchedule } from "../../../packages/core/life-npc-schedule.ts";
+import {
+  pulseFactoryWork,
+  type FactoryWorkFrame,
+  type FactoryWorkPulse,
+} from "./life-factory-work-cycle.ts";
 import type { LifeClock } from "../../../packages/core/life-clock.ts";
 import {
   factoryNpcDesiredRegion,
@@ -521,6 +527,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
   let factoryLunch = false;
   let factoryClock = hooks.lifeFactoryClock?.();
   const factoryScope = { mode: "life", destination: "china" } as const;
+  function factoryWorkActivity(): FactoryWorkPulse["activity"] {
+    const schedule = readLifeNpcSchedule(
+      {
+        ...factoryScope,
+        world: lifeFactory.world,
+        npcId: lifeFactory.supervisor,
+      },
+      factoryClock,
+    );
+    return schedule.state === "ready" ? schedule.activity.code : undefined;
+  }
+  let factoryActivity = factoryWorkActivity();
   const densityEnabled =
     new URLSearchParams(window.location.search).get("canvas-density") !== "1";
   // Keep Phaser's normal RESIZE path on low-DPI/explicit classic screens.
@@ -542,6 +560,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       badge?: Phaser.GameObjects.Arc;
       speech?: Phaser.GameObjects.Graphics;
       speechAnchor?: Point;
+      workLabel?: Phaser.GameObjects.Graphics;
+      workFrame?: FactoryWorkFrame;
       hit?: WorldHit;
     };
 
@@ -638,6 +658,46 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         destination,
         1.2,
       );
+    }
+
+    private stepFactoryWork(delta: number, reduced: boolean) {
+      const npc = this.factoryNpc;
+      if (!npc?.sprite || !npc.workLabel || npc.base.id !== lifeFactory.world)
+        return;
+      const previous = npc.workFrame;
+      const next = pulseFactoryWork(previous, {
+        activity: factoryActivity,
+        settledAtWork:
+          npc.active && !npc.path && distance(npc.point, npc.home) < 0.01,
+        paused:
+          hooks.paused() ||
+          !!hooks.lifeFactoryPanelOpen?.() ||
+          document.hidden ||
+          this.target === lifeFactory.supervisor,
+        reducedMotion: reduced,
+        deltaMs: delta,
+      });
+      npc.workFrame = next;
+      if (previous?.pose === next.pose) return;
+      const label = npc.workLabel;
+      const data = this.game.canvas.dataset;
+      if (next.pose === "idle") {
+        label.setVisible(false);
+        delete data.lifeFactoryWorkPose;
+        return;
+      }
+      const sprite = npc.sprite;
+      const sign = sprite.flipX ? -1 : 1;
+      const held = next.pose === "read-label";
+      label
+        .setPosition(
+          sprite.x + sign * (held ? 13 : 20),
+          sprite.y - sprite.displayHeight * (held ? 0.56 : 0.39),
+        )
+        .setAngle(sign * (held ? -12 : next.pose === "pick-label" ? 25 : 12))
+        .setDepth(sprite.depth + 0.1)
+        .setVisible(true);
+      data.lifeFactoryWorkPose = next.pose;
     }
 
     private stepFactoryNpc(delta: number, reduced: boolean) {
@@ -1899,6 +1959,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.lifeFactoryNpcPosition;
       delete this.game.canvas.dataset.lifeFactoryNpcBadge;
       delete this.game.canvas.dataset.lifeFactoryNpcPhase;
+      delete this.game.canvas.dataset.lifeFactoryWorkPose;
       this.factoryCartons = [];
       this.carriedCarton = undefined;
       this.factoryCartonState = undefined;
@@ -2210,6 +2271,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.world.entities.some((e) => e.id === lifeFactory.door)))
       ) {
         factoryClock = hooks.lifeFactoryClock?.();
+        factoryActivity = factoryWorkActivity();
         const base = this.world;
         const original = base.entities.find(
           (e) => e.id === lifeFactory.supervisor,
@@ -2921,6 +2983,18 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           if (factoryNpc) {
             factoryNpc.sprite = sprite;
             factoryNpc.hit = hit;
+            if (factory) {
+              // Reusable paper label: this prop has no hitbox or career state.
+              const label = this.add.graphics().setVisible(false);
+              label.fillStyle(0x293b48, 1).fillRoundedRect(-9, -7, 18, 14, 2);
+              label.fillStyle(0xfff2ce, 1).fillRoundedRect(-8, -6, 16, 12, 1.5);
+              label.fillStyle(0x17847e, 1).fillRect(-6, -4, 4, 3);
+              label
+                .fillStyle(0x385268, 1)
+                .fillRect(-6, 0, 12, 1)
+                .fillRect(-6, 3, 9, 1);
+              factoryNpc.workLabel = label;
+            }
             this.game.canvas.dataset.lifeFactoryNpcBadge = `${hit.badge.x.toFixed(3)},${hit.badge.y.toFixed(3)}`;
           }
         }
@@ -3036,6 +3110,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         delete this.game.canvas.dataset.lifeFactoryNpcPosition;
         delete this.game.canvas.dataset.lifeFactoryNpcBadge;
         delete this.game.canvas.dataset.lifeFactoryNpcPhase;
+        delete this.game.canvas.dataset.lifeFactoryWorkPose;
         this.lifeAmbient = undefined;
         delete this.game.canvas.dataset.lifeLight;
         resize?.disconnect();
@@ -3737,6 +3812,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     update(_time: number, delta: number) {
       const current = hooks.get();
       this.stepFactoryNpc(delta, current.settings.reducedMotion);
+      this.stepFactoryWork(delta, current.settings.reducedMotion);
       if (this.playerKey !== current.avatar) {
         this.playerKey = current.avatar;
         this.applyPlayer();
@@ -4066,6 +4142,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     setFactoryClock: (clock: LifeClock | undefined) => {
       if (!ambientPreview) return;
       factoryClock = clock;
+      factoryActivity = factoryWorkActivity();
       scene?.updateFactoryDuty();
     },
     setFactoryLunch: (next: boolean) => {
