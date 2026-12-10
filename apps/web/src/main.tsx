@@ -1,3 +1,10 @@
+import { StationTicketPractice } from "./StationTicketPractice.tsx";
+import {
+  stationTicketGate,
+  stationTicketMachine,
+  stationTicketPreview,
+  type StationTicketState,
+} from "./station-ticket.ts";
 import { londonCafeInterior } from "./london-cafe-interior.ts";
 import { londonTubePlatform } from "./london-tube-platform.ts";
 import { tutorialStation } from "./tutorial-station.ts";
@@ -311,6 +318,8 @@ function App({
     [nearbyEntity, setNearbyEntity] = useState<Entity | undefined>(undefined),
     [notice, setNotice] = useState(""),
     [storageOk, setStorageOk] = useState(true);
+  const [stationTicketState, setStationTicketState] =
+    useState<StationTicketState>("idle");
   const [quests, setQuests] = useState(loadQuests);
   const [questStorage, setQuestStorage] = useState(true);
   const questRef = useRef(quests);
@@ -633,6 +642,8 @@ function App({
             }, world),
           get: () => current.current,
           paused: () => paused.current,
+          stationTicket: setStationTicketState,
+          stationTicketBlocked: setNotice,
           pilotControls: setPilotControls,
           pilotGreeting: openPilotGreeting,
           pilotMealAnchor: (width, height, x, y, zoom) => {
@@ -1048,6 +1059,10 @@ function App({
     dialog?.kind === "object"
       ? previewActionAt(w.id, dialog.id, window.location.search)
       : undefined;
+  const stationTicketAction =
+    dialog?.kind === "object" &&
+    stationTicketPreview(w.id, window.location.search) &&
+    (dialog.id === stationTicketMachine || dialog.id === stationTicketGate);
   const seatAction =
     dialog?.kind === "object" && physicalSeatTexture(profile.avatar)
       ? physicalSeatTarget(w.id, dialog.id, window.location.search)
@@ -1066,7 +1081,10 @@ function App({
             : routeHint
               ? undefined
               : "Bạn đang ngoại tuyến. Hãy kết nối mạng để kiểm tra học liệu tại điểm này."
-          : showHotelFloorSelector || mapAction || seatAction
+          : showHotelFloorSelector ||
+              mapAction ||
+              seatAction ||
+              stationTicketAction
             ? undefined
             : "Điểm này hiện chỉ để khám phá."));
 
@@ -1621,21 +1639,24 @@ function App({
           <>
             <div className="dialog-top">
               <div className="dialog-hero">
-                {!mapAction && !seatAction && !lampAction && (
-                  <DialogPortrait
-                    key={dialoguePortraitUrl ?? dialog.id}
-                    url={dialoguePortraitUrl}
-                    look={
-                      dialog.kind === "npc" ? dialog.look || "npc" : "object"
-                    }
-                  />
-                )}
+                {!mapAction &&
+                  !seatAction &&
+                  !lampAction &&
+                  !stationTicketAction && (
+                    <DialogPortrait
+                      key={dialoguePortraitUrl ?? dialog.id}
+                      url={dialoguePortraitUrl}
+                      look={
+                        dialog.kind === "npc" ? dialog.look || "npc" : "object"
+                      }
+                    />
+                  )}
                 <div className="dialog-hero-text">
                   <div className="eyebrow">
                     {dialog.role ||
                       (dialog.kind === "npc"
                         ? "GẶP GỠ"
-                        : mapAction
+                        : mapAction || stationTicketAction
                           ? "THAO TÁC THỬ"
                           : "KHÁM PHÁ")}
                   </div>
@@ -2085,7 +2106,20 @@ function App({
                   Ngồi xuống
                 </button>
               )}
-              {mapAction && (
+              {stationTicketAction && (
+                <StationTicketPractice
+                  key={dialog.id}
+                  entity={dialog.id}
+                  state={stationTicketState}
+                  onAction={(action) => {
+                    if (!game.current?.stationTicketAction(action))
+                      setNotice(
+                        "Thao tác chưa thực hiện được. Hãy đến sát đồ vật và thử lại.",
+                      );
+                  }}
+                />
+              )}
+              {mapAction && !stationTicketAction && (
                 <MapActionPreview
                   key={w.id + ":" + dialog.id}
                   action={mapAction}
