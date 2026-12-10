@@ -240,3 +240,7 @@ H21 bổ sung vị khách mới sau H11. Người chơi học cách xác nhận 
 ## Kiểm thử liền mạch Phase H, nhóm 1
 
 H22-B01 kiểm thử sinh viên H13→H18, văn phòng H14→H20 và nhà máy H15→H19 không dựng kết quả nhiệm vụ. [Phạm vi, dữ liệu ban đầu và bằng chứng](phases/h22/CAREER_WALKTHROUGHS.md). Các tuyến logistics, khách sạn, bán lẻ và nhà hàng còn cần lượt tích hợp; chưa mở I01.
+
+## Kiểm thử liền mạch Phase H, khách sạn
+
+H22-B02 xác minh ca nhận công, trả phòng, rồi tư vấn trả phòng muộn mà không dựng sẵn tiền công hay kết quả nhiệm vụ. Hai ca Chromium đạt trên desktop và 375 px giả lập. [Bằng chứng](phases/h22/CAREER_WALKTHROUGHS.md#h22-b02--khách-sạn).

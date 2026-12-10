@@ -96,6 +96,7 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] H20: nhân viên văn phòng xử lý lịch trùng qua lựa chọn đổi giờ hoặc đổi phòng. [Chi tiết](phases/h20/OFFICE_CONFLICT.md).
 - [x] H21: khách tiếp theo từ chối đổi đồ uống; xác nhận không bán và không thu tiền. [Chi tiết](phases/h21/RETAIL_REFUSAL.md).
 - [x] H22-B01: kiểm thử liền mạch sinh viên, văn phòng và nhà máy, không dựng kết quả nhiệm vụ. [Chi tiết](phases/h22/CAREER_WALKTHROUGHS.md).
+- [x] H22-B02: kiểm thử liền mạch từ thực hành nhận công đến trả phòng muộn tại khách sạn. [Chi tiết](phases/h22/CAREER_WALKTHROUGHS.md#h22-b02--khách-sạn).
 - [ ] Nghiệm thu các tuyến Bắc Kinh theo [đối chiếu Phase H](phases/h/CAREER_COVERAGE.md).
 
 ### Phase I: checklist batch
