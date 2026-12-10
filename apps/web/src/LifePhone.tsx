@@ -10,6 +10,19 @@ import { readLifePhoneCalendar } from "./life-phone-calendar.ts";
 import { restaurantInvitationKey } from "./life-restaurant-invitation-storage.ts";
 import { marketAppointmentKey } from "./life-market-appointment-storage.ts";
 
+import {
+  lifePhoneWangReply,
+  lifePhoneWangReplyKey,
+  readLifePhoneWangReply,
+  sendLifePhoneWangReply,
+} from "./life-phone-wang-reply.ts";
+import {
+  lifePhoneStudyNoteKey,
+  lifePhoneStudyNoteMaxLength,
+  readLifePhoneStudyNote,
+  writeLifePhoneStudyNote,
+} from "./life-phone-study-note.ts";
+
 const hotelSource = {
   destination: "china",
   world: hotelNoteTarget.world,
@@ -22,6 +35,8 @@ const sources = [
   clockKey,
   restaurantInvitationKey,
   marketAppointmentKey,
+  lifePhoneWangReplyKey,
+  lifePhoneStudyNoteKey,
 ];
 const formatMinute = (minutes: number) =>
   `${Math.floor(minutes / 60)
@@ -39,7 +54,18 @@ export function LifePhone({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const pendingRef = useRef(false);
-  const [tab, setTab] = useState<"inbox" | "calendar">("inbox");
+  const [tab, setTab] = useState<"inbox" | "calendar" | "study">("inbox");
+  const [draft, setDraft] = useState<{
+    text: string;
+    remindTomorrow: boolean;
+    keepReminder?: boolean;
+    revision: number;
+  }>();
+  const [studyStatus, setStudyStatus] = useState("");
+  const [savingStudy, setSavingStudy] = useState(false);
+  const [replyStatus, setReplyStatus] = useState("");
+  const [sendingReply, setSendingReply] = useState(false);
+  const actionPending = useRef(false);
   const [, refresh] = useState(0);
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState("");
@@ -50,12 +76,26 @@ export function LifePhone({
     /* local data unavailable */
   }
   const note = storage && readHotelNote(hotelSource, storage);
+  const scope = {
+    mode: "life",
+    destination: "china",
+    world,
+    preview: true,
+  } as const;
+  const reply = storage && readLifePhoneWangReply(hotelSource, storage);
+  const study = storage && readLifePhoneStudyNote(scope, storage);
+  const studyDraft =
+    draft ??
+    (study?.state === "empty" || study?.state === "saved"
+      ? {
+          text: study.state === "saved" ? study.note.text : "",
+          remindTomorrow: false,
+          keepReminder: true,
+          revision: study.revision,
+        }
+      : undefined);
   const calendar =
-    storage &&
-    readLifePhoneCalendar(
-      { mode: "life", destination: "china", world, role, preview: true },
-      storage,
-    );
+    storage && readLifePhoneCalendar({ ...scope, role }, storage);
 
   useEffect(() => {
     const panel = dialog.current;
@@ -95,6 +135,84 @@ export function LifePhone({
     refresh((n) => n + 1);
   }
 
+  async function answerWang() {
+    if (
+      !storage ||
+      actionPending.current ||
+      reply?.state !== "available" ||
+      !dialog.current?.open ||
+      document.hidden
+    )
+      return;
+    actionPending.current = true;
+    setSendingReply(true);
+    try {
+      const result = await sendLifePhoneWangReply(
+        hotelSource,
+        storage,
+        navigator.locks,
+        () => !!dialog.current?.open && !document.hidden,
+      );
+      if (!dialog.current?.open) return;
+      setReplyStatus(
+        result.state === "sent"
+          ? ""
+          : "Chưa lưu được câu trả lời. Bạn có thể thử lại.",
+      );
+      refresh((n) => n + 1);
+    } finally {
+      actionPending.current = false;
+      if (dialog.current?.open) setSendingReply(false);
+    }
+  }
+
+  async function saveStudy(remove: boolean) {
+    if (
+      !storage ||
+      !studyDraft ||
+      actionPending.current ||
+      !dialog.current?.open ||
+      document.hidden ||
+      (study?.state !== "empty" && study?.state !== "saved")
+    )
+      return;
+    actionPending.current = true;
+    setSavingStudy(true);
+    setStudyStatus("");
+    try {
+      const result = await writeLifePhoneStudyNote(
+        scope,
+        remove
+          ? { type: "remove", expectedRevision: studyDraft.revision }
+          : {
+              type: "save",
+              expectedRevision: studyDraft.revision,
+              text: studyDraft.text,
+              remindTomorrow: studyDraft.remindTomorrow,
+              keepReminder: studyDraft.keepReminder === true,
+            },
+        storage,
+        navigator.locks,
+        () => !!dialog.current?.open && !document.hidden,
+      );
+      if (!dialog.current?.open) return;
+      if (result.state === "empty" || result.state === "saved") {
+        setDraft(undefined);
+        setStudyStatus(remove ? "Đã xóa ghi chú." : "Đã lưu ghi chú.");
+      } else {
+        setStudyStatus(
+          result.state === "changed"
+            ? "Ghi chú đã thay đổi ở nơi khác. Bạn có thể tải lại bản đã lưu trước khi sửa tiếp."
+            : "Chưa lưu được ghi chú. Bạn có thể thử lại.",
+        );
+      }
+      refresh((n) => n + 1);
+    } finally {
+      actionPending.current = false;
+      if (dialog.current?.open) setSavingStudy(false);
+    }
+  }
+
   return (
     <dialog
       ref={dialog}
@@ -127,6 +245,13 @@ export function LifePhone({
         >
           Lịch
         </button>
+        <button
+          type="button"
+          aria-pressed={tab === "study"}
+          onClick={() => setTab("study")}
+        >
+          Ghi chú
+        </button>
       </div>
       {tab === "inbox" ? (
         <section aria-label="Hộp thư">
@@ -151,11 +276,34 @@ export function LifePhone({
                   Đánh dấu đã đọc
                 </button>
               )}
+              {reply?.state === "available" && (
+                <section aria-label="Câu trả lời gợi ý">
+                  <p lang="zh-Hans">{lifePhoneWangReply.zh}</p>
+                  <p lang="zh-Latn">{lifePhoneWangReply.pinyin}</p>
+                  <p>{lifePhoneWangReply.vi}</p>
+                  <button
+                    type="button"
+                    disabled={sendingReply}
+                    onClick={() => void answerWang()}
+                  >
+                    Trả lời Vương Lệ
+                  </button>
+                </section>
+              )}
+              {reply?.state === "sent" && (
+                <section aria-label="Câu trả lời đã lưu">
+                  <h4>Đã trả lời</h4>
+                  <p lang="zh-Hans">{lifePhoneWangReply.zh}</p>
+                  <p lang="zh-Latn">{lifePhoneWangReply.pinyin}</p>
+                  <p>{lifePhoneWangReply.vi}</p>
+                </section>
+              )}
+              {replyStatus && <p role="status">{replyStatus}</p>}
             </article>
           )}
           {notice && <p role="status">{notice}</p>}
         </section>
-      ) : (
+      ) : tab === "calendar" ? (
         <section aria-label="Lịch Life">
           {calendar?.state !== "ready" ? (
             <p>Chưa đọc được lịch trong game.</p>
@@ -204,6 +352,106 @@ export function LifePhone({
               )}
             </>
           )}
+        </section>
+      ) : (
+        <section aria-label="Ghi chú học tập">
+          <h3>Ghi chú ôn câu về nước nóng</h3>
+          {!studyDraft || study?.state === "unavailable" ? (
+            <p>Đọc lời nhắn của Vương Lệ trước khi lưu ghi chú cho câu này.</p>
+          ) : (
+            <form
+              className="life-phone-study"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void saveStudy(false);
+              }}
+            >
+              <label htmlFor="life-phone-study-text">Ghi chú ôn tập</label>
+              <textarea
+                id="life-phone-study-text"
+                rows={3}
+                value={studyDraft.text}
+                onChange={(event) => {
+                  const text = [...event.target.value]
+                    .slice(0, lifePhoneStudyNoteMaxLength)
+                    .join("");
+                  setDraft({ ...studyDraft, text });
+                }}
+              />
+              <label>
+                <input
+                  type="checkbox"
+                  checked={studyDraft.remindTomorrow}
+                  onChange={(event) =>
+                    setDraft({
+                      ...studyDraft,
+                      remindTomorrow: event.target.checked,
+                      keepReminder: false,
+                    })
+                  }
+                />{" "}
+                Nhắc ôn vào ngày mai
+              </label>
+              {study?.state === "saved" &&
+                study.note.reminderDay !== undefined && (
+                  <p>
+                    {study.due
+                      ? "Đến ngày ôn lại."
+                      : `Bạn đã đặt nhắc ôn vào ngày ${study.note.reminderDay} trong game.`}
+                  </p>
+                )}
+              <div className="life-phone-study-actions">
+                {study?.state === "saved" &&
+                  study.note.reminderDay !== undefined &&
+                  studyDraft.keepReminder !== false && (
+                    <button
+                      type="button"
+                      disabled={savingStudy}
+                      onClick={() => {
+                        setDraft({
+                          ...studyDraft,
+                          remindTomorrow: false,
+                          keepReminder: false,
+                        });
+                        setStudyStatus(
+                          "Lời nhắc sẽ được bỏ khi bạn lưu ghi chú.",
+                        );
+                      }}
+                    >
+                      Bỏ lời nhắc khi lưu
+                    </button>
+                  )}
+                <button
+                  type="submit"
+                  disabled={savingStudy || !studyDraft.text.trim()}
+                >
+                  Lưu ghi chú
+                </button>
+                {study?.state === "saved" && (
+                  <button
+                    type="button"
+                    disabled={savingStudy}
+                    onClick={() => void saveStudy(true)}
+                  >
+                    Xóa ghi chú
+                  </button>
+                )}
+                {draft && (
+                  <button
+                    type="button"
+                    disabled={savingStudy}
+                    onClick={() => {
+                      setDraft(undefined);
+                      setStudyStatus("");
+                    }}
+                  >
+                    Tải lại ghi chú
+                  </button>
+                )}
+              </div>
+            </form>
+          )}
+          {studyStatus && <p role="status">{studyStatus}</p>}
         </section>
       )}
     </dialog>

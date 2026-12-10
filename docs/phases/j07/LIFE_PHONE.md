@@ -19,3 +19,15 @@ B01 chưa có trả lời tin nhắn, ghi chú học tập hoặc nhắc việc 
 Ba ca WPE WebKit Linux 375 px đạt. Giả lập offline của WPE trả lỗi nội bộ cả với bài đồng hồ cũ, nên bài offline chạy trên máy chủ loopback riêng: tắt đúng máy chủ đó, xác nhận kết nối bị từ chối, tải lại được từ service worker và vẫn mở được tin đã đọc. Đây không phải thử trên iPhone thật.
 
 [Ảnh hộp thư ở 375 px](life-phone-inbox-mobile.webp).
+
+## J07-B02 · Phản hồi và ghi chú ôn tập
+
+Sau khi chủ động đánh dấu đã đọc lời nhắn hợp lệ, người chơi có thể trả lời Vương Lệ bằng câu soạn sẵn tiếng Trung, có pinyin và tiếng Việt. Chỉ có một phản hồi cho cùng buổi thực hành; hai tab không lưu trùng. Đây là tương tác với NPC, không gửi tin qua thiết bị hay mạng.
+
+Mục **Ghi chú** lưu một ghi chú ôn câu về nước nóng trên thiết bị, tối đa 280 ký tự Unicode. Có thể sửa, xóa, giữ nguyên ngày nhắc hoặc đặt lại vào ngày mai theo giờ Life. Lời nhắc chỉ xuất hiện trong điện thoại khi đã đến ngày ôn, không gửi thông báo hệ điều hành. Xóa ghi chú cũng xóa nhắc. Một bản sửa cũ không thể đè lên dữ liệu mới từ tab khác. Đóng điện thoại trong lúc chờ khóa hủy yêu cầu chưa ghi. Không tính tiền, không thưởng và không đổi đồng hồ ngoài thao tác chờ do người chơi thực hiện.
+
+### Kiểm thử B02
+
+34 Node, build/TypeScript, ESLint và Prettier đạt. 10 Chromium desktop/375 px DPR 3 (có hồi quy B01 offline) và 2 WPE WebKit Linux 375 px. Đã kiểm tra phản hồi một lần và mở lại; ghi chú lưu/xóa; lời nhắc chưa hiện trong ngày hiện tại nhưng xuất hiện khi qua ngày game tiếp theo. Luồng giữ nguyên hồ sơ, ví, Travel/London và không phát yêu cầu ghi HTTP. Chưa thử iPhone thật.
+
+[Ảnh nhắc ôn ở 375 px](life-phone-reminder-mobile.webp).
