@@ -69,4 +69,5 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 
 ### Phase H: checklist batch
 
-- [ ] H01: công việc logistics đầu tiên trong Life Bắc Kinh, dùng lịch, vật thể bàn giao, hội thoại chuyên ngành và phản hồi rõ ràng.
+- [x] H01: ca logistics đầu tiên ở chợ Bắc Kinh, từ yêu cầu, nhận diện nhãn đến bàn giao. [Chi tiết](phases/h01/MARKET_LOGISTICS.md).
+- [ ] H02: thể hiện kiện đã đóng gói và đang mang trong cảnh, khôi phục khi tải lại, gỡ khi bàn giao hoặc hết ca.

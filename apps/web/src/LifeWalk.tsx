@@ -62,6 +62,8 @@ import {
   LifeApartmentPanel,
   type ApartmentPanelMode,
 } from "./LifeApartmentPanel.tsx";
+import { logisticsTargets } from "../../../packages/core/life-logistics-shift.ts";
+import { LifeLogisticsPanel } from "./LifeLogisticsPanel.tsx";
 import "./life-walk.css";
 
 const storage = {
@@ -203,6 +205,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [noteError, setNoteError] = useState(false);
   const [apartmentPanel, setApartmentPanel] = useState<{
     mode: ApartmentPanelMode;
+    revision: number;
+  }>();
+  const [logisticsPanel, setLogisticsPanel] = useState<{
+    at: "sun" | "packing-station";
     revision: number;
   }>();
   const [error, setError] = useState("");
@@ -436,6 +442,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               setHint("");
               setHotelNote(undefined);
               setApartmentPanel(undefined);
+              setLogisticsPanel(undefined);
             }
             showPosition();
             storePosition();
@@ -445,6 +452,21 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             setHint(entity.label ?? entity.id);
             setHotelNote(undefined);
             setNoteError(false);
+            if (
+              destination === "china" &&
+              current.world === logisticsTargets.world &&
+              c.role === "logistics" &&
+              (entity.id === logisticsTargets.npc ||
+                entity.id === logisticsTargets.station)
+            ) {
+              const at = entity.id;
+              setLogisticsPanel((prev) => ({
+                at,
+                revision: (prev?.revision ?? 0) + 1,
+              }));
+              return;
+            }
+            setLogisticsPanel(undefined);
             if (destination === "china" && current.world === lifeHome.world) {
               if (
                 entity.id === lifeHome.leaseDesk ||
@@ -606,6 +628,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           </div>
         )}
       </section>
+      {logisticsPanel && (
+        <LifeLogisticsPanel
+          key={logisticsPanel.revision}
+          at={logisticsPanel.at}
+          scope={{ destination, world: zone, role: c.role }}
+          storage={storage}
+          close={() => setLogisticsPanel(undefined)}
+        />
+      )}
       {apartmentPanel && (
         <LifeApartmentPanel
           key={apartmentPanel.revision}
