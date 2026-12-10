@@ -240,23 +240,44 @@ export function hotelInterior(world: World): World {
   }
   return { ...layout, navigation: { ...layout.navigation!, approaches } };
 }
-export function paintHotelInterior(scene: Phaser.Scene, world: World) {
-  paintInteriorShell(scene, world, hotelThreshold, [0xdce5ec, 0xe5edf2], {
-    grout: 0x839caa,
-    rear: 0x95aeba,
-    side: 0xafc3cd,
-    edge: 0x577485,
-    threshold: 0xaec0c9,
-    trim: 0x7691a0,
-    kick: 0x4e6d80,
-    cap: 0xc5d6de,
-  });
+export function paintHotelInterior(
+  scene: Phaser.Scene,
+  world: World,
+  cartoon = false,
+) {
+  paintInteriorShell(
+    scene,
+    world,
+    hotelThreshold,
+    cartoon ? [0xeadcc9, 0xf1e5d4] : [0xdce5ec, 0xe5edf2],
+    cartoon
+      ? {
+          grout: 0x938979,
+          rear: 0xb4ccc4,
+          side: 0xdce8e0,
+          edge: 0x668781,
+          threshold: 0xc5b59f,
+          trim: 0x86a49a,
+          kick: 0x5a776e,
+          cap: 0xdcebe3,
+        }
+      : {
+          grout: 0x839caa,
+          rear: 0x95aeba,
+          side: 0xafc3cd,
+          edge: 0x577485,
+          threshold: 0xaec0c9,
+          trim: 0x7691a0,
+          kick: 0x4e6d80,
+          cap: 0xc5d6de,
+        },
+  );
   const glazing = scene.add.graphics().setDepth(-16);
   for (const x of [2.1, 4.2, 5.85, 7.95, 9.95]) {
     const a = layerProject({ x, y: 0.02 }),
       b = layerProject({ x: x + 1.85, y: 0.02 });
     glazing
-      .fillStyle(0xc4e2ee)
+      .fillStyle(cartoon ? 0xd8f0f5 : 0xc4e2ee)
       .fillPoints(
         [
           { x: a.x, y: a.y - 12 },
@@ -266,7 +287,7 @@ export function paintHotelInterior(scene: Phaser.Scene, world: World) {
         ],
         true,
       )
-      .lineStyle(2, 0x789aa9)
+      .lineStyle(2, cartoon ? 0xa4957b : 0x789aa9)
       .lineBetween(a.x, a.y - 12, b.x, b.y - 12)
       .lineBetween(
         (a.x + b.x) / 2,
@@ -310,9 +331,16 @@ export function paintHotelInterior(scene: Phaser.Scene, world: World) {
       .lineStyle(1, border, 0.65)
       .strokePoints(corners, true);
   };
-  paintZone(0.02, 6.77, 2.36, 9.82, 0x9cbdba, 0x759794);
-  paintZone(1.03, 0.96, 5.54, 2.16, 0xd2c1a7, 0xae977c);
-  paintZone(10.27, 2.97, 11.49, 9.15, 0xc4d7e1, 0xa0b5c2);
+  paintZone(
+    0.02,
+    6.77,
+    2.36,
+    9.82,
+    cartoon ? 0x9fbaac : 0x9cbdba,
+    cartoon ? 0x7e9f8f : 0x759794,
+  );
+  paintZone(1.03, 0.96, 5.54, 2.16, cartoon ? 0xf3d5b0 : 0xd2c1a7, 0xae977c);
+  paintZone(10.27, 2.97, 11.49, 9.15, cartoon ? 0xd1dad3 : 0xc4d7e1, 0xa0b5c2);
   const counters = scene.add.graphics().setDepth(-11);
   const paintCounter = (
     left: number,
@@ -357,7 +385,7 @@ export function paintHotelInterior(scene: Phaser.Scene, world: World) {
     )
     .lineStyle(2, 0x6c8697)
     .lineBetween(east[0].x, east[0].y - 36, east[1].x, east[1].y - 36);
-  paintCounter(10.22, 2.79, world.width, 9.18, 0xc7d7df);
+  paintCounter(10.22, 2.79, world.width, 9.18, cartoon ? 0xe5dbc8 : 0xc7d7df);
   const band = [
     { x: hotelThreshold.left, y: 5.7 },
     { x: hotelThreshold.right, y: 5.7 },
@@ -367,7 +395,7 @@ export function paintHotelInterior(scene: Phaser.Scene, world: World) {
   scene.add
     .graphics()
     .setDepth(-22)
-    .fillStyle(0x436976, 0.55)
+    .fillStyle(cartoon ? 0x5d8278 : 0x436976, 0.55)
     .fillPoints(band, true)
     .lineStyle(1, 0x5d8791, 0.72)
     .strokePoints(band, true);
