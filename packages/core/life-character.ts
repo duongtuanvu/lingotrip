@@ -16,6 +16,7 @@ export const lifeRoles = {
   hospitality: "Nhân viên dịch vụ",
   student: "Sinh viên",
   retail: "Nhân viên cửa hàng tiện lợi",
+  restaurant: "Nhân viên nhà hàng",
 } as const;
 const londonLifeRoles = {
   logistics: lifeRoles.logistics,
@@ -64,7 +65,8 @@ export function readLifeCharacter(value: unknown): LifeCharacter | undefined {
     !option(lifeLooks, c.look) ||
     !option(lifeDestinations, c.destination) ||
     !option(lifeRoles, c.role) ||
-    (c.role === "retail" && c.destination !== "china") ||
+    ((c.role === "retail" || c.role === "restaurant") &&
+      c.destination !== "china") ||
     !option(lifeBeginnings, c.beginning) ||
     !option(lifeGoals, c.goal)
   )

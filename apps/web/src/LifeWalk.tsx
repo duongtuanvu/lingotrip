@@ -78,6 +78,11 @@ import {
   type RetailSpot,
 } from "../../../packages/core/life-retail.ts";
 import { LifeRetailPanel } from "./LifeRetailPanel.tsx";
+import {
+  restaurantWorkTargets,
+  type RestaurantWorkSpot,
+} from "../../../packages/core/life-restaurant-work.ts";
+import { LifeRestaurantWorkPanel } from "./LifeRestaurantWorkPanel.tsx";
 import "./life-walk.css";
 
 const storage = {
@@ -231,6 +236,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   }>();
   const [retailPanel, setRetailPanel] = useState<{
     at: RetailSpot;
+    revision: number;
+  }>();
+  const [restaurantWorkPanel, setRestaurantWorkPanel] = useState<{
+    at: RestaurantWorkSpot;
     revision: number;
   }>();
   const [error, setError] = useState("");
@@ -495,6 +504,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               setApartmentPanel(undefined);
               setLogisticsPanel(undefined);
               setRetailPanel(undefined);
+              setRestaurantWorkPanel(undefined);
             }
             showPosition();
             storePosition();
@@ -504,6 +514,22 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             setHint(entity.label ?? entity.id);
             setHotelNote(undefined);
             setNoteError(false);
+            if (
+              destination === "china" &&
+              current.world === restaurantWorkTargets.world &&
+              c.role === "restaurant" &&
+              (entity.id === restaurantWorkTargets.manager ||
+                entity.id === restaurantWorkTargets.orderCard ||
+                entity.id === restaurantWorkTargets.pass)
+            ) {
+              const at = entity.id;
+              setRestaurantWorkPanel((previous) => ({
+                at,
+                revision: (previous?.revision ?? 0) + 1,
+              }));
+              return;
+            }
+            setRestaurantWorkPanel(undefined);
             if (
               destination === "china" &&
               current.world === retailTargets.world &&
@@ -699,6 +725,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           </div>
         )}
       </section>
+      {restaurantWorkPanel && (
+        <LifeRestaurantWorkPanel
+          key={restaurantWorkPanel.revision}
+          at={restaurantWorkPanel.at}
+          context={{ destination, world: zone, role: c.role }}
+          storage={storage}
+          close={() => setRestaurantWorkPanel(undefined)}
+        />
+      )}
       {retailPanel && (
         <LifeRetailPanel
           key={retailPanel.revision}
@@ -868,6 +903,14 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           <p>
             Nơi làm việc của bạn là cửa hàng tiện lợi ở phố Đông Thành. Trong ca
             làm, hãy gặp Kiều Tân để nhận yêu cầu của khách.
+          </p>
+        )}
+      {destination === "china" &&
+        c.role === "restaurant" &&
+        zone !== restaurantWorkTargets.world && (
+          <p>
+            Nơi làm việc của bạn là nhà hàng. Trong ca làm, hãy gặp Cao Giai để
+            nhận phiếu gọi món.
           </p>
         )}
       {error && <p role="alert">{error}</p>}
