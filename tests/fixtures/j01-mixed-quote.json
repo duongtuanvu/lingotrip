@@ -1,0 +1,84 @@
+{
+  "scope": "fixture and immutable quote only, no checkout or writes",
+  "lifeWalletSeed": {
+    "version": 1,
+    "destination": "china",
+    "inventory": {
+      "version": 1,
+      "journey": "beijing",
+      "fen": 700,
+      "openingFen": 0,
+      "wallet": [
+        {
+          "id": "life-wage-logistics-day-1",
+          "deltaFen": 1000,
+          "afterFen": 1000
+        },
+        {
+          "id": "life-expense-water-qiao-r1",
+          "deltaFen": -300,
+          "afterFen": 700
+        }
+      ],
+      "lines": [
+        {
+          "kind": "stack",
+          "owner": "npc:convenience:qiao",
+          "item": "water",
+          "count": 11
+        },
+        {
+          "kind": "stack",
+          "owner": "player",
+          "item": "water",
+          "count": 1
+        }
+      ],
+      "applied": [
+        "life-wage-logistics-day-1",
+        "life-stock-convenience-qiao-v1",
+        "life-expense-water-qiao-r1"
+      ]
+    }
+  },
+  "quote": {
+    "version": 2,
+    "orderId": "j01-food-v2-r3-t2-g5",
+    "expectedRevision": 3,
+    "merchant": "npc:market:sun",
+    "lines": [
+      {
+        "item": "tomato",
+        "quantity": 2,
+        "unit": "quả",
+        "unitFen": 150,
+        "lineFen": 300,
+        "gramsPerUnit": 130,
+        "weightGrams": 260
+      },
+      {
+        "item": "rice",
+        "quantity": 5,
+        "unit": "100 g",
+        "unitFen": 80,
+        "lineFen": 400,
+        "gramsPerUnit": 100,
+        "weightGrams": 500
+      }
+    ],
+    "totalFen": 700,
+    "totalWeightGrams": 760
+  },
+  "expectedWalletDeltaFen": -700,
+  "expectedRemainderFen": 0,
+  "expectedNewPlayerInventory": [
+    {
+      "item": "tomato",
+      "count": 2
+    },
+    {
+      "item": "rice",
+      "count": 5
+    }
+  ]
+}

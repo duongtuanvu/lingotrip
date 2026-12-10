@@ -113,6 +113,19 @@ import {
   type LifeFoodPaymentPresence,
 } from "./life-wallet-storage.ts";
 import { LifeMarketFoodPanel } from "./LifeMarketFoodPanel.tsx";
+import { LifeMarketMixedPanel } from "./LifeMarketMixedPanel.tsx";
+import {
+  emptyLifeMarketMixedCart,
+  advanceLifeMarketMixedCart,
+  quoteLifeMarketMixedCart,
+  atLifeMarketMixedStation,
+  type LifeMarketMixedCart,
+} from "./life-market-mixed-cart.ts";
+import type { LifeFoodBasketV2Quote } from "../../../packages/core/life-food-basket-v2.ts";
+import {
+  readLifeFoodReceiptV2,
+  type LifeFoodReceiptV2,
+} from "../../../packages/core/life-food-purchase-v2.ts";
 import {
   atLifeMarketFoodStation,
   advanceLifeMarketFoodCart,
@@ -126,23 +139,51 @@ import {
   type LifeFoodReceipt,
 } from "../../../packages/core/life-food-purchase.ts";
 
-type MarketFoodTarget =
+type BananaFoodTarget =
   | "fruit-crate"
   | "market-scale"
   | "packing-station"
   | "sun";
+type MarketFoodTarget = BananaFoodTarget | "vegetable-crate" | "dry-goods";
 const marketFoodTargets = new Set<string>([
   "fruit-crate",
   "market-scale",
   "packing-station",
   "sun",
+  "vegetable-crate",
+  "dry-goods",
 ]);
-type MarketFoodOptions = {
-  at: MarketFoodTarget;
-  cart: LifeMarketFoodCart;
-  quote?: LifeFoodBasketQuote;
-  receipt?: LifeFoodReceipt;
-};
+const foodShelfProduct = {
+  "fruit-crate": "banana",
+  "vegetable-crate": "tomato",
+  "dry-goods": "rice",
+} as const;
+type MarketFoodOptions =
+  | {
+      mixed: false;
+      at: BananaFoodTarget;
+      cart: LifeMarketFoodCart;
+      quote?: LifeFoodBasketQuote;
+      receipt?: LifeFoodReceipt;
+    }
+  | {
+      mixed: true;
+      at: MarketFoodTarget;
+      cart: LifeMarketMixedCart;
+      quote?: LifeFoodBasketQuote | LifeFoodBasketV2Quote;
+      receipt?: LifeFoodReceipt | LifeFoodReceiptV2;
+    };
+function isBananaFoodTarget(
+  target: MarketFoodTarget,
+): target is BananaFoodTarget {
+  return target !== "vegetable-crate" && target !== "dry-goods";
+}
+function isFoodShelf(
+  target: MarketFoodTarget,
+): target is keyof typeof foodShelfProduct {
+  return Object.hasOwn(foodShelfProduct, target);
+}
+
 import {
   getLifeWaterQuote,
   readLifeWaterReceipt,
@@ -521,10 +562,14 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [character] = useState(() => loadLifeCharacter(destination, storage));
   const host = useRef<HTMLDivElement>(null);
   const previewEpoch = useRef(0);
+  const marketFoodMode = new URLSearchParams(window.location.search).get(
+    "life-market-food",
+  );
+  const mixedFoodPreview =
+    destination === "china" && marketFoodMode === "mixed-preview";
   const marketFoodPreview =
-    destination === "china" &&
-    new URLSearchParams(window.location.search).get("life-market-food") ===
-      "preview";
+    mixedFoodPreview ||
+    (destination === "china" && marketFoodMode === "preview");
   const [foodPanel, setFoodPanel] = useState<MarketFoodOptions>();
   const [foodPending, setFoodPending] = useState(false);
   const [foodError, setFoodError] = useState("");
@@ -976,9 +1021,12 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     };
     const experience = lifeDestinations[destination].experience;
     let foodCart = emptyLifeMarketFoodCart();
+    let mixedCart = emptyLifeMarketMixedCart();
+    const foodStage = () =>
+      mixedFoodPreview ? mixedCart.state : foodCart.state;
     let foodAt: MarketFoodTarget | undefined;
-    let foodQuote: LifeFoodBasketQuote | undefined;
-    let foodReceipt: LifeFoodReceipt | undefined;
+    let foodQuote: LifeFoodBasketQuote | LifeFoodBasketV2Quote | undefined;
+    let foodReceipt: LifeFoodReceipt | LifeFoodReceiptV2 | undefined;
     let foodEpoch = 0;
     let committingFood = false;
     const foodScope = { destination: "china", world: "market" } as const;
@@ -1004,14 +1052,36 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         target,
       };
     }
+    function foodAtStation(
+      target: MarketFoodTarget,
+      view: ReturnType<typeof liveFood>,
+    ) {
+      return mixedFoodPreview
+        ? atLifeMarketMixedStation(view, target)
+        : isBananaFoodTarget(target) && atLifeMarketFoodStation(view, target);
+    }
     function showFood() {
-      if (foodAt)
+      if (!foodAt) return;
+      if (mixedFoodPreview)
         setFoodPanel({
+          mixed: true,
           at: foodAt,
-          cart: foodCart,
+          cart: mixedCart,
           quote: foodQuote,
           receipt: foodReceipt,
         });
+      else if (isBananaFoodTarget(foodAt))
+        setFoodPanel({
+          mixed: false,
+          at: foodAt,
+          cart: foodCart,
+          quote: foodQuote?.version === 1 ? foodQuote : undefined,
+          receipt: foodReceipt?.version === 1 ? foodReceipt : undefined,
+        });
+    }
+    function resetFoodCarts() {
+      foodCart = emptyLifeMarketFoodCart();
+      mixedCart = emptyLifeMarketMixedCart();
     }
     function closeFood(reset = false) {
       foodEpoch++;
@@ -1019,7 +1089,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       foodQuote = undefined;
       foodReceipt = undefined;
       revealFood.current = false;
-      if (reset) foodCart = emptyLifeMarketFoodCart();
+      if (reset) resetFoodCarts();
       setFoodPanel(undefined);
       setFoodPending(false);
       setFoodError("");
@@ -1029,8 +1099,13 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       if (wallet.state !== "saved") return;
       for (let i = wallet.inventory.wallet.length - 1; i >= 0; i--) {
         const id = wallet.inventory.wallet[i].id;
-        if (!id.startsWith("j01-food-v1-")) continue;
-        const receipt = readLifeFoodReceipt(foodContext, wallet.inventory, id);
+        if (!id.startsWith("j01-food-v1-") && !id.startsWith("j01-food-v2-"))
+          continue;
+        const receipt = id.startsWith("j01-food-v2-")
+          ? mixedFoodPreview
+            ? readLifeFoodReceiptV2(foodContext, wallet.inventory, id)
+            : undefined
+          : readLifeFoodReceipt(foodContext, wallet.inventory, id);
         if (receipt) return receipt;
       }
     }
@@ -1057,12 +1132,12 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     function openFood(target: MarketFoodTarget) {
       if (committingFood) return false;
       const view = liveFood(target);
-      if (!atLifeMarketFoodStation(view, target)) return false;
+      if (!foodAtStation(target, view)) return false;
       const receipt =
-        target === "sun" && foodCart.state === "empty"
+        target === "sun" && foodStage() === "empty"
           ? lastFoodReceipt()
           : undefined;
-      if (target !== "fruit-crate" && foodCart.state === "empty" && !receipt)
+      if (!isFoodShelf(target) && foodStage() === "empty" && !receipt)
         return false;
       foodEpoch++;
       foodAt = target;
@@ -1074,10 +1149,12 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       setDestinationPanel(undefined);
       setDestinationOffer(false);
       closeUrgentPanel.current?.();
-      if (target === "sun" && foodCart.state === "packed") {
+      if (target === "sun" && foodStage() === "packed") {
         const wallet = loadLifeWallet(foodScope, storage);
         if (wallet.state === "saved")
-          foodQuote = quoteLifeMarketFoodCart(foodCart, wallet.revision, view);
+          foodQuote = mixedFoodPreview
+            ? quoteLifeMarketMixedCart(mixedCart, wallet.revision, view)
+            : quoteLifeMarketFoodCart(foodCart, wallet.revision, view);
         if (!foodQuote)
           setFoodError("Bạn hãy mở Ví Life để kiểm tra số dư trước khi mua.");
       }
@@ -1096,11 +1173,11 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         return;
       }
       const view = liveFood(target);
-      if (!atLifeMarketFoodStation(view, target)) {
+      if (!foodAtStation(target, view)) {
         setFoodError("Bạn hãy đến đúng điểm tương tác rồi thử lại.");
         return;
       }
-      if (action === "logistics" && target !== "fruit-crate") {
+      if (action === "logistics" && !isFoodShelf(target)) {
         closeFood();
         if (
           previewClock &&
@@ -1116,15 +1193,34 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         return;
       }
       if (action === "select" || action === "weigh" || action === "pack") {
-        const next = advanceLifeMarketFoodCart(
-          foodCart,
-          action === "select"
-            ? { type: "select", quantity: quantity ?? 0 }
-            : { type: action },
-          view,
-        );
-        if (next === foodCart) return;
-        foodCart = next;
+        if (mixedFoodPreview) {
+          if (action === "select" && !isFoodShelf(target)) return;
+          const next = advanceLifeMarketMixedCart(
+            mixedCart,
+            action === "select" && isFoodShelf(target)
+              ? {
+                  type: "edit",
+                  item: foodShelfProduct[target],
+                  quantity: quantity ?? -1,
+                }
+              : action === "weigh"
+                ? { type: "weigh" }
+                : { type: "pack" },
+            view,
+          );
+          if (next === mixedCart) return;
+          mixedCart = next;
+        } else {
+          const next = advanceLifeMarketFoodCart(
+            foodCart,
+            action === "select"
+              ? { type: "select", quantity: quantity ?? 0 }
+              : { type: action },
+            view,
+          );
+          if (next === foodCart) return;
+          foodCart = next;
+        }
         foodQuote = undefined;
         showFood();
         return;
@@ -1132,7 +1228,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       if (
         action !== "pay" ||
         target !== "sun" ||
-        foodCart.state !== "packed" ||
+        foodStage() !== "packed" ||
         !foodQuote
       )
         return;
@@ -1162,10 +1258,20 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         if (!active || epoch !== foodEpoch) return;
         const receipt =
           result.state === "saved"
-            ? readLifeFoodReceipt(foodContext, result.inventory, quote.orderId)
+            ? quote.version === 2
+              ? readLifeFoodReceiptV2(
+                  foodContext,
+                  result.inventory,
+                  quote.orderId,
+                )
+              : readLifeFoodReceipt(
+                  foodContext,
+                  result.inventory,
+                  quote.orderId,
+                )
             : undefined;
         if (receipt) {
-          foodCart = emptyLifeMarketFoodCart();
+          resetFoodCarts();
           foodQuote = undefined;
           foodReceipt = receipt;
           setWalletRevision((n) => n + 1);
@@ -2244,6 +2350,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     syncQuarantine,
     previewClock,
     marketFoodPreview,
+    mixedFoodPreview,
   ]);
 
   if (character.state !== "saved")
@@ -2425,33 +2532,64 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       )}
       {zone === "market" && foodPanel && (
         <div ref={foodRegion} tabIndex={-1}>
-          <LifeMarketFoodPanel
-            at={foodPanel.at}
-            stage={foodPanel.cart.state}
-            quantity={
-              "quantity" in foodPanel.cart ? foodPanel.cart.quantity : undefined
-            }
-            weightGrams={
-              "weightGrams" in foodPanel.cart
-                ? foodPanel.cart.weightGrams
-                : undefined
-            }
-            quote={foodPanel.quote}
-            receipt={foodPanel.receipt}
-            pending={foodPending}
-            error={foodError}
-            onAdd={(quantity) => foodAction.current?.("select", quantity)}
-            onWeigh={() => foodAction.current?.("weigh")}
-            onPack={() => foodAction.current?.("pack")}
-            onPay={() => foodAction.current?.("pay")}
-            onAbandon={() => foodAction.current?.("cancel")}
-            onClose={() => foodAction.current?.("close")}
-            onLogistics={
-              c.role === "logistics" && foodPanel.at !== "fruit-crate"
-                ? () => foodAction.current?.("logistics")
-                : undefined
-            }
-          />
+          {foodPanel.mixed ? (
+            <LifeMarketMixedPanel
+              key={foodPanel.at}
+              at={foodPanel.at}
+              stage={foodPanel.cart.state}
+              lines={foodPanel.cart.lines}
+              weightGrams={
+                "weightGrams" in foodPanel.cart
+                  ? foodPanel.cart.weightGrams
+                  : undefined
+              }
+              quote={foodPanel.quote}
+              receipt={foodPanel.receipt}
+              pending={foodPending}
+              error={foodError}
+              onAdd={(quantity) => foodAction.current?.("select", quantity)}
+              onWeigh={() => foodAction.current?.("weigh")}
+              onPack={() => foodAction.current?.("pack")}
+              onPay={() => foodAction.current?.("pay")}
+              onAbandon={() => foodAction.current?.("cancel")}
+              onClose={() => foodAction.current?.("close")}
+              onLogistics={
+                c.role === "logistics" && !isFoodShelf(foodPanel.at)
+                  ? () => foodAction.current?.("logistics")
+                  : undefined
+              }
+            />
+          ) : (
+            <LifeMarketFoodPanel
+              at={foodPanel.at}
+              stage={foodPanel.cart.state}
+              quantity={
+                "quantity" in foodPanel.cart
+                  ? foodPanel.cart.quantity
+                  : undefined
+              }
+              weightGrams={
+                "weightGrams" in foodPanel.cart
+                  ? foodPanel.cart.weightGrams
+                  : undefined
+              }
+              quote={foodPanel.quote}
+              receipt={foodPanel.receipt}
+              pending={foodPending}
+              error={foodError}
+              onAdd={(quantity) => foodAction.current?.("select", quantity)}
+              onWeigh={() => foodAction.current?.("weigh")}
+              onPack={() => foodAction.current?.("pack")}
+              onPay={() => foodAction.current?.("pay")}
+              onAbandon={() => foodAction.current?.("cancel")}
+              onClose={() => foodAction.current?.("close")}
+              onLogistics={
+                c.role === "logistics" && foodPanel.at !== "fruit-crate"
+                  ? () => foodAction.current?.("logistics")
+                  : undefined
+              }
+            />
+          )}
         </div>
       )}
       {zone === beihaiWeekend.world && beihaiPanel && (

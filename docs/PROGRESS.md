@@ -464,3 +464,7 @@ Cà chua theo quả và gạo theo bước 100 g, liên kết đúng vật thể
 ## J01-B02B: Giỏ nhiều món tính một lần trừ và ghi chung khóa ví
 
 Tồn chuối dùng chung với v1, cà chua theo quả và gạo theo phần 100 g. Giao dịch không rò tồn khi giỏ thất bại, và biên nhận v2 khóa đúng tổng từ lịch sử. [Hồ sơ](phases/j01/MIXED_BASKET_PAYMENT.md). UI v2 chưa nối; không bật mặc định hoặc deploy.
+
+## J01-B02C: Mua nhiều món trong bản thử Bắc Kinh
+
+Đến sạp gạo và rau củ, chọn 500 g gạo và hai quả cà chua, cân 760 g mô phỏng, đóng gói rồi xác nhận ¥7,00 ở Tôn Mỹ. Ví trừ đúng một giao dịch, biên nhận qua tải lại; chế độ chuối cũ, G09, logistics và Travel không đổi. [Hồ sơ](phases/j01/BEIJING_MIXED_MARKET_PILOT.md). Chưa nghiệm thu J01 hoặc triển khai production.
