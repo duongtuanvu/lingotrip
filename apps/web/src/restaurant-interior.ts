@@ -157,7 +157,37 @@ export function restaurantInterior(world: World) {
   );
 }
 
-export function paintRestaurantInterior(scene: Phaser.Scene, world: World) {
+export function usesRestaurantPremiumPilot(world: string, search: string) {
+  return (
+    usesLayeredRestaurant(world, search) &&
+    new URLSearchParams(search).get("visual-pilot") === "restaurant-b"
+  );
+}
+
+export function paintRestaurantInterior(
+  scene: Phaser.Scene,
+  world: World,
+  premium = false,
+) {
+  if (premium) {
+    paintInteriorShell(
+      scene,
+      world,
+      restaurantThreshold,
+      [0xbabdbf, 0xc6c9c8],
+      {
+        grout: 0x687888,
+        rear: 0x7891ad,
+        side: 0x96a9bb,
+        edge: 0x526578,
+        threshold: 0x9aa6ad,
+        trim: 0x8495a5,
+        kick: 0x4a6074,
+        cap: 0xb8c3c8,
+      },
+    );
+    return;
+  }
   paintInteriorShell(scene, world, restaurantThreshold, [0xe8d8c8, 0xefe1d0], {
     grout: 0x927d70,
     rear: 0xc59d8b,

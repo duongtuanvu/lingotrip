@@ -11,6 +11,6 @@ Mỗi lần duyệt ghi người duyệt, nguyên văn phản hồi hoặc liên
 
 ## Gate 1 — quyết định đã ghi nhận
 
-- Chủ dự án: Dương Tuấn Vũ. Phản hồi: “Duyệt B cho E2”, ngày 2026-12-10 (ICT).
+- Chủ dự án: Dương Tuấn Vũ. Phản hồi: “Duyệt B cho E2”, lúc 08:35:37 ICT, ngày 2026-12-10.
 - Bản xem riêng được duyệt: E1 #242, commit `16af9440c536b9131a4df9a32e7a6437fd9081f8`; [hồ sơ #243](../tools/visual-lab/review/gate/GATE_1_REVIEW.md).
 - Phạm vi: thử **B · Tinh tế** trên một khu vực gameplay hiện có. Không đổi đồ họa mặc định, không mở E3, không phát hành.
