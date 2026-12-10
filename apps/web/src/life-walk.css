@@ -141,3 +141,24 @@
   justify-content: flex-end;
   gap: 0.2rem;
 }
+
+.life-place-hours {
+  position: absolute;
+  top: 0.65rem;
+  inset-inline: 0.65rem;
+  z-index: 5;
+  display: grid;
+  justify-content: start;
+  gap: 0.2rem;
+  width: fit-content;
+  max-width: calc(100% - 1.3rem);
+  padding: 0.48rem 0.65rem;
+  border: 1px solid #a4c2be;
+  border-radius: 10px;
+  background: #fffef4;
+  color: #183b49;
+  pointer-events: none;
+}
+.life-place-hours p {
+  margin: 0;
+}
