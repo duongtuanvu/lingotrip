@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "packId": "apartment-annex-art-v1",
+  "budgetBytes": 65000,
+  "totalTextureBytes": 25826,
+  "totalTexturePixels": 409600,
+  "assets": [
+    {
+      "id": "annex-bed",
+      "type": "image",
+      "key": "apartment-annex-art-v1:annex-bed",
+      "path": "textures/annex-bed.webp",
+      "bytes": 7800,
+      "sha256": "66ed9d30e5340cb4e69c0de06f3ecb92e7fbd9588f21eca9d39b34e49ee2297f",
+      "width": 320,
+      "height": 320,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.6292575
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender E1 annex trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender / annex-bed",
+        "version": "neutral-trial-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "annex-induction-kitchen",
+      "type": "image",
+      "key": "apartment-annex-art-v1:annex-induction-kitchen",
+      "path": "textures/annex-induction-kitchen.webp",
+      "bytes": 6434,
+      "sha256": "e6efd4850bec2565b19133a5e7a468284ce5f17bd638948f248ff9ca3e1e73ce",
+      "width": 320,
+      "height": 320,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.65523125
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender E1 annex trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender / annex-induction-kitchen",
+        "version": "neutral-trial-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "annex-vanity",
+      "type": "image",
+      "key": "apartment-annex-art-v1:annex-vanity",
+      "path": "textures/annex-vanity.webp",
+      "bytes": 6180,
+      "sha256": "5b4440f552a6d31f726ee299486cf6dfbb3525910351ea2533440800341deb64",
+      "width": 320,
+      "height": 320,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.4999996875,
+        "y": 0.7549965624999999
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender E1 annex trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender / annex-vanity",
+        "version": "neutral-trial-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "annex-toilet",
+      "type": "image",
+      "key": "apartment-annex-art-v1:annex-toilet",
+      "path": "textures/annex-toilet.webp",
+      "bytes": 5412,
+      "sha256": "dcf2216d95ecabc2bf27fd3b5d178ba6bc084dbe028c4d32c9e8f5fdc9a50ddd",
+      "width": 320,
+      "height": 320,
+      "frameCount": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.7457640624999999
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip original local Blender E1 annex trial",
+        "license": "Original project asset, internal preview scope",
+        "source": "Local Blender / annex-toilet",
+        "version": "neutral-trial-v1"
+      },
+      "animations": []
+    }
+  ]
+}

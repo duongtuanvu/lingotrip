@@ -61,3 +61,5 @@
 - D04 [ngồi/đứng có xoay và lùi tới ghế](../tools/visual-lab/authoring/sofa/RUNTIME-HANDOFF.md): 6 ca Chromium tích hợp trên desktop/375px và build/typecheck, giữ vị trí đi bộ hợp lệ; pack 114.462 byte tải theo cờ thử nghiệm. Lab riêng mở tại #226; game chính và phạm vi duyệt chưa đổi.
 
 - D02 [Studio có trang phục công sở cho cùng nhân vật nam](../tools/visual-lab/authoring/studio-male-wardrobe/README.md): bộ mới nguyên gốc, giữ bản đi bộ chỉ cho trang phục thường; 12 Chromium desktop/375px, 25 Node và kiểm tra build/type trong staging. Ma trận nhân vật nữ giữ nguyên.
+
+- D03 [khu phòng ngủ/bếp/phòng tắm](../tools/visual-lab/ANNEX_EVIDENCE.md): 3 Chromium tích hợp desktop/375/320 đi từ cửa, đến từng vật dụng rồi về đúng điểm; 5 Node hình học/sơ đồ, build/typecheck đạt. Chưa mô phỏng sử dụng bếp/vòi/buồng tắm. WebKit Linux trên bản riêng #226: 4/4 luồng căn hộ và hội thoại desktop/375 mô phỏng, không phải Safari máy thật.
