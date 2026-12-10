@@ -44,6 +44,14 @@
           >
             Sơ đồ
           </button>
+          <button
+            type="button"
+            id="hud-studies"
+            aria-controls="studies-panel"
+            aria-expanded="false"
+          >
+            Mẫu thử
+          </button>
           <a
             href="./studio.html"
             aria-label="Mở Studio nhân vật"
@@ -137,6 +145,56 @@
             id="object-actions"
             aria-label="Đến gần vật thể bằng bàn phím"
           ></div>
+        </section>
+        <section
+          class="hud-panel"
+          id="studies-panel"
+          aria-labelledby="studies-heading"
+          hidden
+        >
+          <header class="hud-panel-heading">
+            <h2 id="studies-heading">Chọn mẫu thử</h2>
+            <button
+              type="button"
+              data-hud-close
+              aria-label="Đóng danh sách mẫu thử"
+            >
+              Đóng
+            </button>
+          </header>
+          <p class="hud-panel-help">
+            Mở một mẫu mới sẽ đặt lại vị trí trong phòng thử.
+          </p>
+          <ul class="hud-study-list">
+            <li>
+              <a href="./">Cảnh mặc định <span>Phố hiện đại</span></a>
+            </li>
+            <li>
+              <a href="./?park-study=1"
+                >Công viên <span>Khám phá không gian ngoài trời</span></a
+              >
+            </li>
+            <li>
+              <a href="./?metro-study=1"
+                >Ga tàu điện <span>Khám phá bố cục nhà ga</span></a
+              >
+            </li>
+            <li>
+              <a href="./?sofa-study=1#mo-mau"
+                >Ngồi ghế sofa <span>Trong căn hộ</span></a
+              >
+            </li>
+            <li>
+              <a href="./?phone-study=1#mo-mau"
+                >Dùng điện thoại <span>Trong văn phòng</span></a
+              >
+            </li>
+            <li>
+              <a href="./?parcel-study=1#mo-mau"
+                >Mang kiện hàng <span>Trong văn phòng</span></a
+              >
+            </li>
+          </ul>
         </section>
         <section
           class="hud-panel"

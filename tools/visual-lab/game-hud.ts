@@ -1,7 +1,12 @@
 import "./game-hud.css";
+import { mountStudyMenu } from "./study-menu.ts";
 import { mountMinimap } from "./game-minimap.ts";
 
 const panels = [
+  {
+    toggle: document.querySelector<HTMLButtonElement>("#hud-studies")!,
+    panel: document.querySelector<HTMLElement>("#studies-panel")!,
+  },
   {
     toggle: document.querySelector<HTMLButtonElement>("#hud-settings")!,
     panel: document.querySelector<HTMLElement>("#settings-panel")!,
@@ -17,6 +22,10 @@ const panels = [
 ];
 mountMinimap(
   document.querySelector<HTMLElement>("#minimap-panel")!,
+  document.querySelector<HTMLElement>("#world")!,
+);
+mountStudyMenu(
+  document.querySelector<HTMLElement>("#studies-panel")!,
   document.querySelector<HTMLElement>("#world")!,
 );
 type Panel = (typeof panels)[number];
