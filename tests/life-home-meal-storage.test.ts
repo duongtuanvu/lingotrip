@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   loadLifeWallet,
   writeLifeHomeMeal,
+  writeLifeHomeOutfit,
   writeLifeWallet,
   type LifeHomeMealPresence,
 } from "../apps/web/src/life-wallet-storage.ts";
@@ -209,4 +210,95 @@ test("regular wallet writes cannot take the last slots needed to finish a meal",
   assert.deepEqual(other, { state: "rejected", reason: "capacity" });
   assert.equal(f.records.get(walletKey), before);
   assert.deepEqual(f.writes, [walletKey]);
+});
+
+test("wardrobe rechecks lease and actual fixture inside clock-wallet-character locks", async () => {
+  const f = fixture();
+  const homeCharacter = "lingotrip:life:character:v1:china";
+  const beforeProfile = {
+    version: 1,
+    revision: 1,
+    character: {
+      name: "An",
+      look: "traveler-male",
+      destination: "china",
+      role: "office",
+      beginning: "settling",
+      goal: "career",
+      outfit: "casual",
+    },
+  };
+  f.records.set(homeCharacter, JSON.stringify(beforeProfile));
+  const beforeWallet = f.records.get(walletKey);
+  const ward = {
+    ...live,
+    target: lifeHome.wardrobe,
+    player: { x: 4.26, y: 2.48 },
+    objects: [
+      {
+        id: lifeHome.wardrobe,
+        kind: "object",
+        visible: true,
+        x: 4.26,
+        y: 0.86,
+      },
+    ],
+  } as const satisfies LifeHomeMealPresence;
+  const base = {
+    outfit: "office",
+    expectedLeaseId: lease,
+    expectedRevision: 1,
+    sceneEpoch: live.sceneEpoch,
+  };
+  assert.deepEqual(
+    await writeLifeHomeOutfit(
+      scope,
+      {
+        ...base,
+        getPresence: () => ({ ...ward, player: { x: 7.1, y: 1.68 } }),
+      },
+      f.storage,
+      f.locks,
+    ),
+    { state: "changed" },
+  );
+  f.records.set(clockKey, time(14 * 1440 + 720));
+  assert.deepEqual(
+    await writeLifeHomeOutfit(
+      scope,
+      { ...base, getPresence: () => ward },
+      f.storage,
+      f.locks,
+    ),
+    { state: "changed" },
+  );
+  assert.deepEqual(f.writes, []);
+  f.records.set(clockKey, time(480));
+  const saved = await writeLifeHomeOutfit(
+    scope,
+    { ...base, getPresence: () => ward },
+    f.storage,
+    f.locks,
+  );
+  assert.deepEqual(saved, {
+    state: "saved",
+    value: {
+      ...beforeProfile,
+      revision: 2,
+      character: { ...beforeProfile.character, outfit: "office" },
+    },
+  });
+  assert.deepEqual(f.writes, [homeCharacter]);
+  assert.deepEqual(f.order, [
+    clockKey,
+    walletKey,
+    homeCharacter,
+    clockKey,
+    walletKey,
+    homeCharacter,
+    clockKey,
+    walletKey,
+    homeCharacter,
+  ]);
+  assert.equal(f.records.get(walletKey), beforeWallet);
 });

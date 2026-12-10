@@ -520,3 +520,7 @@ Mua hai quả cà chua và hai quả trứng ở chợ (370 g mô phỏng, ¥5,0
 ## J03-B01A: Cơ chế lưu bộ đồ cho tủ căn hộ
 
 Đổi đúng trang phục, không ghi đè nhân vật đã chỉnh ở tab khác, không tạo bản ghi khi chọn lại bộ đang mặc. 11 ca Node đạt theo phạm vi. [Hồ sơ](phases/j03/WARDROBE_SAVE.md). Tương tác tủ trong game là bước tiếp theo.
+
+## J03-B01B: Thay trang phục ở tủ thật trong căn hộ
+
+Tủ cho chọn bộ thường ngày/công sở, chỉ ghi nếu còn hạn thuê và nhân vật đứng cạnh tủ. Giữ giờ, ví, vị trí và toàn bộ hồ sơ ngoài bộ đồ; tải lại vẫn mặc đúng bộ. 12 Node, 8 Chromium desktop/375 và 1 WPE WebKit 375. [Hồ sơ và ảnh](phases/j03/WARDROBE_IN_APARTMENT.md). Chưa deploy.

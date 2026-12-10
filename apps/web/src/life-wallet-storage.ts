@@ -1,3 +1,4 @@
+import { saveLifeOutfitAcrossTabs } from "./life-character-save.ts";
 import {
   advanceLifeHomeMeal,
   lifeHomeMealReservedEntries,
@@ -386,7 +387,7 @@ export type LifeHomeMealPresence = Readonly<{
   layered: boolean;
   navigating: boolean;
   sceneEpoch: number;
-  target: HomeMealStep["target"];
+  target: HomeMealStep["target"] | typeof lifeHome.wardrobe;
   player: Point;
   objects: readonly (Point & { id: string; kind: string; visible: boolean })[];
 }>;
@@ -398,7 +399,7 @@ type HomeMealPayment = HomeMealStep &
   }>;
 
 function canReachHomeMeal(
-  step: HomeMealStep,
+  step: { target: LifeHomeMealPresence["target"] },
   epoch: number,
   view: LifeHomeMealPresence | undefined,
 ) {
@@ -434,7 +435,8 @@ function canReachHomeMeal(
     finite(object) &&
     distance(object, expected) <= 0.16 &&
     distance(view.player, at) <= 0.42 &&
-    distance(view.player, object) <= 1.35 &&
+    distance(view.player, object) <=
+      (step.target === lifeHome.wardrobe ? 2.08 : 1.35) &&
     canStand(world, view.player)
   );
 }
@@ -508,6 +510,68 @@ export async function writeLifeHomeMeal(
         );
         return saved(result.state);
       }),
+    );
+  } catch {
+    return { state: "unavailable" };
+  }
+}
+
+/** Clock, wallet, then character; the latter does the last revision and presence check. */
+export async function writeLifeHomeOutfit(
+  scope: Scope,
+  input: Readonly<{
+    outfit: unknown;
+    expectedRevision: number;
+    expectedLeaseId: string;
+    sceneEpoch: number;
+    getPresence: () => LifeHomeMealPresence | undefined;
+  }>,
+  storage: StorageIO,
+  locks: Locks | undefined,
+): Promise<Awaited<ReturnType<typeof saveLifeOutfitAcrossTabs>>> {
+  if (
+    scope.destination !== "china" ||
+    scope.world !== lifeHome.world ||
+    !input ||
+    !Number.isSafeInteger(input.sceneEpoch) ||
+    input.sceneEpoch < 0
+  )
+    return { state: "invalid" };
+  const clockKey = lifeClockStorageKey(scope);
+  if (!clockKey || !locks) return { state: "unavailable" };
+  const lockKey = route(scope);
+  const { outfit, expectedRevision, expectedLeaseId, sceneEpoch, getPresence } =
+    input;
+  if (
+    !/^life-expense-apartment-lease-d[1-9][0-9]{0,12}$/u.test(expectedLeaseId)
+  )
+    return { state: "invalid" };
+  try {
+    return await locks.request(clockKey, () =>
+      locks.request(lockKey, () =>
+        saveLifeOutfitAcrossTabs(
+          "china",
+          outfit,
+          expectedRevision,
+          storage,
+          locks,
+          () => {
+            const clock = loadLifeClock(homeMealScope, storage);
+            const current = read(lockKey, storage);
+            return (
+              clock.state === "saved" &&
+              current.state === "saved" &&
+              readApartmentLease(homeMealScope, current.inventory, clock.clock)
+                ?.id === expectedLeaseId &&
+              canReachHomeMeal(
+                { target: lifeHome.wardrobe },
+                sceneEpoch,
+                getPresence(),
+              )
+            );
+          },
+        ),
+      ),
     );
   } catch {
     return { state: "unavailable" };

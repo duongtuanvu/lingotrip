@@ -1,3 +1,8 @@
+import {
+  lifeOutfits,
+  lifeWardrobeChoices,
+  type LifeOutfit,
+} from "../../../packages/core/life-wardrobe.ts";
 import { readApartmentLease } from "../../../packages/core/life-apartment-lease.ts";
 import { readLifeHomeMeal } from "../../../packages/core/life-home-meal.ts";
 import { tomatoEggSupper } from "../../../packages/core/life-home-recipe.ts";
@@ -115,6 +120,7 @@ import {
   loadLifeWallet,
   writeLifeWallet,
   writeLifeHomeMeal,
+  writeLifeHomeOutfit,
   type LifeHomeMealPresence,
   type LifeFoodPaymentPresence,
 } from "./life-wallet-storage.ts";
@@ -610,7 +616,9 @@ type HomeMealPanelView = {
 };
 
 export function LifeWalk({ destination }: { destination: LifeDestination }) {
-  const [character] = useState(() => loadLifeCharacter(destination, storage));
+  const [character, setCharacter] = useState(() =>
+    loadLifeCharacter(destination, storage),
+  );
   const host = useRef<HTMLDivElement>(null);
   const previewEpoch = useRef(0);
   const marketFoodMode = new URLSearchParams(window.location.search).get(
@@ -625,6 +633,19 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     destination === "china" &&
     new URLSearchParams(window.location.search).get("life-home-meal") ===
       "preview";
+  const homeWardrobePreview =
+    destination === "china" &&
+    new URLSearchParams(window.location.search).get("life-home-wardrobe") ===
+      "preview";
+  const [wardrobePanel, setWardrobePanel] = useState<{
+    outfit: LifeOutfit;
+    ready: boolean;
+    pending: boolean;
+    notice: string;
+  }>();
+  const wardrobeAction = useRef<
+    ((outfit: LifeOutfit | "close") => void) | undefined
+  >(undefined);
   const [homeMealPanel, setHomeMealPanel] = useState<HomeMealPanelView>();
   const homeMealAction = useRef<
     ((kind: "commit" | "close") => void) | undefined
@@ -1084,6 +1105,119 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       destination: "china",
       world: lifeHome.world,
     } as const;
+    let wardrobeEpoch = 0;
+    let wardrobeOpen = false;
+    let wardrobePending = false;
+    let wardrobeDraft: { revision: number; leaseId: string } | undefined;
+    function closeWardrobe() {
+      wardrobeEpoch++;
+      wardrobeOpen = false;
+      wardrobeDraft = undefined;
+      if (active) setWardrobePanel(undefined);
+    }
+    function liveWardrobe(epoch: number): LifeHomeMealPresence | undefined {
+      if (
+        !active ||
+        !wardrobeOpen ||
+        epoch !== wardrobeEpoch ||
+        walk.readOnly ||
+        current.world !== lifeHome.world ||
+        trainingLock.current
+      )
+        return;
+      const view = currentGame?.getHomeMealScene(lifeHome.wardrobe);
+      if (
+        !view ||
+        view.navigating ||
+        !view.approach ||
+        Math.hypot(
+          view.player.x - view.approach.x,
+          view.player.y - view.approach.y,
+        ) > 0.42
+      )
+        return;
+      return {
+        ...view,
+        ...homeScope,
+        active: true,
+        layered: true,
+        sceneEpoch: epoch,
+        target: lifeHome.wardrobe,
+      };
+    }
+    function openWardrobe() {
+      wardrobeOpen = true;
+      wardrobeEpoch++;
+      if (!liveWardrobe(wardrobeEpoch)) {
+        closeWardrobe();
+        return false;
+      }
+      const profile = loadLifeCharacter("china", storage);
+      const wallet = loadLifeWallet(homeScope, storage);
+      const clock = loadLifeClock(homeScope, storage);
+      const lease =
+        wallet.state === "saved" && clock.state === "saved"
+          ? readApartmentLease(homeScope, wallet.inventory, clock.clock)
+          : undefined;
+      const wearer = profile.state === "saved" ? profile.value.character : c;
+      wardrobeDraft =
+        profile.state === "saved" && lease
+          ? { revision: profile.value.revision, leaseId: lease.id }
+          : undefined;
+      setWardrobePanel({
+        outfit: lifeWardrobeChoices(wearer.look, wearer.hair, wearer.outfit)
+          .outfit,
+        ready: !!wardrobeDraft,
+        pending: false,
+        notice: lease ? "" : "Bạn cần thuê căn hộ trước khi thay trang phục.",
+      });
+      return true;
+    }
+    wardrobeAction.current = async (choice) => {
+      if (choice === "close") {
+        closeWardrobe();
+        return;
+      }
+      const draft = wardrobeDraft;
+      if (!draft || wardrobePending) return;
+      const epoch = wardrobeEpoch;
+      if (!liveWardrobe(epoch)) {
+        closeWardrobe();
+        return;
+      }
+      wardrobePending = true;
+      setWardrobePanel((prev) => prev && { ...prev, pending: true });
+      const result = await writeLifeHomeOutfit(
+        homeScope,
+        {
+          outfit: choice,
+          expectedRevision: draft.revision,
+          expectedLeaseId: draft.leaseId,
+          sceneEpoch: epoch,
+          getPresence: () => liveWardrobe(epoch),
+        },
+        storage,
+        navigator.locks,
+      );
+      wardrobePending = false;
+      if (!active || epoch !== wardrobeEpoch) return;
+      if (result.state === "saved") {
+        closeWardrobe();
+        if (result.value.revision !== character.value.revision)
+          setCharacter(result);
+        setHint("Bạn đã chọn trang phục ở tủ quần áo.");
+      } else {
+        if (openWardrobe())
+          setWardrobePanel(
+            (prev) =>
+              prev && {
+                ...prev,
+                notice:
+                  "Chưa lưu được bộ đồ này. Bạn hãy kiểm tra lượt thuê hoặc chọn lại.",
+              },
+          );
+      }
+    };
     let mealAt: HomeMealTarget | undefined;
     let mealEpoch = 0;
     let submittingMeal = false;
@@ -2000,6 +2134,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           lifeAmbientPreview: previewClock,
           lifeMarketFoodPreview: marketFoodPreview && !walk.readOnly,
           lifeHomeMealPreview: homeMealPreview && !walk.readOnly,
+          lifeHomeWardrobePreview: homeWardrobePreview && !walk.readOnly,
           lifeBeihaiReady: refreshBeihai,
           lifeRainCardReady: (ready) => {
             if (!active) return;
@@ -2058,6 +2193,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               const a = currentGame?.getMarketFoodScene(foodAt)?.approach;
               if (!a || Math.hypot(a.x - p.x, a.y - p.y) > 0.48) closeFood();
             }
+            if (wardrobeOpen && !liveWardrobe(wardrobeEpoch)) closeWardrobe();
             if (mealAt) {
               const at = currentGame?.getHomeMealScene(mealAt)?.approach;
               if (!at || Math.hypot(p.x - at.x, p.y - at.y) > 0.48) closeMeal();
@@ -2096,6 +2232,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             closeBeihaiPanel.current?.();
             closeFood(true);
             closeMeal();
+            closeWardrobe();
             closeUrgentPanel.current?.();
             currentGame?.setMarketUrgentTag(undefined);
             waterDraft.current = undefined;
@@ -2364,6 +2501,17 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             setLogisticsPanel(undefined);
             if (destination === "china" && current.world === lifeHome.world) {
               if (
+                homeWardrobePreview &&
+                !walk.readOnly &&
+                entity.id === lifeHome.wardrobe &&
+                openWardrobe()
+              ) {
+                closeMeal();
+                setApartmentPanel(undefined);
+                return;
+              }
+              if (wardrobeOpen) closeWardrobe();
+              if (
                 homeMealPreview &&
                 !walk.readOnly &&
                 (entity.id === lifeHome.kitchen || entity.id === lifeHome.table)
@@ -2575,6 +2723,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       active = false;
       foodAction.current = undefined;
       homeMealAction.current = undefined;
+      wardrobeAction.current = undefined;
       beihaiAction.current = undefined;
       closeBeihaiPanel.current = undefined;
       rainCardAction.current = undefined;
@@ -2601,6 +2750,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     marketFoodPreview,
     mixedFoodPreview,
     homeMealPreview,
+    homeWardrobePreview,
   ]);
 
   if (character.state !== "saved")
@@ -3074,6 +3224,37 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               : undefined
           }
         />
+      )}
+      {wardrobePanel && (
+        <section
+          className="life-walk-clock life-hotel-note"
+          aria-label="Thay trang phục"
+          aria-busy={wardrobePanel.pending}
+        >
+          <h2>Thay trang phục</h2>
+          <p>Đang mặc: {lifeOutfits[wardrobePanel.outfit]}.</p>
+          {wardrobePanel.notice && <p role="status">{wardrobePanel.notice}</p>}
+          {(Object.keys(lifeOutfits) as LifeOutfit[]).map((outfit) => (
+            <button
+              key={outfit}
+              type="button"
+              disabled={
+                !wardrobePanel.ready ||
+                wardrobePanel.pending ||
+                outfit === wardrobePanel.outfit
+              }
+              onClick={() => wardrobeAction.current?.(outfit)}
+            >
+              {lifeOutfits[outfit]}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => wardrobeAction.current?.("close")}
+          >
+            Quay lại căn hộ
+          </button>
+        </section>
       )}
       {homeMealPanel && (
         <LifeHomeMealPanel
