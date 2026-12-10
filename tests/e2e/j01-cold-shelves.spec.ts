@@ -1,3 +1,9 @@
+import {
+  readInventory,
+  transactInventory,
+} from "../../packages/core/inventory.ts";
+import { readLifeFoodReceiptV4 } from "../../packages/core/life-food-purchase-v4.ts";
+import { readLifeWaterReceipt } from "../../packages/core/life-water-purchase.ts";
 import { createRequire } from "node:module";
 import { expect, test, type Page } from "@playwright/test";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
@@ -84,7 +90,18 @@ async function readProtected(page: Page) {
     protectedKeys(),
   );
 }
-async function open(page: Page, query: string) {
+async function open(page: Page, query: string, funding = 0) {
+  const seed = walletFixture.lifeWalletSeed;
+  const inventory = readInventory(seed.inventory, "beijing");
+  if (!inventory) throw new Error("Invalid wallet fixture");
+  const credited = funding
+    ? transactInventory(inventory, {
+        type: "credit",
+        id: "life-wage-market-test",
+        fen: funding,
+      })
+    : undefined;
+  if (credited && !credited.ok) throw new Error("Invalid test wage");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(
     (records) => {
@@ -115,7 +132,7 @@ async function open(page: Page, query: string) {
         destination: "china",
         clock: { version: 1, elapsedMinutes: 480 },
       },
-      [walletKey]: walletFixture.lifeWalletSeed,
+      [walletKey]: { ...seed, inventory: credited?.state ?? inventory },
       [travelKey]: "travel-wallet-untouched",
     },
   );
@@ -203,6 +220,9 @@ test("opt-in egg and meat fixtures are separately interactable on the physical p
     path: info.outputPath("market-egg-prop.png"),
     scale: "css",
   });
+  await shop(page)
+    .getByRole("button", { name: "Quay lại chợ", exact: true })
+    .click();
 
   await walk(page, isMobile, toMeat);
   await reach(page, isMobile, fixture.meat.id, fixture.meat.lift);
@@ -215,6 +235,9 @@ test("opt-in egg and meat fixtures are separately interactable on the physical p
     path: info.outputPath("market-meat-prop.png"),
     scale: "css",
   });
+  await shop(page)
+    .getByRole("button", { name: "Quay lại chợ", exact: true })
+    .click();
 
   await walk(page, isMobile, [
     { x: 14.05, y: 5.25 },
@@ -302,4 +325,115 @@ test("ordinary Life market does not hit or mount the opt-in egg or meat fixtures
   for (const label of Object.values(statuses))
     expect(seen.some((text) => text.includes(label))).toBe(false);
   expect(await readProtected(page)).toEqual(saved);
+});
+
+test("actual fresh fixtures sell two eggs and one sealed pack with one debit and reloadable receipt", async ({
+  page,
+  isMobile,
+}, info) => {
+  test.setTimeout(120_000);
+  await open(page, optQuery, 1300);
+  const before = await readProtected(page);
+  const click = async (name: string) => {
+    const button = shop(page).getByRole("button", { name, exact: true });
+    if (isMobile) await button.tap();
+    else await button.click();
+  };
+  await walk(page, isMobile, toEgg);
+  await reach(page, isMobile, fixture.egg.id, fixture.egg.lift);
+  const eggs = shop(page).getByLabel("Số quả trứng gà", { exact: true });
+  if (isMobile) await eggs.tap();
+  await eggs.fill("2");
+  await click("Thêm vào giỏ");
+  await expect(
+    shop(page).getByRole("list", { name: "Các món trong giỏ" }),
+  ).toContainText("2 quả trứng gà");
+  await click("Quay lại chợ");
+
+  await walk(page, isMobile, toMeat);
+  await reach(page, isMobile, fixture.meat.id, fixture.meat.lift);
+  const chicken = shop(page).getByLabel("Số khay thịt gà", { exact: true });
+  if (isMobile) await chicken.tap();
+  await expect(chicken).toHaveValue("1");
+  await expect(shop(page)).toContainText(
+    "Mỗi khay thịt gà đóng sẵn nặng 300 g",
+  );
+  await click("Thêm vào giỏ");
+  await expect(
+    shop(page).getByRole("list", { name: "Các món trong giỏ" }),
+  ).toContainText("1 khay thịt gà (300 g mỗi khay)");
+  await click("Quay lại chợ");
+
+  await walk(page, isMobile, [
+    { x: 14.05, y: 5.25 },
+    { x: 13, y: 7.15 },
+    { x: 12.85, y: 10.1 },
+  ]);
+  await reach(page, isMobile, "market-scale", 19);
+  await click("Cân giỏ hàng");
+  await expect(shop(page)).toContainText("Cân mô phỏng hiển thị 410 g");
+  await click("Quay lại chợ");
+  await walk(page, isMobile, [{ x: 15.45, y: 13.85 }]);
+  await reach(page, isMobile, "packing-station", 19);
+  await click("Đóng gói giỏ hàng");
+  await click("Quay lại chợ");
+  await walk(page, isMobile, [
+    { x: 15.25, y: 12.65 },
+    { x: 14.85, y: 10 },
+    { x: 11.85, y: 10.65 },
+    { x: 9.25, y: 9.85 },
+  ]);
+  await reach(page, isMobile, "sun", 34);
+  await expect(shop(page)).toContainText("¥14.00");
+  expect(await readProtected(page)).toEqual(before);
+  await click("Xác nhận mua");
+
+  const receipt = shop(page).getByRole("region", {
+    name: "Biên nhận mua thực phẩm",
+  });
+  await expect(receipt).toContainText("2 quả trứng gà");
+  await expect(receipt).toContainText("1 khay thịt gà (300 g mỗi khay)");
+  await expect(receipt).toContainText("¥6.00");
+  await receipt.screenshot({
+    path: info.outputPath("fresh-checkout-receipt.png"),
+    scale: "css",
+  });
+  const paid = await readProtected(page);
+  const oldWallet = JSON.parse(before[0]!).inventory;
+  const newWallet = JSON.parse(paid[0]!).inventory;
+  const orderId = `j01-food-v4-r${oldWallet.applied.length}-e2-c1`;
+  expect(newWallet.wallet).toEqual([
+    ...oldWallet.wallet,
+    { id: orderId, deltaFen: -1400, afterFen: 600 },
+  ]);
+  expect(newWallet.lines).toEqual(
+    expect.arrayContaining([
+      { kind: "stack", item: "egg", owner: "player", count: 2 },
+      { kind: "stack", item: "chicken-pack", owner: "player", count: 1 },
+    ]),
+  );
+  expect(paid[1]).toBe(before[1]);
+  const context = { mode: "life", destination: "china", world: "market" };
+  expect(readLifeFoodReceiptV4(context, newWallet, orderId)?.afterFen).toBe(
+    600,
+  );
+  const waterContext = { ...context, world: "convenience" };
+  const water = readLifeWaterReceipt(
+    waterContext,
+    oldWallet,
+    "life-expense-water-qiao-r1",
+  );
+  expect(water).toMatchObject({ priceFen: 300, afterFen: 700 });
+  expect(
+    readLifeWaterReceipt(waterContext, newWallet, "life-expense-water-qiao-r1"),
+  ).toEqual(water);
+
+  await page.reload();
+  await expect(board(page)).toHaveAttribute("data-scene", "market");
+  await reach(page, isMobile, "sun", 34);
+  await expect(receipt).toContainText("1 khay thịt gà (300 g mỗi khay)");
+  await expect(
+    shop(page).getByRole("button", { name: "Xác nhận mua", exact: true }),
+  ).toHaveCount(0);
+  expect(await readProtected(page)).toEqual(paid);
 });

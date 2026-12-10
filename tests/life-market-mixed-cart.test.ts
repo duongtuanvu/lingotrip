@@ -246,3 +246,48 @@ test("garlic physically enters mixed v3 by the bulb and can be removed without c
     "j01-food-v2-r7-g5",
   );
 });
+
+test("fresh counts require the real fixtures; a quantity edit invalidates a packed v4 quote", () => {
+  const fresh = designMarketFloor(
+    worldById.get("market")!,
+    "?life=walk&destination=china&life-market-food=mixed-preview",
+  );
+  const freshView = (target: string) => ({
+    ...view(target),
+    world: fresh,
+    player: fresh.navigation!.approaches[target]!,
+  });
+  const empty = emptyLifeMarketMixedCart();
+  const egg = { type: "edit", item: "egg", quantity: 2 } as const;
+  const chicken = { type: "edit", item: "chicken-pack", quantity: 1 } as const;
+  const eggView = freshView(offers.egg.shelf);
+  const meatView = freshView(offers["chicken-pack"].shelf);
+  assert.equal(
+    advanceLifeMarketMixedCart(empty, egg, view(offers.egg.shelf)),
+    empty,
+  );
+  assert.equal(advanceLifeMarketMixedCart(empty, egg, meatView), empty);
+  const selected = advanceLifeMarketMixedCart(
+    advanceLifeMarketMixedCart(empty, egg, eggView),
+    chicken,
+    meatView,
+  );
+  const measured = weigh(selected);
+  assert.deepEqual(measured, {
+    ...selected,
+    state: "weighed",
+    weightGrams: 410,
+  });
+  const packed = pack(measured);
+  const checkout = quoteLifeMarketMixedCart(packed, 2, view(at.quote));
+  assert.equal(checkout?.version, 4);
+  assert.equal(checkout?.orderId, "j01-food-v4-r2-e2-c1");
+  assert.equal(checkout?.totalFen, 1400);
+  const updated = advanceLifeMarketMixedCart(
+    packed,
+    { ...egg, quantity: 3 },
+    eggView,
+  );
+  assert.equal(updated.state, "selected");
+  assert.equal(quoteLifeMarketMixedCart(updated, 2, view(at.quote)), undefined);
+});

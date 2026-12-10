@@ -2,6 +2,9 @@ import { useId, useState } from "react";
 import type { LifeFoodBasketQuote } from "../../../packages/core/life-food-basket.ts";
 import type { LifeFoodBasketV2Quote } from "../../../packages/core/life-food-basket-v2.ts";
 import type { LifeFoodBasketV3Quote } from "../../../packages/core/life-food-basket-v3.ts";
+import type { LifeFoodBasketV4Quote } from "../../../packages/core/life-food-basket-v4.ts";
+import type { LifeFoodReceiptV4 } from "../../../packages/core/life-food-purchase-v4.ts";
+import { lifeMarketFreshLanguage } from "../../../packages/core/life-market-fresh-language.ts";
 import { lifeFoodMarketAdditionCopy } from "../../../packages/core/life-food-market-additions.ts";
 import { lifeFoodGarlicCopy } from "../../../packages/core/life-food-garlic.ts";
 import type { LifeFoodReceipt } from "../../../packages/core/life-food-purchase.ts";
@@ -9,6 +12,15 @@ import type { LifeFoodReceiptV2 } from "../../../packages/core/life-food-purchas
 import type { LifeFoodReceiptV3 } from "../../../packages/core/life-food-purchase-v3.ts";
 import { lifeMarketMixedOffers as offers } from "./life-market-mixed-cart.ts";
 
+const freshCopy = (shelf: keyof typeof lifeMarketFreshLanguage) => {
+  const language = lifeMarketFreshLanguage[shelf];
+  return {
+    zh: language.hanzi,
+    pinyin: language.pinyin,
+    quantityLabel: language.quantityLabel,
+    choose: language.instruction,
+  };
+};
 const copy = {
   banana: {
     zh: "香蕉",
@@ -18,6 +30,8 @@ const copy = {
   },
   ...lifeFoodMarketAdditionCopy,
   garlic: lifeFoodGarlicCopy,
+  egg: freshCopy("market-egg-tray"),
+  "chicken-pack": freshCopy("market-meat-case"),
 };
 
 type FoodItem = keyof typeof offers;
@@ -38,6 +52,8 @@ const displayedPoints = {
   "vegetable-crate": "Sạp rau củ",
   "dry-goods": "Sạp gạo, muối và đường",
   aromatics: "Rổ hành, gừng và tỏi",
+  "market-egg-tray": "Khay trứng",
+  "market-meat-case": "Tủ thịt tươi",
   "market-scale": "Cân ở quầy tính tiền",
   "packing-station": "Bàn đóng gói",
   sun: "Quầy của Tôn Mỹ",
@@ -47,13 +63,17 @@ const shelfItems = {
   "vegetable-crate": "tomato",
   "dry-goods": "rice",
   aromatics: "garlic",
+  "market-egg-tray": "egg",
+  "market-meat-case": "chicken-pack",
 } as const;
 const money = (fen: number) => `¥${(fen / 100).toFixed(2)}`;
 const riceStep = offers.rice.gramsPerUnit;
 const shownAmount = ({ item, quantity }: LifeMarketMixedLine) =>
   item === "rice"
     ? `${quantity * riceStep} g gạo`
-    : `${quantity} ${offers[item].unit} ${offers[item].noun}`;
+    : item === "chicken-pack"
+      ? `${quantity} khay thịt gà (${offers[item].gramsPerUnit} g mỗi khay)`
+      : `${quantity} ${offers[item].unit} ${offers[item].noun}`;
 
 function FoodLines({ lines }: { lines: readonly TotalsLine[] }) {
   return (
@@ -95,6 +115,10 @@ function ShelfForm({
     units <= maxQuantity;
   const lesson = copy[item];
   const terms = offers[item];
+  const fresh =
+    item === "egg" || item === "chicken-pack"
+      ? lifeMarketFreshLanguage[offers[item].shelf]
+      : undefined;
 
   return (
     <form
@@ -109,6 +133,20 @@ function ShelfForm({
         {lesson.choose} <span lang="zh-CN">{lesson.zh}</span> (
         <span lang="zh-Latn">{lesson.pinyin}</span>).
       </p>
+      {fresh && (
+        <details>
+          <summary>Câu mẫu khi mua</summary>
+          <p lang="zh-CN">{fresh.example.hanzi}</p>
+          <p lang="zh-Latn">{fresh.example.pinyin}</p>
+          <p>{fresh.example.vietnamese}</p>
+        </details>
+      )}
+      {item === "chicken-pack" && (
+        <p>
+          Mỗi khay thịt gà đóng sẵn nặng {terms.gramsPerUnit} g. Bạn hãy chọn số
+          khay.
+        </p>
+      )}
       <label htmlFor={quantityId}>
         {isRice ? "Khối lượng gạo (g)" : lesson.quantityLabel}
       </label>{" "}
@@ -170,8 +208,16 @@ export function LifeMarketMixedPanel({
   stage: LifeMarketMixedStage;
   lines: readonly LifeMarketMixedLine[];
   weightGrams?: number;
-  quote?: LifeFoodBasketV2Quote | LifeFoodBasketQuote | LifeFoodBasketV3Quote;
-  receipt?: LifeFoodReceiptV2 | LifeFoodReceipt | LifeFoodReceiptV3;
+  quote?:
+    | LifeFoodBasketV2Quote
+    | LifeFoodBasketQuote
+    | LifeFoodBasketV3Quote
+    | LifeFoodBasketV4Quote;
+  receipt?:
+    | LifeFoodReceiptV2
+    | LifeFoodReceipt
+    | LifeFoodReceiptV3
+    | LifeFoodReceiptV4;
   pending: boolean;
   error?: string;
   onAdd: (quantity: number) => void;
@@ -252,6 +298,9 @@ export function LifeMarketMixedPanel({
               <p>
                 Cân mô phỏng hiển thị {weightGrams} g. Chuối và cà chua vẫn tính
                 giá theo số quả; tỏi tính theo củ và gạo theo mỗi 100 g.
+                {lines.some(
+                  ({ item }) => item === "egg" || item === "chicken-pack",
+                ) && " Trứng tính theo quả và thịt gà tính theo khay đóng sẵn."}
               </p>
             )}
           {stage === "weighed" &&

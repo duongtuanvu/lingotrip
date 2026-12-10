@@ -492,3 +492,7 @@ Giỏ có món mới dùng v4, giữ v1–v3 cho giỏ cũ. Trứng tính theo q
 ## J01-B03F: Tồn kho và thanh toán trứng, thịt gà
 
 v4 dùng khóa ví Life và một lần trừ cho cả giỏ; thiếu tiền/hàng không ghi một phần, biên nhận đọc lại sau tải. 49 Node theo phạm vi và 4 Chromium desktop/375 px ở tầng ghi ví dùng Web Locks và LocalStorage thật; chưa nối giao diện chọn hàng. [Hồ sơ](phases/j01/FRESH_FOOD_PAYMENT.md). Không deploy.
+
+## J01-B03G: Chốt luồng mua thực phẩm ở chợ Bắc Kinh
+
+Người chơi chọn hai quả trứng và một khay gà tại đúng vật thể, cân 410 g, đóng gói, xác nhận với Tôn Mỹ và mở lại biên nhận ¥14,00 sau tải. Mốc J01 đạt trong bản thử kỹ thuật; G09/Travel và giỏ cũ vẫn độc lập. [Bằng chứng](phases/j01/FRESH_FOOD_GAMEPLAY.md). Tiếp theo J02: nấu, bày, ăn và dọn ở căn hộ. Chưa phát hành production.
