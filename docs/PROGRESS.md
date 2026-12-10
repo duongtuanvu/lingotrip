@@ -352,3 +352,7 @@ Ga Đông Trực Môn báo chuyến ngày sau khi qua 23:00, không đổi đư�
 ## I07-B01: Người quen ở chợ dựa trên việc đã làm
 
 Tôn Mỹ có thể nhận lại người đã hoàn thành bàn giao hợp lệ, từ ngày sau; không tạo điểm xã hội hoặc tiền công. 3 Node qua. [Chi tiết](phases/i07/MARKET_ACQUAINTANCE_CORE.md). Chưa ghép lời nhắn.
+
+## I07-B02: Lời nhắn không lặp của Tôn Mỹ
+
+Lời chào người quen dựa trên lần bàn giao đã có trả công, xuất hiện từ ngày sau. Đọc một lần rồi tải lại vẫn không lặp; 6 Chromium desktop/375px mô phỏng đạt. [Chi tiết](phases/i07/MARKET_ACQUAINTANCE_NOTE.md). Tiếp lựa chọn hỗ trợ thực tế.
