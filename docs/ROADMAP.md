@@ -54,4 +54,6 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [x] G02: lưu đồng hồ Life theo điểm đến, bảo vệ bản ghi và chống hai tab ghi đè. [Chi tiết](phases/g02/LIFE_CLOCK_STORAGE.md).
 - [x] G03: xem giờ/ngày/tuần và chủ động chờ 15 phút trong Đi thử Life. [Chi tiết](phases/g03/LIFE_CLOCK_UI.md).
 - [x] G04: lịch học/làm theo vai trò, hiển thị ca hiện tại hoặc ca kế tiếp trong Đi thử Life. [Chi tiết](phases/g04/LIFE_SCHEDULE.md).
-- [ ] G05: nền thu–chi Life, tái sử dụng ví và chống áp dụng lại giao dịch.
+- [x] G05: bộ tính thu–chi Life Bắc Kinh dùng ví hiện có và mã chống lặp. [Chi tiết](phases/g05/LIFE_WALLET.md).
+- [ ] G06: đặt ví Life Bắc Kinh trong nơi lưu riêng, thử khôi phục và chống ghi đè.
+- [ ] G07: thử giao diện ví và giao dịch đầu tiên sau khi G06 an toàn.
