@@ -191,6 +191,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [ ] J02: nấu ăn, bày món, ăn và dọn tại nhà; thao tác vật thể và nguyên liệu thật trong game.
   - [x] J02-B01A: công thức, thuật ngữ, bước và vị trí sử dụng bếp. [Hồ sơ](phases/j02/TOMATO_EGG_RECIPE.md).
   - [ ] J02-B01B: tiêu hao nguyên liệu đúng một lần và lưu tiến trình món.
+    - [x] J02-B01B1: giao dịch trong bộ nhớ, trạng thái và đọc lại. [Hồ sơ](phases/j02/MEAL_TRANSACTION.md).
+    - [ ] J02-B01B2: khóa ví, thuê căn hộ và xác minh có mặt trước khi ghi.
   - [ ] J02-B01C: bếp, bàn, dọn và kiểm thử vòng mua → nấu → ăn → dọn.
 - [ ] J03: sinh hoạt cá nhân, thay đồ, tắm/giặt/ngủ với tương tác và animation phù hợp.
 - [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
