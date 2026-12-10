@@ -344,3 +344,7 @@ Biển theo giờ mô phỏng 10:00–21:00 riêng với ca làm. 6 Node và 14 
 ## I06-B05: Giờ tiếp khách văn phòng
 
 Biển ngoài văn phòng theo lịch ngày làm việc và báo thứ Hai sau giờ đóng thứ Sáu. 7 Node, 14 Chromium desktop/375px mô phỏng qua; giữ H20, cửa hàng và lối ra. [Chi tiết](phases/i06/OFFICE_VISITOR_HOURS.md). Tiếp bảng tàu mô phỏng.
+
+## I06-B06: Bảng chuyến tàu mô phỏng
+
+Ga Đông Trực Môn báo chuyến ngày sau khi qua 23:00, không đổi đường ra hay luật lên tàu. 9 Node và 2 Chromium desktop/375px mô phỏng qua. I06 đạt kỹ thuật ở các địa điểm thử, tiếp I07. [Chi tiết](phases/i06/DONGZHIMEN_DEMO_DEPARTURES.md).

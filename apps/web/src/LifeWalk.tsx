@@ -1,3 +1,5 @@
+import { LifeStationDepartureSign } from "./LifeStationDepartureSign.tsx";
+import type { LifeStationDeparture } from "../../../packages/core/life-station-departures.ts";
 import { LifeConvenienceHoursSign } from "./LifeConvenienceHoursSign.tsx";
 import type { LifePlaceHoursDisplay } from "../../../packages/core/life-place-hours.ts";
 import {
@@ -435,6 +437,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [character] = useState(() => loadLifeCharacter(destination, storage));
   const host = useRef<HTMLDivElement>(null);
   const previewEpoch = useRef(0);
+  const [stationDeparture, setStationDeparture] =
+    useState<LifeStationDeparture>();
   const [placeHours, setPlaceHours] = useState<LifePlaceHoursDisplay>();
   const [overheard, setOverheard] = useState<AirportConversationView>();
   const overheardActions = useRef<
@@ -823,6 +827,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           experience,
           isolatedWalk: true,
           lifeAmbientPreview: previewClock,
+          lifeStationDeparture: (view) => {
+            if (active) setStationDeparture(view);
+          },
           lifeRetailStaff: c.role === "retail",
           lifeShopClosed: () => {
             if (active)
@@ -1294,6 +1301,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         data-position={position}
       >
         <div className="world" ref={host} />
+        {zone === "dongzhimen" && stationDeparture && (
+          <LifeStationDepartureSign view={stationDeparture} />
+        )}
         {(zone === "dongcheng" || zone === "hutong") &&
           placeHours &&
           placeHours.view.state !== "unsupported" && (

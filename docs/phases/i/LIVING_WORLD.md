@@ -1,6 +1,6 @@
 # Phase I — Living World & NPC Simulation
 
-Trạng thái: IN_PROGRESS. [I01 đạt kỹ thuật trong bản thử](../i01/PREVIEW_ACCEPTANCE.md); I02 hiển thị lịch hai NPC; I03 đạt kỹ thuật trên tuyến nhà máy ↔ Đông Thành trong bản thử; I04 đạt kỹ thuật ba nghề; I05 đạt kỹ thuật một cảnh sân bay; chuyển I06. Không phải nghiệm thu production. Checklist điều phối ở [ROADMAP](../../ROADMAP.md#phase-i-checklist-batch), điểm nối ở [NEXT_ACTION](../../NEXT_ACTION.md). Không ghi đã hoàn thành chỉ vì từng có demo Lab/RPG hoặc có nhiều nhiệm vụ H. Hoàn tất phạm vi H đã cam kết trước I01; công việc I/J độc lập có thể chuẩn bị thiết kế, không mở runtime sai thứ tự.
+Trạng thái: IN_PROGRESS. [I01 đạt kỹ thuật trong bản thử](../i01/PREVIEW_ACCEPTANCE.md); I02 hiển thị lịch hai NPC; I03 đạt kỹ thuật trên tuyến nhà máy ↔ Đông Thành trong bản thử; I04 đạt kỹ thuật ba nghề; I05 đạt kỹ thuật một cảnh sân bay; I06 đạt kỹ thuật tại các nơi mẫu; chuyển I07. Không phải nghiệm thu production. Checklist điều phối ở [ROADMAP](../../ROADMAP.md#phase-i-checklist-batch), điểm nối ở [NEXT_ACTION](../../NEXT_ACTION.md). Không ghi đã hoàn thành chỉ vì từng có demo Lab/RPG hoặc có nhiều nhiệm vụ H. Hoàn tất phạm vi H đã cam kết trước I01; công việc I/J độc lập có thể chuẩn bị thiết kế, không mở runtime sai thứ tự.
 
 ## Mục tiêu và nền tảng
 
@@ -36,6 +36,8 @@ Bản thử sân bay đã có [bốn lượt, tham gia tùy chọn](../i05/AIRPO
 Hội thoại NPC–NPC và player–NPC có nhiều lượt, đúng thời điểm/địa điểm/tính cách/quan hệ, lời chào/trao đổi công việc/tán gẫu, có đáp lại và kết thúc. NPC quay mặt hoặc cử chỉ hợp lý; không liên tục spam bubble. Player có thể nghe gần, xem chữ đích/pinyin/nghĩa, bật audio có nguồn, tham gia hoặc bỏ qua; chỉ hiện học sâu theo yêu cầu. Nội dung soạn trước, template có ngữ cảnh và biến thể đã kiểm nghĩa; không gọi LLM runtime, không tuyên bố hội thoại vô hạn. Kiểm chứng hai NPC tự bắt đầu, đổi lượt, player tham gia và rời đi.
 
 ## I06 — Giờ hoạt động địa điểm
+
+Đã xác minh bản thử [cửa hàng](../i06/CONVENIENCE_CUSTOMER_ENTRY.md), [nhà hàng](../i06/RESTAURANT_SERVICE_HOURS.md), [văn phòng](../i06/OFFICE_VISITOR_HOURS.md) và [ga mô phỏng](../i06/DONGZHIMEN_DEMO_DEPARTURES.md). Không dùng lịch địa điểm ngoài đời hay nghiệm thu production.
 
 Cửa hàng, nhà hàng, công ty, ga và nơi công cộng có giờ phù hợp, biển mở/đóng, NPC đổi ca; báo giờ kế tiếp và phương án thay thế. Không nhốt player trong phòng hay khóa cốt truyện. Kiểm thử đến trước/sau giờ mở cửa, còn khách lúc đóng, save/reload và đường ra.
 
