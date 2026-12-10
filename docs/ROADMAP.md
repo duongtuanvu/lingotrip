@@ -87,5 +87,5 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
 - [ ] H14: văn phòng Đông Thành, bố trí đi được và tác vụ đổi lịch họp; chưa mở nghề tới khi tích hợp xong.
 - [ ] H15: tình huống kiểm tra nhãn trong khu thực hành nhà máy; thử mẫu trước khi đưa vào map.
 - [ ] H16: tiếp nối logistics H08, kiểm nhãn nơi nhận, di chuyển tới xe chở hàng và xác nhận với Tôn Mỹ.
-- [ ] H17: nhật ký nghề đọc tiến độ thực đã lưu và cho biết bước tiếp theo; không ghi thêm thành tích.
+- [x] H17: nhật ký nghề đọc tiến độ thực và cho biết bước tiếp theo; không ghi thêm thành tích. [Chi tiết](phases/h17/CAREER_JOURNAL.md).
 - [ ] Mở rộng tiếp ở nơi có bản đồ và tình huống học phù hợp; chưa đưa nghề chỉ có tên vào Studio.

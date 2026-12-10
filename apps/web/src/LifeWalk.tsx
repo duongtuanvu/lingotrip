@@ -91,6 +91,7 @@ import {
   studentOrientationTargets,
   type StudentOrientationAction,
 } from "../../../packages/core/life-student-orientation.ts";
+import { LifeCareerJournal } from "./LifeCareerJournal.tsx";
 import "./life-walk.css";
 
 const storage = {
@@ -893,6 +894,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           )}
         </section>
       )}
+      <LifeCareerJournal destination={destination} role={c.role} />
       {destination === "china" && (
         <LifeWalletPanel
           destination={destination}
