@@ -324,3 +324,7 @@ Bong bóng theo đúng NPC, bảng ba dòng, hỏi thêm tự chọn và giọng
 ## I05-B03: Tạm ẩn và tiếp tục đúng lượt nói
 
 Cử chỉ nhỏ nhận biết người nói, giữ yên nếu bật giảm chuyển động. Browser desktop/375px xác minh ẩn dài hơn một lượt và tiếp tục đúng câu. I05 đạt kỹ thuật trong bản thử sân bay. [Chi tiết](phases/i05/AIRPORT_OVERHEARD_PAUSE.md); tiếp I06.
+
+## I06-B01: Giờ cửa hàng riêng với ca nhân viên
+
+Quy tắc 08:00–20:00 trong game dùng giờ Life và luôn bảo toàn lối vào/ra ở lớp dữ liệu. 4 Node qua, chưa hiển thị. [Chi tiết](phases/i06/CONVENIENCE_HOURS_CORE.md). Tiếp B02 nối biển.
