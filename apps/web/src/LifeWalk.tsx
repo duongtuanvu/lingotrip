@@ -1,5 +1,8 @@
 import { useLifeClockPreview } from "./use-life-clock-preview.ts";
-import type { LifeClockRate } from "../../../packages/core/life-clock-policy.ts";
+import {
+  readLifeDayPhase,
+  type LifeClockRate,
+} from "../../../packages/core/life-clock-policy.ts";
 import { LifeCharacterCreator } from "./LifeCharacterCreator.tsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { lifeHome, lifeWorldById } from "../../../packages/core/life-worlds.ts";
@@ -320,6 +323,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const [character] = useState(() => loadLifeCharacter(destination, storage));
   const host = useRef<HTMLDivElement>(null);
   const previewEpoch = useRef(0);
+  const ambientUpdate = useRef<(() => void) | undefined>(undefined);
   const previewClock =
     destination === "china" &&
     new URLSearchParams(window.location.search).get("life-clock") === "preview";
@@ -380,6 +384,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   const lodgingOffer = useRef<LifeLodgingOffer | undefined>(undefined);
   const [clockRevision, setClockRevision] = useState(0);
   const [careerRevision, setCareerRevision] = useState(0);
+  useEffect(() => ambientUpdate.current?.(), [clockRevision]);
   const refreshCareer = () => setCareerRevision((count) => count + 1);
   const [lodgingMode, setLodgingMode] = useState<LifeStayMode>();
   const [lodgingPlan, setLodgingPlan] = useState<LifeLodgingPlan>("night");
@@ -643,6 +648,11 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     function syncFromTab(event: StorageEvent) {
       if (
         event.key === null ||
+        event.key === `lingotrip:life:clock:v1:${destination}`
+      )
+        ambientUpdate.current?.();
+      if (
+        event.key === null ||
         event.key === logisticsKey ||
         event.key === legacyLogisticsKey ||
         event.key === `lingotrip:life:clock:v1:${destination}`
@@ -662,6 +672,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         currentGame = createGame(host.current, {
           experience,
           isolatedWalk: true,
+          lifeAmbientPreview: previewClock,
           lifeLogisticsParcel: () => parcel.current,
           lifeFactoryQuarantine: () => heldCarton.current,
           lifeAppearance: resolveLifeWalkArt(c.look, c.hair, c.outfit),
@@ -676,6 +687,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             previewEpoch.current++;
             waterDraft.current = undefined;
             current.world = world;
+            ambientUpdate.current?.();
             syncParcel(world);
             syncQuarantine(world);
             current.position = p;
@@ -976,6 +988,22 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               );
           },
         });
+        if (previewClock) {
+          ambientUpdate.current = () => {
+            const saved = loadLifeClock(
+              { destination, world: current.world },
+              storage,
+            );
+            currentGame?.setLifeLight(
+              saved.state === "saved"
+                ? readLifeDayPhase(saved.clock)
+                : saved.state === "empty"
+                  ? readLifeDayPhase(createLifeClock(480))
+                  : undefined,
+            );
+          };
+          ambientUpdate.current();
+        }
       })
       .catch(() => {
         if (active) setError("Không thể mở khu đi thử trên thiết bị này.");
@@ -983,9 +1011,17 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     return () => {
       active = false;
       window.removeEventListener("storage", syncFromTab);
+      ambientUpdate.current = undefined;
       currentGame?.destroy();
     };
-  }, [character, destination, studentOrientation, syncParcel, syncQuarantine]);
+  }, [
+    character,
+    destination,
+    studentOrientation,
+    syncParcel,
+    syncQuarantine,
+    previewClock,
+  ]);
 
   if (character.state !== "saved")
     return (
@@ -1064,6 +1100,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         )}
         previewEpoch={previewEpoch}
         onClockChanged={() => {
+          ambientUpdate.current?.();
           refreshCareer();
           syncParcel(zone);
           syncQuarantine(zone);
