@@ -10,7 +10,7 @@ const pins = JSON.parse(
 );
 
 export async function verifyWardrobe(publicRoot, kind, distRoot) {
-  assert.ok(Object.hasOwn(pins, kind), "Expected portrait");
+  assert.ok(Object.hasOwn(pins, kind), "Expected portrait or walk");
   const pack = pins[kind];
   const expected = Object.keys(pack.files).sort();
   assert.equal(expected.length, 8);
@@ -79,7 +79,7 @@ if (
   const [kind, publicRoot, distRoot] = process.argv.slice(2);
   assert.ok(
     kind && publicRoot,
-    "Usage: node scripts/check-life-wardrobe-assets.mjs portrait <public-dir> [dist-dir]",
+    "Usage: node scripts/check-life-wardrobe-assets.mjs <portrait|walk> <public-dir> [dist-dir]",
   );
   const verified = await verifyWardrobe(publicRoot, kind, distRoot);
   process.stdout.write(JSON.stringify(verified, null, 2) + "\n");

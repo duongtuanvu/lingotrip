@@ -95,18 +95,26 @@ test("Life walk starts both regions without changing the regular journey", async
       }
     }
     await expect(stage).not.toHaveAttribute("data-position", before!);
+    // Read the settled position and the saved position in the same frame.
+    // A keyup can land between earlier locator and final movement updates.
     await expect
       .poll(() =>
-        page.evaluate((destination) => {
-          const raw = localStorage.getItem(
-            "lingotrip:life:walk:v1:" + destination,
-          );
-          if (!raw) return "";
-          const p = JSON.parse(raw).walk.position;
-          return p.x.toFixed(2) + "," + p.y.toFixed(2);
-        }, country),
+        page.evaluate(
+          ({ destination, previous }) => {
+            const raw = localStorage.getItem(
+              "lingotrip:life:walk:v1:" + destination,
+            );
+            const shown = document
+              .querySelector('[aria-label="Khu đi thử Life"]')
+              ?.getAttribute("data-position");
+            if (!raw || !shown || shown === previous) return false;
+            const p = JSON.parse(raw).walk.position;
+            return p.x.toFixed(2) + "," + p.y.toFixed(2) === shown;
+          },
+          { destination: country, previous: before },
+        ),
       )
-      .toBe(await stage.getAttribute("data-position"));
+      .toBe(true);
     const at = await stage.getAttribute("data-position");
     await page.reload();
     await expect(canvas).toHaveAttribute("data-camera-zoom", /\d/);
