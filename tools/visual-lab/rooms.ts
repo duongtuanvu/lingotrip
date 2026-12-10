@@ -43,7 +43,7 @@ export const palettes = {
   },
 } as const;
 
-export type RoomId = "street" | "apartment" | "cafe" | "workplace";
+export type RoomId = "street" | "apartment" | "cafe" | "workplace" | "store";
 export type Prop = {
   id: string;
   label: string;
@@ -63,7 +63,10 @@ export type Prop = {
     | "cafe-banquette"
     | "cafe-roundtable"
     | "cafe-chair"
-    | "cafe-glass-door";
+    | "cafe-glass-door"
+    | "store-shelf"
+    | "store-cashier"
+    | "store-glass-door";
 
   interactionFrame?: { footprint: NavigationRect; height: number };
   workplaceKind?: "desk" | "rack" | "parcels" | "door";
@@ -98,6 +101,16 @@ export const rooms: Record<RoomId, Room> = {
       { left: 6.87, top: 5.55, right: 8.7, bottom: 8 },
     ],
     props: [
+      {
+        id: "street-store",
+        label: "Cửa vào cửa hàng",
+        footprint: { left: 0.1, top: 0.07, right: 1.27, bottom: 1.39 },
+        approach: { x: 0.68, y: 2.25 },
+        height: 68,
+        visualAnchor: { x: 0.685, y: 1.12 },
+        assetId: "lab-street-storefront",
+        exit: "store",
+      },
       {
         id: "street-building",
         label: "Cửa vào văn phòng logistics",
@@ -303,6 +316,77 @@ export const rooms: Record<RoomId, Room> = {
     ],
   },
   workplace: workplaceRoom,
+  store: {
+    id: "store",
+    label: "Cửa hàng · Bố cục thử",
+    width: 8,
+    height: 6,
+    spawn: { x: 6.55, y: 1.66 },
+    wallHeight: 107,
+    props: [
+      {
+        id: "store-wall-shelf",
+        label: "Kệ hàng sát tường",
+        footprint: { left: 0.74, top: 0.08, right: 2.35, bottom: 0.91 },
+        approach: { x: 1.54, y: 1.44 },
+        height: 74,
+        artHeight: 153,
+        visualAnchor: { x: 1.55, y: 0.495 },
+        silhouette: "store-shelf",
+        assetId: "workplace-warehouse-rack",
+      },
+      {
+        id: "store-stock-shelf",
+        label: "Kệ hàng đóng gói",
+        footprint: { left: 1.08, top: 2.6, right: 3.16, bottom: 3.49 },
+        approach: { x: 2.15, y: 4.02 },
+        height: 47,
+        silhouette: "store-shelf",
+        assetId: "lab-store-stock-shelf",
+      },
+      {
+        id: "store-stock-display",
+        label: "Hàng trưng bày",
+        footprint: { left: 0.6, top: 4.42, right: 1.82, bottom: 5.18 },
+        approach: { x: 2.4, y: 4.83 },
+        height: 30,
+        artHeight: 62,
+        visualAnchor: { x: 1.21, y: 4.8 },
+        silhouette: "store-shelf",
+        assetId: "workplace-parcel-and-coffee-stock",
+      },
+      {
+        id: "store-cashier",
+        label: "Quầy thanh toán",
+        footprint: { left: 5.2, top: 2.54, right: 7.6, bottom: 3.51 },
+        approach: { x: 5.62, y: 4.04 },
+        height: 50,
+        artHeight: 165,
+        visualAnchor: { x: 6.4, y: 3.025 },
+        silhouette: "store-cashier",
+        assetId: "lab-cafe-order-counter",
+        attachments: [
+          {
+            assetId: "workplace-laptop",
+            point: { x: 6.68, y: 2.95 },
+            z: 48,
+            artHeight: 38,
+          },
+        ],
+      },
+      {
+        id: "store-door",
+        label: "Cửa ra vỉa hè từ cửa hàng",
+        footprint: { left: 5.77, top: 0, right: 7.41, bottom: 0.34 },
+        approach: { x: 6.58, y: 1.24 },
+        height: 86,
+        silhouette: "store-glass-door",
+        assetId: "lab-store-glass-door",
+        exit: "street",
+        arrival: { x: 0.68, y: 2.25 },
+      },
+    ],
+  },
 };
 
 export function roomGeometry(room: Room): World {

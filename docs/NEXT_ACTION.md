@@ -1,7 +1,7 @@
 # Next Action · ACTIVE
 
 - **Phase / batch:** D02/D03/D04: nhân vật, môi trường và animation sau bộ so sánh D01; Phase B engineering tiếp tục chạy một lượt trên `c5f1510ff308e8998fe298d2f9cdaa1b71ae809e`.
-- **Branch:** `feature/e1-matched-live-style-packs` từ main `2d2d4b5`; next: hợp nhất Store/NPC demo, D05/D06 và preview kiểm chứng.
+- **Branch:** `feature/e1-store-preview` từ main `f9ceb96`; next: NPC tại bàn, D05 game-first HUD/D06 thẻ học & hội thoại.
 - **Last verified source checkpoint:** PR #201 / `c5f1510` là mốc runtime đang kiểm thử; #203 / `9b4c940` đã chốt bỏ C, bắt đầu D. Không lấy pass từ SHA khác.
 - **Next eligible action:** Đã có [so sánh A/B/C trên cùng căn hộ chạy thật](../tools/visual-lab/authoring/style-packs/touch-375-matched-runtime.jpg), chưa nghiệm thu Gate 1. [Căn hộ kỹ thuật](../tools/visual-lab/TEST_EVIDENCE.md) đã qua PC/375px mô phỏng. Đã qua luồng phố/lối qua đường/cửa kính, đã có quán thử; đã có [văn phòng logistics](../tools/visual-lab/WORKPLACE_EVIDENCE.md), còn kiểm thử tích hợp cửa hàng và NPC làm việc và mở rộng lựa chọn trong Character Studio, mở rộng biến thể/animation; không dùng đầu hình làm bằng chứng Gate 1. Dùng asset tự tạo, kiểm tra chân chạm sàn, lưng nội thất tựa tường, scale và che khuất. Sau D dựng E1 riêng, chạy browser thực tế và chuẩn bị hồ sơ Gate 1. Kết quả RC B cập nhật song song; không lặp full suite do merge tài liệu.
 - **Phạm vi D bổ sung (quyết định chủ dự án):** D05 Game-first UI Redesign và D06 Immersive Interaction UX theo [spec](art/GAME_FIRST_UX.md). Giữ batch D02/D03/D04 đang triển khai; phối hợp D05/D06 sau hoặc song song nếu độc lập, không ghi đè nhánh đang làm. Hoàn thành cả hai trong Lab trước E1/Gate 1; Gate 1 duyệt art + UI/UX. Không đổi gameplay/HUD mặc định.
