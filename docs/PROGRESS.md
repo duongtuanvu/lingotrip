@@ -468,3 +468,7 @@ Tồn chuối dùng chung với v1, cà chua theo quả và gạo theo phần 10
 ## J01-B02C: Mua nhiều món trong bản thử Bắc Kinh
 
 Đến sạp gạo và rau củ, chọn 500 g gạo và hai quả cà chua, cân 760 g mô phỏng, đóng gói rồi xác nhận ¥7,00 ở Tôn Mỹ. Ví trừ đúng một giao dịch, biên nhận qua tải lại; chế độ chuối cũ, G09, logistics và Travel không đổi. [Hồ sơ](phases/j01/BEIJING_MIXED_MARKET_PILOT.md). Chưa nghiệm thu J01 hoặc triển khai production.
+
+## J01-B03A: Báo giá tỏi và xác minh đường đi tới quầy
+
+Rổ hành/gừng/tỏi dùng vật thể và từ vựng có sẵn. Báo giá v3 cho tỏi giữ nguyên mã v1/v2. [Hồ sơ](phases/j01/GARLIC_QUOTE.md). 21 Node và 2 Chromium đường đi đạt. Chưa nối mua tỏi; khay trứng/quầy thịt mới ở mức phác thảo không chặn lối đi.
