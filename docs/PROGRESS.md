@@ -236,3 +236,7 @@ H17-B03 phản ánh bước đang làm của H16 ngay sau thao tác và sau tả
 ## Khách từ chối đổi đồ uống
 
 H21 bổ sung vị khách mới sau H11. Người chơi học cách xác nhận không mua bằng tiếng Trung, không thu tiền hoặc đóng hàng khi khách từ chối. [Phạm vi và kiểm thử](phases/h21/RETAIL_REFUSAL.md).
+
+## Kiểm thử liền mạch Phase H, nhóm 1
+
+H22-B01 kiểm thử sinh viên H13→H18, văn phòng H14→H20 và nhà máy H15→H19 không dựng kết quả nhiệm vụ. [Phạm vi, dữ liệu ban đầu và bằng chứng](phases/h22/CAREER_WALKTHROUGHS.md). Các tuyến logistics, khách sạn, bán lẻ và nhà hàng còn cần lượt tích hợp; chưa mở I01.
