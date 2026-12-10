@@ -2,6 +2,8 @@ import {
   findLifeShiftBoundary,
   type LifeShiftBoundary,
 } from "../../../packages/core/life-shift-boundary.ts";
+import { LifeNpcSchedulePanel } from "./LifeNpcSchedulePanel.tsx";
+import { lifeNpcScheduleProfiles } from "../../../packages/core/life-npc-schedule.ts";
 import { useLifeClockPreview } from "./use-life-clock-preview.ts";
 import {
   readLifeDayPhase,
@@ -210,6 +212,9 @@ function LifeWalkClock({
   const clock =
     record.state === "saved" ? record.clock : createLifeClock(8 * 60);
   const calendar = valid ? readLifeCalendar(clock) : undefined;
+  const npcProfile = preview
+    ? lifeNpcScheduleProfiles.find((npc) => npc.world === world)
+    : undefined;
   const pad = (number: number) => String(number).padStart(2, "0");
   const problem =
     record.state === "invalid"
@@ -399,6 +404,12 @@ function LifeWalkClock({
       )}
       {(problem || notice) && <p role="status">{problem || notice}</p>}
       {valid && <LifeSchedulePanel role={role} clock={clock} />}
+      {npcProfile && (
+        <LifeNpcSchedulePanel
+          scope={{ mode: "life", destination, world, npcId: npcProfile.npcId }}
+          clock={valid ? clock : undefined}
+        />
+      )}
     </section>
   );
 }

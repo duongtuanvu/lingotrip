@@ -272,3 +272,7 @@ Kiểm thử Web Locks thật giữa hai tab và tải lại khi mất mạng qu
 ## I02-B01: Lịch mô phỏng cho Lý Mai và Lâm
 
 Hai NPC lấy trạng thái và ca kế tiếp từ đồng hồ/lịch Life đang có. Chưa đổi UI hoặc vị trí. [Phạm vi](phases/i02/NPC_SCHEDULES.md).
+
+## I02-B02: Hai lịch NPC xuất hiện trong bản thử
+
+Văn phòng và phòng kiểm tra nhãn hiển thị việc đang làm, nghỉ trưa và ca kế tiếp. I02 đạt phạm vi thử nghiệm hai NPC; không coi là đã cho NPC di chuyển. [Bằng chứng](phases/i02/NPC_SCHEDULE_PREVIEW.md).
