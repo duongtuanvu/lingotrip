@@ -1,0 +1,472 @@
+{
+  "camera": {
+    "azimuth": 45,
+    "elevation": 30,
+    "orthoScaleM": 2.71
+  },
+  "cellPx": [
+    272,
+    304
+  ],
+  "anchorPx": [
+    136,
+    247.2053
+  ],
+  "parcelDimensionsM": [
+    0.38,
+    0.286,
+    0.29
+  ],
+  "forwardAxis": "model \u2212Y / Lab +v",
+  "frames": [
+    {
+      "index": 0,
+      "name": "near",
+      "durationMs": 150,
+      "parcelModelM": [
+        0,
+        -0.47,
+        0.145
+      ],
+      "parcelLiftM": 0.0,
+      "handsAndFeet": [
+        {
+          "soleModelM": [
+            -0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            -0.318,
+            -0.019,
+            0.82
+          ],
+          "armReachM": 0.4194
+        },
+        {
+          "soleModelM": [
+            0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            0.318,
+            -0.019,
+            0.82
+          ],
+          "armReachM": 0.4194
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "bend",
+      "durationMs": 140,
+      "parcelModelM": [
+        0,
+        -0.47,
+        0.145
+      ],
+      "parcelLiftM": 0.0,
+      "handsAndFeet": [
+        {
+          "soleModelM": [
+            -0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            -0.2962,
+            -0.0815,
+            0.5344
+          ],
+          "armReachM": 0.488
+        },
+        {
+          "soleModelM": [
+            0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            0.2962,
+            -0.0815,
+            0.5344
+          ],
+          "armReachM": 0.488
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "reach",
+      "durationMs": 135,
+      "parcelModelM": [
+        0,
+        -0.47,
+        0.145
+      ],
+      "parcelLiftM": 0.0,
+      "handsAndFeet": [
+        {
+          "soleModelM": [
+            -0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            -0.2519,
+            -0.3486,
+            0.2434
+          ],
+          "armReachM": 0.4301
+        },
+        {
+          "soleModelM": [
+            0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            0.2519,
+            -0.3486,
+            0.2434
+          ],
+          "armReachM": 0.4301
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "grasp",
+      "durationMs": 155,
+      "parcelModelM": [
+        0,
+        -0.47,
+        0.145
+      ],
+      "parcelLiftM": 0.0,
+      "handsAndFeet": [
+        {
+          "soleModelM": [
+            -0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            -0.231,
+            -0.481,
+            0.179
+          ],
+          "armReachM": 0.4242
+        },
+        {
+          "soleModelM": [
+            0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            0.231,
+            -0.481,
+            0.179
+          ],
+          "armReachM": 0.4242
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "lift",
+      "durationMs": 130,
+      "parcelModelM": [
+        0,
+        -0.46,
+        0.39
+      ],
+      "parcelLiftM": 0.245,
+      "handsAndFeet": [
+        {
+          "soleModelM": [
+            -0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            -0.231,
+            -0.471,
+            0.424
+          ],
+          "armReachM": 0.3837
+        },
+        {
+          "soleModelM": [
+            0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            0.231,
+            -0.471,
+            0.424
+          ],
+          "armReachM": 0.3837
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "straighten",
+      "durationMs": 125,
+      "parcelModelM": [
+        0,
+        -0.405,
+        0.63
+      ],
+      "parcelLiftM": 0.485,
+      "handsAndFeet": [
+        {
+          "soleModelM": [
+            -0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            -0.231,
+            -0.416,
+            0.664
+          ],
+          "armReachM": 0.4371
+        },
+        {
+          "soleModelM": [
+            0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            0.231,
+            -0.416,
+            0.664
+          ],
+          "armReachM": 0.4371
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "hold",
+      "durationMs": 180,
+      "parcelModelM": [
+        0,
+        -0.382,
+        0.94
+      ],
+      "parcelLiftM": 0.795,
+      "handsAndFeet": [
+        {
+          "soleModelM": [
+            -0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            -0.231,
+            -0.393,
+            0.974
+          ],
+          "armReachM": 0.4198
+        },
+        {
+          "soleModelM": [
+            0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            0.231,
+            -0.393,
+            0.974
+          ],
+          "armReachM": 0.4198
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "left-carry",
+      "durationMs": 108,
+      "parcelModelM": [
+        0,
+        -0.447,
+        0.95
+      ],
+      "parcelLiftM": 0.805,
+      "handsAndFeet": [
+        {
+          "soleModelM": [
+            -0.116,
+            -0.239,
+            0.075
+          ],
+          "palmModelM": [
+            -0.231,
+            -0.458,
+            0.984
+          ],
+          "armReachM": 0.4174
+        },
+        {
+          "soleModelM": [
+            0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            0.231,
+            -0.458,
+            0.984
+          ],
+          "armReachM": 0.4174
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "left-land",
+      "durationMs": 135,
+      "parcelModelM": [
+        0,
+        -0.512,
+        0.94
+      ],
+      "parcelLiftM": 0.795,
+      "handsAndFeet": [
+        {
+          "soleModelM": [
+            -0.116,
+            -0.344,
+            0
+          ],
+          "palmModelM": [
+            -0.231,
+            -0.523,
+            0.974
+          ],
+          "armReachM": 0.4192
+        },
+        {
+          "soleModelM": [
+            0.116,
+            -0.154,
+            0
+          ],
+          "palmModelM": [
+            0.231,
+            -0.523,
+            0.974
+          ],
+          "armReachM": 0.4192
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "right-carry",
+      "durationMs": 110,
+      "parcelModelM": [
+        0,
+        -0.612,
+        0.95
+      ],
+      "parcelLiftM": 0.805,
+      "handsAndFeet": [
+        {
+          "soleModelM": [
+            -0.116,
+            -0.344,
+            0
+          ],
+          "palmModelM": [
+            -0.231,
+            -0.623,
+            0.984
+          ],
+          "armReachM": 0.4276
+        },
+        {
+          "soleModelM": [
+            0.116,
+            -0.347,
+            0.082
+          ],
+          "palmModelM": [
+            0.231,
+            -0.623,
+            0.984
+          ],
+          "armReachM": 0.4276
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "right-land",
+      "durationMs": 170,
+      "parcelModelM": [
+        0,
+        -0.762,
+        0.94
+      ],
+      "parcelLiftM": 0.795,
+      "handsAndFeet": [
+        {
+          "soleModelM": [
+            -0.116,
+            -0.344,
+            0
+          ],
+          "palmModelM": [
+            -0.231,
+            -0.773,
+            0.974
+          ],
+          "armReachM": 0.4198
+        },
+        {
+          "soleModelM": [
+            0.116,
+            -0.534,
+            0
+          ],
+          "palmModelM": [
+            0.231,
+            -0.773,
+            0.974
+          ],
+          "armReachM": 0.4198
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "file": "adult-parcel-pick-carry.webp",
+      "sizePx": [
+        1088,
+        912
+      ],
+      "bytes": 52654,
+      "sha256": "1b7db0a8c885609aab14b0c7b2fe27307f5e703e7736d8172117c1c237d5ff47"
+    },
+    {
+      "file": "small-kraft-parcel.webp",
+      "sizePx": [
+        272,
+        304
+      ],
+      "bytes": 1512,
+      "sha256": "f2e7602058add066ea821df779c8ba7a0360802de37429dc3b4a408847a77965"
+    }
+  ]
+}

@@ -62,6 +62,18 @@ import {
   sofaShadow,
   standMotion,
 } from "./sofa-motion.ts";
+import {
+  parcelArtHeight,
+  parcelApproach,
+  parcelFrames,
+  parcelHeightProjection,
+  parcelModes,
+  parcelPathAllows,
+  parcelPose,
+  parcelRoot,
+  parcelStudyCollision,
+  parcelStudyOrigin,
+} from "./parcel-study.ts";
 import { deskActionLength, deskComposition, deskPose } from "./desk-action.ts";
 import "./style.css";
 import { mountInteractionDock } from "./interaction-dock.ts";
@@ -91,6 +103,15 @@ const dialoguePortrait = matchMedia(
   "(max-width: 38rem) and (orientation: portrait)",
 );
 let dialogueTop: number | undefined;
+const parcelExperiment =
+  new URLSearchParams(location.search).get("parcel-study") === "1";
+type ParcelPhase =
+  | "approach"
+  | "pickup"
+  | "holding"
+  | "carry"
+  | "carried"
+  | "lowerAtOrigin";
 const interactionDock = mountInteractionDock(worldHost, (top) => {
   dialogueTop = top;
   if (dialoguePortrait.matches && game.scene.isActive("visual-lab"))
@@ -218,6 +239,13 @@ class LabScene extends Phaser.Scene {
   private sofaElapsed = 0;
   private sofaRestPose = false;
   private sofaButton?: HTMLButtonElement;
+  private parcelActor?: ReturnType<typeof createPreviewSprite>;
+  private parcelBox?: ReturnType<typeof createPreviewSprite>;
+  private parcelGrip?: ReturnType<typeof createPreviewSprite>;
+  private parcelButton?: HTMLButtonElement;
+  private parcelPhase?: ParcelPhase;
+  private parcelTime = 0;
+  private parcelIdle = false;
   private deskWork?: ReturnType<typeof createPreviewSprite>;
   private deskIdle?: ReturnType<typeof createPreviewSprite>;
   private deskFeet?: Point;
@@ -275,6 +303,10 @@ class LabScene extends Phaser.Scene {
     if (styleId === "premium" && roomId === "apartment")
       required.add("lab-door-open-wood");
     this.textureAssets = queuePreviewPack(this, styleId, required);
+    if (parcelExperiment && roomId === "workplace" && styleId === "premium") {
+      for (const [id, asset] of queuePreviewPack(this, "parcel-study"))
+        this.textureAssets.set(id, asset);
+    }
     if (sofaExperiment && roomId === "apartment" && styleId === "premium") {
       for (const [id, asset] of queuePreviewPack(this, "sofa-study"))
         this.textureAssets.set(id, asset);
@@ -325,6 +357,16 @@ class LabScene extends Phaser.Scene {
       );
     }
     this.world = roomGeometry({ ...room, props: this.props });
+    this.parcelActor = undefined;
+    this.parcelBox = undefined;
+    this.parcelGrip = undefined;
+    this.parcelButton = undefined;
+    this.parcelPhase = undefined;
+    this.parcelIdle = false;
+    delete worldHost.dataset.parcelPhase;
+    delete worldHost.dataset.parcelFrame;
+    delete worldHost.dataset.parcelContact;
+
     this.sofaDockArt = undefined;
     this.sofaSitArt = undefined;
     this.sofaActive = undefined;
@@ -424,13 +466,15 @@ class LabScene extends Phaser.Scene {
     );
     // Preserve the contact model's pixel-to-world scale from the D04 trial.
     const walkingFrameHeight = 304 / 2.478788;
-    const actorHeight = this.textureAssets.has("apartment-sofa-calibrated")
-      ? sofaFrameHeight
-      : hasDirectionalAtlas
-        ? walkingFrameHeight * (2.62 / 2.71)
-        : roomId === "street"
-          ? 82
-          : 107;
+    const actorHeight =
+      this.textureAssets.has("apartment-sofa-calibrated") ||
+      this.textureAssets.has("study-adult-parcel-carry")
+        ? sofaFrameHeight
+        : hasDirectionalAtlas
+          ? walkingFrameHeight * (2.62 / 2.71)
+          : roomId === "street"
+            ? 82
+            : 107;
     this.actorSprite = createPreviewSprite(
       this,
       this.textureAssets,
@@ -541,6 +585,8 @@ class LabScene extends Phaser.Scene {
       this.sofaDockArt?.sprite.setVisible(false);
       this.sofaSitArt?.sprite.setVisible(false);
     }
+    if (this.textureAssets.has("study-small-kraft-parcel"))
+      this.prepareParcel();
     this.placeActor();
     this.streetStroller =
       roomId === "street"
@@ -808,6 +854,13 @@ class LabScene extends Phaser.Scene {
       this.sofaButton = sofa;
       actions.append(sofa);
     }
+    if (this.parcelActor && this.parcelBox && this.parcelGrip) {
+      this.parcelButton = document.createElement("button");
+      this.parcelButton.type = "button";
+      this.parcelButton.textContent = "Nhấc kiện hàng mẫu";
+      this.parcelButton.addEventListener("click", () => this.toggleParcel());
+      actions.append(this.parcelButton);
+    }
     for (const prop of this.props) {
       const button = document.createElement("button");
       button.type = "button";
@@ -819,6 +872,165 @@ class LabScene extends Phaser.Scene {
       button.addEventListener("click", () => this.routeToProp(prop));
       actions.append(button);
     }
+  }
+
+  private parcelWorld(onFloor: boolean) {
+    this.world = roomGeometry({
+      ...rooms[roomId],
+      props: onFloor ? [...this.props, parcelStudyCollision] : this.props,
+    });
+  }
+
+  private prepareParcel() {
+    const floorWorld = roomGeometry({
+      ...rooms[roomId],
+      props: [...this.props, parcelStudyCollision],
+    });
+    // Palette changes keep the avatar's position. Do not restore the carton
+    // on top of an avatar that was standing at the carried pose.
+    if (!canStand(floorWorld, position)) return;
+    const make = (id: string) =>
+      createPreviewSprite(this, this.textureAssets, id, 0, 0, parcelArtHeight);
+    this.parcelBox = make("study-small-kraft-parcel");
+    this.parcelActor = make("study-adult-parcel-carry");
+    this.parcelGrip = make("study-foreground-parcel-grip");
+    if (this.parcelBox && this.parcelActor && this.parcelGrip) {
+      this.parcelActor.sprite.setVisible(false);
+      this.parcelGrip.sprite.setVisible(false);
+      this.world = floorWorld;
+      this.paintParcelBox(0);
+    } else {
+      this.parcelBox?.sprite.destroy();
+      this.parcelActor?.sprite.destroy();
+      this.parcelGrip?.sprite.destroy();
+    }
+  }
+
+  private paintParcelBox(index: number, onTopOfBody = false) {
+    const frame = parcelFrames[index];
+    const box = project({
+      x: parcelStudyOrigin.x + frame.parcelModelM[0],
+      y: parcelStudyOrigin.y - frame.parcelModelM[1],
+    });
+    const body = project(parcelRoot(index));
+    this.parcelBox!.sprite.setPosition(
+      box.x,
+      box.y - frame.parcelLiftM * parcelHeightProjection,
+    ).setDepth(onTopOfBody ? body.y + 0.04 : box.y);
+    worldHost.dataset.parcelContact =
+      frame.parcelLiftM > 0 ? "attached" : "floor";
+  }
+
+  private toggleParcel() {
+    if (
+      !this.parcelButton ||
+      !this.parcelActor ||
+      !this.parcelBox ||
+      !this.parcelGrip
+    )
+      return;
+    if (reduceCamera.matches && !this.parcelPhase) {
+      message.textContent =
+        "Chế độ giảm chuyển động không phát thử động tác nhấc kiện hàng.";
+      return;
+    }
+    if (this.parcelPhase === "holding" || this.parcelPhase === "carried") {
+      const next = this.parcelPhase === "holding" ? "carry" : "lowerAtOrigin";
+      if (!parcelPathAllows(this.world, position, parcelModes[next])) return;
+      this.parcelPhase = next;
+      this.parcelTime = 0;
+      this.parcelButton.disabled = true;
+      return;
+    }
+    if (this.parcelPhase) return;
+    this.stopDeskAction();
+    interactionDock.close();
+    const path = route(this.world, position, parcelApproach);
+    if (distance(path.at(-1) ?? position, parcelApproach) > 0.025) return;
+    const toOrigin = move(this.world, parcelApproach, {
+      x: 0,
+      y: parcelStudyOrigin.y - parcelApproach.y,
+    });
+    if (distance(toOrigin, parcelStudyOrigin) > 0.001) return;
+    heldKeys.clear();
+    this.targetProp = undefined;
+    this.waypoints = [...path, parcelStudyOrigin];
+    this.parcelPhase = "approach";
+    worldHost.dataset.parcelPhase = "approach";
+    this.parcelButton.disabled = true;
+  }
+
+  private paintParcel(index: number) {
+    if (worldHost.dataset.parcelFrame === String(index)) return;
+    const target = parcelRoot(index);
+    const next = move(this.world, position, {
+      x: target.x - position.x,
+      y: target.y - position.y,
+    });
+    if (distance(target, next) > 0.001) return;
+    position = next;
+    this.placeActor();
+    const root = project(parcelStudyOrigin);
+    const body = project(target);
+    this.parcelActor!.sprite.setVisible(true)
+      .setFrame(index)
+      .setPosition(root.x, root.y)
+      .setDepth(body.y + 0.02);
+    this.parcelGrip!.sprite.setVisible(index >= 3)
+      .setFrame(index)
+      .setPosition(root.x, root.y)
+      .setDepth(body.y + 0.06);
+    this.paintParcelBox(index, index >= 3);
+    const contacts = parcelFrames[index].handsAndFeet.filter(
+      ({ soleModelM }) => soleModelM[2] === 0,
+    );
+    const x =
+      contacts.reduce((sum, p) => sum + p.soleModelM[0], 0) / contacts.length;
+    const y =
+      contacts.reduce((sum, p) => sum + p.soleModelM[1], 0) / contacts.length;
+    const feet = project({
+      x: parcelStudyOrigin.x + x,
+      y: parcelStudyOrigin.y - y,
+    });
+    this.shadow.setPosition(feet.x, feet.y);
+    this.actorSprite?.sprite.setVisible(false);
+    this.walkingSprite?.sprite.setVisible(false);
+    for (const entry of this.directedWalk.values())
+      entry.sprite.setVisible(false);
+    delete worldHost.dataset.movementArt;
+    delete worldHost.dataset.movementFrame;
+    worldHost.dataset.parcelFrame = String(index);
+  }
+
+  private advanceParcel(delta: number) {
+    const current = this.parcelPhase;
+    if (!current || current === "approach") return false;
+    if (current === "holding" || current === "carried") return true;
+    const pose = parcelPose(current, this.parcelTime);
+    worldHost.dataset.parcelPhase = current;
+    if (pose !== undefined) {
+      if (current === "pickup" && pose === 4) this.parcelWorld(false);
+      this.paintParcel(pose);
+      this.parcelTime += Math.min(65, delta);
+      return true;
+    }
+    if (current === "pickup" || current === "carry") {
+      this.parcelPhase = current === "pickup" ? "holding" : "carried";
+      this.parcelButton!.textContent =
+        current === "pickup"
+          ? "Mang kiện hàng hai bước"
+          : "Mang về và đặt kiện hàng xuống";
+      worldHost.dataset.parcelPhase = this.parcelPhase;
+    } else {
+      this.paintParcel(0);
+      this.parcelWorld(true);
+      this.parcelIdle = true;
+      this.parcelPhase = undefined;
+      this.parcelButton!.textContent = "Nhấc kiện hàng mẫu";
+      delete worldHost.dataset.parcelPhase;
+    }
+    this.parcelButton!.disabled = false;
+    return true;
   }
 
   private toggleSofa() {
@@ -906,6 +1118,7 @@ class LabScene extends Phaser.Scene {
   }
 
   private requestDeskAction() {
+    if (this.parcelPhase) return;
     interactionDock.close();
     if (!this.deskFeet) return;
     this.stopDeskAction();
@@ -972,7 +1185,7 @@ class LabScene extends Phaser.Scene {
   }
 
   private routeToProp(prop: Prop) {
-    if (this.doorOpening || this.sofaActive) return;
+    if (this.doorOpening || this.sofaActive || this.parcelPhase) return;
     interactionDock.close();
     this.stopDeskAction();
     this.targetProp = prop;
@@ -985,7 +1198,7 @@ class LabScene extends Phaser.Scene {
   }
 
   private onFloorPointer(pointer: Phaser.Input.Pointer) {
-    if (this.doorOpening || this.sofaActive) return;
+    if (this.doorOpening || this.sofaActive || this.parcelPhase) return;
     const target = unproject(
       pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2,
     );
@@ -1057,7 +1270,12 @@ class LabScene extends Phaser.Scene {
       !reduceCamera.matches && streetMotion.value === "on" && !document.hidden,
     );
     if (followControl.value === "on") this.updateCamera(delta);
-    if (this.doorOpening || this.advanceSofa(delta)) return;
+    if (
+      this.doorOpening ||
+      this.advanceSofa(delta) ||
+      this.advanceParcel(delta)
+    )
+      return;
     const limit = Math.min(65, delta) * 0.00335;
     const keyDirection: Point = { x: 0, y: 0 };
     for (const key of heldKeys) {
@@ -1066,7 +1284,7 @@ class LabScene extends Phaser.Scene {
     }
     let dx = keyDirection.x,
       dy = keyDirection.y;
-    if (this.sofaActive === "approach") {
+    if (this.sofaActive === "approach" || this.parcelPhase === "approach") {
       dx = dy = 0;
       heldKeys.clear();
     }
@@ -1080,6 +1298,20 @@ class LabScene extends Phaser.Scene {
       if (this.waypoints[0]) {
         dx = this.waypoints[0].x - position.x;
         dy = this.waypoints[0].y - position.y;
+      } else if (this.parcelPhase === "approach") {
+        if (
+          distance(position, parcelStudyOrigin) < 0.025 &&
+          !reduceCamera.matches
+        ) {
+          this.parcelPhase = "pickup";
+          this.parcelTime = 0;
+          this.advanceParcel(0);
+        } else {
+          this.parcelPhase = undefined;
+          this.parcelButton!.disabled = false;
+          delete worldHost.dataset.parcelPhase;
+        }
+        return;
       } else if (this.sofaActive === "approach") {
         if (distance(position, sofaDock) < 0.025 && !reduceCamera.matches) {
           this.sofaActive = "sitting";
@@ -1115,6 +1347,12 @@ class LabScene extends Phaser.Scene {
       const ratio = Math.min(1, limit / length);
       const next = move(this.world, position, { x: dx * ratio, y: dy * ratio });
       if (distance(next, position) > 0.00001) {
+        if (this.parcelIdle) {
+          this.parcelIdle = false;
+          this.parcelActor?.sprite.setVisible(false);
+          this.parcelGrip?.sprite.setVisible(false);
+          delete worldHost.dataset.parcelFrame;
+        }
         if (this.sofaRestPose) {
           this.sofaRestPose = false;
           this.sofaDockArt?.sprite.setVisible(false);
@@ -1166,7 +1404,7 @@ class LabScene extends Phaser.Scene {
         this.targetProp = undefined;
       }
     }
-    if (this.sofaRestPose) return;
+    if (this.sofaRestPose || this.parcelIdle) return;
     if (this.directedWalk.size) {
       for (const entry of this.directedWalk.values())
         entry.sprite.setVisible(false);
