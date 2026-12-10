@@ -1,4 +1,14 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { officeConflictReports } from "../../../packages/core/life-office-conflict.ts";
+import {
+  officeStoryReviewTargets,
+  type OfficeStoryBranch,
+} from "../../../packages/core/life-office-story-review.ts";
+import {
+  inspectOfficeStoryReview,
+  officeStoryReviewKey,
+} from "./life-office-story-review-storage.ts";
+
 import {
   lifeGoals,
   type LifeCharacter,
@@ -53,6 +63,7 @@ export function LifeStoryPlan({
   const [isOpen, setOpen] = useState(false);
   const [evidence, setEvidence] = useState<LifeStoryEvidence>(emptyEvidence);
   const [currentGoal, setCurrentGoal] = useState<Goal>();
+  const [officePhrase, setOfficePhrase] = useState<OfficeStoryBranch>();
   const [edit, setEdit] = useState<{ record: LifeRecord; goal: Goal }>();
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
@@ -111,10 +122,30 @@ export function LifeStoryPlan({
   }
   useEffect(() => {
     if (!isOpen) return;
-    const refresh = () =>
+    const refresh = () => {
       setEvidence(readLifeStoryEvidence(character, storage));
+      const review = inspectOfficeStoryReview(
+        {
+          mode: "life",
+          destination: character.destination,
+          role: character.role,
+          world: officeStoryReviewTargets.world,
+          storyPreview: true,
+        },
+        storage,
+      );
+      setOfficePhrase(
+        review.state === "ready" && review.record?.stage === "completed"
+          ? review.branch
+          : undefined,
+      );
+    };
     const onStorage = (event: StorageEvent) => {
-      if (isLifeStoryEvidenceKey(event.key)) refresh();
+      if (
+        isLifeStoryEvidenceKey(event.key) ||
+        event.key === officeStoryReviewKey
+      )
+        refresh();
     };
     refresh();
     window.addEventListener("storage", onStorage);
@@ -250,6 +281,14 @@ export function LifeStoryPlan({
               </li>
             ))}
           </ol>
+          {officePhrase && (
+            <details className="life-story-phrase">
+              <summary>Câu báo lịch đã ôn</summary>
+              <p lang="zh-Hans">{officeConflictReports[officePhrase].zh}</p>
+              <p>{officeConflictReports[officePhrase].pinyin}</p>
+              <p>{officeConflictReports[officePhrase].vi}</p>
+            </details>
+          )}
           <p className="life-story-note">
             Bạn có thể thực hiện các gợi ý này khi thuận tiện hoặc tiếp tục khám
             phá thành phố.

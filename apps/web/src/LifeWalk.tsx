@@ -104,6 +104,17 @@ import { lifeBistro } from "../../../packages/core/life-bistro-world.ts";
 import { LifeBistroPanel, LifeCafePanel } from "./LifeCafePanel.tsx";
 import { LifePhone } from "./LifePhone.tsx";
 import { LifeStoryPlan } from "./LifeStoryPlan.tsx";
+import { LifeOfficeStoryReview } from "./LifeOfficeStoryReview.tsx";
+import {
+  commitOfficeStoryReview,
+  inspectOfficeStoryReview,
+  type OfficeStoryReviewView,
+} from "./life-office-story-review-storage.ts";
+import {
+  officeStoryReviewTargets,
+  type OfficeStoryAction,
+} from "../../../packages/core/life-office-story-review.ts";
+
 import { lifeOffice } from "../../../packages/core/life-office-world.ts";
 import {
   LifeOfficeFriendshipPanel,
@@ -1023,6 +1034,17 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     (query.get("life-office-friendship") ??
       (storyPreview && savedRole === "office" ? "preview" : null)) ===
       "preview";
+  const officeStoryReviewPreview = storyPreview && savedRole === "office";
+  const [officeReview, setOfficeReview] = useState<{
+    at: OfficeStoryAction["at"];
+    open: boolean;
+    view: Extract<OfficeStoryReviewView, { state: "ready" }>;
+    busy: boolean;
+    message: string;
+  }>();
+  const officeReviewAction = useRef<
+    ((action: OfficeStoryAction | "open" | "close") => void) | undefined
+  >(undefined);
   const [officeFriendPanel, setOfficeFriendPanel] = useState<{
     at: string;
     state: LifeOfficeFriendshipAvailable["state"];
@@ -1588,6 +1610,107 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       };
     };
     haltPhoneNavigation.current = () => currentGame?.cancelNavigation();
+    let reviewAt: OfficeStoryAction["at"] | undefined;
+    let reviewOpen = false;
+    let reviewBusy = false;
+    let reviewEpoch = 0;
+    const reviewScope = {
+      mode: "life",
+      destination,
+      role: c.role,
+      world: lifeOffice.world,
+      storyPreview: officeStoryReviewPreview,
+    } as const;
+    function closeOfficeReview() {
+      reviewAt = undefined;
+      reviewOpen = false;
+      reviewBusy = false;
+      reviewEpoch++;
+      if (active) setOfficeReview(undefined);
+    }
+    function reviewNear(at: OfficeStoryAction["at"]) {
+      if (
+        !active ||
+        walk.readOnly ||
+        !officeStoryReviewPreview ||
+        current.world !== lifeOffice.world ||
+        document.hidden ||
+        phonePaused.current ||
+        storyPaused.current ||
+        trainingLock.current
+      )
+        return false;
+      const live = currentGame?.getLifeOfficeFriendshipScene(at);
+      return !!(
+        live?.active &&
+        live.layered &&
+        live.target.id === at &&
+        live.target.visible &&
+        live.target.settled &&
+        !live.navigating &&
+        Math.hypot(
+          live.player.x - live.approach.x,
+          live.player.y - live.approach.y,
+        ) <= 0.55
+      );
+    }
+    function showOfficeReview(message = "") {
+      const at = reviewAt;
+      const view = inspectOfficeStoryReview(reviewScope, storage);
+      if (!active || !at || view.state !== "ready") {
+        closeOfficeReview();
+        return false;
+      }
+      setOfficeReview({
+        at,
+        open: reviewOpen,
+        view,
+        busy: reviewBusy,
+        message,
+      });
+      return true;
+    }
+    officeReviewAction.current = (action) => {
+      if (action === "close") return closeOfficeReview();
+      const at = reviewAt;
+      if (!at || reviewBusy || !reviewNear(at)) return;
+      if (action === "open") {
+        reviewOpen = true;
+        closeOfficeFriend();
+        setOfficePanel(undefined);
+        showOfficeReview();
+        return;
+      }
+      if (!reviewOpen || action.at !== at) return;
+      const before = inspectOfficeStoryReview(reviewScope, storage);
+      if (before.state !== "ready") return closeOfficeReview();
+      const epoch = reviewEpoch;
+      reviewBusy = true;
+      showOfficeReview();
+      void commitOfficeStoryReview(
+        reviewScope,
+        before,
+        action,
+        () =>
+          reviewOpen &&
+          reviewEpoch === epoch &&
+          reviewAt === at &&
+          reviewNear(at),
+        storage,
+        navigator.locks,
+      ).then((result) => {
+        if (!active || reviewEpoch !== epoch || reviewAt !== at) return;
+        reviewBusy = false;
+        if (result.state === "saved") refreshCareer();
+        showOfficeReview(
+          result.state === "wrong"
+            ? "Câu này chưa đúng giờ và phòng đã xác nhận. Bạn hãy đọc lại hai thông tin rồi chọn lại."
+            : result.state === "saved"
+              ? ""
+              : "Chưa lưu được phần ôn. Tiến độ của bạn vẫn giữ nguyên.",
+        );
+      });
+    };
     let officeFriendAt: string | undefined;
     let officeFriendEpoch = 0;
     let officeFriendBusy = false;
@@ -3998,6 +4121,8 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           lifeWeeklyPayPreview:
             weeklyPayPreview && c.role === "logistics" && !walk.readOnly,
           lifeApartmentRenewalPreview: renewalPreview && !walk.readOnly,
+          lifeOfficeStoryReviewPreview:
+            officeStoryReviewPreview && !walk.readOnly,
           lifeOfficeFriendshipPreview:
             officeFriendshipPreview && c.role === "office" && !walk.readOnly,
           lifeSunBirthdayPreview:
@@ -4045,7 +4170,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           lifeOverheardBlocked: () => overheardBlocked.current,
           lifeFactoryClock: previewClock ? readAmbientClock : undefined,
           lifeLogisticsPanelOpen: () => logisticsPanelOpen.current,
-          lifeOfficePanelOpen: () => officePanelOpen.current,
+          lifeOfficePanelOpen: () => officePanelOpen.current || reviewOpen,
           lifeFactoryPanelOpen: () => factoryPanelOpen.current,
           lifeLogisticsParcel: () => parcel.current,
           lifeFactoryQuarantine: () => heldCarton.current,
@@ -4079,6 +4204,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             }
             if (repairOpen && !liveRepair(repairEpoch)) closeRepair();
             if (plantOpen && !livePlant(plantEpoch)) closePlant();
+            if (reviewAt && !reviewNear(reviewAt)) closeOfficeReview();
             if (officeFriendAt) {
               const currentFriend =
                 currentGame?.getLifeOfficeFriendshipScene(officeFriendAt);
@@ -4180,7 +4306,29 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           },
           open: (entity) => {
             if (!active) return;
+            if (reviewAt) closeOfficeReview();
             if (officeFriendAt) closeOfficeFriend();
+            if (
+              officeStoryReviewPreview &&
+              current.world === lifeOffice.world &&
+              (entity.id === officeStoryReviewTargets.coworker ||
+                entity.id === officeStoryReviewTargets.workstation) &&
+              reviewNear(entity.id)
+            ) {
+              const plan = inspectOfficeStoryReview(reviewScope, storage);
+              if (plan.state === "ready") {
+                if (entity.id === officeStoryReviewTargets.coworker) {
+                  reviewAt = entity.id;
+                  showOfficeReview();
+                } else if (plan.record?.route === "solo") {
+                  reviewAt = entity.id;
+                  reviewOpen = true;
+                  setOfficePanel(undefined);
+                  showOfficeReview();
+                  return;
+                }
+              }
+            }
             if (
               officeFriendshipPreview &&
               c.role === "office" &&
@@ -4776,6 +4924,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       liveSavingsScene.current = undefined;
       checkinPresence.current = undefined;
       haltPhoneNavigation.current = undefined;
+      officeReviewAction.current = undefined;
       officeFriendAction.current = undefined;
       birthdayAction.current = undefined;
       badmintonAction.current = undefined;
@@ -4833,6 +4982,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     badmintonPreview,
     friendshipPreview,
     officeFriendshipPreview,
+    officeStoryReviewPreview,
     savingsPreview,
     renewalPreview,
     weeklyPayPreview,
@@ -5008,6 +5158,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             retailPanel ||
             factoryPanel ||
             officePanel ||
+            officeReview?.open ||
             studentPanel ||
             restaurantWorkPanel,
         )}
@@ -5461,6 +5612,35 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           close={() => setFactoryPanel(undefined)}
         />
       )}
+      {zone === lifeOffice.world &&
+        officeReview &&
+        (officeReview.open ? (
+          <LifeOfficeStoryReview
+            branch={officeReview.view.branch}
+            record={officeReview.view.record}
+            goal={(() => {
+              const saved = loadLifeCharacter(destination, storage);
+              return saved.state === "saved" &&
+                saved.value.character.role === c.role
+                ? saved.value.character.goal
+                : c.goal;
+            })()}
+            at={officeReview.at}
+            busy={officeReview.busy}
+            message={officeReview.message}
+            onAction={(action) => officeReviewAction.current?.(action)}
+            onClose={() => officeReviewAction.current?.("close")}
+          />
+        ) : (
+          <div className="life-walk-clock">
+            <button
+              type="button"
+              onClick={() => officeReviewAction.current?.("open")}
+            >
+              Ôn cách báo lịch
+            </button>
+          </div>
+        ))}
       {zone === lifeOffice.world && officeFriendPanel && (
         <LifeOfficeFriendshipPanel
           state={officeFriendPanel.state}
