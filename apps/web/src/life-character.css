@@ -1,4 +1,5 @@
-.life-creator {
+.life-creator,
+.life-creator-fields {
   display: grid;
   gap: 0.9rem;
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   lifeBeginnings,
   lifeDestinations,
@@ -8,7 +8,10 @@ import {
   type LifeCharacter,
   type LifeDestination,
 } from "../../../packages/core/life-character.ts";
-import { loadLifeCharacter, saveLifeCharacter } from "./life-character-save.ts";
+import {
+  loadLifeCharacter,
+  saveLifeCharacterAcrossTabs,
+} from "./life-character-save.ts";
 import "./life-character.css";
 
 const portraits = {
@@ -62,7 +65,10 @@ export function LifeCharacterCreator({
 }) {
   const [draft, setDraft] = useState(() => open(destination, name, look));
   const [feedback, setFeedback] = useState<{ text: string; error: boolean }>();
+  const [saving, setSaving] = useState(false);
+  const pending = useRef(false);
   const c = draft.character;
+
   function update<K extends keyof LifeCharacter>(
     key: K,
     value: LifeCharacter[K],
@@ -76,12 +82,24 @@ export function LifeCharacterCreator({
   return (
     <form
       className="life-creator"
-      onSubmit={(event) => {
+      aria-busy={saving}
+      onSubmit={async (event) => {
         event.preventDefault();
-        const result = saveLifeCharacter(c, draft.revision, {
-          getItem: (key) => window.localStorage.getItem(key),
-          setItem: (key, value) => window.localStorage.setItem(key, value),
-        });
+        if (pending.current) return;
+        pending.current = true;
+        setSaving(true);
+        setFeedback(undefined);
+        const result = await saveLifeCharacterAcrossTabs(
+          c,
+          draft.revision,
+          {
+            getItem: (key) => window.localStorage.getItem(key),
+            setItem: (key, value) => window.localStorage.setItem(key, value),
+          },
+          window.navigator.locks,
+        );
+        pending.current = false;
+        setSaving(false);
         if (result.state === "saved") {
           setDraft({
             character: result.value.character,
@@ -104,112 +122,116 @@ export function LifeCharacterCreator({
         }
       }}
     >
-      <p>
-        Chọn nhân vật và câu chuyện khởi đầu. Hồ sơ này được lưu riêng, không
-        đổi nhân vật hay tiến độ chuyến đi hiện tại.
-      </p>
-      <label>
-        Nơi sinh sống
-        <select
-          value={c.destination}
-          onChange={(e) => {
-            setDraft(
-              open(e.currentTarget.value as LifeDestination, name, look),
-            );
-            setFeedback(undefined);
-          }}
-        >
-          <Options
-            values={Object.fromEntries(
-              Object.entries(lifeDestinations).map(([id, place]) => [
-                id,
-                place.label,
-              ]),
-            )}
-          />
-        </select>
-      </label>
-      <div className="life-creator-body">
-        <fieldset>
-          <legend>Ngoại hình</legend>
-          <div className="life-looks">
-            {Object.entries(lifeLooks).map(([id, label]) => (
-              <label key={id}>
-                <img
-                  src={portraits[id as LifeCharacter["look"]]}
-                  alt=""
-                  width="84"
-                  height="100"
-                />
-                <span>
-                  <input
-                    type="radio"
-                    name="look"
-                    checked={id === c.look}
-                    onChange={() => update("look", id as LifeCharacter["look"])}
-                  />
-                  {label}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <div className="life-creator-details">
-          <label>
-            Tên hiển thị
-            <input
-              required
-              minLength={2}
-              maxLength={28}
-              value={c.name}
-              onChange={(e) => update("name", e.currentTarget.value)}
+      <div className="life-creator-fields" inert={saving}>
+        <p>
+          Chọn nhân vật và câu chuyện khởi đầu. Hồ sơ này được lưu riêng, không
+          đổi nhân vật hay tiến độ chuyến đi hiện tại.
+        </p>
+        <label>
+          Nơi sinh sống
+          <select
+            value={c.destination}
+            onChange={(e) => {
+              setDraft(
+                open(e.currentTarget.value as LifeDestination, name, look),
+              );
+              setFeedback(undefined);
+            }}
+          >
+            <Options
+              values={Object.fromEntries(
+                Object.entries(lifeDestinations).map(([id, place]) => [
+                  id,
+                  place.label,
+                ]),
+              )}
             />
-          </label>
-          <label>
-            Nghề nghiệp
-            <select
-              value={c.role}
-              onChange={(e) =>
-                update("role", e.currentTarget.value as LifeCharacter["role"])
-              }
-            >
-              <Options values={lifeRoles} />
-            </select>
-          </label>
-          <label>
-            Hoàn cảnh khởi đầu
-            <select
-              value={c.beginning}
-              onChange={(e) =>
-                update(
-                  "beginning",
-                  e.currentTarget.value as LifeCharacter["beginning"],
-                )
-              }
-            >
-              <Options values={lifeBeginnings} />
-            </select>
-          </label>
-          <label>
-            Mục tiêu
-            <select
-              value={c.goal}
-              onChange={(e) =>
-                update("goal", e.currentTarget.value as LifeCharacter["goal"])
-              }
-            >
-              <Options values={lifeGoals} />
-            </select>
-          </label>
+          </select>
+        </label>
+        <div className="life-creator-body">
+          <fieldset>
+            <legend>Ngoại hình</legend>
+            <div className="life-looks">
+              {Object.entries(lifeLooks).map(([id, label]) => (
+                <label key={id}>
+                  <img
+                    src={portraits[id as LifeCharacter["look"]]}
+                    alt=""
+                    width="84"
+                    height="100"
+                  />
+                  <span>
+                    <input
+                      type="radio"
+                      name="look"
+                      checked={id === c.look}
+                      onChange={() =>
+                        update("look", id as LifeCharacter["look"])
+                      }
+                    />
+                    {label}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="life-creator-details">
+            <label>
+              Tên hiển thị
+              <input
+                required
+                minLength={2}
+                maxLength={28}
+                value={c.name}
+                onChange={(e) => update("name", e.currentTarget.value)}
+              />
+            </label>
+            <label>
+              Nghề nghiệp
+              <select
+                value={c.role}
+                onChange={(e) =>
+                  update("role", e.currentTarget.value as LifeCharacter["role"])
+                }
+              >
+                <Options values={lifeRoles} />
+              </select>
+            </label>
+            <label>
+              Hoàn cảnh khởi đầu
+              <select
+                value={c.beginning}
+                onChange={(e) =>
+                  update(
+                    "beginning",
+                    e.currentTarget.value as LifeCharacter["beginning"],
+                  )
+                }
+              >
+                <Options values={lifeBeginnings} />
+              </select>
+            </label>
+            <label>
+              Mục tiêu
+              <select
+                value={c.goal}
+                onChange={(e) =>
+                  update("goal", e.currentTarget.value as LifeCharacter["goal"])
+                }
+              >
+                <Options values={lifeGoals} />
+              </select>
+            </label>
+          </div>
         </div>
-      </div>
-      <div className="life-creator-actions">
-        <button type="button" onClick={onBack}>
-          Quay lại hồ sơ chuyến đi
-        </button>
-        <button type="submit" className="primary">
-          Lưu nhân vật mới
-        </button>
+        <div className="life-creator-actions">
+          <button type="button" onClick={onBack}>
+            Quay lại hồ sơ chuyến đi
+          </button>
+          <button type="submit" className="primary">
+            {saving ? "Đang lưu…" : "Lưu nhân vật mới"}
+          </button>
+        </div>
       </div>
       {feedback && (
         <p role={feedback.error ? "alert" : "status"}>{feedback.text}</p>

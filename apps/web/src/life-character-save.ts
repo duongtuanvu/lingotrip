@@ -68,3 +68,22 @@ export function saveLifeCharacter(
   }
   return { state: "saved", value };
 }
+
+/** Keep the revision check and localStorage write in the same origin-wide lock. */
+export async function saveLifeCharacterAcrossTabs(
+  candidate: LifeCharacter,
+  revision: number,
+  storage: StorageIO,
+  locks: Pick<LockManager, "request"> | undefined,
+): Promise<ReturnType<typeof saveLifeCharacter>> {
+  const character = readLifeCharacter(candidate);
+  if (!character) return { state: "invalid" };
+  if (!locks) return { state: "unavailable" };
+  try {
+    return await locks.request(key(character.destination), () =>
+      saveLifeCharacter(character, revision, storage),
+    );
+  } catch {
+    return { state: "unavailable" };
+  }
+}
