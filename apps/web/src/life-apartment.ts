@@ -28,6 +28,20 @@ const entry: FurnitureAsset = {
   ],
 };
 const assets: Record<string, FurnitureAsset> = {
+  [lifeHome.laundry]: {
+    w: 0.55,
+    d: 0.8,
+    parts: [
+      slab(0, 0, 0.46, 0.43, 0, 10, terracotta),
+      slab(0.06, 0.06, 0.34, 0.3, 10, 2, cream),
+      slab(0.1, 0.13, 0.3, 0.22, 12, 3, glass),
+      slab(0, 0.53, 0.08, 0.08, 0, 31, graphite),
+      slab(0.45, 0.53, 0.08, 0.08, 0, 31, graphite),
+      slab(0, 0.53, 0.53, 0.08, 30, 2, cream),
+      slab(0.08, 0.55, 0.16, 0.06, 17, 13, terracotta),
+      slab(0.27, 0.55, 0.16, 0.06, 20, 10, glass),
+    ],
+  },
   [lifeHome.careDoor]: {
     w: 0.34,
     d: 1.14,
@@ -105,6 +119,7 @@ const threshold = {
   front: 7.55,
 };
 export const lifeCareDoorApproach = Object.freeze({ x: 1.45, y: 4.45 });
+export const lifeLaundryApproach = Object.freeze({ x: 1.65, y: 5.55 });
 const careDoor = Object.freeze({
   id: lifeHome.careDoor,
   kind: "object",
@@ -112,14 +127,32 @@ const careDoor = Object.freeze({
   y: 4.45,
   label: "Cửa khu vệ sinh",
 } as const);
-let nav: World | undefined;
-let careNav: World | undefined;
-export function lifeApartmentLayout(world: World, withCare = false) {
+const laundrySpot = Object.freeze({
+  id: lifeHome.laundry,
+  kind: "object",
+  x: 0.68,
+  y: 5.65,
+  label: "Rổ và giàn phơi quần áo",
+} as const);
+const layouts = new Map<number, World>();
+export function lifeApartmentLayout(
+  world: World,
+  withCare = false,
+  withLaundry = false,
+) {
   if (world.id !== lifeHome.world) return world;
-  const cached = withCare ? careNav : nav;
+  const key = (withCare ? 1 : 0) + (withLaundry ? 2 : 0);
+  const cached = layouts.get(key);
   if (cached) return cached;
-  const source = withCare
-    ? { ...world, entities: [...world.entities, careDoor] }
+  const source = key
+    ? {
+        ...world,
+        entities: [
+          ...world.entities,
+          ...(withCare ? [careDoor] : []),
+          ...(withLaundry ? [laundrySpot] : []),
+        ],
+      }
     : world;
   const sizes = Object.fromEntries(
     source.entities.flatMap(({ id, kind }) => {
@@ -145,10 +178,10 @@ export function lifeApartmentLayout(world: World, withCare = false) {
     [lifeHome.bed]: { x: 1.9, y: 3.55 },
     [lifeHome.wardrobe]: { x: 4.26, y: 2.48 },
     ...(withCare ? { [lifeHome.careDoor]: lifeCareDoorApproach } : {}),
+    ...(withLaundry ? { [lifeHome.laundry]: lifeLaundryApproach } : {}),
   };
   layout.navigation = { ...layout.navigation!, approaches };
-  if (withCare) careNav = layout;
-  else nav = layout;
+  layouts.set(key, layout);
   return layout;
 }
 export function paintLifeApartment(scene: Phaser.Scene, world: World) {

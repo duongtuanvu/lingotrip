@@ -5,6 +5,7 @@ import {
   writeLifeHomeMeal,
   writeLifeHomeOutfit,
   writeLifeHomeCare,
+  writeLifeHomeLaundry,
   writeLifeWallet,
   type LifeHomeMealPresence,
 } from "../apps/web/src/life-wallet-storage.ts";
@@ -354,4 +355,47 @@ test("only one duplicate request advances the clock under lock at the private ca
   assert.deepEqual(again, { state: "changed" });
   assert.deepEqual(f.writes, [clockKey]);
   assert.equal(f.records.get(walletKey), beforeWallet);
+});
+
+test("laundry uses its own physical target while reusing the same clock lock", async () => {
+  const f = fixture();
+  const oldWallet = f.records.get(walletKey);
+  const request = {
+    sceneEpoch: live.sceneEpoch,
+    quote: {
+      action: "wash-and-hang",
+      leaseId: lease,
+      before: 480,
+      after: 500,
+    } as const,
+  };
+  assert.deepEqual(
+    await writeLifeHomeLaundry(
+      scope,
+      { ...request, getPresence: () => live },
+      f.storage,
+      f.locks,
+    ),
+    { state: "changed" },
+  );
+  assert.deepEqual(f.writes, []);
+  const wardrobe = {
+    ...live,
+    target: lifeHome.laundry,
+    player: { x: 1.65, y: 5.55 },
+    objects: [
+      { id: lifeHome.laundry, kind: "object", visible: true, x: 0.68, y: 5.65 },
+    ],
+  } as const satisfies LifeHomeMealPresence;
+  assert.deepEqual(
+    await writeLifeHomeLaundry(
+      scope,
+      { ...request, getPresence: () => wardrobe },
+      f.storage,
+      f.locks,
+    ),
+    { state: "saved", clock: { version: 1, elapsedMinutes: 500 } },
+  );
+  assert.deepEqual(f.writes, [clockKey]);
+  assert.equal(f.records.get(walletKey), oldWallet);
 });

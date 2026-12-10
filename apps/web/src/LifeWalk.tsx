@@ -1,4 +1,9 @@
 import {
+  homeLaundry,
+  quoteHomeLaundry,
+  type HomeLaundryQuote,
+} from "../../../packages/core/life-apartment-laundry.ts";
+import {
   homeCareActions,
   quoteHomeCare,
   type HomeCareAction,
@@ -128,6 +133,7 @@ import {
   writeLifeHomeMeal,
   writeLifeHomeOutfit,
   writeLifeHomeCare,
+  writeLifeHomeLaundry,
   type LifeHomeMealPresence,
   type LifeFoodPaymentPresence,
 } from "./life-wallet-storage.ts";
@@ -648,13 +654,19 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     destination === "china" &&
     new URLSearchParams(window.location.search).get("life-home-care") ===
       "preview";
+  const homeLaundryPreview =
+    destination === "china" &&
+    new URLSearchParams(window.location.search).get("life-home-laundry") ===
+      "preview";
   const [homeCarePanel, setHomeCarePanel] = useState<{
-    enabled: readonly HomeCareAction[];
+    enabled: readonly (HomeCareAction | HomeLaundryQuote["action"])[];
+    laundry: boolean;
     pending: boolean;
     notice: string;
   }>();
   const homeCareAction = useRef<
-    ((action: HomeCareAction | "close") => void) | undefined
+    | ((action: HomeCareAction | HomeLaundryQuote["action"] | "close") => void)
+    | undefined
   >(undefined);
   const [wardrobePanel, setWardrobePanel] = useState<{
     outfit: LifeOutfit;
@@ -1127,7 +1139,14 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     let careEpoch = 0;
     let careOpen = false;
     let carePending = false;
-    let careDraft: Partial<Record<HomeCareAction, HomeCareQuote>> = {};
+    let careTarget: typeof lifeHome.careDoor | typeof lifeHome.laundry =
+      lifeHome.careDoor;
+    let careDraft: Partial<
+      Record<
+        HomeCareAction | HomeLaundryQuote["action"],
+        HomeCareQuote | HomeLaundryQuote
+      >
+    > = {};
     function closeCare() {
       careEpoch++;
       careOpen = false;
@@ -1144,7 +1163,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         trainingLock.current
       )
         return;
-      const view = currentGame?.getHomeMealScene(lifeHome.careDoor);
+      const view = currentGame?.getHomeMealScene(careTarget);
       if (
         !view ||
         view.navigating ||
@@ -1161,7 +1180,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         active: true,
         layered: true,
         sceneEpoch: epoch,
-        target: lifeHome.careDoor,
+        target: careTarget,
       };
     }
     function showCare(notice = "") {
@@ -1170,19 +1189,31 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       const wallet = loadLifeWallet(homeScope, storage);
       careDraft = {};
       if (!carePending && clock.state === "saved" && wallet.state === "saved") {
-        for (const action of ["wash", "shower"] as const) {
-          const quote = quoteHomeCare(
+        if (careTarget === lifeHome.laundry) {
+          const quote = quoteHomeLaundry(
             homeScope,
             wallet.inventory,
             clock.clock,
-            action,
           );
-          if (quote) careDraft[action] = quote;
-        }
+          if (quote) careDraft[quote.action] = quote;
+        } else
+          for (const action of ["wash", "shower"] as const) {
+            const quote = quoteHomeCare(
+              homeScope,
+              wallet.inventory,
+              clock.clock,
+              action,
+            );
+            if (quote) careDraft[action] = quote;
+          }
       }
-      const enabled = Object.keys(careDraft) as HomeCareAction[];
+      const enabled = Object.keys(careDraft) as (
+        | HomeCareAction
+        | HomeLaundryQuote["action"]
+      )[];
       setHomeCarePanel({
         enabled,
+        laundry: careTarget === lifeHome.laundry,
         pending: carePending,
         notice:
           notice ||
@@ -1201,12 +1232,21 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       if (!quote || carePending || !liveCare(epoch)) return;
       carePending = true;
       showCare();
-      const result = await writeLifeHomeCare(
-        homeScope,
-        { quote, sceneEpoch: epoch, getPresence: () => liveCare(epoch) },
-        storage,
-        navigator.locks,
-      );
+      const getPresence = () => liveCare(epoch);
+      const result =
+        quote.action === homeLaundry.action
+          ? await writeLifeHomeLaundry(
+              homeScope,
+              { quote, sceneEpoch: epoch, getPresence },
+              storage,
+              navigator.locks,
+            )
+          : await writeLifeHomeCare(
+              homeScope,
+              { quote, sceneEpoch: epoch, getPresence },
+              storage,
+              navigator.locks,
+            );
       carePending = false;
       if (!active) return;
       if (result.state === "saved") setClockRevision((n) => n + 1);
@@ -1215,7 +1255,9 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
         result.state === "saved"
           ? action === "wash"
             ? "Bạn đã rửa mặt."
-            : "Bạn đã tắm sau cửa đóng."
+            : action === homeLaundry.action
+              ? "Bạn đã giặt và phơi quần áo."
+              : "Bạn đã tắm sau cửa đóng."
           : "Chưa thực hiện được. Bạn hãy kiểm tra giờ, lượt thuê và vị trí.",
       );
     };
@@ -2250,6 +2292,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           lifeHomeMealPreview: homeMealPreview && !walk.readOnly,
           lifeHomeWardrobePreview: homeWardrobePreview && !walk.readOnly,
           lifeHomeCarePreview: homeCarePreview && !walk.readOnly,
+          lifeHomeLaundryPreview: homeLaundryPreview && !walk.readOnly,
           lifeBeihaiReady: refreshBeihai,
           lifeRainCardReady: (ready) => {
             if (!active) return;
@@ -2618,11 +2661,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             setLogisticsPanel(undefined);
             if (destination === "china" && current.world === lifeHome.world) {
               if (
-                homeCarePreview &&
                 !walk.readOnly &&
-                entity.id === lifeHome.careDoor
+                ((homeCarePreview && entity.id === lifeHome.careDoor) ||
+                  (homeLaundryPreview && entity.id === lifeHome.laundry))
               ) {
                 careEpoch++;
+                careTarget =
+                  entity.id === lifeHome.laundry
+                    ? lifeHome.laundry
+                    : lifeHome.careDoor;
                 careOpen = true;
                 if (liveCare(careEpoch)) {
                   closeWardrobe();
@@ -2887,6 +2934,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     homeMealPreview,
     homeWardrobePreview,
     homeCarePreview,
+    homeLaundryPreview,
   ]);
 
   if (character.state !== "saved")
@@ -3364,14 +3412,34 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       {homeCarePanel && (
         <section
           className="life-walk-clock life-hotel-note"
-          aria-label="Khu vệ sinh riêng"
+          aria-label={
+            homeCarePanel.laundry ? "Khu giặt và phơi đồ" : "Khu vệ sinh riêng"
+          }
           aria-busy={homeCarePanel.pending}
         >
-          <h2>Khu vệ sinh riêng</h2>
-          <p>Nhân vật thực hiện sinh hoạt sau cửa đóng.</p>
+          <h2>
+            {homeCarePanel.laundry
+              ? "Khu giặt và phơi đồ"
+              : "Khu vệ sinh riêng"}
+          </h2>
+          <p>
+            {homeCarePanel.laundry
+              ? "Bạn có thể giặt và phơi quần áo mà không cần đổi bộ đang mặc."
+              : "Nhân vật thực hiện sinh hoạt sau cửa đóng."}
+          </p>
           {homeCarePanel.notice && <p role="status">{homeCarePanel.notice}</p>}
-          {(["wash", "shower"] as const).map((action) => {
-            const option = homeCareActions[action];
+          {(homeCarePanel.laundry
+            ? ([homeLaundry.action] as const)
+            : (["wash", "shower"] as const)
+          ).map((action) => {
+            const option =
+              action === homeLaundry.action
+                ? {
+                    ...homeLaundry,
+                    hanzi: "洗衣服、晾衣服",
+                    pinyin: "xǐ yīfu, liàng yīfu",
+                  }
+                : homeCareActions[action];
             return (
               <button
                 type="button"
