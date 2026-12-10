@@ -48,8 +48,11 @@ import {
 import { drawStoreFloor, drawStoreProp } from "./store-art.ts";
 import { deskActionLength, deskComposition, deskPose } from "./desk-action.ts";
 import "./style.css";
+import { mountInteractionDock } from "./interaction-dock.ts";
+import { attendant } from "./workplace-attendant.ts";
 
 const worldHost = document.querySelector<HTMLDivElement>("#world")!;
+const interactionDock = mountInteractionDock(worldHost);
 const roomControl = document.querySelector<HTMLSelectElement>("#room")!;
 const styleControl = document.querySelector<HTMLSelectElement>("#style")!;
 const lightingControl = document.querySelector<HTMLSelectElement>("#lighting")!;
@@ -117,6 +120,7 @@ function switchRoom(
   notice = `Bạn đã đến ${rooms[id].label}.`,
   arrival?: Point,
 ) {
+  interactionDock.close();
   const room = rooms[id];
   roomId = id;
   position = {
@@ -224,8 +228,12 @@ class LabScene extends Phaser.Scene {
       });
       return;
     }
-    this.world = roomGeometry(rooms[roomId]);
-    this.props = rooms[roomId].props;
+    const room = rooms[roomId];
+    this.props =
+      roomId === "workplace" && this.textureAssets.has(attendant.assetId)
+        ? [...room.props, attendant]
+        : room.props;
+    this.world = roomGeometry({ ...room, props: this.props });
     this.palette = palettes[styleId];
     this.waypoints = [];
     this.targetProp = undefined;
@@ -587,6 +595,7 @@ class LabScene extends Phaser.Scene {
         event: Phaser.Types.Input.EventData,
       ) => {
         event.stopPropagation();
+        worldHost.focus({ preventScroll: true });
         if (
           prop.workplaceKind === "desk" &&
           this.deskFeet &&
@@ -613,13 +622,16 @@ class LabScene extends Phaser.Scene {
       button.type = "button";
       button.textContent = prop.exit
         ? `Đi qua: ${prop.label}`
-        : `Đến gần: ${prop.label}`;
+        : prop.npc
+          ? `Nói chuyện: ${prop.label}`
+          : `Đến gần: ${prop.label}`;
       button.addEventListener("click", () => this.routeToProp(prop));
       actions.append(button);
     }
   }
 
   private requestDeskAction() {
+    interactionDock.close();
     if (!this.deskFeet) return;
     this.stopDeskAction();
     heldKeys.clear();
@@ -686,6 +698,7 @@ class LabScene extends Phaser.Scene {
 
   private routeToProp(prop: Prop) {
     if (this.doorOpening) return;
+    interactionDock.close();
     this.stopDeskAction();
     this.targetProp = prop;
     this.waypoints = route(this.world, position, prop.approach);
@@ -698,6 +711,7 @@ class LabScene extends Phaser.Scene {
 
   private onFloorPointer(pointer: Phaser.Input.Pointer) {
     if (this.doorOpening) return;
+    interactionDock.close();
     this.stopDeskAction();
     worldHost.focus({ preventScroll: true });
     const target = unproject(
@@ -730,7 +744,10 @@ class LabScene extends Phaser.Scene {
       } else travel();
       return;
     }
-    message.textContent = `Bạn đang đứng cạnh ${prop.label.toLocaleLowerCase("vi")}.`;
+    message.textContent = prop.npc
+      ? `Bạn đang trò chuyện với ${prop.label.toLocaleLowerCase("vi")}.`
+      : `Bạn đang đứng cạnh ${prop.label.toLocaleLowerCase("vi")}.`;
+    interactionDock.open(prop.id);
   }
 
   private playApartmentDoor(travel: () => void) {
