@@ -308,3 +308,7 @@ Trong ca và đúng chỗ, Lâm thực hiện chu kỳ nhấc/đọc/đặt nhã
 ## I04-B02: Kiểm tra phiếu lịch họp
 
 Lý Mai tự thao tác với phiếu lịch họp; dừng khi mở H20 hoặc hết ca, không tự thay bản lưu. 7 Node và 4 Chromium desktop/375px mô phỏng qua. [Chi tiết](phases/i04/OFFICE_AGENDA_WORK.md). Tiếp logistics.
+
+## I04-B03: Tôn Mỹ đóng gói ở chợ
+
+Tôn Mỹ tự thao tác với gói giấy trong ca logistics. 4 Chromium desktop/375px mô phỏng đạt, gồm hành trình thật nhận công, kiểm tra hàng và bàn giao. I04 đạt kỹ thuật trong bản thử ba nghề. [Chi tiết](phases/i04/MARKET_PACKING_WORK.md). Tiếp I05.
