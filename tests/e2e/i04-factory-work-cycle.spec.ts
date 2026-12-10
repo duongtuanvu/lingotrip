@@ -103,6 +103,22 @@ test("Lâm inspects a label independently in a shift without altering H15", asyn
   await expect(stage).not.toHaveAttribute(poseAttr, /.+/);
   const stable = [...stableKeys, walkKey, careerKey, clockKey];
   const before = await stored(page, stable);
+  await page.addInitScript((attribute) => {
+    const poses: string[] = [];
+    Object.defineProperty(window, "__lingoFactoryPoses", { value: poses });
+    const observer = new MutationObserver((changes) => {
+      for (const change of changes) {
+        if (!(change.target instanceof HTMLCanvasElement)) continue;
+        const pose = change.target.getAttribute(attribute) ?? "idle";
+        if (poses.at(-1) !== pose) poses.push(pose);
+      }
+    });
+    observer.observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: [attribute],
+    });
+  }, poseAttr);
   await page.goto(preview);
   await stage.scrollIntoViewIfNeeded();
   await expect(stage).toHaveAttribute(poseAttr, "read-label");
@@ -110,10 +126,22 @@ test("Lâm inspects a label independently in a shift without altering H15", asyn
     path: info.outputPath("working-label.png"),
     scale: "css",
   });
-  await expect(stage).toHaveAttribute(poseAttr, "return-label", {
-    timeout: 7000,
-  });
-  await expect(stage).not.toHaveAttribute(poseAttr, /.+/);
+  // The return pose only lasts 660 ms. Capture the actual ordered poses
+  // before taking the screenshot, which can consume a full animation phase.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          (
+            window as Window & {
+              __lingoFactoryPoses: string[];
+            }
+          ).__lingoFactoryPoses.join(","),
+        ),
+      { timeout: 15_000, message: "Lâm reads and returns the label in order" },
+    )
+    .toMatch(/(?:^|,)pick-label,read-label,return-label,idle(?:,|$)/);
+  await expect(stage).not.toHaveAttribute(poseAttr, /.+/, { timeout: 10_000 });
   await stage.screenshot({
     path: info.outputPath("idle-label.png"),
     scale: "css",

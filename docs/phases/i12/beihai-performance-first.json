@@ -1,0 +1,319 @@
+{
+  "commit": "29257f2e6a3cfd4148d60d272bc103438f863c8a",
+  "environment": {
+    "engine": "141.0.7390.37",
+    "platform": "linux x64",
+    "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+    "logicalCPUs": 9,
+    "physicalDevice": false,
+    "headless": true,
+    "gpuRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)"
+  },
+  "package": {
+    "files": 223,
+    "bytes": 7971263,
+    "largest": [
+      ["assets/scene-CbFArDlO.js", 1364485],
+      ["assets/index-DT0lB9Yj.js", 682467],
+      ["art/life-wardrobe-walk-hd/male-swept-casual.webp", 314638],
+      ["art/life-wardrobe-walk-hd/female-tied-office.webp", 304656],
+      ["assets/LifeWalk-C82XmBAF.js", 242975],
+      ["art/diorama/landmarks.webp", 224588],
+      ["art/diorama/beijing-today.webp", 208282],
+      ["art/chibi/palace.webp", 195050]
+    ],
+    "appScripts": [
+      {
+        "path": "assets/index-DT0lB9Yj.js",
+        "bytes": 682467,
+        "sha256": "0e3e6b0cc35d08d769f62bda80492cedbe1cf26305de129e73d19822fd07d265"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "name": "desktop",
+      "viewport": [1440, 900],
+      "dpr": 1,
+      "mobile": false,
+      "scenario": "Beihai Saturday 11:00 Life preview, Marta route",
+      "canvas": {
+        "width": 1206,
+        "height": 677,
+        "cssWidth": 1206,
+        "cssHeight": 677,
+        "tabVisible": true,
+        "pageWidth": 1440,
+        "clientWidth": 1440
+      },
+      "heapStart": [
+        {
+          "name": "Documents",
+          "value": 32
+        },
+        {
+          "name": "Nodes",
+          "value": 753
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 11351960
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 27598848
+        }
+      ],
+      "idle": {
+        "elapsedMs": 4083.1,
+        "frames": 212,
+        "p50Ms": 16.7,
+        "p95Ms": 33.3,
+        "p99Ms": 66.8,
+        "maxMs": 199.9,
+        "over33_3ms": 12
+      },
+      "active": {
+        "elapsedMs": 4016.5,
+        "frames": 202,
+        "p50Ms": 16.7,
+        "p95Ms": 33.3,
+        "p99Ms": 66.7,
+        "maxMs": 133.3,
+        "over33_3ms": 16
+      },
+      "controls": {
+        "input": "mouse.click",
+        "offerAccepted": true,
+        "playerMoved": true,
+        "sameMartaMoved": true,
+        "martaBefore": "7.700,8.100",
+        "martaAfter": "12.429,7.750",
+        "keyboardA": true
+      },
+      "heapEnd": [
+        {
+          "name": "Documents",
+          "value": 32
+        },
+        {
+          "name": "Nodes",
+          "value": 765
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 11591800
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 28647424
+        }
+      ],
+      "resources": {
+        "domContentLoadedMs": 952.4000000003725,
+        "loadMs": 969.9000000003725,
+        "by": {
+          "assets": {
+            "requests": 6,
+            "encodedBodyBytes": 2369152,
+            "transferBytes": 2370952
+          },
+          "art": {
+            "requests": 39,
+            "encodedBodyBytes": 861871,
+            "transferBytes": 873571
+          }
+        }
+      }
+    },
+    {
+      "name": "touch portrait",
+      "viewport": [320, 740],
+      "dpr": 3,
+      "mobile": true,
+      "scenario": "Beihai Saturday 11:00 Life preview, Marta route",
+      "canvas": {
+        "width": 858,
+        "height": 1326,
+        "cssWidth": 286,
+        "cssHeight": 442,
+        "tabVisible": true,
+        "pageWidth": 320,
+        "clientWidth": 320
+      },
+      "heapStart": [
+        {
+          "name": "Documents",
+          "value": 32
+        },
+        {
+          "name": "Nodes",
+          "value": 756
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 14753744
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 28123136
+        }
+      ],
+      "idle": {
+        "elapsedMs": 4016.6,
+        "frames": 142,
+        "p50Ms": 16.7,
+        "p95Ms": 66.6,
+        "p99Ms": 150,
+        "maxMs": 183.3,
+        "over33_3ms": 50
+      },
+      "active": {
+        "elapsedMs": 4033.2,
+        "frames": 116,
+        "p50Ms": 16.8,
+        "p95Ms": 99.9,
+        "p99Ms": 216.6,
+        "maxMs": 366.6,
+        "over33_3ms": 35
+      },
+      "controls": {
+        "input": "touchscreen.tap",
+        "offerAccepted": true,
+        "playerMoved": true,
+        "sameMartaMoved": true,
+        "martaBefore": "7.700,8.100",
+        "martaAfter": "11.830,7.750"
+      },
+      "heapEnd": [
+        {
+          "name": "Documents",
+          "value": 32
+        },
+        {
+          "name": "Nodes",
+          "value": 765
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 11161628
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 30220288
+        }
+      ],
+      "resources": {
+        "domContentLoadedMs": 960.5999999996275,
+        "loadMs": 967.0999999996275,
+        "by": {
+          "assets": {
+            "requests": 6,
+            "encodedBodyBytes": 2369152,
+            "transferBytes": 2370952
+          },
+          "art": {
+            "requests": 39,
+            "encodedBodyBytes": 861871,
+            "transferBytes": 873571
+          }
+        }
+      }
+    },
+    {
+      "name": "touch landscape",
+      "viewport": [740, 320],
+      "dpr": 3,
+      "mobile": true,
+      "scenario": "Beihai Saturday 11:00 Life preview, Marta route",
+      "canvas": {
+        "width": 1230,
+        "height": 690,
+        "cssWidth": 410,
+        "cssHeight": 230,
+        "tabVisible": true,
+        "pageWidth": 740,
+        "clientWidth": 740
+      },
+      "heapStart": [
+        {
+          "name": "Documents",
+          "value": 32
+        },
+        {
+          "name": "Nodes",
+          "value": 754
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 15224696
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 28123136
+        }
+      ],
+      "idle": {
+        "elapsedMs": 4033.1,
+        "frames": 178,
+        "p50Ms": 16.7,
+        "p95Ms": 33.4,
+        "p99Ms": 66.6,
+        "maxMs": 66.7,
+        "over33_3ms": 45
+      },
+      "active": {
+        "elapsedMs": 4033.2,
+        "frames": 174,
+        "p50Ms": 16.7,
+        "p95Ms": 50,
+        "p99Ms": 83.3,
+        "maxMs": 133.3,
+        "over33_3ms": 24
+      },
+      "controls": {
+        "input": "touchscreen.tap",
+        "offerAccepted": true,
+        "playerMoved": true,
+        "sameMartaMoved": true,
+        "martaBefore": "7.700,8.100",
+        "martaAfter": "12.596,7.750"
+      },
+      "heapEnd": [
+        {
+          "name": "Documents",
+          "value": 32
+        },
+        {
+          "name": "Nodes",
+          "value": 765
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 16035140
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 29958144
+        }
+      ],
+      "resources": {
+        "domContentLoadedMs": 992.5999999996275,
+        "loadMs": 1003.8000000007451,
+        "by": {
+          "assets": {
+            "requests": 6,
+            "encodedBodyBytes": 2369152,
+            "transferBytes": 2370952
+          },
+          "art": {
+            "requests": 39,
+            "encodedBodyBytes": 861871,
+            "transferBytes": 873571
+          }
+        }
+      }
+    }
+  ],
+  "attribution": "Attribution checked after the run: this copy was built for #369; #370 changed docs and test files only. Initial command passed a placeholder LINGO_SHA; that raw field was corrected against the runtime bundle and verified GitHub diff."
+}
