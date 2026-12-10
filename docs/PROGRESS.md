@@ -556,3 +556,7 @@ Giá mô phỏng ¥8,00, chỉ trừ một lần; dời/cất không trừ tiề
 ## J04-B01B2: Khóa ghi mua/đặt cây và quyền thuê
 
 Cùng hai yêu cầu chỉ mua một lần; việc đặt không trừ thêm và cần đứng thật cạnh bàn, còn thuê. 16 Node đạt theo phạm vi. [Hồ sơ](phases/j04/PLANT_WALLET_LOCK.md). Chưa có giao diện hoặc cây trong cảnh.
+
+## J04-B01C: Mua, đặt, dời và cất chậu trong cảnh
+
+Tại bàn hồ sơ thuê có thể mua chậu cây ¥8,00 mô phỏng, chọn hai vị trí thật và cất. Tải lại giữ nguyên phương án; chỉ lần mua trừ tiền. [Hồ sơ và ảnh](phases/j04/PLANT_IN_APARTMENT.md). Mục J04-B01 hoàn thành trong bản thử; dọn/sửa vẫn còn.

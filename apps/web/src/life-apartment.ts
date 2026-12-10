@@ -1,3 +1,4 @@
+import { lifeHomePlant } from "../../../packages/core/life-home-decor.ts";
 import type Phaser from "phaser";
 import { lifeHome } from "../../../packages/core/life-worlds.ts";
 import type { World } from "../../../packages/core/world.ts";
@@ -28,6 +29,19 @@ const entry: FurnitureAsset = {
   ],
 };
 const assets: Record<string, FurnitureAsset> = {
+  [lifeHomePlant.id]: {
+    w: 0.58,
+    d: 0.46,
+    parts: [
+      slab(0.03, 0.03, 0.5, 0.38, 0, 13, terracotta),
+      slab(0, 0, 0.58, 0.46, 12, 3, cream),
+      slab(0.06, 0.06, 0.46, 0.34, 15, 1, graphite),
+      slab(0.24, 0.17, 0.09, 0.1, 16, 15, sage),
+      slab(0.02, 0.17, 0.3, 0.16, 23, 4, sage),
+      slab(0.26, 0.08, 0.28, 0.14, 27, 4, glass),
+      slab(0.13, 0.1, 0.23, 0.18, 32, 4, sage),
+    ],
+  },
   [lifeHome.laundry]: {
     w: 0.55,
     d: 0.8,

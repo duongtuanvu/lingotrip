@@ -1,3 +1,8 @@
+import {
+  lifeHomePlant,
+  previewHomePlant,
+  type LifeHomeDecorSlot,
+} from "../../../packages/core/life-home-decor.ts";
 import { canvasDensity, type CanvasDensity } from "./canvas-density.ts";
 import {
   lifeWalkFrame,
@@ -465,6 +470,7 @@ type Hooks = {
   lifeHomeWardrobePreview?: boolean;
   lifeHomeCarePreview?: boolean;
   lifeHomeLaundryPreview?: boolean;
+  getLifeHomeDecorSlot?: () => LifeHomeDecorSlot | undefined;
   lifeBeihaiReady?: () => void;
   lifeRainCardReady?: (ready: boolean) => void;
   lifeStationDeparture?: (view: LifeStationDeparture | undefined) => void;
@@ -530,6 +536,7 @@ type SceneWithHooks = Phaser.Scene & {
   getMarketFoodScene: (id: string) => MarketFoodScene | undefined;
   getHomeMealScene: (id: string) => HomeMealScene | undefined;
   renderHomeMeal: () => void;
+  refreshHomeDecor: () => void;
   setMarketUrgentTag: (mode?: "active" | "ready") => void;
   getTransitPresence: () =>
     | { board: boolean; agent: boolean; layered: boolean }
@@ -728,7 +735,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             ? hooks.lifeHomeCarePreview
             : id === lifeHome.laundry
               ? hooks.lifeHomeLaundryPreview
-              : hooks.lifeHomeMealPreview) ||
+              : id === lifeHome.leaseDesk
+                ? !!hooks.getLifeHomeDecorSlot
+                : hooks.lifeHomeMealPreview) ||
         !this.homeMealReady ||
         !this.layered ||
         document.hidden
@@ -755,6 +764,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               ) && button.isDown,
           ),
       };
+    }
+
+    refreshHomeDecor() {
+      if (hooks.getLifeHomeDecorSlot && this.world?.id === lifeHome.world)
+        this.scene.restart();
     }
 
     renderHomeMeal() {
@@ -813,6 +827,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.lifeHomeWardrobeBadge;
       delete this.game.canvas.dataset.lifeHomeCareDoorBadge;
       delete this.game.canvas.dataset.lifeHomeLaundryBadge;
+      delete this.game.canvas.dataset.lifeHomeDecorDeskBadge;
+      delete this.game.canvas.dataset.lifeHomePlantPosition;
       delete this.game.canvas.dataset.lifeHomeRoutePortal;
     }
 
@@ -2550,7 +2566,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         (hooks.lifeHomeMealPreview ||
           hooks.lifeHomeWardrobePreview ||
           hooks.lifeHomeCarePreview ||
-          hooks.lifeHomeLaundryPreview) &&
+          hooks.lifeHomeLaundryPreview ||
+          hooks.getLifeHomeDecorSlot) &&
         this.world?.id === lifeHome.world &&
         cam.width < 600
       )
@@ -3284,12 +3301,27 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         : office
           ? officeLayout
           : apartment
-            ? (world: World) =>
-                lifeApartmentLayout(
+            ? (world: World) => {
+                const base = lifeApartmentLayout(
                   world,
                   hooks.lifeHomeCarePreview,
                   hooks.lifeHomeLaundryPreview,
-                )
+                );
+                const slot = hooks.getLifeHomeDecorSlot?.();
+                return (
+                  (slot &&
+                    previewHomePlant(
+                      {
+                        mode: "life",
+                        destination: "china",
+                        world: lifeHome.world,
+                      },
+                      base,
+                      slot,
+                    )?.world) ||
+                  base
+                );
+              }
             : undefined;
       this.world = interior
         ? interior(map)
@@ -4369,6 +4401,20 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.game.canvas.dataset.lifeHomeRoutePortal = `${hit.badge.x},${hit.badge.y}`;
           }
           if (
+            hooks.getLifeHomeDecorSlot &&
+            map.id === lifeHome.world &&
+            entity.id === lifeHome.leaseDesk
+          ) {
+            this.homeMealObjects.push({ entity, sprite });
+            this.game.canvas.dataset.lifeHomeDecorDeskBadge = `${hit.badge.x},${hit.badge.y}`;
+          }
+          if (
+            hooks.getLifeHomeDecorSlot &&
+            map.id === lifeHome.world &&
+            entity.id === lifeHomePlant.id
+          )
+            this.game.canvas.dataset.lifeHomePlantPosition = `${entity.x},${entity.y}`;
+          if (
             hooks.lifeHomeLaundryPreview &&
             map.id === lifeHome.world &&
             entity.id === lifeHome.laundry
@@ -4860,7 +4906,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           hooks.lifeHomeMealPreview ||
           hooks.lifeHomeWardrobePreview ||
           hooks.lifeHomeCarePreview ||
-          hooks.lifeHomeLaundryPreview
+          hooks.lifeHomeLaundryPreview ||
+          hooks.getLifeHomeDecorSlot
         ) &&
         this.world.id === lifeHome.world &&
         this.layered;
@@ -5804,6 +5851,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     getMarketUrgentPoint: () => scene?.getMarketUrgentPoint(),
     getMarketFoodScene: (id: string) => scene?.getMarketFoodScene(id),
     getHomeMealScene: (id: string) => scene?.getHomeMealScene(id),
+    refreshHomeDecor: () => scene?.refreshHomeDecor(),
     setHomeMealStage: (stage: HomeMealStage | undefined) => {
       homeMealStage = stage;
       scene?.renderHomeMeal();
