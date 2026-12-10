@@ -163,7 +163,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] I11-B02: lời mời, đường đi và điểm hẹn thật trong cảnh, lưu/khôi phục, browser. [Hồ sơ và ảnh](phases/i11/BEIHAI_WEEKEND_PLAY.md).
 - [ ] I12: nghiệm thu thế giới sống tích hợp qua ngày làm/ngày nghỉ, save/reload và browser thật.
   - [x] I12-B01: hai luồng chuyển ngày ở văn phòng và ga Đông Trực Môn. [Bằng chứng](phases/i12/FRIDAY_SATURDAY.md).
-  - [ ] I12-B02: vòng liên tục từ ca làm về nhà rồi tới Bắc Hải, WebKit/offline và nghiệm thu kỹ thuật.
+  - [x] I12-B02: cùng hồ sơ đi làm, ngủ ở nhà, tải lại rồi tới Bắc Hải; kiểm tra WebKit và offline theo phạm vi. [Bằng chứng](phases/i12/OFFICE_HOME_BEIHAI.md).
+  - [ ] I12-B03: đối chiếu tương tác NPC, pause/clock, tài nguyên và hiệu năng; chốt phạm vi nghiệm thu kỹ thuật.
 
 ### Phase J: checklist batch
 

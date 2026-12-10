@@ -428,3 +428,7 @@ Marta đi thật trên bản đồ, lưu lời mời theo hồ sơ Life và ch�
 ## I12-B01: Hai luồng chuyển ngày có kiểm thử trình duyệt
 
 Tách luồng ca làm và giờ mở cửa văn phòng khỏi luồng lỡ tàu ở Đông Trực Môn. Hai luồng dùng đồng hồ trong game, tải lại và kiểm tra không đổi ví hoặc dữ liệu Travel. [Bằng chứng](phases/i12/FRIDAY_SATURDAY.md). Chưa khép vòng trong một lượt chơi, chưa kết luận nghiệm thu I12 hoặc production.
+
+## I12-B02: Cùng một hồ sơ đi làm, về nhà rồi tới Bắc Hải
+
+Một lượt chơi thật từ văn phòng thứ Sáu qua căn hộ, ngủ, tải lại rồi tới Bắc Hải gặp Marta và xác nhận dạo hồ. Hai lượt Chromium desktop/375 px đạt; hai lượt WebKit Linux ở ga đạt sau khi chờ đủ đường đi thật. Có thêm 8 bài theo phạm vi ở 320 px và ngang 812×375. [Hồ sơ và ảnh](phases/i12/OFFICE_HOME_BEIHAI.md). Chưa chốt Phase I hoặc production.
