@@ -8,6 +8,7 @@ import {
   type Point,
   type World,
 } from "../../../packages/core/world.ts";
+import { stationTrainCartoonAssets } from "./station-train-cartoon-assets.ts";
 import { layerProject } from "./layered-market.ts";
 import {
   createFurnitureRenderer,
@@ -86,11 +87,43 @@ const assets: Record<string, FurnitureAsset> = {
   },
 };
 
-export const stationTrainFurniture = createFurnitureRenderer(
+const standardFurniture = createFurnitureRenderer(
   "station-train-vestibule-v1-",
   assets,
   0x385164,
 );
+
+export function usesTrainVestibuleCartoon(id: string, search: string) {
+  if (id !== stationTrainIds.room) return false;
+  const params = new URLSearchParams(search);
+  const local = params.get("trainArt");
+  return (
+    local === "cartoon" ||
+    (local !== "original" && params.get("visual-style") === "cartoon")
+  );
+}
+
+const cartoonFurniture = createFurnitureRenderer(
+  "station-train-vestibule-cartoon-v1-",
+  stationTrainCartoonAssets,
+  0x52645d,
+);
+const cartoonScenes = new WeakSet<Phaser.Scene>();
+
+export const stationTrainFurniture: typeof standardFurniture = {
+  size: standardFurniture.size,
+  image: (scene, id, at, lift) =>
+    (cartoonScenes.has(scene)
+      ? cartoonFurniture.image(scene, id, at, lift)
+      : undefined) ?? standardFurniture.image(scene, id, at, lift),
+  contact: (scene, id, at) => {
+    if (cartoonScenes.has(scene) && cartoonFurniture.size(id)) {
+      cartoonFurniture.contact(scene, id, at);
+    } else {
+      standardFurniture.contact(scene, id, at);
+    }
+  },
+};
 
 /** Add only the opted-in layered station entrance. Legacy maps, old lesson
  * entities, all old portals, footprints and walkable regions stay intact. */
@@ -240,9 +273,24 @@ export function paintStationTrainThreshold(scene: Phaser.Scene) {
   }
 }
 
-export function paintStationTrainVestibule(scene: Phaser.Scene, world: World) {
+export function paintStationTrainVestibule(
+  scene: Phaser.Scene,
+  world: World,
+  search = globalThis.location?.search ?? "",
+) {
+  const cartoon = usesTrainVestibuleCartoon(world.id, search);
+  if (cartoon) {
+    cartoonScenes.add(scene);
+    scene.game.canvas.dataset.trainArt = "cartoon";
+    scene.events.once("shutdown", () => {
+      cartoonScenes.delete(scene);
+      delete scene.game.canvas.dataset.trainArt;
+    });
+  } else {
+    cartoonScenes.delete(scene);
+  }
   const g = scene.add.graphics().setDepth(-20);
-  g.fillStyle(0x314553).fillPoints(
+  g.fillStyle(cartoon ? 0x72918e : 0x314553).fillPoints(
     polygon({
       left: 0.1,
       right: world.width - 0.1,
@@ -251,12 +299,12 @@ export function paintStationTrainVestibule(scene: Phaser.Scene, world: World) {
     }),
     true,
   );
-  g.fillStyle(0x90a9b2).fillPoints(
+  g.fillStyle(cartoon ? 0xc0d4c9 : 0x90a9b2).fillPoints(
     polygon({ left: 1.4, right: 5.6, top: 1.17, bottom: 5.45 }),
     true,
   );
   for (let y = 1.45; y < 5.05; y += 0.48) {
-    g.fillStyle(0xbad1d5).fillPoints(
+    g.fillStyle(cartoon ? 0xf6ebd8 : 0xbad1d5).fillPoints(
       polygon({
         left: 1.58,
         right: 5.42,
@@ -265,6 +313,15 @@ export function paintStationTrainVestibule(scene: Phaser.Scene, world: World) {
       }),
       true,
     );
+  }
+  if (cartoon) {
+    // Flush strips distinguish the aisles from the cutaway metal sill.
+    for (const x of [1.46, 5.42]) {
+      g.fillStyle(0x91b7ae).fillPoints(
+        polygon({ left: x, right: x + 0.11, top: 1.44, bottom: 5.09 }),
+        true,
+      );
+    }
   }
   g.fillStyle(0xeec477).fillPoints(
     polygon({ left: 2.9, right: 4.1, top: 5.08, bottom: 5.31 }),
