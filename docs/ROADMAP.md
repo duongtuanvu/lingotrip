@@ -179,7 +179,8 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [ ] J01-B02: mở rộng giỏ thực phẩm theo quả và theo khối lượng, giao dịch nhiều món và kiểm chứng.
     - [x] J01-B02A: báo giá giỏ v2 cho chuối, cà chua và gạo; giữ nguyên v1. [Hồ sơ](phases/j01/MIXED_BASKET_V2.md).
     - [x] J01-B02B: nhiều dòng hàng và một lần trừ, khóa ví/biên nhận nguyên tử. [Hồ sơ](phases/j01/MIXED_BASKET_PAYMENT.md).
-    - [ ] J01-B02C: nối sạp, cân, đóng gói thật; mở rộng danh mục còn thiếu và nghiệm thu J01.
+    - [x] J01-B02C: mua giỏ nhiều món trong bản thử với sạp, cân, đóng gói và quầy thật. [Hồ sơ](phases/j01/BEIJING_MIXED_MARKET_PILOT.md).
+  - [ ] J01-B03: mở rộng gia vị, trứng/thịt theo vật thể nhận biết được; kiểm tra nước G09 và nghiệm thu toàn J01.
 - [ ] J02: nấu ăn, bày món, ăn và dọn tại nhà; thao tác vật thể và nguyên liệu thật trong game.
 - [ ] J03: sinh hoạt cá nhân, thay đồ, tắm/giặt/ngủ với tương tác và animation phù hợp.
 - [ ] J04: dọn dẹp, sửa chữa và trang trí nhà, giữ collision/đường đi/save.
