@@ -1,8 +1,10 @@
 import {
   getLifeLodgingOffer,
   getLifeLodgingRest,
+  lifeLodgingPlans,
   readLifeLodging,
   type LifeLodgingOffer,
+  type LifeLodgingPlan,
 } from "../../../packages/core/life-lodging.ts";
 import {
   createLifeClock,
@@ -41,6 +43,7 @@ export function inspectLifeStay(
   scope: LifeClockScope,
   mode: LifeStayMode,
   storage: StorageIO,
+  plan: LifeLodgingPlan = "night",
 ): { status: LifeLodgingPanelStatus; offer?: LifeLodgingOffer } {
   const wallet = loadLifeWallet(scope, storage);
   if (wallet.state === "empty") return { status: { state: "missing-wallet" } };
@@ -63,11 +66,22 @@ export function inspectLifeStay(
   }
   if (stay)
     return { status: { state: "active", checkoutDay: stay.checkoutDay } };
-  const offer = getLifeLodgingOffer(context, wallet.inventory, time.clock);
+  const offer = getLifeLodgingOffer(
+    context,
+    wallet.inventory,
+    time.clock,
+    plan,
+  );
   if (!offer) return { status: { state: "not-eligible" } };
   if (wallet.inventory.fen < offer.priceFen)
     return { status: { state: "insufficient" } };
-  return { status: { state: "ready" }, offer };
+  return {
+    status: {
+      state: "ready",
+      checkoutDay: offer.day + lifeLodgingPlans[plan].nights,
+    },
+    offer,
+  };
 }
 
 export async function submitLifeStay(
