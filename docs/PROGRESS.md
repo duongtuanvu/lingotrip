@@ -440,3 +440,7 @@ Một lượt chơi thật từ văn phòng thứ Sáu qua căn hộ, ngủ, t�
 ## I12-B04: Khép vòng nghiệm thu kỹ thuật Phase I
 
 Cùng một hồ sơ nghề nhà máy bắt đầu ca bằng đồng hồ thật trong game, nghe hai NPC ở sân bay, đi qua taxi và cửa xưởng, thực hành 4 nhãn với một lựa chọn sai rồi sửa đúng, tải lại và quan sát Lâm rời xưởng lúc 13:00. 2/2 Chromium desktop/375 px đạt. Kết hợp với hành trình qua đêm và ngày nghỉ B02 cùng hồi quy/hiệu năng B03, Phase I đạt kỹ thuật trong bản thử Bắc Kinh. Chưa nghiệm thu sản xuất hay hiệu năng thiết bị thật. [Hồ sơ](phases/i12/FACTORY_CORRIDOR.md).
+
+## J01-B01A: Báo giá thử tại sạp chuối
+
+Dùng sạp trái cây và Tôn Mỹ đã có, báo giá theo số quả chuối, kiểm tra giá và mã giỏ độc lập. [Hồ sơ](phases/j01/BANANA_QUOTE.md). Chưa có thu tiền, hàng trong túi hay UI checkout; tiếp theo là xác nhận trên ví/túi hiện tại.
