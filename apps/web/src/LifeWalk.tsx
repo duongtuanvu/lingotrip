@@ -86,6 +86,11 @@ import {
   type RestaurantWorkSpot,
 } from "../../../packages/core/life-restaurant-work.ts";
 import { LifeRestaurantWorkPanel } from "./LifeRestaurantWorkPanel.tsx";
+import { LifeStudentOrientation } from "./LifeStudentOrientation.tsx";
+import {
+  studentOrientationTargets,
+  type StudentOrientationAction,
+} from "../../../packages/core/life-student-orientation.ts";
 import "./life-walk.css";
 
 const storage = {
@@ -239,6 +244,10 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
   }>();
   const [retailPanel, setRetailPanel] = useState<{
     at: RetailSpot;
+    revision: number;
+  }>();
+  const [studentPanel, setStudentPanel] = useState<{
+    at: StudentOrientationAction["entity"];
     revision: number;
   }>();
   const [restaurantWorkPanel, setRestaurantWorkPanel] = useState<{
@@ -424,6 +433,12 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     [character, destination],
   );
 
+  const studentOrientation =
+    destination === "china" &&
+    character.state === "saved" &&
+    character.value.character.role === "student" &&
+    new URLSearchParams(window.location.search).get("student-orientation") ===
+      "1";
   useEffect(() => {
     if (character.state !== "saved" || !host.current) return;
     let currentGame: ReturnType<typeof createGame> | undefined;
@@ -431,8 +446,15 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     const c = character.value.character;
     const start = resolveLifeStart(destination, c.beginning, c.role);
     const search = window.location.search;
-    const walk = openLifeWalk(destination, search, storage);
-    const initial = walk.saved ?? start;
+    const walk = openLifeWalk(destination, search, storage, studentOrientation);
+    const orientationWorld = studentOrientation
+      ? lifeWorldById(destination, studentOrientationTargets.world)
+      : undefined;
+    const initial =
+      walk.saved ??
+      (orientationWorld
+        ? { world: orientationWorld.id, position: orientationWorld.spawn }
+        : start);
     if (walk.readOnly)
       setError(
         "Không thể ghi lên bản lưu khu đi thử. Phiên này không ghi đè dữ liệu cũ.",
@@ -463,7 +485,13 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
     function storePosition() {
       if (
         !walk.readOnly &&
-        !persistLifeWalk(current, destination, search, storage) &&
+        !persistLifeWalk(
+          current,
+          destination,
+          search,
+          storage,
+          studentOrientation,
+        ) &&
         active
       )
         setError("Không lưu được vị trí khu đi thử.");
@@ -510,6 +538,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
               setLogisticsPanel(undefined);
               setRetailPanel(undefined);
               setRestaurantWorkPanel(undefined);
+              setStudentPanel(undefined);
             }
             showPosition();
             storePosition();
@@ -519,6 +548,21 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
             setHint(entity.label ?? entity.id);
             setHotelNote(undefined);
             setNoteError(false);
+            if (
+              studentOrientation &&
+              current.world === studentOrientationTargets.world &&
+              (entity.id === studentOrientationTargets.guide ||
+                entity.id === studentOrientationTargets.notice ||
+                entity.id === studentOrientationTargets.materials)
+            ) {
+              const at = entity.id;
+              setStudentPanel((previous) => ({
+                at,
+                revision: (previous?.revision ?? 0) + 1,
+              }));
+              return;
+            }
+            setStudentPanel(undefined);
             if (
               destination === "china" &&
               current.world === restaurantWorkTargets.world &&
@@ -692,7 +736,7 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
       window.removeEventListener("storage", syncFromTab);
       currentGame?.destroy();
     };
-  }, [character, destination, syncParcel]);
+  }, [character, destination, studentOrientation, syncParcel]);
 
   if (character.state !== "saved")
     return (
@@ -719,6 +763,18 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           </p>
         </div>
         <nav aria-label="Rời khu đi thử" className="life-walk-actions">
+          {destination === "china" &&
+            c.role === "student" &&
+            (studentOrientation ? (
+              <a href="/?life=walk&destination=china">
+                Về vị trí Life trước đó
+              </a>
+            ) : (
+              <a href="/?life=walk&destination=china&student-orientation=1">
+                Đến điểm hẹn tân sinh viên
+              </a>
+            ))}
+
           <a href={`/?life=create&destination=${destination}`}>
             Chỉnh nhân vật
           </a>
@@ -746,6 +802,21 @@ export function LifeWalk({ destination }: { destination: LifeDestination }) {
           </div>
         )}
       </section>
+      {studentOrientation && zone === studentOrientationTargets.world && (
+        <p>
+          Buổi tập trung tân sinh viên diễn ra tại Sân ga mùa hạ. Hãy gặp chị
+          Lan trong giờ học.
+        </p>
+      )}
+      {studentPanel && (
+        <LifeStudentOrientation
+          key={studentPanel.revision}
+          at={studentPanel.at}
+          context={{ destination, world: zone, role: c.role }}
+          storage={storage}
+          close={() => setStudentPanel(undefined)}
+        />
+      )}
       {restaurantWorkPanel && (
         <LifeRestaurantWorkPanel
           key={restaurantWorkPanel.revision}
