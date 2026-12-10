@@ -1,0 +1,229 @@
+{
+  "camera": {
+    "azimuth": 45,
+    "elevation": 30,
+    "orthoScale": 3.08,
+    "centreZ": 1.1
+  },
+  "oldStaticCamera": {
+    "azimuth": 28,
+    "elevation": 39
+  },
+  "opening": "positive swing into model +Y, old door public face -Y",
+  "hingeAxisModelXY": [
+    -0.487,
+    -0.09
+  ],
+  "modelFrameFloorFootprintM": [
+    1.17,
+    0.24
+  ],
+  "framePx": [
+    304,
+    352
+  ],
+  "sourceSha256": "afcda24481e421cfb375f68d871c2d537a7fcf3371db90d4fd9fa311c5411b84",
+  "poses": [
+    {
+      "index": 0,
+      "degrees": 0,
+      "durationMs": 90,
+      "handleModelM": [
+        0.244,
+        -0.172,
+        1.035
+      ],
+      "handlePx": [
+        157.8185,
+        199.2423
+      ],
+      "hingePx": [
+        105.3714,
+        175.7947
+      ],
+      "atlasFramePx": [
+        0,
+        0,
+        304,
+        352
+      ],
+      "alphaBoundsPx": [
+        98,
+        37,
+        209,
+        311
+      ],
+      "renderSha256": "9abc57a52c7d2a61ac26889383da48874c7ad57378df62e89df96ee67c6cea95"
+    },
+    {
+      "index": 1,
+      "degrees": 12,
+      "durationMs": 95,
+      "handleModelM": [
+        0.2451,
+        -0.0182,
+        1.035
+      ],
+      "handlePx": [
+        170.3322,
+        193.0723
+      ],
+      "hingePx": [
+        105.3714,
+        175.7947
+      ],
+      "atlasFramePx": [
+        304,
+        0,
+        304,
+        352
+      ],
+      "alphaBoundsPx": [
+        98,
+        37,
+        209,
+        311
+      ],
+      "renderSha256": "4f16b659a2662922d2d59d1da51021d3cbaa7adf0df8d39c699c63d2e04bf625"
+    },
+    {
+      "index": 2,
+      "degrees": 29,
+      "durationMs": 110,
+      "handleModelM": [
+        0.1921,
+        0.1927,
+        1.035
+      ],
+      "handlePx": [
+        183.0948,
+        182.4101
+      ],
+      "hingePx": [
+        105.3714,
+        175.7947
+      ],
+      "atlasFramePx": [
+        608,
+        0,
+        304,
+        352
+      ],
+      "alphaBoundsPx": [
+        98,
+        37,
+        217,
+        311
+      ],
+      "renderSha256": "6b8a2b0ac3ff3a7efaa5bd81fc3f548cea39b3131d1b5cb799418c9341762540"
+    },
+    {
+      "index": 3,
+      "degrees": 48,
+      "durationMs": 125,
+      "handleModelM": [
+        0.0631,
+        0.3984,
+        1.035
+      ],
+      "handlePx": [
+        189.2902,
+        168.8853
+      ],
+      "hingePx": [
+        105.3714,
+        175.7947
+      ],
+      "atlasFramePx": [
+        0,
+        352,
+        304,
+        352
+      ],
+      "alphaBoundsPx": [
+        98,
+        37,
+        218,
+        311
+      ],
+      "renderSha256": "b65d36b0ee4a84543238ee5039e3410576200a135581cbfb3138168541e37569"
+    },
+    {
+      "index": 4,
+      "degrees": 66,
+      "durationMs": 145,
+      "handleModelM": [
+        -0.1148,
+        0.5444,
+        1.035
+      ],
+      "handlePx": [
+        186.7238,
+        155.7971
+      ],
+      "hingePx": [
+        105.3714,
+        175.7947
+      ],
+      "atlasFramePx": [
+        304,
+        352,
+        304,
+        352
+      ],
+      "alphaBoundsPx": [
+        98,
+        32,
+        210,
+        311
+      ],
+      "renderSha256": "b26067a30dca1611226d1ba357a3c76c253cb788d4f930685d4e66426a6a0ae6"
+    },
+    {
+      "index": 5,
+      "degrees": 81,
+      "durationMs": 170,
+      "handleModelM": [
+        -0.2917,
+        0.6192,
+        1.035
+      ],
+      "handlePx": [
+        178.4673,
+        145.6303
+      ],
+      "hingePx": [
+        105.3714,
+        175.7947
+      ],
+      "atlasFramePx": [
+        608,
+        352,
+        304,
+        352
+      ],
+      "alphaBoundsPx": [
+        96,
+        20,
+        209,
+        311
+      ],
+      "renderSha256": "d470670c79165084202f96673832ac419728122f9b70cc3bf727209b32d569e8"
+    }
+  ],
+  "groundPivotPx": [
+    152.0,
+    284.8718
+  ],
+  "handleHingeRadiusM": 0.735585,
+  "atlas": {
+    "name": "apartment-wood-door-open.webp",
+    "px": [
+      912,
+      704
+    ],
+    "bytes": 27646,
+    "sha256": "c40fe8ddc3132fba0eca1981b50d6ed1546accaa46031eac3573c1dad152a59b"
+  },
+  "runtime": "UNVERIFIED; no physical traversal, collision or door state authored."
+}

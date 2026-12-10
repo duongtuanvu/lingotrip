@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "packId": "premium-neutral-work-demo-v7",
-  "budgetBytes": 350000,
+  "packId": "premium-neutral-trial-v9-desk-door",
+  "budgetBytes": 375000,
   "assets": [
     {
       "id": "adult-player",
@@ -51,14 +51,7 @@
       "animations": [
         {
           "key": "walk-se",
-          "frames": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
+          "frames": [0, 1, 2, 3, 4, 5],
           "frameRate": 10,
           "repeat": -1
         }
@@ -614,6 +607,29 @@
         "license": "Original project asset, internal preview scope",
         "source": "Local Blender / attendant upright pose",
         "version": "neutral-trial-v1"
+      }
+    },
+    {
+      "id": "lab-door-open-wood",
+      "texture": "textures/apartment-door-open.webp",
+      "bytes": 27646,
+      "sha256": "c40fe8ddc3132fba0eca1981b50d6ed1546accaa46031eac3573c1dad152a59b",
+      "frame": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152,
+        "y": 284.8718
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip Blender artist",
+        "license": "Original project asset, internal preview scope",
+        "source": "Apartment model physically hinged in Blender, D04",
+        "version": "d04-door-motion-v1"
       }
     }
   ]

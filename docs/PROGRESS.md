@@ -43,3 +43,5 @@
 - Visual Lab fixes latest room/style while a previous room is loading. 2 exact Chromium delayed-texture cases pass. Separate engineering RC c5f1510: initial client interrupted at started case 307 (retain existing failing apple case), resumed only remaining 218 with per-test ledger; no full rerun or pass claimed.
 
 - D04 [thao tác bàn phím trong Lab](../tools/visual-lab/DESK_ACTION_EVIDENCE.md): bảy tư thế tại điểm đứng thật, hỗ trợ giảm chuyển động. Typecheck/build và 6 Chromium desktop/375px gồm kiểm tra hồi quy cửa hàng đã qua. Không phải NPC có lịch hoặc runtime nghề nghiệp.
+
+- D04 [cửa gỗ có bản lề](../tools/visual-lab/DOOR_EVIDENCE.md): sáu tư thế và giữ điểm xuất hiện ngoài phố; 8 Chromium kết hợp bàn và cửa, typecheck/build đạt. Không thay mặc định.

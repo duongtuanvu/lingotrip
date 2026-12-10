@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "packId": "premium-neutral-work-demo-v7",
-  "budgetBytes": 350000,
-  "totalTextureBytes": 334786,
-  "totalTexturePixels": 5185024,
+  "packId": "premium-neutral-trial-v9-desk-door",
+  "budgetBytes": 375000,
+  "totalTextureBytes": 362432,
+  "totalTexturePixels": 5827072,
   "assets": [
     {
       "id": "adult-player",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:adult-player",
+      "key": "premium-neutral-trial-v9-desk-door:adult-player",
       "path": "textures/male.webp",
       "bytes": 6098,
       "sha256": "77bcd7c65906acf66a4f0c185c7b4b371643e12cfe171307736632f9686d6891",
@@ -33,7 +33,7 @@
     {
       "id": "adult-player-walk",
       "type": "spritesheet",
-      "key": "premium-neutral-work-demo-v7:adult-player-walk",
+      "key": "premium-neutral-trial-v9-desk-door:adult-player-walk",
       "path": "textures/walk-sheet.webp",
       "bytes": 28402,
       "sha256": "52d65309ddcdfb2f0e93e6f86d2cf87408d5cc788c354ae42cd3dea63366dda2",
@@ -59,30 +59,30 @@
       },
       "animations": [
         {
-          "key": "premium-neutral-work-demo-v7:adult-player-walk:walk-se",
+          "key": "premium-neutral-trial-v9-desk-door:adult-player-walk:walk-se",
           "frames": [
             {
-              "key": "premium-neutral-work-demo-v7:adult-player-walk",
+              "key": "premium-neutral-trial-v9-desk-door:adult-player-walk",
               "frame": 0
             },
             {
-              "key": "premium-neutral-work-demo-v7:adult-player-walk",
+              "key": "premium-neutral-trial-v9-desk-door:adult-player-walk",
               "frame": 1
             },
             {
-              "key": "premium-neutral-work-demo-v7:adult-player-walk",
+              "key": "premium-neutral-trial-v9-desk-door:adult-player-walk",
               "frame": 2
             },
             {
-              "key": "premium-neutral-work-demo-v7:adult-player-walk",
+              "key": "premium-neutral-trial-v9-desk-door:adult-player-walk",
               "frame": 3
             },
             {
-              "key": "premium-neutral-work-demo-v7:adult-player-walk",
+              "key": "premium-neutral-trial-v9-desk-door:adult-player-walk",
               "frame": 4
             },
             {
-              "key": "premium-neutral-work-demo-v7:adult-player-walk",
+              "key": "premium-neutral-trial-v9-desk-door:adult-player-walk",
               "frame": 5
             }
           ],
@@ -94,7 +94,7 @@
     {
       "id": "trial-apartment-sofa",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:trial-apartment-sofa",
+      "key": "premium-neutral-trial-v9-desk-door:trial-apartment-sofa",
       "path": "textures/sofa.webp",
       "bytes": 6282,
       "sha256": "e854dd62d780e9c373ae8692578a9d2484f98f6c6df6536f7ce5bfe0d6e68d9a",
@@ -119,7 +119,7 @@
     {
       "id": "trial-modern-tower",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:trial-modern-tower",
+      "key": "premium-neutral-trial-v9-desk-door:trial-modern-tower",
       "path": "textures/tower.webp",
       "bytes": 8416,
       "sha256": "e7cab78ddf290e09c9744b6031f9d5bb52e9d0ab98e1a522451370f4f675a56d",
@@ -144,7 +144,7 @@
     {
       "id": "trial-apartment-coffee-table",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:trial-apartment-coffee-table",
+      "key": "premium-neutral-trial-v9-desk-door:trial-apartment-coffee-table",
       "path": "textures/coffee-table.webp",
       "bytes": 6314,
       "sha256": "78190e72a60541e3de30f5ee6a6630fc36b9580d8c0d15b1b078bf372f027b56",
@@ -169,7 +169,7 @@
     {
       "id": "trial-apartment-door",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:trial-apartment-door",
+      "key": "premium-neutral-trial-v9-desk-door:trial-apartment-door",
       "path": "textures/wood-door.webp",
       "bytes": 5216,
       "sha256": "b31e5278ccf48a73d07fd5b360a418daccd87f5855201b22dc3618557e811b56",
@@ -194,7 +194,7 @@
     {
       "id": "trial-apartment-floor-lamp",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:trial-apartment-floor-lamp",
+      "key": "premium-neutral-trial-v9-desk-door:trial-apartment-floor-lamp",
       "path": "textures/floor-lamp.webp",
       "bytes": 3998,
       "sha256": "e6dc9c45861a9cb1f2a6afa6481d043930e7a0ce297008086a78b5527a27f8f7",
@@ -219,7 +219,7 @@
     {
       "id": "trial-street-glass-lobby",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:trial-street-glass-lobby",
+      "key": "premium-neutral-trial-v9-desk-door:trial-street-glass-lobby",
       "path": "textures/glass-lobby-entrance.webp",
       "bytes": 9244,
       "sha256": "7708b4e02aefd7d36fd4af5fbf3310d0c9b7c1147fe71624378bff89ca6c8797",
@@ -244,7 +244,7 @@
     {
       "id": "trial-street-cafe-frontage",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:trial-street-cafe-frontage",
+      "key": "premium-neutral-trial-v9-desk-door:trial-street-cafe-frontage",
       "path": "textures/cafe-frontage.webp",
       "bytes": 10080,
       "sha256": "1ab50500a8bf11f4c15b49b36b7d563e86563d6e80430a3f8cd31da9935f36f5",
@@ -269,7 +269,7 @@
     {
       "id": "trial-street-planter",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:trial-street-planter",
+      "key": "premium-neutral-trial-v9-desk-door:trial-street-planter",
       "path": "textures/planter.webp",
       "bytes": 8146,
       "sha256": "3c53793891de84a0ca0c7d82d15d6c1fa0688a4fae3fc81b1437a98b1543acdb",
@@ -294,7 +294,7 @@
     {
       "id": "trial-street-bicycle-rack",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:trial-street-bicycle-rack",
+      "key": "premium-neutral-trial-v9-desk-door:trial-street-bicycle-rack",
       "path": "textures/bicycle-rack.webp",
       "bytes": 10696,
       "sha256": "5821a59c82f36a0e438f875008bf54b4e4d2c0fa4a33284f45e40fa39f9290fe",
@@ -319,7 +319,7 @@
     {
       "id": "adult-player-walk-ne",
       "type": "spritesheet",
-      "key": "premium-neutral-work-demo-v7:adult-player-walk-ne",
+      "key": "premium-neutral-trial-v9-desk-door:adult-player-walk-ne",
       "path": "textures/actor-walk-ne.webp",
       "bytes": 27914,
       "sha256": "85ad3897463750a221a64e4faf7fb6ce36affa93b5d1f5fa7c3dfb9630d116e2",
@@ -348,7 +348,7 @@
     {
       "id": "adult-player-walk-nw",
       "type": "spritesheet",
-      "key": "premium-neutral-work-demo-v7:adult-player-walk-nw",
+      "key": "premium-neutral-trial-v9-desk-door:adult-player-walk-nw",
       "path": "textures/actor-walk-nw.webp",
       "bytes": 27380,
       "sha256": "f7a134107ab1a50f1f85a92c7d940e8ac087a92ea46703823b69e127eb7d6f0d",
@@ -377,7 +377,7 @@
     {
       "id": "adult-player-walk-se",
       "type": "spritesheet",
-      "key": "premium-neutral-work-demo-v7:adult-player-walk-se",
+      "key": "premium-neutral-trial-v9-desk-door:adult-player-walk-se",
       "path": "textures/actor-walk-se.webp",
       "bytes": 31168,
       "sha256": "ddad659e631a7fb737f2529aa2c7925475aa4b626cbe7b03a805e66e6a8bb614",
@@ -406,7 +406,7 @@
     {
       "id": "adult-player-walk-sw",
       "type": "spritesheet",
-      "key": "premium-neutral-work-demo-v7:adult-player-walk-sw",
+      "key": "premium-neutral-trial-v9-desk-door:adult-player-walk-sw",
       "path": "textures/actor-walk-sw.webp",
       "bytes": 31698,
       "sha256": "0fa5f03394c5070e554223fa191e409ac85e05fbd1c521eeafbc80e6a03f1f4c",
@@ -435,7 +435,7 @@
     {
       "id": "lab-cafe-order-counter",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:lab-cafe-order-counter",
+      "key": "premium-neutral-trial-v9-desk-door:lab-cafe-order-counter",
       "path": "textures/service-counter.webp",
       "bytes": 6390,
       "sha256": "72da9b13c1ffca260e2a1ca33a55549711f9136648f0655e91058d886104df32",
@@ -460,7 +460,7 @@
     {
       "id": "lab-cafe-espresso",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:lab-cafe-espresso",
+      "key": "premium-neutral-trial-v9-desk-door:lab-cafe-espresso",
       "path": "textures/espresso-machine.webp",
       "bytes": 9264,
       "sha256": "3a26b0e69b5b8f9e6c50197f1a7e3d85dbbd3512f41eb980385861fd8da1c414",
@@ -485,7 +485,7 @@
     {
       "id": "lab-cafe-round-table",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:lab-cafe-round-table",
+      "key": "premium-neutral-trial-v9-desk-door:lab-cafe-round-table",
       "path": "textures/bistro-table.webp",
       "bytes": 7704,
       "sha256": "a206883d99901225bd6f71f1160506dcb62db4eab6246661b907d213af3df15c",
@@ -510,7 +510,7 @@
     {
       "id": "lab-cafe-chair",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:lab-cafe-chair",
+      "key": "premium-neutral-trial-v9-desk-door:lab-cafe-chair",
       "path": "textures/bistro-chair.webp",
       "bytes": 8804,
       "sha256": "083be68ad1112ab7260b990a2008382dcaaaa376b18a84d98d1e6dab0fd3b702",
@@ -535,7 +535,7 @@
     {
       "id": "workplace-standing-work-desk",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:workplace-standing-work-desk",
+      "key": "premium-neutral-trial-v9-desk-door:workplace-standing-work-desk",
       "path": "textures/standing-work-desk.webp",
       "bytes": 7562,
       "sha256": "e44b86a55e2033a04b89f84f1ab89e0a877406f0e35d27fa9bd25ac593c4ed73",
@@ -560,7 +560,7 @@
     {
       "id": "workplace-laptop",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:workplace-laptop",
+      "key": "premium-neutral-trial-v9-desk-door:workplace-laptop",
       "path": "textures/laptop.webp",
       "bytes": 10064,
       "sha256": "10e9f088a2396d91a71bcfec644fcb92fec325f671470541b93b99cc7446efd7",
@@ -585,7 +585,7 @@
     {
       "id": "workplace-warehouse-rack",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:workplace-warehouse-rack",
+      "key": "premium-neutral-trial-v9-desk-door:workplace-warehouse-rack",
       "path": "textures/warehouse-rack.webp",
       "bytes": 12140,
       "sha256": "23ab33f984dad975e5bd5ea941e88a44bf4756442491cdb8f1aad415cc4b43b4",
@@ -610,7 +610,7 @@
     {
       "id": "workplace-parcel-and-coffee-stock",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:workplace-parcel-and-coffee-stock",
+      "key": "premium-neutral-trial-v9-desk-door:workplace-parcel-and-coffee-stock",
       "path": "textures/parcel-and-coffee-stock.webp",
       "bytes": 6202,
       "sha256": "d776d54aded631c3949f3d91d4f9e34b30ba5a9cd757c38068c7036b144ea7c8",
@@ -635,7 +635,7 @@
     {
       "id": "workplace-laptop-operator",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:workplace-laptop-operator",
+      "key": "premium-neutral-trial-v9-desk-door:workplace-laptop-operator",
       "path": "textures/laptop-operator-facing.webp",
       "bytes": 5410,
       "sha256": "232c548e1f637ae6608adf547cd6503d39145600b9120fc0b83cbe896ba9503f",
@@ -660,7 +660,7 @@
     {
       "id": "workplace-desk-action",
       "type": "spritesheet",
-      "key": "premium-neutral-work-demo-v7:workplace-desk-action",
+      "key": "premium-neutral-trial-v9-desk-door:workplace-desk-action",
       "path": "textures/attendant-desk-work.webp",
       "bytes": 34714,
       "sha256": "4b8227b2558e35542a5dbdd38ed8108db24b9014effca637dbae3b242f80d88b",
@@ -689,7 +689,7 @@
     {
       "id": "workplace-desk-idle",
       "type": "image",
-      "key": "premium-neutral-work-demo-v7:workplace-desk-idle",
+      "key": "premium-neutral-trial-v9-desk-door:workplace-desk-idle",
       "path": "textures/attendant-upright-idle.webp",
       "bytes": 5480,
       "sha256": "082ee1483d3577f0d024556e390eeddcbd970a56d78fbea854b9ae5840a95b0f",
@@ -708,6 +708,35 @@
         "license": "Original project asset, internal preview scope",
         "source": "Local Blender / attendant upright pose",
         "version": "neutral-trial-v1"
+      },
+      "animations": []
+    },
+    {
+      "id": "lab-door-open-wood",
+      "type": "spritesheet",
+      "key": "premium-neutral-trial-v9-desk-door:lab-door-open-wood",
+      "path": "textures/apartment-door-open.webp",
+      "bytes": 27646,
+      "sha256": "c40fe8ddc3132fba0eca1981b50d6ed1546accaa46031eac3573c1dad152a59b",
+      "width": 912,
+      "height": 704,
+      "frameConfig": {
+        "frameWidth": 304,
+        "frameHeight": 352
+      },
+      "frameCount": 6,
+      "origin": {
+        "x": 0.5,
+        "y": 0.8092948863636363
+      },
+      "collisionFootprint": null,
+      "interactionFootprint": null,
+      "provenance": {
+        "kind": "original",
+        "credit": "LingoTrip Blender artist",
+        "license": "Original project asset, internal preview scope",
+        "source": "Apartment model physically hinged in Blender, D04",
+        "version": "d04-door-motion-v1"
       },
       "animations": []
     }
