@@ -24,16 +24,19 @@ export function lifeWardrobeArt(
     outfit,
   );
   const name = `${look.replace("traveler-", "")}-${selectedHair}-${selectedOutfit}`;
+  // Only these two outfits have approved HD atlases. Keep the others and
+  // all saved selections on their existing assets.
+  const hd = name === "female-tied-office" || name === "male-swept-casual";
   return {
-    key: `life-wardrobe-walk-v1-${name}`,
-    url: `/art/life-wardrobe-walk/${name}.webp`,
-    frameWidth: 96,
-    frameHeight: 128,
+    key: `life-wardrobe-walk-v${hd ? 2 : 1}-${name}`,
+    url: `/art/life-wardrobe-walk${hd ? "-hd" : ""}/${name}.webp`,
+    frameWidth: hd ? 192 : 96,
+    frameHeight: hd ? 256 : 128,
     originX: 0.5,
     originY: 0.90625,
     framesPerRow: 7,
     rows: 5,
-    displayHeight: 119,
+    displayHeight: hd ? 107 : 119,
     strideMetres: 0.8,
   } as const;
 }

@@ -76,5 +76,20 @@
         "2aa3a29235695a622298d76ba304c72813ab66cfbbb70aff1887f4d78ba676d9"
       ]
     }
+  },
+  "walkHd": {
+    "directory": "life-wardrobe-walk-hd",
+    "dimensions": [1344, 1280],
+    "totalBytes": 619294,
+    "files": {
+      "female-tied-office.webp": [
+        304656,
+        "66d96dae53201ed3525cf96ca0b666a9d53368ca1afccac76d7f135d40234e09"
+      ],
+      "male-swept-casual.webp": [
+        314638,
+        "93723600b8cffa69c24f267ef2901acb535c83851ace58cc282c5e8b05c22557"
+      ]
+    }
   }
 }

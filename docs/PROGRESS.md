@@ -130,5 +130,7 @@ Build từ main `41f1e8ab42e88dde95a60fac13293cd466f8cbd6`: **6/6 Chromium** (m�
 ### Nghiệm thu Phase F
 
 - F03: đã xác nhận web phục vụ gói `index-SnK6znDE.js`, khớp [#274](https://github.com/duongtuanvu/lingotrip/pull/274), `fc3b3b1`.
-- F04 (đổi góc xem): [#275](https://github.com/duongtuanvu/lingotrip/pull/275) đang giữ để rà lại đồ họa. Chủ dự án yêu cầu chất lượng cao hơn bộ chibi đang chơi, không chỉ gần giống.
+- F04 (đổi góc xem): đã đưa góc xem vào phần tạo nhân vật cùng đợt F06; [#275](https://github.com/duongtuanvu/lingotrip/pull/275) là nhánh cũ, không merge riêng.
 - F05: ba ca Service Worker trên Chromium 375 px và ba ca trên WebKit Linux 375 px đạt, gồm mở lại Life ở London với trang phục đã lưu sau khi ngắt origin trên WebKit. Không thay đổi logic runtime. [Bằng chứng và giới hạn](phases/f05/OFFLINE_ACCEPTANCE.md).
+
+- F06: chủ dự án duyệt hai mẫu đi bộ từ clip thực tế. [Phạm vi và bằng chứng](phases/f06/CHARACTER_WALK.md). Giữ nguyên phần du lịch và sáu atlas còn lại.
