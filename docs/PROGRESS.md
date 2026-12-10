@@ -19,7 +19,7 @@
 | G             | MERGED CHECKLIST                | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
 | H             | ENGINEERING_COMPLETE (Bắc Kinh) | Bảy tuyến H22 đã được kiểm thử liền mạch; không phải nghiệm thu production.                                                                                                                                                                                                        |
 | I             | IN_PROGRESS: I02                | I01 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                    |
-| J             | IN_PROGRESS: J09-B02            | J01–J08 đạt kỹ thuật trong bản thử Bắc Kinh. [J09-B01](phases/j09/WEEKLY_SAVINGS.md) có tiết kiệm theo tuần; tiếp theo gia hạn thuê nhà và lương theo kỳ.                                                                                                                          |
+| J             | IN_PROGRESS: J09-B03            | J01–J08 đạt kỹ thuật trong bản thử Bắc Kinh; J09 đã có tiết kiệm tuần và [gia hạn thuê](phases/j09/APARTMENT_RENEWAL.md). Còn an toàn dung lượng sổ và lương theo kỳ.                                                                                                              |
 | K–L           | Future                          | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
 ## Các batch E3 sau v4
@@ -660,3 +660,7 @@ Sau H14, có thể chọn giúp lấy biên bản từ tủ thật hoặc từ c
 ## J09-B01: Tiết kiệm tự nguyện trong Ví Life
 
 Để dành 5 CNY theo tuần trong game hoặc trả nguyên khoản của một tuần về ví, chỉ ghi khi người chơi xác nhận. Tổng tài sản không đổi và hai thao tác không tăng thu/chi. [Kiểm thử và ảnh](phases/j09/WEEKLY_SAVINGS.md). Còn giới hạn bút toán của sổ gốc, chưa phát hành; tiếp tục J09-B02.
+
+## J09-B02: Gia hạn thuê căn hộ
+
+Xem báo giá tại bàn hợp đồng trong 72 giờ cuối, trả trước 35 CNY mô phỏng cho 14 đêm nếu chủ động xác nhận. Kỳ cũ giữ tới 12:00, kỳ mới tiếp nối, không tự thu hay ghi trùng. [Hồ sơ](phases/j09/APARTMENT_RENEWAL.md). Chuyển J09-B03 để xử lý chỗ hoàn tiết kiệm khi sổ gần đầy và chuẩn bị kỳ lương; chưa deploy.

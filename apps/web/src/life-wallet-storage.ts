@@ -44,6 +44,10 @@ import {
   readApartmentLease,
   type ApartmentLeaseQuote,
 } from "../../../packages/core/life-apartment-lease.ts";
+import {
+  confirmApartmentRenewal,
+  type ApartmentRenewalQuote,
+} from "../../../packages/core/life-apartment-renewal.ts";
 import { lifeHome, lifeWorldById } from "../../../packages/core/life-worlds.ts";
 import {
   readInventory,
@@ -598,6 +602,93 @@ function canReachHomeMeal(
       (step.target === lifeHome.wardrobe ? 2.08 : 1.35) &&
     canStand(world, view.player)
   );
+}
+
+type RenewalScope = Readonly<{
+  mode: "life";
+  destination: "china";
+  world: typeof lifeHome.world;
+  preview: true;
+}>;
+
+export type LifeApartmentRenewalPresence = LifeHomeMealPresence &
+  Readonly<{ visible: boolean }>;
+
+/** Confirm one quoted in-game rent debit at the actual lease desk. */
+export async function writeLifeApartmentRenewal(
+  scope: RenewalScope,
+  input: Readonly<{
+    quote: ApartmentRenewalQuote;
+    sceneEpoch: number;
+    getPresence: () => LifeApartmentRenewalPresence | undefined;
+  }>,
+  storage: StorageIO,
+  locks: Locks | undefined,
+): Promise<LifeWalletWrite> {
+  if (
+    scope?.mode !== "life" ||
+    scope.destination !== "china" ||
+    scope.world !== lifeHome.world ||
+    scope.preview !== true ||
+    !input?.quote ||
+    !Number.isSafeInteger(input.sceneEpoch) ||
+    input.sceneEpoch < 0 ||
+    typeof input.getPresence !== "function"
+  )
+    return { state: "invalid" };
+  const clockKey = lifeClockStorageKey(homeMealScope);
+  if (!clockKey || !locks) return { state: "unavailable" };
+  const key = route(homeMealScope);
+  const quote = { ...input.quote };
+  const { sceneEpoch, getPresence } = input;
+  const authorized = () => {
+    const live = getPresence();
+    return (
+      live?.visible === true &&
+      canReachHomeMeal({ target: lifeHome.leaseDesk }, sceneEpoch, live)
+    );
+  };
+  try {
+    if (!authorized()) return { state: "changed" };
+    return await locks.request(clockKey, () =>
+      locks.request(key, (): LifeWalletWrite => {
+        if (!authorized()) return { state: "changed" };
+        const clock = loadLifeClock(homeMealScope, storage);
+        if (clock.state !== "saved") return { state: clock.state };
+        const current = read(key, storage);
+        if (current.state !== "saved") return current;
+        const renewal = confirmApartmentRenewal(
+          homeMealScope,
+          current.inventory,
+          clock.clock,
+          quote,
+        );
+        if (!renewal.ok) {
+          if (renewal.reason === "changed" || renewal.reason === "invalid")
+            return { state: renewal.reason };
+          return { state: "rejected", reason: renewal.reason };
+        }
+        const reserved = lifeHomeMealReservedEntries(
+          homeMealScope,
+          renewal.state,
+        );
+        if (reserved === undefined) return { state: "invalid" };
+        if (reserved + renewal.state.applied.length > 4096)
+          return { state: "rejected", reason: "capacity" };
+        storage.setItem(
+          key,
+          JSON.stringify({
+            version: 1,
+            destination: "china",
+            inventory: renewal.state,
+          }),
+        );
+        return saved(renewal.state);
+      }),
+    );
+  } catch {
+    return { state: "unavailable" };
+  }
 }
 
 /** Persist a kitchen step after the existing clock -> Life wallet lock order. */

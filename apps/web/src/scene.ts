@@ -540,6 +540,7 @@ type Hooks = {
   lifeAmbientPreview?: boolean;
   lifeMarketFoodPreview?: boolean;
   lifeHomeMealPreview?: boolean;
+  lifeApartmentRenewalPreview?: boolean;
   lifeCafePreview?: boolean;
   lifeBistroPreview?: boolean;
   lifeRestaurantDiningPreview?: boolean;
@@ -898,7 +899,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             : id === lifeHome.laundry
               ? hooks.lifeHomeLaundryPreview
               : id === lifeHome.leaseDesk
-                ? !!hooks.getLifeHomeDecorSlot
+                ? !!hooks.getLifeHomeDecorSlot ||
+                  hooks.lifeApartmentRenewalPreview
                 : id === homeSofaRepair.target
                   ? !!hooks.getLifeHomeSofaRepaired
                   : hooks.lifeHomeMealPreview ||
@@ -1021,6 +1023,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       delete this.game.canvas.dataset.lifeHomeCareDoorBadge;
       delete this.game.canvas.dataset.lifeHomeLaundryBadge;
       delete this.game.canvas.dataset.lifeHomeDecorDeskBadge;
+      delete this.game.canvas.dataset.lifeApartmentRenewalDeskBadge;
       delete this.game.canvas.dataset.lifeHomePlantPosition;
       delete this.game.canvas.dataset.lifeHomeRoutePortal;
     }
@@ -3328,6 +3331,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           hooks.lifeHomeCarePreview ||
           hooks.lifeHomeLaundryPreview ||
           hooks.getLifeHomeDecorSlot ||
+          hooks.lifeApartmentRenewalPreview ||
           hooks.getLifeHomeSofaRepaired) &&
         this.world?.id === lifeHome.world &&
         cam.width < 600
@@ -5432,12 +5436,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             this.game.canvas.dataset.lifeHomeRoutePortal = `${hit.badge.x},${hit.badge.y}`;
           }
           if (
-            hooks.getLifeHomeDecorSlot &&
+            (hooks.getLifeHomeDecorSlot || hooks.lifeApartmentRenewalPreview) &&
             map.id === lifeHome.world &&
             entity.id === lifeHome.leaseDesk
           ) {
             this.homeMealObjects.push({ entity, sprite });
-            this.game.canvas.dataset.lifeHomeDecorDeskBadge = `${hit.badge.x},${hit.badge.y}`;
+            const badge = `${hit.badge.x},${hit.badge.y}`;
+            if (hooks.getLifeHomeDecorSlot)
+              this.game.canvas.dataset.lifeHomeDecorDeskBadge = badge;
+            if (hooks.lifeApartmentRenewalPreview)
+              this.game.canvas.dataset.lifeApartmentRenewalDeskBadge = badge;
           }
           if (
             hooks.getLifeHomeDecorSlot &&
@@ -5956,6 +5964,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           hooks.lifeHomeCarePreview ||
           hooks.lifeHomeLaundryPreview ||
           hooks.getLifeHomeDecorSlot ||
+          hooks.lifeApartmentRenewalPreview ||
           hooks.getLifeHomeSofaRepaired
         ) &&
         this.world.id === lifeHome.world &&

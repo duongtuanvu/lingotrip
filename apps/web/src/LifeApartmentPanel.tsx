@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   apartmentLease,
   apartmentRest,
@@ -6,6 +6,12 @@ import {
   readApartmentLease,
   type ApartmentLeaseScope,
 } from "../../../packages/core/life-apartment-lease.ts";
+import {
+  quoteApartmentRenewal,
+  readApartmentRenewal,
+  type ApartmentRenewalQuote,
+} from "../../../packages/core/life-apartment-renewal.ts";
+import { lifeHome } from "../../../packages/core/life-worlds.ts";
 import {
   createLifeClock,
   readLifeCalendar,
@@ -15,7 +21,12 @@ import {
   loadLifeClock,
   saveLifeClock,
 } from "./life-clock-storage.ts";
-import { loadLifeWallet, writeLifeWallet } from "./life-wallet-storage.ts";
+import {
+  loadLifeWallet,
+  writeLifeApartmentRenewal,
+  writeLifeWallet,
+  type LifeApartmentRenewalPresence,
+} from "./life-wallet-storage.ts";
 
 export type ApartmentPanelMode = "lease" | "rest";
 type StorageIO = Pick<Storage, "getItem" | "setItem">;
@@ -23,6 +34,9 @@ type Props = {
   mode: ApartmentPanelMode;
   scope: ApartmentLeaseScope;
   storage: StorageIO;
+  renewalPreview?: boolean;
+  refreshToken?: number;
+  getRenewalPresence?: () => LifeApartmentRenewalPresence | undefined;
   onClose: () => void;
   onWallet: () => void;
   onClock: () => void;
@@ -44,6 +58,9 @@ export function LifeApartmentPanel({
   mode,
   scope,
   storage,
+  renewalPreview = false,
+  refreshToken,
+  getRenewalPresence,
   onClose,
   onWallet,
   onClock,
@@ -51,6 +68,28 @@ export function LifeApartmentPanel({
   const [snapshot, setSnapshot] = useState(() => inspect(scope, storage));
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const panel = useRef<HTMLElement>(null);
+  const renewalWriting = useRef(false);
+  const [renewalIntent, setRenewalIntent] = useState<{
+    quote: ApartmentRenewalQuote;
+    sceneEpoch: number;
+  }>();
+  useEffect(() => {
+    if (!renewalPreview) return;
+    const current = { destination: scope.destination, world: scope.world };
+    const refresh = () => setSnapshot(inspect(current, storage));
+    const sync = (event: StorageEvent) => {
+      if (
+        event.key === null ||
+        event.key === lifeClockStorageKey(current) ||
+        event.key === "lingotrip:life:wallet:v1:china"
+      )
+        refresh();
+    };
+    refresh();
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [scope.destination, scope.world, storage, renewalPreview, refreshToken]);
   const { wallet, time } = snapshot;
   const valid = wallet.state === "saved" && time;
   const stay = valid
@@ -60,6 +99,83 @@ export function LifeApartmentPanel({
     valid && mode === "lease"
       ? quoteApartmentLease(scope, wallet.inventory, time)
       : undefined;
+  const renewal =
+    renewalPreview &&
+    mode === "lease" &&
+    wallet.state === "saved" &&
+    snapshot.clock.state === "saved"
+      ? readApartmentRenewal(scope, wallet.inventory, snapshot.clock.clock)
+      : undefined;
+  function prepareRenewal() {
+    if (
+      renewalWriting.current ||
+      busy ||
+      wallet.state !== "saved" ||
+      snapshot.clock.state !== "saved" ||
+      renewal?.state !== "available"
+    )
+      return;
+    const here = getRenewalPresence?.();
+    const quote = quoteApartmentRenewal(
+      scope,
+      wallet.inventory,
+      snapshot.clock.clock,
+    );
+    if (!here || !quote) {
+      setNotice("Hãy đứng cạnh bàn hợp đồng rồi kiểm tra lại kỳ thuê.");
+      return;
+    }
+    setNotice("");
+    setRenewalIntent({ quote, sceneEpoch: here.sceneEpoch });
+  }
+  async function confirmRenewal() {
+    const choice = renewalIntent;
+    if (
+      !choice ||
+      busy ||
+      renewalWriting.current ||
+      !renewalPreview ||
+      mode !== "lease" ||
+      scope.destination !== "china" ||
+      scope.world !== lifeHome.world
+    )
+      return;
+    renewalWriting.current = true;
+    setBusy(true);
+    try {
+      const result = await writeLifeApartmentRenewal(
+        {
+          mode: "life",
+          destination: "china",
+          world: lifeHome.world,
+          preview: true,
+        },
+        {
+          quote: choice.quote,
+          sceneEpoch: choice.sceneEpoch,
+          getPresence: () =>
+            panel.current?.isConnected && !document.hidden
+              ? getRenewalPresence?.()
+              : undefined,
+        },
+        storage,
+        navigator.locks,
+      );
+      if (!panel.current?.isConnected) return;
+      setRenewalIntent(undefined);
+      setSnapshot(inspect(scope, storage));
+      if (result.state === "saved") {
+        setNotice("Đã gia hạn căn hộ 14 đêm.");
+        onWallet();
+      } else
+        setNotice(
+          "Chưa gia hạn. Kiểm tra giờ, số dư và vị trí bàn hợp đồng rồi xác nhận lại.",
+        );
+    } finally {
+      renewalWriting.current = false;
+      if (panel.current?.isConnected) setBusy(false);
+    }
+  }
   const rest =
     valid && mode === "rest"
       ? apartmentRest(scope, wallet.inventory, time)
@@ -133,6 +249,7 @@ export function LifeApartmentPanel({
   return (
     <section
       className="life-walk-clock life-hotel-note"
+      ref={panel}
       aria-label={
         mode === "lease" ? "Thuê căn hộ Đông Thành" : "Nghỉ tại căn hộ"
       }
@@ -149,7 +266,51 @@ export function LifeApartmentPanel({
           phí. Hệ thống không tự gia hạn.
         </p>
       )}
-      {stay && <p>Lượt thuê có hiệu lực đến 12:00 ngày {stay.checkoutDay}.</p>}
+      {stay &&
+        (renewalPreview && mode === "lease" ? (
+          <p>Hợp đồng hiện tại: đến 12:00 ngày {stay.checkoutDay}.</p>
+        ) : (
+          <p>Lượt thuê có hiệu lực đến 12:00 ngày {stay.checkoutDay}.</p>
+        ))}
+      {renewal?.state === "too-early" && (
+        <p>Có thể gia hạn trong 72 giờ cuối của kỳ thuê.</p>
+      )}
+      {renewal?.state === "insufficient-funds" && (
+        <p>Ví Life chưa đủ 35 CNY để gia hạn.</p>
+      )}
+      {renewal?.state === "already-renewed" && (
+        <p>
+          Kỳ đã gia hạn: từ 12:00 ngày {renewal.checkoutDay} đến 12:00 ngày{" "}
+          {renewal.renewalCheckoutDay}.
+        </p>
+      )}
+      {renewal?.state === "available" && !renewalIntent && (
+        <button type="button" disabled={busy} onClick={prepareRenewal}>
+          Gia hạn căn hộ
+        </button>
+      )}
+      {renewalIntent && (
+        <div role="group" aria-label="Xác nhận gia hạn căn hộ">
+          <p>
+            Gia hạn thêm 14 đêm, giá 35 CNY mô phỏng. Kỳ tiếp theo bắt đầu lúc
+            12:00 ngày {renewalIntent.quote.startDay}.
+          </p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void confirmRenewal()}
+          >
+            Xác nhận gia hạn
+          </button>{" "}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setRenewalIntent(undefined)}
+          >
+            Hủy
+          </button>
+        </div>
+      )}
       {offer && (
         <>
           <p>
