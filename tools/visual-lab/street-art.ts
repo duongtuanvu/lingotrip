@@ -206,11 +206,11 @@ export function drawStreetShell(
   room: Room,
   palette: Palette,
 ) {
-  for (const id of ["street-cafe", "street-door"]) {
+  for (const id of ["street-store", "street-cafe", "street-door"]) {
     const prop = room.props.find((entry) => entry.id === id);
     if (!prop || !prop.visualAnchor) continue;
     const r = { ...prop.footprint, bottom: prop.visualAnchor.y - 0.12 };
-    const height = id === "street-door" ? 110 : 82;
+    const height = id === "street-door" ? 110 : id === "street-store" ? 77 : 82;
     const base = floorPolygon(r),
       trim = floorPolygon(r, height - 5),
       roof = floorPolygon(r, height);
@@ -249,7 +249,8 @@ export function drawStreetProp(
   prop: Prop,
   palette: Palette,
 ) {
-  if (prop.id !== "street-cafe" && prop.id !== "street-door") return false;
+  if (!["street-cafe", "street-door", "street-store"].includes(prop.id))
+    return false;
   const { left, top, right, bottom } = prop.footprint;
   const y = prop.visualAnchor?.y ?? bottom;
   const panel = rectangle(left, top, right, y);
@@ -258,7 +259,23 @@ export function drawStreetProp(
     yFace({ ...panel, bottom: y + 0.018 }, prop.height, prop.height - 7),
     true,
   );
-  if (prop.exit) {
+  if (prop.id === "street-store") {
+    const fascia = { ...panel, bottom: y + 0.022 };
+    g.fillStyle(0x487e73).fillPoints(yFace(fascia, 66, 53), true);
+    g.fillStyle(0xd8dec8).fillPoints(
+      yFace({ ...fascia, bottom: y + 0.026 }, 55, 53),
+      true,
+    );
+    greenGlass(
+      g,
+      rectangle(left + 0.14, top, right - 0.14, y + 0.036),
+      3,
+      51,
+      palette,
+    );
+    const a = project({ x: right - 0.3, y: y + 0.048 });
+    g.fillStyle(0xe2e9d0).fillRect(a.x - 1.3, a.y - 29, 2.6, 9);
+  } else if (prop.exit) {
     const midpoint = (left + right) / 2;
     greenGlass(
       g,

@@ -45,6 +45,7 @@ import {
   drawWorkplaceShell,
   drawWorkplaceProp,
 } from "./workplace-art.ts";
+import { drawStoreFloor, drawStoreProp } from "./store-art.ts";
 import "./style.css";
 
 const worldHost = document.querySelector<HTMLDivElement>("#world")!;
@@ -230,6 +231,14 @@ class LabScene extends Phaser.Scene {
         styleId,
         this.palette,
       );
+    } else if (roomId === "store") {
+      drawStoreFloor(
+        floor,
+        this.add.graphics().setDepth(-95),
+        rooms.store,
+        styleId,
+        this.palette,
+      );
     } else {
       drawStreet(floor, rooms.street, styleId, this.palette);
       drawStreetShell(
@@ -316,11 +325,13 @@ class LabScene extends Phaser.Scene {
     });
 
     artStatus.textContent =
-      roomId === "cafe"
-        ? "Nội thất dùng hình vẽ thử nghiệm và tài nguyên mẫu để kiểm tra lối đi; chưa duyệt đồ họa."
-        : this.textureAssets.size > 0
-          ? "Đang dùng các tài nguyên đã đóng gói cục bộ. Vật thể chưa có tài nguyên dùng khối thử; chưa duyệt art."
-          : "Tài nguyên khối mẫu chỉ dành cho kiểm tra kỹ thuật.";
+      roomId === "store"
+        ? "Cửa hàng chỉ thử bố cục, lối đi và điểm tương tác; chưa có mua bán."
+        : roomId === "cafe"
+          ? "Nội thất dùng hình vẽ thử nghiệm và tài nguyên mẫu để kiểm tra lối đi; chưa duyệt đồ họa."
+          : this.textureAssets.size > 0
+            ? "Đang dùng các tài nguyên đã đóng gói cục bộ. Vật thể chưa có tài nguyên dùng khối thử; chưa duyệt art."
+            : "Tài nguyên khối mẫu chỉ dành cho kiểm tra kỹ thuật.";
     worldHost.dataset.renderedAssets = [
       ...(this.actorSprite ? [this.actorSprite.asset.id] : []),
       ...this.renderedProps,
@@ -335,7 +346,9 @@ class LabScene extends Phaser.Scene {
           ? "workplace-logistics-v1"
           : roomId === "cafe"
             ? "cafe-shop-floorplan-v1"
-            : "street-sidewalk-v2";
+            : roomId === "store"
+              ? "store-aisle-floorplan-v1"
+              : "street-sidewalk-v2";
     worldHost.dataset.style = styleId;
     worldHost.dataset.ready = "true";
   }
@@ -450,7 +463,8 @@ class LabScene extends Phaser.Scene {
       !drawApartmentProp(marker, prop, this.palette) &&
       !drawStreetProp(marker, prop, this.palette) &&
       !drawCafeProp(marker, ground, prop, styleId) &&
-      !drawWorkplaceProp(marker, prop, this.palette)
+      !drawWorkplaceProp(marker, prop, this.palette) &&
+      !drawStoreProp(marker, prop, styleId)
     ) {
       fill(marker, [b, c, raised[2], raised[1]], this.palette.front);
       fill(marker, [c, d, raised[3], raised[2]], this.palette.side);

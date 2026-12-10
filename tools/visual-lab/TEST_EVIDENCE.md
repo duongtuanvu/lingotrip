@@ -151,6 +151,16 @@ Do not use the mathematical model verification as gameplay anti-slide proof.
 
 Actual browser screenshots: [desktop café](evidence/desktop-cafe.jpg) and [375px emulated touch](evidence/touch-375-cafe.jpg).
 
-## Lighting & camera developer controls
+## Standalone Store, combined with Workplace and A/B/C
 
-Whole view, 125%/150% and optional bounded follow. Two Node checks for clamped position/reduced motion and two real Chromium tests desktop/375 confirm tap to a real place under zoom while camera follows both axes, retaining position through lighting/settings. First test move stayed in clamp; adjusted route to exercise unclamped span. No physical device or final approval.
+Actual green storefront is a separate entry, with wall shelves, stock stand,
+checkout and clear walkable aisle. Reuses credited rack/stock/laptop and
+counter assets without extra pack bytes; checkout is visual, not commerce.
+Real tap/click from the street routes inside and from the interior back to
+the exact storefront sidewalk. Café and Apartment remain distinct.
+Type/build, focused Node geometry and four browser tests on desktop/375px
+passed on the combined A/B/C source for the two real Store and Workplace
+routes. Previous single-pack scoped combined regression 10/10 passed, not
+repeated for the same unrelated main gameplay. [Desktop](evidence/desktop-store.jpg)
+and [375px touch emulation](evidence/touch-375-store.jpg) capture actual Lab.
+No Gate 1 or production/device claim.

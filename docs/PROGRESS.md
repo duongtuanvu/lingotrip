@@ -37,3 +37,5 @@
 - E1 [isolated logistics Workplace](../tools/visual-lab/WORKPLACE_EVIDENCE.md): 17 Node and 8 latest Chromium scoped cases passed, repeat 6 directional cases. NPC demo/approval remain open.
 
 - E1 technical [live A/B/C art comparison](../tools/visual-lab/authoring/style-packs/README.md): same geometry and camera, distinct original mapped assets; 17 Node and 8 Chromium scoped pass. Some props shared, Gate 1 pending.
+
+- E1 [separate Store](../tools/visual-lab/TEST_EVIDENCE.md): real storefront and cashier/shelves, Café/Workplace still separate; latest A/B/C scope real four Chromium cases pass. No commerce or gate approval.
