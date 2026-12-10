@@ -33,3 +33,9 @@ Với Chromium Linux mobile 375 px, DPR3: backing **345×428 → 690×856**, t�
 
 - PASS: build, typecheck, content validation, scoped lint/format. Playwright 3 PASS (2 A/B mạch sàn + 1 màn HiDPI), 1 intentional skip desktop của bài chỉ chạy chạm. Ở HiDPI, 375→390 px vẫn đúng kích thước; chạm đất đi tới điểm mục tiêu rồi chạm đúng Tôn Mỹ. Worker API cục bộ không chạy trong lần này; tình huống mở qua nội dung dự phòng có sẵn, không phải kiểm thử Worker/API.
 - Chưa đo FPS, pin/bộ nhớ thiết bị, WebKit, xoay màn hình, fullscreen hay chuyến đi qua map khác trong phiên thử. Không xem 4× pixel là 4× thời gian hay một kết quả hiệu năng. Không bật mặc định, đưa lên GitHub hoặc deploy.
+
+## So sánh 2× và 3× trên cùng cảnh
+
+- Thêm lựa chọn thử riêng `?market-clarity=hidpi3`. Trên chợ Cartoon, DPR ≥3 và đủ ngân sách 2.500.000 pixel, 345×428 CSS được vẽ ở backing **1035×1284**. Không đổi CSS, góc camera, texture, nhân vật hoặc điều khiển. Chế độ 2× cũ và 1× mặc định không đổi.
+- 3× dùng khoảng **2,25 lần** số pixel/khung so với 2× (9 lần so với 1×); đó không phải số đo FPS. Nếu màn hình/scene không đủ điều kiện, chỉ chế độ thử lùi 2× hoặc 1×.
+- Chromium desktop/mobile: 3 ca pass, 1 skip theo thiết kế. Mobile 375 px DPR3 giữ nguyên phép chiếu, phóng tới 390 px vẫn đúng, chạm đất và chạm Tôn Mỹ đúng. Viewport lớn được kiểm chứng lùi về 2×. Hội thoại cục bộ dùng fallback khi API không chạy. Build/TypeScript/lint đạt; chưa thử FPS, WebKit hoặc máy thật. Không bật mặc định hoặc deploy.

@@ -459,9 +459,12 @@ const modernProps: Record<string, string> = {
 };
 export function createGame(parent: HTMLElement, hooks: Hooks) {
   let scene!: SceneWithHooks;
-  const densityPreview =
-    new URLSearchParams(window.location.search).get("market-clarity") ===
-    "hidpi";
+  const clarity = new URLSearchParams(window.location.search).get(
+    "market-clarity",
+  );
+  const requestedDensity =
+    clarity === "hidpi3" ? 3 : clarity === "hidpi" ? 2 : 1;
+  const densityPreview = requestedDensity > 1;
 
   class Trip extends Phaser.Scene {
     private world!: World;
@@ -482,12 +485,19 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         height = parent.clientHeight;
       if (!densityPreview || width < 1 || height < 1) return;
       // Keep the increase bounded to scenes and viewports this prototype covers.
-      const density =
-        this.marketDensityEligible &&
-        window.devicePixelRatio >= 2 &&
-        width * height * 4 <= 2_500_000
-          ? 2
-          : 1;
+      let density = 1;
+      if (this.marketDensityEligible) {
+        for (const candidate of [3, 2]) {
+          if (
+            candidate <= requestedDensity &&
+            candidate <= window.devicePixelRatio &&
+            width * height * candidate ** 2 <= 2_500_000
+          ) {
+            density = candidate;
+            break;
+          }
+        }
+      }
       const change = density !== this.renderDensity;
       this.renderDensity = density;
       if (this.marketDensityEligible)

@@ -128,16 +128,26 @@ test("capped market Canvas preview renders higher density and keeps touch/ground
   expect(pilot.fixtures).toEqual(original.fixtures);
   expect(pilot.prompt).toEqual(original.prompt);
   await canvas.screenshot({ path: info.outputPath("market-hidpi.png") });
+  await page.goto("/?market-clarity=hidpi3");
+  await ready();
+  await expect(canvas).toHaveAttribute("data-market-density", "3");
+  const three = await measure();
+  expect(three.backing).toEqual(original.backing.map((size) => size * 3));
+  expect(three.css).toEqual(pilot.css);
+  expect(three.camera).toEqual(pilot.camera);
+  expect(three.fixtures).toEqual(pilot.fixtures);
+  expect(three.prompt).toEqual(pilot.prompt);
+  await canvas.screenshot({ path: info.outputPath("market-hidpi3.png") });
   await writeFile(
     info.outputPath("hidpi-backing.json"),
-    JSON.stringify({ original, pilot }, null, 2),
+    JSON.stringify({ original, pilot, three }, null, 2),
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await expect
     .poll(async () => (await measure()).css[0])
     .toBeGreaterThan(pilot.css[0]);
   const resized = await measure();
-  expect(resized.backing).toEqual(resized.css.map((size) => size * 2));
+  expect(resized.backing).toEqual(resized.css.map((size) => size * 3));
 
   // Use the actual canvas, not the nearby-list fallback.
   async function tapProjected(x: number, y: number, lift = 0) {
@@ -178,4 +188,12 @@ test("capped market Canvas preview renders higher density and keeps touch/ground
   await expect(
     page.getByRole("dialog", { name: "Tôn Mỹ", exact: true }),
   ).toBeVisible({ timeout: 12_000 });
+
+  // At a larger logical surface, preserve the same memory limit even on DPR3.
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await page.goto("/?market-clarity=hidpi3");
+  await ready();
+  await expect(canvas).toHaveAttribute("data-market-density", "2");
+  const capped = await measure();
+  expect(capped.backing).toEqual(capped.css.map((size) => size * 2));
 });
