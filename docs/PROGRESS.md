@@ -512,3 +512,7 @@ Lệnh bếp dùng cùng khóa ví, chỉ ghi khi còn hạn thuê và đúng v�
 ## J02-B01C1: Nấu, bày, ăn và dọn chơi được trong căn hộ thử
 
 Tương tác trực tiếp với bếp/bàn, đĩa hiện đúng chỗ và phục hồi khi tải lại. Thử các bước trong căn hộ trên trình duyệt; chưa chứng minh toàn tuyến mua–về–nấu. [Hồ sơ và ảnh](phases/j02/PLAYABLE_HOME_MEAL.md).
+
+## J02-B01C2: Cùng nhân vật đi chợ, về nhà và nấu
+
+Mua hai quả cà chua và hai quả trứng ở chợ (370 g mô phỏng, ¥5,00), đi qua Hutong và Đông Thành vào căn hộ, nấu, tải lại, bày, ăn và dọn. Biên nhận thanh toán còn nguyên, không trừ thêm tiền khi nấu. 58 Node, 2 Chromium desktop/375 px và 1 WPE WebKit 375 px đạt theo phạm vi. [Hồ sơ và ảnh](phases/j02/MARKET_TO_MEAL_JOURNEY.md). J02 đạt trong bản thử; chưa phát hành.
