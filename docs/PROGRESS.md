@@ -728,3 +728,7 @@ Từ hồ sơ mới, đi làm mười ca và lĩnh công qua hai kỳ. Đến ng
 ## J11-B11: Gia hạn căn hộ bằng tiền công
 
 Một hồ sơ mới có 72 CNY sau 12 ca, thuê rồi gia hạn trên hai bút toán đúng 35 CNY mỗi kỳ. Vào ngày 31, kỳ mới còn hiệu lực, ví đúng 2 CNY. Kiểm thử trình duyệt 2/2 trên bố trí chợ #446. [Hồ sơ](phases/j11/EARNED_RENT_RENEWAL.md).
+
+## Chợ Bắc Kinh · Người bán đứng sau quầy
+
+Sáu quầy giữ nguyên ID. Ba quầy phía nam quay vào lối đi chung; người bán đứng phía sau về phía ngoài, điểm tương tác của khách ở phía lối đi. Giữ nguyên các bàn chức năng, bố trí Classic, túi đồ và nhiệm vụ. 21 kiểm thử Node theo phạm vi; bấm/chạm trực tiếp quầy gia vị trên desktop và mobile giả lập 375 px dẫn đến đúng bên khách. Bản thử gom cụm bàn/kho và bảng thao tác nổi chưa nằm trong thay đổi này.

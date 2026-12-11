@@ -3,7 +3,8 @@ import type { Entity, Point } from "../../../packages/core/world.ts";
 const counterY = 7.55;
 const vendorY = 7.0;
 const secondCounterY = 13.45;
-const secondVendorY = 12.9;
+// Sellers serve toward the central aisle from the outside of the south counters.
+const secondVendorY = 14.0;
 
 export const marketCounterIds = [
   "fruit-crate",
@@ -42,3 +43,16 @@ export const marketReplacedDisplays: ReadonlySet<string> = new Set([
   "produce1",
   "produce2",
 ]);
+
+export const marketSouthCustomerPoints = {
+  "seasonal-fruit": { x: 5, y: 12.5 },
+  "greens-shelf": { x: 7.5, y: 12.5 },
+  aromatics: { x: 10, y: 12.5 },
+} as const satisfies Record<string, Point>;
+
+export const marketSouthStaffFloor = {
+  left: 3.68,
+  top: 13.74,
+  right: 11.32,
+  bottom: 14.96,
+} as const;
