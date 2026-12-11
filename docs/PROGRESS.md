@@ -716,3 +716,7 @@ Gói tĩnh đã vào được Studio và sân bay trên Chromium 375 px. Đã g�
 ## J11-B08: Tải lại trước và sau khi trả tiền ở chợ
 
 Giỏ chưa xác nhận không trừ tiền; người chơi chọn lại và thanh toán một lần, biên nhận 5 CNY giữ nguyên khi mở lại. Tiếp tục được tới căn hộ và qua hai lần mở ngoại tuyến. Chromium desktop và 375 px giả lập đạt 2/2. [Hồ sơ](phases/j11/INTERRUPTED_MARKET_CHECKOUT.md). Chưa nghiệm thu J11 hay mở K.
+
+## J11-B10: Khôi phục sự kiện Tôn Mỹ khi đang làm thiệp
+
+Từ hồ sơ mới có tiền công thật, hai lần tải lại giữa sự kiện vẫn giữ lời hẹn và thiệp. Chỉ trao một lần, không sửa ví hay dữ liệu học. Chromium desktop và 375 px giả lập đạt 2/2. [Hồ sơ](phases/j11/FRESH_BIRTHDAY_RECOVERY.md).

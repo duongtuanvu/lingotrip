@@ -14,3 +14,5 @@
 - Cả hai video quay lần chơi tự động từ hồ sơ mới bằng Chromium giả lập 375 px. Tuyến logistics ~6:14, tuyến lễ tân ~1:58; các bản ghi có thời gian chờ, không cắt ghép thành kết quả giả. Xem trạng thái ổn định bằng ảnh [căn hộ ngoại tuyến](APARTMENT_OFFLINE_RECOVERY.md) và [hoạt động cuối tuần](HOSPITALITY_WEEKEND.md).
 - Kiểm thử B06 cũng qua lại trên đúng bundle `index-8JGzU4Su.js` ở desktop và 375 px (2/2); không thay bằng chứng WebKit trực tuyến của B05.
 - Chưa mở Phase K. [B08](INTERRUPTED_MARKET_CHECKOUT.md) xác minh không tính tiền hai lần trong lượt mua bị ngắt; B01 đã thử tải lại giữa ca; bước kế tiếp kiểm chứng hai kỳ công liên tiếp bằng cùng hồ sơ. Không coi gói local hoặc video là nghiệm thu trải nghiệm người chơi hay production. Chưa xác minh thiết bị thật.
+
+- [B10](FRESH_BIRTHDAY_RECOVERY.md) chạy sự kiện sinh nhật giữa hành trình logistics không dựng dữ liệu: tải lại lúc nhận lời, lúc có thiệp và sau khi trao. Những lựa chọn và trạng thái tiền công/nghề giữ nguyên, không trao lặp.

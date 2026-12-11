@@ -4,6 +4,12 @@ import {
   claimLogisticsWage,
 } from "../../apps/web/src/life-logistics-storage.ts";
 
+import {
+  completeFreshLogisticsShift,
+  startFreshLogisticsWeek,
+  waitForNextLogisticsWorkday,
+} from "./helpers/j11-logistics-shifts.ts";
+
 const query = "/?life=walk&destination=china&life-clock=preview";
 const visit = query + "&life-friendship=preview";
 const profileKey = "lingotrip:life:character:v1:china";
@@ -240,3 +246,90 @@ for (const [label, role, proof, url] of [
     expect(await bytes(page, keys)).toEqual(before);
   });
 }
+
+test("fresh logistics profile resumes an unfinished birthday visit and delivers the same card once", async ({
+  page,
+  isMobile,
+}) => {
+  test.setTimeout(250_000);
+  const eventKey = "lingotrip:life:event:v1:china:sun-friendship-birthday";
+  const stable = [
+    profileKey,
+    walletKey,
+    clockKey,
+    travel,
+    london,
+    "lingotrip:life:career:logistics:v2:china",
+  ];
+  await startFreshLogisticsWeek(page, isMobile);
+  expect(await bytes(page, [eventKey])).toEqual([null]);
+  await completeFreshLogisticsShift(page, isMobile, 1, { claim: true });
+  await waitForNextLogisticsWorkday(page, isMobile, 1, 2);
+  // Select this optional preview without writing clock, career or quest fixtures.
+  const url = new URL(page.url());
+  url.searchParams.set("life-friendship", "preview");
+  await ready(page, url.toString());
+  const baseline = await bytes(page, stable);
+  expect(JSON.parse(baseline[1]!).inventory).toMatchObject({
+    fen: 600,
+    applied: ["life-wage-logistics-day-1"],
+  });
+  const event = async () =>
+    JSON.parse((await bytes(page, [eventKey]))[0] ?? "null");
+  await tapBadge(page, isMobile, sun);
+  await expect(control(page, "Làm thiệp")).toBeEnabled();
+  await press(page, isMobile, "Làm thiệp");
+  await expect
+    .poll(event)
+    .toEqual({
+      version: 1,
+      firstWorkDay: 1,
+      state: "accepted",
+      acceptedDay: 2,
+    });
+  const savedOffer = await bytes(page, [eventKey]);
+  await page.reload();
+  await expect(canvas(page)).toHaveAttribute("data-scene", "market");
+  await expect(canvas(page)).toHaveAttribute(card, /,/u);
+  expect(await bytes(page, [eventKey])).toEqual(savedOffer);
+  expect(await bytes(page, stable)).toEqual(baseline);
+
+  await tapBadge(page, isMobile, card);
+  await expect(control(page, "Chúc mừng sinh nhật!")).toBeEnabled();
+  await press(page, isMobile, "Chúc mừng sinh nhật!");
+  await expect
+    .poll(event)
+    .toEqual({
+      version: 1,
+      firstWorkDay: 1,
+      state: "ready",
+      acceptedDay: 2,
+      cardDay: 2,
+    });
+  const readyCard = await bytes(page, [eventKey]);
+  await page.reload();
+  await expect(canvas(page)).toHaveAttribute("data-scene", "market");
+  expect(await bytes(page, [eventKey])).toEqual(readyCard);
+  await tapBadge(page, isMobile, sun);
+  await expect(control(page, "Trao thiệp")).toBeEnabled();
+  await press(page, isMobile, "Trao thiệp");
+  await expect
+    .poll(event)
+    .toEqual({
+      version: 1,
+      firstWorkDay: 1,
+      state: "delivered",
+      acceptedDay: 2,
+      cardDay: 2,
+      deliveredDay: 2,
+    });
+
+  const delivered = await bytes(page, [eventKey]);
+  await page.reload();
+  await expect(canvas(page)).toHaveAttribute("data-scene", "market");
+  await tapBadge(page, isMobile, sun);
+  await expect(panel(page)).toContainText("Tôi vẫn nhớ lời chúc của bạn.");
+  await expect(control(page, "Trao thiệp")).toHaveCount(0);
+  expect(await bytes(page, [eventKey])).toEqual(delivered);
+  expect(await bytes(page, stable)).toEqual(baseline);
+});
