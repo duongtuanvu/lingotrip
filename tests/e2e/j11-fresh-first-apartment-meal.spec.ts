@@ -23,6 +23,7 @@ const save = async (page: Page, key: string) =>
 
 test("fresh logistics character earns rent and cooks their first meal in the Beijing apartment", async ({
   page,
+  context,
   isMobile,
   browserName,
 }, info) => {
@@ -113,6 +114,44 @@ test("fresh logistics character earns rent and cooks their first meal in the Bei
     await canvas.screenshot({
       path: info.outputPath("fresh-first-apartment-meal.png"),
       scale: "css",
+    });
+    await test.step("Restore the same apartment and wallet twice without network", async () => {
+      const preserved = [...retainedKeys, ...travelKeys];
+      const beforeOffline = await stored(page, preserved);
+      await expect
+        .poll(() =>
+          page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
+        )
+        .toBe(true);
+      await context.setOffline(true);
+      try {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          expect((await page.reload())?.fromServiceWorker()).toBe(true);
+          await expect
+            .poll(() => page.evaluate(() => navigator.onLine))
+            .toBe(false);
+          await expect(canvas).toHaveAttribute(
+            "data-scene",
+            "beijing-life-apartment",
+          );
+          await expect(page.getByLabel("Thời gian trong game")).toContainText(
+            /Tuần 2.*Ngày 9.*08:05/u,
+          );
+          expect(await stored(page, preserved)).toEqual(beforeOffline);
+        }
+        await canvas.screenshot({
+          path: info.outputPath("first-apartment-meal-offline.png"),
+          scale: "css",
+        });
+      } finally {
+        await context.setOffline(false);
+      }
+      await page.reload();
+      await expect(canvas).toHaveAttribute(
+        "data-scene",
+        "beijing-life-apartment",
+      );
+      expect(await stored(page, preserved)).toEqual(beforeOffline);
     });
   }
 });

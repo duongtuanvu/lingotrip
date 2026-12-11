@@ -263,3 +263,4 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J11-B03: chơi đủ năm ca logistics từ hồ sơ mới và nhận đúng công tuần đã kết thúc. [Hồ sơ](phases/j11/FIRST_WEEK_PAYROLL.md).
   - [x] J11-B04: hồ sơ lễ tân tới cuối tuần và ra Bắc Hải chơi hoặc nghỉ theo lựa chọn. [Hồ sơ](phases/j11/HOSPITALITY_WEEKEND.md).
   - [x] J11-B05: đi làm bảy ca, mua nguyên liệu, thuê căn hộ, nấu/dọn bữa đầu và giữ tiến độ sau tải lại. [Hồ sơ](phases/j11/FRESH_FIRST_APARTMENT_MEAL.md).
+  - [x] J11-B06: tải lại căn hộ hai lần khi mất mạng và một lần sau khi kết nối lại, giữ nguyên ví và hồ sơ. [Hồ sơ](phases/j11/APARTMENT_OFFLINE_RECOVERY.md).
