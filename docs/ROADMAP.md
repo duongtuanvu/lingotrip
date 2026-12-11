@@ -264,3 +264,5 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J11-B04: hồ sơ lễ tân tới cuối tuần và ra Bắc Hải chơi hoặc nghỉ theo lựa chọn. [Hồ sơ](phases/j11/HOSPITALITY_WEEKEND.md).
   - [x] J11-B05: đi làm bảy ca, mua nguyên liệu, thuê căn hộ, nấu/dọn bữa đầu và giữ tiến độ sau tải lại. [Hồ sơ](phases/j11/FRESH_FIRST_APARTMENT_MEAL.md).
   - [x] J11-B06: tải lại căn hộ hai lần khi mất mạng và một lần sau khi kết nối lại, giữ nguyên ví và hồ sơ. [Hồ sơ](phases/j11/APARTMENT_OFFLINE_RECOVERY.md).
+  - [x] J11-B07: chuẩn bị gói local đúng mốc, video hai tuyến và đối chiếu phạm vi đã/chưa xác minh. [Hồ sơ](phases/j11/ACCEPTANCE_REVIEW.md).
+  - [ ] J11-B08: phục hồi khi đang mua hàng, kiểm chứng không trừ ví hoặc tạo hóa đơn lặp.

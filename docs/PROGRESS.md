@@ -708,3 +708,7 @@ Hồ sơ logistics mới làm bảy ca, nhận 42 CNY; mua nguyên liệu mất 
 ## J11-B06: Khôi phục căn hộ ngoại tuyến
 
 Sau khi hoàn thành bữa đầu, hai lần tải lại ngoại tuyến và một lần tải lại khi có mạng đều giữ đúng căn hộ, giờ 08:05 và ví 2 CNY. Chromium desktop và 375 px giả lập đạt; bằng chứng này không thay kiểm thử trên thiết bị thật. [Hồ sơ](phases/j11/APARTMENT_OFFLINE_RECOVERY.md).
+
+## J11-B07: Gói xem và đối chiếu hai tuyến Bắc Kinh
+
+Gói tĩnh đã vào được Studio và sân bay trên Chromium 375 px. Đã gửi bản quay liền mạch logistics và lễ tân cuối tuần; chưa đủ bằng chứng khôi phục giữa giao dịch. [Hồ sơ](phases/j11/ACCEPTANCE_REVIEW.md).
