@@ -62,3 +62,10 @@ Người dùng đã duyệt bật mặc định cho chợ và căn hộ. Riêng 
 Theo yêu cầu bật mặc định, Life đưa nhiệm vụ sang trái, bản đồ nhỏ sang phải và dải Túi đồ / Nhật ký / Từ vựng / Ví / Menu xuống dưới. Dùng chung hình thức trên các khu Life, không cần tham số bật HUD. Giờ/lịch chi tiết và các điều hướng cũ vẫn dùng được bên dưới khu chơi; Menu mở tới đó. Bản đồ hiển thị mặt bằng và vị trí thật khi khu có dữ liệu. Túi và ví chỉ đọc dữ liệu hiện có, không tự mở ví, không chạm tiến độ Travel; London không hiển thị ví Bắc Kinh. Từ vựng dùng API theo khu vực/ngôn ngữ, có thông báo khi không tải được.
 
 Kiểm thử trên Chromium desktop và giả lập cảm ứng 375 px: chợ (các bảng, đóng/Esc, tiêu điểm, đi tới Tôn Mỹ), khách sạn (mặt bằng và tiêu điểm), căn hộ (bếp, bàn ăn, tải lại, dọn; chế độ thường vẫn không bật tính năng thử). Một lượt tích hợp sớm lộ bấm sai vị trí sau khi thanh HUD xuất hiện. Bản sửa giữ chiều cao thanh ổn định ngay từ trước khi Phaser đo canvas, không nới điều kiện kiểm thử. Chưa nghiệm thu iPhone/Android vật lý hay phát hành; không đổi Travel, cờ gameplay, dữ liệu lưu hoặc hạ tầng.
+
+## HUD Life · Từ vựng Worker và mất mạng (2026-12-11)
+
+- Bản ứng dụng đã kiểm tra: `0789f0fa6fee213431acac9469a44a422ae69257` (#461). Đây là batch chỉ thêm kiểm thử và ghi bằng chứng, không đổi mã chạy.
+- Playwright Chromium **6/6**: desktop và giả lập 375 × 550; ga Đông Trực Môn (`车票`), tàu điện London (`single ticket`) và quán cà phê London (`menu`). Khi có mạng bảng hiện từ đúng ngôn ngữ và nghĩa tiếng Việt; ngắt mạng thì báo chưa tải được và không hiện nội dung cũ; nối lại mạng tự lấy đúng gói.
+- Vite preview chuyển yêu cầu `/api` tới Worker đóng gói bằng Wrangler dry-run và thực thi trong Miniflare cục bộ. Không dùng JSON giả, không gọi D1 production. Lệnh chạy bình thường khi môi trường hỗ trợ Wrangler local: `npm run test:e2e:worker -- life-hud-vocabulary.spec.ts` sau khi build.
+- Lint và format trên test mới, typecheck: đạt. Chưa kiểm tra iPhone/Android thật hoặc độ trễ production; không nghiệm thu toàn bộ J11, không mở Phase K.

@@ -766,3 +766,7 @@ Kiểm thử trên đúng gói `index-BVun2R_5.js`: 6/6 Chromium desktop/375 px 
 ## J11 · HUD nằm trong khung chơi trên mobile
 
 Phản hồi tại Ga Đông Trực Môn: thẻ thông tin quốc gia/nhân vật chiếm phần đầu màn hình và khiến bảng nhiệm vụ/bản đồ tách khỏi khu chơi. Với mobile Life, bỏ thẻ đó; nhiệm vụ ở góc trái, bản đồ ở góc phải và thanh Túi đồ/Nhật ký/Từ vựng/Ví/Menu nằm bên trong mép dưới của cùng khung chơi. Khung dùng chiều cao nhìn thấy và chừa vùng an toàn. Bảng tàu mô phỏng gọn hơn, chuyển xuống phía dưới để trả tầm nhìn cho nhân vật, vẫn giữ cảnh báo không phải lịch tàu thật. Desktop, đồng hồ, hộp thoại, lối đi và dữ liệu lưu không đổi. Kiểm thử kiểm tra vị trí của ba cụm, độ rõ trên màn hình thấp và các tuyến chạm liên quan; giả lập không thay thiết bị thật.
+
+### Kiểm thử Từ vựng HUD Life
+
+Đông Trực Môn, tàu điện và cà phê London: 6/6 ca Chromium desktop/375 px trên Worker cục bộ, gồm mất mạng và tự khôi phục. [Bằng chứng chính xác theo bản chạy](phases/j11/ACCEPTANCE_REVIEW.md#hud-life--từ-vựng-worker-và-mất-mạng-2026-12-11).
