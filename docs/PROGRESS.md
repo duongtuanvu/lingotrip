@@ -720,3 +720,7 @@ Giỏ chưa xác nhận không trừ tiền; người chơi chọn lại và tha
 ## J11-B10: Khôi phục sự kiện Tôn Mỹ khi đang làm thiệp
 
 Từ hồ sơ mới có tiền công thật, hai lần tải lại giữa sự kiện vẫn giữ lời hẹn và thiệp. Chỉ trao một lần, không sửa ví hay dữ liệu học. Chromium desktop và 375 px giả lập đạt 2/2. [Hồ sơ](phases/j11/FRESH_BIRTHDAY_RECOVERY.md).
+
+## J11-B09: Hai kỳ công trên cùng hồ sơ logistics
+
+Từ hồ sơ mới, đi làm mười ca và lĩnh công qua hai kỳ. Đến ngày 15 ví có đúng 60 CNY, giữ bút toán tuần trước, không trả lặp khi tải lại. Chromium desktop và mobile 375 px trên bố trí chợ #446 đạt 2/2. [Hồ sơ](phases/j11/TWO_PAYROLL_WEEKS.md).
