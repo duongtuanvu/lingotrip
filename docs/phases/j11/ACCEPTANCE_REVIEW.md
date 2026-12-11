@@ -18,3 +18,5 @@
 - [B10](FRESH_BIRTHDAY_RECOVERY.md) chạy sự kiện sinh nhật giữa hành trình logistics không dựng dữ liệu: tải lại lúc nhận lời, lúc có thiệp và sau khi trao. Những lựa chọn và trạng thái tiền công/nghề giữ nguyên, không trao lặp.
 
 - [B09](TWO_PAYROLL_WEEKS.md) đã đi qua hai kỳ công liên tiếp đến ngày 15 trên cùng hồ sơ mới và không trả lặp. Chưa thay bằng chứng tích hợp tới ngày gia hạn căn hộ.
+
+- [B11](EARNED_RENT_RENEWAL.md) đã chơi tiếp từ hồ sơ mới qua mốc 12:00 ngày 30 đến sáng ngày 31; hai kỳ thuê tính đúng, không trừ thêm khi đổi kỳ. Không thay cho đánh giá trải nghiệm hoặc máy thật.

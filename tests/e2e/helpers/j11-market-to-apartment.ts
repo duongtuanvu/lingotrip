@@ -10,7 +10,7 @@ const region = (page: Page) =>
   page.getByRole("region", { name: "Khu đi thử Life" });
 const canvas = (page: Page) => region(page).locator("canvas");
 
-async function clickAt(
+export async function clickAt(
   page: Page,
   mobile: boolean,
   world: string,
@@ -217,6 +217,16 @@ export async function buyMealGroceriesAndWalkHome(
     expect(await wallet()).toBe(paid);
   }
   await press("Quay lại chợ");
+  await walkFromFreshMarketToApartment(page, mobile);
+  expect(await wallet()).toBe(paid);
+}
+
+/** Traverse the existing three physical portals from the market to the apartment. */
+export async function walkFromFreshMarketToApartment(
+  page: Page,
+  mobile: boolean,
+) {
+  const board = canvas(page);
   await move(page, mobile, "market", [
     { x: 7.75, y: 9.25 },
     { x: 5.25, y: 9.25 },
@@ -242,5 +252,4 @@ export async function buyMealGroceriesAndWalkHome(
   await expect(board).toHaveAttribute("data-scene", "beijing-life-apartment", {
     timeout: 15000,
   });
-  expect(await wallet()).toBe(paid);
 }

@@ -268,4 +268,4 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J11-B08: tải lại trước khi xác nhận và sau khi trả; ví không trừ sớm và biên nhận không lặp. [Hồ sơ](phases/j11/INTERRUPTED_MARKET_CHECKOUT.md).
   - [x] J11-B09: đi qua hai kỳ lương logistics liên tiếp bằng cùng một hồ sơ mới. [Hồ sơ](phases/j11/TWO_PAYROLL_WEEKS.md).
   - [x] J11-B10: tải lại khi đang làm và mang thiệp, chỉ trao một lần. [Hồ sơ](phases/j11/FRESH_BIRTHDAY_RECOVERY.md).
-  - [ ] J11-B11: từ tiền công thực tế đến gia hạn kỳ thuê căn hộ trên cùng hồ sơ.
+  - [x] J11-B11: từ tiền công thực tế đến gia hạn kỳ thuê căn hộ trên cùng hồ sơ. [Hồ sơ](phases/j11/EARNED_RENT_RENEWAL.md).

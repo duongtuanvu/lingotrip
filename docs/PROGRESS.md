@@ -724,3 +724,7 @@ Từ hồ sơ mới có tiền công thật, hai lần tải lại giữa sự k
 ## J11-B09: Hai kỳ công trên cùng hồ sơ logistics
 
 Từ hồ sơ mới, đi làm mười ca và lĩnh công qua hai kỳ. Đến ngày 15 ví có đúng 60 CNY, giữ bút toán tuần trước, không trả lặp khi tải lại. Chromium desktop và mobile 375 px trên bố trí chợ #446 đạt 2/2. [Hồ sơ](phases/j11/TWO_PAYROLL_WEEKS.md).
+
+## J11-B11: Gia hạn căn hộ bằng tiền công
+
+Một hồ sơ mới có 72 CNY sau 12 ca, thuê rồi gia hạn trên hai bút toán đúng 35 CNY mỗi kỳ. Vào ngày 31, kỳ mới còn hiệu lực, ví đúng 2 CNY. Kiểm thử trình duyệt 2/2 trên bố trí chợ #446. [Hồ sơ](phases/j11/EARNED_RENT_RENEWAL.md).
