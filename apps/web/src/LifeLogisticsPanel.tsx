@@ -447,28 +447,9 @@ export function LifeLogisticsPanel({
     <section
       className="life-walk-clock life-hotel-note"
       aria-label="Thực hành logistics ở chợ"
+      aria-busy={busy}
       ref={panel}
     >
-      {memoryPreview && at === logisticsTargets.npc && (
-        <LifeMarketAcquaintance scope={scope} storage={storage} />
-      )}
-      {memoryPreview && favorNear && at === logisticsTargets.npc && (
-        <LifeMarketAppointment
-          scope={scope}
-          near={favorNear}
-          storage={storage}
-          presence={meetingPresence}
-          onChanged={onMeetingChanged}
-        />
-      )}
-      {memoryPreview && favorNear && (
-        <LifeMarketFavor
-          scope={scope}
-          at={at}
-          near={favorNear}
-          storage={storage}
-        />
-      )}
       <strong>
         {at === logisticsTargets.station
           ? "Bàn đóng gói của chợ"
@@ -547,6 +528,27 @@ export function LifeLogisticsPanel({
         </button>
       )}
       {notice && <p role="status">{notice}</p>}
+      {/* Keep the active shift above optional social actions in the compact dock. */}
+      {memoryPreview && at === logisticsTargets.npc && (
+        <LifeMarketAcquaintance scope={scope} storage={storage} />
+      )}
+      {memoryPreview && favorNear && at === logisticsTargets.npc && (
+        <LifeMarketAppointment
+          scope={scope}
+          near={favorNear}
+          storage={storage}
+          presence={meetingPresence}
+          onChanged={onMeetingChanged}
+        />
+      )}
+      {memoryPreview && favorNear && (
+        <LifeMarketFavor
+          scope={scope}
+          at={at}
+          near={favorNear}
+          storage={storage}
+        />
+      )}
     </section>
   );
 }

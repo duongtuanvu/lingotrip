@@ -34,6 +34,7 @@ import {
   inspectHomeSofaRepair,
   type HomeSofaRepairQuote,
 } from "../../../packages/core/life-home-sofa-repair.ts";
+import { LifeActionDock } from "./LifeActionDock.tsx";
 import { LifeHomeMealPanel } from "./LifeHomeMealPanel.tsx";
 import { LifeStationDepartureSign } from "./LifeStationDepartureSign.tsx";
 import { LifeTransitRecoveryPanel } from "./LifeTransitRecoveryPanel.tsx";
@@ -913,6 +914,7 @@ export function LifeWalk({
       ) => void)
     | undefined
   >(undefined);
+  const returnDockFocus = () => diningStage.current;
   const supportingHomePreview = storyPreview && savedRole === "logistics";
   const marketFoodMode =
     query.get("life-market-food") ??
@@ -5270,6 +5272,11 @@ export function LifeWalk({
       <section
         className="stage life-walk-stage"
         ref={diningStage}
+        tabIndex={
+          zone === "market" || zone === "beijing-life-apartment"
+            ? -1
+            : undefined
+        }
         aria-label="Khu đi thử Life"
         data-world={zone}
         data-position={position}
@@ -5866,42 +5873,48 @@ export function LifeWalk({
         />
       )}
       {logisticsPanel && !destinationPanel && (
-        <LifeLogisticsPanel
-          memoryPreview={previewClock}
-          weeklyPayPreview={weeklyPayPreview}
-          payRefreshToken={clockRevision + walletRevision}
-          weeklyPayPresence={() => weeklyPayPresence.current?.()}
-          canApply={roleStillCurrent}
-          favorNear={() => isAtMarketFavor(logisticsPanel.at)}
-          meetingPresence={() => meetingPresence.current?.()}
-          onMeetingChanged={() => ambientUpdate.current?.()}
-          key={logisticsPanel.revision}
-          at={logisticsPanel.at}
-          scope={{ destination, world: zone, role: c.role }}
-          storage={storage}
-          close={() => setLogisticsPanel(undefined)}
-          onProgress={() => {
-            syncParcel(zone);
-            ambientUpdate.current?.();
-          }}
-          onWage={() => {
-            setWalletRevision((n) => n + 1);
-            ambientUpdate.current?.();
-          }}
-          onDestination={
-            destinationOffer &&
-            (logisticsPanel.at === logisticsDestinationTargets.manager ||
-              logisticsPanel.at === logisticsDestinationTargets.bench)
-              ? () => {
-                  if (
-                    logisticsPanel.at === logisticsDestinationTargets.manager ||
-                    logisticsPanel.at === logisticsDestinationTargets.bench
-                  )
-                    setDestinationPanel(logisticsPanel.at);
-                }
-              : undefined
-          }
-        />
+        <LifeActionDock
+          returnTo={returnDockFocus}
+          dismiss={() => setLogisticsPanel(undefined)}
+        >
+          <LifeLogisticsPanel
+            memoryPreview={previewClock}
+            weeklyPayPreview={weeklyPayPreview}
+            payRefreshToken={clockRevision + walletRevision}
+            weeklyPayPresence={() => weeklyPayPresence.current?.()}
+            canApply={roleStillCurrent}
+            favorNear={() => isAtMarketFavor(logisticsPanel.at)}
+            meetingPresence={() => meetingPresence.current?.()}
+            onMeetingChanged={() => ambientUpdate.current?.()}
+            key={logisticsPanel.revision}
+            at={logisticsPanel.at}
+            scope={{ destination, world: zone, role: c.role }}
+            storage={storage}
+            close={() => setLogisticsPanel(undefined)}
+            onProgress={() => {
+              syncParcel(zone);
+              ambientUpdate.current?.();
+            }}
+            onWage={() => {
+              setWalletRevision((n) => n + 1);
+              ambientUpdate.current?.();
+            }}
+            onDestination={
+              destinationOffer &&
+              (logisticsPanel.at === logisticsDestinationTargets.manager ||
+                logisticsPanel.at === logisticsDestinationTargets.bench)
+                ? () => {
+                    if (
+                      logisticsPanel.at ===
+                        logisticsDestinationTargets.manager ||
+                      logisticsPanel.at === logisticsDestinationTargets.bench
+                    )
+                      setDestinationPanel(logisticsPanel.at);
+                  }
+                : undefined
+            }
+          />
+        </LifeActionDock>
       )}
       {cafePanel && (
         <LifeCafePanel
@@ -6091,18 +6104,23 @@ export function LifeWalk({
         </section>
       )}
       {homeMealPanel && (
-        <LifeHomeMealPanel
-          showMeal={homeMealPreview}
-          cleaning={homeMealPanel.cleaning}
-          onWipe={() => homeMealAction.current?.("wipe")}
-          target={homeMealPanel.at}
-          step={homeMealPanel.step}
-          canAct={homeMealPanel.canAct}
-          pending={homeMealPanel.pending}
-          notice={homeMealPanel.notice}
-          onAct={() => homeMealAction.current?.("commit")}
-          onClose={() => homeMealAction.current?.("close")}
-        />
+        <LifeActionDock
+          returnTo={returnDockFocus}
+          dismiss={() => homeMealAction.current?.("close")}
+        >
+          <LifeHomeMealPanel
+            showMeal={homeMealPreview}
+            cleaning={homeMealPanel.cleaning}
+            onWipe={() => homeMealAction.current?.("wipe")}
+            target={homeMealPanel.at}
+            step={homeMealPanel.step}
+            canAct={homeMealPanel.canAct}
+            pending={homeMealPanel.pending}
+            notice={homeMealPanel.notice}
+            onAct={() => homeMealAction.current?.("commit")}
+            onClose={() => homeMealAction.current?.("close")}
+          />
+        </LifeActionDock>
       )}
       {apartmentPanel && (
         <LifeApartmentPanel
