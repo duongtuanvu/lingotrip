@@ -86,6 +86,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { lifeHome, lifeWorldById } from "../../../packages/core/life-worlds.ts";
 import { fresh, type Profile } from "../../../packages/core/profile.ts";
 import {
@@ -526,6 +527,7 @@ function LifeWalkClock({
   onClockChanged,
   preview,
   suspended,
+  inClockMenu,
   previewEpoch,
 }: {
   scope: LifeClockScope;
@@ -534,6 +536,7 @@ function LifeWalkClock({
   onClockChanged: () => void;
   preview: boolean;
   suspended: boolean;
+  inClockMenu: boolean;
   previewEpoch: { current: number };
   role: LifeCharacter["role"];
 }) {
@@ -595,7 +598,8 @@ function LifeWalkClock({
         ? schedule.minutesUntilNext
         : 0;
   const logisticsWaitBlocked =
-    logisticsWait && (suspended || running || Boolean(waitWarning));
+    logisticsWait &&
+    ((suspended && !inClockMenu) || running || Boolean(waitWarning));
 
   useLifeClockPreview({
     scope,
@@ -1334,6 +1338,18 @@ export function LifeWalk({
   >(undefined);
   const haltPhoneNavigation = useRef<(() => void) | undefined>(undefined);
   const [hudTool, setHudTool] = useState<LifeHudTool>();
+  const [clockMenuExpanded, setClockMenuExpanded] = useState(false);
+  const [clockMount] = useState(() => document.createElement("div"));
+  const clockMenuHost = useRef<HTMLDivElement>(null);
+  const clockInlineHost = useRef<HTMLDivElement>(null);
+  const inClockMenu = hudTool === "menu" && clockMenuExpanded;
+  // Reparent the DOM host; changing a portal's target would remount the clock
+  // and lose its active rate, pending write and boundary confirmation.
+  useLayoutEffect(() => {
+    const host = (inClockMenu ? clockMenuHost : clockInlineHost).current;
+    if (host && clockMount.parentNode !== host) host.appendChild(clockMount);
+  });
+
   const [mapOpen, setMapOpen] = useState(false);
   const hudPaused = useRef(false);
   const hudTrigger = useRef<HTMLButtonElement>(null);
@@ -5488,6 +5504,7 @@ export function LifeWalk({
           onClose={() => {
             setHudPause(false);
             setHudTool(undefined);
+            setClockMenuExpanded(false);
             hudTrigger.current?.focus({ preventScroll: true });
           }}
         >
@@ -5502,20 +5519,19 @@ export function LifeWalk({
           {hudTool === "menu" && (
             <nav aria-label="Điều hướng Life" className="life-game-hud-menu">
               <p>Bạn đang ở {hudLocation}.</p>
-              <a
-                href="#life-game-clock"
-                onClick={(event) => {
-                  event.preventDefault();
-                  event.currentTarget.closest("dialog")?.close();
-                  requestAnimationFrame(() =>
-                    document
-                      .getElementById("life-game-clock")
-                      ?.scrollIntoView({ block: "start" }),
-                  );
-                }}
+              <button
+                type="button"
+                aria-expanded={inClockMenu}
+                aria-controls="life-menu-clock"
+                onClick={() => setClockMenuExpanded((expanded) => !expanded)}
               >
                 Đồng hồ và lịch làm việc
-              </a>
+              </button>
+              <div
+                id="life-menu-clock"
+                ref={clockMenuHost}
+                hidden={!inClockMenu}
+              />
               <a href={lifeEntryHref(destination, "create", standard)}>
                 Chỉnh nhân vật
               </a>
@@ -5525,7 +5541,8 @@ export function LifeWalk({
         </LifeHudTools>
       )}
       <div className="life-game-hud-extra">
-        <div id="life-game-clock">
+        <div ref={clockInlineHost} />
+        {createPortal(
           <LifeWalkClock
             key={destination}
             scope={{ destination, world: zone || start.world }}
@@ -5533,6 +5550,7 @@ export function LifeWalk({
             role={c.role}
             refreshToken={clockRevision}
             preview={previewClock}
+            inClockMenu={inClockMenu}
             suspended={Boolean(
               training ||
                 hudTool ||
@@ -5564,8 +5582,9 @@ export function LifeWalk({
               syncParcel(zone);
               syncQuarantine(zone);
             }}
-          />
-        </div>
+          />,
+          clockMount,
+        )}
         <nav aria-label="Rời khu đi thử" className="life-walk-actions">
           {destination === "china" &&
             c.role === "student" &&

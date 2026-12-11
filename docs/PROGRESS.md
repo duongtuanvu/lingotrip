@@ -778,3 +778,7 @@ Hai lượt hồ sơ mới đạt tại 375 px. Sau khi xem bản quay phát hi�
 ### Chỉ đường ca logistics đầu tiên
 
 HUD dùng tên ba cửa thật để chỉ đường từ khách sạn đến chợ cho đúng hồ sơ và ca làm. Chromium 10/10; WebKit Linux 3/3. [Hồ sơ kiểm thử](phases/j11/ACCEPTANCE_REVIEW.md#chỉ-đường-cho-ca-logistics-đầu-tiên--2026-12-11).
+
+### Đồng hồ và lịch làm việc trong Menu Life
+
+Cùng một đồng hồ, dùng các nút chờ ngay trong Menu mà không cuộn trang. 8 Chromium, 2 WebKit Linux, 19 Node đạt; không nghiệm thu máy thật. [Hồ sơ](phases/j11/ACCEPTANCE_REVIEW.md#đồng-hồ-và-lịch-làm-việc-ngay-trong-hud-life--2026-12-11).

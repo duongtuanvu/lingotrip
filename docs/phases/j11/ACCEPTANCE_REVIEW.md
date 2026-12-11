@@ -88,3 +88,10 @@ Trace của các bước chờ canvas đổi cảnh ghi 0,87–0,95 giây cho b�
 - Bản ứng viên `index-B3xNDyN1.js`, `LifeWalk-BncPIUC2.js`. Build gồm typecheck và kiểm tra nội dung đã xuất bản; lint/format theo phạm vi đạt. Chromium desktop/375 × 550: 10/10 ca, gồm đi qua ba cửa từ hồ sơ mới, nhiệm vụ đổi đúng từng khu và không tự nhận đơn/trả tiền. Tuyến không hiện cho lễ tân hoặc sau giờ ca đầu. Thanh trên desktop vẫn nằm phía trên canvas (làm rõ thiết lập cuộn của bài kiểm thử ban đầu); mobile yêu cầu thấy hướng dẫn ngay trong màn hình.
 - WebKit Linux 375 × 550: 3/3 ca đi cửa và kiểm tra phạm vi hiển thị.
 - Vẫn là giả lập; chưa có nghiệm thu trên iPhone/Android thật hay production. Chưa sửa bảng đổi giờ/công việc dưới màn hình, chưa mở Phase K.
+
+## Đồng hồ và lịch làm việc ngay trong HUD Life · 2026-12-11
+
+- **Menu → Đồng hồ và lịch làm việc** mở phần giờ game, chờ 15 phút, chờ ca tiếp theo và lịch làm việc ngay trong bảng; không đóng Menu rồi cuộn cả trang như trước. Đóng bảng trả tiêu điểm về Menu. Không thêm nút vào thanh đáy.
+- Dùng chung đúng một đồng hồ đang chạy: chuyển vị trí hiển thị giữ tốc độ, trạng thái chạy/tạm dừng và xác nhận qua mốc ca. Đồng hồ tự chạy vẫn dừng trong lúc mở Menu; chờ chủ động dùng luồng và khóa lưu hiện có. Bảng cũ dưới khung vẫn dùng được khi không mở mục này. Không đổi ví, lịch ca, quyền tính năng hay chế độ Du lịch.
+- Bản ứng viên `index-D2Bhzxjq.js` / `LifeWalk-DWJHNsGs.js`. 8 ca Chromium đạt sau chỉnh bộ chọn ban đầu vốn đếm cả một bảng thông tin dùng chung lớp CSS: 4 ca đồng hồ desktop/375 × 550 và 4 ca hồi quy HUD khách sạn/chợ. WebKit Linux 375 × 550 đạt 2/2. Kiểm tra không cuộn toàn trang, vẫn một đồng hồ, giữ tốc độ và nút đang chạy qua đóng/mở, giữ xác nhận qua đóng Menu, chờ qua 12:00 tới 08:00 hôm sau và tải lại vẫn đúng giờ. 19 kiểm thử Node cho đồng hồ và chờ ca, build/typecheck/nội dung, lint/format theo phạm vi đạt.
+- Không thử thiết bị vật lý hoặc triển khai production. J11 vẫn chờ nghiệm thu chơi; không mở Phase K từ riêng thay đổi này.
