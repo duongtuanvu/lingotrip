@@ -163,7 +163,7 @@ async function reviewAtSun(page: Page, mobile: boolean) {
   const confirm = button(page, "Xác nhận mua");
   await walk(page, mobile, [
     { x: 4.25, y: 9.85 },
-    { x: 5.25, y: 7.75 },
+    { x: 4.4, y: 7.6 },
     { x: 6.75, y: 6.25 },
     { x: 7.75, y: 4.75 },
   ]);

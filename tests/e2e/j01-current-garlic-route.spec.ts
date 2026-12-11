@@ -109,12 +109,10 @@ test("existing market reaches the real garlic shelf, then scales, packing and Su
       .toBeLessThan(0.2);
   };
   await walk(page, isMobile, [
-    { x: 4.25, y: 9.85 },
-    { x: 5.25, y: 7.75 },
-    { x: 6.75, y: 6.25 },
-    { x: 7.75, y: 4.75 },
-    { x: 10.75, y: 4.75 },
-    { x: 12.75, y: 4.75 },
+    { x: 5.25, y: 10.25 },
+    { x: 7.5, y: 10.4 },
+    { x: 10, y: 11.25 },
+    { x: 11.35, y: 13.05 },
   ]);
   await reach("aromatics", 19);
   await stage(page).screenshot({
@@ -122,9 +120,9 @@ test("existing market reaches the real garlic shelf, then scales, packing and Su
     scale: "css",
   });
   await walk(page, isMobile, [
-    { x: 12.75, y: 5.25 },
-    { x: 13, y: 7.15 },
-    { x: 12.85, y: 10.1 },
+    { x: 11.5, y: 14.4 },
+    { x: 12.25, y: 13.8 },
+    { x: 13.75, y: 14.35 },
   ]);
   await reach("market-scale", 19);
   await walk(page, isMobile, [{ x: 15.45, y: 13.85 }]);

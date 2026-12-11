@@ -162,7 +162,7 @@ export async function startFreshLogisticsWeek(page: Page, mobile: boolean) {
   await expect(clock(page)).toContainText(/Ngày 1.*Thứ hai.*08:00/iu);
   await travelFromHotelToFreshMarket(page, mobile);
   await expect(clock(page)).toContainText(/Ngày 1.*Thứ hai.*08:00/iu);
-  await expect(ui(page)).toHaveAttribute("data-position", "7.75,8.25");
+  await expect(ui(page)).toHaveAttribute("data-position", "7.25,8.25");
 }
 
 /** Tap the actual market NPC from the arrival point or the previous shift's endpoint. */

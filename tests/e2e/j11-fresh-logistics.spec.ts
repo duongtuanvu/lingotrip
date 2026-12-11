@@ -269,8 +269,8 @@ test("fresh Life logistics uses real doors, two distinct paid shifts and volunta
   await travelFromHotelToFreshMarket(page, isMobile);
   await expect(canvas(page)).toHaveAttribute("data-scene", "market");
   await expect(clock(page)).toContainText(/Ngày 1.*Thứ hai.*08:00/iu);
-  // The actual Hutong door lands in the market beside Tôn Mỹ.
-  await expect(ui(page)).toHaveAttribute("data-position", "7.75,8.25");
+  // The actual Hutong door lands on a safe tile in front of the staffed row.
+  await expect(ui(page)).toHaveAttribute("data-position", "7.25,8.25");
   const next = button(page, "Chờ đến ca làm tiếp theo");
   const wait = button(page, "Chờ 15 phút");
   await expect(next).toHaveCount(0);
