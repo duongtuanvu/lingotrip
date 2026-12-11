@@ -1,0 +1,101 @@
+.life-hud-map {
+  min-width: 0;
+  align-self: start;
+  justify-self: end;
+  width: clamp(104px, 23vw, 142px);
+}
+.life-hud-map-button {
+  display: grid;
+  align-items: center;
+  justify-items: stretch;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid #799282;
+  border-radius: 12px;
+  background: #20372f;
+  color: #f1f6df;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+}
+.life-hud-map-button > span {
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+.life-hud-map-button > small {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.life-hud-map-button > svg.mini {
+  display: block;
+  width: 100%;
+  height: 52px;
+}
+.life-hud-map-dialog {
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid #799282;
+  border-radius: 16px;
+  background: #f3f7ef;
+  color: #18342a;
+}
+.life-hud-map-dialog:not([open]) {
+  display: none;
+}
+.life-hud-map-dialog-content {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+.life-hud-map-dialog-content > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.life-hud-map-dialog-content > header > h2 {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.3;
+}
+.life-hud-map-dialog-content > header > button {
+  flex: none;
+  min-width: 56px;
+  min-height: 44px;
+}
+.life-hud-map-dialog-content > svg.mini {
+  display: block;
+  width: 100%;
+  height: clamp(145px, 48dvh, 310px);
+}
+.life-hud-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+}
+.life-hud-map-legend i {
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-inline-end: 0.15em;
+  border: 1px solid #325043;
+  background: #a5e9ff;
+}
+.life-hud-map-legend i[data-key="player"] {
+  border-radius: 50%;
+  background: #fff8e8;
+}
+.life-hud-map-legend i[data-key="npc"] {
+  border-radius: 50%;
+  background: #ffd087;
+}

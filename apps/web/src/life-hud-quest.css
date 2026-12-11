@@ -1,0 +1,73 @@
+.life-hud-quest {
+  box-sizing: border-box;
+  align-self: start;
+  inline-size: min(100%, 22rem);
+  min-inline-size: 0;
+  border: 1px solid #395248;
+  border-inline-start: 3px solid #cedd9d;
+  border-radius: 0.8rem;
+  background: #172e27;
+  color: #f5f7e9;
+}
+
+.life-hud-quest summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15rem 0.4rem;
+  min-block-size: 44px;
+  box-sizing: border-box;
+  padding: 0.45rem 0.65rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.life-hud-quest summary::-webkit-details-marker {
+  display: none;
+}
+
+.life-hud-quest summary::after {
+  content: "";
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  margin-inline-end: 0.2rem;
+  inline-size: 0.38rem;
+  block-size: 0.38rem;
+  border-inline-end: 2px solid #d7e5a6;
+  border-block-end: 2px solid #d7e5a6;
+  transform: rotate(45deg);
+}
+
+.life-hud-quest details[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.life-hud-quest summary:focus-visible {
+  outline: 2px solid #e0efaa;
+  outline-offset: -4px;
+  border-radius: 0.65rem;
+}
+
+.life-hud-quest-label {
+  color: #d7e5a6;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.life-hud-quest strong {
+  grid-column: 1;
+  overflow-wrap: anywhere;
+  font-size: clamp(0.76rem, 2.9vw, 0.95rem);
+  line-height: 1.18;
+}
+
+.life-hud-quest p {
+  margin: 0;
+  padding: 0 0.65rem 0.6rem;
+  color: #e0eadc;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}

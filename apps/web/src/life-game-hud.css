@@ -1,0 +1,117 @@
+.life-walk.life-game-hud {
+  --life-hud-ink: #f6f5df;
+  --life-hud-panel: #172d25;
+  --life-hud-accent: #deedac;
+  --life-hud-border: #ccdca34a;
+  padding-block-end: max(88px, calc(env(safe-area-inset-bottom) + 80px));
+}
+
+.life-game-hud .life-walk-header {
+  background: var(--life-hud-panel);
+  color: var(--life-hud-ink);
+  border-radius: 15px;
+  padding: 10px 14px;
+}
+
+.life-game-hud .life-walk-header h1 {
+  color: inherit;
+  font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+  line-height: 1.2;
+}
+
+.life-game-hud .life-walk-header p {
+  font-size: 0.82rem;
+}
+
+.life-game-hud-rail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-content: space-between;
+  align-items: start;
+  column-gap: 10px;
+  margin-block-end: 6px;
+}
+
+.life-game-hud-bar {
+  position: fixed;
+  z-index: 7;
+  inset: auto 0 max(6px, env(safe-area-inset-bottom));
+  inline-size: max-content;
+  max-inline-size: calc(
+    100% - max(12px, env(safe-area-inset-left)) -
+      max(12px, env(safe-area-inset-right))
+  );
+  margin-inline: auto;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 5px;
+  border: 1px solid var(--life-hud-border);
+  border-radius: 17px;
+  background: var(--life-hud-panel);
+  box-shadow: 0 6px 24px #131e1b4f;
+}
+
+.life-game-hud-bar button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-block-size: 44px;
+  min-inline-size: clamp(48px, 15vw, 72px);
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--life-hud-ink);
+  font: inherit;
+  font-size: 0.73rem;
+  white-space: nowrap;
+}
+
+.life-game-hud-bar button svg {
+  color: var(--life-hud-accent);
+}
+
+.life-game-hud-bar button:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--life-hud-accent);
+  background: #354739;
+}
+
+.life-game-hud-bar button:disabled {
+  opacity: 0.58;
+}
+
+.life-game-hud-menu {
+  display: grid;
+  gap: 8px;
+}
+
+.life-game-hud-extra {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0;
+}
+
+#life-game-clock {
+  scroll-margin-block: 12px;
+}
+
+/* The rail is present before Phaser measures its canvas. Expanding a hint
+   must not shift the canvas under the active mouse or touch coordinates. */
+.life-game-hud-rail {
+  position: relative;
+  z-index: 3;
+  grid-template-rows: 86px;
+}
+
+.life-game-hud-rail[data-ready="false"] {
+  visibility: hidden;
+}
+
+.life-game-hud-rail .life-hud-quest {
+  position: relative;
+  max-block-size: min(185px, 44dvh);
+  overflow: auto;
+}

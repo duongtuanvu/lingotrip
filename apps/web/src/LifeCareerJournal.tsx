@@ -16,8 +16,10 @@ export function LifeCareerJournal({
   destination,
   role,
   refreshToken,
+  showEmpty = false,
 }: Pick<LifeCharacter, "destination" | "role"> & {
   refreshToken?: number;
+  showEmpty?: boolean;
 }) {
   const load = () =>
     readLifeCareerJournal({ destination, role }, browserStorage);
@@ -46,12 +48,12 @@ export function LifeCareerJournal({
       window.removeEventListener("focus", refresh);
     };
   }, [destination, role, refreshToken]);
-  if (
-    record.state === "hidden" ||
-    snapshot.destination !== destination ||
-    snapshot.role !== role
-  )
+  if (snapshot.destination !== destination || snapshot.role !== role)
     return null;
+  if (record.state === "hidden")
+    return showEmpty ? (
+      <p>Nơi này chưa có nhật ký nghề cho nhân vật của bạn.</p>
+    ) : null;
   return (
     <section aria-label="Nhật ký nghề Life">
       <details
