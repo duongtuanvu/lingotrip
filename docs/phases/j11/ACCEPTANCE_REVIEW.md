@@ -80,3 +80,11 @@ Bản chạy: `17a3cdfe7b446a73833e95e5badde3476afcb2d9` (#462 chỉ đổi test
 | Lễ tân | Bảng mục tiêu nêu rõ việc thực hành tại quầy. Sau khi tới gặp Vương Lệ, lời thoại và nghĩa tiếng Việt có thể đọc trong bảng. Nhận 8 CNY, đặt đêm 5 CNY, vào đúng phòng qua cửa, nghỉ và tải lại ngoại tuyến giữ trạng thái. | Bảng hội thoại sau hoàn tất chiếm phần lớn khung dọc; cần so với tình huống dùng ngón tay đọc và cuộn trên điện thoại thật. |
 
 Trace của các bước chờ canvas đổi cảnh ghi 0,87–0,95 giây cho bốn lượt cửa trong lần chạy local này; đây không phải thời gian tải production hay đo thiết bị thật. Chưa xác minh khả năng tự tìm đường của người mới, VoiceOver, iPhone/Android thật; không coi là nghiệm thu toàn bộ J11 hoặc mở K.
+
+## Chỉ đường cho ca logistics đầu tiên · 2026-12-11
+
+- Chỉ áp dụng cho hồ sơ logistics Bắc Kinh khởi đầu ở khách sạn, trong ca đầu và chưa nhận đơn. Bảng nhiệm vụ hiện lần lượt tên cửa thật: **Về phố Đông Thành → Vào ngõ Hutong → Đi chợ địa phương**. Vào chợ thì chỉ dẫn nhận việc ở quầy Tôn Mỹ tiếp quản.
+- Kiểm tra cùng dữ liệu giờ/ca làm đang dùng ở chợ; đọc nhãn và đích cửa từ bản đồ có sẵn. Không tự di chuyển, không bật cờ thử hoặc ghi thêm trạng thái; không thay đổi các cửa, ví, lịch, nghề khác hay Travel.
+- Bản ứng viên `index-B3xNDyN1.js`, `LifeWalk-BncPIUC2.js`. Build gồm typecheck và kiểm tra nội dung đã xuất bản; lint/format theo phạm vi đạt. Chromium desktop/375 × 550: 10/10 ca, gồm đi qua ba cửa từ hồ sơ mới, nhiệm vụ đổi đúng từng khu và không tự nhận đơn/trả tiền. Tuyến không hiện cho lễ tân hoặc sau giờ ca đầu. Thanh trên desktop vẫn nằm phía trên canvas (làm rõ thiết lập cuộn của bài kiểm thử ban đầu); mobile yêu cầu thấy hướng dẫn ngay trong màn hình.
+- WebKit Linux 375 × 550: 3/3 ca đi cửa và kiểm tra phạm vi hiển thị.
+- Vẫn là giả lập; chưa có nghiệm thu trên iPhone/Android thật hay production. Chưa sửa bảng đổi giờ/công việc dưới màn hình, chưa mở Phase K.
