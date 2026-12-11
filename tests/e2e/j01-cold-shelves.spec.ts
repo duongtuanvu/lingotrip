@@ -191,9 +191,10 @@ async function reach(page: Page, mobile: boolean, id: string, lift: number) {
   await requirePosition(page, at);
 }
 const toEgg = [
-  { x: 4.25, y: 9.85 },
-  { x: 4.4, y: 7.6 },
-  { x: 6.75, y: 6.25 },
+  // Enter the west aisle without tapping the face of the nearby produce sign.
+  { x: 2.8, y: 8.0 },
+  { x: 3.0, y: 5.9 },
+  { x: 5.0, y: 4.95 },
   { x: 7.75, y: 4.75 },
   { x: 10.15, y: 4.75 },
 ];
