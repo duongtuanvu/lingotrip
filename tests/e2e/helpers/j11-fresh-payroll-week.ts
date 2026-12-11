@@ -227,3 +227,87 @@ export async function playFreshPayrollWeek(
   await confirmWallet(page, [1, 2, 3, 4, 5]);
   expect(await bytes(page, invariantKeys)).toEqual(paid);
 }
+
+/** Continue the same unseeded character through a second paid week. */
+export async function playSecondFreshPayrollWeek(
+  page: Page,
+  mobile: boolean,
+): Promise<void> {
+  const paidDays = [1, 2, 3, 4, 5];
+  const secondWeekDays = [8, 9, 10, 11, 12];
+  const snapshot = [walletKey, careerKey, clockKey, walkKey, ...lifetimeStable];
+  await expect(clock(page)).toContainText(/Tuần 2.*Ngày 8.*08:00/u);
+  await confirmWallet(page, paidDays);
+  const [firstWeekWallet] = await bytes(page, [walletKey]);
+  const preserved = await bytes(page, lifetimeStable);
+  await closeSun(page, mobile);
+  for (const day of secondWeekDays) {
+    await test.step(`Week 2 · play shift on day ${day} without claiming early`, async () => {
+      await completeFreshLogisticsShift(page, mobile, day, { claim: false });
+      expect(await bytes(page, [walletKey])).toEqual([firstWeekWallet]);
+      await expect
+        .poll(() => json(page, careerKey))
+        .toMatchObject({
+          day,
+          phase: "handed-off",
+          earnedDays: secondWeekDays.slice(0, day - 7),
+        });
+      await waitForNextLogisticsWorkday(
+        page,
+        mobile,
+        day,
+        day === 12 ? 15 : day + 1,
+      );
+    });
+  }
+  await expect(clock(page)).toContainText(/Tuần 3.*Ngày 15.*Thứ hai.*08:00/iu);
+  await atFreshSun(page, mobile);
+  const beforeQuote = await bytes(page, snapshot);
+  const quoteWeekTwo = async () => {
+    await press(request(page), mobile);
+    await expect(confirm(page)).toBeEnabled();
+    await expect(pay(page)).toContainText("Tuần 2 đã kết thúc.");
+    await expect(pay(page)).toContainText("Tổng tiền công: 30 CNY.");
+    for (const day of secondWeekDays) {
+      await expect(
+        pay(page).getByText(`Ca ngày ${day}: 6 CNY`, { exact: true }),
+      ).toBeVisible();
+    }
+    await expect(pay(page).getByText(/Ca ngày ([1-7]|13|14|15):/u)).toHaveCount(
+      0,
+    );
+    expect(await bytes(page, snapshot)).toEqual(beforeQuote);
+  };
+  await quoteWeekTwo();
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-scene",
+    "market",
+  );
+  expect(await bytes(page, snapshot)).toEqual(beforeQuote);
+  await atFreshSun(page, mobile);
+  await quoteWeekTwo();
+  await press(confirm(page), mobile);
+  await confirmWallet(page, [...paidDays, ...secondWeekDays]);
+  const settled = await json(page, walletKey);
+  expect(settled.inventory.wallet).toHaveLength(10);
+  expect(settled.inventory.wallet.slice(0, 5)).toEqual(
+    JSON.parse(firstWeekWallet!).inventory.wallet,
+  );
+  await expect
+    .poll(() => json(page, careerKey))
+    .toMatchObject({ earnedDays: [] });
+  await expect(request(page)).toHaveCount(0);
+  await closeSun(page, mobile);
+  const after = await bytes(page, snapshot);
+  await page.reload();
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    "data-scene",
+    "market",
+  );
+  await expect(clock(page)).toContainText(/Tuần 3.*Ngày 15.*08:00/u);
+  await atFreshSun(page, mobile);
+  await expect(request(page)).toHaveCount(0);
+  expect(await bytes(page, snapshot)).toEqual(after);
+  expect(await bytes(page, lifetimeStable)).toEqual(preserved);
+}
