@@ -267,3 +267,5 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J11-B07: chuẩn bị gói local đúng mốc, video hai tuyến và đối chiếu phạm vi đã/chưa xác minh. [Hồ sơ](phases/j11/ACCEPTANCE_REVIEW.md).
   - [x] J11-B08: tải lại trước khi xác nhận và sau khi trả; ví không trừ sớm và biên nhận không lặp. [Hồ sơ](phases/j11/INTERRUPTED_MARKET_CHECKOUT.md).
   - [ ] J11-B09: đi qua hai kỳ lương logistics liên tiếp bằng cùng một hồ sơ mới.
+  - [x] J11-B10: tải lại khi đang làm và mang thiệp, chỉ trao một lần. [Hồ sơ](phases/j11/FRESH_BIRTHDAY_RECOVERY.md).
+  - [ ] J11-B11: từ tiền công thực tế đến gia hạn kỳ thuê căn hộ trên cùng hồ sơ.
