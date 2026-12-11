@@ -14,3 +14,4 @@
 - Kiểm thử hình học và tương tác: thứ tự sáu quầy, chân NPC phía sau, lối đi, điểm tương tác chợ, đường hẹn của Tôn Mỹ, và phục hồi vị trí cũ. Classic vẫn chạy bố trí cũ.
 - Build local gồm typecheck, kiểm tra ngôn ngữ và tạo cache PWA. Trên Chromium desktop và 375 px giả lập, đã xác minh di chuyển trực tiếp, cả sáu sprite quầy được nạp và scene vẫn nạp đủ khi mở lại từ Service Worker không có mạng.
 - Ảnh desktop và 375 px được chụp từ canvas Phaser của bản build này. Chưa kiểm thử trên điện thoại thật; không tuyên bố đã phát hành.
+- Local ở bản build `index-BD8HM0UN.js`: 30/30 kiểm thử Node, lint có phạm vi và 20 ca Chromium desktop/375 px đã đạt sau các lượt xác minh lại đường đi. Có mua và hủy giỏ, đúng biên nhận sau tải lại, kiểm tra đồ tươi và gia vị, cuộc hẹn Tôn Mỹ, làm thiệp và chuỗi nếm trái cây. Các lượt đầu phát hiện và sửa điểm nhấp cũ rơi vào mặt biển hoặc vật cản; không bỏ các kiểm tra tiền và tiến độ.
