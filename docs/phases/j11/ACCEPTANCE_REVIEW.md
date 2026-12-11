@@ -20,3 +20,10 @@
 - [B09](TWO_PAYROLL_WEEKS.md) đã đi qua hai kỳ công liên tiếp đến ngày 15 trên cùng hồ sơ mới và không trả lặp. Chưa thay bằng chứng tích hợp tới ngày gia hạn căn hộ.
 
 - [B11](EARNED_RENT_RENEWAL.md) đã chơi tiếp từ hồ sơ mới qua mốc 12:00 ngày 30 đến sáng ngày 31; hai kỳ thuê tính đúng, không trừ thêm khi đổi kỳ. Không thay cho đánh giá trải nghiệm hoặc máy thật.
+
+## Đối chiếu chợ bản hiện hành với bản quay #441
+
+- Đã so sánh `index-8JGzU4Su.js` (#441) với `index-BD8HM0UN.js` (bố trí #446; runtime không đổi tới #448, `a5956ae`). Dùng cùng cảnh Life, góc camera và hồ sơ thử; Chromium 1280 × 800 và giả lập chạm 375 × 812. Không đổi CSS. Hồ sơ dựng để đối chiếu hình và kiểm tra một thao tác, không thay bằng chứng hành trình từ hồ sơ mới ở B09/B11.
+- Bố trí hiện tại có sáu quầy và người bán dễ nhận biết hơn. Ở cả hai cỡ màn hình, bấm/chạm Tôn Mỹ trực tiếp trên bản đồ mở đúng nhiệm vụ. Sau khi nhận, chỉ dẫn ghi rõ cần tới bàn đóng gói để chọn nhãn tiếng Trung cho **một túi muối**.
+- Điểm cản trở còn tái hiện: bảng nhiệm vụ xuất hiện dưới bản đồ, ngoài vùng nhìn thấy ở cả hai cỡ màn hình lúc mở. Nhân vật không tự làm nhiệm vụ thay người chơi; người chơi phải cuộn xuống để bấm nhận rồi quay lại bản đồ. Giao diện HUD nổi chưa được tích hợp. Không coi bản chỉnh bố trí chợ chưa merge là bằng chứng của main.
+- Chưa nghiệm thu trải nghiệm hoặc phát hành. Hạng mục tiếp theo: đánh giá bảng tương tác đọc được mà không phải rời bản đồ, rồi đối chiếu nhịp chơi ở căn hộ và tuyến lễ tân. Không lặp các test tiền công/gia hạn đã đạt chỉ để xác minh chỉnh sửa tài liệu.
