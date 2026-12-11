@@ -762,3 +762,7 @@ Kiểm thử trên Chromium desktop và giả lập cảm ứng 375 px: chợ (c
 ## J11 · Mở rộng kiểm thử HUD sang ga và quán cà phê
 
 Kiểm thử trên đúng gói `index-BVun2R_5.js`: 6/6 Chromium desktop/375 px ở ga tàu London, quán cà phê London và ga Đông Trực Môn; kiểm tra thêm xoay ngang 812 × 375 ở quán cà phê. Kiểm chứng bản đồ của từng nơi, menu, mã ngôn ngữ yêu cầu và ngăn dữ liệu ví Bắc Kinh xuất hiện ở London. Local static không có Worker nên phần từ vựng chỉ chứng minh đúng truy vấn/hiện trạng khi không tải được, không chứng minh dữ liệu API production. Tách biệt với 12 ca HUD, căn hộ và hai tuyến nghề; không đổi ứng dụng ở batch kiểm thử này.
+
+## J11 · HUD nằm trong khung chơi trên mobile
+
+Phản hồi tại Ga Đông Trực Môn: thẻ thông tin quốc gia/nhân vật chiếm phần đầu màn hình và khiến bảng nhiệm vụ/bản đồ tách khỏi khu chơi. Với mobile Life, bỏ thẻ đó; nhiệm vụ ở góc trái, bản đồ ở góc phải và thanh Túi đồ/Nhật ký/Từ vựng/Ví/Menu nằm bên trong mép dưới của cùng khung chơi. Khung dùng chiều cao nhìn thấy và chừa vùng an toàn. Bảng tàu mô phỏng gọn hơn, chuyển xuống phía dưới để trả tầm nhìn cho nhân vật, vẫn giữ cảnh báo không phải lịch tàu thật. Desktop, đồng hồ, hộp thoại, lối đi và dữ liệu lưu không đổi. Kiểm thử kiểm tra vị trí của ba cụm, độ rõ trên màn hình thấp và các tuyến chạm liên quan; giả lập không thay thiết bị thật.
