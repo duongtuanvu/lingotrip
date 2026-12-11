@@ -736,3 +736,7 @@ Sáu quầy giữ nguyên ID. Ba quầy phía nam quay vào lối đi chung; ng�
 ## Chợ Bắc Kinh · Khu giao nhận
 
 Xếp hai kiện kho và xe hàng theo cùng một hàng, dùng nền xanh nhạt để phân biệt khu giao nhận với lối mua hàng. Giữ nguyên chỗ cân và bàn đóng gói, không thay đổi cách tính tiền hoặc biên nhận. Build/TS và 22 kiểm thử Node theo phạm vi đạt, bốn ca Chromium desktop/375 px đạt, gồm lượt mua hai quả cà chua và 500 g gạo. Chưa di chuyển bàn dùng thử hay các điểm nhiệm vụ khác.
+
+## Chợ Bắc Kinh · Tải lại ngoại tuyến sau đổi bố trí
+
+Trên bản `5621c2e` (#452), Playwright Chromium desktop và cảm ứng giả lập 375 px qua 2/2: mở chợ, tải lại khi mất mạng bằng Service Worker, giữ nguyên vị trí/hồ sơ và xác minh đủ ba ảnh quầy quay vào lối giữa cùng ba ảnh người bán tương ứng. Ví Life và túi đồ Travel chưa có giao dịch không bị tự tạo. Bài kiểm thử không mô phỏng một lần mua hàng hoặc xác nhận iPhone thật; không đổi mã gameplay.
