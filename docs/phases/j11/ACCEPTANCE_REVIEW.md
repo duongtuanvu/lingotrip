@@ -69,3 +69,14 @@ Kiểm thử trên Chromium desktop và giả lập cảm ứng 375 px: chợ (c
 - Playwright Chromium **6/6**: desktop và giả lập 375 × 550; ga Đông Trực Môn (`车票`), tàu điện London (`single ticket`) và quán cà phê London (`menu`). Khi có mạng bảng hiện từ đúng ngôn ngữ và nghĩa tiếng Việt; ngắt mạng thì báo chưa tải được và không hiện nội dung cũ; nối lại mạng tự lấy đúng gói.
 - Vite preview chuyển yêu cầu `/api` tới Worker đóng gói bằng Wrangler dry-run và thực thi trong Miniflare cục bộ. Không dùng JSON giả, không gọi D1 production. Lệnh chạy bình thường khi môi trường hỗ trợ Wrangler local: `npm run test:e2e:worker -- life-hud-vocabulary.spec.ts` sau khi build.
 - Lint và format trên test mới, typecheck: đạt. Chưa kiểm tra iPhone/Android thật hoặc độ trễ production; không nghiệm thu toàn bộ J11, không mở Phase K.
+
+## Đánh giá lại hai tuyến trên HUD hiện hành · 2026-12-11
+
+Bản chạy: `17a3cdfe7b446a73833e95e5badde3476afcb2d9` (#462 chỉ đổi test/tài liệu), bundle `index-DVHA-BXC.js` / `LifeWalk-DTt59QY0.js` của #461. Chromium giả lập 375 × 660 trên máy cloud, giảm chuyển động như bài kiểm thử. Hai hồ sơ mới được tạo trong Studio, dùng cờ thử có sẵn của hai bài J11; không tiêm trạng thái tiến độ. Hai bài đạt (2/2), có video thật và trace cục bộ. Lượt này xem HUD và đường đi trên bản hiện hành, không chạy full regression.
+
+| Tuyến | Quan sát trên bản ghi | Phần cần cải thiện |
+| --- | --- | --- |
+| Logistics | Qua cửa khách sạn → Đông Thành → Hutong → chợ bằng chạm trực tiếp. Ở chợ, bảng bám vào khung chơi và chỉ dẫn đổi theo bước. Chọn nhãn rồi cân, đóng gói, bàn giao và nhận đúng hai lần 6 CNY ở hai ca; tải lại không trả lặp. | Trước khi vào chợ, bảng nhiệm vụ chỉ ghi “Khám phá khu vực”; bài kiểm thử biết cửa tiếp theo nhưng hướng dẫn chưa nói phải đi đâu. Đổi giờ và chuyển ca vẫn kéo người chơi xuống bảng cũ dưới khung. |
+| Lễ tân | Bảng mục tiêu nêu rõ việc thực hành tại quầy. Sau khi tới gặp Vương Lệ, lời thoại và nghĩa tiếng Việt có thể đọc trong bảng. Nhận 8 CNY, đặt đêm 5 CNY, vào đúng phòng qua cửa, nghỉ và tải lại ngoại tuyến giữ trạng thái. | Bảng hội thoại sau hoàn tất chiếm phần lớn khung dọc; cần so với tình huống dùng ngón tay đọc và cuộn trên điện thoại thật. |
+
+Trace của các bước chờ canvas đổi cảnh ghi 0,87–0,95 giây cho bốn lượt cửa trong lần chạy local này; đây không phải thời gian tải production hay đo thiết bị thật. Chưa xác minh khả năng tự tìm đường của người mới, VoiceOver, iPhone/Android thật; không coi là nghiệm thu toàn bộ J11 hoặc mở K.

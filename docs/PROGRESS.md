@@ -770,3 +770,7 @@ Phản hồi tại Ga Đông Trực Môn: thẻ thông tin quốc gia/nhân vậ
 ### Kiểm thử Từ vựng HUD Life
 
 Đông Trực Môn, tàu điện và cà phê London: 6/6 ca Chromium desktop/375 px trên Worker cục bộ, gồm mất mạng và tự khôi phục. [Bằng chứng chính xác theo bản chạy](phases/j11/ACCEPTANCE_REVIEW.md#hud-life--từ-vựng-worker-và-mất-mạng-2026-12-11).
+
+### Đánh giá hai tuyến J11 trên HUD hiện hành
+
+Hai lượt hồ sơ mới đạt tại 375 px. Sau khi xem bản quay phát hiện hai điểm còn vướng: chỉ dẫn trước khi vào chợ còn chung chung và đổi giờ vẫn cần cuộn xuống dưới khung chơi. [Xem hồ sơ J11](phases/j11/ACCEPTANCE_REVIEW.md#đánh-giá-lại-hai-tuyến-trên-hud-hiện-hành--2026-12-11).
