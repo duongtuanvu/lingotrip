@@ -22,9 +22,9 @@ const assets = [
   "/art/market-cartoon/inward-seasonal.webp",
   "/art/market-cartoon/inward-greens.webp",
   "/art/market-cartoon/inward-spices.webp",
-  "/art/chibi/market-seasonal-vendor-inward.webp",
+  "/art/chibi/market-seasonal-shopkeeper-v2.webp",
   "/art/chibi/market-greens-vendor-inward.webp",
-  "/art/chibi/market-spice-vendor-inward.webp",
+  "/art/chibi/market-spice-shopkeeper-v2.webp",
 ];
 
 test("Beijing market reloads the counter art and unchanged Life state offline", async ({
