@@ -12,3 +12,5 @@
 ## Kiểm chứng
 
 - Kiểm thử hình học và tương tác: thứ tự sáu quầy, chân NPC phía sau, lối đi, điểm tương tác chợ, đường hẹn của Tôn Mỹ, và phục hồi vị trí cũ. Classic vẫn chạy bố trí cũ.
+- Build local gồm typecheck, kiểm tra ngôn ngữ và tạo cache PWA. Trên Chromium desktop và 375 px giả lập, đã xác minh di chuyển trực tiếp, cả sáu sprite quầy được nạp và scene vẫn nạp đủ khi mở lại từ Service Worker không có mạng.
+- Ảnh desktop và 375 px được chụp từ canvas Phaser của bản build này. Chưa kiểm thử trên điện thoại thật; không tuyên bố đã phát hành.

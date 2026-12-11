@@ -112,7 +112,7 @@ test("existing market reaches the real garlic shelf, then scales, packing and Su
     { x: 5.25, y: 10.25 },
     { x: 7.5, y: 10.4 },
     { x: 10, y: 11.25 },
-    { x: 11.35, y: 13.05 },
+    { x: 11.75, y: 13.05 },
   ]);
   await reach("aromatics", 19);
   await stage(page).screenshot({

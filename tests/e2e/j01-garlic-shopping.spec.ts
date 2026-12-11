@@ -217,7 +217,7 @@ async function reviewAtSun(page: Page, mobile: boolean) {
 
   await walk(page, mobile, [
     { x: 11.5, y: 10.5 },
-    { x: 11.35, y: 13.05 },
+    { x: 11.75, y: 13.05 },
   ]);
   await reach(page, mobile, "aromatics");
   await shop(page).getByLabel("Số củ tỏi", { exact: true }).fill("2");
