@@ -732,3 +732,7 @@ Một hồ sơ mới có 72 CNY sau 12 ca, thuê rồi gia hạn trên hai bút 
 ## Chợ Bắc Kinh · Người bán đứng sau quầy
 
 Sáu quầy giữ nguyên ID. Ba quầy phía nam quay vào lối đi chung; người bán đứng phía sau về phía ngoài, điểm tương tác của khách ở phía lối đi. Giữ nguyên các bàn chức năng, bố trí Classic, túi đồ và nhiệm vụ. 21 kiểm thử Node theo phạm vi; bấm/chạm trực tiếp quầy gia vị trên desktop và mobile giả lập 375 px dẫn đến đúng bên khách. Bản thử gom cụm bàn/kho và bảng thao tác nổi chưa nằm trong thay đổi này.
+
+## Chợ Bắc Kinh · Khu giao nhận
+
+Xếp hai kiện kho và xe hàng theo cùng một hàng, dùng nền xanh nhạt để phân biệt khu giao nhận với lối mua hàng. Giữ nguyên chỗ cân và bàn đóng gói, không thay đổi cách tính tiền hoặc biên nhận. Build/TS và 22 kiểm thử Node theo phạm vi đạt, bốn ca Chromium desktop/375 px đạt, gồm lượt mua hai quả cà chua và 500 g gạo. Chưa di chuyển bàn dùng thử hay các điểm nhiệm vụ khác.

@@ -8,11 +8,20 @@ const stone = {
   neighborhood: [0xc6bba6, 0xc9bfae, 0xc2b59f, 0xcabda5],
 } as const satisfies Record<Surface, readonly number[]>;
 
-export function marketStone(x: number, y: number, surface: Surface) {
+export function marketStone(
+  x: number,
+  y: number,
+  surface: Surface,
+  cartoon = false,
+) {
   // Hash the two grid axes separately so tones do not form repeated diagonal stripes.
   let hash = Math.imul(x + 103, 0x9e3779b1) ^ Math.imul(y + 177, 0x85ebca6b);
   hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
-  return stone[surface][(hash >>> 20) & 3];
+  const palette =
+    cartoon && surface === "service"
+      ? [0xb0beaa, 0xb5c2ad, 0xadbaa8, 0xb7c2ac]
+      : stone[surface];
+  return palette[(hash >>> 20) & 3];
 }
 
 export function marketSeamOpacity(surface: Surface) {
