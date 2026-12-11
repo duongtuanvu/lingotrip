@@ -774,3 +774,7 @@ Phản hồi tại Ga Đông Trực Môn: thẻ thông tin quốc gia/nhân vậ
 ### Đánh giá hai tuyến J11 trên HUD hiện hành
 
 Hai lượt hồ sơ mới đạt tại 375 px. Sau khi xem bản quay phát hiện hai điểm còn vướng: chỉ dẫn trước khi vào chợ còn chung chung và đổi giờ vẫn cần cuộn xuống dưới khung chơi. [Xem hồ sơ J11](phases/j11/ACCEPTANCE_REVIEW.md#đánh-giá-lại-hai-tuyến-trên-hud-hiện-hành--2026-12-11).
+
+### Chỉ đường ca logistics đầu tiên
+
+HUD dùng tên ba cửa thật để chỉ đường từ khách sạn đến chợ cho đúng hồ sơ và ca làm. Chromium 10/10; WebKit Linux 3/3. [Hồ sơ kiểm thử](phases/j11/ACCEPTANCE_REVIEW.md#chỉ-đường-cho-ca-logistics-đầu-tiên--2026-12-11).

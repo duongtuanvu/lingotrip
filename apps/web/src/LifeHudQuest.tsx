@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { worldById } from "../../../packages/core/content.ts";
 import type { LifeCharacter } from "../../../packages/core/life-character.ts";
 import { createLifeClock } from "../../../packages/core/life-clock.ts";
 import {
@@ -27,6 +28,48 @@ type Objective = {
   title: string;
   hint: string;
 };
+
+const firstLogisticsRoute = {
+  hotel: { door: "leave-lobby", to: "dongcheng" },
+  dongcheng: { door: "to-hutong", to: "hutong" },
+  hutong: { door: "marketside", to: logisticsTargets.world },
+} as const;
+
+function firstCommuteObjective(
+  character: LifeCharacter,
+  worldId: string,
+  storage: Props["storage"],
+): Objective | undefined {
+  if (
+    character.destination !== "china" ||
+    character.role !== "logistics" ||
+    character.beginning !== "settling" ||
+    !Object.hasOwn(firstLogisticsRoute, worldId)
+  )
+    return;
+  const leg = firstLogisticsRoute[worldId as keyof typeof firstLogisticsRoute];
+  const door = worldById
+    .get(worldId)
+    ?.entities.find(
+      (item) =>
+        item.kind === "portal" &&
+        item.id === leg.door &&
+        item.target === leg.to,
+    );
+  if (!door?.label) return;
+  // Eligibility comes from the same schedule and saved shift as Tôn Mỹ's
+  // market panel. The destination scope is only for a read, never a move.
+  const shift = inspectLogistics(
+    { destination: "china", role: "logistics", world: logisticsTargets.world },
+    storage,
+  );
+  if (shift.state !== "open" || shift.day !== 1 || shift.phase !== undefined)
+    return;
+  return {
+    title: door.label,
+    hint: `Hãy chọn lối “${door.label}” trong khung chơi để đến chợ nhận việc từ Tôn Mỹ.`,
+  };
+}
 
 function currentObjective({
   character,
@@ -108,6 +151,9 @@ function currentObjective({
           : "Hãy xem lịch Life để biết khi nào bạn có thể nhận ca tại quầy lễ tân.",
     };
   }
+
+  const commute = firstCommuteObjective(character, worldId, storage);
+  if (commute) return commute;
 
   if (worldId === lifeHome.world)
     return {

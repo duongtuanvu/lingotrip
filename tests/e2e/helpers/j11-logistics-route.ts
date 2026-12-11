@@ -104,12 +104,16 @@ async function walk(
 export async function travelFromHotelToFreshMarket(
   page: Page,
   mobile: boolean,
+  onArrival?: (
+    world: "hotel" | "dongcheng" | "hutong" | "market",
+  ) => Promise<void>,
 ): Promise<void> {
   const hotel = hotelInterior(worldById.get("hotel")!);
   const street = dongchengStreet(worldById.get("dongcheng")!);
   const lane = hutongLane(worldById.get("hutong")!);
 
   await room(page, "hotel");
+  await onArrival?.("hotel");
   await walk(page, mobile, "hotel", [{ x: 4.75, y: 8.75 }]);
   await tap(
     page,
@@ -119,6 +123,7 @@ export async function travelFromHotelToFreshMarket(
     hotelInsideDoor.height * 0.62,
   );
   await room(page, "dongcheng");
+  await onArrival?.("dongcheng");
 
   await walk(page, mobile, "dongcheng", [
     { x: 9.75, y: 4.25 },
@@ -135,6 +140,7 @@ export async function travelFromHotelToFreshMarket(
     layeredPortalBadgeLift,
   );
   await room(page, "hutong");
+  await onArrival?.("hutong");
 
   await walk(page, mobile, "hutong", [
     { x: 5.25, y: 10.75 },
@@ -149,4 +155,5 @@ export async function travelFromHotelToFreshMarket(
     layeredPortalBadgeLift,
   );
   await room(page, "market");
+  await onArrival?.("market");
 }
