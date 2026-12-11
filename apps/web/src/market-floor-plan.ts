@@ -13,6 +13,7 @@ import {
   marketReplacedDisplays,
   marketStaffedStallPositions,
   marketSunCustomerPoint,
+  marketSouthCustomerPoints,
 } from "./market-staffed-stalls.ts";
 
 /** World-space geometry for the expanded market preview. */
@@ -245,6 +246,7 @@ export function designMarketFloor(
       approaches: {
         ...world.navigation.approaches,
         sun: { ...marketSunCustomerPoint },
+        ...marketSouthCustomerPoints,
       },
     },
   };

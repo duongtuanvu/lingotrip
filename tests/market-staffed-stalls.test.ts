@@ -34,9 +34,15 @@ test("six counters in two rows have aligned sellers and connected customer appro
     assert.equal(counter.kind, "object");
     assert.equal(seller.kind, "npc");
     assert.equal(counter.x, seller.x);
-    assert.ok(seller.y < world.navigation.footprints[id]!.top);
+    const footprint = world.navigation.footprints[id]!;
+    const customer = world.navigation.approaches[id]!;
+    if (index < 3) {
+      assert.ok(seller.y < footprint.top && customer.y > footprint.bottom);
+    } else {
+      assert.ok(seller.y > footprint.bottom && customer.y < footprint.top);
+    }
     assert.ok(!canStand(world, counter));
-    assert.match(marketCartoonProp(id)!.url, /staffed-/u);
+    assert.match(marketCartoonProp(id)!.url, /(?:staffed|inward)-/u);
     if (index % 3 === 0) continue;
     const previous = world.entities.find((e) => e.id === positions[index - 1])!;
     assert.equal(counter.y, previous.y);

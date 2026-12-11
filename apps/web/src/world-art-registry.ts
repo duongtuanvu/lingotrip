@@ -257,9 +257,15 @@ const marketAttendant = (key: string, height: number) => ({
 export const marketFloorRaster = Object.freeze({
   "market-vegetable-attendant": marketAttendant("life-cafe-barista-v1", 86),
   "market-dry-goods-attendant": marketAttendant("life-bistro-host-v1", 83),
-  "market-seasonal-attendant": marketAttendant("market-seasonal-vendor", 80),
-  "market-greens-attendant": marketAttendant("market-helper-v1", 79),
-  "market-aromatics-attendant": marketAttendant("market-spice-vendor", 82),
+  "market-seasonal-attendant": marketAttendant(
+    "market-seasonal-vendor-inward",
+    80,
+  ),
+  "market-greens-attendant": marketAttendant("market-greens-vendor-inward", 79),
+  "market-aromatics-attendant": marketAttendant(
+    "market-spice-vendor-inward",
+    82,
+  ),
   "flour-and-corn": marketShelfCutout("dry-goods", 51),
   sun: marketFruitVendor,
   produce1: marketProduceDisplay,

@@ -1,3 +1,4 @@
+import { marketSouthStaffFloor } from "./market-staffed-stalls.ts";
 import { marketCartoonStone } from "./market-cartoon.ts";
 import {
   marketSeamOpacity,
@@ -263,4 +264,17 @@ export function paintLayeredMarket(
           .strokePoints(quad, true);
       }
     }
+  if (polish && cartoon) {
+    const { left, top, right, bottom } = marketSouthStaffFloor;
+    const staffBand = [
+      layerProject({ x: left, y: top }),
+      layerProject({ x: right, y: top }),
+      layerProject({ x: right, y: bottom }),
+      layerProject({ x: left, y: bottom }),
+    ];
+    // A tile inlay distinguishes the staff side while leaving the customer aisle unmarked.
+    const floorInlay = scene.add.graphics().setDepth(-18);
+    floorInlay.fillStyle(0x826c55, 0.28).fillPoints(staffBand, true);
+    floorInlay.lineStyle(1.1, 0x986e4c, 0.65).strokePoints(staffBand, true);
+  }
 }
