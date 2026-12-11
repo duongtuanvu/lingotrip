@@ -748,3 +748,7 @@ Hai người đứng sạp quả theo mùa và sạp gia vị có hình 3/4 từ
 ## J11 · Bảng thao tác gọn ở chợ và căn hộ
 
 Người dùng đã duyệt bật mặc định cho chợ và căn hộ. Riêng bảng thực hành logistics khi bấm người bán/bàn đóng gói/cân và bảng thao tác nấu trong căn hộ xuất hiện ngay trong khung nhìn, không cần cờ thử giao diện. Ở màn hình hẹp bảng chọn phía trên hoặc dưới để không che giữa bản đồ; có thể đóng bằng nút hoặc Esc khi không có thao tác đang xử lý. Lễ tân, phần HUD chung, nhiệm vụ và dữ liệu lưu giữ nguyên. Không thêm quyền phát hành hoặc đánh dấu nghiệm thu thiết bị thật.
+
+## J11 · Xác minh bảng mặc định và giao dịch mất mạng
+
+Trên ứng dụng #457, 2/2 ca WebKit Linux 375 px kiểm tra bảng chợ và căn hộ; Chromium desktop/375 px xác minh giao dịch mua hai quả chuối mất mạng sau lúc xác nhận và trước khi ghi ví, chỉ trừ 4 CNY một lần qua hai lượt tải lại. [Hồ sơ J11](phases/j11/ACCEPTANCE_REVIEW.md). Chưa nghiệm thu trải nghiệm J11 hay thiết bị thật.
