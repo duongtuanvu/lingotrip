@@ -246,7 +246,7 @@ export function paintLayeredMarket(
         .fillStyle(
           surface
             ? cartoon
-              ? marketCartoonStone(marketStone(x, y, surface))
+              ? marketCartoonStone(marketStone(x, y, surface, true))
               : marketStone(x, y, surface)
             : palette[(x * 13 + y * 9) % palette.length],
         )
