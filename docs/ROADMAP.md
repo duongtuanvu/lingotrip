@@ -262,4 +262,4 @@ Ba luồng đã đi qua bản thử trước khi trở thành mặc định. Đ�
   - [x] J11-B02: hồ sơ lễ tân mới, thu nhập, chỗ nghỉ và tiếp tục qua ngày sau/offline. [Hồ sơ](phases/j11/FRESH_HOSPITALITY.md).
   - [x] J11-B03: chơi đủ năm ca logistics từ hồ sơ mới và nhận đúng công tuần đã kết thúc. [Hồ sơ](phases/j11/FIRST_WEEK_PAYROLL.md).
   - [x] J11-B04: hồ sơ lễ tân tới cuối tuần và ra Bắc Hải chơi hoặc nghỉ theo lựa chọn. [Hồ sơ](phases/j11/HOSPITALITY_WEEKEND.md).
-  - [ ] J11-B05: nối tiền công thật với mua nguyên liệu, thuê căn hộ và nấu/dọn bữa đầu; hoàn thiện đối chiếu dài hạn, ngoại tuyến và bằng chứng chơi thật.
+  - [x] J11-B05: đi làm bảy ca, mua nguyên liệu, thuê căn hộ, nấu/dọn bữa đầu và giữ tiến độ sau tải lại. [Hồ sơ](phases/j11/FRESH_FIRST_APARTMENT_MEAL.md).

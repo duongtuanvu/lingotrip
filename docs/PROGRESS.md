@@ -19,7 +19,7 @@
 | G             | MERGED CHECKLIST                | G01–G16 đã merge; phạm vi mẫu Bắc Kinh, xem hồ sơ bên dưới; chưa nghiệm thu thế giới sống.                                                                                                                                                                                         |
 | H             | ENGINEERING_COMPLETE (Bắc Kinh) | Bảy tuyến H22 đã được kiểm thử liền mạch; không phải nghiệm thu production.                                                                                                                                                                                                        |
 | I             | ENGINEERING_COMPLETE            | I01–I12 đã nghiệm thu kỹ thuật trong bản thử; [I01–I12](phases/i/LIVING_WORLD.md). Chưa bật mặc định hay phát hành.                                                                                                                                                                |
-| J             | IN_PROGRESS: J11-B05            | J01–J10 đạt kỹ thuật trong bản thử Bắc Kinh. [Hai ca logistics](phases/j11/FRESH_LOGISTICS.md) và [lễ tân qua đêm/offline](phases/j11/FRESH_HOSPITALITY.md) đã chạy từ hồ sơ mới; còn kịch bản qua nhiều tuần.                                                                     |
+| J             | IN_PROGRESS: tổng hợp J11       | J01–J10 đạt kỹ thuật trong bản thử Bắc Kinh. [Hai ca logistics](phases/j11/FRESH_LOGISTICS.md) và [lễ tân qua đêm/offline](phases/j11/FRESH_HOSPITALITY.md) đã chạy từ hồ sơ mới; còn kịch bản qua nhiều tuần.                                                                     |
 | K–L           | Future                          | Theo Roadmap; Production PENDING.                                                                                                                                                                                                                                                  |
 
 ## Các batch E3 sau v4
@@ -700,3 +700,7 @@ Chơi đủ năm ca tại chợ; đã lĩnh 6 CNY ngày đầu. Tuần sau Tôn 
 ## J11-B04: Cuối tuần lễ tân ở Bắc Hải
 
 Hồ sơ mới, công và phòng thật trong game; sau ca thứ Bảy, đi qua các cửa tới công viên. Có thể đóng lời mời, quay lại trả cầu rồi nghỉ mà không bị phạt hoặc thay ví. [Hồ sơ](phases/j11/HOSPITALITY_WEEKEND.md). Tiếp J11-B05.
+
+## J11-B05: Bữa đầu ở căn hộ từ tiền công
+
+Hồ sơ logistics mới làm bảy ca, nhận 42 CNY; mua nguyên liệu mất 5 CNY, thuê nhà mất 35 CNY, còn 2 CNY sau nấu, ăn, dọn và tải lại. Kiểm thử tích hợp Chromium desktop/375 px và WebKit Linux 375 px qua. [Hồ sơ](phases/j11/FRESH_FIRST_APARTMENT_MEAL.md). Tiếp theo đối chiếu toàn bộ bằng chứng nghiệm thu J11; không dùng kết quả giả lập để xác nhận máy thật.
