@@ -75,6 +75,6 @@ test("walks the actual paths and yields instead of displacing the player", () =>
     return "timeout";
   };
   assert.equal(replay(home, m.actor, m.player), "arrived");
-  assert.equal(replay(m.actor, home, m.player), "blocked");
+  assert.equal(replay(m.actor, home, { x: 6.75, y: 8.75 }), "blocked");
   assert.equal(replay(m.actor, home, { x: 9.25, y: 9.85 }), "arrived");
 });

@@ -162,10 +162,8 @@ async function reach(
 async function reviewAtSun(page: Page, mobile: boolean) {
   const confirm = button(page, "Xác nhận mua");
   await walk(page, mobile, [
-    { x: 4.25, y: 9.85 },
-    { x: 5.25, y: 7.75 },
-    { x: 6.75, y: 6.25 },
-    { x: 7.75, y: 4.75 },
+    { x: 7.4, y: 9.85 },
+    { x: 11.85, y: 9.85 },
   ]);
   await reach(page, mobile, "dry-goods");
   const grams = shop(page).getByLabel("Khối lượng gạo (g)", { exact: true });
@@ -175,7 +173,7 @@ async function reviewAtSun(page: Page, mobile: boolean) {
   await expect(shop(page)).toContainText(rice);
   await expect(confirm).toHaveCount(0);
 
-  await walk(page, mobile, [{ x: 10.75, y: 4.75 }]);
+  await walk(page, mobile, [{ x: 11.85, y: 9.85 }]);
   await reach(page, mobile, "vegetable-crate");
   await shop(page).getByLabel("Số quả cà chua", { exact: true }).fill("2");
   await button(page, "Thêm vào giỏ").click();

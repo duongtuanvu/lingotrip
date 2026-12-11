@@ -191,9 +191,10 @@ async function reach(page: Page, mobile: boolean, id: string, lift: number) {
   await requirePosition(page, at);
 }
 const toEgg = [
-  { x: 4.25, y: 9.85 },
-  { x: 5.25, y: 7.75 },
-  { x: 6.75, y: 6.25 },
+  // Enter the west aisle without tapping the face of the nearby produce sign.
+  { x: 2.8, y: 8.0 },
+  { x: 3.0, y: 5.9 },
+  { x: 5.0, y: 4.95 },
   { x: 7.75, y: 4.75 },
   { x: 10.15, y: 4.75 },
 ];
@@ -240,8 +241,8 @@ test("opt-in egg and meat fixtures are separately interactable on the physical p
     .click();
 
   await walk(page, isMobile, [
-    { x: 14.05, y: 5.25 },
-    { x: 13, y: 7.15 },
+    { x: 16.55, y: 5.5 },
+    { x: 15.65, y: 8.85 },
     { x: 12.85, y: 10.1 },
   ]);
   await reach(page, isMobile, "market-scale", 19);
@@ -312,7 +313,7 @@ test("ordinary Life market does not hit or mount the opt-in egg or meat fixtures
   // A real floor movement lets Phaser finish processing the preceding pick.
   await walk(page, isMobile, toMeat);
   await tap(page, isMobile, fixture.meat.point, fixture.meat.lift);
-  await walk(page, isMobile, [{ x: 14.05, y: 5.25 }]);
+  await walk(page, isMobile, [{ x: 16.55, y: 5.5 }]);
   await expect(shop(page)).toHaveCount(0);
   await expect(status(page, statuses.egg)).toHaveCount(0);
   await expect(status(page, statuses.meat)).toHaveCount(0);
@@ -365,8 +366,8 @@ test("actual fresh fixtures sell two eggs and one sealed pack with one debit and
   await click("Quay lại chợ");
 
   await walk(page, isMobile, [
-    { x: 14.05, y: 5.25 },
-    { x: 13, y: 7.15 },
+    { x: 16.55, y: 5.5 },
+    { x: 15.65, y: 8.85 },
     { x: 12.85, y: 10.1 },
   ]);
   await reach(page, isMobile, "market-scale", 19);

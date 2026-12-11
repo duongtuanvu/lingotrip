@@ -248,7 +248,19 @@ const marketFruitVendor = Object.freeze({
   url: "/art/chibi/market-fruit-vendor-v1.webp",
 } as const satisfies Art & { url: string });
 
+// Reuse shipped cutouts so staffed counters have distinct silhouettes.
+const marketAttendant = (key: string, height: number) => ({
+  ...asset(key, "npc", height, "approach", "existing-project-asset"),
+  origin: [0.5, 0.985] as const,
+  url: `/art/chibi/${key}.webp`,
+});
 export const marketFloorRaster = Object.freeze({
+  "market-vegetable-attendant": marketAttendant("life-cafe-barista-v1", 86),
+  "market-dry-goods-attendant": marketAttendant("life-bistro-host-v1", 83),
+  "market-seasonal-attendant": marketAttendant("market-seasonal-vendor", 80),
+  "market-greens-attendant": marketAttendant("market-helper-v1", 79),
+  "market-aromatics-attendant": marketAttendant("market-spice-vendor", 82),
+  "flour-and-corn": marketShelfCutout("dry-goods", 51),
   sun: marketFruitVendor,
   produce1: marketProduceDisplay,
   "produce-sign": produceWoodSign,

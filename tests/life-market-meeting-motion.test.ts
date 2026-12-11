@@ -16,6 +16,9 @@ import {
 const base = designMarketFloor(worldById.get("market")!);
 const home = base.entities.find((e) => e.id === "sun")!;
 const side = { x: 9.25, y: 9.85 };
+// The return route now passes the staffed row at its west service aisle.
+const aisleBlocker = { x: 6.75, y: 8.75 };
+const maxFrames = 100; // 5 s at actual walk speed (route is under 5.3 tiles).
 
 test("existing appointment window and attended interval control when the NPC comes or returns", () => {
   const input: MarketAppointmentInput = {
@@ -95,7 +98,8 @@ test("takes actual intermediate positions, stops safely, and resumes when the ai
     state,
   );
   assert.ok(
-    new Set(pulse("meeting", side, 60).map((p) => JSON.stringify(p))).size > 5,
+    new Set(pulse("meeting", side, maxFrames).map((p) => JSON.stringify(p)))
+      .size > 5,
   );
   assert.ok(distance(state.at, fixture.actor) < 1e-6);
   assert.ok(
@@ -109,8 +113,8 @@ test("takes actual intermediate positions, stops safely, and resumes when the ai
       false,
     ).settledAtMeeting,
   );
-  pulse("post", fixture.player, 60);
+  pulse("post", aisleBlocker, maxFrames);
   assert.ok(distance(state.at, home) > 0.1);
-  pulse("post", side, 60);
+  pulse("post", side, maxFrames);
   assert.ok(distance(state.at, home) < 1e-6);
 });

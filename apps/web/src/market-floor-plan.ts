@@ -6,6 +6,14 @@ import type {
   World,
 } from "../../../packages/core/world.ts";
 import { spatialNavigation } from "./market-navigation.ts";
+import {
+  marketCounterAttendants,
+  marketCounterFootprint,
+  marketCounterIds,
+  marketReplacedDisplays,
+  marketStaffedStallPositions,
+  marketSunCustomerPoint,
+} from "./market-staffed-stalls.ts";
 
 /** World-space geometry for the expanded market preview. */
 export const marketFloor = Object.freeze({
@@ -180,6 +188,9 @@ export function designMarketFloor(
   for (const { entity, footprint } of fresh)
     sceneFootprints[entity.id] = footprint;
   if (cartoon) {
+    for (const id of marketReplacedDisplays) delete sceneFootprints[id];
+    for (const id of marketCounterIds)
+      sceneFootprints[id] = marketCounterFootprint;
     delete sceneFootprints["market-north-wall-3"];
     delete sceneFootprints["market-north-wall-6"];
     delete sceneFootprints["market-street-bike"];
@@ -190,7 +201,7 @@ export function designMarketFloor(
   const dressing = cartoon
     ? marketStreetFurnishings.filter(({ id }) => id !== "market-street-bike")
     : marketStreetFurnishings;
-  return spatialNavigation(
+  const world = spatialNavigation(
     {
       ...base,
       width,
@@ -205,10 +216,18 @@ export function designMarketFloor(
           : 2,
       ),
       entities: [
-        ...base.entities.map((e) => ({
-          ...e,
-          ...placements[e.id as keyof typeof placements],
-        })),
+        ...base.entities
+          .filter(({ id }) => !cartoon || !marketReplacedDisplays.has(id))
+          .map((e) => ({
+            ...e,
+            ...placements[e.id as keyof typeof placements],
+            ...(cartoon
+              ? marketStaffedStallPositions[
+                  e.id as keyof typeof marketStaffedStallPositions
+                ]
+              : undefined),
+          })),
+        ...(cartoon ? marketCounterAttendants.map((e) => ({ ...e })) : []),
         ...serviceFixtures.map((e) => ({ ...e })),
         ...fresh.map(({ entity }) => ({ ...entity })),
         ...edge.map((e) => ({ ...e })),
@@ -218,6 +237,17 @@ export function designMarketFloor(
     [playable],
     sceneFootprints,
   );
+  if (!cartoon || !world.navigation) return world;
+  return {
+    ...world,
+    navigation: {
+      ...world.navigation,
+      approaches: {
+        ...world.navigation.approaches,
+        sun: { ...marketSunCustomerPoint },
+      },
+    },
+  };
 }
 
 export function marketRenderMode(
