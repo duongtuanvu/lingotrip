@@ -94,8 +94,29 @@
   margin: 12px 0;
 }
 
-#life-game-clock {
-  scroll-margin-block: 12px;
+.life-game-hud-menu > button {
+  min-height: 44px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #77978a;
+  border-radius: 9px;
+  background: #eff5ee;
+  color: #18343a;
+  font: inherit;
+  text-align: start;
+}
+
+#life-menu-clock:not([hidden]) {
+  padding: 0.65rem;
+  border: 1px solid #c3d4cd;
+  border-radius: 9px;
+}
+
+#life-menu-clock .life-walk-clock {
+  margin: 0;
+}
+
+#life-menu-clock .life-walk-clock output {
+  flex-basis: 100%;
 }
 
 /* The rail is present before Phaser measures its canvas. Expanding a hint
