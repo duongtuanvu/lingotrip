@@ -35,6 +35,10 @@ import {
   type HomeSofaRepairQuote,
 } from "../../../packages/core/life-home-sofa-repair.ts";
 import { LifeActionDock } from "./LifeActionDock.tsx";
+import { LifeHudMap } from "./LifeHudMap.tsx";
+import { LifeHudQuest } from "./LifeHudQuest.tsx";
+import { LifeHudTools, type LifeHudTool } from "./LifeHudTools.tsx";
+import "./life-game-hud.css";
 import { LifeHomeMealPanel } from "./LifeHomeMealPanel.tsx";
 import { LifeStationDepartureSign } from "./LifeStationDepartureSign.tsx";
 import { LifeTransitRecoveryPanel } from "./LifeTransitRecoveryPanel.tsx";
@@ -797,6 +801,34 @@ type HomeMealPanelView = {
   pending: boolean;
 };
 
+const lifeHudActions: readonly {
+  kind: LifeHudTool;
+  title: string;
+  icon: string;
+}[] = [
+  {
+    kind: "bag",
+    title: "Túi đồ",
+    icon: "M6 8h12l1 12H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2",
+  },
+  {
+    kind: "journal",
+    title: "Nhật ký",
+    icon: "M4 19V5a2 2 0 0 1 2-2h13v17H7a3 3 0 0 0-3 1m3-5h12M8 7h7m-7 4h5",
+  },
+  {
+    kind: "vocab",
+    title: "Từ vựng",
+    icon: "M3 4h18v13H9l-6 4V4Zm5 6h8m-6 3h6",
+  },
+  {
+    kind: "wallet",
+    title: "Ví",
+    icon: "M4 7 17 3v4M4 7h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm17 5h-6v4h6m-4-2h.1",
+  },
+  { kind: "menu", title: "Menu", icon: "M5 6h14M5 12h14M5 18h14" },
+];
+
 export function LifeWalk({
   destination,
   standard = false,
@@ -1301,6 +1333,14 @@ export function LifeWalk({
     (() => LifeHomeCheckinPresence | undefined) | undefined
   >(undefined);
   const haltPhoneNavigation = useRef<(() => void) | undefined>(undefined);
+  const [hudTool, setHudTool] = useState<LifeHudTool>();
+  const [mapOpen, setMapOpen] = useState(false);
+  const hudPaused = useRef(false);
+  const hudTrigger = useRef<HTMLButtonElement>(null);
+  const setHudPause = (open: boolean) => {
+    if (open) haltPhoneNavigation.current?.();
+    hudPaused.current = open;
+  };
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
   const storyPaused = useRef(false);
@@ -4902,7 +4942,8 @@ export function LifeWalk({
             !active ||
             trainingLock.current ||
             phonePaused.current ||
-            storyPaused.current,
+            storyPaused.current ||
+            hudPaused.current,
           blocked: () => {
             if (active)
               setHint(
@@ -5076,8 +5117,27 @@ export function LifeWalk({
   const nearbyTicket = nearCart
     ? inspectLogisticsDestination(scope, storage)
     : undefined;
+  const hudBlocked = Boolean(
+    !ready ||
+      training ||
+      phoneOpen ||
+      storyOpen ||
+      waterOpen ||
+      lodgingMode ||
+      logisticsPanel ||
+      destinationPanel ||
+      homeMealPanel ||
+      apartmentPanel ||
+      retailPanel ||
+      factoryPanel ||
+      officePanel ||
+      studentPanel ||
+      restaurantWorkPanel ||
+      dining,
+  );
+  const hudLocation = lifeWorldById(destination, zone)?.title ?? start.title;
   return (
-    <main className="life-walk">
+    <main className="life-walk life-game-hud">
       <header className="life-walk-header">
         <div>
           <p>
@@ -5103,121 +5163,6 @@ export function LifeWalk({
             </p>
           )}
         </div>
-        <nav aria-label="Rời khu đi thử" className="life-walk-actions">
-          {destination === "china" &&
-            c.role === "student" &&
-            (studentOrientation ? (
-              <a href="/?life=walk&destination=china">
-                Về vị trí Life trước đó
-              </a>
-            ) : (
-              <a href="/?life=walk&destination=china&student-orientation=1">
-                Đến điểm hẹn tân sinh viên
-              </a>
-            ))}
-
-          {previewClock && zone === "dongcheng" && weather && (
-            <div className="life-weather-audio">
-              <WorldAmbience
-                theme={weather === "rain" ? "life-rain" : "street"}
-                paused={
-                  !ready ||
-                  Boolean(
-                    training ||
-                      phoneOpen ||
-                      waterOpen ||
-                      lodgingMode ||
-                      hotelNote ||
-                      apartmentPanel ||
-                      logisticsPanel ||
-                      destinationPanel ||
-                      retailPanel ||
-                      factoryPanel ||
-                      officePanel ||
-                      studentPanel ||
-                      restaurantWorkPanel,
-                  )
-                }
-              />
-            </div>
-          )}
-          {phoneReady && (
-            <button
-              ref={phoneTrigger}
-              type="button"
-              aria-haspopup="dialog"
-              disabled={
-                !ready ||
-                !!training ||
-                waterOpen ||
-                !!lodgingMode ||
-                !!hotelNote
-              }
-              onClick={() => {
-                haltPhoneNavigation.current?.();
-                phonePaused.current = true;
-                setPhoneOpen(true);
-              }}
-            >
-              Điện thoại
-            </button>
-          )}
-          {storyPreview && (
-            <LifeStoryPlan
-              key={c.role}
-              character={c}
-              storage={storage}
-              careerSwitch={
-                zone === "dongcheng"
-                  ? {
-                      world: zone,
-                      canApply: () => {
-                        const scene = host.current?.querySelector("canvas");
-                        const { saved, readOnly } = openLifeWalk(
-                          destination,
-                          window.location.search,
-                          storage,
-                        );
-                        return (
-                          !readOnly &&
-                          scene?.dataset.scene === "dongcheng" &&
-                          saved?.world === "dongcheng" &&
-                          `${saved.position.x.toFixed(2)},${saved.position.y.toFixed(2)}` ===
-                            position &&
-                          storyPaused.current &&
-                          !document.hidden
-                        );
-                      },
-                      onSwitched: (record) => {
-                        setReady(false);
-                        setOfficePanel(undefined);
-                        setLogisticsPanel(undefined);
-                        setCharacter({ state: "saved", value: record });
-                      },
-                    }
-                  : undefined
-              }
-              disabled={
-                !ready ||
-                !!training ||
-                waterOpen ||
-                !!lodgingMode ||
-                !!hotelNote ||
-                phoneOpen
-              }
-              refreshToken={careerRevision + clockRevision + walletRevision}
-              onOpenChange={(open) => {
-                if (open) haltPhoneNavigation.current?.();
-                storyPaused.current = open;
-                setStoryOpen(open);
-              }}
-            />
-          )}
-          <a href={lifeEntryHref(destination, "create", standard)}>
-            Chỉnh nhân vật
-          </a>
-          <a href={travelEntryHref}>Chơi chế độ Du lịch</a>
-        </nav>
       </header>
       {phoneReady && phoneOpen && (
         <LifePhone
@@ -5232,43 +5177,29 @@ export function LifeWalk({
           }}
         />
       )}
-      <LifeWalkClock
-        key={destination}
-        scope={{ destination, world: zone || start.world }}
-        ready={ready}
-        role={c.role}
-        refreshToken={clockRevision}
-        preview={previewClock}
-        suspended={Boolean(
-          training ||
-            phoneOpen ||
-            storyOpen ||
-            waterOpen ||
-            lodgingMode ||
-            hotelNote ||
-            apartmentPanel ||
-            logisticsPanel ||
-            destinationPanel ||
-            retailPanel ||
-            factoryPanel ||
-            officePanel ||
-            officeReview?.open ||
-            studentPanel ||
-            restaurantWorkPanel,
-        )}
-        previewEpoch={previewEpoch}
-        onClockChanged={() => {
-          ambientUpdate.current?.();
-          if (renewalPreview || weeklyPayPreview)
-            setClockRevision((n) => n + 1);
-          refreshCareer();
-          refreshCompanion.current?.();
-          refreshCafeEvening.current?.();
-          refreshBistroHours.current?.();
-          syncParcel(zone);
-          syncQuarantine(zone);
-        }}
-      />
+      <div className="life-game-hud-rail" data-ready={ready}>
+        <LifeHudQuest
+          character={c}
+          worldId={zone || start.world}
+          storage={storage}
+          refreshToken={careerRevision + walletRevision + clockRevision}
+        />
+        <LifeHudMap
+          worldId={zone || start.world}
+          position={position}
+          disabled={hudBlocked || !!hudTool}
+          onOpenChange={(open) => {
+            setHudPause(open);
+            setMapOpen(open);
+          }}
+          homeCare={homeCarePreview}
+          homeLaundry={homeLaundryPreview}
+          cafeRoom={cafeRoomPreview}
+          bistroRoom={bistroRoomPreview}
+          badminton={badmintonPreview}
+          restaurantDining={diningPreview}
+        />
+      </div>
       <section
         className="stage life-walk-stage"
         ref={diningStage}
@@ -5514,6 +5445,243 @@ export function LifeWalk({
           </div>
         )}
       </section>
+      {ready && (
+        <nav className="life-game-hud-bar" aria-label="Thanh công cụ Life">
+          {lifeHudActions
+            .filter(({ kind }) => kind !== "wallet" || destination === "china")
+            .map(({ kind, title, icon }) => (
+              <button
+                key={kind}
+                type="button"
+                aria-haspopup="dialog"
+                disabled={hudBlocked || mapOpen}
+                onClick={(event) => {
+                  hudTrigger.current = event.currentTarget;
+                  setHudPause(true);
+                  setHudTool(kind);
+                }}
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d={icon} />
+                </svg>
+                <span>{title}</span>
+              </button>
+            ))}
+        </nav>
+      )}
+      {hudTool && (
+        <LifeHudTools
+          destination={destination}
+          worldId={zone}
+          kind={hudTool}
+          refreshToken={walletRevision + careerRevision + clockRevision}
+          onClose={() => {
+            setHudPause(false);
+            setHudTool(undefined);
+            hudTrigger.current?.focus({ preventScroll: true });
+          }}
+        >
+          {hudTool === "journal" && (
+            <LifeCareerJournal
+              showEmpty
+              destination={destination}
+              role={c.role}
+              refreshToken={careerRevision + clockRevision}
+            />
+          )}
+          {hudTool === "menu" && (
+            <nav aria-label="Điều hướng Life" className="life-game-hud-menu">
+              <p>Bạn đang ở {hudLocation}.</p>
+              <a
+                href="#life-game-clock"
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.currentTarget.closest("dialog")?.close();
+                  requestAnimationFrame(() =>
+                    document
+                      .getElementById("life-game-clock")
+                      ?.scrollIntoView({ block: "start" }),
+                  );
+                }}
+              >
+                Đồng hồ và lịch làm việc
+              </a>
+              <a href={lifeEntryHref(destination, "create", standard)}>
+                Chỉnh nhân vật
+              </a>
+              <a href={travelEntryHref}>Chơi chế độ Du lịch</a>
+            </nav>
+          )}
+        </LifeHudTools>
+      )}
+      <div className="life-game-hud-extra">
+        <div id="life-game-clock">
+          <LifeWalkClock
+            key={destination}
+            scope={{ destination, world: zone || start.world }}
+            ready={ready}
+            role={c.role}
+            refreshToken={clockRevision}
+            preview={previewClock}
+            suspended={Boolean(
+              training ||
+                hudTool ||
+                mapOpen ||
+                phoneOpen ||
+                storyOpen ||
+                waterOpen ||
+                lodgingMode ||
+                hotelNote ||
+                apartmentPanel ||
+                logisticsPanel ||
+                destinationPanel ||
+                retailPanel ||
+                factoryPanel ||
+                officePanel ||
+                officeReview?.open ||
+                studentPanel ||
+                restaurantWorkPanel,
+            )}
+            previewEpoch={previewEpoch}
+            onClockChanged={() => {
+              ambientUpdate.current?.();
+              if (renewalPreview || weeklyPayPreview)
+                setClockRevision((n) => n + 1);
+              refreshCareer();
+              refreshCompanion.current?.();
+              refreshCafeEvening.current?.();
+              refreshBistroHours.current?.();
+              syncParcel(zone);
+              syncQuarantine(zone);
+            }}
+          />
+        </div>
+        <nav aria-label="Rời khu đi thử" className="life-walk-actions">
+          {destination === "china" &&
+            c.role === "student" &&
+            (studentOrientation ? (
+              <a href="/?life=walk&destination=china">
+                Về vị trí Life trước đó
+              </a>
+            ) : (
+              <a href="/?life=walk&destination=china&student-orientation=1">
+                Đến điểm hẹn tân sinh viên
+              </a>
+            ))}
+
+          {previewClock && zone === "dongcheng" && weather && (
+            <div className="life-weather-audio">
+              <WorldAmbience
+                theme={weather === "rain" ? "life-rain" : "street"}
+                paused={
+                  !ready ||
+                  Boolean(
+                    training ||
+                      phoneOpen ||
+                      waterOpen ||
+                      lodgingMode ||
+                      hotelNote ||
+                      apartmentPanel ||
+                      logisticsPanel ||
+                      destinationPanel ||
+                      retailPanel ||
+                      factoryPanel ||
+                      officePanel ||
+                      studentPanel ||
+                      restaurantWorkPanel,
+                  )
+                }
+              />
+            </div>
+          )}
+          {phoneReady && (
+            <button
+              ref={phoneTrigger}
+              type="button"
+              aria-haspopup="dialog"
+              disabled={
+                !ready ||
+                !!training ||
+                waterOpen ||
+                !!lodgingMode ||
+                !!hotelNote
+              }
+              onClick={() => {
+                haltPhoneNavigation.current?.();
+                phonePaused.current = true;
+                setPhoneOpen(true);
+              }}
+            >
+              Điện thoại
+            </button>
+          )}
+          {storyPreview && (
+            <LifeStoryPlan
+              key={c.role}
+              character={c}
+              storage={storage}
+              careerSwitch={
+                zone === "dongcheng"
+                  ? {
+                      world: zone,
+                      canApply: () => {
+                        const scene = host.current?.querySelector("canvas");
+                        const { saved, readOnly } = openLifeWalk(
+                          destination,
+                          window.location.search,
+                          storage,
+                        );
+                        return (
+                          !readOnly &&
+                          scene?.dataset.scene === "dongcheng" &&
+                          saved?.world === "dongcheng" &&
+                          `${saved.position.x.toFixed(2)},${saved.position.y.toFixed(2)}` ===
+                            position &&
+                          storyPaused.current &&
+                          !document.hidden
+                        );
+                      },
+                      onSwitched: (record) => {
+                        setReady(false);
+                        setOfficePanel(undefined);
+                        setLogisticsPanel(undefined);
+                        setCharacter({ state: "saved", value: record });
+                      },
+                    }
+                  : undefined
+              }
+              disabled={
+                !ready ||
+                !!training ||
+                waterOpen ||
+                !!lodgingMode ||
+                !!hotelNote ||
+                phoneOpen
+              }
+              refreshToken={careerRevision + clockRevision + walletRevision}
+              onOpenChange={(open) => {
+                if (open) haltPhoneNavigation.current?.();
+                storyPaused.current = open;
+                setStoryOpen(open);
+              }}
+            />
+          )}
+          <a href={lifeEntryHref(destination, "create", standard)}>
+            Chỉnh nhân vật
+          </a>
+          <a href={travelEntryHref}>Chơi chế độ Du lịch</a>
+        </nav>
+      </div>
       {zone === missedDepartureTargets.world && stationRecovery && (
         <div ref={transitRegion} tabIndex={-1}>
           <LifeTransitRecoveryPanel
@@ -5892,6 +6060,7 @@ export function LifeWalk({
             storage={storage}
             close={() => setLogisticsPanel(undefined)}
             onProgress={() => {
+              refreshCareer();
               syncParcel(zone);
               ambientUpdate.current?.();
             }}
@@ -6172,11 +6341,13 @@ export function LifeWalk({
           )}
         </section>
       )}
-      <LifeCareerJournal
-        destination={destination}
-        role={c.role}
-        refreshToken={careerRevision + clockRevision}
-      />
+      {!hudTool && (
+        <LifeCareerJournal
+          destination={destination}
+          role={c.role}
+          refreshToken={careerRevision + clockRevision}
+        />
+      )}
       {destination === "china" && (
         <LifeWalletPanel
           destination={destination}

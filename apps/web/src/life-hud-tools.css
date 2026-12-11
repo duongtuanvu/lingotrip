@@ -1,0 +1,89 @@
+.life-hud-tools {
+  position: fixed;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 24px));
+  max-height: min(70dvh, 620px);
+  margin: auto auto max(12px, env(safe-area-inset-bottom));
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #b9d1c6;
+  border-radius: 18px;
+  background: #fcfdf9;
+  color: #18343a;
+  box-shadow: 0 12px 36px #102e3559;
+}
+
+.life-hud-tools::backdrop {
+  background: #10231f70;
+}
+
+.life-hud-tools-header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #e6f0e6;
+}
+
+.life-hud-tools-header h2,
+.life-hud-tools-content :is(p, h3, ul) {
+  margin: 0;
+}
+
+.life-hud-tools-header h2 {
+  font-size: 1.15rem;
+}
+
+.life-hud-tools-header button {
+  min-height: 44px;
+  min-width: 58px;
+  border: 1px solid #77978a;
+  border-radius: 9px;
+  background: #fff;
+  color: #18343a;
+}
+
+.life-hud-tools :focus-visible {
+  outline: 2px solid #236b63;
+  outline-offset: 2px;
+}
+
+.life-hud-tools-content {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px 18px;
+  line-height: 1.45;
+}
+
+.life-hud-tool-list,
+.life-hud-word-list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.life-hud-tool-list li,
+.life-hud-word-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #eff5ee;
+}
+
+.life-hud-word-list li span {
+  flex-basis: 100%;
+}
+
+.life-hud-word-list li small {
+  color: #435d54;
+}

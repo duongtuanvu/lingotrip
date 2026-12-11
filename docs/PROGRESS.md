@@ -752,3 +752,9 @@ Người dùng đã duyệt bật mặc định cho chợ và căn hộ. Riêng 
 ## J11 · Xác minh bảng mặc định và giao dịch mất mạng
 
 Trên ứng dụng #457, 2/2 ca WebKit Linux 375 px kiểm tra bảng chợ và căn hộ; Chromium desktop/375 px xác minh giao dịch mua hai quả chuối mất mạng sau lúc xác nhận và trước khi ghi ví, chỉ trừ 4 CNY một lần qua hai lượt tải lại. [Hồ sơ J11](phases/j11/ACCEPTANCE_REVIEW.md). Chưa nghiệm thu trải nghiệm J11 hay thiết bị thật.
+
+## J11 · Bố cục màn hình chơi mặc định trong Life
+
+Theo yêu cầu bật mặc định, Life đưa nhiệm vụ sang trái, bản đồ nhỏ sang phải và dải Túi đồ / Nhật ký / Từ vựng / Ví / Menu xuống dưới. Dùng chung hình thức trên các khu Life, không cần tham số bật HUD. Giờ/lịch chi tiết và các điều hướng cũ vẫn dùng được bên dưới khu chơi; Menu mở tới đó. Bản đồ hiển thị mặt bằng và vị trí thật khi khu có dữ liệu. Túi và ví chỉ đọc dữ liệu hiện có, không tự mở ví, không chạm tiến độ Travel; London không hiển thị ví Bắc Kinh. Từ vựng dùng API theo khu vực/ngôn ngữ, có thông báo khi không tải được.
+
+Kiểm thử trên Chromium desktop và giả lập cảm ứng 375 px: chợ (các bảng, đóng/Esc, tiêu điểm, đi tới Tôn Mỹ), khách sạn (mặt bằng và tiêu điểm), căn hộ (bếp, bàn ăn, tải lại, dọn; chế độ thường vẫn không bật tính năng thử). Một lượt tích hợp sớm lộ bấm sai vị trí sau khi thanh HUD xuất hiện. Bản sửa giữ chiều cao thanh ổn định ngay từ trước khi Phaser đo canvas, không nới điều kiện kiểm thử. Chưa nghiệm thu iPhone/Android vật lý hay phát hành; không đổi Travel, cờ gameplay, dữ liệu lưu hoặc hạ tầng.
