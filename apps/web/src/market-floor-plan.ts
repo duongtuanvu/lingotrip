@@ -48,6 +48,12 @@ const placements = {
 } satisfies Record<string, Point>;
 
 /** Stable service props shared by navigation and presentation. */
+// The loading bay is a single stock line along the outer service edge.
+export const marketLoadingBay = {
+  "market-storage-west": { x: 15.9, y: 15.85 },
+  "market-storage-east": { x: 18.45, y: 15.85 },
+  "market-delivery-cart": { x: 20.47, y: 15.85 },
+} as const;
 const serviceFixtures: Entity[] = [
   { id: "market-storage-west", kind: "building", x: 14.75, y: 15.75 },
   { id: "market-storage-east", kind: "building", x: 18.75, y: 15.75 },
@@ -229,10 +235,20 @@ export function designMarketFloor(
               : undefined),
           })),
         ...(cartoon ? marketCounterAttendants.map((e) => ({ ...e })) : []),
-        ...serviceFixtures.map((e) => ({ ...e })),
+        ...serviceFixtures.map((e) => ({
+          ...e,
+          ...(cartoon
+            ? marketLoadingBay[e.id as keyof typeof marketLoadingBay]
+            : {}),
+        })),
         ...fresh.map(({ entity }) => ({ ...entity })),
         ...edge.map((e) => ({ ...e })),
-        ...dressing.map((e) => ({ ...e })),
+        ...dressing.map((e) => ({
+          ...e,
+          ...(cartoon && e.id === "market-delivery-cart"
+            ? marketLoadingBay[e.id]
+            : {}),
+        })),
       ],
     },
     [playable],
