@@ -24,6 +24,7 @@ test("fresh hospitality earns a wage, books and sleeps once, and resumes in the 
     info,
   );
 
+  await expect(page.locator(".life-action-dock")).toHaveCount(0);
   const phone = page.getByRole("dialog", { name: "Điện thoại Life" });
   const message = phone.getByRole("article", { name: "Tin nhắn từ Vương Lệ" });
   const openPhone = () =>

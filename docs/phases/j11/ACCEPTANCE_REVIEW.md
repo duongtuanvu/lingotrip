@@ -46,3 +46,7 @@ Trên `ac5edb2` (cùng runtime `index-BD8HM0UN.js`), 6/6 ca Chromium 1280 × 720
 
 - Chạy riêng WebKit WPE Linux (giả lập cảm ứng 375 × 812) trên đúng gói `index-Bf90oWlC.js`: [ca mua ở chợ rồi đi qua cửa về căn hộ để nấu](../../../tests/e2e/j02-market-home-portals.spec.ts) đã qua 1/1 trong 1 phút. Ca này dùng hồ sơ thử, xác minh quầy, cân, đóng gói, biên nhận và đường về; không thay cho hành trình đủ bảy ca làm từ hồ sơ mới. Lần chạy trước đóng trình duyệt giữa lúc thao tác; lần chạy một mình đã qua. Không phải xác minh iPhone vật lý.
 - Bảng thao tác thử riêng đã ghép với bố trí chợ hiện hành để đối chiếu: 8/8 ca Chromium desktop và cảm ứng giả lập 320 × 700 (mở nút ngay trong vùng nhìn thấy; Đóng/Esc trở lại bản đồ; giữ nguyên giao dịch và cách khôi phục). Không bật bảng trên main, không xóa bước duyệt và không xác nhận thiết bị thật.
+
+## J11 · Bảng thao tác gọn ở chợ và căn hộ
+
+Người dùng đã duyệt bật mặc định cho chợ và căn hộ. Riêng bảng thực hành logistics khi bấm người bán/bàn đóng gói/cân và bảng thao tác nấu trong căn hộ xuất hiện ngay trong khung nhìn, không cần cờ thử giao diện. Ở màn hình hẹp bảng chọn phía trên hoặc dưới để không che giữa bản đồ; có thể đóng bằng nút hoặc Esc khi không có thao tác đang xử lý. Lễ tân, phần HUD chung, nhiệm vụ và dữ liệu lưu giữ nguyên. Không thêm quyền phát hành hoặc đánh dấu nghiệm thu thiết bị thật.

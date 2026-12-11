@@ -744,3 +744,7 @@ Trên bản `5621c2e` (#452), Playwright Chromium desktop và cảm ứng giả 
 ## Chợ Bắc Kinh · Phân biệt người bán và khách
 
 Hai người đứng sạp quả theo mùa và sạp gia vị có hình 3/4 từ sau lưng mới, nét rõ, có tạp dề; không còn dùng hình người chơi đội mũ mang ba lô để thay cho người bán gia vị. Art nội bộ tạo lúc phát triển, WebP nền trong suốt, nén sẵn vào gói; không gọi AI khi chạy game. Giữ nguyên ID, chiều cao vẽ, điểm chân, chỗ đứng, điều hướng và cơ chế giao dịch. Kiểm thử ảnh offline theo đường dẫn tài nguyên đang dùng.
+
+## J11 · Bảng thao tác gọn ở chợ và căn hộ
+
+Người dùng đã duyệt bật mặc định cho chợ và căn hộ. Riêng bảng thực hành logistics khi bấm người bán/bàn đóng gói/cân và bảng thao tác nấu trong căn hộ xuất hiện ngay trong khung nhìn, không cần cờ thử giao diện. Ở màn hình hẹp bảng chọn phía trên hoặc dưới để không che giữa bản đồ; có thể đóng bằng nút hoặc Esc khi không có thao tác đang xử lý. Lễ tân, phần HUD chung, nhiệm vụ và dữ liệu lưu giữ nguyên. Không thêm quyền phát hành hoặc đánh dấu nghiệm thu thiết bị thật.

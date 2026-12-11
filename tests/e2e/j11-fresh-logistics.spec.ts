@@ -185,7 +185,10 @@ async function earnOneShift(page: Page, mobile: boolean, day: 1 | 2) {
   const product = day === 1 ? "salt" : "sugar";
   const vietnamese = day === 1 ? "muối" : "đường trắng";
   await tap(page, mobile, vendor, 34);
-  await press(button(shop(page), "Nhận yêu cầu đóng gói"), mobile);
+  await expect(shop(page).locator("..")).toHaveClass("life-action-dock");
+  const accept = button(shop(page), "Nhận yêu cầu đóng gói");
+  await expect(accept).toBeInViewport();
+  await press(accept, mobile);
   await phase(page, day, "accepted", product);
   await closeShop(page, mobile);
   await walk(page, mobile, path);

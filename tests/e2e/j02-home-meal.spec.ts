@@ -123,6 +123,15 @@ test("physical apartment supper uses the kitchen, table and sink and restores it
     else await button.click();
   };
   await clickFixture(page, isMobile, "kitchen");
+  const dock = page.locator(".life-action-dock");
+  await expect(dock).toBeFocused();
+  await expect(
+    panel(page).getByRole("button", { name: "Sơ chế cà chua và trứng" }),
+  ).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await expect(dock).toHaveCount(0);
+  await expect(stage(page)).toBeFocused();
+  await clickFixture(page, isMobile, "kitchen");
   await click("Sơ chế cà chua và trứng");
   await expect(canvas(page)).toHaveAttribute(
     "data-life-home-dish",

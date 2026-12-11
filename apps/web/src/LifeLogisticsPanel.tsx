@@ -447,6 +447,7 @@ export function LifeLogisticsPanel({
     <section
       className="life-walk-clock life-hotel-note"
       aria-label="Thực hành logistics ở chợ"
+      aria-busy={busy}
       ref={panel}
     >
       {memoryPreview && at === logisticsTargets.npc && (
