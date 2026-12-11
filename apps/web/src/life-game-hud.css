@@ -115,3 +115,92 @@
   max-block-size: min(185px, 44dvh);
   overflow: auto;
 }
+
+@media (max-width: 600px),
+  (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .life-walk.life-game-hud {
+    --life-frame-top: max(6px, env(safe-area-inset-top));
+    --life-frame-end: max(6px, env(safe-area-inset-bottom));
+    --life-frame-left: max(6px, env(safe-area-inset-left));
+    --life-frame-right: max(6px, env(safe-area-inset-right));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--life-frame-top) var(--life-frame-right) var(--life-frame-end)
+      var(--life-frame-left);
+  }
+
+  /* The canvas and controls share one cell. The overlay can expand without
+     resizing or moving the canvas under Phaser's input coordinates. */
+  .life-game-hud
+    > :is(.life-walk-stage, .life-game-hud-rail, .life-game-hud-bar),
+  .life-game-hud > .life-walk-header {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .life-game-hud > .life-walk-header {
+    display: none;
+  }
+
+  .life-game-hud > .life-walk-header:has(.life-weather-status) {
+    display: block;
+    z-index: 2;
+    place-self: end start;
+    padding: 0;
+    margin: 0 0 70px 8px;
+    pointer-events: none;
+  }
+
+  .life-game-hud
+    > .life-walk-header:has(.life-weather-status)
+    :is(h1, p:not(.life-weather-status)) {
+    display: none;
+  }
+
+  .life-game-hud > .life-walk-stage.stage {
+    height: calc(100svh - var(--life-frame-top) - var(--life-frame-end));
+    min-height: 0;
+  }
+
+  .life-game-hud > .life-game-hud-rail {
+    align-self: start;
+    grid-template-rows: auto;
+    margin: 8px;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .life-game-hud-rail > * {
+    pointer-events: auto;
+  }
+
+  .life-game-hud-rail > .life-hud-quest {
+    inline-size: min(100%, 220px);
+  }
+
+  .life-game-hud-rail .life-hud-map {
+    width: 92px;
+  }
+
+  .life-game-hud-rail .life-hud-map-button > svg.mini {
+    height: 42px;
+  }
+
+  .life-game-hud > .life-game-hud-bar {
+    position: relative;
+    inset: auto;
+    place-self: end center;
+    margin: 0 0 8px;
+  }
+
+  .life-game-hud .life-walk-stage > .life-place-hours {
+    inset-block: auto 68px;
+    inset-inline: 8px auto;
+    width: fit-content;
+    max-width: min(245px, calc(100% - 16px));
+    padding: 5px 8px;
+    gap: 2px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+}

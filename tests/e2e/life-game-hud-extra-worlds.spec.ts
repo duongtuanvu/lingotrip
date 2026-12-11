@@ -40,7 +40,11 @@ async function seed(
       },
       [`lingotrip:life:walk:v1:${destination}`]: {
         version: 1,
-        walk: { world: worldId, position: world.spawn },
+        walk: {
+          world: worldId,
+          position:
+            worldId === "dongzhimen" ? { x: 7.46, y: 4.66 } : world.spawn,
+        },
       },
       [chinaWalletKey]: {
         version: 1,
@@ -94,6 +98,42 @@ for (const scene of cases) {
     const world = await seed(page, scene);
     const before = await saved(page);
     await assertControlsOnScreen(page);
+
+    if (isMobile) {
+      const scene = page.getByRole("region", {
+        name: "Khu đi thử Life",
+        exact: true,
+      });
+      const header = page.locator(".life-walk-header");
+      await expect(header).toBeHidden();
+      const stage = (await scene.boundingBox())!;
+      const viewport = page.viewportSize()!;
+      expect(stage.height).toBeGreaterThan(viewport.height - 40);
+      for (const control of [
+        deck(page),
+        page.getByRole("complementary", { name: "Nhiệm vụ hiện tại" }),
+        page.getByRole("button", {
+          name: `Bản đồ: ${world.title}`,
+          exact: true,
+        }),
+      ]) {
+        const rect = (await control.boundingBox())!;
+        expect(rect.x).toBeGreaterThanOrEqual(stage.x);
+        expect(rect.y).toBeGreaterThanOrEqual(stage.y);
+        expect(rect.x + rect.width).toBeLessThanOrEqual(stage.x + stage.width);
+        expect(rect.y + rect.height).toBeLessThanOrEqual(
+          stage.y + stage.height,
+        );
+      }
+      if (worldId === "dongzhimen") {
+        const sign = page.getByRole("region", { name: "Chuyến tàu mô phỏng" });
+        await expect(sign).toContainText("không phải lịch tàu thật");
+        await expect(sign).toBeInViewport();
+        const notice = (await sign.boundingBox())!;
+        expect(notice.height).toBeLessThan(stage.height / 4);
+        expect(notice.y).toBeGreaterThan(stage.y + stage.height / 2);
+      }
+    }
 
     const mapName = `Bản đồ: ${world.title}`;
     const map = page.getByRole("button", { name: mapName, exact: true });
