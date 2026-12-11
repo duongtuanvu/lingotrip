@@ -27,3 +27,11 @@
 - Bố trí hiện tại có sáu quầy và người bán dễ nhận biết hơn. Ở cả hai cỡ màn hình, bấm/chạm Tôn Mỹ trực tiếp trên bản đồ mở đúng nhiệm vụ. Sau khi nhận, chỉ dẫn ghi rõ cần tới bàn đóng gói để chọn nhãn tiếng Trung cho **một túi muối**.
 - Điểm cản trở còn tái hiện: bảng nhiệm vụ xuất hiện dưới bản đồ, ngoài vùng nhìn thấy ở cả hai cỡ màn hình lúc mở. Nhân vật không tự làm nhiệm vụ thay người chơi; người chơi phải cuộn xuống để bấm nhận rồi quay lại bản đồ. Giao diện HUD nổi chưa được tích hợp. Không coi bản chỉnh bố trí chợ chưa merge là bằng chứng của main.
 - Chưa nghiệm thu trải nghiệm hoặc phát hành. Hạng mục tiếp theo: đánh giá bảng tương tác đọc được mà không phải rời bản đồ, rồi đối chiếu nhịp chơi ở căn hộ và tuyến lễ tân. Không lặp các test tiền công/gia hạn đã đạt chỉ để xác minh chỉnh sửa tài liệu.
+
+## Đối chiếu căn hộ và lễ tân
+
+Trên `ac5edb2` (cùng runtime `index-BD8HM0UN.js`), 6/6 ca Chromium 1280 × 720 và giả lập chạm 375 × 812 đạt. Chạy tuyến lễ tân từ hồ sơ mới qua hội thoại, nhận lương một lần, đặt phòng, nghỉ và khôi phục khi mất mạng; kiểm tra căn hộ với hồ sơ đã có hợp đồng và nguyên liệu, đi qua sơ chế, nấu, bày món, ăn, dọn và tải lại, kèm hai ca bảo toàn chế độ thường không bật thẻ nấu ăn. Các ca căn hộ không thay cho bằng chứng chơi từ hồ sơ mới ở B05. Quan sát ảnh chụp trước khi thao tác với bảng, không sửa CSS.
+
+- **Căn hộ:** chạm bếp mở đúng công thức có tiếng Trung, pinyin và lời hướng dẫn rõ số lượng; bảng bắt đầu ở y ≈ 732 trên viewport cao 720 và y ≈ 824 trên viewport cao 812. Người chơi phải cuộn để thấy và bấm sơ chế. Lặp lại cùng kiểu vướng ở bảng nhiệm vụ chợ.
+- **Lễ tân:** hộp thoại Vương Lệ xuất hiện ngay trong tầm nhìn ở cả hai kích cỡ (375 px: y ≈ 513–812), thấy nút nhận ca và bối cảnh trước khi mở bài. Không thấy tràn ngang ở hai cảnh. Đây là điểm đối chứng; không cần thay luồng lễ tân hiện tại.
+- Đề xuất bản thử độc lập để đưa thao tác ngắn của chợ và căn hộ vào vùng nhìn thấy, giữ bản đồ đọc được và giữ nguyên trạng thái/biên nhận. Kiểm tra mở, đọc, xác nhận, đóng và trở lại điều khiển ở 375 px lẫn desktop. Không gộp bản chỉnh quầy hoặc thay HUD mặc định. Chưa nghiệm thu J11, thiết bị thật hay production.
