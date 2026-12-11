@@ -70,8 +70,6 @@ const postageWater = "life-expense-water-qiao-r1";
 const stockWater = "life-stock-convenience-qiao-v1";
 const stockBanana = "j01-food-v1-stock-sun-banana";
 const bananaReceiptId = "j01-food-v1-r3-b2";
-const existingWorkPanel = "Thực hành logistics ở chợ";
-const existingWorkAction = "Nhận yêu cầu đóng gói"; // Existing real H22 label.
 const shop = (p: Page) =>
   p.getByRole("region", { name: selectors.region, exact: true });
 const button = (p: Page, name: string) =>
@@ -422,4 +420,73 @@ test("insufficient Life balance at actual Sun cannot seed bananas, debit, transf
   await expect(button(page, selectors.confirm)).toHaveCount(0);
   expect(await rawWallet(page)).toBe(before);
   expect(await records(page)).toEqual(safe);
+});
+
+test("a network drop during Sun's pending checkout still produces one local receipt", async ({
+  page,
+  isMobile,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Chromium network-offline mode");
+  test.setTimeout(110_000);
+  await seed(page);
+  await observe(page);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect(canvas(page)).toHaveAttribute("data-scene", "market");
+  await expect
+    .poll(() =>
+      page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
+    )
+    .toBe(true);
+  const before = await wallet(page);
+  const rawBefore = await rawWallet(page);
+  const safe = await records(page);
+  await fruitFromEntry(page, isMobile);
+  await confirmCartAtSun(page, isMobile);
+  const barrier = await context.newPage();
+  const release = await walletBarrier(barrier);
+  try {
+    try {
+      await page.bringToFront();
+      await expect
+        .poll(() => page.evaluate(() => document.visibilityState))
+        .toBe("visible");
+      await button(page, selectors.confirm).click();
+      await expect(shop(page)).toHaveAttribute("aria-busy", "true");
+      await expect.poll(() => pendingWallet(barrier)).toBe(1);
+      await context.setOffline(true);
+      await expect
+        .poll(() => page.evaluate(() => navigator.onLine))
+        .toBe(false);
+      expect(await rawWallet(page)).toBe(rawBefore);
+    } finally {
+      await release();
+    }
+
+    await expect(receipt(page)).toContainText(/2\s+quả chuối/iu);
+    await expect(receipt(page)).toContainText(money(400));
+    assertPurchase(before, await wallet(page));
+    const paid = await rawWallet(page);
+    for (const online of [false, true]) {
+      await context.setOffline(!online);
+      const response = await page.reload();
+      if (!online) expect(response?.fromServiceWorker()).toBe(true);
+      await expect
+        .poll(() => page.evaluate(() => navigator.onLine))
+        .toBe(online);
+      await expect(canvas(page)).toHaveAttribute("data-scene", "market");
+      await reach(page, isMobile, "sun");
+      await expect(receipt(page)).toContainText(money(400));
+      await expect(button(page, selectors.confirm)).toHaveCount(0);
+      expect(await rawWallet(page)).toBe(paid);
+      expect(await records(page)).toEqual(safe);
+    }
+  } finally {
+    await context.setOffline(false);
+    await barrier.close();
+  }
 });
