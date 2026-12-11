@@ -712,3 +712,7 @@ Sau khi hoàn thành bữa đầu, hai lần tải lại ngoại tuyến và m�
 ## J11-B07: Gói xem và đối chiếu hai tuyến Bắc Kinh
 
 Gói tĩnh đã vào được Studio và sân bay trên Chromium 375 px. Đã gửi bản quay liền mạch logistics và lễ tân cuối tuần; chưa đủ bằng chứng khôi phục giữa giao dịch. [Hồ sơ](phases/j11/ACCEPTANCE_REVIEW.md).
+
+## J11-B08: Tải lại trước và sau khi trả tiền ở chợ
+
+Giỏ chưa xác nhận không trừ tiền; người chơi chọn lại và thanh toán một lần, biên nhận 5 CNY giữ nguyên khi mở lại. Tiếp tục được tới căn hộ và qua hai lần mở ngoại tuyến. Chromium desktop và 375 px giả lập đạt 2/2. [Hồ sơ](phases/j11/INTERRUPTED_MARKET_CHECKOUT.md). Chưa nghiệm thu J11 hay mở K.

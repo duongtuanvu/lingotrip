@@ -93,6 +93,7 @@ async function move(
 export async function buyMealGroceriesAndWalkHome(
   page: Page,
   mobile: boolean,
+  { interruptBeforePayment = false } = {},
 ): Promise<void> {
   const shop = page.getByRole("region", {
     name: "Mua thực phẩm ở chợ",
@@ -131,42 +132,60 @@ export async function buyMealGroceriesAndWalkHome(
   }
   const egg = "data-life-fresh-egg-badge";
   const board = canvas(page);
-  await move(page, mobile, "market", [
-    { x: 6.75, y: 6.25 },
-    { x: 7.75, y: 4.75 },
-    { x: 10.15, y: 4.75 },
-  ]);
-  await expect(board).toHaveAttribute(egg, /,/u);
-  const [x, y] = (await board.getAttribute(egg))!.split(",").map(Number);
-  await clickAt(page, mobile, "market", { x, y }, 0, true);
-  await shop.getByLabel("Số quả trứng gà", { exact: true }).fill("2");
-  await press("Thêm vào giỏ");
-  await press("Quay lại chợ");
+  async function prepareQuote() {
+    await move(page, mobile, "market", [
+      { x: 6.75, y: 6.25 },
+      { x: 7.75, y: 4.75 },
+      { x: 10.15, y: 4.75 },
+    ]);
+    await expect(board).toHaveAttribute(egg, /,/u);
+    const [x, y] = (await board.getAttribute(egg))!.split(",").map(Number);
+    await clickAt(page, mobile, "market", { x, y }, 0, true);
+    await shop.getByLabel("Số quả trứng gà", { exact: true }).fill("2");
+    await press("Thêm vào giỏ");
+    await press("Quay lại chợ");
 
-  await move(page, mobile, "market", [{ x: 10.75, y: 4.75 }]);
-  await object("vegetable-crate");
-  await shop.getByLabel("Số quả cà chua", { exact: true }).fill("2");
-  await press("Thêm vào giỏ");
-  await press("Quay lại chợ");
+    await move(page, mobile, "market", [{ x: 10.75, y: 4.75 }]);
+    await object("vegetable-crate");
+    await shop.getByLabel("Số quả cà chua", { exact: true }).fill("2");
+    await press("Thêm vào giỏ");
+    await press("Quay lại chợ");
 
-  await move(page, mobile, "market", [{ x: 12.85, y: 10.1 }]);
-  await object("market-scale");
-  await press("Cân giỏ hàng");
-  await expect(shop).toContainText(/370\s*g/u);
-  await press("Quay lại chợ");
+    await move(page, mobile, "market", [{ x: 12.85, y: 10.1 }]);
+    await object("market-scale");
+    await press("Cân giỏ hàng");
+    await expect(shop).toContainText(/370\s*g/u);
+    await press("Quay lại chợ");
 
-  await move(page, mobile, "market", [{ x: 15.45, y: 13.85 }]);
-  await object("packing-station");
-  await press("Đóng gói giỏ hàng");
-  await press("Quay lại chợ");
-  await move(page, mobile, "market", [
-    { x: 15.25, y: 12.65 },
-    { x: 14.85, y: 10 },
-    { x: 11.85, y: 10.65 },
-    { x: 9.25, y: 9.85 },
-  ]);
-  await object("sun", 34);
-  expect(await wallet()).toBe(before);
+    await move(page, mobile, "market", [{ x: 15.45, y: 13.85 }]);
+    await object("packing-station");
+    await press("Đóng gói giỏ hàng");
+    await press("Quay lại chợ");
+    await move(page, mobile, "market", [
+      { x: 15.25, y: 12.65 },
+      { x: 14.85, y: 10 },
+      { x: 11.85, y: 10.65 },
+      { x: 9.25, y: 9.85 },
+    ]);
+    await object("sun", 34);
+    expect(await wallet()).toBe(before);
+    await expect(
+      shop.getByRole("button", { name: "Xác nhận mua" }),
+    ).toBeEnabled();
+  }
+  await prepareQuote();
+  if (interruptBeforePayment) {
+    // Unconfirmed shopping drafts are transient; restore the location, not the quote.
+    const atCheckout = await region(page).getAttribute("data-position");
+    await page.reload();
+    await expect(board).toHaveAttribute("data-scene", "market");
+    await expect(region(page)).toHaveAttribute("data-position", atCheckout!);
+    await expect(
+      shop.getByRole("button", { name: "Xác nhận mua" }),
+    ).toHaveCount(0);
+    expect(await wallet()).toBe(before);
+    await prepareQuote();
+  }
   await press("Xác nhận mua");
   const receipt = shop.getByRole("region", { name: "Biên nhận mua thực phẩm" });
   await expect(receipt).toContainText("¥5.00");
@@ -186,6 +205,17 @@ export async function buyMealGroceriesAndWalkHome(
     ),
   ).toMatchObject({ afterFen: 3700, totalFen: 500, totalWeightGrams: 370 });
 
+  if (interruptBeforePayment) {
+    await page.reload();
+    await expect(board).toHaveAttribute("data-scene", "market");
+    expect(await wallet()).toBe(paid);
+    await object("sun", 34);
+    await expect(receipt).toContainText("¥5.00");
+    await expect(
+      shop.getByRole("button", { name: "Xác nhận mua" }),
+    ).toHaveCount(0);
+    expect(await wallet()).toBe(paid);
+  }
   await press("Quay lại chợ");
   await move(page, mobile, "market", [
     { x: 7.75, y: 9.25 },

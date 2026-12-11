@@ -91,7 +91,9 @@ test("fresh logistics character earns rent and cooks their first meal in the Bei
   });
 
   await test.step("Buy ingredients, leave the market and walk into the apartment", async () => {
-    await buyMealGroceriesAndWalkHome(page, isMobile);
+    await buyMealGroceriesAndWalkHome(page, isMobile, {
+      interruptBeforePayment: browserName === "chromium",
+    });
   });
   await test.step("Pay rent once, cook, eat, clean up and restore the save after reload", async () => {
     await leaseCookAndCleanFirstMeal(page, isMobile);
