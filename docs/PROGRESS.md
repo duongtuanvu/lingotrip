@@ -704,3 +704,7 @@ Hồ sơ mới, công và phòng thật trong game; sau ca thứ Bảy, đi qua 
 ## J11-B05: Bữa đầu ở căn hộ từ tiền công
 
 Hồ sơ logistics mới làm bảy ca, nhận 42 CNY; mua nguyên liệu mất 5 CNY, thuê nhà mất 35 CNY, còn 2 CNY sau nấu, ăn, dọn và tải lại. Kiểm thử tích hợp Chromium desktop/375 px và WebKit Linux 375 px qua. [Hồ sơ](phases/j11/FRESH_FIRST_APARTMENT_MEAL.md). Tiếp theo đối chiếu toàn bộ bằng chứng nghiệm thu J11; không dùng kết quả giả lập để xác nhận máy thật.
+
+## J11-B06: Khôi phục căn hộ ngoại tuyến
+
+Sau khi hoàn thành bữa đầu, hai lần tải lại ngoại tuyến và một lần tải lại khi có mạng đều giữ đúng căn hộ, giờ 08:05 và ví 2 CNY. Chromium desktop và 375 px giả lập đạt; bằng chứng này không thay kiểm thử trên thiết bị thật. [Hồ sơ](phases/j11/APARTMENT_OFFLINE_RECOVERY.md).
