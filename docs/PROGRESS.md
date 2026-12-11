@@ -740,3 +740,7 @@ Xếp hai kiện kho và xe hàng theo cùng một hàng, dùng nền xanh nhạ
 ## Chợ Bắc Kinh · Tải lại ngoại tuyến sau đổi bố trí
 
 Trên bản `5621c2e` (#452), Playwright Chromium desktop và cảm ứng giả lập 375 px qua 2/2: mở chợ, tải lại khi mất mạng bằng Service Worker, giữ nguyên vị trí/hồ sơ và xác minh đủ ba ảnh quầy quay vào lối giữa cùng ba ảnh người bán tương ứng. Ví Life và túi đồ Travel chưa có giao dịch không bị tự tạo. Bài kiểm thử không mô phỏng một lần mua hàng hoặc xác nhận iPhone thật; không đổi mã gameplay.
+
+## Chợ Bắc Kinh · Phân biệt người bán và khách
+
+Hai người đứng sạp quả theo mùa và sạp gia vị có hình 3/4 từ sau lưng mới, nét rõ, có tạp dề; không còn dùng hình người chơi đội mũ mang ba lô để thay cho người bán gia vị. Art nội bộ tạo lúc phát triển, WebP nền trong suốt, nén sẵn vào gói; không gọi AI khi chạy game. Giữ nguyên ID, chiều cao vẽ, điểm chân, chỗ đứng, điều hướng và cơ chế giao dịch. Kiểm thử ảnh offline theo đường dẫn tài nguyên đang dùng.
