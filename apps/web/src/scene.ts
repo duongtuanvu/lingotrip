@@ -2539,7 +2539,6 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     sitAt(id: string) {
       if (
         !this.layered ||
-        hooks.isolatedWalk ||
         hooks.paused() ||
         this.sitting ||
         this.physicalSitting
@@ -2550,6 +2549,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.world.id,
         id,
         window.location.search,
+        hooks.isolatedWalk,
       );
       const texture = physicalSeatTexture(this.playerKey);
       if (!e || !target || !texture || !this.textures.exists(texture))
@@ -3582,7 +3582,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         for (const cast of marketCastAssets)
           if (!this.textures.exists(cast.key))
             this.load.image(cast.key, cast.url);
-      if (layered && !hooks.isolatedWalk && physicalSeatAvailable(id, search)) {
+      if (layered && physicalSeatAvailable(id, search, hooks.isolatedWalk)) {
         for (const avatar of ["traveler-female", "traveler-male"]) {
           const key = physicalSeatTexture(avatar)!;
           if (!this.textures.exists(key))
@@ -4229,8 +4229,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.world = withLifeSunBirthdayMarket(this.world);
       if (
         layered &&
-        !hooks.isolatedWalk &&
-        physicalSeatAvailable(map.id, window.location.search)
+        physicalSeatAvailable(
+          map.id,
+          window.location.search,
+          hooks.isolatedWalk,
+        )
       ) {
         this.world = {
           ...this.world,
@@ -4240,6 +4243,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               map.id,
               entity.id,
               window.location.search,
+              hooks.isolatedWalk,
             );
             return seat
               ? { ...entity, kind: "object", label: seat.label }
@@ -5805,7 +5809,9 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         }
       });
       const go = (screen: Point) => {
-        if (hooks.paused() || this.sitting || this.physicalSitting) return;
+        if (hooks.paused() || this.sitting) return;
+        if (hooks.isolatedWalk) this.standFromSeat();
+        if (this.physicalSitting) return;
         const goal = this.ground(screen);
         this.cancelNavigation();
         if (!goal || (this.layered && !canStand(this.collision, goal))) {
@@ -6315,9 +6321,22 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       return result;
     }
     interact(id: string) {
-      if (hooks.paused() || this.sitting || this.physicalSitting) return;
+      if (hooks.paused() || this.sitting) return;
       const e = this.entity(id);
       if (!e || !actionable(e)) return;
+      if (hooks.isolatedWalk) {
+        if (this.physicalSitting?.entity.id === id) {
+          hooks.open(e);
+          return;
+        }
+        this.standFromSeat();
+        if (
+          physicalSeatTarget(this.world.id, id, window.location.search, true) &&
+          this.sitAt(id)
+        )
+          return;
+      }
+      if (this.physicalSitting) return;
       this.requestedSeat = undefined;
       if (id !== restaurantGreetingNpc.id) this.visitGreeting = false;
       this.target = id;
@@ -6365,6 +6384,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.world.id,
           e.id,
           window.location.search,
+          hooks.isolatedWalk,
         );
         const texture = physicalSeatTexture(this.playerKey);
         if (
@@ -6391,6 +6411,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.refreshLabel();
         this.game.canvas.dataset.physicalSeat = e.id;
         hooks.physicalSeat?.(e);
+        if (hooks.isolatedWalk) hooks.open(e);
         return;
       }
       const greeting = this.visitGreeting && e.id === restaurantGreetingNpc.id;
@@ -6621,6 +6642,16 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       }
       this.renderGreeting(delta, current.settings.reducedMotion);
       if (this.renderSeat(delta, current.settings.reducedMotion)) return;
+      if (
+        this.physicalSitting &&
+        hooks.isolatedWalk &&
+        !hooks.paused() &&
+        !document.activeElement?.matches("input, select, textarea") &&
+        ["LEFT", "RIGHT", "UP", "DOWN", "A", "D", "W", "S"].some(
+          (key) => this.controls?.[key]?.isDown,
+        )
+      )
+        this.standFromSeat();
       if (this.renderPhysicalSeat(delta, current.settings.reducedMotion))
         return;
       const gait = this.layered && !!getChibi(this.playerKey);
@@ -6701,7 +6732,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               seatApproach ??
               (this.pilotEnabled && target && isPilotSeat(target.id)
                 ? pilotSeatApproach(this.collision, target.id)
-                : this.world.id === "dongcheng" ||
+                : (hooks.isolatedWalk && target?.kind === "object") ||
+                    this.world.id === "dongcheng" ||
                     (this.marketMeeting?.settled &&
                       this.target === marketAppointment.npc) ||
                     (this.beihaiWalker?.following &&

@@ -1,0 +1,88 @@
+.life-object-card {
+  position: absolute;
+  z-index: 5;
+  right: 12px;
+  bottom: 12px;
+  width: min(360px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 14px 10px;
+  border: 1px solid #b8cbbb;
+  border-radius: 18px;
+  background: #fffdf5;
+  box-shadow: 0 6px 24px #132e2440;
+  color: #193e34;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.life-object-card header,
+.life-object-term,
+.life-object-audio {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.life-object-card header {
+  position: sticky;
+  top: 0;
+  background: #fffdf5;
+  padding: 8px 0;
+  border-bottom: 1px solid #dbe3d6;
+  font-size: 0.88rem;
+}
+.life-object-card header strong {
+  margin-right: auto;
+}
+.life-object-card button,
+.life-object-card .word-actions button {
+  min-height: 38px;
+  min-width: 38px;
+  padding: 5px 8px;
+  font-size: 0.83rem;
+}
+.life-object-term {
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.life-object-term b {
+  font-size: 1.45rem;
+  color: #126650;
+}
+.life-object-term i {
+  font-size: 0.95rem;
+}
+.life-object-term button {
+  margin-left: auto;
+}
+.life-object-card p {
+  margin: 4px 0;
+}
+.life-object-card p[lang] {
+  font-size: 1.13rem;
+  font-weight: 620;
+}
+.life-object-audio {
+  margin: 8px 0;
+  align-items: flex-start;
+}
+.life-object-audio .word-actions {
+  display: flex;
+  margin: 0;
+  gap: 3px;
+}
+.life-object-audio .local-listening {
+  flex: 1;
+}
+.life-object-audio .word-actions button {
+  flex: 1;
+  font-size: 0.76rem;
+  padding: 4px;
+}
+@media (max-width: 600px),
+  (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .life-game-hud .life-object-card {
+    bottom: 72px;
+    max-height: min(46%, calc(100% - 86px));
+  }
+}

@@ -1,0 +1,345 @@
+import type { LessonWord } from "./released-language.ts";
+
+export type ObjectWord = Pick<
+  LessonWord,
+  "zh" | "pinyin" | "vi" | "example" | "translation"
+>;
+
+function word(
+  zh: string,
+  pinyin: string,
+  vi: string,
+  example: string,
+  translation: string,
+): ObjectWord {
+  return { zh, pinyin, vi, example, translation };
+}
+
+const seat = word(
+  "座位",
+  "zuòwèi",
+  "chỗ ngồi",
+  "这个座位有人吗？",
+  "Chỗ này có ai ngồi chưa?",
+);
+const chair = word(
+  "椅子",
+  "yǐzi",
+  "ghế",
+  "我可以坐这把椅子吗？",
+  "Tôi có thể ngồi ghế này không?",
+);
+const bench = word(
+  "长椅",
+  "chángyǐ",
+  "ghế dài",
+  "我们坐在长椅上休息一下吧。",
+  "Mình ngồi nghỉ trên ghế dài một lát nhé.",
+);
+const stool = word(
+  "stool",
+  "",
+  "ghế đẩu",
+  "May I sit on this stool?",
+  "Tôi ngồi ghế đẩu này được không?",
+);
+const bed = word(
+  "床",
+  "chuáng",
+  "giường",
+  "我想躺在床上休息一下。",
+  "Tôi muốn nằm nghỉ trên giường một lát.",
+);
+const wardrobe = word(
+  "衣柜",
+  "yīguì",
+  "tủ quần áo",
+  "我把外套挂在衣柜里了。",
+  "Tôi đã treo áo khoác trong tủ.",
+);
+// Short contextual cues for Life furniture and actions. Keep them separate
+// from the published lesson IDs and from the player's Travel progress.
+const cues: Readonly<Record<string, ObjectWord>> = {
+  sign: word(
+    "指示牌",
+    "zhǐshìpái",
+    "bảng chỉ dẫn",
+    "请看那边的指示牌。",
+    "Hãy xem bảng chỉ dẫn đằng kia.",
+  ),
+  "map-board": word(
+    "路线图",
+    "lùxiàntú",
+    "sơ đồ tuyến đường",
+    "我们先看看路线图吧。",
+    "Mình xem sơ đồ tuyến đường trước nhé.",
+  ),
+  "greeting-bench": bench,
+  "station-seating-a": seat,
+  "waiting-area": seat,
+  "waiting-bench-2": bench,
+  "priority-seats": word(
+    "爱心专座",
+    "àixīn zhuānzuò",
+    "ghế ưu tiên",
+    "请把爱心专座让给有需要的人。",
+    "Xin nhường ghế ưu tiên cho người cần dùng.",
+  ),
+  "station-train-bench": seat,
+  "station-train-transfer": word(
+    "换乘",
+    "huànchéng",
+    "chuyển tuyến",
+    "在哪里换乘地铁？",
+    "Tôi đổi tuyến tàu điện ngầm ở đâu?",
+  ),
+  "station-train-gate": word(
+    "车门",
+    "chēmén",
+    "cửa tàu",
+    "车门快关了。",
+    "Cửa tàu sắp đóng rồi.",
+  ),
+  "leisure-bench": bench,
+  "lobby-seats": seat,
+  "hotel-chair-west": chair,
+  "key-card-stand": word(
+    "房卡",
+    "fángkǎ",
+    "thẻ phòng",
+    "请给我一张房卡。",
+    "Cho tôi xin một thẻ phòng.",
+  ),
+  "guest-room-chair": chair,
+  "guest-room-bed": bed,
+  "guest-room-wardrobe": wardrobe,
+  "guest-room-lamp": word(
+    "台灯",
+    "táidēng",
+    "đèn bàn",
+    "请帮我打开台灯。",
+    "Bật đèn bàn giúp tôi nhé.",
+  ),
+  "guest-room-shower": word(
+    "淋浴",
+    "línyù",
+    "tắm vòi sen",
+    "我想先淋浴。",
+    "Tôi muốn tắm vòi sen trước.",
+  ),
+  "guest-room-toilet": word(
+    "马桶",
+    "mǎtǒng",
+    "bồn cầu",
+    "马桶堵了。",
+    "Bồn cầu bị tắc rồi.",
+  ),
+  "pickup-tray": word(
+    "托盘",
+    "tuōpán",
+    "khay",
+    "请把碗放在托盘上。",
+    "Hãy đặt bát lên khay.",
+  ),
+  "tea-cups": word(
+    "茶杯",
+    "chábēi",
+    "tách trà",
+    "请给我一个茶杯。",
+    "Cho tôi xin một cái tách uống trà.",
+  ),
+  "bottle-rack": word(
+    "瓶子",
+    "píngzi",
+    "chai",
+    "请把空瓶子放在这里。",
+    "Hãy đặt chai rỗng ở đây.",
+  ),
+  "receipt-holder": word(
+    "小票",
+    "xiǎopiào",
+    "phiếu tính tiền",
+    "请给我小票。",
+    "Cho tôi xin phiếu tính tiền.",
+  ),
+  "tube-bench": word(
+    "bench",
+    "",
+    "ghế dài",
+    "Let's wait for the train on this bench.",
+    "Mình ngồi ghế này chờ tàu nhé.",
+  ),
+  "cafe-banquette": word(
+    "seat",
+    "",
+    "chỗ ngồi",
+    "Is this seat taken?",
+    "Chỗ này có ai ngồi chưa?",
+  ),
+  "cafe-stool-west": stool,
+  "cafe-stool-south": stool,
+  "life-home-sofa": word(
+    "沙发",
+    "shāfā",
+    "ghế sofa",
+    "我想坐在沙发上休息一下。",
+    "Tôi muốn ngồi nghỉ trên sofa một lát.",
+  ),
+  "life-home-bed": bed,
+  "life-home-wardrobe": wardrobe,
+  "life-home-lease-desk": word(
+    "租房合同",
+    "zūfáng hétong",
+    "hợp đồng thuê nhà",
+    "请先看一下租房合同。",
+    "Hãy xem qua hợp đồng thuê nhà trước.",
+  ),
+  "life-home-kitchen": word(
+    "厨房",
+    "chúfáng",
+    "nhà bếp",
+    "我在厨房做饭。",
+    "Tôi đang nấu ăn trong bếp.",
+  ),
+  "life-home-table": word(
+    "茶几",
+    "chájī",
+    "bàn trà",
+    "我把茶杯放在茶几上了。",
+    "Tôi đã đặt tách trà lên bàn trà.",
+  ),
+  "life-home-care-door": word(
+    "卫生间",
+    "wèishēngjiān",
+    "nhà vệ sinh",
+    "卫生间在哪里？",
+    "Nhà vệ sinh ở đâu?",
+  ),
+  "life-home-laundry": word(
+    "晾衣架",
+    "liàngyījià",
+    "giàn phơi quần áo",
+    "把衣服挂在晾衣架上吧。",
+    "Treo quần áo lên giàn phơi nhé.",
+  ),
+  "life-cafe-chair": chair,
+  "life-bistro-player-chair": chair,
+  "life-cafe-table": word(
+    "咖啡桌",
+    "kāfēizhuō",
+    "bàn cà phê",
+    "咖啡桌上有两杯拿铁。",
+    "Trên bàn cà phê có hai cốc latte.",
+  ),
+  "life-cafe-espresso": word(
+    "咖啡机",
+    "kāfēijī",
+    "máy pha cà phê",
+    "这台咖啡机怎么用？",
+    "Dùng máy pha cà phê này thế nào?",
+  ),
+  "life-cafe-pickup": word(
+    "取餐台",
+    "qǔcāntái",
+    "quầy nhận món",
+    "请到取餐台拿咖啡。",
+    "Mời bạn đến quầy nhận cà phê.",
+  ),
+  "life-bistro-tea-tray": word(
+    "热茶",
+    "rè chá",
+    "trà nóng",
+    "请给我一杯热茶。",
+    "Cho tôi xin một cốc trà nóng.",
+  ),
+  "life-bistro-table": word(
+    "餐桌",
+    "cānzhuō",
+    "bàn ăn",
+    "餐桌上有筷子。",
+    "Trên bàn ăn có đũa.",
+  ),
+  "life-office-task-chair": chair,
+  "life-office-meeting-chair": chair,
+  "life-office-meeting-board": word(
+    "会议室",
+    "huìyìshì",
+    "phòng họp",
+    "会议室几点可以用？",
+    "Mấy giờ có thể dùng phòng họp?",
+  ),
+  "life-office-workstation": word(
+    "工位",
+    "gōngwèi",
+    "chỗ làm việc",
+    "这是我的工位。",
+    "Đây là chỗ làm việc của tôi.",
+  ),
+  "life-office-file-cabinet": word(
+    "文件柜",
+    "wénjiànguì",
+    "tủ hồ sơ",
+    "合同在文件柜里。",
+    "Hợp đồng ở trong tủ hồ sơ.",
+  ),
+  "life-office-meeting-table": word(
+    "会议桌",
+    "huìyìzhuō",
+    "bàn họp",
+    "请把资料放在会议桌上。",
+    "Hãy đặt tài liệu lên bàn họp.",
+  ),
+  "factory-adjustable-desk": word(
+    "升降桌",
+    "shēngjiàngzhuō",
+    "bàn nâng hạ",
+    "这张升降桌可以调高吗？",
+    "Có thể nâng bàn này cao hơn không?",
+  ),
+  "label-check-bench": word(
+    "标签",
+    "biāoqiān",
+    "nhãn",
+    "请检查纸箱上的标签。",
+    "Hãy kiểm tra nhãn trên thùng giấy.",
+  ),
+  "factory-carton-storage": word(
+    "纸箱",
+    "zhǐxiāng",
+    "thùng giấy",
+    "请拿四个纸箱。",
+    "Hãy lấy bốn thùng giấy.",
+  ),
+  "factory-quarantine-zone": word(
+    "待处理区",
+    "dài chǔlǐ qū",
+    "khu chờ xử lý",
+    "请把纸箱放到待处理区。",
+    "Hãy đặt thùng giấy vào khu chờ xử lý.",
+  ),
+  "market-egg-tray": word(
+    "鸡蛋",
+    "jīdàn",
+    "trứng gà",
+    "我要买两个鸡蛋。",
+    "Tôi muốn mua hai quả trứng gà.",
+  ),
+  "market-meat-case": word(
+    "鸡肉",
+    "jīròu",
+    "thịt gà",
+    "这包鸡肉多少钱？",
+    "Gói thịt gà này giá bao nhiêu?",
+  ),
+  "market-scale": word(
+    "秤",
+    "chèng",
+    "cân",
+    "请把苹果放在秤上。",
+    "Hãy đặt táo lên cân.",
+  ),
+};
+
+export function lifeObjectCue(id: string): ObjectWord | undefined {
+  return Object.hasOwn(cues, id) ? cues[id] : undefined;
+}
