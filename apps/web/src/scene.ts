@@ -403,7 +403,8 @@ import {
   type Point,
   type World,
 } from "../../../packages/core/world.ts";
-import { avatars, type Profile } from "../../../packages/core/profile.ts";
+import { themes, art, modernProps } from "./scene-art.ts";
+import { type Profile } from "../../../packages/core/profile.ts";
 
 import { createLogisticsParcel } from "./life-logistics-parcel-art.ts";
 
@@ -541,6 +542,7 @@ type Hooks = {
   isolatedWalk?: boolean;
   lifeAmbientPreview?: boolean;
   lifeMarketFoodPreview?: boolean;
+  lifeMixedFood?: boolean;
   lifeHomeMealPreview?: boolean;
   lifeApartmentRenewalPreview?: boolean;
   lifeCafePreview?: boolean;
@@ -708,60 +710,9 @@ type SceneWithHooks = Phaser.Scene & {
 const view = (x: number, y: number) => project({ x, y });
 const lifeBistroHostArt = "life-bistro-host-v1";
 const lifeCafeBaristaArt = "life-cafe-barista-v1";
-const themes: Record<string, [string, number, number]> = {
-  airport: ["#a7bfc2", 0xb5c9c5, 0xe6dfbf],
-  metro: ["#92acb1", 0x99b2ac, 0xc1c8aa],
-  "metro-car": ["#b3c8cf", 0x819da8, 0xd4e5e9],
-  street: ["#b4c1aa", 0xa9b990, 0xddc9a5],
-  hutong: ["#b8b6ad", 0xa3b28b, 0xd4bca4],
-  hotel: ["#b8aa93", 0xb5ad85, 0xdfcaa4],
-  "hotel-room": ["#bdcbd2", 0xa4b7c0, 0xe7e8de],
-  food: ["#c0a891", 0xc1a887, 0xe6c9a1],
-  market: ["#b8bf9e", 0xb1c58f, 0xe3cd93],
-  shop: ["#aec9b5", 0xa8c4af, 0xdedbc0],
-  park: ["#a5c4a8", 0xa3c793, 0xe3d2aa],
-  palace: ["#c0aaa5", 0xc2ae8c, 0xe1c5a5],
-};
-const art = [
-  "city-wayfinding",
-  "city-ev",
-  "city-signal",
-  "city-kiosk",
-  "city-railing",
-  "city-lamp",
-  "terminal",
-  "train",
-  "streetfront",
-  "siheyuan",
-  "redgate",
-  "counter",
-  "dining",
-  "marketstall",
-  "shelf",
-  "luggage",
-  "paper-bag",
-  "tasting-card",
-  "lake",
-  "pagoda",
-  "tree",
-  "building",
-  "pond",
-  "fence",
-  "lamp",
-  "object",
-  "portal",
-  "npc",
-  ...avatars.filter((key) => !getChibi(key)),
-];
 const surfaceTexture = (id: string) => "walkable-scene:" + id;
 
 const actionable = (e: Entity) => !!e.label;
-const modernProps: Record<string, string> = {
-  portal: "city-wayfinding",
-  object: "city-kiosk",
-  fence: "city-railing",
-  lamp: "city-lamp",
-};
 const chibiPlayerHeight = 81;
 const chibiPlayerSizeRatio = chibiPlayerHeight / 87;
 const perspectiveChibiPlayerHeight = 87;
@@ -4210,7 +4161,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
                                       : courtyard
                                         ? tutorialCourtyard(map)
                                         : polish
-                                          ? designMarketFloor(map)
+                                          ? designMarketFloor(
+                                              map,
+                                              window.location.search,
+                                              hooks.lifeMixedFood ?? false,
+                                            )
                                           : marketNavigation(map)
           : this.surface
             ? { ...exterior, entities: exterior.entities.filter(actionable) }

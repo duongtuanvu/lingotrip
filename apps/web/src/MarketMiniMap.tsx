@@ -28,15 +28,25 @@ export const marketMarkerTransform = ({ x, y }: Point) =>
 export function MarketMiniMap({
   position,
   marker,
+  mixedFood = false,
   objective,
   dynamic,
 }: {
   position?: Point;
+  mixedFood?: boolean;
   marker: Ref<SVGGElement>;
   objective?: string;
   dynamic: Entity[];
 }) {
-  const world = useMemo(() => designMarketFloor(worldById.get("market")!), []);
+  const world = useMemo(
+    () =>
+      designMarketFloor(
+        worldById.get("market")!,
+        window.location.search,
+        mixedFood,
+      ),
+    [mixedFood],
+  );
   const walkable = world.navigation!.walkable[0];
   const footprints = Object.entries(world.navigation!.footprints).filter(
     ([, r]) => (r.right - r.left) * (r.bottom - r.top) >= 0.69,

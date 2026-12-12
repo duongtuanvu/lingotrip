@@ -12,7 +12,12 @@ import type { LifeDestination } from "../../../packages/core/life-character.ts";
 import { lifeApartmentLayout } from "./life-apartment.ts";
 import { dongchengStreet, usesLayeredDongcheng } from "./dongcheng-street.ts";
 import { browserSavePosition } from "./save.ts";
-import { designMarketFloor, usesMarketFloor } from "./market-floor-plan.ts";
+import { useCartoonArt } from "./visual-defaults.ts";
+import {
+  designMarketFloor,
+  hasFreshShelves,
+  usesMarketFloor,
+} from "./market-floor-plan.ts";
 import { recoverMarketPosition } from "./market-navigation.ts";
 import type { Point, World } from "../../../packages/core/world.ts";
 
@@ -30,10 +35,29 @@ function lifeStreetLayout(world: World) {
   return layout;
 }
 
+// Save validation never shares mutable Phaser state. Only the art and catalog
+// affect floor geometry, so tracking parameters cannot grow this cache.
+const marketLayouts = new WeakMap<World, Map<number, World>>();
+function savedMarketLayout(world: World, search: string, mixedFood: boolean) {
+  const variant = Number(useCartoonArt(search)) * 2 + Number(mixedFood);
+  let layouts = marketLayouts.get(world);
+  if (!layouts) {
+    layouts = new Map();
+    marketLayouts.set(world, layouts);
+  }
+  let layout = layouts.get(variant);
+  if (!layout) {
+    layout = designMarketFloor(world, search, mixedFood);
+    layouts.set(variant, layout);
+  }
+  return layout;
+}
+
 function readPoint(
   input: unknown,
   destination: LifeDestination,
   search: string,
+  mixedFood: boolean,
 ): LifeWalk | undefined {
   if (input === null || typeof input !== "object") return;
   const row = input as { world?: unknown; position?: Point };
@@ -110,7 +134,7 @@ function readPoint(
     return { world: world.id, position: recoverMarketPosition(layout, p) };
   }
   if (usesMarketFloor(world.id, search)) {
-    const floor = designMarketFloor(world, search);
+    const floor = savedMarketLayout(world, search, mixedFood);
     const p = row.position;
     if (p.x < 0 || p.y < 0 || p.x >= floor.width || p.y >= floor.height) return;
     return { world: world.id, position: recoverMarketPosition(floor, p) };
@@ -124,6 +148,7 @@ export function openLifeWalk(
   search: string,
   storage: StorageIO,
   orientation = false,
+  mixedFood = hasFreshShelves(search),
 ): {
   saved?: LifeWalk;
   readOnly: boolean;
@@ -133,7 +158,9 @@ export function openLifeWalk(
     if (raw === null) return { readOnly: false };
     const row = JSON.parse(raw);
     const saved =
-      row?.version === 1 ? readPoint(row.walk, destination, search) : undefined;
+      row?.version === 1
+        ? readPoint(row.walk, destination, search, mixedFood)
+        : undefined;
     return saved ? { saved, readOnly: false } : { readOnly: true };
   } catch {
     return { readOnly: true };
@@ -146,10 +173,13 @@ export function persistLifeWalk(
   search: string,
   storage: StorageIO,
   orientation = false,
+  mixedFood = hasFreshShelves(search),
 ): boolean {
-  if (openLifeWalk(destination, search, storage, orientation).readOnly)
+  if (
+    openLifeWalk(destination, search, storage, orientation, mixedFood).readOnly
+  )
     return false;
-  const safe = readPoint(walk, destination, search);
+  const safe = readPoint(walk, destination, search, mixedFood);
   if (!safe) return false;
   try {
     storage.setItem(

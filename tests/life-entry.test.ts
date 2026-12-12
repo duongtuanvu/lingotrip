@@ -124,3 +124,31 @@ test("only the newly standard route enables the approved options by default", ()
     true,
   );
 });
+
+test("tracking parameters preserve Life and never override legacy gameplay", () => {
+  const { storage, add } = fixture();
+  for (const search of [
+    "?utm_source=facebook",
+    "?fbclid=abc&gclid=123",
+    "?utm_medium=cpc&ttclid=X&msclkid=Y",
+  ])
+    assert.deepEqual(
+      resolveLifeEntry("/", search, storage),
+      resolveLifeEntry("/", "", storage),
+    );
+  add("china");
+  assert.equal(
+    resolveLifeEntry(
+      "/",
+      "?destination=china&utm_campaign=test&fbclid=t",
+      storage,
+    ).view,
+    "walk",
+  );
+  for (const search of [
+    "?mode=travel&utm_source=fb",
+    "?visual-style=classic&gclid=x",
+    "?hud=legacy&fbclid=t",
+  ])
+    assert.equal(resolveLifeEntry("/", search, storage).view, "travel");
+});

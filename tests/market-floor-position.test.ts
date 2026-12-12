@@ -56,7 +56,7 @@ test("corrupt, stale, blocked and out-of-bounds layout records cannot invalidate
     storage.setItem(layoutKey, invalid);
     assert.deepEqual(marketFloorPosition(plan, storage).load(), plan.spawn);
   }
-  const blocked = { x: 6.75, y: 7.25 };
+  const blocked = { x: 8.3, y: 7.55 };
   storage.setItem(layoutKey, JSON.stringify({ version: 1, position: blocked }));
   const recovered = marketFloorPosition(plan, storage).load();
   assert.notDeepEqual(recovered, blocked);
@@ -79,6 +79,6 @@ test("storage failures and denied movement leave in-memory preview usable", () =
   point.x = 100;
   const returned = preview.load();
   returned.x = 100;
-  assert.equal(preview.move({ x: 6.75, y: 7.25 }), false);
+  assert.equal(preview.move({ x: 8.3, y: 7.55 }), false);
   assert.deepEqual(preview.load(), { x: 18.75, y: 9.75 });
 });

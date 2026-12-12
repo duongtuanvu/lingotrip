@@ -10,6 +10,7 @@ import { officeLayout } from "./life-office-layout.ts";
 import { dongchengStreet } from "./dongcheng-street.ts";
 import { hutongLane } from "./hutong-lane.ts";
 import { restaurantInterior } from "./restaurant-interior.ts";
+import { marketFloor } from "./market-floor-plan.ts";
 import { MarketMiniMap } from "./MarketMiniMap.tsx";
 import { marketNavigation } from "./market-navigation.ts";
 import { sceneLayout } from "./scene-layout.ts";
@@ -21,6 +22,7 @@ import { selectLondonTutorialMiniMapWorld } from "./spatial-minimap-london-tutor
 import "./life-hud-map.css";
 
 type LayoutOptions = {
+  mixedFood?: boolean;
   homeCare?: boolean;
   homeLaundry?: boolean;
   cafeRoom?: boolean;
@@ -58,7 +60,10 @@ function lifeMapWorld(
   );
 }
 
-function positionPoint(position: string, world: World | undefined) {
+function positionPoint(
+  position: string,
+  world: Pick<World, "width" | "height"> | undefined,
+) {
   const fields = position.split(",");
   if (fields.length !== 2 || !fields.every((field) => field.trim())) return;
   const [x, y] = fields.map(Number);
@@ -81,6 +86,7 @@ export function LifeHudMap({
   objective,
   disabled,
   onOpenChange,
+  mixedFood,
   homeCare,
   homeLaundry,
   cafeRoom,
@@ -127,12 +133,16 @@ export function LifeHudMap({
     ],
   );
 
-  const point = positionPoint(position, world ?? base);
+  const point = positionPoint(
+    position,
+    floorMarket ? marketFloor : (world ?? base),
+  );
   const title = base?.title;
   const hasMap = floorMarket || !!world?.navigation?.walkable.length;
   const drawMap = () =>
     floorMarket ? (
       <MarketMiniMap
+        mixedFood={mixedFood}
         position={point}
         marker={null}
         objective={objective}

@@ -173,21 +173,24 @@ const freshFixtures = [
   },
 ] as const;
 
+export function hasFreshShelves(search: string) {
+  const mode = new URLSearchParams(search);
+  return (
+    mode.get("life") === "walk" &&
+    mode.get("destination") === "china" &&
+    mode.get("life-market-food") === "mixed-preview"
+  );
+}
+
 export function designMarketFloor(
   base: World,
   query = globalThis.location?.search ?? "",
+  mixedFood = hasFreshShelves(query),
 ): World {
   if (base.id !== "market") return base;
   const { width, height, entry } = marketFloor;
   const cartoon = useCartoonArt(query);
-  const mode = new URLSearchParams(query);
-  const fresh =
-    mode.get("life") === "walk" &&
-    mode.get("destination") === "china" &&
-    mode.get("life-market-food") === "mixed-preview"
-      ? freshFixtures
-      : [];
-
+  const fresh = mixedFood ? freshFixtures : [];
   const edge = cartoon ? marketCartoonNorthEdge : marketStreetEdge;
   const sceneFootprints: Record<string, { halfX: number; halfY: number }> = {
     ...footprints,

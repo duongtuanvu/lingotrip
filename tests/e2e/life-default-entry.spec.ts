@@ -29,9 +29,22 @@ test("a fresh visitor opens Life at the root, saves a real profile, and can stil
   );
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/u);
-  await expect(
-    page.getByRole("heading", { name: "Lữ khách Lâm" }),
-  ).toBeVisible();
+  if (isMobile) {
+    // The compact HUD hides the header to keep the map clear.
+    await expect(
+      page.getByRole("button", { name: "Bản đồ: Văn phòng Đông Thành" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem("lingotrip:life:character:v1:china")!)
+            .character.name,
+      ),
+    ).toBe("Lữ khách Lâm");
+  } else
+    await expect(
+      page.getByRole("heading", { name: "Lữ khách Lâm" }),
+    ).toBeVisible();
   await expect(stage.locator("canvas")).toHaveAttribute(
     "data-scene",
     "beijing-life-office",

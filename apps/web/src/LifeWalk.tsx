@@ -1,3 +1,4 @@
+import { resolveLifeFeatures } from "./life-features.ts";
 import {
   lifeHomeDecorSlots,
   type LifeHomeDecorSlot,
@@ -74,13 +75,10 @@ import {
   type LifeClockRate,
 } from "../../../packages/core/life-clock-policy.ts";
 import { LifeCharacterCreator } from "./LifeCharacterCreator.tsx";
-import {
-  lifeEntryCapability,
-  lifeEntryHref,
-  travelEntryHref,
-} from "./life-entry.ts";
+import { lifeEntryHref, travelEntryHref } from "./life-entry.ts";
 import {
   useCallback,
+  useMemo,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -845,28 +843,42 @@ export function LifeWalk({
   );
   const savedRole =
     character.state === "saved" ? character.value.character.role : undefined;
-  const query = new URLSearchParams(window.location.search);
-  const previewClock =
-    destination === "china" &&
-    lifeEntryCapability(query, "life-clock", standard);
-  const storyPreview =
-    previewClock &&
-    lifeEntryCapability(query, "life-story", standard) &&
-    (savedRole === "logistics" || savedRole === "office");
+  const routeSearch = window.location.search;
+  const {
+    previewClock,
+    storyPreview,
+    bistroRoomPreview,
+    cafeRoomPreview,
+    cafeEveningPreview,
+    companionPreview,
+    diningPreview,
+    splitPreview,
+    mixedFoodPreview,
+    marketFoodPreview,
+    homeMealPreview,
+    homeCleaningPreview,
+    homeWardrobePreview,
+    homeCarePreview,
+    homeLaundryPreview,
+    homeRepairPreview,
+    homeDecorPreview,
+    friendshipPreview,
+    weeklyPayPreview,
+    renewalPreview,
+    savingsPreview,
+    officeFriendshipPreview,
+    officeStoryReviewPreview,
+    badmintonPreview,
+    phoneReady,
+    checkinPreview,
+    studentOrientation,
+  } = useMemo(
+    () => resolveLifeFeatures(destination, savedRole, standard, routeSearch),
+    [destination, savedRole, standard, routeSearch],
+  );
   const host = useRef<HTMLDivElement>(null);
   const previewEpoch = useRef(0);
   const diningStage = useRef<HTMLElement>(null);
-  const bistroRoomPreview =
-    destination === "china" &&
-    new URLSearchParams(window.location.search).get("life-bistro") ===
-      "preview";
-  const cafeRoomPreview =
-    destination === "china" &&
-    new URLSearchParams(window.location.search).get("life-cafe") === "preview";
-  const cafeEveningPreview =
-    cafeRoomPreview &&
-    new URLSearchParams(window.location.search).get("life-cafe-evening") ===
-      "preview";
   const refreshCafeEvening = useRef<(() => void) | undefined>(undefined);
   const [cafePanel, setCafePanel] = useState<{
     at: LifeCafeTarget;
@@ -898,21 +910,6 @@ export function LifeWalk({
       ) => void)
     | undefined
   >(undefined);
-  const companionPreview =
-    destination === "china" &&
-    new URLSearchParams(window.location.search).get(
-      "life-restaurant-companion",
-    ) === "preview";
-  const diningPreview =
-    destination === "china" &&
-    (companionPreview ||
-      new URLSearchParams(window.location.search).get(
-        "life-restaurant-dining",
-      ) === "preview");
-  const splitPreview =
-    companionPreview &&
-    new URLSearchParams(window.location.search).get("life-restaurant-split") ===
-      "preview";
   const [itemizedBill, setItemizedBill] = useState<LifeRestaurantSplit>();
   const [itemizedNotice, setItemizedNotice] = useState("");
   const [itemizedBusy, setItemizedBusy] = useState(false);
@@ -951,39 +948,6 @@ export function LifeWalk({
     | undefined
   >(undefined);
   const returnDockFocus = () => diningStage.current;
-  const supportingHomePreview = storyPreview && savedRole === "logistics";
-  const marketFoodMode =
-    query.get("life-market-food") ??
-    (supportingHomePreview ? "mixed-preview" : null);
-  const mixedFoodPreview =
-    destination === "china" && marketFoodMode === "mixed-preview";
-  const marketFoodPreview =
-    mixedFoodPreview ||
-    (destination === "china" && marketFoodMode === "preview");
-  const homeMealPreview =
-    destination === "china" &&
-    (query.get("life-home-meal") ??
-      (supportingHomePreview ? "preview" : null)) === "preview";
-  const homeCleaningPreview =
-    destination === "china" &&
-    new URLSearchParams(window.location.search).get("life-home-cleaning") ===
-      "preview";
-  const homeWardrobePreview =
-    destination === "china" &&
-    new URLSearchParams(window.location.search).get("life-home-wardrobe") ===
-      "preview";
-  const homeCarePreview =
-    destination === "china" &&
-    new URLSearchParams(window.location.search).get("life-home-care") ===
-      "preview";
-  const homeLaundryPreview =
-    destination === "china" &&
-    new URLSearchParams(window.location.search).get("life-home-laundry") ===
-      "preview";
-  const homeRepairPreview =
-    destination === "china" &&
-    new URLSearchParams(window.location.search).get("life-home-repair") ===
-      "preview";
   const [repairPanel, setRepairPanel] = useState<{
     repaired: boolean;
     canAct: boolean;
@@ -993,10 +957,6 @@ export function LifeWalk({
   const repairAction = useRef<
     ((action: "repair" | "close") => void) | undefined
   >(undefined);
-  const homeDecorPreview =
-    destination === "china" &&
-    new URLSearchParams(window.location.search).get("life-home-decor") ===
-      "preview";
   const [plantPanel, setPlantPanel] = useState<{
     owned: boolean;
     slot?: LifeHomeDecorSlot;
@@ -1071,39 +1031,15 @@ export function LifeWalk({
   const meetingPresence = useRef<
     (() => MarketMeetingPresence | undefined) | undefined
   >(undefined);
-  const friendshipPreview =
-    previewClock &&
-    (query.get("life-friendship") ??
-      (storyPreview && savedRole === "logistics" ? "preview" : null)) ===
-      "preview";
-  const weeklyPayPreview =
-    previewClock &&
-    new URLSearchParams(window.location.search).get("life-weekly-pay") ===
-      "preview";
   const weeklyPayPresence = useRef<
     (() => LifeSunBirthdayPresence | undefined) | undefined
   >(undefined);
-  const renewalPreview =
-    previewClock &&
-    new URLSearchParams(window.location.search).get(
-      "life-apartment-renewal",
-    ) === "preview";
   const getRenewalPresence = useRef<
     (() => LifeApartmentRenewalPresence | undefined) | undefined
   >(undefined);
-  const savingsPreview =
-    previewClock &&
-    new URLSearchParams(window.location.search).get("life-savings") ===
-      "preview";
   const liveSavingsScene = useRef<
     (() => { world: string; sceneEpoch: number } | undefined) | undefined
   >(undefined);
-  const officeFriendshipPreview =
-    previewClock &&
-    (query.get("life-office-friendship") ??
-      (storyPreview && savedRole === "office" ? "preview" : null)) ===
-      "preview";
-  const officeStoryReviewPreview = storyPreview && savedRole === "office";
   const [officeReview, setOfficeReview] = useState<{
     at: OfficeStoryAction["at"];
     open: boolean;
@@ -1210,11 +1146,6 @@ export function LifeWalk({
 
   const [error, setError] = useState("");
   const [walletRevision, setWalletRevision] = useState(0);
-  const badmintonPreview =
-    previewClock &&
-    destination === "china" &&
-    new URLSearchParams(window.location.search).get("life-badminton") ===
-      "preview";
   const [badmintonPanel, setBadmintonPanel] = useState<{
     open: boolean;
     session?: LifeBadmintonSession;
@@ -1326,13 +1257,6 @@ export function LifeWalk({
   const [careerRevision, setCareerRevision] = useState(0);
   useEffect(() => ambientUpdate.current?.(), [clockRevision]);
   const refreshCareer = () => setCareerRevision((count) => count + 1);
-  const phoneReady =
-    previewClock &&
-    new URLSearchParams(window.location.search).get("life-phone") === "preview";
-  const checkinPreview =
-    phoneReady &&
-    new URLSearchParams(window.location.search).get("life-home-checkin") ===
-      "preview";
   const checkinPresence = useRef<
     (() => LifeHomeCheckinPresence | undefined) | undefined
   >(undefined);
@@ -1568,12 +1492,6 @@ export function LifeWalk({
     [character, destination],
   );
 
-  const studentOrientation =
-    destination === "china" &&
-    character.state === "saved" &&
-    character.value.character.role === "student" &&
-    new URLSearchParams(window.location.search).get("student-orientation") ===
-      "1";
   useEffect(() => {
     if (character.state !== "saved" || !host.current) return;
     let currentGame: ReturnType<typeof createGame> | undefined;
@@ -1581,7 +1499,13 @@ export function LifeWalk({
     const c = character.value.character;
     const start = resolveLifeStart(destination, c.beginning, c.role);
     const search = window.location.search;
-    const walk = openLifeWalk(destination, search, storage, studentOrientation);
+    const walk = openLifeWalk(
+      destination,
+      search,
+      storage,
+      studentOrientation,
+      mixedFoodPreview,
+    );
     const orientationWorld = studentOrientation
       ? lifeWorldById(destination, studentOrientationTargets.world)
       : undefined;
@@ -4002,6 +3926,7 @@ export function LifeWalk({
           search,
           storage,
           studentOrientation,
+          mixedFoodPreview,
         ) &&
         active
       )
@@ -4211,6 +4136,7 @@ export function LifeWalk({
                 }
               : undefined,
           lifeAmbientPreview: previewClock,
+          lifeMixedFood: mixedFoodPreview,
           lifeMarketFoodPreview: marketFoodPreview && !walk.readOnly,
           lifeHomeMealPreview: homeMealPreview && !walk.readOnly,
           lifeHomeCleaningPreview: homeCleaningPreview && !walk.readOnly,
@@ -5195,6 +5121,7 @@ export function LifeWalk({
       )}
       <div className="life-game-hud-rail" data-ready={ready}>
         <LifeHudQuest
+          orientation={studentOrientation}
           character={c}
           worldId={zone || start.world}
           storage={storage}
@@ -5208,6 +5135,7 @@ export function LifeWalk({
             setHudPause(open);
             setMapOpen(open);
           }}
+          mixedFood={mixedFoodPreview}
           homeCare={homeCarePreview}
           homeLaundry={homeLaundryPreview}
           cafeRoom={cafeRoomPreview}

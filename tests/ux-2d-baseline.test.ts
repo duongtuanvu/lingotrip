@@ -41,7 +41,7 @@ test("2.5D baseline: market and restaurant preserve authored IDs and landing acc
   const dining = worldById.get("restaurant")!;
   const preview = "?interior=restaurant";
   const originals = structuredClone({ market, hutong, dining });
-  const marketRoom = designMarketFloor(market),
+  const marketRoom = designMarketFloor(market, "?visual-style=classic"),
     diningRoom = restaurantInterior(dining);
   const ids = (w: typeof market) => w.entities.map((e) => e.id);
   ok(ids(market).every((id) => ids(marketRoom).includes(id)));

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { LifeWardrobePreview } from "./LifeWardrobePreview.tsx";
 import { lifeEntryHref } from "./life-entry.ts";
 import {
@@ -20,6 +21,11 @@ import {
 } from "./life-character-save.ts";
 import "./life-character.css";
 
+const LifeBackup = lazy(() =>
+  import("./LifeBackup.tsx").then(({ LifeBackup }) => ({
+    default: LifeBackup,
+  })),
+);
 const portraits = {
   "traveler-female": "/art/chibi/female-front.webp",
   "traveler-male": "/art/chibi/male-front.webp",
@@ -266,6 +272,14 @@ export function LifeCharacterCreator({
           </button>
         </div>
       </div>
+      {standard && (
+        <Suspense fallback={null}>
+          <LifeBackup
+            key={c.destination + "-" + draft.revision}
+            destination={c.destination}
+          />
+        </Suspense>
+      )}
       {feedback && (
         <p role={feedback.error ? "alert" : "status"}>{feedback.text}</p>
       )}

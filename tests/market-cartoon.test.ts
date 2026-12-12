@@ -1,3 +1,7 @@
+import {
+  marketStaffedStallPositions,
+  marketReplacedDisplays,
+} from "../apps/web/src/market-staffed-stalls.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -41,7 +45,14 @@ test("original renders fit existing fixture anchors and ship as unique, bounded 
     assert(world.navigation?.footprints[id]);
     assert(asset.origin[0] > 0 && asset.origin[0] < 1);
     assert(asset.origin[1] > 0 && asset.origin[1] < 1);
-    assert(asset.height <= (asset.interaction === "none" ? 150 : 55));
+    assert(
+      asset.height <=
+        (asset.interaction === "none"
+          ? 150
+          : /\/(?:inward|staffed)-/u.test(asset.url)
+            ? 85
+            : 55),
+    );
     assert.equal(marketCartoonProp(id), asset);
     const bytes = readFileSync(
       new URL("../apps/web/public" + asset.url, import.meta.url),
@@ -50,7 +61,7 @@ test("original renders fit existing fixture anchors and ship as unique, bounded 
     assert(bytes.length < 24000);
     assets.add(asset.texture);
   }
-  assert.equal(assets.size, 5);
+  assert.equal(assets.size, 11);
   assert.equal(marketCartoonProp("__proto__"), undefined);
 });
 
@@ -69,10 +80,19 @@ test("Cartoon north bays align while original foreground anchors and routes rema
   for (const id of original.entities
     .filter(({ kind }) => kind !== "building" && kind !== "fence")
     .map(({ id }) => id)) {
-    assert.deepEqual(
-      refreshed.entities.find((e) => e.id === id),
-      original.entities.find((e) => e.id === id),
-    );
+    const current = refreshed.entities.find((e) => e.id === id);
+    if (marketReplacedDisplays.has(id)) {
+      assert.equal(current, undefined);
+      assert.equal(refreshed.navigation?.footprints[id], undefined);
+      continue;
+    }
+    const previous = original.entities.find((e) => e.id === id)!;
+    assert.deepEqual(current, {
+      ...previous,
+      ...marketStaffedStallPositions[
+        id as keyof typeof marketStaffedStallPositions
+      ],
+    });
   }
   assert.deepEqual(refreshed.spawn, original.spawn);
   assert.deepEqual(refreshed.tiles, original.tiles);
