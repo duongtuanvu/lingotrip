@@ -71,7 +71,10 @@ test("low storage props are backed by the new floor and never leak into the old 
 });
 
 test("the new produce cutout keeps the same collision ID and the raster payload stays small", async () => {
-  const floor = designMarketFloor(worldById.get("market")!);
+  const floor = designMarketFloor(
+    worldById.get("market")!,
+    "?visual-style=classic",
+  );
   const preview = marketArtForEntity("produce1", true)!;
   assert.equal(preview.source, "original-polish-raster");
   assert.equal(preview.contact, "footprint");
@@ -132,7 +135,7 @@ test("the Chinese market sign has explicit SVG dimensions and keeps its old appr
 test("the market vendor uses distinct art at a reachable counter, without replacing the legacy entity", async () => {
   const base = worldById.get("market")!;
   const old = base.entities.find((e) => e.id === "sun")!;
-  const floor = designMarketFloor(base);
+  const floor = designMarketFloor(base, "?visual-style=classic");
   const vendor = floor.entities.find((e) => e.id === "sun")!;
   const counter = floor.entities.find((e) => e.id === "produce1")!;
   assert.equal(vendor.kind, "npc");

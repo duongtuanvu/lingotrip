@@ -52,7 +52,7 @@ test("the pilot only takes a direct walking segment when the world path is clear
     true,
   );
   assert.equal(
-    clearSidePilotSegment(world, { x: 6.75, y: 9.75 }, { x: 6.75, y: 5.2 }),
+    clearSidePilotSegment(world, { x: 8.3, y: 9.75 }, { x: 8.3, y: 5.2 }),
     false,
   );
   assert.equal(

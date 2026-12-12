@@ -30,7 +30,13 @@ export function resolveLifeEntry(
   const standard =
     pathname === "/" &&
     (mode === "life" ||
-      [...query.keys()].every((key) => key === "destination"));
+      [...query.keys()].every(
+        (key) =>
+          key === "destination" ||
+          /^(?:utm_[a-z0-9_]+|fbclid|gclid|msclkid|ttclid|gbraid|wbraid)$/i.test(
+            key,
+          ),
+      ));
   if (explicit === "walk" || explicit === "create")
     return { view: explicit, destination: requested ?? "china", standard };
   if (!standard) return { view: "travel" };

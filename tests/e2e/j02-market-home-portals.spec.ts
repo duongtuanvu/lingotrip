@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { readLifeFoodReceiptV4 } from "../../packages/core/life-food-purchase-v4.ts";
 import { designMarketFloor } from "../../apps/web/src/market-floor-plan.ts";
@@ -95,7 +95,19 @@ async function move(
 test("one profile buys real ingredients in Beijing and cooks the meal after walking home", async ({
   page,
   isMobile,
-}, info) => {
+}, info) => dinnerJourney(page, isMobile, info, false));
+
+test("standard logistics can shop, cook and review the ingredients from the public root", async ({
+  page,
+  isMobile,
+}, info) => dinnerJourney(page, isMobile, info, true));
+
+async function dinnerJourney(
+  page: Page,
+  isMobile: boolean,
+  info: TestInfo,
+  standard: boolean,
+) {
   test.setTimeout(135000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(
@@ -111,8 +123,8 @@ test("one profile buys real ingredients in Beijing and cooks the meal after walk
         character: {
           destination: "china",
           name: "An",
-          role: "office",
-          goal: "career",
+          role: standard ? "logistics" : "office",
+          goal: standard ? "independence" : "career",
           beginning: "settling",
           look: "traveler-male",
         },
@@ -148,7 +160,7 @@ test("one profile buys real ingredients in Beijing and cooks the meal after walk
       },
     },
   );
-  await page.goto(routeQuery);
+  await page.goto(standard ? "/" : routeQuery);
   const before = await page.evaluate(
     (key) => localStorage.getItem(key),
     walletKey,
@@ -264,6 +276,20 @@ test("one profile buys real ingredients in Beijing and cooks the meal after walk
   ).toBe(paid);
   const home = "beijing-life-apartment";
   await badge("data-life-home-kitchen-badge", home);
+  if (standard) {
+    await meal.getByText("Ôn hai từ đã gặp ở chợ").click();
+    const practice = meal.locator("details");
+    const first = await practice.locator("span[lang='zh-CN']").innerText();
+    expect(["鸡蛋", "西红柿"]).toContain(first);
+    const egg = first === "鸡蛋";
+    await button(practice, egg ? "Cà chua" : "Trứng gà");
+    await expect(practice).toContainText("thử lần nữa");
+    await button(practice, egg ? "Trứng gà" : "Cà chua");
+    await button(practice, "Từ tiếp theo");
+    await button(practice, egg ? "Cà chua" : "Trứng gà");
+    await button(practice, "Hoàn tất ôn tập");
+    await expect(practice).toContainText("cả hai nguyên liệu");
+  }
   await button(meal, "Sơ chế cà chua và trứng");
   await button(meal, "Nấu trứng xào cà chua");
   await expect(canvas(page)).toHaveAttribute(
@@ -303,4 +329,4 @@ test("one profile buys real ingredients in Beijing and cooks the meal after walk
     cooked.lines.filter((line: { owner: string }) => line.owner === "player"),
   ).toEqual([]);
   expect(readLifeFoodReceiptV4(scope, cooked, id)).toEqual(beforeCooking);
-});
+}

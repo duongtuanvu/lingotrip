@@ -1,3 +1,4 @@
+import { LocalListening } from "./LocalListening.tsx";
 import { useId, useState } from "react";
 import type { LifeFoodBasketQuote } from "../../../packages/core/life-food-basket.ts";
 import type { LifeFoodBasketV2Quote } from "../../../packages/core/life-food-basket-v2.ts";
@@ -133,12 +134,18 @@ function ShelfForm({
         {lesson.choose} <span lang="zh-CN">{lesson.zh}</span> (
         <span lang="zh-Latn">{lesson.pinyin}</span>).
       </p>
+      <LocalListening text={lesson.zh} locale="zh-CN" label="tên hàng" />
       {fresh && (
         <details>
           <summary>Câu mẫu khi mua</summary>
           <p lang="zh-CN">{fresh.example.hanzi}</p>
           <p lang="zh-Latn">{fresh.example.pinyin}</p>
           <p>{fresh.example.vietnamese}</p>
+          <LocalListening
+            text={fresh.example.hanzi}
+            locale="zh-CN"
+            label="câu mẫu"
+          />
         </details>
       )}
       {item === "chicken-pack" && (

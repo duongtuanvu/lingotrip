@@ -123,6 +123,13 @@ async function fixture() {
   };
 }
 
+async function studioReady(page: Page) {
+  await expect(
+    page.getByRole("heading", { name: "Studio nhân vật" }),
+  ).toBeVisible({ timeout: 15000 });
+  await expect(page.getByLabel("Tên hiển thị")).toBeEnabled();
+}
+
 async function ready(page: Page) {
   const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
   await expect(stage.locator("canvas")).toHaveAttribute(
@@ -270,7 +277,7 @@ test("the generated worker installs from clean / when /index.html redirects and 
     expect(root.headers.get("content-type")).toContain("text/html");
     server.requests.length = 0;
     await page.goto(server.origin);
-    await ready(page);
+    await studioReady(page);
     await activated(page);
     const installed = await generatedCache(page);
     expect(await cachedShell(page, installed)).toEqual({
@@ -281,7 +288,7 @@ test("the generated worker installs from clean / when /index.html redirects and 
     expect(server.requests).not.toContain("/index.html");
     await page.reload();
     await controller(page);
-    await verifyOffline(page, server);
+    await verifyOffline(page, server, studioReady);
   } finally {
     await context.setOffline(false);
     await server.close();
@@ -309,7 +316,8 @@ test("a rejected redirected install leaves the old client intact, then a clean u
       },
       { guest, key },
     );
-    await page.goto(server.origin);
+    // The retained profile belongs to Travel. The public root now opens Life.
+    await page.goto(server.origin + "/?mode=travel");
     await ready(page);
     await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
     await page
@@ -396,7 +404,7 @@ test("a rejected redirected install leaves the old client intact, then a clean u
 
     // Fresh client has no init-script seed: it must restore the retained state.
     const next = await context.newPage();
-    await next.goto(server.origin);
+    await next.goto(server.origin + "/?mode=travel");
     await controller(next);
     await ready(next);
     await verifyOffline(next, server);

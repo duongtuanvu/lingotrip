@@ -68,3 +68,19 @@
     grid-template-columns: 1fr;
   }
 }
+.life-backup {
+  min-width: 0;
+  border-top: 1px solid currentColor;
+  padding-block: 0.6rem;
+  overflow-wrap: anywhere;
+}
+.life-backup summary,
+.life-backup button {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0.65rem 0.25rem;
+}
+.life-backup input {
+  box-sizing: border-box;
+  max-width: 100%;
+}

@@ -1,3 +1,5 @@
+import { LocalListening } from "./LocalListening.tsx";
+import { LifeIngredientPractice } from "./LifeIngredientPractice.tsx";
 import { LIFE_HOME_CLEANING_MINUTES } from "../../../packages/core/life-home-cleaning.ts";
 import { tomatoEggSupper } from "../../../packages/core/life-home-recipe.ts";
 type Step = (typeof tomatoEggSupper.steps)[number];
@@ -60,6 +62,13 @@ export function LifeHomeMealPanel({
               <p lang="zh-CN">{zh}</p>
               <p lang="zh-Latn">{romanized}</p>
               <p>{meaning}</p>
+              <LocalListening
+                key={step.action}
+                text={zh}
+                locale="zh-CN"
+                label="hướng dẫn"
+              />
+              {step.action === "prep" && <LifeIngredientPractice />}
               <button
                 type="button"
                 disabled={pending || !canAct}

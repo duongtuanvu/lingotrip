@@ -1,3 +1,4 @@
+import { LocalListening } from "./LocalListening.tsx";
 import type { MarketMeetingPresence } from "./life-market-appointment-storage.ts";
 import { LifeMarketAppointment } from "./LifeMarketAppointment.tsx";
 import { LifeMarketFavor } from "./LifeMarketFavor.tsx";
@@ -308,6 +309,11 @@ export function LifeLogisticsPanel({
         <>
           <p lang="zh-Hans">{orderCheck.line}</p>
           <small lang="zh-Latn">{orderCheck.pinyin}</small>
+          <LocalListening
+            text={orderCheck.line}
+            locale="zh-CN"
+            label="yêu cầu"
+          />
           <p>Tôn Mỹ đang yêu cầu bạn kiểm tra thông tin nào trên phiếu hàng?</p>
           {orderCheck.options.map(({ id, text }) => (
             <button

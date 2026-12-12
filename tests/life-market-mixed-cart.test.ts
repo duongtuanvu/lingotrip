@@ -291,3 +291,83 @@ test("fresh counts require the real fixtures; a quantity edit invalidates a pack
   assert.equal(updated.state, "selected");
   assert.equal(quoteLifeMarketMixedCart(updated, 2, view(at.quote)), undefined);
 });
+
+import { resolveLifeFeatures } from "../apps/web/src/life-features.ts";
+import { tomatoEggSupper } from "../packages/core/life-home-recipe.ts";
+import {
+  openLifeWalk,
+  persistLifeWalk,
+} from "../apps/web/src/life-walk-save.ts";
+
+test("a standard Beijing logistics player can put all dinner ingredients in one cart", () => {
+  for (const search of [
+    "",
+    "?mode=life&life=walk&destination=china",
+    "?utm_source=facebook",
+  ]) {
+    const features = resolveLifeFeatures("china", "logistics", true, search);
+    assert(
+      features.homeMealPreview &&
+        features.marketFoodPreview &&
+        features.mixedFoodPreview,
+    );
+    const scene = designMarketFloor(
+      worldById.get("market")!,
+      search,
+      features.mixedFoodPreview,
+    );
+    let cart = emptyLifeMarketMixedCart();
+    for (const { item, quantity } of tomatoEggSupper.ingredients) {
+      const target = offers[item].shelf;
+      const player = scene.navigation!.approaches[target];
+      assert.ok(player, target);
+      cart = advanceLifeMarketMixedCart(
+        cart,
+        { type: "edit", item, quantity },
+        { ...view(target), player, world: scene },
+      );
+      assert.equal(
+        cart.lines.find((line) => line.item === item)?.quantity,
+        quantity,
+      );
+    }
+    assert.equal(cart.lines.length, 2);
+  }
+});
+test("fresh food collision geometry cannot leak between roles, overrides or cached saves", () => {
+  for (const [destination, role, standard, search, expected] of [
+    ["china", "office", true, "", false],
+    ["china", "logistics", false, "", false],
+    ["china", "logistics", true, "?life-market-food=off", false],
+    ["china", "logistics", true, "?life-story=off", false],
+    ["china", "office", false, "?life-market-food=mixed-preview", true],
+    ["uk", "logistics", true, "", false],
+  ] as const)
+    assert.equal(
+      resolveLifeFeatures(destination, role, standard, search).mixedFoodPreview,
+      expected,
+    );
+  const point = { x: 10.15, y: 2.75 };
+  const rows = new Map<string, string>();
+  const storage = {
+    getItem: (k: string) => rows.get(k) ?? null,
+    setItem: (k: string, v: string) => void rows.set(k, v),
+  };
+  for (const fresh of [false, true, false, true]) {
+    assert(
+      persistLifeWalk(
+        { world: "market", position: point },
+        "china",
+        "",
+        storage,
+        false,
+        fresh,
+      ),
+    );
+    const restored = openLifeWalk("china", "", storage, false, fresh).saved!;
+    assert.equal(
+      restored.position.x === point.x && restored.position.y === point.y,
+      !fresh,
+    );
+  }
+});

@@ -1,3 +1,4 @@
+import { roleObjective } from "./life-role-objective.ts";
 import { useMemo, useState } from "react";
 import { worldById } from "../../../packages/core/content.ts";
 import type { LifeCharacter } from "../../../packages/core/life-character.ts";
@@ -22,6 +23,7 @@ type Props = {
   worldId: string;
   storage: Pick<Storage, "getItem" | "setItem">;
   refreshToken: number;
+  orientation?: boolean;
 };
 
 type Objective = {
@@ -74,6 +76,7 @@ function firstCommuteObjective(
 function currentObjective({
   character,
   worldId,
+  orientation = false,
   storage,
 }: Omit<Props, "refreshToken">): Objective {
   const { destination, role, beginning } = character;
@@ -152,6 +155,8 @@ function currentObjective({
     };
   }
 
+  const work = roleObjective(character, worldId, storage, orientation);
+  if (work) return work;
   const commute = firstCommuteObjective(character, worldId, storage);
   if (commute) return commute;
 
@@ -178,6 +183,7 @@ function currentObjective({
 export function LifeHudQuest({
   character,
   worldId,
+  orientation = false,
   storage,
   refreshToken,
 }: Props) {
@@ -188,8 +194,8 @@ export function LifeHudQuest({
   );
   // Position updates do not require another read of the stored shift.
   const objective = useMemo(
-    () => currentObjective({ character, worldId, storage }),
-    [character, worldId, storage, refreshToken],
+    () => currentObjective({ character, worldId, storage, orientation }),
+    [character, worldId, storage, refreshToken, orientation],
   );
   return (
     <aside className="life-hud-quest" aria-label="Nhiệm vụ hiện tại">
