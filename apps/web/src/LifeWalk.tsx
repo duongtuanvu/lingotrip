@@ -190,6 +190,9 @@ import {
   type LifeCafeBill,
 } from "./life-cafe-visit.ts";
 import type { createGame } from "./scene.ts";
+import { LifeObjectCard } from "./LifeObjectCard.tsx";
+import type { Entity } from "../../../packages/core/world.ts";
+import { experiences } from "../../../packages/core/experiences.ts";
 import {
   lifeRestaurantSplitKey,
   restaurantSplitCompanion,
@@ -1089,6 +1092,12 @@ export function LifeWalk({
   }
   const [ready, setReady] = useState(false);
   const [hint, setHint] = useState("");
+  const [studyObject, setStudyObject] = useState<Entity>();
+  const [seatId, setSeatId] = useState<string>();
+  const [lampOn, setLampOn] = useState(false);
+  const objectGame = useRef<ReturnType<typeof createGame> | undefined>(
+    undefined,
+  );
   const [hotelNote, setHotelNote] =
     useState<ReturnType<typeof findHotelNote>>();
   const [noteError, setNoteError] = useState(false);
@@ -2996,6 +3005,7 @@ export function LifeWalk({
     }
     wardrobeAction.current = async (choice) => {
       if (choice === "close") {
+        setStudyObject(undefined);
         closeWardrobe();
         return;
       }
@@ -3136,6 +3146,7 @@ export function LifeWalk({
     }
     homeMealAction.current = async (kind) => {
       if (kind === "close") {
+        setStudyObject(undefined);
         closeMeal();
         return;
       }
@@ -3383,10 +3394,12 @@ export function LifeWalk({
       const target = foodAt;
       if (!target || committingFood) return;
       if (action === "close") {
+        setStudyObject(undefined);
         closeFood();
         return;
       }
       if (action === "cancel") {
+        setStudyObject(undefined);
         closeFood(true);
         return;
       }
@@ -4097,6 +4110,14 @@ export function LifeWalk({
         currentGame = createGame(host.current, {
           experience,
           isolatedWalk: true,
+          physicalSeat: (entity) => {
+            if (!active) return;
+            setSeatId(entity?.id);
+            if (!entity) setStudyObject(undefined);
+          },
+          practiceLamp: (on) => {
+            if (active) setLampOn(on);
+          },
           lifeCafePreview: cafeRoomPreview && !walk.readOnly,
           lifeBistroPreview: bistroRoomPreview && !walk.readOnly,
           lifeRestaurantDiningPreview: diningPreview && !walk.readOnly,
@@ -4215,6 +4236,8 @@ export function LifeWalk({
           lifeAppearance: resolveLifeWalkArt(c.look, c.hair, c.outfit),
           get: () => current,
           move: (p, persist = true) => {
+            if (p.x !== current.position.x || p.y !== current.position.y)
+              setStudyObject(undefined);
             current.position = p;
             favorPosition.current = { ...p, world: current.world };
             showPosition();
@@ -4298,6 +4321,7 @@ export function LifeWalk({
             if (persist) storePosition();
           },
           visit: (world, p) => {
+            setStudyObject(undefined);
             if (!lifeWorldById(destination, world)) return;
             previewEpoch.current++;
             closeBeihaiPanel.current?.();
@@ -4344,6 +4368,7 @@ export function LifeWalk({
           },
           open: (entity) => {
             if (!active) return;
+            setStudyObject(entity.kind === "object" ? entity : undefined);
             if (reviewAt) closeOfficeReview();
             if (officeFriendAt) closeOfficeFriend();
             if (
@@ -4893,6 +4918,7 @@ export function LifeWalk({
               );
           },
         });
+        objectGame.current = currentGame;
         overheardActions.current = {
           join: currentGame.joinOverheard,
           dismiss: currentGame.dismissOverheard,
@@ -4996,6 +5022,7 @@ export function LifeWalk({
       overheardActions.current = undefined;
       ambientUpdate.current = undefined;
       meetingPresence.current = undefined;
+      objectGame.current = undefined;
       currentGame?.destroy();
     };
   }, [
@@ -5157,6 +5184,20 @@ export function LifeWalk({
         data-position={position}
       >
         <div className="world" ref={host} />
+        {studyObject && !dining && (
+          <LifeObjectCard
+            key={zone + "/" + studyObject.id}
+            object={studyObject}
+            world={zone}
+            locale={
+              experiences[lifeDestinations[destination].experience].locale
+            }
+            game={objectGame.current}
+            seated={seatId === studyObject.id}
+            lampOn={lampOn}
+            onClose={() => setStudyObject(undefined)}
+          />
+        )}
         {dining && zone === "restaurant" && (
           <div className="pilot-meal-overlay">
             {dining.visit ? (
@@ -5177,6 +5218,13 @@ export function LifeWalk({
                     : undefined
                 }
               >
+                {dining.visit.meal.phase === "seated" && (
+                  <div>
+                    <strong lang="zh-Hans">座位</strong> · zuòwèi · chỗ ngồi
+                    <p lang="zh-Hans">这个座位有人吗？</p>
+                    <p>Chỗ này có ai ngồi chưa?</p>
+                  </div>
+                )}
                 {splitPreview &&
                   (itemizedBill ||
                     (companionHere &&

@@ -28,9 +28,11 @@ export function resolveLifeFeatures(
   const companionPreview =
     destination === "china" &&
     query.get("life-restaurant-companion") === "preview";
-  const diningPreview =
+  const objectAction = (key: string) =>
     destination === "china" &&
-    (companionPreview || query.get("life-restaurant-dining") === "preview");
+    (query.get(key) ?? (standard ? "preview" : null)) === "preview";
+  const diningPreview =
+    companionPreview || objectAction("life-restaurant-dining");
   const splitPreview =
     companionPreview && query.get("life-restaurant-split") === "preview";
   const supportingHomePreview = storyPreview && savedRole === "logistics";
@@ -46,10 +48,8 @@ export function resolveLifeFeatures(
     destination === "china" &&
     (query.get("life-home-meal") ??
       (supportingHomePreview ? "preview" : null)) === "preview";
-  const homeCleaningPreview =
-    destination === "china" && query.get("life-home-cleaning") === "preview";
-  const homeWardrobePreview =
-    destination === "china" && query.get("life-home-wardrobe") === "preview";
+  const homeCleaningPreview = objectAction("life-home-cleaning");
+  const homeWardrobePreview = objectAction("life-home-wardrobe");
   const homeCarePreview =
     destination === "china" && query.get("life-home-care") === "preview";
   const homeLaundryPreview =

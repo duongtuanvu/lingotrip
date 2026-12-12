@@ -88,6 +88,72 @@ const seats: readonly SeatLocation[] = [
   },
 ];
 
+const lifeSeats: readonly SeatLocation[] = [
+  {
+    world: "beijing-life-apartment",
+    entity: "life-home-sofa",
+    label: "Ghế sofa",
+    offset: { x: 0.36, y: 0.23 },
+    lift: 5,
+  },
+  {
+    world: "beijing-life-office",
+    entity: "life-office-task-chair",
+    label: "Ghế làm việc",
+    offset: { x: 0, y: 0.16 },
+    lift: 6,
+  },
+  {
+    world: "beijing-life-office",
+    entity: "life-office-meeting-chair",
+    label: "Ghế phòng họp",
+    offset: { x: 0, y: 0.16 },
+    lift: 6,
+  },
+  {
+    world: "beijing-life-cafe",
+    entity: "life-cafe-chair",
+    label: "Ghế cạnh bàn cà phê",
+    offset: { x: 0, y: 0.17 },
+    lift: 5,
+  },
+  {
+    world: "beijing-life-bistro",
+    entity: "life-bistro-player-chair",
+    label: "Ghế cạnh bàn ăn chung",
+    offset: { x: 0, y: 0.17 },
+    lift: 5,
+  },
+  {
+    world: "pek-arrivals",
+    entity: "waiting-bench-2",
+    label: "Ghế khu chờ",
+    offset: { x: 0, y: 0.27 },
+    lift: 5,
+  },
+  {
+    world: "hotel",
+    entity: "hotel-chair-west",
+    label: "Ghế ở sảnh",
+    offset: { x: 0, y: 0.19 },
+    lift: 6,
+  },
+  {
+    world: "london-cafe",
+    entity: "cafe-stool-west",
+    label: "Ghế đẩu",
+    offset: { x: 0, y: 0.16 },
+    lift: 6,
+  },
+  {
+    world: "london-cafe",
+    entity: "cafe-stool-south",
+    label: "Ghế đẩu",
+    offset: { x: 0, y: 0.16 },
+    lift: 6,
+  },
+];
+
 export function physicalSeatPreview(search: string) {
   return useMapActions(search);
 }
@@ -96,15 +162,23 @@ export function physicalSeatTarget(
   world: string,
   entity: string,
   search: string,
+  life = false,
 ) {
-  return physicalSeatPreview(search)
-    ? seats.find((seat) => seat.world === world && seat.entity === entity)
-    : undefined;
+  if (!physicalSeatPreview(search)) return;
+  const matches = (seat: SeatLocation) =>
+    seat.world === world && seat.entity === entity;
+  return seats.find(matches) ?? (life ? lifeSeats.find(matches) : undefined);
 }
 
-export function physicalSeatAvailable(world: string, search: string) {
+export function physicalSeatAvailable(
+  world: string,
+  search: string,
+  life = false,
+) {
   return (
-    physicalSeatPreview(search) && seats.some((seat) => seat.world === world)
+    physicalSeatPreview(search) &&
+    (seats.some((seat) => seat.world === world) ||
+      (life && lifeSeats.some((seat) => seat.world === world)))
   );
 }
 
