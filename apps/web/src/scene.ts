@@ -7076,9 +7076,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       scene?.answerMarketQuestion(entityId, optionId),
     nearest: () => scene?.nearest(),
     destroy: () => {
-      // Wardrobe swaps recreate the Life renderer. Retire its canvas before
+      // Role and wardrobe swaps recreate the Life renderer. Retire its canvas before
       // Phaser's deferred frame cleanup to avoid two interactive surfaces.
-      if (hooks.lifeHomeWardrobePreview && game.canvas?.parentNode === parent)
+      if (
+        (hooks.actorStyle || hooks.lifeHomeWardrobePreview) &&
+        game.canvas?.parentNode === parent
+      )
         game.canvas.remove();
       game.destroy(true);
     },

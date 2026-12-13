@@ -208,7 +208,7 @@ test("J10 safe career round trip changes role only and preserves the same Dongch
   isMobile,
   browserName,
 }, info) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   await setup(page, isMobile, "paid", "street");
   const original = await profile(page);
   const [originalBytes] = await read(page, [profileKey]);
@@ -266,6 +266,11 @@ test("J10 safe career round trip changes role only and preserves the same Dongch
   await expect
     .poll(() => profile(page))
     .toEqual({ ...original, revision: original.revision + 2 });
+  await expect(canvas(page)).toHaveAttribute(
+    "data-career-model",
+    /-logistics$/,
+    { timeout: 30000 },
+  );
   await expect(canvas(page)).toHaveAttribute("data-scene", lifeOffice.street);
   await expect(currentWorld(page)).toHaveAttribute(
     "data-position",

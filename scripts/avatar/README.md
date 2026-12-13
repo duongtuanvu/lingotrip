@@ -14,3 +14,5 @@ Hồ sơ Life dùng lại look, role, hair và outfit. Mỗi nghề có hai bả
 Three.js dựng nhân vật trên nền trong suốt. Phaser giữ chiều sâu, tọa độ, bóng chân và vùng tương tác của từng bản đồ. Trình duyệt thiếu WebGL 2 dùng bộ dựng hình CPU. Khi không tải hoặc giải nén được model, game giữ ảnh chuyển động dự phòng.
 
 Để kiểm tra, chạy `npm run build` rồi `npm run test:e2e -- career-model f03-life-portal-appearance j10-life-career-switch life-object-card`.
+
+[Xem nhân vật nữ làm việc tại nhà máy khi đến sân bay Bắc Kinh](../../docs/Life-Airport-V8.png). Ảnh được chụp sau khi tải lại hồ sơ trên Chromium.
