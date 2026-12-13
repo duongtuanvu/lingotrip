@@ -92,3 +92,26 @@
   font-size: 0.75rem;
   text-align: center;
 }
+.life-wardrobe-frame canvas {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  border-radius: inherit;
+}
+.life-wardrobe-frame .wardrobe-backup:not([hidden]) {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+}
+.life-looks label:has(input:checked) {
+  outline: 2px solid #168278;
+  background: #e7f6ef;
+  color: #154746;
+}
+.life-looks input {
+  accent-color: #126656;
+}
+.life-wardrobe-options strong {
+  font-size: 0.94rem;
+  line-height: 1.26;
+}

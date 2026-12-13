@@ -4233,6 +4233,7 @@ export function LifeWalk({
           lifeFactoryPanelOpen: () => factoryPanelOpen.current,
           lifeLogisticsParcel: () => parcel.current,
           lifeFactoryQuarantine: () => heldCarton.current,
+          actorStyle:c,
           lifeAppearance: resolveLifeWalkArt(c.look, c.hair, c.outfit),
           get: () => current,
           move: (p, persist = true) => {

@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { lifeWardrobeArt } from "../../apps/web/src/life-wardrobe-art.ts";
 
+// These tests cover legacy sprite-sheet fallback on devices without the 3D model.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/art/career/avatar.bin", (route) => route.abort());
+});
+
 const angles = [
   ["game-front", 0],
   ["front-diagonal", 1],

@@ -26,11 +26,6 @@ const LifeBackup = lazy(() =>
     default: LifeBackup,
   })),
 );
-const portraits = {
-  "traveler-female": "/art/chibi/female-front.webp",
-  "traveler-male": "/art/chibi/male-front.webp",
-} as const;
-
 function open(
   destination: LifeDestination,
   name: string,
@@ -163,12 +158,12 @@ export function LifeCharacterCreator({
         </label>
         <div className="life-creator-body">
           <fieldset>
-            <legend>Ngoại hình</legend>
+            <legend>Giới tính</legend>
             <div className="life-looks">
               {Object.entries(lifeLooks).map(([id, label]) => (
                 <label key={id}>
                   <img
-                    src={portraits[id as LifeCharacter["look"]]}
+                    src={`/art/career/${c.role}-${id.slice(9)}.webp`}
                     alt=""
                     width="84"
                     height="100"
@@ -177,6 +172,7 @@ export function LifeCharacterCreator({
                     <input
                       type="radio"
                       name="look"
+                      aria-label={label}
                       checked={id === c.look}
                       onChange={() => {
                         const next = id as LifeCharacter["look"];
@@ -193,7 +189,7 @@ export function LifeCharacterCreator({
                         }));
                       }}
                     />
-                    {label}
+                    {id === "traveler-female" ? "Nữ" : "Nam"}
                   </span>
                 </label>
               ))}
@@ -249,6 +245,7 @@ export function LifeCharacterCreator({
           </div>
         </div>
         <LifeWardrobePreview
+          role={c.role}
           look={c.look}
           hair={c.hair}
           outfit={c.outfit}

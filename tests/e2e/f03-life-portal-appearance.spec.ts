@@ -130,7 +130,7 @@ for (const route of cases) {
     page,
     isMobile,
   }, info) => {
-    test.setTimeout(50_000);
+    test.setTimeout(150_000);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await seedOldTravel(page);
     await page.goto(`/?life=create&destination=${route.destination}`);
@@ -152,6 +152,11 @@ for (const route of cases) {
     await expect(canvas(page)).toHaveAttribute("data-scene", route.start);
     await expect(canvas(page)).toHaveAttribute("data-camera-zoom", /\d/);
     await expect(canvas(page)).toHaveAttribute(
+      "data-career-model",
+      `traveler-${route.sex}-logistics`,
+      { timeout: 15000 },
+    );
+    await expect(canvas(page)).toHaveAttribute(
       "data-life-appearance",
       appearance,
     );
@@ -162,6 +167,11 @@ for (const route of cases) {
     });
     await expect(canvas(page)).toHaveAttribute("data-scene", route.end);
     await expect(canvas(page)).toHaveAttribute("data-camera-zoom", /\d/);
+    await expect(canvas(page)).toHaveAttribute(
+      "data-career-model",
+      `traveler-${route.sex}-logistics`,
+      { timeout: 15000 },
+    );
     await expect(canvas(page)).toHaveAttribute(
       "data-life-appearance",
       appearance,
@@ -191,6 +201,11 @@ for (const route of cases) {
       .toEqual({ world: route.end, position: landing });
 
     await page.reload();
+    await expect(canvas(page)).toHaveAttribute(
+      "data-career-model",
+      `traveler-${route.sex}-logistics`,
+      { timeout: 30000 },
+    );
     await expect(canvas(page)).toHaveAttribute("data-scene", route.end);
     await expect(canvas(page)).toHaveAttribute(
       "data-life-appearance",

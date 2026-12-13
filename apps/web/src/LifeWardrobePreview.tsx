@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   isLifeHairForLook,
   isLifeOutfit,
@@ -11,6 +11,10 @@ import {
 } from "../../../packages/core/life-wardrobe.ts";
 import { lifeWardrobeArt } from "./life-wardrobe-art.ts";
 import "./life-wardrobe.css";
+import {
+  lifeRoles,
+  type LifeCharacter,
+} from "../../../packages/core/life-character.ts";
 
 const previewViews = {
   front: { label: "Chân dung", row: -1 },
@@ -37,12 +41,14 @@ export function lifeWardrobePortrait(
 }
 
 export function LifeWardrobePreview({
+  role,
   look,
   hair,
   outfit,
   onHairChange,
   onOutfitChange,
 }: {
+  role: LifeCharacter["role"];
   look: LifeWardrobeLook;
   hair?: LifeHair;
   outfit?: LifeOutfit;
@@ -57,6 +63,36 @@ export function LifeWardrobePreview({
   );
   const [view, setView] = useState<PreviewView>("front");
   const { label: angleLabel, row } = previewViews[view];
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [loaded, setLoaded] = useState("");
+  const selection = [look, role, choice.hair, choice.outfit, row].join("/");
+  useEffect(() => {
+    let active = true;
+    void import("./avatar/actor.js")
+      .then((m) => m.loadActor())
+      .then((draw) => {
+        if (!active) return;
+        const ctx = canvas.current?.getContext("2d");
+        if (!ctx) return;
+        draw(
+          ctx,
+          look,
+          role,
+          choice.hair,
+          choice.outfit,
+          row < 0 ? -0.32 : (row * Math.PI) / 4,
+          -1,
+          row < 0 ? "portrait" : "studio",
+        );
+        setLoaded(selection);
+      })
+      .catch(() => {
+        if (active) setLoaded("");
+      });
+    return () => {
+      active = false;
+    };
+  }, [look, role, choice.hair, choice.outfit, row, selection]);
   const atlas = lifeWardrobeArt(look, hair, outfit);
   const atlasFailed = row >= 0 && failedSources.has(atlas.url);
   const showingAtlas = row >= 0 && !atlasFailed;
@@ -72,65 +108,77 @@ export function LifeWardrobePreview({
       <legend>Tóc và trang phục</legend>
       <div className="life-wardrobe-view">
         <div className="life-wardrobe-frame">
-          {showingAtlas ? (
-            <div
-              className="life-wardrobe-sprite"
-              role="img"
-              aria-label={`${angleLabel}: ${hairstyle?.label}, ${lifeOutfits[choice.outfit].toLowerCase()}`}
-              data-wardrobe-atlas={`${bases[look]}-${choice.hair}-${choice.outfit}`}
-              data-wardrobe-row={row}
-              style={{
-                aspectRatio: `${atlas.frameWidth} / ${atlas.frameHeight}`,
-              }}
-            >
-              <img
-                src={atlas.url}
-                alt=""
-                width={atlas.frameWidth * atlas.framesPerRow}
-                height={atlas.frameHeight * atlas.rows}
-                decoding="async"
+          <canvas
+            ref={canvas}
+            hidden={loaded !== selection}
+            data-career-preview={loaded}
+            role="img"
+            aria-label={lifeRoles[role] + " · " + angleLabel}
+            width={408}
+            height={456}
+          />
+          <div className="wardrobe-backup" hidden={loaded === selection}>
+            {showingAtlas ? (
+              <div
+                className="life-wardrobe-sprite"
+                role="img"
+                aria-label={`${angleLabel}: ${hairstyle?.label}, ${lifeOutfits[choice.outfit].toLowerCase()}`}
+                data-wardrobe-atlas={`${bases[look]}-${choice.hair}-${choice.outfit}`}
+                data-wardrobe-row={row}
                 style={{
-                  inlineSize: `${atlas.framesPerRow * 100}%`,
-                  insetBlockStart: `${-100 * row}%`,
+                  aspectRatio: `${atlas.frameWidth} / ${atlas.frameHeight}`,
                 }}
-                onLoad={({ currentTarget: image }) => {
-                  if (
-                    image.naturalWidth !==
-                      atlas.frameWidth * atlas.framesPerRow ||
-                    image.naturalHeight !== atlas.frameHeight * atlas.rows
-                  )
+              >
+                <img
+                  src={atlas.url}
+                  alt=""
+                  width={atlas.frameWidth * atlas.framesPerRow}
+                  height={atlas.frameHeight * atlas.rows}
+                  decoding="async"
+                  style={{
+                    inlineSize: `${atlas.framesPerRow * 100}%`,
+                    insetBlockStart: `${-100 * row}%`,
+                  }}
+                  onLoad={({ currentTarget: image }) => {
+                    if (
+                      image.naturalWidth !==
+                        atlas.frameWidth * atlas.framesPerRow ||
+                      image.naturalHeight !== atlas.frameHeight * atlas.rows
+                    )
+                      setFailedSources(
+                        (previous) => new Set([...previous, atlas.url]),
+                      );
+                  }}
+                  onError={() =>
                     setFailedSources(
                       (previous) => new Set([...previous, atlas.url]),
-                    );
-                }}
+                    )
+                  }
+                />
+              </div>
+            ) : unavailable ? (
+              <span className="life-wardrobe-placeholder">
+                Không có ảnh xem trước
+              </span>
+            ) : (
+              <img
+                key={visibleSrc}
+                src={visibleSrc}
+                alt={alt}
+                width={272}
+                height={304}
+                decoding="async"
                 onError={() =>
                   setFailedSources(
-                    (previous) => new Set([...previous, atlas.url]),
+                    (previous) => new Set([...previous, visibleSrc]),
                   )
                 }
               />
-            </div>
-          ) : unavailable ? (
-            <span className="life-wardrobe-placeholder">
-              Không có ảnh xem trước
-            </span>
-          ) : (
-            <img
-              key={visibleSrc}
-              src={visibleSrc}
-              alt={alt}
-              width={272}
-              height={304}
-              decoding="async"
-              onError={() =>
-                setFailedSources(
-                  (previous) => new Set([...previous, visibleSrc]),
-                )
-              }
-            />
-          )}
+            )}
+          </div>
         </div>
         <div className="life-wardrobe-options">
+          <strong>{lifeRoles[role]}</strong>
           <label>
             Góc xem nhân vật
             <select
@@ -187,7 +235,7 @@ export function LifeWardrobePreview({
           ? "Chưa tải được góc xem này. Bạn vẫn có thể lưu bộ đồ đã chọn."
           : failed && !showingAtlas
             ? "Không tải được chân dung. Lựa chọn của bạn vẫn được giữ."
-            : "Chọn góc xem để thấy bộ đồ trên nhân vật trong khu đi thử."}
+            : "Đồng phục và phụ kiện đi theo nghề. Đổi góc xem để kiểm tra toàn thân."}
       </p>
     </fieldset>
   );

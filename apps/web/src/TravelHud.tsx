@@ -13,7 +13,15 @@ export function ClayPortrait({
   const asset = getChibi(look);
   if (asset)
     return (
-      <img className={"chibi-portrait " + className} src={asset.front} alt="" />
+      <img
+        className={"chibi-portrait " + className}
+        src={
+          look === "traveler-male" || look === "traveler-female"
+            ? `/art/career/student-${look.slice(9)}.webp`
+            : asset.front
+        }
+        alt=""
+      />
     );
   const index = ["player", "player-moss", "player-dusk", "npc"].indexOf(look);
   return index < 0 ? (
