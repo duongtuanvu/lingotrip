@@ -16,3 +16,13 @@ Three.js dựng nhân vật trên nền trong suốt. Phaser giữ chiều sâu,
 Để kiểm tra, chạy `npm run build` rồi `npm run test:e2e -- career-model f03-life-portal-appearance j10-life-career-switch life-object-card`.
 
 [Xem nhân vật nữ làm việc tại nhà máy khi đến sân bay Bắc Kinh](../../docs/Life-Airport-V8.png). Ảnh được chụp sau khi tải lại hồ sơ trên Chromium.
+
+## Three.js world renderer
+
+The default map renderer loads the full player mesh from `avatar.bin`. Build the companion asset for crowds, upholstery and the tea table from the same Blender master by running the following from the project root after exporting the studio.
+
+```sh
+blender -b -t 4 -P scripts/avatar/scenery.py -- public/studio.glb
+```
+
+The runtime in `apps/web/src/world3d` builds a separate Three.js scene for each of the 21 destinations. One navigation unit equals 1.56 scene units. Use the same entity IDs and footprints as the gameplay layout when adding fixtures. Camera cutaways and projected interaction points follow the live player. Drag to rotate, pinch or scroll to zoom, and tap a mesh or the ground. Phaser continues to own routes, scene transitions and lessons. The 3D view uses WebGL 2 with a software depth buffer fallback. To compare against the original projection use `?view=classic`.

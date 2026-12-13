@@ -1,3 +1,4 @@
+import type { Stage3D } from "./world3d/view.js";
 import { attachMapActor } from "./avatar/map-actor.ts";
 import type { ActorStyle } from "./avatar/actor.js";
 import {
@@ -2178,6 +2179,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         data.lifeWeatherParticleCount = String(frame.pattern.length);
       }
     }
+    private stage3d?: Stage3D;
     private actorModel?: ReturnType<typeof attachMapActor>;
     private player!: Phaser.GameObjects.Image;
     private factoryCartons: Phaser.GameObjects.Image[] = [];
@@ -5661,15 +5663,17 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         map.id === "market" && hooks.lifeLogisticsParcel
           ? createLogisticsParcel(this)
           : undefined;
-      this.actorModel = attachMapActor(
-        this,
-        this.player,
-        () => hooks.get(),
-        hooks.actorStyle,
-      );
+      const fallbackActor = () => {
+        this.actorModel = attachMapActor(
+          this,
+          this.player,
+          () => hooks.get(),
+          hooks.actorStyle,
+        );
+        this.actorModel?.rest(this.playerBack);
+      };
       this.playerKey = hooks.get().avatar;
       this.playerBack = !!this.surface;
-      this.actorModel?.rest(this.playerBack);
       this.applyPlayer();
       if (this.actorContact && getChibi(this.playerKey)) {
         this.playerFeet = attachMarketActorContact(this, this.player);
@@ -5804,7 +5808,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         hooks.nearby?.(undefined);
       });
       this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
-        if (hooks.paused() || pointer.wasTouch) return;
+        if (this.stage3d || hooks.paused() || pointer.wasTouch) return;
         const screen = cam.getWorldPoint(pointer.x, pointer.y);
         const hovered = worldHit(
           screen,
@@ -5819,11 +5823,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           this.refreshLabel();
         }
       });
-      const go = (screen: Point) => {
+      const go = (screen: Point, worldPoint?: Point) => {
         if (hooks.paused() || this.sitting) return;
         if (hooks.isolatedWalk) this.standFromSeat();
         if (this.physicalSitting) return;
-        const goal = this.ground(screen);
+        const goal = worldPoint ?? this.ground(screen);
         this.cancelNavigation();
         if (!goal || (this.layered && !canStand(this.collision, goal))) {
           if (this.layered) hooks.blocked();
@@ -5853,7 +5857,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         pointer: Phaser.Input.Pointer,
         tapGround: boolean,
       ) => {
-        if (hooks.paused()) return;
+        if (this.stage3d || hooks.paused()) return;
         // A Life HUD can change height during a scene transition. Phaser's
         // cached bounds can still reference the previous scroll position on
         // the first click or tap. Resolve the native event against today's box.
@@ -5941,7 +5945,8 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         });
         let wheelAt = -Infinity;
         const onWheel = (event: WheelEvent) => {
-          if (hooks.paused() || event.ctrlKey || !event.deltaY) return;
+          if (this.stage3d || hooks.paused() || event.ctrlKey || !event.deltaY)
+            return;
           event.preventDefault();
           const now = performance.now();
           if (now - wheelAt < 135) return;
@@ -5998,6 +6003,110 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.layered;
       this.renderHomeMeal();
       this.refreshLifeRestaurantCompanion();
+      // Use the actual navigation coordinates and the same action handlers in
+      // both renderers. Do not replace the Phaser canvas or its accessibility hooks.
+      const canvas = this.game.canvas;
+      const events = this.game.events;
+      let stopped = false;
+      const cleanup = () => {
+        if (stopped) return;
+        stopped = true;
+        events.off("postrender", renderWorld);
+        this.stage3d?.dispose();
+        this.stage3d = undefined;
+        this.actorModel = undefined;
+        cam.setVisible(true);
+      };
+      const renderWorld = () => {
+        if (!this.stage3d || stopped) return;
+        const rainCard = this.rainCardRuntime?.target();
+        const extra = [...this.dynamicTargets];
+        if (rainCard) extra.push(rainCard);
+        const moveActor = (id: string, at?: Point) => {
+          const actor = this.entity(id);
+          if (at && actor) extra.push({ ...actor, ...at });
+        };
+        moveActor(marketAppointment.npc, this.marketMeeting?.motion.at);
+        moveActor(beihaiWeekend.npc, this.beihaiWalker?.pose.at);
+        moveActor(streetRainActor.id, this.rainActor?.motion.point);
+        moveActor(lifeFactory.supervisor, this.factoryNpc?.point);
+        const quiet = hooks.get().settings.reducedMotion;
+        try {
+          this.stage3d.paint({
+            point: this.point,
+            extra,
+            quiet,
+            gesture: this.gesture?.elapsed,
+            female: this.playerKey === "traveler-female",
+            hidden:
+              this.factoryNpc && !this.factoryNpc.active
+                ? [lifeFactory.supervisor]
+                : [],
+            seat: this.sitting?.id ?? this.physicalSitting?.entity.id,
+            jump:
+              this.pilotJumpMs === undefined
+                ? 0
+                : restaurantJumpHeight(this.pilotJumpMs, quiet) * 0.034,
+            eat: canvas.dataset.pilotAction === "eat",
+            lit: !!this.practiceLampView,
+            quest: hooks.questTarget?.(),
+            goal: this.badmintonMark ?? this.path.at(-1),
+            zoom: restaurantZoomSteps[this.pilotZoom],
+            weather: canvas.dataset.lifeWeather,
+            light: canvas.dataset.lifeLight,
+          });
+        } catch (error) {
+          console.warn("3D frame unavailable", error);
+          cleanup();
+          fallbackActor();
+        }
+      };
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
+      if (new URLSearchParams(location.search).get("view") === "classic")
+        fallbackActor();
+      else
+        void import("./world3d/view.js")
+          .then(({ openWorld }) =>
+            openWorld(
+              canvas,
+              this.world,
+              {
+                role: "student",
+                ...hooks.actorStyle,
+                female: this.playerKey === "traveler-female",
+              },
+              {
+                composite: true,
+                stopped: () => stopped,
+                paused: () => hooks.paused(),
+                select: (id) => this.interact(id),
+                walk: (point) => {
+                  const goal =
+                    this.badmintonMark &&
+                    distance(this.badmintonMark, point) < 0.4
+                      ? this.badmintonMark
+                      : point;
+                  go(this.project(goal), goal);
+                },
+              },
+            ),
+          )
+          .then((stage) => {
+            if (!stage) return;
+            if (stopped) {
+              stage.dispose();
+              return;
+            }
+            this.stage3d = stage;
+            cam.setVisible(false);
+            events.on("postrender", renderWorld);
+          })
+          .catch((error) => {
+            if (!stopped) {
+              console.warn("3D models unavailable", error);
+              fallbackActor();
+            }
+          });
       hooks.ready(this.marketLayout ? this.point : undefined);
     }
     private addScenery() {
@@ -6705,11 +6814,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.target = undefined;
         this.path = [];
         this.marker.clear();
-        const d = this.surface
-          ? { x: ax, y: ay * 1.38 }
-          : this.layered
-            ? layerUnproject({ x: ax * 31, y: ay * 22 })
-            : unproject({ x: ax * 32, y: ay * 23 });
+        const d = this.stage3d
+          ? this.stage3d.direction(ax, ay)
+          : this.surface
+            ? { x: ax, y: ay * 1.38 }
+            : this.layered
+              ? layerUnproject({ x: ax * 31, y: ay * 22 })
+              : unproject({ x: ax * 32, y: ay * 23 });
         const l = Math.max(1, Math.hypot(d.x, d.y));
         this.point = move(this.collision, this.point, {
           x: (d.x * step) / l,
