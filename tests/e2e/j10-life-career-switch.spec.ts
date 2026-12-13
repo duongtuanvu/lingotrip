@@ -239,6 +239,9 @@ test("J10 safe career round trip changes role only and preserves the same Dongch
       character: { ...original.character, role: "office" },
     });
   await expect(canvas(page)).toHaveAttribute("data-scene", lifeOffice.street);
+  await expect(canvas(page)).toHaveAttribute("data-career-model", /-office$/, {
+    timeout: 15000,
+  });
   await expect(currentWorld(page)).toHaveAttribute(
     "data-position",
     "8.24,3.59",

@@ -38,6 +38,9 @@ for (const [world, position, id, at, term, sentence] of [
         ? "pilot-seat-male-pose"
         : "pilot-seat-female-pose",
     );
+    await expect(board(page)).toHaveAttribute("data-career-action", "sit", {
+      timeout: 15000,
+    });
     await expect(card(page)).toContainText(term);
     await expect(card(page)).toContainText(sentence);
     await expect(

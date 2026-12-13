@@ -1,3 +1,5 @@
+import { attachMapActor } from "./avatar/map-actor.ts";
+import type { ActorStyle } from "./avatar/actor.js";
 import {
   lifeHomePlant,
   previewHomePlant,
@@ -579,6 +581,7 @@ type Hooks = {
   lifeLogisticsParcel?: () => "salt" | "sugar" | undefined;
   lifeFactoryQuarantine?: () => FactoryQuarantineRecord | undefined;
   lifeAppearance?: LifeWalkArt;
+  actorStyle?: ActorStyle;
   stationTicket?: (state: StationTicketState) => void;
   stationTicketBlocked?: (notice: string) => void;
   inventory?: {
@@ -2175,6 +2178,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         data.lifeWeatherParticleCount = String(frame.pattern.length);
       }
     }
+    private actorModel?: ReturnType<typeof attachMapActor>;
     private player!: Phaser.GameObjects.Image;
     private factoryCartons: Phaser.GameObjects.Image[] = [];
     private carriedCarton?: Phaser.GameObjects.Image;
@@ -5657,8 +5661,15 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         map.id === "market" && hooks.lifeLogisticsParcel
           ? createLogisticsParcel(this)
           : undefined;
+      this.actorModel = attachMapActor(
+        this,
+        this.player,
+        () => hooks.get(),
+        hooks.actorStyle,
+      );
       this.playerKey = hooks.get().avatar;
       this.playerBack = !!this.surface;
+      this.actorModel?.rest(this.playerBack);
       this.applyPlayer();
       if (this.actorContact && getChibi(this.playerKey)) {
         this.playerFeet = attachMarketActorContact(this, this.player);
@@ -6654,6 +6665,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         this.standFromSeat();
       if (this.renderPhysicalSeat(delta, current.settings.reducedMotion))
         return;
+      this.actorModel?.pause();
       const gait = this.layered && !!getChibi(this.playerKey);
       if (hooks.paused()) {
         if (this.footTrace) delete this.game.canvas.dataset.sideFootTrace;
@@ -6795,6 +6807,12 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const old = this.project(past),
         dx = p.x - old.x,
         dy = p.y - old.y;
+      this.actorModel?.move(
+        dx,
+        dy,
+        displacement,
+        current.settings.reducedMotion,
+      );
       if (gait) {
         this.updateWalk(dx, dy, displacement, current.settings.reducedMotion);
       } else if (moving && getChibi(this.playerKey) && Math.abs(dy) > 0.16) {

@@ -152,6 +152,11 @@ for (const route of cases) {
     await expect(canvas(page)).toHaveAttribute("data-scene", route.start);
     await expect(canvas(page)).toHaveAttribute("data-camera-zoom", /\d/);
     await expect(canvas(page)).toHaveAttribute(
+      "data-career-model",
+      `traveler-${route.sex}-logistics`,
+      { timeout: 15000 },
+    );
+    await expect(canvas(page)).toHaveAttribute(
       "data-life-appearance",
       appearance,
     );
@@ -162,6 +167,11 @@ for (const route of cases) {
     });
     await expect(canvas(page)).toHaveAttribute("data-scene", route.end);
     await expect(canvas(page)).toHaveAttribute("data-camera-zoom", /\d/);
+    await expect(canvas(page)).toHaveAttribute(
+      "data-career-model",
+      `traveler-${route.sex}-logistics`,
+      { timeout: 15000 },
+    );
     await expect(canvas(page)).toHaveAttribute(
       "data-life-appearance",
       appearance,
