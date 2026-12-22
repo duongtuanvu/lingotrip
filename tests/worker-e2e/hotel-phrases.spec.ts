@@ -8,7 +8,7 @@ test("the hotel board opens the new checkout phrase and switches to luggage stor
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(profile));
   }, fresh("hotel"));
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   await page
     .getByRole("button", { name: "Bảng dịch vụ khách sạn", exact: true })

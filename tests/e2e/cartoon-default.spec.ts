@@ -42,22 +42,28 @@ async function boot(page: Page, world: string, search = "", position?: Point) {
     if (!localStorage.getItem(key))
       localStorage.setItem(key, JSON.stringify(value));
   }, profile);
-  await page.goto("/" + search);
+  const opts = new URLSearchParams(search);
+  opts.set("mode", "travel");
+  opts.set("view", "classic");
+  const selected = "?" + opts.toString();
+  await page.goto("/" + selected);
   await expect(canvas(page)).toHaveAttribute("data-scene", world, {
     timeout: 15000,
   });
   await expect(canvas(page)).toHaveAttribute("data-camera-zoom", /\d/);
-  expect(new URL(page.url()).search).toBe(search);
+  expect(new URL(page.url()).search).toBe(selected);
 }
 
 for (const [world, [attribute, value]] of Object.entries(flags)) {
-  test(`${world} loads approved art on the plain URL`, async ({ page }) => {
+  test(`${world} loads approved art in the classic Travel renderer`, async ({
+    page,
+  }) => {
     await boot(page, world);
     await expect(canvas(page)).toHaveAttribute("data-" + attribute, value);
   });
 }
 
-test("plain restaurant URL supports sitting at the actual chair and ordering", async ({
+test("classic Travel restaurant supports sitting at the actual chair and ordering", async ({
   page,
   isMobile,
 }) => {

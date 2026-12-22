@@ -3,17 +3,26 @@ const game = (p: Page) => p.getByRole("region", { name: "Thế giới trò chơi
 async function travel(page: Page, name: string, to: string) {
   await page.getByRole("button", { name: "Bản đồ hành trình" }).click();
   await page.getByRole("button", { name, exact: true }).click();
-  await expect(game(page)).toHaveAttribute("data-world", to, { timeout: 6000 });
+  // The guide walks the player to each door. The longest route can exceed six
+  // seconds; require arrival in the exact destination instead of a fixed wait.
+  await expect(game(page)).toHaveAttribute("data-world", to, {
+    timeout: 30_000,
+  });
   await expect(game(page).locator("canvas")).toHaveAttribute("data-scene", to);
   await expect(game(page).locator("canvas")).toHaveAttribute(
-    "data-renderer",
-    "perspective",
+    "data-world3d",
+    to,
+  );
+  await expect(game(page).locator("canvas")).toHaveAttribute(
+    "data-world-renderer",
+    /^(?:webgl2|software)$/,
   );
 }
 test("new explorer visits all ten Beijing areas, reads NPC role and keeps the kit on reload", async ({
   page,
 }, info) => {
-  test.slow();
+  // Fourteen genuine on-foot transitions, not teleporting between scenes.
+  test.setTimeout(240_000);
   await page.goto("/?mode=travel");
   await expect(page.locator("canvas")).toBeVisible();
   await expect(game(page)).toHaveAttribute("data-world", "pek-arrivals");

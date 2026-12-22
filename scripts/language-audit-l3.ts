@@ -44,7 +44,8 @@ for (const file of files.filter((f) => /\.(js|html|json)$/u.test(f))) {
   const body = await readFile(file, "utf8");
   for (const sentinel of [
     vocabulary[0].example,
-    vocabulary[0].pinyin,
+    // Do not forbid a common romanization inside unrelated released dialogue.
+    // Vite rejects the source module itself even when only one field is used.
     notes.find((n) => n.kind === "npc")!.text,
     "legacy-scene-notes",
     "beijing-vocabulary",

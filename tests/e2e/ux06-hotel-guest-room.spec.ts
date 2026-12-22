@@ -1,3 +1,4 @@
+import { objectHint } from "../../packages/core/object-hints.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { hotelGuestRoomLobbyLanding } from "../../apps/web/src/hotel-interior.ts";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
@@ -27,7 +28,7 @@ async function seedLobby(page: Page) {
     },
     { key: storageKey, guest },
   );
-  await page.goto("/");
+  await page.goto("/?mode=travel&view=classic");
   await ready(page, "hotel");
 }
 
@@ -95,7 +96,7 @@ test("guest enters the real lobby doorway, reads the bed and returns without los
   });
   await expect(bed).toBeVisible();
   await expect(
-    bed.getByText(fixture("guest-room-bed").message!, { exact: true }),
+    bed.getByText(objectHint(roomId, "guest-room-bed")!, { exact: true }),
   ).toBeVisible();
   await bed.getByRole("button", { name: "Đóng", exact: true }).click();
   const location = await stage(page).getAttribute("data-position");

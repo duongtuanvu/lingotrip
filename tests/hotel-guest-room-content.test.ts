@@ -1,3 +1,4 @@
+import { objectHint } from "../packages/core/object-hints.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -14,7 +15,8 @@ import {
   experiences,
 } from "../packages/core/experiences.ts";
 import { fresh, readProfile } from "../packages/core/profile.ts";
-import { canStand } from "../packages/core/world.ts";
+import rawHotel from "../content/worlds/beijing/hotel-guest-room.json" with { type: "json" };
+import { canStand, loadWorld } from "../packages/core/world.ts";
 import {
   buildRelease,
   locatePointRelease,
@@ -125,16 +127,19 @@ test("the finite room seeds exact anchors, local clue messages and the lobby ret
       { kind: "object", x, y },
     );
     assert.ok(target.label);
-    assert.match(target.message ?? "", /^.+[.!?]$/u);
-    assert.doesNotMatch(target.message ?? "", /\p{Script=Han}/u);
+    assert.match(objectHint(room.id, target.id) ?? "", /^.+[.!?]$/u);
+    assert.doesNotMatch(
+      objectHint(room.id, target.id) ?? "",
+      /\p{Script=Han}/u,
+    );
   }
   for (const [id, , , label, message] of bathroomClues) {
     const fixture = room.entities.find((e) => e.id === id)!;
     assert.equal(fixture.label, label);
-    assert.equal(fixture.message, message);
+    assert.equal(objectHint(room.id, fixture.id), message);
   }
   assert.equal(
-    room.entities.find((e) => e.id === "guest-room-bed")?.message,
+    objectHint(room.id, "guest-room-bed"),
     "Đây là chiếc giường để khách nghỉ ngơi sau một ngày đi tham quan.",
   );
 });
@@ -183,4 +188,18 @@ test("all nine room fixtures resolve one reviewed-scope Mandarin word and linked
   );
   for (const [id] of bathroomClues)
     assert.deepEqual(locatePointRelease(release, "zh-Hans-CN", roomId, id), []);
+});
+
+test("static maps reject arbitrary dialogue instead of publishing it as a clue", () => {
+  const map = structuredClone(rawHotel);
+  const bed = map.layers
+    .flatMap((layer) => layer.objects ?? [])
+    .find((o) => o.name === "guest-room-bed")!;
+  bed.properties!.push({
+    name: "message",
+    type: "string",
+    value: "Never ship legacy dialogue",
+  });
+  assert.throws(() => loadWorld(map), /Unreviewed messages/);
+  assert.equal(objectHint("hotel", "guest-room-bed"), undefined);
 });

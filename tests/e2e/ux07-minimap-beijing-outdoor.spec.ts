@@ -24,7 +24,7 @@ for (const id of ids) {
       },
       { profile, london },
     );
-    await page.goto("/");
+    await page.goto("/?mode=travel");
     const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
     await expect(stage.locator("canvas")).toHaveAttribute("data-scene", id);
     await expect(stage.locator("canvas")).toHaveAttribute(

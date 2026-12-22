@@ -22,7 +22,7 @@ for (const [scene, label, first, selected, sentence] of [
       if (!localStorage.getItem("lingotrip:profile:v1"))
         localStorage.setItem("lingotrip:profile:v1", JSON.stringify(profile));
     }, fresh(scene));
-    await page.goto("/");
+    await page.goto("/?mode=travel");
     await expect(page.locator("canvas")).toHaveAttribute(
       "data-renderer",
       "layered",

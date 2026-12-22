@@ -110,11 +110,6 @@
               "name": "label",
               "type": "string",
               "value": "Giường"
-            },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Đây là chiếc giường để khách nghỉ ngơi sau một ngày đi tham quan."
             }
           ]
         },
@@ -134,11 +129,6 @@
               "name": "label",
               "type": "string",
               "value": "Tủ quần áo"
-            },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Bạn có thể treo áo khoác hoặc cất quần áo trong chiếc tủ này."
             }
           ]
         },
@@ -158,11 +148,6 @@
               "name": "label",
               "type": "string",
               "value": "Cửa sổ"
-            },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Bạn có thể nhìn ra ngoài qua cửa sổ của phòng nghỉ."
             }
           ]
         },
@@ -182,11 +167,6 @@
               "name": "label",
               "type": "string",
               "value": "Bàn viết"
-            },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Bạn có thể viết bưu thiếp trên chiếc bàn viết cạnh tường."
             }
           ]
         },
@@ -206,11 +186,6 @@
               "name": "label",
               "type": "string",
               "value": "Ghế"
-            },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Chiếc ghế cạnh bàn viết là chỗ để khách ngồi khi viết."
             }
           ]
         },
@@ -230,11 +205,6 @@
               "name": "label",
               "type": "string",
               "value": "Đèn bàn"
-            },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Chiếc đèn bàn giúp bạn đọc sách khi phòng thiếu ánh sáng."
             }
           ]
         },
@@ -254,11 +224,6 @@
               "name": "label",
               "type": "string",
               "value": "Rèm cửa sổ"
-            },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Bạn có thể kéo rèm cửa sổ để bớt ánh sáng vào phòng."
             }
           ]
         },
@@ -278,11 +243,6 @@
               "name": "label",
               "type": "string",
               "value": "Máy điều hòa"
-            },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Máy điều hòa giúp bạn điều chỉnh nhiệt độ trong phòng nghỉ."
             }
           ]
         },
@@ -302,11 +262,6 @@
               "name": "label",
               "type": "string",
               "value": "Bàn đặt chậu rửa"
-            },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Bàn đặt chậu rửa là nơi khách có thể rửa tay và rửa mặt."
             }
           ]
         },
@@ -326,11 +281,6 @@
               "name": "label",
               "type": "string",
               "value": "Vòi sen"
-            },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Bạn có thể dùng vòi sen để tắm trong khoang này."
             }
           ]
         },
@@ -350,11 +300,6 @@
               "name": "label",
               "type": "string",
               "value": "Bồn cầu"
-            },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Bạn có thể xả nước bằng nút trên két nước của bồn cầu."
             }
           ]
         }

@@ -35,7 +35,7 @@ async function loadWorld(
     },
     { profile, london },
   );
-  await page.goto("/" + query);
+  await page.goto("/" + (query || "?mode=travel"));
   await expect(canvas(page)).toHaveAttribute("data-scene", world);
   await expect(canvas(page)).toHaveAttribute("data-renderer", renderer);
 }

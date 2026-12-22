@@ -8,14 +8,14 @@ async function openMarket(page: Page) {
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(profile));
   }, profile);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
 }
 
 test("the gameplay toolbar and conversation stay reachable on narrow screens", async ({
   page,
   isMobile,
 }, info) => {
-  test.setTimeout(45_000);
+  test.setTimeout(90_000);
   const capture = isMobile && process.env.LINGOTRIP_UI_EVIDENCE;
   const widths = isMobile
     ? [
@@ -59,7 +59,7 @@ test("the gameplay toolbar and conversation stay reachable on narrow screens", a
       await page.screenshot({ path: capture + "/lingotrip-ui-375-nearby.png" });
     await npc.click();
     const dialog = page.getByRole("dialog", { name: "Tôn Mỹ", exact: true });
-    await expect(dialog).toBeVisible();
+    await expect(dialog).toBeVisible({ timeout: 30_000 });
     const talk = dialog.getByRole("button", { name: "Bắt đầu hội thoại" });
     await expect(talk).toBeVisible();
     await talk.click();

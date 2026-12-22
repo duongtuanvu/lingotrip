@@ -114,7 +114,7 @@ test("convenience aisles are walkable and the card terminal is a physical learni
 }) => {
   test.setTimeout(48000);
   await seed(page, "convenience", { x: 4.7, y: 4.7 });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const canvas = stage(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(stage(page)).toHaveAttribute("data-position", "4.70,4.70");
@@ -165,7 +165,7 @@ test("default convenience layout restores offline and keeps the explicit fallbac
   test.setTimeout(55000);
   await seed(page, "convenience", { x: 4.7, y: 4.7 });
   const canvas = stage(page).locator("canvas");
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(stage(page)).toHaveAttribute("data-position", "4.70,4.70");
   await page.evaluate(async () => {

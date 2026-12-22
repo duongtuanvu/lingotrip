@@ -45,7 +45,7 @@ test("Hutong resident and doorbell are physical targets; the lane saves both wor
 }) => {
   test.setTimeout(55_000);
   await seed(page, { x: 5.3, y: 5.85 });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const canvas = view(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   const out = process.env.LINGOTRIP_HUTONG_EVIDENCE;
@@ -95,7 +95,7 @@ test("Hutong enters and exits the existing restaurant through its physical doors
 }) => {
   test.setTimeout(55_000);
   await seed(page, { x: 9.4, y: 5.06 });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const canvas = view(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   const out = process.env.LINGOTRIP_HUTONG_EVIDENCE;
@@ -123,7 +123,7 @@ test("default Hutong keeps a layered-only position offline and the legacy switch
 }) => {
   test.setTimeout(55_000);
   await seed(page, { x: 2.75, y: 3.3 });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const stage = view(page),
     canvas = stage.locator("canvas"),
     guest = page.getByRole("button", { name: "Hồ sơ lữ khách" });

@@ -160,7 +160,7 @@ test("layered-only hotel save survives an offline reload, with a legacy fallback
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
   }, profile);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
   const canvas = stage.locator("canvas");
   const savedName = page.getByRole("button", { name: "Hồ sơ lữ khách" });

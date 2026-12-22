@@ -108,7 +108,7 @@ for (const route of paths) {
       (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
       fresh(route.scene),
     );
-    await page.goto("/");
+    await page.goto("/?mode=travel");
     const openNpc = async () => {
       await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
       await page.getByRole("button", { name: route.npc, exact: true }).click();

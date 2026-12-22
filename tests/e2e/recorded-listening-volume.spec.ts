@@ -38,7 +38,7 @@ test("the market vocabulary card plays the bundled recorded word at the chosen s
       JSON.stringify({ version: 1, position: { x: 5.3, y: 9.75 } }),
     );
   }, profile);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(page.locator("canvas")).toHaveAttribute("data-scene", "market");
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   await page

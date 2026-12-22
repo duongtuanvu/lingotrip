@@ -1,4 +1,4 @@
-import phrases from "../../../content/learning/travel-service-phrases.json" with { type: "json" };
+import phrase from "../../../content/language/pilots/hotel-service-note.learner-copy.json" with { type: "json" };
 import { readLifeCalendar } from "../../../packages/core/life-clock.ts";
 import { readLifeNpcMemory } from "../../../packages/core/life-npc-memory.ts";
 import { loadLifeClock, type LifeClockScope } from "./life-clock-storage.ts";
@@ -9,7 +9,7 @@ export const hotelNoteKey = "lingotrip:life:event:v1:china:wang-help-note";
 const readRecord = JSON.stringify({ version: 1, read: true });
 type StorageIO = Pick<Storage, "getItem" | "setItem">;
 
-type HotelNotePhrase = (typeof phrases)[number];
+type HotelNotePhrase = typeof phrase;
 export type HotelNoteView =
   | { state: "unavailable" }
   | { state: "unread" | "read"; phrase: HotelNotePhrase };
@@ -41,13 +41,7 @@ export function readHotelNote(
   );
   if (!fact || readLifeCalendar(clock.clock).day <= fact.firstPracticeDay)
     return { state: "unavailable" };
-  const phrase = phrases.find(
-    ({ id, point }) =>
-      id === "service-hot-water" && point === "hotel/room-assistance",
-  );
-  return phrase
-    ? { state: raw === null ? "unread" : "read", phrase }
-    : { state: "unavailable" };
+  return { state: raw === null ? "unread" : "read", phrase };
 }
 
 export function findHotelNote(scope: LifeClockScope, storage: StorageIO) {

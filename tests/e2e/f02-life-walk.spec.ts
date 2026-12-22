@@ -137,7 +137,7 @@ test("Life walk starts both regions without changing the regular journey", async
 test("the normal Life profile launches its saved settling start", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await page.getByRole("button", { name: "Hồ sơ lữ khách" }).click();
   await page
     .getByRole("button", { name: "Tạo nhân vật cho hành trình mới" })

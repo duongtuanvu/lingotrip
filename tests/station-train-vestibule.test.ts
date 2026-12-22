@@ -1,3 +1,4 @@
+import { objectHint } from "../packages/core/object-hints.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { worldById } from "../packages/core/content.ts";
@@ -135,7 +136,7 @@ test("authored room loads into the core world registry without browser-renderer 
   for (const id of [ids.gate, ids.transfer]) {
     const clue = room.entities.find((entity) => entity.id === id);
     assert.equal(clue?.kind, "object");
-    assert.match(clue?.message ?? "", /[.!?]$/);
+    assert.match(objectHint(room.id, id) ?? "", /[.!?]$/);
   }
   assert.equal(stationTrainVestibule(base), base);
 });

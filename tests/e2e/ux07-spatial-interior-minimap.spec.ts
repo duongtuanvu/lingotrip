@@ -83,7 +83,7 @@ for (const fixture of fixtures) {
         if (!localStorage.getItem("lingotrip:profile:v1"))
           localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
       }, profile);
-      await page.goto("/");
+      await page.goto("/?mode=travel");
       const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
       const canvas = stage.locator("canvas");
       await expect(canvas).toHaveAttribute("data-scene", fixture.world);

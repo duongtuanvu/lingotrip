@@ -35,7 +35,7 @@ test("P4 completes the arrival quest through real NPCs and portals, then keeps i
   test.setTimeout(100_000);
   if (info.project.name === "mobile")
     await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await openQuests(page);
   await page
     .getByRole("button", { name: "Chọn tuyến Ngày đầu ở Bắc Kinh" })
@@ -199,7 +199,7 @@ for (const route of otherRoutes) {
       if (!localStorage.getItem("lingotrip:profile:v1"))
         localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
     }, fresh(route.start));
-    await page.goto("/");
+    await page.goto("/?mode=travel");
     await openQuests(page);
     await page
       .getByRole("button", { name: "Chọn tuyến " + route.title })
@@ -231,7 +231,7 @@ test("quest selection works in the current session when storage is blocked", asy
       return set.call(this, key, value);
     };
   });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await openQuests(page);
   await page
     .getByRole("button", { name: "Chọn tuyến Ngày đầu ở Bắc Kinh" })

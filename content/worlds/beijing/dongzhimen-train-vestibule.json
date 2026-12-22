@@ -108,11 +108,6 @@
               "name": "label",
               "type": "string",
               "value": "Bảng chỉ dẫn chuyển tuyến"
-            },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Bạn hãy quay lại sân ga và đi theo biển chỉ dẫn để đến lối chuyển tuyến."
             }
           ]
         },
@@ -132,11 +127,6 @@
               "name": "label",
               "type": "string",
               "value": "Cửa ngăn giữa hai toa"
-            },
-            {
-              "name": "message",
-              "type": "string",
-              "value": "Cửa ngăn đang đóng. Bạn có thể đi ra sân ga qua cửa mà bạn vừa bước vào."
             }
           ]
         },

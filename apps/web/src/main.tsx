@@ -134,10 +134,7 @@ import {
 import { HotelElevatorPanel } from "./HotelElevatorPanel.tsx";
 import { hotelGuestRoomPortal, hotelPreview } from "./hotel-interior.ts";
 import { usesLayeredStation } from "./station-platform.ts";
-import {
-  stationTrainBoardPortal,
-  stationTrainIds,
-} from "./station-train-vestibule.ts";
+import { stationTrainBoardPortal } from "./station-train-vestibule.ts";
 import {
   avatars,
   featureFlags,
@@ -821,13 +818,7 @@ function App({
   const marketEventStatus =
     w.id === "market" ? game.current?.marketEventStatus() : undefined;
   const atmosphere = atmosphereFor(w.theme);
-  const note = dialog
-    ? (worldNote(w.id, dialog.id, dialog.kind) ??
-      ((w.id === "hotel-guest-room" || w.id === stationTrainIds.room) &&
-      dialog.kind === "object"
-        ? dialog.message
-        : undefined))
-    : undefined;
+  const note = dialog ? worldNote(w.id, dialog.id, dialog.kind) : undefined;
   const sceneWords = dialog ? (learning.byPoint.get(dialog.id) ?? []) : [];
   const selectedSceneWord =
     sceneWord && sceneWords.includes(sceneWord) ? sceneWord : sceneWords[0];

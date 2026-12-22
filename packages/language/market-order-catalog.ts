@@ -1,6 +1,4 @@
-import dining from "../../content/learning/dining-phrases.json" with { type: "json" };
-import daily from "../../content/learning/daily-phrases.json" with { type: "json" };
-import travel from "../../content/learning/final-travel-phrases.json" with { type: "json" };
+import shelfLabels from "../../content/language/pilots/market-shelf-labels.learner-copy.json" with { type: "json" };
 import type { QuestCandidate } from "../core/procedural-quests.ts";
 
 export const marketOrder = {
@@ -23,9 +21,7 @@ const shelves = [
   ["seasonal-fruit", ["daily-pear", "daily-mango", "daily-strawberry"]],
 ] as const;
 
-const vocabulary = new Map(
-  [...dining, ...daily, ...travel].map((row) => [row.id, row]),
-);
+const vocabulary = new Map(shelfLabels.map((row) => [row.id, row]));
 const groups = shelves.map(([point, ids]) => {
   const labels = ids.map((id) => {
     const row = vocabulary.get(id);
