@@ -57,6 +57,15 @@ test("hotel check-in distinguishes a booking from a checkout and lets the learne
   assert.equal(next("confirm-reservation", "by-email"), "email");
 });
 
+test("the check-in role-play has marked-tone readings for every NPC and reply, including retry", () => {
+  for (const node of Object.values(hotelConversation.nodes)) {
+    for (const line of [node.npc, ...("choices" in node ? node.choices : [])]) {
+      assert.match(line.pinyin, /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/u, line.zh);
+      assert.doesNotMatch(line.pinyin, /\p{Script=Han}/u);
+    }
+  }
+});
+
 test("all ten scenarios are reachable, scoped to NPCs, and have two success paths plus a retry", () => {
   const ids = new Set<string>();
   const locations = new Set<string>();

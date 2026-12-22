@@ -12,6 +12,7 @@ import { route } from "../packages/core/world.ts";
 import {
   buildRelease,
   locatePointRelease,
+  sceneReleasePages,
   notebookPages,
   releaseInput,
 } from "../packages/language/release.ts";
@@ -73,13 +74,20 @@ test("London publishes fourteen terms and two dialogue/exercise points, isolated
     locatePointRelease(manifest, "en-GB", "pek-arrivals", "bags-info"),
     [],
   );
-  assert.equal(
-    new Set(
-      notebookPages(manifest, "en-GB")
-        .flat()
-        .filter((r) => r.kind === "vocabulary")
-        .map((r) => r.id),
-    ).size,
-    14,
+  const worldTermIds = new Set(
+    ["london-tube", "london-cafe"]
+      .flatMap((scene) => sceneReleasePages(manifest, "en-GB", scene).flat())
+      .filter((r) => r.kind === "vocabulary")
+      .map((r) => r.id),
   );
+  assert.equal(worldTermIds.size, 14);
+  // Vocabulary Studio also publishes non-world starter words. All original
+  // London words must remain in the English notebook, not count as its entirety.
+  const notebookIds = new Set(
+    notebookPages(manifest, "en-GB")
+      .flat()
+      .filter((r) => r.kind === "vocabulary")
+      .map((r) => r.id),
+  );
+  for (const id of worldTermIds) assert.ok(notebookIds.has(id), id);
 });

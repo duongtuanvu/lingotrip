@@ -45,16 +45,20 @@ export class Soft {
     this.shadowMap = {};
   }
   setPixelRatio() {}
-  setSize(w, h) {
+  setSize(w, h, world = false) {
+    this.world = world;
     this.viewport = [w, h];
     this.allocate(false);
+  }
+  get needsRefine() {
+    return this.moving && performance.now() - this.changed >= 160;
   }
   allocate(moving) {
     const [w, h] = this.viewport;
     this.moving = moving;
     this.key = null;
     let r = Math.min(
-      moving ? 1.12 : 2.1,
+      this.world ? (moving ? 0.77 : 2) : moving ? 1.12 : 2.1,
       Math.sqrt((moving ? 405000 : 2980000) / w / h),
     );
     this.w = this.ctx.canvas.width = Math.round(w * r);
@@ -86,6 +90,7 @@ export class Soft {
     const moving = now - this.changed < 160;
     if (moving !== this.moving) this.allocate(moving);
     const { w, h, z, rgb, layer } = this;
+    const filtered = this.world && !moving;
     const lamp = scene.children.find((o) => o.isPointLight),
       glow = lamp?.intensity > 0;
     const key = stamp + ":" + glow;
@@ -166,16 +171,56 @@ export class Soft {
           if (tex) {
             let X = (A * a[3] * az + B * b[3] * bz + C * c[3] * cz) / v,
               Y = (A * a[4] * az + B * b[4] * bz + C * c[4] * cz) / v;
-            let t =
-              4 *
-              (Math.min(tex.w - 1, Math.max(0, (X * tex.w) | 0)) +
-                Math.min(tex.h - 1, Math.max(0, ((1 - Y) * tex.h) | 0)) *
-                  tex.w);
-            alpha *= tex.bytes[t + 3] / 255;
-            if (alpha < cutout || alpha === 0) continue;
-            cr = tex.bytes[t];
-            cg = tex.bytes[t + 1];
-            cb = tex.bytes[t + 2];
+            // Bilinear texel reconstruction on the settled world fixes the
+            // broken diagonal grout and signage that nearest sampling leaves
+            // behind. Use the inexpensive path while moving / in the studio.
+            if (filtered) {
+              const tx = Math.min(tex.w - 1, Math.max(0, X * tex.w - 0.5)),
+                ty = Math.min(tex.h - 1, Math.max(0, (1 - Y) * tex.h - 0.5)),
+                ix = tx | 0,
+                iy = ty | 0,
+                fx = tx - ix,
+                fy = ty - iy,
+                i0 = 4 * (iy * tex.w + ix),
+                i1 = i0 + (ix === tex.w - 1 ? 0 : 4),
+                down = iy === tex.h - 1 ? 0 : 4 * tex.w,
+                i2 = i0 + down,
+                i3 = i1 + down,
+                a = (1 - fx) * (1 - fy),
+                b = fx * (1 - fy),
+                c = (1 - fx) * fy,
+                d = fx * fy,
+                data = tex.bytes;
+              alpha *=
+                (data[i0 + 3] * a +
+                  data[i1 + 3] * b +
+                  data[i2 + 3] * c +
+                  data[i3 + 3] * d) /
+                255;
+              if (alpha < cutout || alpha === 0) continue;
+              cr = data[i0] * a + data[i1] * b + data[i2] * c + data[i3] * d;
+              cg =
+                data[i0 + 1] * a +
+                data[i1 + 1] * b +
+                data[i2 + 1] * c +
+                data[i3 + 1] * d;
+              cb =
+                data[i0 + 2] * a +
+                data[i1 + 2] * b +
+                data[i2 + 2] * c +
+                data[i3 + 2] * d;
+            } else {
+              let t =
+                4 *
+                (Math.min(tex.w - 1, Math.max(0, (X * tex.w) | 0)) +
+                  Math.min(tex.h - 1, Math.max(0, ((1 - Y) * tex.h) | 0)) *
+                    tex.w);
+              alpha *= tex.bytes[t + 3] / 255;
+              if (alpha < cutout || alpha === 0) continue;
+              cr = tex.bytes[t];
+              cg = tex.bytes[t + 1];
+              cb = tex.bytes[t + 2];
+            }
           }
           if (alpha >= 0.999) {
             rgb[i] = 0xff000000 | (cb << 16) | (cg << 8) | cr;

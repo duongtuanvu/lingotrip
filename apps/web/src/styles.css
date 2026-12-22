@@ -1441,6 +1441,20 @@ form input,
   border: 1px solid var(--border);
 }
 
+.conversation-pinyin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.conversation-pinyin input {
+  width: 1em;
+  height: 1em;
+  margin: 0;
+}
+
 .conversation-active-line p {
   margin: 3px 0;
 }

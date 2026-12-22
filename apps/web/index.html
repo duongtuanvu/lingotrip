@@ -16,7 +16,24 @@
     <title>LingoTrip · Nhật ký viễn du</title>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div id="root">
+      <div
+        role="status"
+        class="lingotrip-boot"
+        style="
+          position: fixed;
+          inset: 0;
+          display: grid;
+          place-items: center;
+          background: #193730;
+          color: #f4f5e8;
+          font: 600 1rem system-ui;
+        "
+      >
+        Đang mở LingoTrip…
+      </div>
+    </div>
+    <noscript>Bật JavaScript để chơi LingoTrip.</noscript>
+    <script type="module" src="/src/start.ts"></script>
   </body>
 </html>

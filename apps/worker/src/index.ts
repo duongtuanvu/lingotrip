@@ -5,13 +5,15 @@ import {
   notebookPages,
   releaseInput,
 } from "../../../packages/language/release.ts";
+import { account } from "./account.ts";
+import { accountUser, type AccountBindings } from "./account-shared.ts";
+import { virtualWorldRank } from "./virtual-rank.ts";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { readProfile } from "../../../packages/core/profile.ts";
 type Env = {
-  Bindings: {
-    DB: D1Database;
+  Bindings: AccountBindings & {
     ASSETS: Fetcher;
     ALLOW_EXPERIMENTAL_SYNC: string;
   };
@@ -54,6 +56,8 @@ api.use("*", async (c, next) => {
     return err(c, 403, "ORIGIN_REQUIRED");
   await next();
 });
+api.route("/auth", account);
+api.route("/rank", virtualWorldRank(accountUser));
 api.get("/health", (c) =>
   c.json({
     data: {

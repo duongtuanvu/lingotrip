@@ -1,7 +1,9 @@
+import { enterBeijingFromHome } from "./helpers/enter-public-world.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { airportArrivals } from "../../apps/web/src/airport-arrivals.ts";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { worldById } from "../../packages/core/content.ts";
+import { orbitWorld3d, pickWorld3d } from "./helpers/world3d-input.ts";
 import { fresh } from "../../packages/core/profile.ts";
 
 // Linux WebKit's software renderer can need longer to finish the same path.
@@ -17,7 +19,9 @@ async function openAirport(page: Page, isMobile: boolean, query = "/") {
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(profile));
   }, seed);
-  await page.goto(query);
+  // These historical projections apply only to the explicitly supported classic view.
+  const separator = query.includes("?") ? "&" : "?";
+  await page.goto(query + separator + "mode=travel&view=classic");
   const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
   const canvas = stage.locator("canvas");
   const center = async (axis: string) =>
@@ -128,18 +132,29 @@ test("new guests can tap Lý Mai in the default airport before taking the baggag
   page,
   isMobile,
 }) => {
-  const { byId, walk, tap } = await openAirport(page, isMobile);
-  await walk({ x: 8.04, y: 5.8 });
-  const mai = layerProject(byId("mei"));
-  await tap({ x: mai.x, y: mai.y - 41 });
+  test.setTimeout(90_000);
+  await enterBeijingFromHome(page);
+  await page
+    .getByRole("button", { name: "Chơi chế độ Du lịch", exact: true })
+    .click();
+  const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
+  const canvas = stage.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-world3d", "pek-arrivals", {
+    timeout: 30_000,
+  });
+  await canvas.scrollIntoViewIfNeeded();
+  const start = await stage.getAttribute("data-position");
+  await orbitWorld3d(page, canvas, 45, isMobile);
+  await orbitWorld3d(page, canvas, -45, isMobile);
+  await expect(stage).toHaveAttribute("data-position", start!);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await pickWorld3d(page, canvas, "mei", isMobile);
   const dialog = page.getByRole("dialog", { name: "Lý Mai", exact: true });
-  await expect(dialog).toBeVisible();
+  await expect(dialog).toBeVisible({ timeout: 20_000 });
   await expect(dialog).toContainText("Nhân viên sân bay");
   await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
-  await walk({ x: 8.04, y: 5.35 });
-  const reclaim = layerProject(byId("bags-info"));
-  await tap({ x: reclaim.x, y: reclaim.y - 44 });
+  await pickWorld3d(page, canvas, "bags-info", isMobile);
   await expect(
     page.getByRole("dialog", { name: "Biển nhận hành lý", exact: true }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 20_000 });
 });

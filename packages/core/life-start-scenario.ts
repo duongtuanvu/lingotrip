@@ -87,7 +87,13 @@ export function resolveLifeStart(
               "Bạn đang ở nhà hàng. Hãy gặp Cao Giai để nhận phiếu gọi món.",
           }
         : scenarios[destination][beginning];
+  // In the hotel the logistics shift is at the market, not reception.
+  // Describe the workplace, rather than promising that a shift is open.
+  const intro =
+    destination === "china" && beginning === "settling" && role === "logistics"
+      ? "Bạn đang ở sảnh khách sạn. Nơi làm việc của bạn là quầy Tôn Mỹ ở chợ địa phương."
+      : scenario.intro;
   const world = lifeWorldById(destination, scenario.world);
   if (!world) throw new Error(`Missing Life start world: ${scenario.world}`);
-  return { ...scenario, position: { ...world.spawn } };
+  return { ...scenario, intro, position: { ...world.spawn } };
 }

@@ -3,6 +3,7 @@
   "name": "lingotrip",
   "main": "apps/worker/src/index.ts",
   "compatibility_date": "2025-11-18",
+  "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "preview_urls": false,
   "assets": {
@@ -18,5 +19,5 @@
       "migrations_dir": "migrations",
     },
   ],
-  "vars": { "ALLOW_EXPERIMENTAL_SYNC": "false" },
+  "vars": { "ALLOW_EXPERIMENTAL_SYNC": "false", "AUTH_ENABLED": "false" },
 }

@@ -66,7 +66,7 @@ export function LocalListening({
     const voice = findLocalVoice(engine.getVoices(), locale);
     if (!voice) {
       setProblem(
-        "Trình duyệt chưa tìm thấy giọng đọc phù hợp trên thiết bị. Bạn vẫn có thể xem phiên âm và tự luyện đọc.",
+        "Trình duyệt chưa tìm thấy giọng đọc phù hợp trên thiết bị. Bạn vẫn có thể tiếp tục mà không cần âm thanh.",
       );
       return;
     }

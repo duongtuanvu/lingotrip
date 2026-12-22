@@ -1,4 +1,5 @@
 import * as T from "three";
+import { worldRasterSize } from "./raster-size.ts";
 import { Soft } from "../avatar/soft.js";
 import { kit } from "./kit.js";
 import { buildShell } from "./architecture.js";
@@ -114,7 +115,11 @@ export async function openWorld(canvas, world, style, controls) {
   let w = 0,
     h = 0,
     labels = [],
-    dirty = true;
+    dirty = true,
+    backingW = 0,
+    backingH = 0,
+    lastChange = 0,
+    refined = false;
   const frame = document.createElement("canvas"),
     snapshot = frame.getContext("2d");
   function project(p) {
@@ -257,25 +262,33 @@ export async function openWorld(canvas, world, style, controls) {
     let changed = false;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    if (rect.width !== w || rect.height !== h) {
+    if (
+      rect.width !== w ||
+      rect.height !== h ||
+      (controls.composite &&
+        (canvas.width !== backingW || canvas.height !== backingH))
+    ) {
       w = rect.width;
       h = rect.height;
       camera.aspect = w / h;
       camera.fov = w < h ? 64 : 48;
       camera.updateProjectionMatrix();
-      const ratio = Math.min(
-        devicePixelRatio || 1,
-        1.8,
-        Math.sqrt(2100000 / w / h),
-      );
-      frame.width = Math.round(w * ratio);
-      frame.height = Math.round(h * ratio);
+      backingW = controls.composite
+        ? canvas.width
+        : Math.round(w * (devicePixelRatio || 1));
+      backingH = controls.composite
+        ? canvas.height
+        : Math.round(h * (devicePixelRatio || 1));
+      const {
+        frame: [fw, fh],
+      } = worldRasterSize(w, h, backingW, backingH, false);
+      frame.width = fw;
+      frame.height = fh;
       if (!controls.composite) {
-        canvas.width = frame.width;
-        canvas.height = frame.height;
+        canvas.width = fw;
+        canvas.height = fh;
       }
-      if (gl) renderer.setSize(frame.width, frame.height, false);
-      else renderer.setSize(w * 0.69, h * 0.69);
+      if (!gl) renderer.setSize(w, h, true);
       dirty = true;
     }
     const moved = prior ? inside(point, prior) : 0;
@@ -345,9 +358,22 @@ export async function openWorld(canvas, world, style, controls) {
         );
       }
     }
-    if (!controls.composite && !dirty && !changed && signature === stamp)
-      return;
-    if (dirty || changed || signature !== stamp) {
+    const invalid = dirty || changed || signature !== stamp;
+    if (invalid) lastChange = performance.now();
+    const rest = performance.now() - lastChange >= 220;
+    // Repaint once when the camera settles. Otherwise the cached frame can
+    // retain the motion-resolution image indefinitely, even while stationary.
+    const settle = gl ? rest !== refined : renderer.needsRefine;
+    if (!controls.composite && !invalid && !settle) return;
+    if (invalid || settle) {
+      if (gl) {
+        const {
+          scene: [sw, sh],
+        } = worldRasterSize(w, h, backingW, backingH, rest);
+        if (surface.width !== sw || surface.height !== sh)
+          renderer.setSize(sw, sh, false);
+        refined = rest;
+      }
       if (!gl && (dirty || changed)) renderer.key = null;
       if (gl && gl.isContextLost()) throw Error("Lost 3D context");
       dirty = false;
@@ -401,6 +427,7 @@ export async function openWorld(canvas, world, style, controls) {
       sun.intensity = dusk ? 1.05 : state.weather === "rain" ? 1.46 : 2.57;
 
       renderer.render(scene, camera);
+      snapshot.imageSmoothingQuality = "high";
       snapshot.drawImage(surface, 0, 0, frame.width, frame.height);
       labelLayer(state);
       if (state.goal) {

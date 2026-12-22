@@ -12,6 +12,7 @@ const mf = new Miniflare(
       "//# sourceMappingURL=",
     )[0],
     compatibilityDate: "2025-11-18",
+    compatibilityFlags: ["nodejs_compat"],
     d1Databases: ["DB"],
     bindings: { ALLOW_EXPERIMENTAL_SYNC: "true" },
   }),

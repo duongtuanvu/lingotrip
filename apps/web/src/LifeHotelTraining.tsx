@@ -71,6 +71,7 @@ export function LifeHotelTraining({
   const [memory, setMemory] = useState(() => hotelMemory(scope));
   const [checkout, setCheckout] = useState(false);
   const [lateCheckout, setLateCheckout] = useState(false);
+  const [needsWallet, setNeedsWallet] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [finished, setFinished] = useState(false);
   const [notice, setNotice] = useState("");
@@ -108,17 +109,50 @@ export function LifeHotelTraining({
   function finish(choiceIds: readonly string[]) {
     const eligible = completeLifeHotelTraining(context, accepted, choiceIds);
     if (!eligible) return;
-    if (!finished) setReceipt(eligible);
+    if (!finished) {
+      setReceipt(eligible);
+      setNeedsWallet(loadLifeWallet(scope, storage).state === "empty");
+    }
     return "Bạn đã hoàn thành buổi thực hành.";
+  }
+
+  async function openWallet() {
+    if (!receipt || finished || !needsWallet || pending.current) return;
+    pending.current = true;
+    setClaiming(true);
+    try {
+      const result = await writeLifeWallet(
+        scope,
+        { kind: "initialize" },
+        storage,
+        navigator.locks,
+      );
+      // Another tab may have opened the same wallet while this one waited.
+      if (
+        result.state === "saved" ||
+        (result.state === "changed" &&
+          loadLifeWallet(scope, storage).state === "saved")
+      ) {
+        setNeedsWallet(false);
+        setNotice("Ví Life đã sẵn sàng. Bạn có thể nhận tiền công.");
+        onWalletChanged();
+      } else {
+        setNotice("Không mở được ví Life. Tiền công chưa được ghi.");
+      }
+    } finally {
+      pending.current = false;
+      setClaiming(false);
+    }
   }
 
   async function claim() {
     if (!receipt || finished || pending.current) return;
     const snapshot = loadLifeWallet(scope, storage);
     if (snapshot.state !== "saved") {
+      setNeedsWallet(snapshot.state === "empty");
       setNotice(
         snapshot.state === "empty"
-          ? "Bạn chưa mở ví Life. Hãy mở ví trước khi nhận tiền công."
+          ? "Hãy mở ví Life ngay tại đây để nhận tiền công."
           : "Không đọc được ví Life. Tiền công chưa được ghi.",
       );
       return;
@@ -209,7 +243,7 @@ export function LifeHotelTraining({
           </p>
           <p>
             Bạn có thể nhận {amount(offer.amountFen)} tiền công trong game sau
-            khi hoàn thành bài tập. Hãy mở ví Life trước nếu chưa có ví.
+            khi hoàn thành bài tập.
           </p>
           <button type="button" onClick={accept}>
             Nhận ca thực hành
@@ -228,14 +262,22 @@ export function LifeHotelTraining({
       {accepted && (
         <ConversationCard
           scenario={hotelConversation}
+          rankStop={{ world: scope.world, npc: lifeHotelTrainingTarget.npc }}
           npcLabel="Lễ tân Vương"
           onComplete={finish}
         />
       )}
       {receipt && !finished && (
-        <button type="button" disabled={claiming} onClick={() => void claim()}>
-          Nhận tiền công
-        </button>
+        <>
+          {needsWallet && <p>Mở ví Life để nhận tiền công của ca này.</p>}
+          <button
+            type="button"
+            disabled={claiming}
+            onClick={() => void (needsWallet ? openWallet() : claim())}
+          >
+            {needsWallet ? "Mở ví Life" : "Nhận tiền công"}
+          </button>
+        </>
       )}
       {notice && <p role="status">{notice}</p>}
     </section>

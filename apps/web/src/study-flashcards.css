@@ -1,0 +1,259 @@
+.flashroom {
+  max-width: 650px;
+  margin: 36px auto;
+  color: #183e35;
+}
+.flashheading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.flashheading h1 {
+  margin: 0;
+  font-size: clamp(34px, 4vw, 48px);
+  letter-spacing: -0.05em;
+}
+.flashheading > span {
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: #e5edde;
+  color: #355f4f;
+  font-size: 14px;
+}
+.flash-pickers {
+  display: flex;
+  gap: 12px;
+  margin: 18px 0 22px;
+}
+.flash-pickers label {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #465e53;
+}
+.flash-pickers select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  background: #fffef9;
+  border-radius: 9px;
+  border: 1px solid #becec2;
+  color: #1f4a3d;
+  padding: 6px 9px;
+  font-size: 16px;
+}
+.flash-progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  margin: 10px 0;
+}
+.flash-progress progress {
+  height: 6px;
+  flex: 1;
+  min-width: 20px;
+  accent-color: #35775c;
+  border: 0;
+  border-radius: 10px;
+  background: #d8e3d6;
+  overflow: hidden;
+}
+.flash-progress progress::-webkit-progress-bar {
+  background: #d8e3d6;
+}
+.flash-progress progress::-webkit-progress-value {
+  background: #35775c;
+}
+.hub-flash {
+  position: relative;
+  min-height: 288px;
+  display: flex;
+  flex-direction: column;
+  background: #fffdf5;
+  box-shadow: 0 4px 0 #244b3612;
+  border: 1px solid #c5d6c9;
+  border-radius: 19px;
+  padding: 12px 15px 22px;
+}
+.hub-flash.reverse {
+  background: #eef5e8;
+}
+.facebar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.facebar > span {
+  color: #58735e;
+  font-size: 12px;
+  font-weight: 680;
+  padding-top: 13px;
+}
+.hub-listen {
+  text-align: right;
+}
+.listen-toggle,
+.hub-speaker button,
+.flashnotice button {
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid #aec7b1;
+  background: #f8fbf0;
+  color: #285840;
+  padding: 7px 12px;
+  font-weight: 600;
+}
+.listen-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.listen-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.hub-speaker {
+  max-width: 100%;
+  text-align: left;
+  margin: 7px 0;
+  font-size: 13px;
+}
+.hub-speaker .word-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.hub-speaker .audio-progress-row,
+.hub-speaker .audio-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.hub-speaker p {
+  max-width: 340px;
+  margin: 5px 0;
+  color: #495d51;
+}
+.hub-speaker button {
+  font-size: 13px;
+}
+.hub-answer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+.hub-answer > strong {
+  font-size: clamp(36px, 5vw, 60px);
+  line-height: 1.16;
+  letter-spacing: -0.04em;
+}
+.hub-answer > b {
+  font-size: 25px;
+  color: #477258;
+}
+.hub-answer > span {
+  font-size: 18px;
+  color: #566b55;
+}
+.hub-example {
+  max-width: 98%;
+  margin-top: 10px;
+  padding: 13px 8px 0;
+  border-top: 1px solid #bdcfb4;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hub-example span {
+  font-size: 14px;
+  color: #536555;
+}
+.hub-flash-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.hub-flash-actions button,
+.flashnotice button {
+  flex: 1;
+  min-height: 48px;
+  border: 0;
+  background: #195c4b;
+  color: #fff;
+  border-radius: 10px;
+  font-weight: 700;
+  padding: 8px 14px;
+}
+.hub-flash-actions .again {
+  background: #f4e6ca;
+  color: #6a4d2e;
+}
+.audio-credit {
+  display: inline-block;
+  margin-top: 15px;
+  font-size: 12px;
+  color: #4b6957;
+}
+.flashnotice {
+  padding: 25px 20px;
+  background: #fffdf6;
+  border: 1px solid #ccd7c7;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.flashnotice h2 {
+  margin: 0;
+}
+.flashwarning {
+  color: #795626;
+  font-size: 14px;
+}
+.hub-page button:focus-visible,
+.hub-page select:focus-visible,
+.hub-page a:focus-visible {
+  outline: 3px solid #287858;
+  outline-offset: 3px;
+}
+@media (max-width: 740px) {
+  .flashroom {
+    margin: 22px auto;
+  }
+  .flash-pickers {
+    gap: 7px;
+  }
+  .hub-flash {
+    padding: 10px 11px 17px;
+    min-height: 254px;
+  }
+  .flash-pickers select {
+    padding: 4px;
+    font-size: 16px;
+  }
+  .hub-flash-actions button {
+    min-height: 46px;
+  }
+  .facebar {
+    flex-wrap: wrap;
+  }
+  .hub-speaker .recorded-listening {
+    max-width: 100%;
+  }
+}

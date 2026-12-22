@@ -3,6 +3,7 @@
   "type": "module",
   "private": true,
   "dependencies": {
-    "hono": "4.13.24"
+    "hono": "4.13.24",
+    "oauth4webapi": "^3.8.9"
   }
 }

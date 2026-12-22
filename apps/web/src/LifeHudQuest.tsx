@@ -1,5 +1,5 @@
 import { roleObjective } from "./life-role-objective.ts";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { worldById } from "../../../packages/core/content.ts";
 import type { LifeCharacter } from "../../../packages/core/life-character.ts";
 import { createLifeClock } from "../../../packages/core/life-clock.ts";
@@ -24,14 +24,19 @@ type Props = {
   storage: Pick<Storage, "getItem" | "setItem">;
   refreshToken: number;
   orientation?: boolean;
+  onTargetChange?: (worldId: string, target?: string) => void;
+  map?: (target: string | undefined) => ReactNode;
 };
 
 type Objective = {
   title: string;
   hint: string;
+  target?: string;
 };
 
 const firstLogisticsRoute = {
+  "pek-arrivals": { door: "taxi", to: "dongcheng" },
+  dongzhimen: { door: "east-street", to: "dongcheng" },
   hotel: { door: "leave-lobby", to: "dongcheng" },
   dongcheng: { door: "to-hutong", to: "hutong" },
   hutong: { door: "marketside", to: logisticsTargets.world },
@@ -45,7 +50,8 @@ function firstCommuteObjective(
   if (
     character.destination !== "china" ||
     character.role !== "logistics" ||
-    character.beginning !== "settling" ||
+    ((worldId === "pek-arrivals" || worldId === "dongzhimen") &&
+      character.beginning !== "arrival") ||
     !Object.hasOwn(firstLogisticsRoute, worldId)
   )
     return;
@@ -69,6 +75,7 @@ function firstCommuteObjective(
     return;
   return {
     title: door.label,
+    target: door.id,
     hint: `Hãy chọn lối “${door.label}” trong khung chơi để đến chợ nhận việc từ Tôn Mỹ.`,
   };
 }
@@ -93,27 +100,32 @@ function currentObjective({
       if (shift.phase === undefined)
         return {
           title: "Nhận yêu cầu đóng gói",
+          target: logisticsTargets.npc,
           hint: "Hãy gặp Tôn Mỹ ở sạp trái cây để nhận yêu cầu của ca này.",
         };
       if (shift.phase === "accepted")
         return {
           title: "Chọn nhãn hàng",
+          target: logisticsTargets.station,
           hint: `Hãy đến bàn đóng gói và chọn nhãn cho túi ${product}.`,
         };
       if (shift.phase === "labeled" && shift.product === "sugar")
         return {
           title: "Cân túi đường trắng",
+          target: logisticsTargets.scale,
           hint: "Hãy đến trạm cân và cân đủ 500 g đường trắng.",
         };
       if (shift.phase !== "handed-off")
         return {
           title: "Bàn giao đơn hàng",
+          target: logisticsTargets.npc,
           hint: `Hãy mang túi ${product} đến cho Tôn Mỹ.`,
         };
     }
     if (nextLogisticsWage(scope, storage) !== undefined)
       return {
         title: "Nhận tiền công",
+        target: logisticsTargets.npc,
         hint: "Hãy gặp Tôn Mỹ để nhận khoản tiền công cho ca đã hoàn thành.",
       };
     return {
@@ -186,29 +198,60 @@ export function LifeHudQuest({
   orientation = false,
   storage,
   refreshToken,
+  map,
+  onTargetChange,
 }: Props) {
-  const [expanded, setExpanded] = useState(
-    () =>
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(min-width: 701px)").matches,
-  );
+  const [expanded, setExpanded] = useState(false);
   // Position updates do not require another read of the stored shift.
   const objective = useMemo(
     () => currentObjective({ character, worldId, storage, orientation }),
     [character, worldId, storage, refreshToken, orientation],
   );
+  useEffect(() => {
+    onTargetChange?.(worldId, objective.target);
+  }, [worldId, objective.target, onTargetChange]);
   return (
-    <aside className="life-hud-quest" aria-label="Nhiệm vụ hiện tại">
-      <details
-        open={expanded}
-        onToggle={(event) => setExpanded(event.currentTarget.open)}
-      >
-        <summary>
-          <span className="life-hud-quest-label">Nhiệm vụ</span>
-          <strong>{objective.title}</strong>
-        </summary>
-        <p>{objective.hint}</p>
-      </details>
-    </aside>
+    <>
+      <aside className="life-hud-quest" aria-label="Nhiệm vụ hiện tại">
+        <details
+          open={expanded}
+          onToggle={(event) => setExpanded(event.currentTarget.open)}
+        >
+          <summary>
+            <svg
+              className="life-quest-compass"
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="8.25"
+                stroke="currentColor"
+                strokeWidth="1.3"
+              />
+              <path
+                d="m15.8 8.2-2.3 5.3-5.3 2.3 2.3-5.3z"
+                fill="currentColor"
+              />
+              <path
+                d="M12 2v2m10 8h-2M12 22v-2M2 12h2"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="life-hud-quest-label">Nhiệm vụ</span>
+            <strong>{objective.title}</strong>
+          </summary>
+          <p>{objective.hint}</p>
+        </details>
+      </aside>
+      {map?.(objective.target)}
+    </>
   );
 }

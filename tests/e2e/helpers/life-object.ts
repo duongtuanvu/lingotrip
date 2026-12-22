@@ -1,3 +1,4 @@
+import { enterWorldFromHome } from "./enter-public-world.ts";
 import { expect, type Page } from "@playwright/test";
 import { layerProject } from "../../../apps/web/src/layered-market.ts";
 import type { Point } from "../../../packages/core/world.ts";
@@ -32,7 +33,7 @@ export async function enter(page: Page, world: string, position: Point) {
     },
     { destination, world, position },
   );
-  await page.goto("/");
+  await enterWorldFromHome(page, destination);
   await expect(board(page)).toHaveAttribute("data-scene", world);
   await expect(board(page)).toHaveAttribute("data-camera-zoom", /\d/);
   await board(page).scrollIntoViewIfNeeded();

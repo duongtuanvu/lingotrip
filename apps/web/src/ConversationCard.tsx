@@ -7,6 +7,9 @@ import {
   type ConversationChoice,
 } from "../../../packages/language/conversation.ts";
 
+import { useRankedDialogue } from "./use-ranked-dialogue.ts";
+import type { RankStop } from "./world-rank-client.ts";
+
 type HistoryItem = {
   choiceId: string;
   npcZh: string;
@@ -18,22 +21,28 @@ type HistoryItem = {
 export function ConversationCard({
   scenario,
   npcLabel,
+  rankStop,
+  onRankedStart,
   locale = "zh-Hans-CN",
   onComplete,
   onQuest,
 }: {
   scenario: Conversation;
   npcLabel: string;
+  rankStop?: RankStop;
+  onRankedStart?: () => void;
   locale?: string;
   onComplete?: (choiceIds: readonly string[]) => string | undefined;
   onQuest?: () => void;
 }) {
+  const rank = useRankedDialogue(scenario, rankStop, onRankedStart);
   const [turn, setTurn] = useState<{
     nodeId: string;
     last?: ConversationChoice;
     questFeedback?: string;
     history: HistoryItem[];
   }>();
+  const [showPinyin, setShowPinyin] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     const title = heading.current;
@@ -63,7 +72,10 @@ export function ConversationCard({
         <button
           type="button"
           className="primary"
-          onClick={() => setTurn({ nodeId: scenario.start, history: [] })}
+          disabled={rank.busy}
+          onClick={() =>
+            void rank.start((nodeId) => setTurn({ nodeId, history: [] }))
+          }
         >
           Bắt đầu hội thoại
         </button>
@@ -72,6 +84,8 @@ export function ConversationCard({
 
   const node = scenario.nodes[turn.nodeId];
   const langTag = locale === "zh-Hans-CN" ? "zh-Hans" : locale;
+  const hasPinyin = langTag === "zh-Hans" && Boolean(node.npc.pinyin);
+  const reading = hasPinyin && showPinyin;
   const replay = (
     <ListeningDisclosure title="Nghe lại lượt nói" key={turn.nodeId}>
       <LocalListening text={node.npc.zh} locale={locale} label="lời nhân vật" />
@@ -86,6 +100,7 @@ export function ConversationCard({
   );
   return (
     <section className="word-card conversation" aria-label={scenario.title}>
+      {rank.note && <p role="status">{rank.note}</p>}
       {turn.history.length > 0 && (
         <div
           className="conversation-transcript"
@@ -112,53 +127,77 @@ export function ConversationCard({
         <p>
           <b>{npcLabel}:</b> <span lang={langTag}>{node.npc.zh}</span>
         </p>
+        {reading && <p lang="zh-Latn">{node.npc.pinyin}</p>}
         <p>{node.npc.vi}</p>
+        {hasPinyin && (
+          <label className="conversation-pinyin">
+            <input
+              type="checkbox"
+              checked={showPinyin}
+              onChange={(event) => setShowPinyin(event.currentTarget.checked)}
+            />
+            Phiên âm
+          </label>
+        )}
       </div>
       {"choices" in node ? (
         <>
           <p>{node.promptVi}</p>
           <div className="conversation-choices">
-            {node.choices.map((choice) => (
-              <button
-                type="button"
-                key={choice.id}
-                onClick={() => {
-                  const selected = nextConversationTurn(
-                    scenario,
-                    turn.nodeId,
-                    choice.id,
-                  );
-                  if (!selected) return;
-                  const target = scenario.nodes[selected.next];
-                  if (!target) return;
-                  const questFeedback =
-                    "outcome" in target && target.outcome === "complete"
-                      ? onComplete?.([
-                          ...turn.history.map((item) => item.choiceId),
-                          selected.id,
-                        ])
-                      : undefined;
-                  setTurn({
-                    nodeId: selected.next,
-                    last: selected,
-                    questFeedback,
-                    history: [
-                      ...turn.history,
-                      {
-                        choiceId: selected.id,
-                        npcZh: node.npc.zh,
-                        npcVi: node.npc.vi,
-                        choiceZh: selected.zh,
-                        choiceVi: selected.vi,
+            {node.choices
+              .filter((c) => rank.offered(turn.nodeId, c.id))
+              .map((choice) => (
+                <button
+                  type="button"
+                  key={choice.id}
+                  disabled={rank.busy}
+                  onClick={() => {
+                    const selected = nextConversationTurn(
+                      scenario,
+                      turn.nodeId,
+                      choice.id,
+                    );
+                    if (!selected) return;
+                    const target = scenario.nodes[selected.next];
+                    if (!target) return;
+                    void rank.choose(
+                      turn.nodeId,
+                      selected.id,
+                      selected.next,
+                      () => {
+                        const questFeedback =
+                          "outcome" in target && target.outcome === "complete"
+                            ? onComplete?.([
+                                ...turn.history.map((item) => item.choiceId),
+                                selected.id,
+                              ])
+                            : undefined;
+                        setTurn({
+                          nodeId: selected.next,
+                          last: selected,
+                          questFeedback,
+                          history: [
+                            ...turn.history,
+                            {
+                              choiceId: selected.id,
+                              npcZh: node.npc.zh,
+                              npcVi: node.npc.vi,
+                              choiceZh: selected.zh,
+                              choiceVi: selected.vi,
+                            },
+                          ],
+                        });
                       },
-                    ],
-                  });
-                }}
-              >
-                <span lang={langTag}>{choice.zh}</span>
-                <small>{choice.vi}</small>
-              </button>
-            ))}
+                    );
+                  }}
+                >
+                  <span lang={langTag}>{choice.zh}</span>
+                  {reading && choice.pinyin && (
+                    <small lang="zh-Latn">{choice.pinyin}</small>
+                  )}
+                  <small>{choice.vi}</small>
+                </button>
+              ))}
           </div>
           {replay}
           {turn.last && (
@@ -195,7 +234,10 @@ export function ConversationCard({
           <button
             className="primary"
             type="button"
-            onClick={() => setTurn({ nodeId: scenario.start, history: [] })}
+            disabled={rank.busy}
+            onClick={() =>
+              void rank.start((nodeId) => setTurn({ nodeId, history: [] }))
+            }
           >
             {node.outcome === "retry" ? "Thử lại" : "Chơi lại hội thoại"}
           </button>

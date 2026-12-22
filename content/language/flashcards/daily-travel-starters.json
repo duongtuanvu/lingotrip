@@ -1,0 +1,756 @@
+{
+  "airport": [
+    {
+      "id": "airport",
+      "en": "airport",
+      "ipa": "ˈeəpɔːt",
+      "ko": "공항",
+      "rr": "gonghang",
+      "meaningVi": "sân bay"
+    },
+    {
+      "id": "passport",
+      "en": "passport",
+      "ipa": "ˈpɑːspɔːt",
+      "ko": "여권",
+      "rr": "yeogwon",
+      "meaningVi": "hộ chiếu",
+      "example": {
+        "en": "Here is my passport.",
+        "ko": "여기 제 여권이 있어요.",
+        "vi": "Hộ chiếu của tôi ở đây."
+      }
+    },
+    {
+      "id": "suitcase",
+      "en": "suitcase",
+      "ipa": "ˈsuːtkeɪs",
+      "ko": "여행 가방",
+      "rr": "yeohaeng gabang",
+      "meaningVi": "va li; túi hành lý đi du lịch",
+      "meaningEnVi": "va li",
+      "meaningKoVi": "túi hoặc va li du lịch"
+    },
+    {
+      "id": "aeroplane",
+      "en": "aeroplane",
+      "ipa": "ˈeərəpleɪn",
+      "ko": "비행기",
+      "rr": "bihaenggi",
+      "meaningVi": "máy bay"
+    },
+    {
+      "id": "seat",
+      "en": "seat",
+      "ipa": "siːt",
+      "ko": "좌석",
+      "rr": "jwaseok",
+      "meaningVi": "chỗ ngồi"
+    },
+    {
+      "id": "window-seat",
+      "en": "window seat",
+      "ipa": "ˈwɪndəʊ siːt",
+      "ko": "창가 좌석",
+      "rr": "changga jwaseok",
+      "meaningVi": "ghế cạnh cửa sổ"
+    },
+    {
+      "id": "aisle-seat",
+      "en": "aisle seat",
+      "ipa": "ˈaɪl siːt",
+      "ko": "통로 좌석",
+      "rr": "tongno jwaseok",
+      "meaningVi": "ghế cạnh lối đi"
+    },
+    {
+      "id": "boarding-pass",
+      "en": "boarding pass",
+      "ipa": "ˈbɔːdɪŋ pɑːs",
+      "ko": "탑승권",
+      "rr": "tapseunggwon",
+      "meaningVi": "thẻ lên máy bay"
+    },
+    {
+      "id": "boarding-gate",
+      "en": "boarding gate",
+      "ipa": "ˈbɔːdɪŋ ɡeɪt",
+      "ko": "탑승구",
+      "rr": "tapseunggu",
+      "meaningVi": "cửa lên máy bay",
+      "example": {
+        "en": "Where is our boarding gate?",
+        "ko": "우리 탑승구는 어디예요?",
+        "vi": "Cửa lên máy bay của chúng tôi ở đâu?"
+      }
+    },
+    {
+      "id": "flight-number",
+      "en": "flight number",
+      "ipa": "ˈflaɪt nʌmbə",
+      "ko": "편명",
+      "rr": "pyeonmyeong",
+      "meaningVi": "số hiệu chuyến bay"
+    },
+    {
+      "id": "departure",
+      "en": "departure",
+      "ipa": "dɪˈpɑːtʃə",
+      "ko": "출발",
+      "rr": "chulbal",
+      "meaningVi": "sự khởi hành"
+    },
+    {
+      "id": "arrival",
+      "en": "arrival",
+      "ipa": "əˈraɪvəl",
+      "ko": "도착",
+      "rr": "dochak",
+      "meaningVi": "việc đến nơi"
+    },
+    {
+      "id": "departure-time",
+      "en": "departure time",
+      "ipa": "dɪˈpɑːtʃə taɪm",
+      "ko": "출발 시간",
+      "rr": "chulbal sigan",
+      "meaningVi": "giờ khởi hành"
+    },
+    {
+      "id": "arrival-time",
+      "en": "arrival time",
+      "ipa": "əˈraɪvəl taɪm",
+      "ko": "도착 시간",
+      "rr": "dochak sigan",
+      "meaningVi": "giờ đến nơi"
+    },
+    {
+      "id": "customs",
+      "en": "customs",
+      "ipa": "ˈkʌstəmz",
+      "ko": "세관",
+      "rr": "segwan",
+      "meaningVi": "hải quan"
+    },
+    {
+      "id": "luggage-tag",
+      "en": "luggage tag",
+      "ipa": "ˈlʌɡɪdʒ tæɡ",
+      "ko": "수하물표",
+      "rr": "suhamulpyo",
+      "meaningVi": "thẻ gắn hành lý"
+    },
+    {
+      "id": "hand-luggage",
+      "en": "hand luggage",
+      "ipa": "ˈhænd lʌɡɪdʒ",
+      "ko": "기내 수하물",
+      "rr": "ginae suhamul",
+      "meaningVi": "hành lý xách tay lên máy bay"
+    }
+  ],
+  "transport": [
+    {
+      "id": "bus",
+      "en": "bus",
+      "ipa": "bʌs",
+      "ko": "버스",
+      "rr": "beoseu",
+      "meaningVi": "xe buýt"
+    },
+    {
+      "id": "taxi",
+      "en": "taxi",
+      "ipa": "ˈtæksi",
+      "ko": "택시",
+      "rr": "taeksi",
+      "meaningVi": "xe taxi"
+    },
+    {
+      "id": "train",
+      "en": "train",
+      "ipa": "treɪn",
+      "ko": "기차",
+      "rr": "gicha",
+      "meaningVi": "tàu hỏa"
+    },
+    {
+      "id": "underground",
+      "en": "underground",
+      "ipa": "ˈʌndəɡraʊnd",
+      "ko": "지하철",
+      "rr": "jihacheol",
+      "meaningVi": "tàu điện ngầm",
+      "meaningEnVi": "hệ thống tàu điện ngầm",
+      "meaningKoVi": "tàu điện ngầm"
+    },
+    {
+      "id": "bicycle",
+      "en": "bicycle",
+      "ipa": "ˈbaɪsɪkəl",
+      "ko": "자전거",
+      "rr": "jajeongeo",
+      "meaningVi": "xe đạp"
+    },
+    {
+      "id": "bus-stop",
+      "en": "bus stop",
+      "ipa": "ˈbʌs stɒp",
+      "ko": "버스 정류장",
+      "rr": "beoseu jeongnyujang",
+      "meaningVi": "trạm dừng xe buýt",
+      "example": {
+        "en": "Where is the nearest bus stop?",
+        "ko": "가장 가까운 버스 정류장은 어디예요?",
+        "vi": "Trạm xe buýt gần nhất ở đâu?"
+      }
+    },
+    {
+      "id": "station",
+      "en": "station",
+      "ipa": "ˈsteɪʃən",
+      "ko": "역",
+      "rr": "yeok",
+      "meaningVi": "nhà ga"
+    },
+    {
+      "id": "map",
+      "en": "map",
+      "ipa": "mæp",
+      "ko": "지도",
+      "rr": "jido",
+      "meaningVi": "bản đồ",
+      "example": {
+        "en": "Could you show me on the map?",
+        "ko": "지도에서 보여 주시겠어요?",
+        "vi": "Bạn chỉ cho tôi trên bản đồ được không?"
+      }
+    },
+    {
+      "id": "road",
+      "en": "road",
+      "ipa": "rəʊd",
+      "ko": "도로",
+      "rr": "doro",
+      "meaningVi": "đường giao thông"
+    },
+    {
+      "id": "street-name",
+      "en": "street name",
+      "ipa": "ˈstriːt neɪm",
+      "ko": "도로명",
+      "rr": "doromyeong",
+      "meaningVi": "tên đường"
+    },
+    {
+      "id": "fare",
+      "en": "fare",
+      "ipa": "feə",
+      "ko": "요금",
+      "rr": "yogeum",
+      "meaningVi": "giá cước chuyến đi"
+    },
+    {
+      "id": "bridge",
+      "en": "bridge",
+      "ipa": "brɪdʒ",
+      "ko": "다리",
+      "rr": "dari",
+      "meaningVi": "cây cầu"
+    },
+    {
+      "id": "taxi-rank",
+      "en": "taxi rank",
+      "ipa": "ˈtæksi ræŋk",
+      "ko": "택시 승강장",
+      "rr": "taeksi seunggangjang",
+      "meaningVi": "điểm đón taxi"
+    },
+    {
+      "id": "left",
+      "en": "left",
+      "ipa": "left",
+      "ko": "왼쪽",
+      "rr": "oenjjok",
+      "meaningVi": "bên trái"
+    },
+    {
+      "id": "right",
+      "en": "right",
+      "ipa": "raɪt",
+      "ko": "오른쪽",
+      "rr": "oreunjjok",
+      "meaningVi": "bên phải"
+    },
+    {
+      "id": "straight-ahead",
+      "en": "straight ahead",
+      "ipa": "streɪt əˈhed",
+      "ko": "똑바로",
+      "rr": "ttokbaro",
+      "meaningVi": "thẳng về phía trước",
+      "posEn": "Cụm chỉ hướng",
+      "posKo": "Trạng từ"
+    },
+    {
+      "id": "on-foot",
+      "en": "on foot",
+      "ipa": "ɒn ˈfʊt",
+      "ko": "걸어서",
+      "rr": "georeoseo",
+      "meaningVi": "bằng cách đi bộ",
+      "posEn": "Cụm trạng ngữ",
+      "posKo": "Cụm trạng ngữ"
+    }
+  ],
+  "hotel": [
+    {
+      "id": "guest-room",
+      "en": "guest room",
+      "ipa": "ˈɡest ruːm",
+      "ko": "객실",
+      "rr": "gaeksil",
+      "meaningVi": "phòng dành cho khách"
+    },
+    {
+      "id": "key",
+      "en": "key",
+      "ipa": "kiː",
+      "ko": "열쇠",
+      "rr": "yeolsoe",
+      "meaningVi": "chìa khóa"
+    },
+    {
+      "id": "towel",
+      "en": "towel",
+      "ipa": "ˈtaʊəl",
+      "ko": "수건",
+      "rr": "sugeon",
+      "meaningVi": "khăn lau",
+      "example": {
+        "en": "Could I have another towel?",
+        "ko": "수건을 하나 더 주시겠어요?",
+        "vi": "Bạn cho tôi thêm một chiếc khăn được không?"
+      }
+    },
+    {
+      "id": "pillow",
+      "en": "pillow",
+      "ipa": "ˈpɪləʊ",
+      "ko": "베개",
+      "rr": "begae",
+      "meaningVi": "gối đầu"
+    },
+    {
+      "id": "blanket",
+      "en": "blanket",
+      "ipa": "ˈblæŋkɪt",
+      "ko": "담요",
+      "rr": "damnyo",
+      "meaningVi": "chăn đắp"
+    },
+    {
+      "id": "shower",
+      "en": "shower",
+      "ipa": "ˈʃaʊə",
+      "ko": "샤워",
+      "rr": "syawo",
+      "meaningVi": "việc tắm vòi sen"
+    },
+    {
+      "id": "fridge",
+      "en": "fridge",
+      "ipa": "frɪdʒ",
+      "ko": "냉장고",
+      "rr": "naengjanggo",
+      "meaningVi": "tủ lạnh"
+    },
+    {
+      "id": "soap",
+      "en": "soap",
+      "ipa": "səʊp",
+      "ko": "비누",
+      "rr": "binu",
+      "meaningVi": "xà phòng"
+    },
+    {
+      "id": "mirror",
+      "en": "mirror",
+      "ipa": "ˈmɪrə",
+      "ko": "거울",
+      "rr": "geoul",
+      "meaningVi": "gương soi"
+    },
+    {
+      "id": "lift",
+      "en": "lift",
+      "ipa": "lɪft",
+      "ko": "엘리베이터",
+      "rr": "ellibeiteo",
+      "meaningVi": "thang máy"
+    },
+    {
+      "id": "stairs",
+      "en": "stairs",
+      "ipa": "steəz",
+      "ko": "계단",
+      "rr": "gyedan",
+      "meaningVi": "cầu thang bộ"
+    },
+    {
+      "id": "front-desk",
+      "en": "front desk",
+      "ipa": "ˌfrʌnt ˈdesk",
+      "ko": "프런트",
+      "rr": "peureonteu",
+      "meaningVi": "quầy lễ tân"
+    },
+    {
+      "id": "reservation",
+      "en": "reservation",
+      "ipa": "ˌrezəˈveɪʃən",
+      "ko": "예약",
+      "rr": "yeyak",
+      "meaningVi": "việc đặt chỗ trước",
+      "example": {
+        "en": "I have a reservation.",
+        "ko": "예약했어요.",
+        "vi": "Tôi đã đặt chỗ trước."
+      }
+    },
+    {
+      "id": "single-bed",
+      "en": "single bed",
+      "ipa": "ˌsɪŋɡəl ˈbed",
+      "ko": "싱글 침대",
+      "rr": "singgeul chimdae",
+      "meaningVi": "giường đơn"
+    },
+    {
+      "id": "air-conditioner",
+      "en": "air conditioner",
+      "ipa": "ˈeə kənˌdɪʃənə",
+      "ko": "에어컨",
+      "rr": "eeokeon",
+      "meaningVi": "máy điều hòa"
+    },
+    {
+      "id": "hairdryer",
+      "en": "hairdryer",
+      "ipa": "ˈheədraɪə",
+      "ko": "헤어드라이어",
+      "rr": "heeodeuraieo",
+      "meaningVi": "máy sấy tóc"
+    },
+    {
+      "id": "wi-fi",
+      "en": "Wi-Fi",
+      "ipa": "ˈwaɪ faɪ",
+      "ko": "와이파이",
+      "rr": "waipai",
+      "meaningVi": "mạng không dây Wi-Fi"
+    }
+  ],
+  "food": [
+    {
+      "id": "water",
+      "en": "water",
+      "ipa": "ˈwɔːtə",
+      "ko": "물",
+      "rr": "mul",
+      "meaningVi": "nước uống",
+      "example": {
+        "en": "Could I have some water, please?",
+        "ko": "물 좀 주시겠어요?",
+        "vi": "Bạn cho tôi xin ít nước được không?"
+      }
+    },
+    {
+      "id": "cooked-rice",
+      "en": "cooked rice",
+      "ipa": "kʊkt ˈraɪs",
+      "ko": "밥",
+      "rr": "bap",
+      "meaningVi": "cơm đã nấu"
+    },
+    {
+      "id": "bread",
+      "en": "bread",
+      "ipa": "bred",
+      "ko": "빵",
+      "rr": "ppang",
+      "meaningVi": "bánh mì"
+    },
+    {
+      "id": "egg",
+      "en": "egg",
+      "ipa": "eɡ",
+      "ko": "달걀",
+      "rr": "dalgyal",
+      "meaningVi": "trứng gà",
+      "meaningEnVi": "quả trứng",
+      "meaningKoVi": "trứng gà"
+    },
+    {
+      "id": "milk",
+      "en": "milk",
+      "ipa": "mɪlk",
+      "ko": "우유",
+      "rr": "uyu",
+      "meaningVi": "sữa bò",
+      "meaningEnVi": "sữa",
+      "meaningKoVi": "sữa bò"
+    },
+    {
+      "id": "tea",
+      "en": "tea",
+      "ipa": "tiː",
+      "ko": "차",
+      "rr": "cha",
+      "meaningVi": "trà"
+    },
+    {
+      "id": "soup",
+      "en": "soup",
+      "ipa": "suːp",
+      "ko": "국",
+      "rr": "guk",
+      "meaningVi": "món canh",
+      "meaningEnVi": "món súp hoặc canh",
+      "meaningKoVi": "món canh kiểu Hàn"
+    },
+    {
+      "id": "noodles",
+      "en": "noodles",
+      "ipa": "ˈnuːdəlz",
+      "ko": "국수",
+      "rr": "guksu",
+      "meaningVi": "mì sợi"
+    },
+    {
+      "id": "spoon",
+      "en": "spoon",
+      "ipa": "spuːn",
+      "ko": "숟가락",
+      "rr": "sutgarak",
+      "meaningVi": "thìa"
+    },
+    {
+      "id": "chopsticks",
+      "en": "chopsticks",
+      "ipa": "ˈtʃɒpstɪks",
+      "ko": "젓가락",
+      "rr": "jeotgarak",
+      "meaningVi": "đũa"
+    },
+    {
+      "id": "fork",
+      "en": "fork",
+      "ipa": "fɔːk",
+      "ko": "포크",
+      "rr": "pokeu",
+      "meaningVi": "nĩa ăn",
+      "example": {
+        "en": "May I have a fork?",
+        "ko": "포크 하나 주시겠어요?",
+        "vi": "Cho tôi xin một chiếc nĩa được không?"
+      }
+    },
+    {
+      "id": "plate",
+      "en": "plate",
+      "ipa": "pleɪt",
+      "ko": "접시",
+      "rr": "jeopsi",
+      "meaningVi": "đĩa đựng thức ăn"
+    },
+    {
+      "id": "salt",
+      "en": "salt",
+      "ipa": "sɔːlt",
+      "ko": "소금",
+      "rr": "sogeum",
+      "meaningVi": "muối"
+    },
+    {
+      "id": "sugar",
+      "en": "sugar",
+      "ipa": "ˈʃʊɡə",
+      "ko": "설탕",
+      "rr": "seoltang",
+      "meaningVi": "đường làm ngọt"
+    },
+    {
+      "id": "apple",
+      "en": "apple",
+      "ipa": "ˈæpəl",
+      "ko": "사과",
+      "rr": "sagwa",
+      "meaningVi": "quả táo"
+    },
+    {
+      "id": "juice",
+      "en": "juice",
+      "ipa": "dʒuːs",
+      "ko": "주스",
+      "rr": "juseu",
+      "meaningVi": "nước ép trái cây"
+    },
+    {
+      "id": "bottle",
+      "en": "bottle",
+      "ipa": "ˈbɒtəl",
+      "ko": "병",
+      "rr": "byeong",
+      "meaningVi": "cái chai"
+    }
+  ],
+  "shopping": [
+    {
+      "id": "price",
+      "en": "price",
+      "ipa": "praɪs",
+      "ko": "가격",
+      "rr": "gagyeok",
+      "meaningVi": "giá bán"
+    },
+    {
+      "id": "cash",
+      "en": "cash",
+      "ipa": "kæʃ",
+      "ko": "현금",
+      "rr": "hyeongeum",
+      "meaningVi": "tiền mặt",
+      "example": {
+        "en": "Can I pay in cash?",
+        "ko": "현금으로 내도 돼요?",
+        "vi": "Tôi trả bằng tiền mặt được không?"
+      }
+    },
+    {
+      "id": "change",
+      "en": "change",
+      "ipa": "tʃeɪndʒ",
+      "ko": "거스름돈",
+      "rr": "geoseureumdon",
+      "meaningVi": "tiền thừa được trả lại"
+    },
+    {
+      "id": "basket",
+      "en": "basket",
+      "ipa": "ˈbɑːskɪt",
+      "ko": "바구니",
+      "rr": "baguni",
+      "meaningVi": "cái giỏ"
+    },
+    {
+      "id": "shopping-bag",
+      "en": "shopping bag",
+      "ipa": "ˈʃɒpɪŋ bæɡ",
+      "ko": "쇼핑백",
+      "rr": "syopingbaek",
+      "meaningVi": "túi đựng hàng khi mua sắm"
+    },
+    {
+      "id": "wallet",
+      "en": "wallet",
+      "ipa": "ˈwɒlɪt",
+      "ko": "지갑",
+      "rr": "jigap",
+      "meaningVi": "ví tiền"
+    },
+    {
+      "id": "shop-assistant",
+      "en": "shop assistant",
+      "ipa": "ˈʃɒp əˌsɪstənt",
+      "ko": "점원",
+      "rr": "jeomwon",
+      "meaningVi": "nhân viên bán hàng"
+    },
+    {
+      "id": "customer",
+      "en": "customer",
+      "ipa": "ˈkʌstəmə",
+      "ko": "손님",
+      "rr": "sonnim",
+      "meaningVi": "khách mua hàng"
+    },
+    {
+      "id": "discount",
+      "en": "discount",
+      "ipa": "ˈdɪskaʊnt",
+      "ko": "할인",
+      "rr": "harin",
+      "meaningVi": "việc giảm giá"
+    },
+    {
+      "id": "checkout",
+      "en": "checkout",
+      "ipa": "ˈtʃekaʊt",
+      "ko": "계산대",
+      "rr": "gyesandae",
+      "meaningVi": "quầy thanh toán"
+    },
+    {
+      "id": "price-tag",
+      "en": "price tag",
+      "ipa": "ˈpraɪs tæɡ",
+      "ko": "가격표",
+      "rr": "gagyeokpyo",
+      "meaningVi": "nhãn ghi giá"
+    },
+    {
+      "id": "size",
+      "en": "size",
+      "ipa": "saɪz",
+      "ko": "사이즈",
+      "rr": "saijeu",
+      "meaningVi": "kích cỡ",
+      "example": {
+        "en": "Do you have a different size?",
+        "ko": "다른 사이즈도 있어요?",
+        "vi": "Có cỡ khác không?"
+      }
+    },
+    {
+      "id": "exchange",
+      "en": "exchange",
+      "ipa": "ɪksˈtʃeɪndʒ",
+      "ko": "교환",
+      "rr": "gyohwan",
+      "meaningVi": "việc đổi hàng"
+    },
+    {
+      "id": "refund",
+      "en": "refund",
+      "ipa": "ˈriːfʌnd",
+      "ko": "환불",
+      "rr": "hwanbul",
+      "meaningVi": "việc hoàn tiền"
+    },
+    {
+      "id": "coin",
+      "en": "coin",
+      "ipa": "kɔɪn",
+      "ko": "동전",
+      "rr": "dongjeon",
+      "meaningVi": "đồng xu"
+    },
+    {
+      "id": "banknote",
+      "en": "banknote",
+      "ipa": "ˈbæŋknəʊt",
+      "ko": "지폐",
+      "rr": "jipye",
+      "meaningVi": "tờ tiền giấy"
+    },
+    {
+      "id": "gift",
+      "en": "gift",
+      "ipa": "ɡɪft",
+      "ko": "선물",
+      "rr": "seonmul",
+      "meaningVi": "món quà"
+    }
+  ]
+}

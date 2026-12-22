@@ -123,11 +123,12 @@ async function fixture() {
   };
 }
 
-async function studioReady(page: Page) {
+async function studyHubReady(page: Page) {
   await expect(
-    page.getByRole("heading", { name: "Studio nhân vật" }),
+    page.getByRole("heading", { name: "Hôm nay bạn muốn học gì?" }),
   ).toBeVisible({ timeout: 15000 });
-  await expect(page.getByLabel("Tên hiển thị")).toBeEnabled();
+  await expect(page.getByRole("link", { name: /Virtual World/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Từ vựng/ })).toBeVisible();
 }
 
 async function ready(page: Page) {
@@ -277,7 +278,7 @@ test("the generated worker installs from clean / when /index.html redirects and 
     expect(root.headers.get("content-type")).toContain("text/html");
     server.requests.length = 0;
     await page.goto(server.origin);
-    await studioReady(page);
+    await studyHubReady(page);
     await activated(page);
     const installed = await generatedCache(page);
     expect(await cachedShell(page, installed)).toEqual({
@@ -288,7 +289,7 @@ test("the generated worker installs from clean / when /index.html redirects and 
     expect(server.requests).not.toContain("/index.html");
     await page.reload();
     await controller(page);
-    await verifyOffline(page, server, studioReady);
+    await verifyOffline(page, server, studyHubReady);
   } finally {
     await context.setOffline(false);
     await server.close();
