@@ -34,7 +34,9 @@ test("Cartoon hotel keeps the existing door, lobby route, lift, reception, save 
     if (response.ok() && path.startsWith("/art/hotel-cartoon/"))
       assets.add(path);
   });
-  await page.goto("/?dongcheng=legacy&visual-style=cartoon");
+  await page.goto(
+    "/?mode=travel&view=classic&dongcheng=legacy&visual-style=cartoon",
+  );
   await expect(page.locator("main.app")).toHaveAttribute("data-hud", "modern");
   const scene = page.getByRole("region", { name: "Thế giới trò chơi" });
   const canvas = scene.locator("canvas");
@@ -157,7 +159,9 @@ test("Cartoon hotel keeps the existing door, lobby route, lift, reception, save 
   await expect(scene).toHaveAttribute("data-position", "11.35,5.62");
   await expect(canvas).not.toHaveAttribute("data-hotel-art", "cartoon");
   assets.clear();
-  await page.goto("/?dongcheng=legacy&visual-style=classic");
+  await page.goto(
+    "/?mode=travel&view=classic&dongcheng=legacy&visual-style=classic",
+  );
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await tap(
     view.x + view.width / 2 + (entry.x + 11 - cam.x) * cam.zoom,

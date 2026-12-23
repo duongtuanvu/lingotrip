@@ -63,7 +63,9 @@ test("physical door opens the Cartoon store and returns to the same pavement", a
 }) => {
   test.setTimeout(48000);
   await seed(page, "dongcheng", convenienceDeparture);
-  await page.goto("/?visual-style=cartoon&dongcheng=legacy");
+  await page.goto(
+    "/?mode=travel&view=classic&visual-style=cartoon&dongcheng=legacy",
+  );
   const canvas = stage(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   const outer = worldById.get("dongcheng")!,
@@ -117,7 +119,7 @@ test("Cartoon store aisles and physical card-terminal vocabulary remain accessib
 }) => {
   test.setTimeout(48000);
   await seed(page, "convenience", { x: 4.7, y: 4.7 });
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   const canvas = stage(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).toHaveAttribute("data-convenience-art", "cartoon");
@@ -170,7 +172,7 @@ test("Cartoon store restores offline and supports both explicit fallbacks", asyn
   test.setTimeout(55000);
   await seed(page, "convenience", { x: 4.7, y: 4.7 });
   const canvas = stage(page).locator("canvas");
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).toHaveAttribute("data-convenience-art", "cartoon");
   await expect(stage(page)).toHaveAttribute("data-position", "4.70,4.70");
@@ -188,11 +190,13 @@ test("Cartoon store restores offline and supports both explicit fallbacks", asyn
   await expect(stage(page)).toHaveAttribute("data-position", "4.70,4.70");
   await page.context().setOffline(false);
   await page.goto(
-    "/?visual-style=cartoon&convenience=layered&convenienceArt=original",
+    "/?mode=travel&view=classic&visual-style=cartoon&convenience=layered&convenienceArt=original",
   );
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).not.toHaveAttribute("data-convenience-art", "cartoon");
-  await page.goto("/?visual-style=cartoon&convenience=legacy");
+  await page.goto(
+    "/?mode=travel&view=classic&visual-style=cartoon&convenience=legacy",
+  );
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await expect(stage(page)).toHaveAttribute("data-world", "convenience");
   const spawn = worldById.get("convenience")!.spawn;

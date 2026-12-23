@@ -14,7 +14,7 @@ import {
   lifeWalkRest,
   type LifeWalkArt,
 } from "./life-walk-appearance.ts";
-import { useMapActions } from "./visual-defaults.ts";
+import { useClassicWorld, useMapActions } from "./visual-defaults.ts";
 import {
   canPlayMarketOrder,
   isAppleQuantity,
@@ -6096,8 +6096,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         }
       };
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
-      if (new URLSearchParams(location.search).get("view") === "classic")
-        useClassic();
+      if (useClassicWorld(this.world.id, location.search)) useClassic();
       else {
         // A stalled optional model must not leave an offline player blocked;
         // a late download must never swap the scene after choosing fallback.

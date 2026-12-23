@@ -32,7 +32,10 @@ test("new explorer visits all ten Beijing areas, reads NPC role and keeps the ki
   await page.getByRole("button", { name: "Đóng", exact: true }).click();
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   await page.getByRole("button", { name: "Lý Mai", exact: true }).click();
-  await expect(page.getByRole("dialog")).toContainText("Nhân viên sân bay");
+  // Wait for this walk-to-NPC action, not an arbitrary dialog left from selection.
+  const mei = page.getByRole("dialog", { name: "Lý Mai", exact: true });
+  await expect(mei).toBeVisible({ timeout: 20_000 });
+  await expect(mei).toContainText("Nhân viên sân bay");
   await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
   await page.screenshot({
     path: info.outputPath("airport.png"),
@@ -61,6 +64,10 @@ test("new explorer visits all ten Beijing areas, reads NPC role and keeps the ki
   });
   await page.reload();
   await expect(game(page)).toHaveAttribute("data-world", "palace");
+  await page.getByRole("button", { name: "Túi đồ và hộ chiếu" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Hộ chiếu trong game");
+  await expect(page.getByRole("dialog")).toContainText("300 CNY trong game");
+  await page.getByRole("button", { name: "Đóng", exact: true }).click();
   await page.getByRole("button", { name: "Bản đồ hành trình" }).click();
   await expect(page.getByText("Các khu ở Bắc Kinh (10/10)")).toBeVisible();
   await expect(

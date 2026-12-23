@@ -28,7 +28,7 @@ async function touch(page: Page, mobile: boolean, p: Point, height = 0) {
 async function openStreet(
   page: Page,
   point: Point,
-  url = "/?visual-style=cartoon",
+  url = "/?mode=travel&view=classic&visual-style=cartoon",
 ) {
   const p = fresh("dongcheng");
   await page.addInitScript(
@@ -136,7 +136,7 @@ test("Dongcheng Cartoon restores the same save offline and allows both explicit 
   await openStreet(
     page,
     { x: 2.5, y: 11.1 },
-    "/?dongcheng=layered&visual-style=cartoon",
+    "/?mode=travel&view=classic&dongcheng=layered&visual-style=cartoon",
   );
   const canvas = stage(page).locator("canvas");
   const guest = page.getByRole("button", { name: "Hồ sơ lữ khách" });
@@ -144,10 +144,12 @@ test("Dongcheng Cartoon restores the same save offline and allows both explicit 
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  await page.goto("/?visual-style=cartoon&dongchengArt=original");
+  await page.goto(
+    "/?mode=travel&view=classic&visual-style=cartoon&dongchengArt=original",
+  );
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).not.toHaveAttribute("data-dongcheng-art", "cartoon");
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   await expect(canvas).toHaveAttribute("data-dongcheng-art", "cartoon");
   await expect
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
@@ -158,7 +160,9 @@ test("Dongcheng Cartoon restores the same save offline and allows both explicit 
   await expect(stage(page)).toHaveAttribute("data-position", "2.50,11.10");
   await expect(guest).toContainText("An Nhiên");
   await context.setOffline(false);
-  await page.goto("/?visual-style=cartoon&dongcheng=legacy");
+  await page.goto(
+    "/?mode=travel&view=classic&visual-style=cartoon&dongcheng=legacy",
+  );
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await expect(canvas).not.toHaveAttribute("data-dongcheng-art", "cartoon");
   await expect(stage(page)).toHaveAttribute("data-world", "dongcheng");

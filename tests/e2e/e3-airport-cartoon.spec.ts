@@ -11,7 +11,7 @@ const navigationTimeout = () =>
 async function openAirport(
   page: Page,
   isMobile: boolean,
-  query = "/?visual-style=cartoon",
+  query = "/?mode=travel&view=classic&visual-style=cartoon",
 ) {
   const base = worldById.get("pek-arrivals")!;
   const world = airportArrivals(base);
@@ -133,13 +133,21 @@ test("Cartoon PEK taxi doorway leads to Dongcheng and preserves the destination 
 });
 
 test("legacy airport overrides Cartoon mode", async ({ page, isMobile }) => {
-  await openAirport(page, isMobile, "/?airport=legacy&visual-style=cartoon");
+  await openAirport(
+    page,
+    isMobile,
+    "/?mode=travel&view=classic&airport=legacy&visual-style=cartoon",
+  );
 });
 
 test("the original layered airport is still available in Classic", async ({
   page,
   isMobile,
 }) => {
-  const { shot } = await openAirport(page, isMobile, "/?visual-style=classic");
+  const { shot } = await openAirport(
+    page,
+    isMobile,
+    "/?mode=travel&view=classic&visual-style=classic",
+  );
   await shot("original");
 });

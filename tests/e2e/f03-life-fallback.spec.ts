@@ -25,7 +25,15 @@ test("an older Life profile and the regular game both keep their original player
   await expect(life).toHaveAttribute("data-scene", "hotel");
   await expect(life).toHaveAttribute("data-camera-zoom", /\d/);
   await expect(life).not.toHaveAttribute("data-life-appearance", /.+/);
-  await page.getByRole("link", { name: "Quay lại chuyến đi" }).click();
+  const travel = page.getByRole("link", {
+    name: "Chơi chế độ Du lịch",
+    exact: true,
+  });
+  await expect(travel).toHaveAttribute("href", "/?mode=travel");
+  await travel.click();
+  await expect(page).toHaveURL(
+    (url) => url.pathname === "/" && url.search === "?mode=travel",
+  );
   await expect(page.locator("canvas")).toHaveAttribute(
     "data-camera-zoom",
     /\d/,
@@ -33,6 +41,10 @@ test("an older Life profile and the regular game both keep their original player
   await expect(page.locator("canvas")).not.toHaveAttribute(
     "data-life-appearance",
     /.+/,
+  );
+  await page.getByRole("button", { name: "Hồ sơ lữ khách" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Tên hiển thị")).toHaveValue(
+    "Lữ khách",
   );
   await expect(
     page.getByRole("heading", { name: "Hồ sơ Life cũ" }),

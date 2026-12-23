@@ -37,7 +37,7 @@ for (const [id, expected] of [
         response.url().endsWith(`/art/market-cartoon/${id}.webp`) &&
         response.ok(),
     );
-    await page.goto("/?visual-style=cartoon");
+    await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
     await loaded;
     const canvas = page
       .getByRole("region", { name: "Thế giới trò chơi" })
@@ -75,7 +75,7 @@ for (const [id, expected] of [
         ),
       );
     const position = await saved();
-    await page.goto("/?visual-style=classic");
+    await page.goto("/?mode=travel&view=classic&visual-style=classic");
     await expect(canvas).toHaveAttribute("data-market-layout", "polish");
     await expect(canvas).not.toHaveAttribute("data-market-cartoon", "v1");
     expect(await saved()).toEqual(position);
@@ -91,7 +91,7 @@ test("Cartoon fallback renders other assets when a fixture texture is missing", 
   await page.route("**/art/market-cartoon/market-scale.webp", (route) =>
     route.fulfill({ status: 404 }),
   );
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   const canvas = page.locator("canvas[data-scene=market]");
   await expect(canvas).toHaveAttribute(
     "data-market-cartoon-fixtures",

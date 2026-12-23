@@ -159,6 +159,10 @@ test("polished floor remaps a dropped slip across reload and grants one receipt"
   const close = () =>
     page.getByRole("button", { name: "Đóng", exact: true }).click();
   await open("Cân ở quầy tính tiền");
+  // The explicit painted-floor bookmark must not silently swap to Three
+  // after the initial classic backing canvas has painted.
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  expect(await canvas.getAttribute("data-world3d")).toBeNull();
   await close();
   await page.reload();
   await expect(canvas).toHaveAttribute("data-market-layout", "polish");

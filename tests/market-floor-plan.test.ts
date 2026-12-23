@@ -15,6 +15,28 @@ import {
 } from "../packages/core/world.ts";
 import { marketOrderCandidates } from "../packages/language/market-order-catalog.ts";
 
+import { useClassicWorld } from "../apps/web/src/visual-defaults.ts";
+
+test("only an explicit painted-market bookmark selects Classic without an explicit view", () => {
+  const bookmark = "?layered=market&marketLayout=polish";
+  assert.equal(useClassicWorld("market", bookmark), true);
+  for (const query of [
+    "",
+    "?mode=travel",
+    "?layered=market",
+    "?marketLayout=polish",
+    bookmark + "&view=three",
+    bookmark + "&market=legacy",
+  ]) {
+    assert.equal(useClassicWorld("market", query), false, query);
+  }
+  assert.equal(useClassicWorld("pek-arrivals", bookmark), false);
+  assert.equal(
+    useClassicWorld("pek-arrivals", bookmark + "&view=classic"),
+    true,
+  );
+});
+
 const original = worldById.get("market")!;
 const snapshot = structuredClone(original);
 for (const cartoon of [false, true]) {

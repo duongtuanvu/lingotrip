@@ -76,13 +76,17 @@ test("cartoon station keeps kiosk and airport exit tappable and preserves both f
   await seed(page, { x: 3.4, y: 6.35 });
   const stage = await scene(page),
     canvas = stage.locator("canvas");
-  await page.goto("/?station=legacy&stationArt=cartoon");
+  await page.goto(
+    "/?mode=travel&view=classic&station=legacy&stationArt=cartoon",
+  );
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await expect(canvas).not.toHaveAttribute("data-station-art", "cartoon");
-  await page.goto("/?visual-style=cartoon&stationArt=original");
+  await page.goto(
+    "/?mode=travel&view=classic&visual-style=cartoon&stationArt=original",
+  );
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).not.toHaveAttribute("data-station-art", "cartoon");
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).toHaveAttribute("data-station-art", "cartoon");
   await tap(page, isMobile, stationPoint("ticket-machine"), 28);
@@ -103,7 +107,7 @@ test("cartoon station preserves the correct save offline and connects to the cit
 }) => {
   test.setTimeout(48_000);
   await seed(page, { x: 7.5, y: 4.45 });
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   const stage = await scene(page),
     canvas = stage.locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
@@ -150,7 +154,9 @@ test("cartoon platform can board the original cabin and preserves the return pos
 }) => {
   test.setTimeout(45_000);
   await seed(page, { x: 8.19, y: 4.45 });
-  await page.goto("/?trainArt=original&map-actions=off");
+  await page.goto(
+    "/?mode=travel&view=classic&trainArt=original&map-actions=off",
+  );
   const stage = await scene(page),
     canvas = stage.locator("canvas");
   await expect(canvas).toHaveAttribute("data-station-art", "cartoon");

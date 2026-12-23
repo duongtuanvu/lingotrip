@@ -72,7 +72,9 @@ test("Cartoon tutorial station preserves walking, clock and ticket lessons, guid
 }) => {
   test.setTimeout(60_000);
   await seed(page, "station", { x: 4.08, y: 4.4 });
-  await page.goto("/?visual-style=cartoon&tutorial=legacy");
+  await page.goto(
+    "/?mode=travel&view=classic&visual-style=cartoon&tutorial=legacy",
+  );
   await ready(page, "station", "layered");
   await expect(canvas(page)).toHaveAttribute(
     "data-tutorial-station-art",
@@ -121,7 +123,9 @@ test("legacy courtyard enters Cartoon station, restores the landing and departs 
 }) => {
   test.setTimeout(60_000);
   await seed(page, "courtyard");
-  await page.goto("/?visual-style=cartoon&tutorial=legacy");
+  await page.goto(
+    "/?mode=travel&view=classic&visual-style=cartoon&tutorial=legacy",
+  );
   await expect(canvas(page)).toHaveAttribute("data-renderer", "perspective");
   await stage(page)
     .getByRole("button", { name: "Tương tác quanh đây" })
@@ -155,7 +159,7 @@ test("Cartoon station saves remain playable offline and both original fallbacks 
 }) => {
   test.setTimeout(55_000);
   await seed(page, "station");
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   await ready(page, "station", "layered");
   await expect(canvas(page)).toHaveAttribute(
     "data-tutorial-station-art",
@@ -195,20 +199,22 @@ test("Cartoon station saves remain playable offline and both original fallbacks 
     });
   await page.context().setOffline(false);
   await page.goto(
-    "/?visual-style=cartoon&tutorialStation=layered&tutorialStationArt=original",
+    "/?mode=travel&view=classic&visual-style=cartoon&tutorialStation=layered&tutorialStationArt=original",
   );
   await ready(page, "station", "layered");
   await expect(canvas(page)).not.toHaveAttribute(
     "data-tutorial-station-art",
     "cartoon",
   );
-  await page.goto("/?visual-style=cartoon&tutorialStation=legacy");
+  await page.goto(
+    "/?mode=travel&view=classic&visual-style=cartoon&tutorialStation=legacy",
+  );
   await expect(stage(page)).toHaveAttribute("data-world", "station");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "perspective");
   await expect(stage(page)).toHaveAttribute("data-position", "5.60,7.70");
 });
 test("fresh guests still begin at the Beijing airport", async ({ page }) => {
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   await ready(page, "pek-arrivals", "layered");
   await expect(stage(page)).toHaveAttribute("data-position", "8.00,8.00");
 });
@@ -219,7 +225,7 @@ test("Cartoon station preserves the physical round trip with layered courtyard",
 }) => {
   test.setTimeout(45_000);
   await seed(page, "courtyard", { x: 6.45, y: 4.74 });
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   await ready(page, "courtyard", "layered");
   const courtyard = tutorialCourtyard(worldById.get("courtyard")!);
   const stationDoor = courtyard.entities.find(

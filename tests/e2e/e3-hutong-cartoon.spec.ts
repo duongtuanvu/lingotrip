@@ -45,7 +45,7 @@ test("Cartoon Hutong resident and doorbell are physical targets; the lane saves 
 }) => {
   test.setTimeout(55_000);
   await seed(page, { x: 5.3, y: 5.85 });
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   const canvas = view(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).toHaveAttribute("data-hutong-art", "cartoon");
@@ -88,7 +88,9 @@ test("Cartoon Hutong resident and doorbell are physical targets; the lane saves 
       return Math.hypot(x - waypoint.x, y - waypoint.y);
     })
     .toBeLessThan(0.19);
-  await page.goto("/?hutong=legacy&visual-style=cartoon");
+  await page.goto(
+    "/?mode=travel&view=classic&hutong=legacy&visual-style=cartoon",
+  );
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
 });
 test("Cartoon Hutong enters and exits the existing restaurant through its physical doors", async ({
@@ -97,7 +99,7 @@ test("Cartoon Hutong enters and exits the existing restaurant through its physic
 }) => {
   test.setTimeout(55_000);
   await seed(page, { x: 9.4, y: 5.06 });
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   const canvas = view(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).toHaveAttribute("data-hutong-art", "cartoon");
@@ -127,7 +129,7 @@ test("Cartoon Hutong keeps a layered-only position offline and the legacy switch
 }) => {
   test.setTimeout(55_000);
   await seed(page, { x: 2.75, y: 3.3 });
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   const stage = view(page),
     canvas = stage.locator("canvas"),
     guest = page.getByRole("button", { name: "Hồ sơ lữ khách" });
@@ -150,12 +152,16 @@ test("Cartoon Hutong keeps a layered-only position offline and the legacy switch
   await expect(stage).toHaveAttribute("data-position", "2.75,3.30");
   await expect(guest).toContainText("An Nhiên");
   await page.context().setOffline(false);
-  await page.goto("/?hutongArt=original&visual-style=cartoon");
+  await page.goto(
+    "/?mode=travel&view=classic&hutongArt=original&visual-style=cartoon",
+  );
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).not.toHaveAttribute("data-hutong-art", "cartoon");
   await expect(stage).toHaveAttribute("data-position", "2.75,3.30");
   await expect(guest).toContainText("An Nhiên");
-  await page.goto("/?hutong=legacy&visual-style=cartoon");
+  await page.goto(
+    "/?mode=travel&view=classic&hutong=legacy&visual-style=cartoon",
+  );
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await expect(stage).toHaveAttribute("data-world", "hutong");
   await expect(guest).toContainText("An Nhiên");

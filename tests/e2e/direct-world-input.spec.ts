@@ -1,55 +1,25 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fresh } from "../../packages/core/profile.ts";
 import { worldById } from "../../packages/core/content.ts";
-import {
-  surfaceCamera,
-  surfaceProject,
-  surfaceScale,
-  worldSurface,
-} from "../../apps/web/src/world-perspective.ts";
-import type { Point } from "../../packages/core/world.ts";
-
+import { clickPerspectivePoint } from "./helpers/perspective-input.ts";
 const world = worldById.get("pek-arrivals")!;
-const surface = worldSurface(world.id)!;
 const stage = (page: Page) =>
   page.getByRole("region", { name: "Thế giới trò chơi" });
 
-async function setup(page: Page) {
+async function setup(page: Page, classic = false) {
   const profile = fresh(world.id);
   profile.settings.reducedMotion = true;
   await page.addInitScript(
     (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
     profile,
   );
-  await page.goto("/?mode=travel");
-  await expect(stage(page).locator("canvas")).toHaveAttribute(
-    "data-renderer",
-    "perspective",
+  await page.goto(
+    classic ? "/?mode=travel&view=classic&airport=legacy" : "/?mode=travel",
   );
-}
-
-async function clickAt(page: Page, touch: boolean, point: Point, marker = 0) {
-  const canvas = stage(page).locator("canvas");
-  await canvas.scrollIntoViewIfNeeded();
-  const box = await canvas.boundingBox();
-  if (!box) throw new Error("Missing world canvas");
-  const xy = (await stage(page).getAttribute("data-position"))!
-    .split(",")
-    .map(Number);
-  const view = surfaceProject({ x: xy[0], y: xy[1] }, world, surface);
-  const camera = surfaceCamera(box.width, box.height, surface, view.x);
-  const spot = surfaceProject(point, world, surface);
-  const posX = box.x + box.width / 2 + (spot.x - camera.x) * camera.zoom;
-  const posY =
-    box.y +
-    box.height / 2 +
-    (spot.y -
-      marker * surfaceScale(spot.y, surface) -
-      (marker ? 6 : 0) -
-      camera.y) *
-      camera.zoom;
-  if (touch) await page.touchscreen.tap(posX, posY);
-  else await page.mouse.click(posX, posY);
+  await expect(stage(page).locator("canvas")).toHaveAttribute(
+    classic ? "data-renderer" : "data-world3d",
+    classic ? "perspective" : "pek-arrivals",
+  );
 }
 
 test("click or tap the floor to walk; tap the actual NPC and object to open each", async ({
@@ -57,10 +27,23 @@ test("click or tap the floor to walk; tap the actual NPC and object to open each
   isMobile,
 }, info) => {
   if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
-  await setup(page);
+  // These canvas projections belong to the painted airport, not Three.js.
+  await setup(page, true);
   const before = await stage(page).getAttribute("data-position");
-  await clickAt(page, isMobile, { x: 8, y: 10 });
+  const clearFloor = { x: 8.05, y: 11.65 };
+  await clickPerspectivePoint(page, stage(page), world, isMobile, clearFloor);
   await expect(stage(page)).not.toHaveAttribute("data-position", before!);
+  await expect
+    .poll(
+      async () => {
+        const [x, y] = (await stage(page).getAttribute("data-position"))!
+          .split(",")
+          .map(Number);
+        return Math.hypot(x - clearFloor.x, y - clearFloor.y);
+      },
+      { timeout: 12_000 },
+    )
+    .toBeLessThan(0.25);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   // Reload a fresh spawn for exact coordinates in both input modes.
   await page.reload();
@@ -68,8 +51,10 @@ test("click or tap the floor to walk; tap the actual NPC and object to open each
     "data-renderer",
     "perspective",
   );
-  await clickAt(
+  await clickPerspectivePoint(
     page,
+    stage(page),
+    world,
     isMobile,
     world.entities.find((e) => e.id === "mei")!,
     84,
@@ -85,8 +70,10 @@ test("click or tap the floor to walk; tap the actual NPC and object to open each
   );
   // The latest IndexedDB snapshot may have saved a position near Lý Mai.
   // The low-motion camera coordinate is recomputed from that current position.
-  await clickAt(
+  await clickPerspectivePoint(
     page,
+    stage(page),
+    world,
     isMobile,
     world.entities.find((e) => e.id === "bags-info")!,
     61,
