@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { objectHint } from "../../../packages/core/object-hints.ts";
 import type { Entity } from "../../../packages/core/world.ts";
 import type { createGame } from "./scene.ts";
 import { useReleasedLanguage } from "./released-language.ts";
@@ -132,7 +133,8 @@ export function LifeObjectCard({
                 ? "Chưa tải được bài học. Hãy kiểm tra kết nối mạng."
                 : language.state === "loading"
                   ? "Đang tải bài học…"
-                  : object.message || "Đồ vật này chưa có bài học."}
+                  : objectHint(world, object.id) ||
+                    "Đồ vật này chưa có bài học."}
             </p>
           )}
           {lamp && (

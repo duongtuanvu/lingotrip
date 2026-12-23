@@ -9,7 +9,7 @@ import { worldById } from "../../packages/core/content.ts";
 import { fresh } from "../../packages/core/profile.ts";
 import { canStand, type Point } from "../../packages/core/world.ts";
 
-const physicalQuery = "/";
+const physicalQuery = "/?mode=travel";
 const stage = (page: Page) =>
   page.getByRole("region", { name: "Thế giới trò chơi" });
 const canvas = (page: Page) => stage(page).locator("canvas");

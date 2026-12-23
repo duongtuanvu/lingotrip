@@ -50,13 +50,17 @@ test("Cartoon Tube preserves both fallbacks, a physical ticket machine, and the 
   await seed(page, { x: 2.25, y: 7.1 });
   const stage = world(page),
     canvas = stage.locator("canvas");
-  await page.goto("/?visual-style=cartoon&londonTube=legacy");
+  await page.goto(
+    "/?mode=travel&view=classic&visual-style=cartoon&londonTube=legacy",
+  );
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await expect(canvas).not.toHaveAttribute("data-london-tube-art", "cartoon");
-  await page.goto("/?visual-style=cartoon&londonTubeArt=original");
+  await page.goto(
+    "/?mode=travel&view=classic&visual-style=cartoon&londonTubeArt=original",
+  );
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).not.toHaveAttribute("data-london-tube-art", "cartoon");
-  const flags = "/?visual-style=cartoon";
+  const flags = "/?mode=travel&view=classic&visual-style=cartoon";
   await page.goto(flags);
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).toHaveAttribute("data-london-tube-art", "cartoon");
@@ -88,7 +92,7 @@ test("Cartoon Tube retains Ellie, the way-out sign and the London guest", async 
   isMobile,
 }) => {
   await seed(page, { x: 6.75, y: 4.55 });
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   const stage = world(page),
     canvas = stage.locator("canvas");
   await expect(stage).toHaveAttribute("data-world", "london-tube");
@@ -125,7 +129,7 @@ test("Cartoon Tube saves recover from the rail area and reopen offline", async (
 }) => {
   test.setTimeout(55000);
   await seed(page, { x: 3, y: 2.5 });
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   const stage = world(page),
     canvas = stage.locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");

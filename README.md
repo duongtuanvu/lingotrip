@@ -1,6 +1,6 @@
 # LingoTrip · Nhật ký viễn du
 
-LingoTrip là game mô phỏng cuộc sống kết hợp học ngoại ngữ. Trang chủ mở Life để tạo nhân vật hoặc tiếp tục hồ sơ trên thiết bị. Chọn **Chơi chế độ Du lịch** để dùng hành trình Du lịch riêng. Các liên kết cũ như `/?mode=travel` vẫn hoạt động.
+LingoTrip là game mô phỏng cuộc sống kết hợp học ngoại ngữ. Trang chủ cho chọn ngôn ngữ rồi mở **Từ vựng** hoặc **Virtual World**. Tiếng Trung và tiếng Anh có hành trình riêng; tiếng Hàn hiện có thẻ từ vựng. Bạn có thể học mà không cần tài khoản. Trong Life, chọn **Chơi chế độ Du lịch** để dùng hành trình Du lịch riêng. Các liên kết cũ như `/?mode=travel` vẫn hoạt động.
 
 ## Bắt đầu với Life
 

@@ -134,10 +134,7 @@ import {
 import { HotelElevatorPanel } from "./HotelElevatorPanel.tsx";
 import { hotelGuestRoomPortal, hotelPreview } from "./hotel-interior.ts";
 import { usesLayeredStation } from "./station-platform.ts";
-import {
-  stationTrainBoardPortal,
-  stationTrainIds,
-} from "./station-train-vestibule.ts";
+import { stationTrainBoardPortal } from "./station-train-vestibule.ts";
 import {
   avatars,
   featureFlags,
@@ -243,6 +240,9 @@ function App({
   const [reviewWord, setReviewWord] = useState<string | null>(null);
   const studyRef = useRef(study);
   const [attempt, setAttempt] = useState(0);
+  // Release metadata is normally cleared on disconnect. Preserve only the NPC
+  // lesson actually opened in this mounted, verified online encounter.
+  const rankedLesson = useRef<{ key: string; id: string } | null>(null);
   const [inventory, setInventory] = useState<InventoryState>();
   const [inventoryDurable, setInventoryDurable] = useState(true);
   const shop = useRef<ReturnType<typeof openAdventureInventory>>(undefined);
@@ -818,25 +818,25 @@ function App({
   const marketEventStatus =
     w.id === "market" ? game.current?.marketEventStatus() : undefined;
   const atmosphere = atmosphereFor(w.theme);
-  const note = dialog
-    ? (worldNote(w.id, dialog.id, dialog.kind) ??
-      ((w.id === "hotel-guest-room" || w.id === stationTrainIds.room) &&
-      dialog.kind === "object"
-        ? dialog.message
-        : undefined))
-    : undefined;
+  const note = dialog ? worldNote(w.id, dialog.id, dialog.kind) : undefined;
   const sceneWords = dialog ? (learning.byPoint.get(dialog.id) ?? []) : [];
   const selectedSceneWord =
     sceneWord && sceneWords.includes(sceneWord) ? sceneWord : sceneWords[0];
   const releasedDialogue = dialog
     ? learning.messages.get(dialog.id)
     : undefined;
+  const encounterKey = w.id + ":" + dialog?.id + ":" + attempt;
+  const currentReleasedId =
+    releasedDialogue?.id ??
+    (rankedLesson.current?.key === encounterKey
+      ? rankedLesson.current.id
+      : undefined);
   const conversation =
     correctingOrder &&
     dialog?.id === orderCorrection.npc &&
     w.id === orderCorrection.world
       ? orderCorrectionConversation
-      : findConversation(w.id, dialog, releasedDialogue?.id);
+      : findConversation(w.id, dialog, currentReleasedId);
   const entityExercises = dialog
     ? (learning.exercises.get(dialog.id) ?? [])
     : [];
@@ -1059,6 +1059,18 @@ function App({
       <ConversationCard
         key={conversation.id + ":" + attempt}
         scenario={conversation}
+        onRankedStart={() => {
+          if (releasedDialogue)
+            rankedLesson.current = {
+              key: encounterKey,
+              id: releasedDialogue.id,
+            };
+        }}
+        rankStop={
+          conversation.id === orderCorrectionConversation.id
+            ? undefined
+            : { world: w.id, npc: dialog.id, quest: quests.active }
+        }
         npcLabel={dialog.role || "Nhân viên"}
         locale={experience.locale}
         onComplete={creditQuest}
@@ -3239,7 +3251,3 @@ else {
       ),
     );
 }
-if (import.meta.env.PROD && "serviceWorker" in navigator)
-  window.addEventListener("load", () => {
-    void navigator.serviceWorker.register("/sw.js").catch(() => {});
-  });

@@ -1,5 +1,6 @@
 export type ConversationLine = {
   zh: string;
+  pinyin?: string;
   vi: string;
 };
 

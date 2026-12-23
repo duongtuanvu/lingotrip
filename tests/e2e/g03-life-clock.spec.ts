@@ -75,11 +75,23 @@ test("an explicit wait rolls the week and survives reload without changing Trave
   ).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   await page.goto("/?life=walk&destination=uk");
   await expect(time).toHaveText("Tuần 1 · Ngày 1 · Thứ hai · 08:00");
-  await page.getByRole("link", { name: "Quay lại chuyến đi" }).click();
+  const travel = page.getByRole("link", {
+    name: "Chơi chế độ Du lịch",
+    exact: true,
+  });
+  await expect(travel).toHaveAttribute("href", "/?mode=travel");
+  await travel.click();
+  await expect(page).toHaveURL(
+    (url) => url.pathname === "/" && url.search === "?mode=travel",
+  );
   await expect(time).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Hồ sơ lữ khách" }),
   ).toContainText("Chuyến đi cũ");
+  await page.getByRole("button", { name: "Hồ sơ lữ khách" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Tên hiển thị")).toHaveValue(
+    "Chuyến đi cũ",
+  );
 });
 
 test("a future clock record remains unmodified and read only", async ({

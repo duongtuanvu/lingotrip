@@ -17,7 +17,7 @@ test("default expanded floor moves to the east service counter and restores with
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value));
   }, profile);
-  await page.goto("/");
+  await page.goto("/?mode=travel&view=classic");
   const canvas = page
     .getByRole("region", { name: "Thế giới trò chơi" })
     .locator("canvas");
@@ -74,17 +74,17 @@ test("default expanded floor moves to the east service counter and restores with
     JSON.parse(localStorage.getItem("lingotrip:profile:v1") ?? "{}"),
   );
   expect((saved.profile ?? saved).position).toEqual(profile.position);
-  await page.goto("/?layered=market");
+  await page.goto("/?mode=travel&view=classic&layered=market");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).not.toHaveAttribute("data-market-layout", "polish");
   await expect.poll(location).toEqual(far);
   // Roll back all the way to the legacy perspective, then resume the same
   // local expanded checkpoint. The 22 × 17 coordinate never enters the old profile.
-  await page.goto("/?market=legacy");
+  await page.goto("/?mode=travel&view=classic&market=legacy");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await expect(canvas).not.toHaveAttribute("data-market-layout", "polish");
   await expect.poll(location).toEqual(far);
-  await page.goto("/");
+  await page.goto("/?mode=travel&view=classic");
   await expect(canvas).toHaveAttribute("data-market-layout", "polish");
   await expect.poll(location).toEqual(far);
 });
@@ -159,6 +159,10 @@ test("polished floor remaps a dropped slip across reload and grants one receipt"
   const close = () =>
     page.getByRole("button", { name: "Đóng", exact: true }).click();
   await open("Cân ở quầy tính tiền");
+  // The explicit painted-floor bookmark must not silently swap to Three
+  // after the initial classic backing canvas has painted.
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
+  expect(await canvas.getAttribute("data-world3d")).toBeNull();
   await close();
   await page.reload();
   await expect(canvas).toHaveAttribute("data-market-layout", "polish");

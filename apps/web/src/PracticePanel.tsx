@@ -49,7 +49,7 @@ function scrambleIndices(count: number, seedKey: string) {
   return order;
 }
 
-function WordRound({
+export function WordRound({
   word,
   mode,
   words,

@@ -80,7 +80,7 @@ test.beforeEach(async ({ page, isMobile }) => {
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(profile));
   }, profile);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(page.getByRole("main")).toHaveAttribute("data-hud", "modern");
   expect(page.viewportSize()).toEqual(
     isMobile ? { width: 375, height: 812 } : { width: 1280, height: 720 },

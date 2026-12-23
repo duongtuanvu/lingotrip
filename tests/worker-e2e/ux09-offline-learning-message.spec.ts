@@ -35,7 +35,7 @@ async function seed(page: Page, world: "london-cafe" | "courtyard") {
     },
     { profile, london },
   );
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const scene = stage(page);
   await expect(scene).toHaveAttribute("data-world", world);
   await expect(scene.locator("canvas")).toHaveAttribute("data-scene", world);

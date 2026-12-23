@@ -134,6 +134,8 @@ export function loadWorld(input: unknown): World {
       p = info(o.properties),
       x = bounded(o.x, 0, width * 32) / 32,
       y = bounded(o.y, 0, height * 32) / 32;
+    if (Object.hasOwn(p, "message"))
+      throw new Error("Unreviewed messages are not permitted in static maps");
     if (seen.has(id)) throw new Error("Duplicate map object");
     seen.add(id);
     if (o.type === "spawn") {
@@ -152,9 +154,6 @@ export function loadWorld(input: unknown): World {
         y,
         ...(["npc", "object", "portal"].includes(kind)
           ? { label: label(p.label) }
-          : {}),
-        ...(kind === "object" && p.message !== undefined
-          ? { message: label(p.message, 240) }
           : {}),
         ...(p.look === undefined ? {} : { look: idOf(p.look) }),
         ...(p.role === undefined ? {} : { role: label(p.role) }),

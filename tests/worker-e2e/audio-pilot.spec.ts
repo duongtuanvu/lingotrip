@@ -8,7 +8,7 @@ test("the real game downloads and decodes the attributed Mandarin clip from its 
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(profile));
   }, fresh("market"));
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   await page
     .getByRole("button", { name: "Biển khu rau quả", exact: true })

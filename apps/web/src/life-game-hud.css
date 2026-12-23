@@ -225,3 +225,319 @@
     line-height: 1.2;
   }
 }
+
+/* The standard Life route is a world, not a document that contains a world.
+   Keep interactive chrome separate from the renderer's pointer/size surface. */
+.life-walk.life-play-screen {
+  --hud-top: max(10px, env(safe-area-inset-top));
+  --hud-bottom: max(10px, env(safe-area-inset-bottom));
+  --hud-left: max(12px, env(safe-area-inset-left));
+  --hud-right: max(12px, env(safe-area-inset-right));
+  position: fixed;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100vh;
+  block-size: 100dvh;
+  max-inline-size: none;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #193730;
+}
+
+.life-walk.life-play-screen > .stage.life-walk-stage {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.life-game-hud .life-walk-stage[data-frame-ready="false"] canvas {
+  visibility: hidden;
+}
+.life-game-hud .life-walk-stage .loading {
+  background: #193730;
+  color: #f4f5e8;
+  font: 600 1rem system-ui;
+}
+.life-play-screen > .life-game-hud-rail {
+  position: absolute;
+  inset: var(--hud-top) var(--hud-right) auto var(--hud-left);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto;
+  gap: 8px;
+  margin: 0;
+  pointer-events: none;
+}
+.life-play-screen .life-game-hud-rail > * {
+  pointer-events: auto;
+}
+.life-play-screen .life-hud-quest {
+  inline-size: min(100%, 248px);
+  border-radius: 12px;
+  background: #122f29ed;
+  box-shadow: 0 3px 14px #0f251e30;
+}
+.life-play-screen .life-hud-map {
+  inline-size: 82px;
+}
+.life-play-screen .life-hud-map-button {
+  padding: 4px 7px;
+  background: #122f29ed;
+  border-color: #bed5bd79;
+}
+.life-play-screen .life-hud-map-button > svg.mini {
+  block-size: 34px;
+}
+.life-play-screen > .life-game-hud-bar {
+  position: absolute;
+  inset: auto var(--hud-right) var(--hud-bottom) var(--hud-left);
+  margin: 0 auto;
+  max-inline-size: calc(100% - var(--hud-left) - var(--hud-right));
+  background: #122f29ed;
+}
+.life-play-screen > .life-game-hud-extra,
+.life-play-screen .life-game-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.life-play-screen > .life-game-hud-extra {
+  display: none;
+}
+.life-inline-tray {
+  display: contents;
+}
+.life-interaction-tray:not(:empty) {
+  position: absolute;
+  z-index: 8;
+  inset: auto var(--hud-right) calc(var(--hud-bottom) + 63px) var(--hud-left);
+  margin-inline: auto;
+  width: fit-content;
+  max-width: min(36rem, calc(100% - var(--hud-left) - var(--hud-right)));
+  max-height: 64dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 13px;
+  background: #fcfdf9;
+  box-shadow: 0 5px 22px #17352f55;
+}
+.life-interaction-tray > :not(.life-action-dock) {
+  padding: 12px;
+  margin: 0;
+}
+.life-play-screen .life-game-notice {
+  position: absolute;
+  z-index: 4;
+  inset: auto var(--hud-right) calc(var(--hud-bottom) + 64px) var(--hud-left);
+  width: fit-content;
+  max-width: min(30rem, calc(100% - var(--hud-left) - var(--hud-right)));
+  margin: 0 auto;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #15362eed;
+  color: #fff;
+  font-size: 0.83rem;
+  pointer-events: none;
+}
+.life-play-screen .life-menu-identity {
+  color: #51665d;
+  font-size: 0.85rem;
+}
+.life-play-screen .life-menu-notes > summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+}
+.life-play-screen .life-game-hud-menu :is(.life-walk-actions button, a) {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #bccbc2;
+  border-radius: 9px;
+  color: #183a32;
+  background: #f1f6ee;
+  font: inherit;
+}
+@media (max-width: 600px) {
+  .life-walk.life-play-screen {
+    --hud-left: max(8px, env(safe-area-inset-left));
+    --hud-right: max(8px, env(safe-area-inset-right));
+  }
+  .life-play-screen .life-hud-quest {
+    inline-size: min(100%, 192px);
+  }
+  .life-play-screen .life-hud-map {
+    inline-size: 68px;
+  }
+  .life-play-screen .life-hud-map-button > svg.mini {
+    block-size: 28px;
+  }
+}
+
+/* A small wayfinding system: warm paper for tools, teal for the objective,
+   and the real, tappable area map. All three float inside the playfield. */
+.life-quest-compass {
+  display: none;
+}
+.life-walk.life-play-screen {
+  --hud-paper: #fffaf1;
+  --hud-teal: #214a47;
+  --hud-deep: #173a38;
+  --hud-gold: #ffcf80;
+  --hud-edge: rgba(59, 55, 35, 0.22);
+  --hud-shadow: 0 3px 11px #26373426, 0 1px 2px #2637341c;
+}
+.life-play-screen
+  :is(.life-hud-quest, .life-hud-map-button, .life-game-hud-bar) {
+  font-family: system-ui, sans-serif;
+  box-shadow: var(--hud-shadow);
+}
+.life-play-screen .life-hud-quest {
+  border: 1px solid #fff8df6a;
+  background: var(--hud-deep);
+  color: #fffaf1;
+  border-radius: 14px;
+}
+.life-play-screen .life-hud-quest summary {
+  grid-template-columns: 30px minmax(0, 1fr) 12px;
+  column-gap: 10px;
+  row-gap: 2px;
+  padding: 9px 11px;
+}
+.life-play-screen .life-quest-compass {
+  display: block;
+  place-self: center;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 30px;
+  height: 30px;
+  padding: 2px;
+  box-sizing: border-box;
+  color: var(--hud-gold);
+}
+.life-play-screen .life-hud-quest-label {
+  grid-column: 2;
+  font-size: 0.625rem;
+  letter-spacing: 0.075em;
+  line-height: 1.25;
+  color: #f0cd91;
+}
+.life-play-screen .life-hud-quest strong {
+  grid-column: 2;
+  font-size: clamp(0.8rem, 1vw, 0.91rem);
+  font-weight: 650;
+  line-height: 1.35;
+}
+.life-play-screen .life-hud-quest p {
+  padding: 1px 13px 12px;
+  color: #eeeadd;
+}
+.life-play-screen .life-hud-quest summary::after {
+  grid-column: 3;
+  width: 6px;
+  height: 6px;
+  border-color: #f6dfb2;
+  justify-self: center;
+}
+.life-play-screen .life-hud-map {
+  inline-size: 86px;
+}
+.life-play-screen .life-hud-map-button {
+  display: grid;
+  border-radius: 13px;
+  background: var(--hud-paper);
+  border: 1px solid var(--hud-edge);
+  color: var(--hud-deep);
+  padding: 5px;
+  gap: 3px;
+}
+.life-play-screen .life-hud-map-button > svg.mini {
+  grid-row: 1;
+  width: 100%;
+  height: 43px;
+  border-radius: 7px;
+  background: #264443;
+}
+.life-play-screen .life-hud-map-button > span {
+  font-size: 0.73rem;
+  font-weight: 680;
+  line-height: 1.3;
+}
+.life-play-screen > .life-game-hud-bar {
+  padding: 4px;
+  gap: 2px;
+  border-radius: 17px;
+  background: var(--hud-paper);
+  border: 1px solid var(--hud-edge);
+  color: var(--hud-deep);
+}
+.life-play-screen .life-game-hud-bar button {
+  min-inline-size: 58px;
+  color: #264440;
+  font-size: 0.74rem;
+  font-weight: 610;
+  line-height: 1.15;
+}
+.life-play-screen .life-game-hud-bar svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  color: var(--hud-teal);
+}
+.life-play-screen .life-game-hud-bar button[data-tool="menu"] {
+  background: var(--hud-deep);
+  color: var(--hud-paper);
+}
+.life-play-screen .life-game-hud-bar button[data-tool="menu"] svg {
+  color: var(--hud-gold);
+}
+.life-play-screen
+  .life-game-hud-bar
+  button:not(:disabled):is(:hover, :focus-visible) {
+  background: #e7eee3;
+  color: var(--hud-deep);
+  border-color: #59817a;
+}
+.life-play-screen
+  .life-game-hud-bar
+  button:not(:disabled):is(:hover, :focus-visible)
+  svg {
+  color: var(--hud-teal);
+}
+@media (min-width: 601px) {
+  .life-play-screen > .life-game-hud-bar {
+    gap: 3px;
+  }
+  .life-play-screen .life-game-hud-bar button {
+    flex-direction: row;
+    padding: 0 13px;
+    gap: 7px;
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 600px) {
+  .life-play-screen .life-hud-quest {
+    inline-size: min(100%, 246px);
+  }
+  .life-play-screen .life-hud-map {
+    inline-size: 69px;
+  }
+  .life-play-screen .life-hud-map-button > svg.mini {
+    height: 37px;
+  }
+  .life-play-screen .life-game-hud-bar button {
+    min-inline-size: clamp(46px, 14.4vw, 58px);
+  }
+}

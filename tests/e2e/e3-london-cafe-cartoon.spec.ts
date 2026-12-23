@@ -18,7 +18,7 @@ test("Cartoon London café threshold still takes the guest back to the Tube", as
 }) => {
   test.setTimeout(50_000);
   await seed(page, "london-cafe", { x: 3.4, y: 8.9 });
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   const canvas = stage(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-london-cafe-art", "cartoon");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
@@ -53,7 +53,7 @@ test("Cartoon café preserves British English lessons and independent London sav
     },
     { ...fresh("pek-arrivals"), name: "Bắc Kinh" },
   );
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   const canvas = stage(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-london-cafe-art", "cartoon");
   await expect(stage(page)).toHaveAttribute("data-position", "5.75,3.25");
@@ -114,7 +114,9 @@ test("Cartoon café preserves British English lessons and independent London sav
     interactions: ["london-cafe-sam"],
   });
   await context.setOffline(false);
-  await page.goto("/?londonCafe=legacy&visual-style=cartoon");
+  await page.goto(
+    "/?mode=travel&view=classic&londonCafe=legacy&visual-style=cartoon",
+  );
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await expect(canvas).not.toHaveAttribute("data-london-cafe-art", "cartoon");
   await expect(stage(page)).toHaveAttribute("data-world", "london-cafe");
@@ -145,7 +147,11 @@ test("Café comparison loads all three opt-in textures and no textures in the or
   const out = process.env.LINGOTRIP_LONDON_CAFE_CARTOON_EVIDENCE;
   for (const current of [true, false]) {
     assets.clear();
-    await page.goto(current ? "/" : "/?visual-style=classic");
+    await page.goto(
+      current
+        ? "/?mode=travel&view=classic"
+        : "/?mode=travel&view=classic&visual-style=classic",
+    );
     await expect(stage(page)).toHaveAttribute("data-world", "london-cafe");
     await expect(canvas).toHaveAttribute("data-renderer", "layered");
     if (current) {

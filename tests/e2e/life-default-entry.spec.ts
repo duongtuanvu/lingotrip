@@ -1,14 +1,14 @@
+import { enterBeijingFromHome } from "./helpers/enter-public-world.ts";
 import { expect, test } from "@playwright/test";
 
-test("a fresh visitor opens Life at the root, saves a real profile, and can still play Travel", async ({
+test("a fresh visitor opens Virtual World from the learning hub, saves a real profile, and can still play Travel", async ({
   page,
   browserName,
   context,
   isMobile,
 }, info) => {
   test.setTimeout(90_000);
-  await page.goto("/");
-  await expect(page).toHaveURL(/\/$/u);
+  await enterBeijingFromHome(page);
   await expect(
     page.getByRole("heading", { name: "Studio nhân vật" }),
   ).toBeVisible();
@@ -27,24 +27,17 @@ test("a fresh visitor opens Life at the root, saves a real profile, and can stil
     "data-scene",
     "beijing-life-office",
   );
-  await page.goto("/");
-  await expect(page).toHaveURL(/\/$/u);
-  if (isMobile) {
-    // The compact HUD hides the header to keep the map clear.
-    await expect(
-      page.getByRole("button", { name: "Bản đồ: Văn phòng Đông Thành" }),
-    ).toBeVisible();
-    expect(
-      await page.evaluate(
-        () =>
-          JSON.parse(localStorage.getItem("lingotrip:life:character:v1:china")!)
-            .character.name,
-      ),
-    ).toBe("Lữ khách Lâm");
-  } else
-    await expect(
-      page.getByRole("heading", { name: "Lữ khách Lâm" }),
-    ).toBeVisible();
+  await enterBeijingFromHome(page);
+  // Identity is in the in-game menu, never in a page header above the scene.
+  await expect(
+    page.getByRole("button", { name: "Bản đồ: Văn phòng Đông Thành" }),
+  ).toBeVisible();
+  await expect(page.locator(".life-walk-header")).toHaveCount(0);
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  await menu.click();
+  await expect(
+    page.getByRole("dialog", { name: "Menu", exact: true }),
+  ).toContainText("Lữ khách Lâm");
   await expect(stage.locator("canvas")).toHaveAttribute(
     "data-scene",
     "beijing-life-office",
@@ -54,6 +47,12 @@ test("a fresh visitor opens Life at the root, saves a real profile, and can stil
     page.getByRole("dialog", { name: "Kế hoạch cuộc sống" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Đóng kế hoạch" }).click();
+  await expect(
+    page.getByRole("button", { name: "Kế hoạch cuộc sống" }),
+  ).toBeFocused();
+  await expect(
+    page.getByRole("dialog", { name: "Menu", exact: true }),
+  ).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -83,7 +82,7 @@ test("a fresh visitor opens Life at the root, saves a real profile, and can stil
     page.getByRole("button", { name: "Kế hoạch cuộc sống" }),
   ).toHaveCount(0);
   if (browserName === "chromium") {
-    await page.goto("/");
+    await enterBeijingFromHome(page);
     await expect(stage.locator("canvas")).toHaveAttribute(
       "data-scene",
       "beijing-life-office",
@@ -102,6 +101,7 @@ test("a fresh visitor opens Life at the root, saves a real profile, and can stil
         "data-scene",
         "beijing-life-office",
       );
+      await menu.click();
       await expect(
         page.getByRole("button", { name: "Kế hoạch cuộc sống" }),
       ).toBeVisible();

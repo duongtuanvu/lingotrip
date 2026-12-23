@@ -135,7 +135,7 @@ for (const art of ["original", "cartoon"] as const) {
   });
 }
 test("a new guest still begins at the Beijing airport", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(stage(page)).toHaveAttribute("data-world", "pek-arrivals");
   await expect(canvas(page)).toHaveAttribute("data-scene", "pek-arrivals");
 });

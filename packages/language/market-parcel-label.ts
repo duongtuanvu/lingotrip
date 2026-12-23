@@ -1,6 +1,6 @@
-import daily from "../../content/learning/daily-phrases.json" with { type: "json" };
+import shelfLabels from "../../content/language/pilots/market-shelf-labels.learner-copy.json" with { type: "json" };
 
-const labels = daily.filter(
+const labels = shelfLabels.filter(
   ({ id }) => id === "daily-salt" || id === "daily-sugar",
 );
 export const marketParcelQuestion = {

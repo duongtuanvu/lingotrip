@@ -279,14 +279,12 @@ test("fresh logistics profile resumes an unfinished birthday visit and delivers 
   await tapBadge(page, isMobile, sun);
   await expect(control(page, "Làm thiệp")).toBeEnabled();
   await press(page, isMobile, "Làm thiệp");
-  await expect
-    .poll(event)
-    .toEqual({
-      version: 1,
-      firstWorkDay: 1,
-      state: "accepted",
-      acceptedDay: 2,
-    });
+  await expect.poll(event).toEqual({
+    version: 1,
+    firstWorkDay: 1,
+    state: "accepted",
+    acceptedDay: 2,
+  });
   const savedOffer = await bytes(page, [eventKey]);
   await page.reload();
   await expect(canvas(page)).toHaveAttribute("data-scene", "market");
@@ -297,15 +295,13 @@ test("fresh logistics profile resumes an unfinished birthday visit and delivers 
   await tapBadge(page, isMobile, card);
   await expect(control(page, "Chúc mừng sinh nhật!")).toBeEnabled();
   await press(page, isMobile, "Chúc mừng sinh nhật!");
-  await expect
-    .poll(event)
-    .toEqual({
-      version: 1,
-      firstWorkDay: 1,
-      state: "ready",
-      acceptedDay: 2,
-      cardDay: 2,
-    });
+  await expect.poll(event).toEqual({
+    version: 1,
+    firstWorkDay: 1,
+    state: "ready",
+    acceptedDay: 2,
+    cardDay: 2,
+  });
   const readyCard = await bytes(page, [eventKey]);
   await page.reload();
   await expect(canvas(page)).toHaveAttribute("data-scene", "market");
@@ -313,16 +309,14 @@ test("fresh logistics profile resumes an unfinished birthday visit and delivers 
   await tapBadge(page, isMobile, sun);
   await expect(control(page, "Trao thiệp")).toBeEnabled();
   await press(page, isMobile, "Trao thiệp");
-  await expect
-    .poll(event)
-    .toEqual({
-      version: 1,
-      firstWorkDay: 1,
-      state: "delivered",
-      acceptedDay: 2,
-      cardDay: 2,
-      deliveredDay: 2,
-    });
+  await expect.poll(event).toEqual({
+    version: 1,
+    firstWorkDay: 1,
+    state: "delivered",
+    acceptedDay: 2,
+    cardDay: 2,
+    deliveredDay: 2,
+  });
 
   const delivered = await bytes(page, [eventKey]);
   await page.reload();

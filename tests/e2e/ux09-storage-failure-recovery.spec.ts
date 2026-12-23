@@ -56,7 +56,7 @@ test("a queued IndexedDB open does not strand the game before local backup recov
         return request;
       };
     });
-    await page.goto("/");
+    await page.goto("/?mode=travel");
     const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
     await expect(stage.locator("canvas")).toHaveAttribute(
       "data-scene",

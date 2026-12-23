@@ -4,7 +4,7 @@ test("transfer a studio save to an empty device and archive a damaged profile", 
 }) => {
   test.setTimeout(60000);
   const key = "lingotrip:life:character:v1:china";
-  await page.goto("/");
+  await page.goto("/?mode=life");
   await page.getByLabel("Tên hiển thị").fill("Minh An");
   await page.getByRole("button", { name: "Lưu nhân vật mới" }).click();
   await expect(
@@ -31,7 +31,7 @@ test("transfer a studio save to an empty device and archive a damaged profile", 
     ),
   ).toBe("Minh An");
   await page.evaluate((k) => localStorage.setItem(k, "bad-json"), key);
-  await page.goto("/");
+  await page.goto("/?mode=life");
   await page
     .getByRole("button", { name: "Lưu riêng hồ sơ lỗi và tạo lại" })
     .click();

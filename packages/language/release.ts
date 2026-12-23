@@ -1,5 +1,6 @@
 import candidates from "../../content/language/release-candidates.json" with { type: "json" };
 import { attachRecordedPilot } from "./audio-pilot.ts";
+import { flashcardStarterRecords } from "./flashcard-starters.ts";
 import { bundledContent } from "./bundled-content.ts";
 import { packsById } from "./packs.ts";
 import { referencedRevisions, revisionDigest, revisionKey } from "./quality.ts";
@@ -15,10 +16,16 @@ function assertReleaseCandidate(value: unknown): asserts value is Revision {
     throw new Error("INVALID_CANDIDATE_SCHEMA:" + errors.join(","));
 }
 
+const standaloneCards = flashcardStarterRecords();
+const standaloneWordIds = new Set(
+  standaloneCards.filter((r) => r.kind === "vocabulary").map((r) => r.id),
+);
+
 export const releaseInput: ReleaseInput = {
   version: candidates.version,
   records: [
     ...attachRecordedPilot(bundledContent()),
+    ...standaloneCards,
     ...candidates.records.map((candidate: unknown) => {
       assertReleaseCandidate(candidate);
       return candidate;
@@ -160,6 +167,16 @@ export function notebookPages(
   if (cached) return cached;
 
   const anchorKeys = new Set<string>();
+  // Explicit source-owned flashcard entries need no fabricated map or lesson.
+  // Only include items actually present in this validated, published release.
+  for (const [key, { record }] of release.records) {
+    if (
+      record.locale === locale &&
+      record.kind === "vocabulary" &&
+      standaloneWordIds.has(record.id)
+    )
+      anchorKeys.add(key);
+  }
   for (const { record } of release.records.values()) {
     if (record.kind !== "lesson" || record.locale !== locale) continue;
     for (const point of record.payload.interactions)

@@ -1,3 +1,5 @@
+import { objectHint } from "../../../packages/core/object-hints.ts";
+
 const themes = {
   airport: ["street", "Hành lang nhà ga"],
   metro: ["street", "Sảnh tàu điện"],
@@ -47,6 +49,8 @@ const greetings: Readonly<Record<string, string>> = {
 };
 
 export function worldNote(world: string, entity: string, kind: string) {
+  const authored = kind === "object" ? objectHint(world, entity) : undefined;
+  if (authored) return authored;
   return (kind === "npc" ? greetings : kind === "object" ? clues : {})[
     world + "/" + entity
   ];

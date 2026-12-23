@@ -25,7 +25,7 @@ async function openSign(page: Page, touch: boolean, flag = "") {
     },
     { key, guest },
   );
-  await page.goto("/" + flag);
+  await page.goto("/" + (flag || "?mode=travel"));
   await expect(canvas(page)).toHaveAttribute("data-scene", room.id);
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
   await expect(canvas(page)).toHaveAttribute("data-camera-zoom", /\d/);

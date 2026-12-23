@@ -14,3 +14,16 @@ export function useMapActions(search: Search): boolean {
   const choice = flags.get("map-actions");
   return useCartoonArt(flags) && (choice === null || choice === "preview");
 }
+
+/** Old bookmarks for the painted market floor are map-specific, not a global renderer preference. */
+export function useClassicWorld(world: string, search: Search): boolean {
+  const query = params(search);
+  const explicit = query.get("view");
+  if (explicit !== null) return explicit === "classic";
+  return (
+    world === "market" &&
+    query.get("layered") === "market" &&
+    query.get("marketLayout") === "polish" &&
+    query.get("market") !== "legacy"
+  );
+}

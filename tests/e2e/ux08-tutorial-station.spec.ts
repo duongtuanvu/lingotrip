@@ -135,7 +135,7 @@ test("station saves remain playable offline and the explicit legacy renderer rem
 }) => {
   test.setTimeout(55_000);
   await seed(page, "station");
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await ready(page, "station", "layered");
   await expect(stage(page)).toHaveAttribute("data-position", "5.60,7.70");
   await walk(page, isMobile, { x: 5.5, y: 5 });
@@ -170,7 +170,7 @@ test("station saves remain playable offline and the explicit legacy renderer rem
   await expect(stage(page)).toHaveAttribute("data-position", "5.60,7.70");
 });
 test("fresh guests still begin at the Beijing airport", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await ready(page, "pek-arrivals", "layered");
   await expect(stage(page)).toHaveAttribute("data-position", "8.00,8.00");
 });
@@ -181,7 +181,7 @@ test("both layered tutorial maps preserve the physical round trip", async ({
 }) => {
   test.setTimeout(45_000);
   await seed(page, "courtyard", { x: 6.45, y: 4.74 });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await ready(page, "courtyard", "layered");
   const courtyard = tutorialCourtyard(worldById.get("courtyard")!);
   const stationDoor = courtyard.entities.find(

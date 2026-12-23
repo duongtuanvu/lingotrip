@@ -33,16 +33,23 @@ async function seedWords(page: Page, ids: string[]) {
 test("a word encountered in the real airport enters the review queue and keeps its schedule after reload", async ({
   page,
 }, info) => {
+  test.setTimeout(75_000);
   if (info.project.name === "mobile")
     await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   await page
     .getByRole("button", { name: "Biển nhận hành lý", exact: true })
     .click();
-  await expect(
-    page.getByRole("region", { name: "Thẻ từ đã xuất bản" }),
-  ).toContainText("行李");
+  // Selecting a point walks there and opens its dialog. The nearby action can
+  // become visible mid-walk; clicking it would race the dialog opening.
+  const dialog = page.getByRole("dialog", {
+    name: "Biển nhận hành lý",
+    exact: true,
+  });
+  await expect(dialog).toBeVisible({ timeout: 35_000 });
+  const source = dialog.getByRole("region", { name: "Thẻ từ đã xuất bản" });
+  await expect(source).toContainText("行李", { timeout: 15_000 });
   await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
   await openPractice(page, "flash");
   await page.getByRole("button", { name: "Ôn từ tới hạn" }).click();
@@ -75,7 +82,7 @@ for (const [mode, answer] of [
     "P5 reviews an available published word using " + mode,
     async ({ page }) => {
       await seedWords(page, ["apple"]);
-      await page.goto("/");
+      await page.goto("/?mode=travel");
       await openPractice(page, mode);
       await page.getByRole("button", { name: "Ôn từ tới hạn" }).click();
       const round = page.getByRole("region", { name: "Bài ôn đang làm" });
@@ -109,7 +116,7 @@ for (const [mode, answer] of [
 test("situation practice does not complete tasks or start the review schedule", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await openPractice(page, "story");
   await page
     .getByRole("combobox", { name: "Tình huống" })
@@ -135,7 +142,7 @@ test("a mistaken answer explains both words and schedules a short retry", async 
   page,
 }) => {
   await seedWords(page, ["apple"]);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await openPractice(page, "read");
   await page.getByRole("button", { name: "Ôn từ tới hạn" }).click();
   const round = page.getByRole("region", { name: "Bài ôn đang làm" });

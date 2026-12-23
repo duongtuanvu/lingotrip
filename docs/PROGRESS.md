@@ -1,5 +1,14 @@
 # Tiến độ chính thức · ACTIVE
 
+## Bản tích hợp học tập · 22/12/2026
+
+- Trang chủ cho chọn ngôn ngữ rồi chọn **Từ vựng** hoặc **Virtual World**. Catalog có 504 từ tiếng Trung, 99 từ tiếng Anh (gồm 14 từ thuộc hai cảnh London) và 85 từ tiếng Hàn. Tiếng Hàn chỉ mở thẻ học; không có thành phố Seoul. Lịch ôn từng ngôn ngữ tách riêng.
+- Virtual World mở trực tiếp studio hoặc thế giới đã lưu. Chỉ dẫn ca logistics đầu và bản đồ dùng cùng một điểm đến; hội thoại lễ tân có gợi ý đọc. Ví, lịch, nhiệm vụ và hạng nằm trong HUD. Không có thay đổi nhân vật mới chưa duyệt.
+- Có thể chơi khách. Ở chế độ tài khoản, Worker ghi XP cho các sự kiện học đã xác minh; tiền công trong ví không phải XP. Thực hiện ca văn phòng đúng thứ tự nhận 40 XP một lần; chưa mở thưởng 100 XP cho chuỗi khó. Bản lưu khách không tự nhập vào tài khoản.
+- Kiểm thử cục bộ: 1.006 unit test; 28 ca chơi/hiển thị game, 14 ca ôn từ và 6 ca chạm đồ vật bằng WebGL2 SwiftShader trên hai kích thước. Trong phép so cùng tuyến, Chromium 1280×720 trên CPU, từ lúc nhấn tới khi gặp Lý Mai giảm từ 23,46 giây còn 2,90 giây; tới bảng hành lý giảm từ 19,79 còn 2,90 giây. Đây là nhịp đi trong một phép đo, không phải FPS trên máy thật.
+- Bản ba ngôn ngữ: 20/20 ca từ trang chủ, tài khoản và XP trên D1 tách riêng từng kích thước. Cài sạch qua đường dẫn vào thẳng game từng bỏ lỡ đăng ký offline; sau khi chuyển đăng ký về điểm vào chung, 6/6 ca PWA đạt trên Chromium và WebKit 375 px (cài sạch, cập nhật và giữ ngoại hình đã lưu). Đây là trình duyệt trên Linux, không phải Safari trên iPhone vật lý.
+- [Cách chạy lại trên bản build + Worker/D1](virtual-world/LOCAL_LEARNING_ACCEPTANCE.md), [tài khoản](OPTIONAL_ACCOUNTS.md), [XP](virtual-world/RANK_API.md). Đó là bằng chứng kỹ thuật, **không** nghiệm thu J11 trên thiết bị thật, không mở Phase K và không xác nhận đã phát hành.
+
 | Phase         | Trạng thái                      | Bằng chứng / còn lại                                                                                                                                                                                                                                                               |
 | ------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 00            | MERGED                          | PR #202, a517dc7; master plan, điểm nối và bốn gate.                                                                                                                                                                                                                               |

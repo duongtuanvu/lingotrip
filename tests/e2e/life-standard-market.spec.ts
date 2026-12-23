@@ -4,7 +4,7 @@ test("a shared link resumes logistics, allows buying eggs and keeps the same mar
   isMobile,
 }) => {
   test.setTimeout(60000);
-  await page.goto("/");
+  await page.goto("/?mode=life");
   await page.getByLabel("Tên hiển thị").fill("An");
   await page.getByRole("button", { name: "Lưu nhân vật mới" }).click();
   await expect(
@@ -19,7 +19,7 @@ test("a shared link resumes logistics, allows buying eggs and keeps the same mar
       }),
     ),
   );
-  await page.goto("/?utm_source=facebook&fbclid=test");
+  await page.goto("/?mode=life&utm_source=facebook&fbclid=test");
   const board = page.locator(".life-walk-stage canvas");
   await expect(board).toHaveAttribute("data-scene", "market");
   await expect(board).toHaveAttribute("data-life-fresh-egg-badge", /,/);
@@ -46,7 +46,7 @@ test("a shared link resumes logistics, allows buying eggs and keeps the same mar
   await expect(
     shop.getByRole("list", { name: "Các món trong giỏ" }),
   ).toContainText("2 quả trứng gà");
-  await page.goto("/");
+  await page.goto("/?mode=life");
   await expect(board).toHaveAttribute("data-life-fresh-egg-badge", /,/);
   await expect(board).toHaveAttribute("data-life-fresh-meat-badge", /,/);
 });

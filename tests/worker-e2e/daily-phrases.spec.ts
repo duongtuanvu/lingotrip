@@ -12,7 +12,7 @@ for (const [scene, point, word, example] of [
       (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
       fresh(scene),
     );
-    await page.goto("/");
+    await page.goto("/?mode=travel");
     await expect(page.locator("canvas")).toHaveAttribute(
       "data-renderer",
       "layered",

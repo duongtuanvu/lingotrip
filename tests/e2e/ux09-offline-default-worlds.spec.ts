@@ -62,7 +62,7 @@ async function ready(page: Page, id: string) {
   await expect(nearby(page)).toBeEnabled();
 }
 async function warm(page: Page, id: string) {
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await ready(page, id);
   // Do not switch networking until a genuine install finishes and this page
   // is controlled. A navigation intercepted online is not offline evidence.

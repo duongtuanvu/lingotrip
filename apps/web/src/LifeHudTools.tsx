@@ -15,6 +15,7 @@ import {
 import { loadLifeWallet, type LifeWalletRead } from "./life-wallet-storage.ts";
 import { useReleasedLanguage } from "./released-language.ts";
 import "./life-hud-tools.css";
+import { WorldRankMenu } from "./WorldRankMenu.tsx";
 
 const titles = {
   bag: "Túi đồ",
@@ -177,7 +178,11 @@ export function LifeHudTools({
       ref={dialog}
       className="life-hud-tools"
       aria-labelledby={title}
-      onClose={onClose}
+      onClose={(event) => {
+        // React also delivers close events from nested native dialogs (e.g.
+        // the life plan). Closing a child must return to this tools panel.
+        if (event.target === event.currentTarget) onClose();
+      }}
       onKeyDown={(event) => {
         // Prevent gameplay movement while using the panel; do not suppress
         // native dialog Escape or the default scroll behavior.
@@ -205,9 +210,9 @@ export function LifeHudTools({
           />
         ) : kind === "vocab" ? (
           <WorldVocabulary destination={destination} worldId={worldId} />
-        ) : (
-          children
-        )}
+        ) : null}
+        {kind === "menu" && <WorldRankMenu />}
+        {children}
       </div>
     </dialog>
   );

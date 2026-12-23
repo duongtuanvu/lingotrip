@@ -25,7 +25,7 @@ async function touch(page: Page, mobile: boolean, p: Point, height = 0) {
   if (mobile) await page.touchscreen.tap(x, y);
   else await page.mouse.click(x, y);
 }
-async function openStreet(page: Page, point: Point, url = "/") {
+async function openStreet(page: Page, point: Point, url = "/?mode=travel") {
   const p = fresh("dongcheng");
   await page.addInitScript(
     (profile) => {
@@ -131,7 +131,7 @@ test("Dongcheng keeps a layered-only save offline and still supports its old URL
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))

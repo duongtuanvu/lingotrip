@@ -10,7 +10,7 @@ import { officeLayout } from "./life-office-layout.ts";
 import { dongchengStreet } from "./dongcheng-street.ts";
 import { hutongLane } from "./hutong-lane.ts";
 import { restaurantInterior } from "./restaurant-interior.ts";
-import { marketFloor } from "./market-floor-plan.ts";
+import { marketFloor, designMarketFloor } from "./market-floor-plan.ts";
 import { MarketMiniMap } from "./MarketMiniMap.tsx";
 import { marketNavigation } from "./market-navigation.ts";
 import { sceneLayout } from "./scene-layout.ts";
@@ -138,6 +138,15 @@ export function LifeHudMap({
     floorMarket ? marketFloor : (world ?? base),
   );
   const title = base?.title;
+  // The layout need not be rebuilt while the player walks or advances the shift.
+  const objectiveWorld = useMemo(
+    () =>
+      floorMarket && base ? designMarketFloor(base, search, mixedFood) : world,
+    [floorMarket, base, search, mixedFood, world],
+  );
+  const targetLabel =
+    objective &&
+    objectiveWorld?.entities.find((entity) => entity.id === objective)?.label;
   const hasMap = floorMarket || !!world?.navigation?.walkable.length;
   const drawMap = () =>
     floorMarket ? (
@@ -199,6 +208,11 @@ export function LifeHudMap({
             <>
               {expanded && drawMap()}
               <ul className="life-hud-map-legend">
+                {targetLabel && (
+                  <li>
+                    <i data-key="objective" /> Mục tiêu: {targetLabel}
+                  </li>
+                )}
                 <li>
                   <i data-key="player" /> Vị trí của bạn
                 </li>

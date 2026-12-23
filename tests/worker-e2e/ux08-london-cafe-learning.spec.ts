@@ -24,7 +24,7 @@ test("London café by default preserves Sam, the menu and takeaway cups", async 
     "data-renderer",
     "layered",
   );
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(stage(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
     "layered",

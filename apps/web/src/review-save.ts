@@ -8,11 +8,19 @@ import {
 } from "../../../packages/language/practice.ts";
 
 const key = "lingotrip:review:v1";
+export type ReviewScope = ExperienceId | "en-GB" | "zh-Hans-CN" | "ko-KR";
+function reviewKey(scope: ReviewScope) {
+  if (scope === "ko-KR") return key + ":ko-KR";
+  return experienceStorageKey(
+    key,
+    scope === "en-GB" ? "london" : scope === "zh-Hans-CN" ? "beijing" : scope,
+  );
+}
 
-export function loadReviews(id: ExperienceId = "beijing"): ReviewBook {
+export function loadReviews(id: ReviewScope = "beijing"): ReviewBook {
   try {
     return readReviewBook(
-      JSON.parse(localStorage.getItem(experienceStorageKey(key, id)) || "null"),
+      JSON.parse(localStorage.getItem(reviewKey(id)) || "null"),
     );
   } catch {
     return {};
@@ -21,11 +29,11 @@ export function loadReviews(id: ExperienceId = "beijing"): ReviewBook {
 
 export function saveReviews(
   entries: ReviewBook,
-  id: ExperienceId = "beijing",
+  id: ReviewScope = "beijing",
 ): boolean {
   try {
     localStorage.setItem(
-      experienceStorageKey(key, id),
+      reviewKey(id),
       JSON.stringify({ version: 1, entries }),
     );
     return true;

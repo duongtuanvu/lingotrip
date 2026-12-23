@@ -1,3 +1,4 @@
+import { objectHint } from "../../packages/core/object-hints.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { worldById } from "../../packages/core/content.ts";
@@ -40,7 +41,7 @@ test("the real shower and toilet are tappable and the guest-room exit stays reac
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
   }, p);
-  await page.goto("/");
+  await page.goto("/?mode=travel&view=classic");
   await expect(canvas(page)).toHaveAttribute("data-scene", room.id);
   await expect(canvas(page)).toHaveAttribute("data-camera-zoom", /\d/);
   for (const fixture of [
@@ -50,7 +51,9 @@ test("the real shower and toilet are tappable and the guest-room exit stays reac
     const item = room.entities.find(({ id }) => id === fixture.id)!;
     await tap(page, isMobile, fixture.from, fixture.lift);
     const card = page.getByRole("dialog", { name: item.label!, exact: true });
-    await expect(card.getByText(item.message!, { exact: true })).toBeVisible();
+    await expect(
+      card.getByText(objectHint(room.id, item.id)!, { exact: true }),
+    ).toBeVisible();
     await card.getByRole("button", { name: "Đóng", exact: true }).click();
   }
   await tap(page, isMobile, { x: 4.8, y: 5.1 });

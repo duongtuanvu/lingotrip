@@ -1,0 +1,542 @@
+.studio {
+  padding: clamp(28px, 3.5vw, 50px) 0 36px;
+}
+.studiohead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 29px;
+}
+.studio h1 {
+  margin: 0;
+  font:
+    700 clamp(36px, 3.7vw, 53px) / 1.11 system-ui,
+    "Noto Sans",
+    Arial;
+  letter-spacing: -0.055em;
+}
+.studiohead p {
+  font:
+    400 16px/1.4 system-ui,
+    "Noto Sans",
+    Arial;
+  margin: 7px 0 0;
+  color: #5b6d62;
+}
+.segment {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid #cdd8ce;
+  background: #eaf0e7;
+  border-radius: 16px;
+}
+.segment button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 13px;
+  min-height: 44px;
+  border-radius: 11px;
+  background: transparent;
+  color: #40554a;
+  font:
+    700 14px system-ui,
+    "Noto Sans",
+    Arial;
+  white-space: nowrap;
+}
+.segment button[aria-pressed="true"] {
+  background: #1e5148;
+  color: #fff;
+}
+.token {
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  min-width: 25px;
+  height: 25px;
+  background: #ffffffa3;
+  color: #285547;
+  font:
+    700 12px/1 system-ui,
+    "Noto Sans CJK KR",
+    sans-serif;
+}
+.segment button[aria-pressed="true"] .token {
+  background: #ffffff26;
+  color: #effbdc;
+}
+.notready {
+  font-size: 14px;
+  margin: -9px 0 17px;
+  color: #655733;
+}
+.paths {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.path {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  overflow: hidden;
+  background: #fffefa;
+  color: #193d33;
+  border-radius: 22px;
+  border: 1px solid #cdd8cc;
+  box-shadow:
+    0 2px 0 #36523909,
+    0 6px 18px #184c2c05;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.path:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px #244c2f11;
+}
+.path[aria-disabled="true"]:hover {
+  transform: none;
+}
+.path:focus-visible,
+.segment button:focus-visible {
+  outline: 3px solid #2a7c60;
+  outline-offset: 3px;
+}
+.art {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  height: clamp(205px, 19.5vw, 264px);
+  margin: 0;
+  display: block;
+}
+.artwords {
+  background: #f5ddb5;
+}
+.desk {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    8deg,
+    transparent 0 20px,
+    #dcb58139 21px,
+    transparent 22px 39px
+  );
+  transform: scale(1.1);
+}
+.artwords:after {
+  content: "";
+  position: absolute;
+  inset: auto -10% -34% -10%;
+  height: 55%;
+  border-radius: 50%;
+  background: #e8c48d6b;
+  z-index: -1;
+}
+.cardback,
+.underpaper,
+.minicard {
+  position: absolute;
+  left: 30%;
+  top: 14%;
+  width: 40%;
+  height: 73%;
+  border-radius: 13px;
+  border: 1px solid #8376504a;
+  box-shadow: 1px 7px 8px #65523924;
+}
+.cardback {
+  background: #749d85;
+  transform: translateX(-13%) rotate(-14deg);
+}
+.underpaper {
+  background: #e4a869;
+  transform: rotate(-4deg);
+}
+.minicard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fffaf0;
+  transform: translateX(5%) rotate(6deg);
+  color: #234b3d;
+}
+.mctop {
+  position: absolute;
+  left: 9%;
+  top: 8%;
+  font-size: 14px;
+  font-weight: 700;
+  color: #739079;
+}
+.sample {
+  font-family: system-ui, "Noto Sans CJK SC", "Noto Sans CJK KR", sans-serif;
+  font-size: clamp(38px, 4.5vw, 64px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.micromark {
+  width: 16%;
+  height: 1px;
+  background: #c6c5a2;
+  margin: 5px 0;
+}
+.samplepron {
+  font:
+    400 clamp(13px, 1.4vw, 19px) / 1.1 system-ui,
+    "Noto Sans",
+    Arial;
+  color: #637864;
+}
+.apple {
+  position: absolute;
+  right: 20%;
+  bottom: 10%;
+  width: 17%;
+  height: 36%;
+  filter: drop-shadow(1px 4px 2px #77503438);
+}
+.artworld {
+  background: #cde8d8;
+}
+.mapdots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#7ea58e80 0.7px, transparent 0.9px);
+  background-size: 12px 12px;
+}
+.globeobj {
+  position: absolute;
+  width: 66%;
+  height: 110%;
+  left: 12%;
+  bottom: -2%;
+  filter: drop-shadow(1px 6px 2px #5b7d6e26);
+}
+.globetrotter {
+  position: absolute;
+  bottom: 2%;
+  right: 22%;
+  width: 21%;
+  height: 79%;
+  object-fit: contain;
+  filter: drop-shadow(1px 4px 1px #405e513e);
+}
+.hi {
+  position: absolute;
+  left: 63%;
+  top: 11%;
+  border-radius: 17px 17px 17px 2px;
+  border: 1px solid #a9c6ac;
+  background: #fffef2;
+  padding: 7px 14px;
+  color: #23493c;
+  font:
+    700 clamp(13px, 1.5vw, 20px) / 1.22 system-ui,
+    "Noto Sans CJK KR",
+    "Noto Sans CJK SC",
+    sans-serif;
+}
+.pathinfo {
+  padding: 24px 25px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.pathname {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.pathicon {
+  height: 36px;
+  width: 36px;
+  display: grid;
+  place-items: center;
+  background: #f6e6c7;
+  color: #93603d;
+  border-radius: 10px;
+}
+.worldpath .pathicon {
+  color: #3e7361;
+  background: #e0ecdc;
+}
+.pathicon svg,
+.go svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.pathname h2 {
+  font:
+    700 clamp(27px, 2.5vw, 38px) / 1.17 system-ui,
+    "Noto Sans",
+    Arial;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.pathinfo p {
+  font:
+    400 15px/1.45 system-ui,
+    "Noto Sans",
+    Arial;
+  color: #56685d;
+  margin: 9px 0 21px;
+}
+.go {
+  padding: 12px 16px;
+  min-height: 48px;
+  background: #1b5d4f;
+  color: #fcfff7;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+}
+.path[aria-disabled="true"] .go {
+  background: #e6e9df;
+  color: #647065;
+}
+.path[aria-disabled="true"] .go svg {
+  visibility: hidden;
+}
+@media (max-width: 850px) {
+  .studiohead {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+}
+@media (max-width: 740px) {
+  .studio {
+    padding: 19px 0;
+  }
+  .studio h1 {
+    font-size: 29px;
+  }
+  .studiohead {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .studiohead p {
+    font-size: 13px;
+    margin: 3px 0 0;
+  }
+  .segment {
+    width: 100%;
+    border-radius: 12px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .segment button {
+    min-width: 0;
+    flex: 1;
+    padding: 6px 0;
+    font-size: 12px;
+    min-height: 39px;
+    gap: 4px;
+    border-radius: 8px;
+  }
+  .token {
+    min-width: 19px;
+    height: 20px;
+    border-radius: 4px;
+    font-size: 10px;
+  }
+  .paths {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .path {
+    border-radius: 15px;
+  }
+  .art {
+    height: clamp(117px, 32vw, 145px);
+  }
+  .cardback,
+  .underpaper,
+  .minicard {
+    border-radius: 8px;
+    width: 35%;
+    left: 33%;
+  }
+  .mctop {
+    font-size: 9px;
+  }
+  .sample {
+    font-size: 32px;
+  }
+  .samplepron {
+    font-size: 12px;
+  }
+  .micromark {
+    margin: 2px 0;
+  }
+  .apple {
+    width: 15%;
+    right: 21%;
+  }
+  .hi {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 11px 11px 11px 1px;
+  }
+  .pathinfo {
+    padding: 11px 13px 12px;
+  }
+  .pathname {
+    gap: 7px;
+  }
+  .pathname h2 {
+    font-size: 23px;
+  }
+  .pathicon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+  .pathicon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .pathinfo p {
+    font-size: 12.5px;
+    margin: 4px 0 9px;
+  }
+  .go {
+    min-height: 44px;
+    padding: 9px 11px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+  .go svg {
+    width: 17px;
+    height: 17px;
+  }
+  .notready {
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 0 0 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .path {
+    transition: none;
+  }
+}
+.hub-page {
+  background: #f5f6f1;
+  color: #173731;
+  margin: 0;
+  font-family: system-ui, "Noto Sans", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.hub-page * {
+  box-sizing: border-box;
+}
+.hub-page button,
+.hub-page select {
+  font: inherit;
+}
+.hub-page button {
+  cursor: pointer;
+}
+.hub-page button[disabled] {
+  cursor: default;
+}
+.hub-page [hidden] {
+  display: none !important;
+}
+.study-wrap {
+  width: min(calc(100% - 96px), 1190px);
+  margin: auto;
+}
+.study-top {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.study-header {
+  background: #fffef9;
+  border-bottom: 1px solid #dce3da;
+}
+.study-brand {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  gap: 9px;
+  font-weight: 730;
+  font-size: 27px;
+  letter-spacing: -1.6px;
+  color: #173b31;
+}
+.study-brand strong {
+  color: #16745d;
+}
+.study-brand img {
+  width: 35px;
+  height: 35px;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.header-actions .return {
+  color: #245749;
+  font-weight: 650;
+  font-size: 14px;
+  text-decoration: none;
+}
+.hub-page .segment button {
+  border: 0;
+}
+.hub-page .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 740px) {
+  .study-wrap {
+    width: calc(100% - 32px);
+  }
+  .study-top {
+    height: 58px;
+  }
+  .study-brand {
+    gap: 6px;
+    font-size: 22px;
+  }
+  .study-brand img {
+    width: 29px;
+    height: 29px;
+  }
+  .header-actions {
+    gap: 8px;
+  }
+  .header-actions .return {
+    font-size: 12px;
+  }
+  .studiohead {
+    gap: 14px;
+  }
+}

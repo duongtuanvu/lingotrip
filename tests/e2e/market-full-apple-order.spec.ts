@@ -57,7 +57,7 @@ async function boot(page: Page) {
     },
     { profile, positionKey },
   );
-  await page.goto("/" + query);
+  await page.goto("/" + (query || "?mode=travel"));
   await ready(page);
 }
 

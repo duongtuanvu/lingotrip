@@ -99,3 +99,9 @@
   border-radius: 50%;
   background: #ffd087;
 }
+
+.life-hud-map-legend i[data-key="objective"] {
+  background: #294440;
+  border: 2px solid #edb755;
+  border-radius: 50%;
+}

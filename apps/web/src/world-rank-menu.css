@@ -1,0 +1,38 @@
+.world-rank-menu > button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.world-rank-panel {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #d8e4da;
+  border-radius: 10px;
+  background: #fff;
+}
+.world-rank-panel [role="group"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: #edf3ee;
+  padding: 2px;
+  border-radius: 9px;
+}
+.world-rank-panel [role="group"] button {
+  border: 0;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  color: #355148;
+  background: transparent;
+}
+.world-rank-panel [role="group"] button[aria-pressed="true"] {
+  background: #20564b;
+  color: #fff;
+  font-weight: 650;
+}
+.world-rank-menu .life-hud-tool-list {
+  max-height: min(35dvh, 240px);
+  overflow-y: auto;
+}

@@ -1,3 +1,4 @@
+import { advanceWorldWalk, ForegroundWalkClock } from "./walk-frame.ts";
 import type { Stage3D } from "./world3d/view.js";
 import { attachMapActor } from "./avatar/map-actor.ts";
 import type { ActorStyle } from "./avatar/actor.js";
@@ -13,7 +14,7 @@ import {
   lifeWalkRest,
   type LifeWalkArt,
 } from "./life-walk-appearance.ts";
-import { useMapActions } from "./visual-defaults.ts";
+import { useClassicWorld, useMapActions } from "./visual-defaults.ts";
 import {
   canPlayMarketOrder,
   isAppleQuantity,
@@ -398,7 +399,6 @@ import {
   canStand,
   distance,
   interactionRoute,
-  move,
   project,
   route,
   unproject,
@@ -3359,6 +3359,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
 
     private path: Point[] = [];
+    private walkClock = new ForegroundWalkClock();
     private target: string | undefined;
     private runtime?: ReturnType<typeof createMarketPilot>;
     private marketEvent?: ReturnType<typeof createMarketRuleEvent>;
@@ -3852,6 +3853,13 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       this.game.canvas.dataset.facing = this.playerBack ? "back" : "front";
     }
     create() {
+      this.walkClock.reset();
+      const resetWalkClock = () => this.walkClock.reset();
+      document.addEventListener("visibilitychange", resetWalkClock);
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        document.removeEventListener("visibilitychange", resetWalkClock);
+        resetWalkClock();
+      });
       if (this.publishedHours) hooks.lifePlaceHours?.(undefined);
       this.placeSigns.clear();
       if (this.stationDemo?.reported) hooks.lifeStationDeparture?.(undefined);
@@ -6008,9 +6016,32 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const canvas = this.game.canvas;
       const events = this.game.events;
       let stopped = false;
+      let announced = false;
+      // Life keeps the loader over the Phaser surface until the chosen
+      // presentation has actually painted. Travel keeps its own boot flow.
+      const announce = () => {
+        if (announced || stopped) return;
+        announced = true;
+        hooks.ready(this.marketLayout ? this.point : undefined);
+      };
+      let classicChosen = false;
+      let bootTimer: ReturnType<typeof setTimeout> | undefined;
+      const useClassic = () => {
+        if (stopped || classicChosen) return;
+        classicChosen = true;
+        clearTimeout(bootTimer);
+        events.off("postrender", renderWorld);
+        this.stage3d?.dispose();
+        this.stage3d = undefined;
+        cam.setVisible(true);
+        fallbackActor();
+        events.once("postrender", announce);
+      };
       const cleanup = () => {
         if (stopped) return;
         stopped = true;
+        clearTimeout(bootTimer);
+        events.off("postrender", announce);
         events.off("postrender", renderWorld);
         this.stage3d?.dispose();
         this.stage3d = undefined;
@@ -6055,16 +6086,21 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             weather: canvas.dataset.lifeWeather,
             light: canvas.dataset.lifeLight,
           });
+          if (!announced && canvas.dataset.world3d === this.world.id) {
+            clearTimeout(bootTimer);
+            announce();
+          }
         } catch (error) {
           console.warn("3D frame unavailable", error);
-          cleanup();
-          fallbackActor();
+          useClassic();
         }
       };
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
-      if (new URLSearchParams(location.search).get("view") === "classic")
-        fallbackActor();
-      else
+      if (useClassicWorld(this.world.id, location.search)) useClassic();
+      else {
+        // A stalled optional model must not leave an offline player blocked;
+        // a late download must never swap the scene after choosing fallback.
+        if (hooks.isolatedWalk) bootTimer = setTimeout(useClassic, 15000);
         void import("./world3d/view.js")
           .then(({ openWorld }) =>
             openWorld(
@@ -6077,7 +6113,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
               },
               {
                 composite: true,
-                stopped: () => stopped,
+                stopped: () => stopped || classicChosen,
                 paused: () => hooks.paused(),
                 select: (id) => this.interact(id),
                 walk: (point) => {
@@ -6093,7 +6129,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           )
           .then((stage) => {
             if (!stage) return;
-            if (stopped) {
+            if (stopped || classicChosen) {
               stage.dispose();
               return;
             }
@@ -6104,10 +6140,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
           .catch((error) => {
             if (!stopped) {
               console.warn("3D models unavailable", error);
-              fallbackActor();
+              useClassic();
             }
           });
-      hooks.ready(this.marketLayout ? this.point : undefined);
+      }
+      if (!hooks.isolatedWalk) announce();
     }
     private addScenery() {
       const w = this.world,
@@ -6691,7 +6728,14 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         }
       } else hooks.open(e);
     }
-    update(_time: number, delta: number) {
+    update(time: number, delta: number) {
+      if (
+        document.hidden ||
+        hooks.paused() ||
+        this.sitting ||
+        this.physicalSitting
+      )
+        this.walkClock.reset();
       const current = hooks.get();
       this.paintRain(delta, current.settings.reducedMotion);
       this.stepRainActor(delta, current.settings.reducedMotion);
@@ -6794,7 +6838,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
       const ax = Number(k("RIGHT") || k("D")) - Number(k("LEFT") || k("A"));
       const ay = Number(k("DOWN") || k("S")) - Number(k("UP") || k("W"));
       const running = this.pilotEnabled && (this.pilotRun || k("SHIFT"));
-      const step = Math.min(delta, 40) * 0.0052 * (running ? 1.65 : 1);
+      const walkMs = this.walkClock.tick(
+        time,
+        !document.hidden && !!(ax || ay || this.path.length),
+      );
       const jumpHeight =
         this.pilotJumpMs === undefined
           ? 0
@@ -6821,26 +6868,21 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
             : this.layered
               ? layerUnproject({ x: ax * 31, y: ay * 22 })
               : unproject({ x: ax * 32, y: ay * 23 });
-        const l = Math.max(1, Math.hypot(d.x, d.y));
-        this.point = move(this.collision, this.point, {
-          x: (d.x * step) / l,
-          y: (d.y * step) / l,
-        });
+        this.point = advanceWorldWalk(
+          this.collision,
+          this.point,
+          walkMs,
+          running,
+          { direction: d },
+        );
       } else if (this.path.length) {
-        const next = this.path[0],
-          l = distance(next, this.point);
-        if (l <= Math.max(0.007, step)) {
-          this.point = move(this.collision, this.point, {
-            x: next.x - this.point.x,
-            y: next.y - this.point.y,
-          });
-          this.path.shift();
-        } else
-          this.point = move(this.collision, this.point, {
-            x: ((next.x - this.point.x) * step) / l,
-            y: ((next.y - this.point.y) * step) / l,
-          });
-        if (distance(past, this.point) < 0.0001 && l > 0.01) this.path.shift();
+        this.point = advanceWorldWalk(
+          this.collision,
+          this.point,
+          walkMs,
+          running,
+          { path: this.path },
+        );
         if (!this.path.length) {
           this.marker.clear();
           if (this.target) {

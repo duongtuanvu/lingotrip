@@ -1,3 +1,4 @@
+import { objectHint } from "../../packages/core/object-hints.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { hotelGuestRoomLobbyLanding } from "../../apps/web/src/hotel-interior.ts";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
@@ -27,7 +28,7 @@ async function seedLobby(page: Page) {
     },
     { key: storageKey, guest },
   );
-  await page.goto("/?visual-style=cartoon");
+  await page.goto("/?mode=travel&view=classic&visual-style=cartoon");
   await ready(page, "hotel");
 }
 
@@ -107,7 +108,7 @@ test("Cartoon guest room keeps its door, bed lesson, save and original fallback"
   });
   await expect(bed).toBeVisible();
   await expect(
-    bed.getByText(fixture("guest-room-bed").message!, { exact: true }),
+    bed.getByText(objectHint(roomId, "guest-room-bed")!, { exact: true }),
   ).toBeVisible();
   await bed.getByRole("button", { name: "Đóng", exact: true }).click();
   const location = await stage(page).getAttribute("data-position");
@@ -116,7 +117,7 @@ test("Cartoon guest room keeps its door, bed lesson, save and original fallback"
   await expect(stage(page)).toHaveAttribute("data-position", location!);
   await expect(canvas(page)).toHaveAttribute("data-guest-room-art", "cartoon");
   assets.clear();
-  await page.goto("/");
+  await page.goto("/?mode=travel&view=classic&visual-style=original");
   await ready(page, roomId);
   await expect(stage(page)).toHaveAttribute("data-position", location!);
   await expect(canvas(page)).not.toHaveAttribute(

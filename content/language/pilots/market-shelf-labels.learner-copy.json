@@ -1,0 +1,110 @@
+[
+  {
+    "id": "dining-banana",
+    "point": "market/fruit-crate",
+    "zh": "香蕉",
+    "vi": "quả chuối"
+  },
+  {
+    "id": "dining-grape",
+    "point": "market/fruit-crate",
+    "zh": "葡萄",
+    "vi": "quả nho"
+  },
+  {
+    "id": "dining-orange",
+    "point": "market/fruit-crate",
+    "zh": "橙子",
+    "vi": "quả cam"
+  },
+  {
+    "id": "dining-tomato",
+    "point": "market/vegetable-crate",
+    "zh": "西红柿",
+    "vi": "quả cà chua"
+  },
+  {
+    "id": "dining-potato",
+    "point": "market/vegetable-crate",
+    "zh": "土豆",
+    "vi": "khoai tây"
+  },
+  {
+    "id": "dining-carrot",
+    "point": "market/vegetable-crate",
+    "zh": "胡萝卜",
+    "vi": "cà rốt"
+  },
+  {
+    "id": "daily-uncooked-rice",
+    "point": "market/dry-goods",
+    "zh": "大米",
+    "vi": "gạo"
+  },
+  {
+    "id": "daily-salt",
+    "point": "market/dry-goods",
+    "zh": "盐",
+    "vi": "muối"
+  },
+  {
+    "id": "daily-sugar",
+    "point": "market/dry-goods",
+    "zh": "白糖",
+    "vi": "đường trắng"
+  },
+  {
+    "id": "daily-garlic",
+    "point": "market/aromatics",
+    "zh": "大蒜",
+    "vi": "tỏi"
+  },
+  {
+    "id": "daily-ginger",
+    "point": "market/aromatics",
+    "zh": "生姜",
+    "vi": "gừng tươi"
+  },
+  {
+    "id": "daily-scallion",
+    "point": "market/aromatics",
+    "zh": "葱",
+    "vi": "hành lá"
+  },
+  {
+    "id": "daily-pear",
+    "point": "market/seasonal-fruit",
+    "zh": "梨",
+    "vi": "quả lê"
+  },
+  {
+    "id": "daily-mango",
+    "point": "market/seasonal-fruit",
+    "zh": "芒果",
+    "vi": "quả xoài"
+  },
+  {
+    "id": "daily-strawberry",
+    "point": "market/seasonal-fruit",
+    "zh": "草莓",
+    "vi": "quả dâu tây"
+  },
+  {
+    "id": "final-travel-eggplant",
+    "point": "market/greens-shelf",
+    "zh": "茄子",
+    "vi": "cà tím"
+  },
+  {
+    "id": "final-travel-spinach",
+    "point": "market/greens-shelf",
+    "zh": "菠菜",
+    "vi": "cải bó xôi"
+  },
+  {
+    "id": "final-travel-napa",
+    "point": "market/greens-shelf",
+    "zh": "白菜",
+    "vi": "cải thảo"
+  }
+]

@@ -880,6 +880,10 @@ export function LifeWalk({
     [destination, savedRole, standard, routeSearch],
   );
   const host = useRef<HTMLDivElement>(null);
+  const hudTarget = useRef<{ worldId: string; target?: string }>(undefined);
+  const onTargetChange = useCallback((worldId: string, target?: string) => {
+    hudTarget.current = { worldId, target };
+  }, []);
   const previewEpoch = useRef(0);
   const diningStage = useRef<HTMLElement>(null);
   const refreshCafeEvening = useRef<(() => void) | undefined>(undefined);
@@ -4110,6 +4114,10 @@ export function LifeWalk({
         currentGame = createGame(host.current, {
           experience,
           isolatedWalk: true,
+          questTarget: () =>
+            hudTarget.current?.worldId === current.world
+              ? hudTarget.current.target
+              : undefined,
           physicalSeat: (entity) => {
             if (!active) return;
             setSeatId(entity?.id);
@@ -4233,7 +4241,7 @@ export function LifeWalk({
           lifeFactoryPanelOpen: () => factoryPanelOpen.current,
           lifeLogisticsParcel: () => parcel.current,
           lifeFactoryQuarantine: () => heldCarton.current,
-          actorStyle:c,
+          actorStyle: c,
           lifeAppearance: resolveLifeWalkArt(c.look, c.hair, c.outfit),
           get: () => current,
           move: (p, persist = true) => {
@@ -5106,34 +5114,198 @@ export function LifeWalk({
       dining,
   );
   const hudLocation = lifeWorldById(destination, zone)?.title ?? start.title;
-  return (
-    <main className="life-walk life-game-hud">
-      <header className="life-walk-header">
-        <div>
+  const fieldNotes = (
+    <>
+      {destination === "china" &&
+        c.role === "retail" &&
+        zone !== retailTargets.world && (
           <p>
-            {lifeDestinations[destination].label} ·{" "}
-            {standard ? "Life" : "Khu đi thử"}
+            Nơi làm việc của bạn là cửa hàng tiện lợi ở phố Đông Thành. Trong ca
+            làm, hãy gặp Kiều Tân để nhận yêu cầu của khách.
           </p>
-          <h1>{c.name}</h1>
+        )}
+      {destination === "china" &&
+        c.role === "restaurant" &&
+        zone !== restaurantWorkTargets.world && (
           <p>
-            {lifeRoles[c.role]} ·{" "}
-            {lifeWorldById(destination, zone)?.title ?? start.title}
+            Nơi làm việc của bạn là nhà hàng. Trong ca làm, hãy gặp Cao Giai để
+            nhận phiếu gọi món.
           </p>
-          {zone === "dongcheng" && weather && (
-            <p
-              className="life-weather-status"
-              role="status"
-              aria-label="Thời tiết trong game"
-            >
-              {weather === "rain"
-                ? "Trời đang mưa."
-                : weather === "cloudy"
-                  ? "Trời nhiều mây."
-                  : "Trời quang."}
-            </p>
-          )}
+        )}
+      {(!zone || zone === start.world) && <p>{start.intro}</p>}
+      {destination === "china" &&
+        usesLayeredDongcheng(zone, window.location.search) && (
+          <p>Ở chân tòa nhà màu xanh, bạn có thể mở cửa để xem căn hộ mẫu.</p>
+        )}
+      {zone === lifeHome.world && (
+        <p>
+          Bạn có thể xem hồ sơ thuê trong căn hộ. Lượt xem này không mất phí.
+        </p>
+      )}
+      {zone === lifeHotelTrainingTarget.world && c.role === "hospitality" && (
+        <p>
+          Trong ca làm, bạn có thể gặp Vương Lệ ở quầy lễ tân để thực hành nhận
+          phòng.
+        </p>
+      )}
+    </>
+  );
+  const walletActions = destination === "china" && (
+    <LifeWalletPanel
+      destination={destination}
+      world={zone || start.world}
+      ready={ready}
+      refreshToken={walletRevision}
+      savingsPreview={savingsPreview}
+      clockRevision={clockRevision}
+      getSavingsScene={() => liveSavingsScene.current?.()}
+      onSavingsWrite={() => setWalletRevision((n) => n + 1)}
+    />
+  );
+  const utilityActions = (
+    <nav aria-label="Tùy chọn Life" className="life-walk-actions">
+      {destination === "china" &&
+        c.role === "student" &&
+        (studentOrientation ? (
+          <a href="/?life=walk&destination=china">Về vị trí Life trước đó</a>
+        ) : (
+          <a href="/?life=walk&destination=china&student-orientation=1">
+            Đến điểm hẹn tân sinh viên
+          </a>
+        ))}
+
+      {previewClock && zone === "dongcheng" && weather && (
+        <div className="life-weather-audio">
+          <WorldAmbience
+            theme={weather === "rain" ? "life-rain" : "street"}
+            paused={
+              !ready ||
+              Boolean(
+                training ||
+                  phoneOpen ||
+                  waterOpen ||
+                  lodgingMode ||
+                  hotelNote ||
+                  apartmentPanel ||
+                  logisticsPanel ||
+                  destinationPanel ||
+                  retailPanel ||
+                  factoryPanel ||
+                  officePanel ||
+                  studentPanel ||
+                  restaurantWorkPanel,
+              )
+            }
+          />
         </div>
-      </header>
+      )}
+      {phoneReady && (
+        <button
+          ref={phoneTrigger}
+          type="button"
+          aria-haspopup="dialog"
+          disabled={
+            !ready || !!training || waterOpen || !!lodgingMode || !!hotelNote
+          }
+          onClick={() => {
+            haltPhoneNavigation.current?.();
+            phonePaused.current = true;
+            setPhoneOpen(true);
+          }}
+        >
+          Điện thoại
+        </button>
+      )}
+      {storyPreview && (
+        <LifeStoryPlan
+          key={c.role}
+          character={c}
+          storage={storage}
+          careerSwitch={
+            zone === "dongcheng"
+              ? {
+                  world: zone,
+                  canApply: () => {
+                    const scene = host.current?.querySelector("canvas");
+                    const { saved, readOnly } = openLifeWalk(
+                      destination,
+                      window.location.search,
+                      storage,
+                    );
+                    return (
+                      !readOnly &&
+                      scene?.dataset.scene === "dongcheng" &&
+                      saved?.world === "dongcheng" &&
+                      `${saved.position.x.toFixed(2)},${saved.position.y.toFixed(2)}` ===
+                        position &&
+                      storyPaused.current &&
+                      !document.hidden
+                    );
+                  },
+                  onSwitched: (record) => {
+                    setReady(false);
+                    setOfficePanel(undefined);
+                    setLogisticsPanel(undefined);
+                    setCharacter({ state: "saved", value: record });
+                  },
+                }
+              : undefined
+          }
+          disabled={
+            !ready ||
+            !!training ||
+            waterOpen ||
+            !!lodgingMode ||
+            !!hotelNote ||
+            phoneOpen
+          }
+          refreshToken={careerRevision + clockRevision + walletRevision}
+          onOpenChange={(open) => {
+            if (open) haltPhoneNavigation.current?.();
+            storyPaused.current = open;
+            setStoryOpen(open);
+          }}
+        />
+      )}
+      <a href={lifeEntryHref(destination, "create", standard)}>
+        Chỉnh nhân vật
+      </a>
+      <a href={travelEntryHref}>Chơi chế độ Du lịch</a>
+    </nav>
+  );
+  return (
+    <main
+      className={`life-walk life-game-hud${standard ? " life-play-screen" : ""}`}
+      aria-label={`LingoTrip · ${hudLocation}`}
+    >
+      {!standard && (
+        <header className="life-walk-header">
+          <div>
+            <p>
+              {lifeDestinations[destination].label} ·{" "}
+              {standard ? "Life" : "Khu đi thử"}
+            </p>
+            <h1>{c.name}</h1>
+            <p>
+              {lifeRoles[c.role]} ·{" "}
+              {lifeWorldById(destination, zone)?.title ?? start.title}
+            </p>
+            {zone === "dongcheng" && weather && (
+              <p
+                className="life-weather-status"
+                role="status"
+                aria-label="Thời tiết trong game"
+              >
+                {weather === "rain"
+                  ? "Trời đang mưa."
+                  : weather === "cloudy"
+                    ? "Trời nhiều mây."
+                    : "Trời quang."}
+              </p>
+            )}
+          </div>
+        </header>
+      )}
       {phoneReady && phoneOpen && (
         <LifePhone
           world={zone || start.world}
@@ -5149,31 +5321,37 @@ export function LifeWalk({
       )}
       <div className="life-game-hud-rail" data-ready={ready}>
         <LifeHudQuest
+          onTargetChange={onTargetChange}
           orientation={studentOrientation}
           character={c}
           worldId={zone || start.world}
           storage={storage}
           refreshToken={careerRevision + walletRevision + clockRevision}
-        />
-        <LifeHudMap
-          worldId={zone || start.world}
-          position={position}
-          disabled={hudBlocked || !!hudTool}
-          onOpenChange={(open) => {
-            setHudPause(open);
-            setMapOpen(open);
-          }}
-          mixedFood={mixedFoodPreview}
-          homeCare={homeCarePreview}
-          homeLaundry={homeLaundryPreview}
-          cafeRoom={cafeRoomPreview}
-          bistroRoom={bistroRoomPreview}
-          badminton={badmintonPreview}
-          restaurantDining={diningPreview}
+          map={(target) => (
+            <LifeHudMap
+              objective={target}
+              worldId={zone || start.world}
+              position={position}
+              disabled={hudBlocked || !!hudTool}
+              onOpenChange={(open) => {
+                setHudPause(open);
+                setMapOpen(open);
+              }}
+              mixedFood={mixedFoodPreview}
+              homeCare={homeCarePreview}
+              homeLaundry={homeLaundryPreview}
+              cafeRoom={cafeRoomPreview}
+              bistroRoom={bistroRoomPreview}
+              badminton={badmintonPreview}
+              restaurantDining={diningPreview}
+            />
+          )}
         />
       </div>
       <section
         className="stage life-walk-stage"
+        aria-busy={!ready && !error}
+        data-frame-ready={ready}
         ref={diningStage}
         tabIndex={
           zone === "market" || zone === "beijing-life-apartment"
@@ -5434,7 +5612,7 @@ export function LifeWalk({
         )}
         {!ready && !error && (
           <div className="loading" role="status">
-            Đang mở khu đi thử…
+            Đang mở LingoTrip…
           </div>
         )}
       </section>
@@ -5445,6 +5623,7 @@ export function LifeWalk({
             .map(({ kind, title, icon }) => (
               <button
                 key={kind}
+                data-tool={kind}
                 type="button"
                 aria-haspopup="dialog"
                 disabled={hudBlocked || mapOpen}
@@ -5485,6 +5664,7 @@ export function LifeWalk({
             hudTrigger.current?.focus({ preventScroll: true });
           }}
         >
+          {standard && hudTool === "wallet" && walletActions}
           {hudTool === "journal" && (
             <LifeCareerJournal
               showEmpty
@@ -5496,6 +5676,20 @@ export function LifeWalk({
           {hudTool === "menu" && (
             <nav aria-label="Điều hướng Life" className="life-game-hud-menu">
               <p>Bạn đang ở {hudLocation}.</p>
+              {standard && (
+                <p className="life-menu-identity">
+                  {c.name} · {lifeRoles[c.role]}
+                </p>
+              )}
+              {standard && zone === "dongcheng" && weather && (
+                <p aria-label="Thời tiết trong game" role="status">
+                  {weather === "rain"
+                    ? "Trời đang mưa."
+                    : weather === "cloudy"
+                      ? "Trời nhiều mây."
+                      : "Trời quang."}
+                </p>
+              )}
               <button
                 type="button"
                 aria-expanded={inClockMenu}
@@ -5509,10 +5703,22 @@ export function LifeWalk({
                 ref={clockMenuHost}
                 hidden={!inClockMenu}
               />
-              <a href={lifeEntryHref(destination, "create", standard)}>
-                Chỉnh nhân vật
-              </a>
-              <a href={travelEntryHref}>Chơi chế độ Du lịch</a>
+              {standard && (
+                <details className="life-menu-notes">
+                  <summary>Gợi ý khu vực</summary>
+                  {fieldNotes}
+                </details>
+              )}
+              {standard ? (
+                utilityActions
+              ) : (
+                <>
+                  <a href={lifeEntryHref(destination, "create", standard)}>
+                    Chỉnh nhân vật
+                  </a>
+                  <a href={travelEntryHref}>Chơi chế độ Du lịch</a>
+                </>
+              )}
             </nav>
           )}
         </LifeHudTools>
@@ -5562,800 +5768,692 @@ export function LifeWalk({
           />,
           clockMount,
         )}
-        <nav aria-label="Rời khu đi thử" className="life-walk-actions">
-          {destination === "china" &&
-            c.role === "student" &&
-            (studentOrientation ? (
-              <a href="/?life=walk&destination=china">
-                Về vị trí Life trước đó
-              </a>
-            ) : (
-              <a href="/?life=walk&destination=china&student-orientation=1">
-                Đến điểm hẹn tân sinh viên
-              </a>
-            ))}
-
-          {previewClock && zone === "dongcheng" && weather && (
-            <div className="life-weather-audio">
-              <WorldAmbience
-                theme={weather === "rain" ? "life-rain" : "street"}
-                paused={
-                  !ready ||
-                  Boolean(
-                    training ||
-                      phoneOpen ||
-                      waterOpen ||
-                      lodgingMode ||
-                      hotelNote ||
-                      apartmentPanel ||
-                      logisticsPanel ||
-                      destinationPanel ||
-                      retailPanel ||
-                      factoryPanel ||
-                      officePanel ||
-                      studentPanel ||
-                      restaurantWorkPanel,
-                  )
+        {standard ? null : utilityActions}
+      </div>
+      <div className={standard ? "life-interaction-tray" : "life-inline-tray"}>
+        {zone === missedDepartureTargets.world && stationRecovery && (
+          <div ref={transitRegion} tabIndex={-1}>
+            <LifeTransitRecoveryPanel
+              at={stationRecovery.at}
+              view={stationRecovery.view}
+              pending={transitPending}
+              error={transitError}
+              onAction={(action) => stationAction.current?.(action)}
+              onClose={() => closeStationRecovery.current?.()}
+            />
+          </div>
+        )}
+        {zone === marketUrgent.world && urgentPanel && (
+          <div ref={urgentRegion} tabIndex={-1}>
+            <LifeMarketUrgentPanel
+              at={urgentPanel.at}
+              view={urgentPanel.view}
+              pending={urgentPending}
+              wrong={urgentWrong}
+              error={urgentError}
+              onIntent={(intent) => urgentAction.current?.(intent)}
+              onClose={() => closeUrgentPanel.current?.()}
+            />
+          </div>
+        )}
+        {zone === "market" && foodPanel && (
+          <div ref={foodRegion} tabIndex={-1}>
+            {foodPanel.mixed ? (
+              <LifeMarketMixedPanel
+                key={foodPanel.at}
+                at={foodPanel.at}
+                stage={foodPanel.cart.state}
+                lines={foodPanel.cart.lines}
+                weightGrams={
+                  "weightGrams" in foodPanel.cart
+                    ? foodPanel.cart.weightGrams
+                    : undefined
+                }
+                quote={foodPanel.quote}
+                receipt={foodPanel.receipt}
+                pending={foodPending}
+                error={foodError}
+                onAdd={(quantity) => foodAction.current?.("select", quantity)}
+                onWeigh={() => foodAction.current?.("weigh")}
+                onPack={() => foodAction.current?.("pack")}
+                onPay={() => foodAction.current?.("pay")}
+                onAbandon={() => foodAction.current?.("cancel")}
+                onClose={() => foodAction.current?.("close")}
+                onLogistics={
+                  c.role === "logistics" && !isFoodShelf(foodPanel.at)
+                    ? () => foodAction.current?.("logistics")
+                    : undefined
                 }
               />
-            </div>
-          )}
-          {phoneReady && (
-            <button
-              ref={phoneTrigger}
-              type="button"
-              aria-haspopup="dialog"
-              disabled={
-                !ready ||
-                !!training ||
-                waterOpen ||
-                !!lodgingMode ||
-                !!hotelNote
+            ) : (
+              <LifeMarketFoodPanel
+                at={foodPanel.at}
+                stage={foodPanel.cart.state}
+                quantity={
+                  "quantity" in foodPanel.cart
+                    ? foodPanel.cart.quantity
+                    : undefined
+                }
+                weightGrams={
+                  "weightGrams" in foodPanel.cart
+                    ? foodPanel.cart.weightGrams
+                    : undefined
+                }
+                quote={foodPanel.quote}
+                receipt={foodPanel.receipt}
+                pending={foodPending}
+                error={foodError}
+                onAdd={(quantity) => foodAction.current?.("select", quantity)}
+                onWeigh={() => foodAction.current?.("weigh")}
+                onPack={() => foodAction.current?.("pack")}
+                onPay={() => foodAction.current?.("pay")}
+                onAbandon={() => foodAction.current?.("cancel")}
+                onClose={() => foodAction.current?.("close")}
+                onLogistics={
+                  c.role === "logistics" && foodPanel.at !== "fruit-crate"
+                    ? () => foodAction.current?.("logistics")
+                    : undefined
+                }
+              />
+            )}
+          </div>
+        )}
+        {zone === lifeSunBirthday.world && birthdayPanel && (
+          <LifeSunBirthdayPanel
+            at={birthdayPanel.at}
+            stage={birthdayPanel.stage}
+            busy={birthdayPanel.busy === true}
+            hint={birthdayPanel.hint}
+            onAct={(type) => birthdayAction.current?.(type)}
+            onClose={() => birthdayAction.current?.("close")}
+          />
+        )}
+        {zone === lifeBadmintonCourt.world && badmintonPanel && (
+          <LifeBadmintonPanel
+            {...badmintonPanel}
+            canReturn={badmintonCanReturn}
+            onStart={() =>
+              badmintonAction.current?.("start", badmintonPanel.session)
+            }
+            onReturn={() =>
+              badmintonAction.current?.("return", badmintonPanel.session)
+            }
+            onRest={() =>
+              badmintonAction.current?.("rest", badmintonPanel.session)
+            }
+            onClose={() =>
+              badmintonAction.current?.("close", badmintonPanel.session)
+            }
+          />
+        )}
+        {zone === beihaiWeekend.world && beihaiPanel && (
+          <div ref={beihaiPanelRef} tabIndex={-1}>
+            <LifeBeihaiWeekendPanel
+              at={beihaiPanel.at}
+              view={beihaiPanel.view}
+              pending={beihaiPending}
+              error={beihaiError}
+              onAction={(action) => beihaiAction.current?.(action)}
+              onClose={() => closeBeihaiPanel.current?.()}
+            />
+          </div>
+        )}
+        {rainCardPanel && (
+          <div ref={rainCardRegion} tabIndex={-1}>
+            <LifeRainCardPanel
+              stage={rainCardPanel}
+              wrong={rainCardWrong}
+              pending={rainCardPending}
+              canReturn={rainCanReturn}
+              failed={rainCardError}
+              onReturn={() =>
+                rainCardAction.current?.({
+                  kind: "interact",
+                  action: { kind: "return" },
+                })
               }
-              onClick={() => {
-                haltPhoneNavigation.current?.();
-                phonePaused.current = true;
-                setPhoneOpen(true);
+              onAnswer={(option) => {
+                if (option !== lifeRainRouteReading.correct) {
+                  setRainCardWrong(true);
+                  return;
+                }
+                rainCardAction.current?.({
+                  kind: "interact",
+                  action: { kind: "answer", option },
+                });
               }}
-            >
-              Điện thoại
-            </button>
+              onDecline={() =>
+                rainCardAction.current?.({
+                  kind: "interact",
+                  action: { kind: "decline" },
+                })
+              }
+              onClose={() => closeRainCard.current?.()}
+            />
+          </div>
+        )}
+        {studentOrientation && zone === studentOrientationTargets.world && (
+          <p>
+            Buổi tập trung tân sinh viên diễn ra tại Sân ga mùa hạ. Hãy gặp chị
+            Lan trong giờ học.
+          </p>
+        )}
+        {factoryPanel?.kind === "hold" && (
+          <LifeFactoryQuarantine
+            key={factoryPanel.revision}
+            at={factoryPanel.at}
+            scope={{ mode: "life", destination, world: zone, role: c.role }}
+            storage={storage}
+            onProgressChanged={(record) => {
+              heldCarton.current = record;
+              refreshCareer();
+            }}
+            close={() => setFactoryPanel(undefined)}
+          />
+        )}
+        {factoryPanel?.kind === "quality" && (
+          <LifeFactoryQuality
+            key={factoryPanel.revision}
+            at={factoryPanel.at}
+            scope={{ mode: "life", destination, world: zone, role: c.role }}
+            storage={storage}
+            onProgressChanged={refreshCareer}
+            onQuarantine={() =>
+              setFactoryPanel({
+                ...factoryPanel,
+                kind: "hold",
+                revision: factoryPanel.revision + 1,
+              })
+            }
+            close={() => setFactoryPanel(undefined)}
+          />
+        )}
+        {zone === lifeOffice.world &&
+          officeReview &&
+          (officeReview.open ? (
+            <LifeOfficeStoryReview
+              branch={officeReview.view.branch}
+              record={officeReview.view.record}
+              goal={(() => {
+                const saved = loadLifeCharacter(destination, storage);
+                return saved.state === "saved" &&
+                  saved.value.character.role === c.role
+                  ? saved.value.character.goal
+                  : c.goal;
+              })()}
+              at={officeReview.at}
+              busy={officeReview.busy}
+              message={officeReview.message}
+              onAction={(action) => officeReviewAction.current?.(action)}
+              onClose={() => officeReviewAction.current?.("close")}
+            />
+          ) : (
+            <div className="life-walk-clock">
+              <button
+                type="button"
+                onClick={() => officeReviewAction.current?.("open")}
+              >
+                Ôn cách báo lịch
+              </button>
+            </div>
+          ))}
+        {zone === lifeOffice.world && officeFriendPanel && (
+          <LifeOfficeFriendshipPanel
+            state={officeFriendPanel.state}
+            atCabinet={officeFriendPanel.at === lifeOfficeFriendshipFixture.id}
+            busy={officeFriendPanel.busy}
+            wrong={officeFriendPanel.wrong}
+            fresh={officeFriendPanel.fresh}
+            notice={officeFriendPanel.notice}
+            act={(choice) => officeFriendAction.current?.(choice)}
+            onWork={() => officeFriendAction.current?.("work")}
+            onClose={() => officeFriendAction.current?.("close")}
+          />
+        )}
+        {officePanel?.kind === "conflict" && (
+          <LifeOfficeConflictPanel
+            key={officePanel.revision}
+            canApply={roleStillCurrent}
+            at={officePanel.at}
+            scope={{ mode: "life", destination, world: zone, role: c.role }}
+            storage={storage}
+            onProgressChanged={refreshCareer}
+            close={() => setOfficePanel(undefined)}
+          />
+        )}
+        {officePanel?.kind === "shift" && (
+          <LifeOfficeShift
+            key={officePanel.revision}
+            canApply={roleStillCurrent}
+            at={officePanel.at}
+            scope={{ mode: "life", destination, world: zone, role: c.role }}
+            storage={storage}
+            onProgressChanged={refreshCareer}
+            onConflict={() =>
+              setOfficePanel({
+                ...officePanel,
+                kind: "conflict",
+                revision: officePanel.revision + 1,
+              })
+            }
+            close={() => setOfficePanel(undefined)}
+          />
+        )}
+        {studentPanel?.kind === "classroom" && (
+          <LifeStudentClassroomPanel
+            key={studentPanel.revision}
+            at={studentPanel.at}
+            scope={{ mode: "life", destination, world: zone, role: c.role }}
+            storage={storage}
+            onProgressChanged={refreshCareer}
+            close={() => setStudentPanel(undefined)}
+          />
+        )}
+        {studentPanel?.kind === "orientation" && (
+          <LifeStudentOrientation
+            key={studentPanel.revision}
+            at={studentPanel.at}
+            context={{ destination, world: zone, role: c.role }}
+            storage={storage}
+            onProgressChanged={refreshCareer}
+            onClassroom={() =>
+              setStudentPanel({
+                kind: "classroom",
+                at: studentClassroomTargets.guide,
+                revision: studentPanel.revision + 1,
+              })
+            }
+            close={() => setStudentPanel(undefined)}
+          />
+        )}
+        {restaurantWorkPanel && (
+          <LifeRestaurantWorkPanel
+            key={restaurantWorkPanel.revision}
+            at={restaurantWorkPanel.at}
+            context={{ destination, world: zone, role: c.role }}
+            storage={storage}
+            close={() => setRestaurantWorkPanel(undefined)}
+          />
+        )}
+        {retailPanel?.kind === "refusal" && (
+          <LifeRetailRefusal
+            key={retailPanel.revision}
+            at={retailPanel.at}
+            scope={{ mode: "life", destination, world: zone, role: c.role }}
+            storage={storage}
+            close={() => setRetailPanel(undefined)}
+          />
+        )}
+        {retailPanel?.kind === "substitute" && (
+          <LifeRetailPanel
+            key={retailPanel.revision}
+            at={retailPanel.at}
+            context={{ destination, world: zone, role: c.role }}
+            storage={storage}
+            onRefusal={() =>
+              setRetailPanel({
+                ...retailPanel,
+                kind: "refusal",
+                revision: retailPanel.revision + 1,
+              })
+            }
+            close={() => setRetailPanel(undefined)}
+          />
+        )}
+        {nearbyTicket?.state === "active" &&
+          nearbyTicket.ticket.stage === "label-checked" &&
+          !destinationPanel && (
+            <section className="life-walk-clock" aria-label="Xe chờ ở chợ">
+              <button
+                type="button"
+                onClick={() =>
+                  setDestinationPanel(logisticsDestinationTargets.cart)
+                }
+              >
+                Đặt hàng ở xe chờ
+              </button>
+            </section>
           )}
-          {storyPreview && (
-            <LifeStoryPlan
-              key={c.role}
-              character={c}
+        {destinationPanel && (
+          <LifeLogisticsDestinationPanel
+            key={destinationPanel}
+            at={destinationPanel}
+            scope={scope}
+            position={avatarPoint}
+            onProgressChanged={refreshCareer}
+            storage={storage}
+            close={() => {
+              setDestinationPanel(undefined);
+              setLogisticsPanel(undefined);
+              setDestinationOffer(false);
+            }}
+          />
+        )}
+        {logisticsPanel && !destinationPanel && (
+          <LifeActionDock
+            returnTo={returnDockFocus}
+            dismiss={() => setLogisticsPanel(undefined)}
+          >
+            <LifeLogisticsPanel
+              memoryPreview={previewClock}
+              weeklyPayPreview={weeklyPayPreview}
+              payRefreshToken={clockRevision + walletRevision}
+              weeklyPayPresence={() => weeklyPayPresence.current?.()}
+              canApply={roleStillCurrent}
+              favorNear={() => isAtMarketFavor(logisticsPanel.at)}
+              meetingPresence={() => meetingPresence.current?.()}
+              onMeetingChanged={() => ambientUpdate.current?.()}
+              key={logisticsPanel.revision}
+              at={logisticsPanel.at}
+              scope={{ destination, world: zone, role: c.role }}
               storage={storage}
-              careerSwitch={
-                zone === "dongcheng"
-                  ? {
-                      world: zone,
-                      canApply: () => {
-                        const scene = host.current?.querySelector("canvas");
-                        const { saved, readOnly } = openLifeWalk(
-                          destination,
-                          window.location.search,
-                          storage,
-                        );
-                        return (
-                          !readOnly &&
-                          scene?.dataset.scene === "dongcheng" &&
-                          saved?.world === "dongcheng" &&
-                          `${saved.position.x.toFixed(2)},${saved.position.y.toFixed(2)}` ===
-                            position &&
-                          storyPaused.current &&
-                          !document.hidden
-                        );
-                      },
-                      onSwitched: (record) => {
-                        setReady(false);
-                        setOfficePanel(undefined);
-                        setLogisticsPanel(undefined);
-                        setCharacter({ state: "saved", value: record });
-                      },
+              close={() => setLogisticsPanel(undefined)}
+              onProgress={() => {
+                refreshCareer();
+                syncParcel(zone);
+                ambientUpdate.current?.();
+              }}
+              onWage={() => {
+                setWalletRevision((n) => n + 1);
+                ambientUpdate.current?.();
+              }}
+              onDestination={
+                destinationOffer &&
+                (logisticsPanel.at === logisticsDestinationTargets.manager ||
+                  logisticsPanel.at === logisticsDestinationTargets.bench)
+                  ? () => {
+                      if (
+                        logisticsPanel.at ===
+                          logisticsDestinationTargets.manager ||
+                        logisticsPanel.at === logisticsDestinationTargets.bench
+                      )
+                        setDestinationPanel(logisticsPanel.at);
                     }
                   : undefined
               }
-              disabled={
-                !ready ||
-                !!training ||
-                waterOpen ||
-                !!lodgingMode ||
-                !!hotelNote ||
-                phoneOpen
-              }
-              refreshToken={careerRevision + clockRevision + walletRevision}
-              onOpenChange={(open) => {
-                if (open) haltPhoneNavigation.current?.();
-                storyPaused.current = open;
-                setStoryOpen(open);
-              }}
             />
-          )}
-          <a href={lifeEntryHref(destination, "create", standard)}>
-            Chỉnh nhân vật
-          </a>
-          <a href={travelEntryHref}>Chơi chế độ Du lịch</a>
-        </nav>
-      </div>
-      {zone === missedDepartureTargets.world && stationRecovery && (
-        <div ref={transitRegion} tabIndex={-1}>
-          <LifeTransitRecoveryPanel
-            at={stationRecovery.at}
-            view={stationRecovery.view}
-            pending={transitPending}
-            error={transitError}
-            onAction={(action) => stationAction.current?.(action)}
-            onClose={() => closeStationRecovery.current?.()}
+          </LifeActionDock>
+        )}
+        {cafePanel && (
+          <LifeCafePanel
+            {...cafePanel}
+            onAction={(a) => cafeInteract.current?.(a)}
+            onPay={(bill) => cafeInteract.current?.(bill)}
+            onRestart={() => cafeInteract.current?.("restart")}
+            onClose={() => cafeInteract.current?.("close")}
           />
-        </div>
-      )}
-      {zone === marketUrgent.world && urgentPanel && (
-        <div ref={urgentRegion} tabIndex={-1}>
-          <LifeMarketUrgentPanel
-            at={urgentPanel.at}
-            view={urgentPanel.view}
-            pending={urgentPending}
-            wrong={urgentWrong}
-            error={urgentError}
-            onIntent={(intent) => urgentAction.current?.(intent)}
-            onClose={() => closeUrgentPanel.current?.()}
+        )}
+        {bistroPanel && (
+          <LifeBistroPanel
+            {...bistroPanel}
+            onAction={(a) => bistroInteract.current?.(a)}
+            onPay={(bill) => bistroInteract.current?.(bill)}
+            onRestart={() => bistroInteract.current?.("restart")}
+            onClose={() => bistroInteract.current?.("close")}
           />
-        </div>
-      )}
-      {zone === "market" && foodPanel && (
-        <div ref={foodRegion} tabIndex={-1}>
-          {foodPanel.mixed ? (
-            <LifeMarketMixedPanel
-              key={foodPanel.at}
-              at={foodPanel.at}
-              stage={foodPanel.cart.state}
-              lines={foodPanel.cart.lines}
-              weightGrams={
-                "weightGrams" in foodPanel.cart
-                  ? foodPanel.cart.weightGrams
-                  : undefined
-              }
-              quote={foodPanel.quote}
-              receipt={foodPanel.receipt}
-              pending={foodPending}
-              error={foodError}
-              onAdd={(quantity) => foodAction.current?.("select", quantity)}
-              onWeigh={() => foodAction.current?.("weigh")}
-              onPack={() => foodAction.current?.("pack")}
-              onPay={() => foodAction.current?.("pay")}
-              onAbandon={() => foodAction.current?.("cancel")}
-              onClose={() => foodAction.current?.("close")}
-              onLogistics={
-                c.role === "logistics" && !isFoodShelf(foodPanel.at)
-                  ? () => foodAction.current?.("logistics")
-                  : undefined
-              }
-            />
-          ) : (
-            <LifeMarketFoodPanel
-              at={foodPanel.at}
-              stage={foodPanel.cart.state}
-              quantity={
-                "quantity" in foodPanel.cart
-                  ? foodPanel.cart.quantity
-                  : undefined
-              }
-              weightGrams={
-                "weightGrams" in foodPanel.cart
-                  ? foodPanel.cart.weightGrams
-                  : undefined
-              }
-              quote={foodPanel.quote}
-              receipt={foodPanel.receipt}
-              pending={foodPending}
-              error={foodError}
-              onAdd={(quantity) => foodAction.current?.("select", quantity)}
-              onWeigh={() => foodAction.current?.("weigh")}
-              onPack={() => foodAction.current?.("pack")}
-              onPay={() => foodAction.current?.("pay")}
-              onAbandon={() => foodAction.current?.("cancel")}
-              onClose={() => foodAction.current?.("close")}
-              onLogistics={
-                c.role === "logistics" && foodPanel.at !== "fruit-crate"
-                  ? () => foodAction.current?.("logistics")
-                  : undefined
-              }
-            />
-          )}
-        </div>
-      )}
-      {zone === lifeSunBirthday.world && birthdayPanel && (
-        <LifeSunBirthdayPanel
-          at={birthdayPanel.at}
-          stage={birthdayPanel.stage}
-          busy={birthdayPanel.busy === true}
-          hint={birthdayPanel.hint}
-          onAct={(type) => birthdayAction.current?.(type)}
-          onClose={() => birthdayAction.current?.("close")}
-        />
-      )}
-      {zone === lifeBadmintonCourt.world && badmintonPanel && (
-        <LifeBadmintonPanel
-          {...badmintonPanel}
-          canReturn={badmintonCanReturn}
-          onStart={() =>
-            badmintonAction.current?.("start", badmintonPanel.session)
-          }
-          onReturn={() =>
-            badmintonAction.current?.("return", badmintonPanel.session)
-          }
-          onRest={() =>
-            badmintonAction.current?.("rest", badmintonPanel.session)
-          }
-          onClose={() =>
-            badmintonAction.current?.("close", badmintonPanel.session)
-          }
-        />
-      )}
-      {zone === beihaiWeekend.world && beihaiPanel && (
-        <div ref={beihaiPanelRef} tabIndex={-1}>
-          <LifeBeihaiWeekendPanel
-            at={beihaiPanel.at}
-            view={beihaiPanel.view}
-            pending={beihaiPending}
-            error={beihaiError}
-            onAction={(action) => beihaiAction.current?.(action)}
-            onClose={() => closeBeihaiPanel.current?.()}
-          />
-        </div>
-      )}
-      {rainCardPanel && (
-        <div ref={rainCardRegion} tabIndex={-1}>
-          <LifeRainCardPanel
-            stage={rainCardPanel}
-            wrong={rainCardWrong}
-            pending={rainCardPending}
-            canReturn={rainCanReturn}
-            failed={rainCardError}
-            onReturn={() =>
-              rainCardAction.current?.({
-                kind: "interact",
-                action: { kind: "return" },
-              })
-            }
-            onAnswer={(option) => {
-              if (option !== lifeRainRouteReading.correct) {
-                setRainCardWrong(true);
-                return;
-              }
-              rainCardAction.current?.({
-                kind: "interact",
-                action: { kind: "answer", option },
-              });
-            }}
-            onDecline={() =>
-              rainCardAction.current?.({
-                kind: "interact",
-                action: { kind: "decline" },
-              })
-            }
-            onClose={() => closeRainCard.current?.()}
-          />
-        </div>
-      )}
-      {studentOrientation && zone === studentOrientationTargets.world && (
-        <p>
-          Buổi tập trung tân sinh viên diễn ra tại Sân ga mùa hạ. Hãy gặp chị
-          Lan trong giờ học.
-        </p>
-      )}
-      {factoryPanel?.kind === "hold" && (
-        <LifeFactoryQuarantine
-          key={factoryPanel.revision}
-          at={factoryPanel.at}
-          scope={{ mode: "life", destination, world: zone, role: c.role }}
-          storage={storage}
-          onProgressChanged={(record) => {
-            heldCarton.current = record;
-            refreshCareer();
-          }}
-          close={() => setFactoryPanel(undefined)}
-        />
-      )}
-      {factoryPanel?.kind === "quality" && (
-        <LifeFactoryQuality
-          key={factoryPanel.revision}
-          at={factoryPanel.at}
-          scope={{ mode: "life", destination, world: zone, role: c.role }}
-          storage={storage}
-          onProgressChanged={refreshCareer}
-          onQuarantine={() =>
-            setFactoryPanel({
-              ...factoryPanel,
-              kind: "hold",
-              revision: factoryPanel.revision + 1,
-            })
-          }
-          close={() => setFactoryPanel(undefined)}
-        />
-      )}
-      {zone === lifeOffice.world &&
-        officeReview &&
-        (officeReview.open ? (
-          <LifeOfficeStoryReview
-            branch={officeReview.view.branch}
-            record={officeReview.view.record}
-            goal={(() => {
-              const saved = loadLifeCharacter(destination, storage);
-              return saved.state === "saved" &&
-                saved.value.character.role === c.role
-                ? saved.value.character.goal
-                : c.goal;
-            })()}
-            at={officeReview.at}
-            busy={officeReview.busy}
-            message={officeReview.message}
-            onAction={(action) => officeReviewAction.current?.(action)}
-            onClose={() => officeReviewAction.current?.("close")}
-          />
-        ) : (
-          <div className="life-walk-clock">
+        )}
+        {repairPanel && (
+          <section
+            className="life-walk-clock life-hotel-note"
+            aria-label="Sửa ghế sofa"
+            aria-busy={repairPanel.pending}
+          >
+            <h2>Ghế sofa</h2>
+            {!repairPanel.repaired && (
+              <p>
+                Vỏ đệm bị tuột đường may. Bạn có thể sửa lại mà không tốn tiền.
+              </p>
+            )}
+            {repairPanel.notice && <p role="status">{repairPanel.notice}</p>}
             <button
               type="button"
-              onClick={() => officeReviewAction.current?.("open")}
+              disabled={!repairPanel.canAct || repairPanel.pending}
+              onClick={() => repairAction.current?.("repair")}
             >
-              Ôn cách báo lịch
+              Sửa vỏ đệm ghế sofa
             </button>
-          </div>
-        ))}
-      {zone === lifeOffice.world && officeFriendPanel && (
-        <LifeOfficeFriendshipPanel
-          state={officeFriendPanel.state}
-          atCabinet={officeFriendPanel.at === lifeOfficeFriendshipFixture.id}
-          busy={officeFriendPanel.busy}
-          wrong={officeFriendPanel.wrong}
-          fresh={officeFriendPanel.fresh}
-          notice={officeFriendPanel.notice}
-          act={(choice) => officeFriendAction.current?.(choice)}
-          onWork={() => officeFriendAction.current?.("work")}
-          onClose={() => officeFriendAction.current?.("close")}
-        />
-      )}
-      {officePanel?.kind === "conflict" && (
-        <LifeOfficeConflictPanel
-          key={officePanel.revision}
-          canApply={roleStillCurrent}
-          at={officePanel.at}
-          scope={{ mode: "life", destination, world: zone, role: c.role }}
-          storage={storage}
-          onProgressChanged={refreshCareer}
-          close={() => setOfficePanel(undefined)}
-        />
-      )}
-      {officePanel?.kind === "shift" && (
-        <LifeOfficeShift
-          key={officePanel.revision}
-          canApply={roleStillCurrent}
-          at={officePanel.at}
-          scope={{ mode: "life", destination, world: zone, role: c.role }}
-          storage={storage}
-          onProgressChanged={refreshCareer}
-          onConflict={() =>
-            setOfficePanel({
-              ...officePanel,
-              kind: "conflict",
-              revision: officePanel.revision + 1,
-            })
-          }
-          close={() => setOfficePanel(undefined)}
-        />
-      )}
-      {studentPanel?.kind === "classroom" && (
-        <LifeStudentClassroomPanel
-          key={studentPanel.revision}
-          at={studentPanel.at}
-          scope={{ mode: "life", destination, world: zone, role: c.role }}
-          storage={storage}
-          onProgressChanged={refreshCareer}
-          close={() => setStudentPanel(undefined)}
-        />
-      )}
-      {studentPanel?.kind === "orientation" && (
-        <LifeStudentOrientation
-          key={studentPanel.revision}
-          at={studentPanel.at}
-          context={{ destination, world: zone, role: c.role }}
-          storage={storage}
-          onProgressChanged={refreshCareer}
-          onClassroom={() =>
-            setStudentPanel({
-              kind: "classroom",
-              at: studentClassroomTargets.guide,
-              revision: studentPanel.revision + 1,
-            })
-          }
-          close={() => setStudentPanel(undefined)}
-        />
-      )}
-      {restaurantWorkPanel && (
-        <LifeRestaurantWorkPanel
-          key={restaurantWorkPanel.revision}
-          at={restaurantWorkPanel.at}
-          context={{ destination, world: zone, role: c.role }}
-          storage={storage}
-          close={() => setRestaurantWorkPanel(undefined)}
-        />
-      )}
-      {retailPanel?.kind === "refusal" && (
-        <LifeRetailRefusal
-          key={retailPanel.revision}
-          at={retailPanel.at}
-          scope={{ mode: "life", destination, world: zone, role: c.role }}
-          storage={storage}
-          close={() => setRetailPanel(undefined)}
-        />
-      )}
-      {retailPanel?.kind === "substitute" && (
-        <LifeRetailPanel
-          key={retailPanel.revision}
-          at={retailPanel.at}
-          context={{ destination, world: zone, role: c.role }}
-          storage={storage}
-          onRefusal={() =>
-            setRetailPanel({
-              ...retailPanel,
-              kind: "refusal",
-              revision: retailPanel.revision + 1,
-            })
-          }
-          close={() => setRetailPanel(undefined)}
-        />
-      )}
-      {nearbyTicket?.state === "active" &&
-        nearbyTicket.ticket.stage === "label-checked" &&
-        !destinationPanel && (
-          <section className="life-walk-clock" aria-label="Xe chờ ở chợ">
             <button
               type="button"
-              onClick={() =>
-                setDestinationPanel(logisticsDestinationTargets.cart)
-              }
+              onClick={() => repairAction.current?.("close")}
             >
-              Đặt hàng ở xe chờ
+              Quay lại căn hộ
             </button>
           </section>
         )}
-      {destinationPanel && (
-        <LifeLogisticsDestinationPanel
-          key={destinationPanel}
-          at={destinationPanel}
-          scope={scope}
-          position={avatarPoint}
-          onProgressChanged={refreshCareer}
-          storage={storage}
-          close={() => {
-            setDestinationPanel(undefined);
-            setLogisticsPanel(undefined);
-            setDestinationOffer(false);
-          }}
-        />
-      )}
-      {logisticsPanel && !destinationPanel && (
-        <LifeActionDock
-          returnTo={returnDockFocus}
-          dismiss={() => setLogisticsPanel(undefined)}
-        >
-          <LifeLogisticsPanel
-            memoryPreview={previewClock}
-            weeklyPayPreview={weeklyPayPreview}
-            payRefreshToken={clockRevision + walletRevision}
-            weeklyPayPresence={() => weeklyPayPresence.current?.()}
-            canApply={roleStillCurrent}
-            favorNear={() => isAtMarketFavor(logisticsPanel.at)}
-            meetingPresence={() => meetingPresence.current?.()}
-            onMeetingChanged={() => ambientUpdate.current?.()}
-            key={logisticsPanel.revision}
-            at={logisticsPanel.at}
-            scope={{ destination, world: zone, role: c.role }}
-            storage={storage}
-            close={() => setLogisticsPanel(undefined)}
-            onProgress={() => {
-              refreshCareer();
-              syncParcel(zone);
-              ambientUpdate.current?.();
-            }}
-            onWage={() => {
-              setWalletRevision((n) => n + 1);
-              ambientUpdate.current?.();
-            }}
-            onDestination={
-              destinationOffer &&
-              (logisticsPanel.at === logisticsDestinationTargets.manager ||
-                logisticsPanel.at === logisticsDestinationTargets.bench)
-                ? () => {
-                    if (
-                      logisticsPanel.at ===
-                        logisticsDestinationTargets.manager ||
-                      logisticsPanel.at === logisticsDestinationTargets.bench
-                    )
-                      setDestinationPanel(logisticsPanel.at);
+        {plantPanel && (
+          <section
+            className="life-walk-clock life-hotel-note"
+            aria-label="Trang trí căn hộ"
+            aria-busy={plantPanel.pending}
+          >
+            <h2>Chậu cây nhỏ</h2>
+            {plantPanel.notice && <p role="status">{plantPanel.notice}</p>}
+            {!plantPanel.owned ? (
+              <button
+                type="button"
+                disabled={!plantPanel.ready || plantPanel.pending}
+                onClick={() => plantAction.current?.("buy")}
+              >
+                Mua chậu cây · ¥8,00
+              </button>
+            ) : (
+              <>
+                <p>
+                  {plantPanel.slot
+                    ? `Đang đặt: ${lifeHomeDecorSlots[plantPanel.slot].label}.`
+                    : "Bạn đã có chậu cây. Hãy chọn một vị trí đặt."}
+                </p>
+                {(Object.keys(lifeHomeDecorSlots) as LifeHomeDecorSlot[]).map(
+                  (slot) => (
+                    <button
+                      key={slot}
+                      type="button"
+                      disabled={
+                        !plantPanel.ready ||
+                        plantPanel.pending ||
+                        slot === plantPanel.slot
+                      }
+                      onClick={() => plantAction.current?.(slot)}
+                    >
+                      {lifeHomeDecorSlots[slot].label}
+                    </button>
+                  ),
+                )}
+                <button
+                  type="button"
+                  disabled={
+                    !plantPanel.ready || plantPanel.pending || !plantPanel.slot
                   }
-                : undefined
+                  onClick={() => plantAction.current?.("remove")}
+                >
+                  Cất chậu cây
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => plantAction.current?.("lease")}
+            >
+              Xem hồ sơ thuê
+            </button>
+            <button
+              type="button"
+              onClick={() => plantAction.current?.("close")}
+            >
+              Quay lại căn hộ
+            </button>
+          </section>
+        )}
+        {homeCarePanel && (
+          <section
+            className="life-walk-clock life-hotel-note"
+            aria-label={
+              homeCarePanel.laundry
+                ? "Khu giặt và phơi đồ"
+                : "Khu vệ sinh riêng"
             }
-          />
-        </LifeActionDock>
-      )}
-      {cafePanel && (
-        <LifeCafePanel
-          {...cafePanel}
-          onAction={(a) => cafeInteract.current?.(a)}
-          onPay={(bill) => cafeInteract.current?.(bill)}
-          onRestart={() => cafeInteract.current?.("restart")}
-          onClose={() => cafeInteract.current?.("close")}
-        />
-      )}
-      {bistroPanel && (
-        <LifeBistroPanel
-          {...bistroPanel}
-          onAction={(a) => bistroInteract.current?.(a)}
-          onPay={(bill) => bistroInteract.current?.(bill)}
-          onRestart={() => bistroInteract.current?.("restart")}
-          onClose={() => bistroInteract.current?.("close")}
-        />
-      )}
-      {repairPanel && (
-        <section
-          className="life-walk-clock life-hotel-note"
-          aria-label="Sửa ghế sofa"
-          aria-busy={repairPanel.pending}
-        >
-          <h2>Ghế sofa</h2>
-          {!repairPanel.repaired && (
+            aria-busy={homeCarePanel.pending}
+          >
+            <h2>
+              {homeCarePanel.laundry
+                ? "Khu giặt và phơi đồ"
+                : "Khu vệ sinh riêng"}
+            </h2>
             <p>
-              Vỏ đệm bị tuột đường may. Bạn có thể sửa lại mà không tốn tiền.
+              {homeCarePanel.laundry
+                ? "Bạn có thể giặt và phơi quần áo mà không cần đổi bộ đang mặc."
+                : "Nhân vật thực hiện sinh hoạt sau cửa đóng."}
             </p>
-          )}
-          {repairPanel.notice && <p role="status">{repairPanel.notice}</p>}
-          <button
-            type="button"
-            disabled={!repairPanel.canAct || repairPanel.pending}
-            onClick={() => repairAction.current?.("repair")}
-          >
-            Sửa vỏ đệm ghế sofa
-          </button>
-          <button type="button" onClick={() => repairAction.current?.("close")}>
-            Quay lại căn hộ
-          </button>
-        </section>
-      )}
-      {plantPanel && (
-        <section
-          className="life-walk-clock life-hotel-note"
-          aria-label="Trang trí căn hộ"
-          aria-busy={plantPanel.pending}
-        >
-          <h2>Chậu cây nhỏ</h2>
-          {plantPanel.notice && <p role="status">{plantPanel.notice}</p>}
-          {!plantPanel.owned ? (
-            <button
-              type="button"
-              disabled={!plantPanel.ready || plantPanel.pending}
-              onClick={() => plantAction.current?.("buy")}
-            >
-              Mua chậu cây · ¥8,00
-            </button>
-          ) : (
-            <>
-              <p>
-                {plantPanel.slot
-                  ? `Đang đặt: ${lifeHomeDecorSlots[plantPanel.slot].label}.`
-                  : "Bạn đã có chậu cây. Hãy chọn một vị trí đặt."}
-              </p>
-              {(Object.keys(lifeHomeDecorSlots) as LifeHomeDecorSlot[]).map(
-                (slot) => (
-                  <button
-                    key={slot}
-                    type="button"
-                    disabled={
-                      !plantPanel.ready ||
-                      plantPanel.pending ||
-                      slot === plantPanel.slot
+            {homeCarePanel.notice && (
+              <p role="status">{homeCarePanel.notice}</p>
+            )}
+            {(homeCarePanel.laundry
+              ? ([homeLaundry.action] as const)
+              : (["wash", "shower"] as const)
+            ).map((action) => {
+              const option =
+                action === homeLaundry.action
+                  ? {
+                      ...homeLaundry,
+                      hanzi: "洗衣服、晾衣服",
+                      pinyin: "xǐ yīfu, liàng yīfu",
                     }
-                    onClick={() => plantAction.current?.(slot)}
-                  >
-                    {lifeHomeDecorSlots[slot].label}
-                  </button>
-                ),
-              )}
-              <button
-                type="button"
-                disabled={
-                  !plantPanel.ready || plantPanel.pending || !plantPanel.slot
-                }
-                onClick={() => plantAction.current?.("remove")}
-              >
-                Cất chậu cây
-              </button>
-            </>
-          )}
-          <button type="button" onClick={() => plantAction.current?.("lease")}>
-            Xem hồ sơ thuê
-          </button>
-          <button type="button" onClick={() => plantAction.current?.("close")}>
-            Quay lại căn hộ
-          </button>
-        </section>
-      )}
-      {homeCarePanel && (
-        <section
-          className="life-walk-clock life-hotel-note"
-          aria-label={
-            homeCarePanel.laundry ? "Khu giặt và phơi đồ" : "Khu vệ sinh riêng"
-          }
-          aria-busy={homeCarePanel.pending}
-        >
-          <h2>
-            {homeCarePanel.laundry
-              ? "Khu giặt và phơi đồ"
-              : "Khu vệ sinh riêng"}
-          </h2>
-          <p>
-            {homeCarePanel.laundry
-              ? "Bạn có thể giặt và phơi quần áo mà không cần đổi bộ đang mặc."
-              : "Nhân vật thực hiện sinh hoạt sau cửa đóng."}
-          </p>
-          {homeCarePanel.notice && <p role="status">{homeCarePanel.notice}</p>}
-          {(homeCarePanel.laundry
-            ? ([homeLaundry.action] as const)
-            : (["wash", "shower"] as const)
-          ).map((action) => {
-            const option =
-              action === homeLaundry.action
-                ? {
-                    ...homeLaundry,
-                    hanzi: "洗衣服、晾衣服",
-                    pinyin: "xǐ yīfu, liàng yīfu",
+                  : homeCareActions[action];
+              return (
+                <button
+                  type="button"
+                  key={action}
+                  disabled={
+                    homeCarePanel.pending ||
+                    !homeCarePanel.enabled.includes(action)
                   }
-                : homeCareActions[action];
-            return (
-              <button
-                type="button"
-                key={action}
-                disabled={
-                  homeCarePanel.pending ||
-                  !homeCarePanel.enabled.includes(action)
-                }
-                onClick={() => homeCareAction.current?.(action)}
-              >
-                {option.title} ({option.minutes} phút) ·{" "}
-                <span lang="zh-CN">{option.hanzi}</span>{" "}
-                <span lang="zh-Latn">{option.pinyin}</span>
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => homeCareAction.current?.("close")}
-          >
-            Quay lại căn hộ
-          </button>
-        </section>
-      )}
-      {wardrobePanel && (
-        <section
-          className="life-walk-clock life-hotel-note"
-          aria-label="Thay trang phục"
-          aria-busy={wardrobePanel.pending}
-        >
-          <h2>Thay trang phục</h2>
-          <p>Đang mặc: {lifeOutfits[wardrobePanel.outfit]}.</p>
-          {wardrobePanel.notice && <p role="status">{wardrobePanel.notice}</p>}
-          {(Object.keys(lifeOutfits) as LifeOutfit[]).map((outfit) => (
+                  onClick={() => homeCareAction.current?.(action)}
+                >
+                  {option.title} ({option.minutes} phút) ·{" "}
+                  <span lang="zh-CN">{option.hanzi}</span>{" "}
+                  <span lang="zh-Latn">{option.pinyin}</span>
+                </button>
+              );
+            })}
             <button
-              key={outfit}
               type="button"
-              disabled={
-                !wardrobePanel.ready ||
-                wardrobePanel.pending ||
-                outfit === wardrobePanel.outfit
-              }
-              onClick={() => wardrobeAction.current?.(outfit)}
+              onClick={() => homeCareAction.current?.("close")}
             >
-              {lifeOutfits[outfit]}
+              Quay lại căn hộ
             </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => wardrobeAction.current?.("close")}
+          </section>
+        )}
+        {wardrobePanel && (
+          <section
+            className="life-walk-clock life-hotel-note"
+            aria-label="Thay trang phục"
+            aria-busy={wardrobePanel.pending}
           >
-            Quay lại căn hộ
-          </button>
-        </section>
-      )}
-      {homeMealPanel && (
-        <LifeActionDock
-          returnTo={returnDockFocus}
-          dismiss={() => homeMealAction.current?.("close")}
-        >
-          <LifeHomeMealPanel
-            showMeal={homeMealPreview}
-            cleaning={homeMealPanel.cleaning}
-            onWipe={() => homeMealAction.current?.("wipe")}
-            target={homeMealPanel.at}
-            step={homeMealPanel.step}
-            canAct={homeMealPanel.canAct}
-            pending={homeMealPanel.pending}
-            notice={homeMealPanel.notice}
-            onAct={() => homeMealAction.current?.("commit")}
-            onClose={() => homeMealAction.current?.("close")}
+            <h2>Thay trang phục</h2>
+            <p>Đang mặc: {lifeOutfits[wardrobePanel.outfit]}.</p>
+            {wardrobePanel.notice && (
+              <p role="status">{wardrobePanel.notice}</p>
+            )}
+            {(Object.keys(lifeOutfits) as LifeOutfit[]).map((outfit) => (
+              <button
+                key={outfit}
+                type="button"
+                disabled={
+                  !wardrobePanel.ready ||
+                  wardrobePanel.pending ||
+                  outfit === wardrobePanel.outfit
+                }
+                onClick={() => wardrobeAction.current?.(outfit)}
+              >
+                {lifeOutfits[outfit]}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => wardrobeAction.current?.("close")}
+            >
+              Quay lại căn hộ
+            </button>
+          </section>
+        )}
+        {homeMealPanel && (
+          <LifeActionDock
+            returnTo={returnDockFocus}
+            dismiss={() => homeMealAction.current?.("close")}
+          >
+            <LifeHomeMealPanel
+              showMeal={homeMealPreview}
+              cleaning={homeMealPanel.cleaning}
+              onWipe={() => homeMealAction.current?.("wipe")}
+              target={homeMealPanel.at}
+              step={homeMealPanel.step}
+              canAct={homeMealPanel.canAct}
+              pending={homeMealPanel.pending}
+              notice={homeMealPanel.notice}
+              onAct={() => homeMealAction.current?.("commit")}
+              onClose={() => homeMealAction.current?.("close")}
+            />
+          </LifeActionDock>
+        )}
+        {apartmentPanel && (
+          <LifeApartmentPanel
+            key={apartmentPanel.revision}
+            mode={apartmentPanel.mode}
+            scope={{ destination, world: zone }}
+            storage={storage}
+            renewalPreview={renewalPreview}
+            refreshToken={clockRevision + walletRevision}
+            getRenewalPresence={() => getRenewalPresence.current?.()}
+            onClose={() => setApartmentPanel(undefined)}
+            onWallet={() => setWalletRevision((value) => value + 1)}
+            onClock={() => setClockRevision((value) => value + 1)}
           />
-        </LifeActionDock>
-      )}
-      {apartmentPanel && (
-        <LifeApartmentPanel
-          key={apartmentPanel.revision}
-          mode={apartmentPanel.mode}
-          scope={{ destination, world: zone }}
-          storage={storage}
-          renewalPreview={renewalPreview}
-          refreshToken={clockRevision + walletRevision}
-          getRenewalPresence={() => getRenewalPresence.current?.()}
-          onClose={() => setApartmentPanel(undefined)}
-          onWallet={() => setWalletRevision((value) => value + 1)}
-          onClock={() => setClockRevision((value) => value + 1)}
-        />
-      )}
-      {hotelNote && (
-        <section
-          className="life-walk-clock life-hotel-note"
-          aria-label="Lời nhắn của Vương Lệ"
-        >
-          <strong>Lời nhắn của Vương Lệ</strong>
-          <p>
-            Hôm trước bạn đã thực hành nhận phòng. Nếu phòng tắm không có nước
-            nóng, bạn có thể báo với lễ tân bằng câu sau:
-          </p>
-          <p lang="zh-Hans">{hotelNote.example}</p>
-          <p>{hotelNote.translation}</p>
-          <button
-            type="button"
-            onClick={async () => {
-              if (
-                await acknowledgeHotelNote(
-                  { destination, world: zone },
-                  storage,
-                  navigator.locks,
-                )
-              ) {
-                setHotelNote(undefined);
-                setHint("Bạn đã đọc lời nhắn của Vương Lệ.");
-              } else setNoteError(true);
-            }}
+        )}
+        {hotelNote && (
+          <section
+            className="life-walk-clock life-hotel-note"
+            aria-label="Lời nhắn của Vương Lệ"
           >
-            Đã đọc lời nhắn
-          </button>
-          {noteError && (
-            <p role="status">
-              Chưa lưu được trạng thái đã đọc. Bạn có thể thử lại.
+            <strong>Lời nhắn của Vương Lệ</strong>
+            <p>
+              Hôm trước bạn đã thực hành nhận phòng. Nếu phòng tắm không có nước
+              nóng, bạn có thể báo với lễ tân bằng câu sau:
             </p>
-          )}
-        </section>
-      )}
-      {!hudTool && (
+            <p lang="zh-Hans">{hotelNote.example}</p>
+            <p>{hotelNote.translation}</p>
+            <button
+              type="button"
+              onClick={async () => {
+                if (
+                  await acknowledgeHotelNote(
+                    { destination, world: zone },
+                    storage,
+                    navigator.locks,
+                  )
+                ) {
+                  setHotelNote(undefined);
+                  setHint("Bạn đã đọc lời nhắn của Vương Lệ.");
+                } else setNoteError(true);
+              }}
+            >
+              Đã đọc lời nhắn
+            </button>
+            {noteError && (
+              <p role="status">
+                Chưa lưu được trạng thái đã đọc. Bạn có thể thử lại.
+              </p>
+            )}
+          </section>
+        )}
+      </div>
+      {!standard && !hudTool && (
         <LifeCareerJournal
           destination={destination}
           role={c.role}
           refreshToken={careerRevision + clockRevision}
         />
       )}
-      {destination === "china" && (
-        <LifeWalletPanel
-          destination={destination}
-          world={zone || start.world}
-          ready={ready}
-          refreshToken={walletRevision}
-          savingsPreview={savingsPreview}
-          clockRevision={clockRevision}
-          getSavingsScene={() => liveSavingsScene.current?.()}
-          onSavingsWrite={() => setWalletRevision((n) => n + 1)}
-        />
-      )}
+      {!standard && walletActions}
       <dialog
         ref={trainingDialog}
         aria-labelledby="life-training-title"
@@ -6460,40 +6558,16 @@ export function LifeWalk({
           </>
         )}
       </dialog>
-      {destination === "china" &&
-        c.role === "retail" &&
-        zone !== retailTargets.world && (
-          <p>
-            Nơi làm việc của bạn là cửa hàng tiện lợi ở phố Đông Thành. Trong ca
-            làm, hãy gặp Kiều Tân để nhận yêu cầu của khách.
-          </p>
-        )}
-      {destination === "china" &&
-        c.role === "restaurant" &&
-        zone !== restaurantWorkTargets.world && (
-          <p>
-            Nơi làm việc của bạn là nhà hàng. Trong ca làm, hãy gặp Cao Giai để
-            nhận phiếu gọi món.
-          </p>
-        )}
-      {error && <p role="alert">{error}</p>}
-      {(!zone || zone === start.world) && <p>{start.intro}</p>}
-      {destination === "china" &&
-        usesLayeredDongcheng(zone, window.location.search) && (
-          <p>Ở chân tòa nhà màu xanh, bạn có thể mở cửa để xem căn hộ mẫu.</p>
-        )}
-      {zone === lifeHome.world && (
-        <p>
-          Bạn có thể xem hồ sơ thuê trong căn hộ. Lượt xem này không mất phí.
+      {error && (
+        <p className="life-game-notice" role="alert">
+          {error}
         </p>
       )}
-      {zone === lifeHotelTrainingTarget.world && c.role === "hospitality" && (
-        <p>
-          Trong ca làm, bạn có thể gặp Vương Lệ ở quầy lễ tân để thực hành nhận
-          phòng.
-        </p>
-      )}
-      <p role="status">
+      {!standard && fieldNotes}
+      <p
+        className={standard && !hint ? "life-game-sr-only" : "life-game-notice"}
+        role="status"
+      >
         {hint ||
           "Bấm hoặc chạm vào lối đi để di chuyển. Vị trí khu đi thử được lưu riêng."}
       </p>
