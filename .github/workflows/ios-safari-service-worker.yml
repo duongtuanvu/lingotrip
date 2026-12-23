@@ -1,5 +1,11 @@
 name: Verify iOS Safari Service Worker
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+concurrency:
+  group: ios-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -20,8 +26,9 @@ jobs:
       - name: Verify the built PWA on Chromium and WebKit
         run: npx --no-install playwright test --config playwright.ios-safari-service-worker.config.ts
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
-          name: ios-safari-service-worker-results
+          name: ios-safari-service-worker-results-${{ github.run_attempt }}
           path: test-results/ios-safari-service-worker/
           if-no-files-found: ignore
+          retention-days: 2

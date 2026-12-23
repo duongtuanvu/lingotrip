@@ -1,11 +1,21 @@
 name: Verify LingoTrip
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  WRANGLER_SEND_METRICS: 'false'
 jobs:
-  verify:
+  quality:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.suites.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,17 +24,54 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint && npm run format:check && npm run validate && npm test && npm run build
-      - run: node scripts/language-audit-l3.ts
-      - run: node scripts/beijing-review-batches.ts
-      - run: npm run db:local
-      - run: npm run test:integration
-        env:
-          WRANGLER_SEND_METRICS: 'false'
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-      - run: npm run test:e2e:worker
+      - run: node scripts/language-audit-l3.ts && node scripts/beijing-review-batches.ts
+      - run: npm run db:local && npm run test:integration
+      - run: node scripts/ci-browser-matrix.mjs audit
+      - id: suites
+        run: echo "matrix=$(node scripts/ci-browser-matrix.mjs matrix)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: playwright-results
+          name: dist-${{ github.sha }}
+          overwrite: true
+          path: dist/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 1
+  browsers:
+    needs: quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      # Up to three Chromium runners plus the separate iOS/WebKit workflow.
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.quality.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-${{ github.sha }}
+          path: dist/
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: node scripts/ci-browser-matrix.mjs run "${{ matrix.id }}"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-${{ matrix.id }}-${{ github.run_attempt }}
           path: test-results/
+          if-no-files-found: ignore
+          retention-days: 2
+  verify:
+    if: always()
+    needs: [quality, browsers]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: |
+          test "${{ needs.quality.result }}" = success
+          test "${{ needs.browsers.result }}" = success
