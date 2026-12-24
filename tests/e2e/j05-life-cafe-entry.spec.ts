@@ -17,7 +17,8 @@ const walletKey = "lingotrip:life:wallet:v1:china";
 const travelKey = "lingotrip:rpg:inventory:beijing:v1";
 const restaurantKey = "lingotrip:life:restaurant-dining:v1:china";
 const cafeVisitKey = "lingotrip:life:cafe-visit:v1:china";
-const locked = [walletKey, travelKey, restaurantKey, cafeVisitKey];
+const others = [walletKey, travelKey, restaurantKey];
+const locked = [...others, cafeVisitKey];
 
 async function seed(page: Page, inside = false) {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -138,7 +139,7 @@ test("the real Hutong café door, barista and exit preserve the same Life positi
   await seed(page);
   await page.goto(preview);
   await expect(canvas(page)).toHaveAttribute("data-scene", lifeCafe.street);
-  const before = await read(page, locked);
+  const before = await read(page, others);
   await expect(canvas(page)).toHaveAttribute(door, /,/u);
   await stage(page).screenshot({
     path: info.outputPath("cafe-frontage.png"),
@@ -165,6 +166,13 @@ test("the real Hutong café door, barista and exit preserve the same Life positi
       );
     })
     .toBe(true);
+  // Reaching the barista opens the menu. That visit holds no order or money.
+  await expect
+    .poll(async () => {
+      const [raw] = await read(page, [cafeVisitKey]);
+      return raw && JSON.parse(raw).phase;
+    })
+    .toBe("menu");
   const inside = await position(page);
   await page.reload();
   await expect(canvas(page)).toHaveAttribute("data-scene", lifeCafe.world);
@@ -182,7 +190,9 @@ test("the real Hutong café door, barista and exit preserve the same Life positi
   await expect
     .poll(async () => distance(await position(page), lifeCafe.doorstep))
     .toBeLessThan(0.45);
-  expect(await read(page, locked)).toEqual(before);
+  expect(await read(page, others)).toEqual(before);
+  const [visit] = await read(page, [cafeVisitKey]);
+  expect(JSON.parse(visit!).phase).toBe("menu");
 });
 
 test("the normal Hutong scene has no Life café portal", async ({ page }) => {

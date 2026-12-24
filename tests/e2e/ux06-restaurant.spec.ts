@@ -109,7 +109,7 @@ for (const pilot of [false, true]) {
       await tap(x, y);
     }
     for (const p of [
-      { x: 8.1, y: 3.2 },
+      { x: 8.4, y: 2.6 },
       { x: 6.4, y: 6.4 },
       { x: 5.25, y: 8.75 },
     ]) {
