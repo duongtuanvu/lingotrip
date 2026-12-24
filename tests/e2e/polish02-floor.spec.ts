@@ -17,7 +17,7 @@ test("default expanded floor moves to the east service counter and restores with
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(value));
   }, profile);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const canvas = page
     .getByRole("region", { name: "Thế giới trò chơi" })
     .locator("canvas");
@@ -84,7 +84,7 @@ test("default expanded floor moves to the east service counter and restores with
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await expect(canvas).not.toHaveAttribute("data-market-layout", "polish");
   await expect.poll(location).toEqual(far);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(canvas).toHaveAttribute("data-market-layout", "polish");
   await expect.poll(location).toEqual(far);
 });

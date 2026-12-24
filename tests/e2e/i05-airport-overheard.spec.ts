@@ -3,6 +3,7 @@ import { airportArrivals } from "../../apps/web/src/airport-arrivals.ts";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { worldById } from "../../packages/core/content.ts";
 import { canStand, type Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const world = "pek-arrivals";
 const clockKey = "lingotrip:life:clock:v1:china";
@@ -75,6 +76,7 @@ async function walk(page: Page, mobile: boolean, target: Point) {
   const point = layerProject(target);
   const x = box.x + box.width / 2 + (point.x - camera.x) * camera.zoom;
   const y = box.y + box.height / 2 + (point.y - camera.y) * camera.zoom;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

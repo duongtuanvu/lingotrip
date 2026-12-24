@@ -5,6 +5,7 @@ import { readLifeFoodReceiptV4 } from "../../../packages/core/life-food-purchase
 import { readLifeHomeMeal } from "../../../packages/core/life-home-meal.ts";
 import type { InventoryState } from "../../../packages/core/inventory.ts";
 import { lifeHome } from "../../../packages/core/life-worlds.ts";
+import { clearWordCard } from "./life-object.ts";
 
 const home = {
   mode: "life",
@@ -94,9 +95,16 @@ async function openFixture(
     const z = Number(el.dataset.cameraZoom);
     const sx = rect.x + rect.width / 2 + (x - Number(el.dataset.cameraX)) * z;
     const sy = rect.y + rect.height / 2 + (y - Number(el.dataset.cameraY)) * z;
-    return { x: sx, y: sy, onCanvas: document.elementFromPoint(sx, sy) === el };
+    return { x: sx, y: sy };
   }, attr);
-  expect(tap.onCanvas, `Physical apartment fixture ${attr}`).toBe(true);
+  await clearWordCard(page, tap);
+  expect(
+    await page.evaluate(
+      ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
+      tap,
+    ),
+    `Physical apartment fixture ${attr}`,
+  ).toBe("CANVAS");
   if (mobile) await page.touchscreen.tap(tap.x, tap.y);
   else await page.mouse.click(tap.x, tap.y);
   await expect(panel).toBeVisible({ timeout: 16000 });

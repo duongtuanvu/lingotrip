@@ -7,6 +7,7 @@ import {
 import type { InventoryState } from "../../packages/core/inventory.ts";
 import { postLifeWalletEntry } from "../../packages/core/life-wallet.ts";
 import { lifeHome } from "../../packages/core/life-worlds.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const homePreview =
   "/?life=walk&destination=china&life-clock=preview&life-home-meal=preview";
@@ -129,6 +130,7 @@ async function tapBadge(page: Page, mobile: boolean, marker: string) {
       y: box.y + box.height / 2 + (y - Number(el.dataset.cameraY)) * zoom,
     };
   }, marker);
+  await clearWordCard(page, point);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

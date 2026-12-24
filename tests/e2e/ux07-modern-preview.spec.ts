@@ -78,7 +78,7 @@ for (const world of worlds) {
       },
       { flat, experience },
     );
-    await page.goto("/");
+    await page.goto("/?mode=travel");
     const app = page.locator("main.app");
     const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
     const profile = page.getByRole("button", { name: "Hồ sơ lữ khách" });

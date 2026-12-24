@@ -93,7 +93,7 @@ test.describe("Emulated touch tablet, Beijing hotel", () => {
               JSON.stringify(profile),
             );
         }, guest);
-        await page.goto("/");
+        await page.goto("/?mode=travel");
         await ready(page, "hotel");
         await assertVisibleWorld(page, "hotel");
         await touchWorld(page, { x: 0.23, y: 0.7 }, 35);

@@ -24,7 +24,7 @@ test("default expanded market keeps the real gate and old flags without experime
   await page.goto("/?layered=market");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await expect(canvas).not.toHaveAttribute("data-market-layout", "polish");
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(canvas).toHaveAttribute("data-market-layout", "polish");
   await expect(canvas).not.toHaveAttribute("data-walk-lab", "side");
   await expect(canvas).not.toHaveAttribute("data-market-aisle-light", "baked");
@@ -99,7 +99,7 @@ test("a carried legacy market bag migrates into the default floor and awards the
     "Bạn đã nhặt được một chiếc túi giấy",
   );
   await close();
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(canvas).toHaveAttribute("data-market-layout", "polish");
   await page
     .getByRole("button", { name: "Túi đồ và hộ chiếu" })

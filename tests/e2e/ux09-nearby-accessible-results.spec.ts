@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
       JSON.stringify({ version: 1, active: "arrival-v1", completed: {} }),
     );
   }, profile);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(
     page.getByRole("region", { name: "Thế giới trò chơi" }).locator("canvas"),
   ).toHaveAttribute("data-scene", "pek-arrivals");

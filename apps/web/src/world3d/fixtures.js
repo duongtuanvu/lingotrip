@@ -1,3 +1,4 @@
+import { staffedCounterDepth } from "./npc-look.ts";
 import { places } from "./architecture.js";
 const oak = 0xc48755,
   cream = 0xfff0d5,
@@ -430,8 +431,10 @@ export function fixture(K, parent, world, e, unit, props) {
         /kitchen|espresso|counter|checkout|desk|workstation|vanity|pickup$|ticket-window/,
       )
     ) {
+      const lane = staffedCounterDepth(world.id, id);
       const w = Math.max(width, 1.54),
-        d = Math.max(0.84, depth);
+        d = lane ?? Math.max(0.84, depth);
+      if (lane) root.position.z += (depth - lane) / 2;
       box(trim, 0, 0.501, 0, w, 1, d, 0.045);
       box(cream, 0, 1.062, 0, w + 0.095, 0.127, d + 0.058, 0.038);
       for (let i = 0; i < 3; i++) {

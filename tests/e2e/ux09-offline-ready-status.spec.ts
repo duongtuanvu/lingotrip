@@ -27,7 +27,7 @@ test("an activated worker on the first page does not imply the page is controlle
   context,
 }) => {
   test.setTimeout(55_000);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await ready(page);
   await expect
     .poll(
@@ -66,7 +66,7 @@ test.describe("with service-worker registration blocked", () => {
   test("the online page remains usable without an offline-support label", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/?mode=travel");
     await ready(page);
     expect(
       await page.evaluate(async () => ({
@@ -86,7 +86,7 @@ test("an environment with no service-worker API shows only the ordinary footer",
   await page.addInitScript(() => {
     Reflect.deleteProperty(Navigator.prototype, "serviceWorker");
   });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await ready(page);
   expect(await page.evaluate(() => "serviceWorker" in navigator)).toBe(false);
   await showUncontrolled(page);

@@ -4,7 +4,7 @@ import { fresh } from "../../packages/core/profile.ts";
 // Intercept actual network reads without an installed offline cache masking a 404.
 test.use({ serviceWorkers: "block" });
 
-const preview = "/?layered=market&marketLayout=polish";
+const preview = "/?layered=market&marketLayout=polish&visual-style=classic";
 for (const missing of [false, true]) {
   test(`market uses ${missing ? "a safe stall fallback" : "real WebP art with stable draw depth"}`, async ({
     page,

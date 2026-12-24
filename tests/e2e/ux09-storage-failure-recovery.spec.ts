@@ -56,7 +56,9 @@ test("a queued IndexedDB open does not strand the game before local backup recov
         return request;
       };
     });
-    await page.goto("/");
+    // The blocker tab opened last. A phone page behind it does not draw frames.
+    await page.bringToFront();
+    await page.goto("/?mode=travel");
     const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
     await expect(stage.locator("canvas")).toHaveAttribute(
       "data-scene",

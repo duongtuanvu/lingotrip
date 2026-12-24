@@ -30,7 +30,12 @@ function canvas(page: Page) {
     .getByRole("region", { name: "Thế giới trò chơi" })
     .locator("canvas");
 }
-async function boot(page: Page, world: string, search = "", position?: Point) {
+async function boot(
+  page: Page,
+  world: string,
+  search = "?mode=travel",
+  position?: Point,
+) {
   const profile = fresh(world);
   profile.avatar = "traveler-female";
   profile.settings.reducedMotion = true;
@@ -64,7 +69,7 @@ test("plain restaurant URL supports sitting at the actual chair and ordering", a
   const world = restaurantInterior(worldById.get("restaurant")!, true);
   const id = "restaurant-seat-1";
   const seat = world.entities.find((entity) => entity.id === id)!;
-  await boot(page, "restaurant", "", pilotSeatApproach(world, id));
+  await boot(page, "restaurant", undefined, pilotSeatApproach(world, id));
   const view = canvas(page);
   await expect(view).toHaveAttribute("data-visual-pilot", "restaurant-b");
   const p = layerProject(seat);

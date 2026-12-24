@@ -3,6 +3,7 @@ import {
   claimLogisticsWage,
 } from "../../apps/web/src/life-logistics-storage.ts";
 import { expect, test, type Page } from "@playwright/test";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const world = "restaurant";
 const seat = "restaurant-seat-1";
@@ -152,6 +153,7 @@ async function sit(page: Page, mobile: boolean) {
     x: box.x + box.width / 2 + (x - cam.x) * cam.z,
     y: box.y + box.height / 2 + (y - cam.y) * cam.z,
   };
+  await clearWordCard(page, pointer);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

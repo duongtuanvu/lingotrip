@@ -9,7 +9,7 @@ import { worldById } from "../../packages/core/content.ts";
 import { fresh } from "../../packages/core/profile.ts";
 import { canStand, type Point } from "../../packages/core/world.ts";
 
-const physicalQuery = "/";
+const physicalQuery = "/?mode=travel";
 const stage = (page: Page) =>
   page.getByRole("region", { name: "Thế giới trò chơi" });
 const canvas = (page: Page) => stage(page).locator("canvas");
@@ -155,7 +155,8 @@ for (const [world, id] of otherSeats) {
     const target = worldById
       .get(world)
       ?.entities.find(({ id: entity }) => entity === id);
-    const label = target?.label ?? authored!.label;
+    // The airport's old waiting-area sign is drawn as a bench, so the app names it as one.
+    const label = (id !== "waiting-area" && target?.label) || authored!.label;
     await seed(page, world, { avatar: "traveler-male" });
     await page
       .getByRole("button", { name: "Tương tác quanh đây", exact: true })

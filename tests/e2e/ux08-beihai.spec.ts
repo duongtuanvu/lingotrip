@@ -71,7 +71,7 @@ async function capture(
 }
 for (const art of ["original", "cartoon"] as const) {
   const cartoon = art === "cartoon";
-  const choice = cartoon ? "/?visual-style=cartoon" : "/";
+  const choice = cartoon ? "/?visual-style=cartoon" : "/?visual-style=classic";
   const checkArt = async (page: Page) => {
     await expect(canvas(page)).toHaveAttribute("data-renderer", "layered", {
       timeout: 12000,

@@ -14,7 +14,7 @@ async function loadWorld(
   page: Page,
   world: string,
   position: Point | undefined,
-  query = "",
+  query = "?mode=travel",
   renderer = "layered",
 ) {
   const profile = fresh(world);

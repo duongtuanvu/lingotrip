@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { lifeRoles } from "../../packages/core/life-character.ts";
+import { world3d } from "./helpers/world-view.ts";
+
+test.use({ storageState: world3d });
+
 test("Every Life uniform has separate 3D male and female previews, including office clothes", async ({
   page,
 }, info) => {

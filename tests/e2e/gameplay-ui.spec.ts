@@ -8,7 +8,7 @@ async function openMarket(page: Page) {
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(profile));
   }, profile);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
 }
 
 test("the gameplay toolbar and conversation stay reachable on narrow screens", async ({

@@ -4,6 +4,7 @@ import { kit } from "./kit.js";
 import { buildShell } from "./architecture.js";
 import { fixture } from "./fixtures.js";
 import { person, models, copy, uniform } from "./cast.js";
+import { npcSpot } from "./npc-look.ts";
 
 const U = 1.56,
   clamp = T.MathUtils.clamp;
@@ -77,7 +78,8 @@ export async function openWorld(canvas, world, style, controls) {
       actor?.root ?? fixture(K, scene, world, e, U, (name) => copy(low, name));
     if (actor) {
       scene.add(root);
-      root.position.set(e.x * U, 0, e.y * U);
+      const spot = npcSpot(world.id, e);
+      root.position.set(spot.x * U, 0, spot.y * U);
       K.shadow(root, 0, 0, 1.07, 0.82, 0.68);
       if (world.id === "market" && e.y > 12) root.rotation.y = Math.PI;
     }
@@ -93,7 +95,8 @@ export async function openWorld(canvas, world, style, controls) {
     };
     root.userData.entity = e.id;
     objects.set(e.id, obj);
-    if (e.label || e.kind === "npc") picks.push(obj);
+    // Unnamed stall staff are scenery. Taps reach the ground behind them.
+    if (e.label) picks.push(obj);
   }
   for (const e of world.entities) add(e);
   const data = canvas.dataset;
@@ -185,13 +188,7 @@ export async function openWorld(canvas, world, style, controls) {
       const full =
         chosen || target || ((npc || exit) && dist < 11 && labels.length < 3);
       if (!full && dist > (npc || exit ? 16 : 11)) continue;
-      let title = full
-        ? (o.e.label || o.e.id).slice(0, 29)
-        : exit
-          ? "↗"
-          : npc
-            ? "…"
-            : "";
+      let title = full ? o.e.label.slice(0, 29) : exit ? "↗" : npc ? "…" : "";
       const r = title
         ? Math.min(
             w * 0.38,
@@ -329,10 +326,11 @@ export async function openWorld(canvas, world, style, controls) {
       o.disabled = !enabled;
       if (!e) continue;
       if (!o.actor) continue;
-      const dx = e.x * U - o.root.position.x,
-        dz = e.y * U - o.root.position.z;
+      const spot = npcSpot(world.id, e);
+      const dx = spot.x * U - o.root.position.x,
+        dz = spot.y * U - o.root.position.z;
       if (Math.abs(dx) + Math.abs(dz) > 0.0001) {
-        o.root.position.set(e.x * U, 0, e.y * U);
+        o.root.position.set(spot.x * U, 0, spot.y * U);
         o.box.translate(v(dx, 0, dz));
         changed = true;
         o.actor?.pose(

@@ -23,7 +23,8 @@ test("the lighting pilot preserves the painted market route and input", async ({
     { profile, origin },
   );
 
-  const lab = "/?layered=market&marketLayout=polish&lightTrace=1";
+  const lab =
+    "/?layered=market&marketLayout=polish&lightTrace=1&visual-style=classic";
   const canvas = page
     .getByRole("region", { name: "Thế giới trò chơi" })
     .locator("canvas");

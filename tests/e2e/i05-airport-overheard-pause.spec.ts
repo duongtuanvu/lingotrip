@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { airportOverheard } from "../../packages/core/life-overheard-scene.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const world = airportOverheard.world;
 const clockKey = "lingotrip:life:clock:v1:china";
@@ -73,6 +74,7 @@ test("hiding the airport conversation pauses the current NPC turn, then resumes 
   const approach = layerProject(airportOverheard.listener);
   const x = box.x + box.width / 2 + (approach.x - camera.x) * camera.zoom;
   const y = box.y + box.height / 2 + (approach.y - camera.y) * camera.zoom;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

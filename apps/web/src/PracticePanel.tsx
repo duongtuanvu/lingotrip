@@ -26,6 +26,12 @@ const modes = [
 
 type Mode = (typeof modes)[number][0];
 type WordMode = Exclude<Mode, "story">;
+type Answer = {
+  pass: boolean;
+  picked?: LessonWord;
+  order?: readonly number[];
+};
+type Outcome = Answer & { when: string };
 const scenarios = conversationStops.filter((stop) => !stop.dialogueId);
 const dateLabel = new Intl.DateTimeFormat("vi-VN", {
   dateStyle: "medium",
@@ -54,6 +60,7 @@ function WordRound({
   mode,
   words,
   language,
+  result,
   onGrade,
   onNext,
 }: {
@@ -61,18 +68,13 @@ function WordRound({
   mode: WordMode;
   words: ReadonlyMap<string, LessonWord>;
   language: string;
-  onGrade: (remembered: boolean) => string | undefined;
+  result: Outcome | undefined;
+  onGrade: (answer: Answer) => void;
   onNext: () => void;
 }) {
   const [revealed, setRevealed] = useState(false);
   const [heard, setHeard] = useState(false);
   const [selected, setSelected] = useState<number[]>([]);
-  const [result, setResult] = useState<{
-    pass: boolean;
-    when: string;
-    picked?: LessonWord;
-  }>();
-  const graded = useRef(false);
   const pieces = mode === "assemble" ? assemblyFor(word) : undefined;
   const pieceOrder = useMemo(
     () => (pieces ? scrambleIndices(pieces.length, word.id) : []),
@@ -84,13 +86,9 @@ function WordRound({
       ? practiceOptions(word, words.values(), kind)
       : [];
   const flash = mode === "flash" || (mode !== "assemble" && options.length < 2);
+  // The panel keeps the result. A round that remounts still offers the next word.
   function grade(pass: boolean, picked?: LessonWord) {
-    if (graded.current) return;
-    const when = onGrade(pass);
-    if (when) {
-      graded.current = true;
-      setResult({ pass, when, picked });
-    }
+    if (!result) onGrade({ pass, picked, order: selected });
   }
   return (
     <section className="word-card practice-round" aria-label="Bài ôn đang làm">
@@ -108,7 +106,7 @@ function WordRound({
               {word.zh}
             </strong>
           </div>
-          {!revealed && (
+          {!revealed && !result && (
             <button
               type="button"
               className="primary"
@@ -281,7 +279,7 @@ function WordRound({
               <p>
                 Thứ tự bạn đã chọn:{" "}
                 <span lang={word.locale}>
-                  {selected.map((i) => pieces[i]).join(" · ")}
+                  {result.order?.map((i) => pieces[i]).join(" · ")}
                 </span>
                 .
               </p>
@@ -319,12 +317,14 @@ export function PracticePanel({
   study,
   words,
   state,
+  offline,
   onBack,
 }: {
   experience: Experience;
   study: Study;
   words: ReadonlyMap<string, LessonWord>;
   state: "empty" | "loading" | "loaded" | "unavailable";
+  offline: boolean;
   onBack: () => void;
 }) {
   const [book, setBook] = useState(() => loadReviews(experience.id));
@@ -333,6 +333,7 @@ export function PracticePanel({
   const [clock, setClock] = useState(Date.now);
   const [story, setStory] = useState("");
   const [active, setActive] = useState<string>();
+  const [outcome, setOutcome] = useState<Outcome>();
   const [storageOk, setStorageOk] = useState(true);
   const [reviewed, setReviewed] = useState(0);
   const available = new Set(words.keys());
@@ -358,9 +359,13 @@ export function PracticePanel({
     ([id]) =>
       experience.id === "beijing" || (id !== "assemble" && id !== "story"),
   );
+  function open(id?: string) {
+    setActive(id);
+    setOutcome(undefined);
+  }
   function chooseMode(next: Mode) {
     setMode(next);
-    setActive(undefined);
+    open();
     setClock(Date.now());
   }
   const totalSession = reviewed + deck.length;
@@ -434,10 +439,17 @@ export function PracticePanel({
         <p role="status">
           {state === "loading"
             ? "Đang tải sổ từ để soạn bài ôn…"
-            : "Chưa tải được sổ từ. Lịch ôn trên thiết bị vẫn được giữ."}
+            : offline
+              ? "Bạn đang ngoại tuyến và thiết bị chưa lưu từ nào để ôn. Hãy kết nối mạng rồi mở Sổ từ một lần. Lịch ôn vẫn được giữ."
+              : "Chưa tải được sổ từ. Lịch ôn trên thiết bị vẫn được giữ."}
         </p>
       ) : (
         <>
+          {offline && (
+            <p role="status">
+              Bạn đang ngoại tuyến. Buổi ôn dùng những từ đã lưu trên thiết bị.
+            </p>
+          )}
           <p className="practice-stats">
             <span>
               <strong>{queue.length}</strong> từ tới hạn
@@ -470,12 +482,13 @@ export function PracticePanel({
               mode={mode}
               words={words}
               language={experience.language}
-              onGrade={(pass) => {
+              result={outcome}
+              onGrade={(answer) => {
                 const now = Date.now();
                 const next = reviewWord(
                   bookRef.current,
                   activeWord.id,
-                  pass,
+                  answer.pass,
                   now,
                   eligible,
                 );
@@ -485,12 +498,15 @@ export function PracticePanel({
                 setClock(now);
                 setReviewed((n) => n + 1);
                 setStorageOk(saveReviews(next, experience.id));
-                return dateLabel.format(next[activeWord.id].due);
+                setOutcome({
+                  ...answer,
+                  when: dateLabel.format(next[activeWord.id].due),
+                });
               }}
               onNext={() => {
                 const now = Date.now();
                 setClock(now);
-                setActive(
+                open(
                   dueWords(seen, available, bookRef.current, now).find(
                     (id) => mode !== "assemble" || assemblyFor(words.get(id)!),
                   ),
@@ -517,7 +533,7 @@ export function PracticePanel({
                 <button
                   type="button"
                   className="primary dialog-footer-cta"
-                  onClick={() => setActive(deck[0])}
+                  onClick={() => open(deck[0])}
                 >
                   Ôn từ tới hạn
                 </button>

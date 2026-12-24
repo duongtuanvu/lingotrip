@@ -24,6 +24,7 @@ async function tap(
     x: box.x + box.width / 2 + (p.x - cam.x) * cam.z,
     y: box.y + box.height / 2 + (p.y - cam.y - lift) * cam.z,
   };
+  await clearWordCard(page, at);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
@@ -38,6 +39,7 @@ import { advanceLifeHomeMeal } from "../../packages/core/life-home-meal.ts";
 import { quoteLifeFoodBasketV4 } from "../../packages/core/life-food-basket-v4.ts";
 import { confirmLifeFoodPurchaseV4 } from "../../packages/core/life-food-purchase-v4.ts";
 import type { InventoryState } from "../../packages/core/inventory.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 const profileKey = "lingotrip:life:character:v1:china";
 const walletKey = "lingotrip:life:wallet:v1:china";
 const clockKey = "lingotrip:life:clock:v1:china";

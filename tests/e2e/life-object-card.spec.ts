@@ -1,11 +1,14 @@
 import { test, expect } from "@playwright/test";
-import { board, card, enter, touch } from "./helpers/life-object.ts";
-for (const [world, position, id, at, term, sentence] of [
+import { board, card, enter } from "./helpers/life-object.ts";
+import { tapObject, world3d } from "./helpers/world-view.ts";
+
+test.use({ storageState: world3d });
+
+for (const [world, position, id, term, sentence] of [
   [
     "beijing-life-apartment",
     { x: 4.5, y: 6.4 },
     "life-home-sofa",
-    { x: 7.21, y: 4.5 },
     "沙发",
     "我想坐在沙发上休息一下。",
   ],
@@ -13,7 +16,6 @@ for (const [world, position, id, at, term, sentence] of [
     "pek-arrivals",
     { x: 10.72, y: 6.02 },
     "waiting-area",
-    { x: 10.72, y: 6.97 },
     "座位",
     "这个座位有人吗？",
   ],
@@ -21,14 +23,13 @@ for (const [world, position, id, at, term, sentence] of [
     "london-tube",
     { x: 8.7, y: 4.85 },
     "tube-bench",
-    { x: 8.7, y: 3.9 },
     "bench",
     "Let's wait for the train on this bench.",
   ],
 ] as const) {
   test("Life sits and teaches at " + id, async ({ page, isMobile }, info) => {
     await enter(page, world, position);
-    await touch(page, isMobile, at, 17);
+    await tapObject(page, isMobile, id);
     await expect(board(page)).toHaveAttribute("data-physical-seat", id, {
       timeout: 30000,
     });
@@ -67,7 +68,7 @@ test("Life shows a lesson and toggles the actual bedside lamp", async ({
   isMobile,
 }) => {
   await enter(page, "hotel-guest-room", { x: 1.68, y: 3.72 });
-  await touch(page, isMobile, { x: 0.98, y: 3.25 }, 44);
+  await tapObject(page, isMobile, "guest-room-lamp");
   await expect(card(page)).toContainText("台灯");
   await card(page).getByRole("button", { name: "Bật đèn" }).click();
   await expect(board(page)).toHaveAttribute("data-practice-lamp", "on");
@@ -81,7 +82,7 @@ test("Life restaurant uses its dedicated seat and order dock", async ({
   isMobile,
 }) => {
   await enter(page, "restaurant", { x: 2.41, y: 3.49 });
-  await touch(page, isMobile, { x: 3.2, y: 3.6 }, 18);
+  await tapObject(page, isMobile, "restaurant-seat-1");
   await expect(board(page)).toHaveAttribute(
     "data-pilot-seat",
     "restaurant-seat-1",
@@ -98,16 +99,17 @@ test("Life can leave the sofa by moving, then inspect the table", async ({
   isMobile,
 }) => {
   await enter(page, "beijing-life-apartment", { x: 4.5, y: 6.4 });
-  await touch(page, isMobile, { x: 7.21, y: 4.5 }, 17);
+  await tapObject(page, isMobile, "life-home-sofa");
   await expect(board(page)).toHaveAttribute(
     "data-physical-seat",
     "life-home-sofa",
     { timeout: 10000 },
   );
-  await touch(page, isMobile, { x: 4.5, y: 4.5 }, 0);
+  await page.keyboard.down("ArrowDown");
   await expect(card(page)).toHaveCount(0);
   await expect(board(page)).not.toHaveAttribute("data-physical-seat", /.+/);
-  await touch(page, isMobile, { x: 6.9, y: 5.98 }, 10);
+  await page.keyboard.up("ArrowDown");
+  await tapObject(page, isMobile, "life-home-table");
   await expect(card(page)).toContainText("茶几", { timeout: 10000 });
   await expect(card(page)).not.toContainText("沙发");
 });

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { beihaiWeekend as outing } from "../../packages/core/life-beihai-weekend.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const normal = "/?life=walk&destination=china";
 const preview = normal + "&life-clock=preview";
@@ -117,6 +118,7 @@ async function tap(page: Page, mobile: boolean, at: Point | string) {
       y: box.y + box.height / 2 + (y - Number(el.dataset.cameraY)) * z,
     };
   }, target);
+  await clearWordCard(page, position);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

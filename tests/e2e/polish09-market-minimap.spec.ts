@@ -21,7 +21,9 @@ test("the spatial market minimap shows real aisles and tracks movement and reloa
     },
     { profile, origin, key },
   );
-  await page.goto("/?layered=market&marketLayout=polish&walkLab=side");
+  await page.goto(
+    "/?layered=market&marketLayout=polish&walkLab=side&visual-style=classic",
+  );
   const button = page.getByRole("button", {
     name: "Bản đồ hành trình",
     exact: true,

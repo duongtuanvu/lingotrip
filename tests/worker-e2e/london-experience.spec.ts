@@ -16,7 +16,7 @@ test("London has real independent scenes, English lessons and separate progress"
   test.setTimeout(100_000);
   if (info.project.name === "mobile")
     await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
   await expect(stage).toHaveAttribute("data-world", "pek-arrivals");
   await openPoint(page, "Biển nhận hành lý");

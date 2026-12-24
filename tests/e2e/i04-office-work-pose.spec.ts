@@ -5,6 +5,7 @@ import {
   lifeOfficeWorld,
 } from "../../packages/core/life-office-world.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const clockKey = "lingotrip:life:clock:v1:china";
 const profileKey = "lingotrip:life:character:v1:china";
@@ -83,6 +84,7 @@ async function tap(
   const at = layerProject(target);
   const x = box.x + box.width / 2 + (at.x - center.x) * center.zoom;
   const y = box.y + box.height / 2 + (at.y - lift - center.y) * center.zoom;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

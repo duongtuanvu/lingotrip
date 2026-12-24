@@ -10,7 +10,7 @@ test("fresh layered airport only downloads the diorama cast", async ({
   const errors: string[] = [];
   page.on("request", (request) => paths.push(new URL(request.url()).pathname));
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const canvas = page.locator('canvas[data-scene="pek-arrivals"]');
   await expect(canvas).toBeVisible();
   await expect(canvas).toHaveAttribute("data-renderer", "layered");

@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { world3d } from "./helpers/world-view.ts";
+
+test.use({ storageState: world3d });
 
 test("a fresh visitor opens Life at the root, saves a real profile, and can still play Travel", async ({
   page,

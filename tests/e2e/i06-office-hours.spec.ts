@@ -4,6 +4,7 @@ import {
   lifeOffice,
   lifeOfficeWorld,
 } from "../../packages/core/life-office-world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const normal = "/?life=walk&destination=china";
 const preview = normal + "&life-clock=preview";
@@ -105,6 +106,7 @@ async function tap(
   }
   const x = box.x + box.width / 2 + (px - view.x) * view.zoom;
   const y = box.y + box.height / 2 + (py - view.y) * view.zoom;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

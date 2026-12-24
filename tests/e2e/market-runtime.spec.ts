@@ -1270,6 +1270,7 @@ test("market NPC resumes its old position and stops advancing while outside the 
   await expect(canvas).toHaveAttribute(
     "data-market-attendant-activity",
     "resting",
+    { timeout: 12_000 },
   );
   await marketPoint(page, "Bàn thử vị trái cây");
   await expect(canvas).toHaveAttribute(

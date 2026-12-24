@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { stationPlatform } from "../../apps/web/src/station-platform.ts";
 import { worldById } from "../../packages/core/content.ts";
 import { canStand, distance, route } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const normal = "/?life=walk&destination=china";
 const preview = normal + "&life-clock=preview";
@@ -51,6 +52,7 @@ async function tapExit(
   const p = transit ? layerProject(transit) : { x: exitX, y: exitY };
   const x = box.x + box.width / 2 + (p.x - current.x) * current.zoom;
   const y = box.y + box.height / 2 + (p.y - current.y) * current.zoom;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

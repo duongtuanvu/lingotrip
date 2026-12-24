@@ -1,4 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { tapObject, world3d } from "./helpers/world-view.ts";
+
+test.use({ storageState: world3d });
+
 test("a shared link resumes logistics, allows buying eggs and keeps the same market on reload", async ({
   page,
   isMobile,
@@ -23,19 +27,7 @@ test("a shared link resumes logistics, allows buying eggs and keeps the same mar
   const board = page.locator(".life-walk-stage canvas");
   await expect(board).toHaveAttribute("data-scene", "market");
   await expect(board).toHaveAttribute("data-life-fresh-egg-badge", /,/);
-  await board.scrollIntoViewIfNeeded();
-  const target = await board.evaluate((el) => {
-    const box = el.getBoundingClientRect(),
-      d = el.dataset;
-    const [x, y] = d.lifeFreshEggBadge!.split(",").map(Number);
-    return {
-      x: box.x + box.width / 2 + (x - Number(d.cameraX)) * Number(d.cameraZoom),
-      y:
-        box.y + box.height / 2 + (y - Number(d.cameraY)) * Number(d.cameraZoom),
-    };
-  });
-  if (isMobile) await page.touchscreen.tap(target.x, target.y);
-  else await page.mouse.click(target.x, target.y);
+  await tapObject(page, isMobile, "market-egg-tray");
   const shop = page.getByRole("region", {
     name: "Mua thực phẩm ở chợ",
     exact: true,

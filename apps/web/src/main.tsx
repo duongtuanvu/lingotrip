@@ -111,6 +111,7 @@ import { VocabularyCard } from "./VocabularyCard.tsx";
 import { loadStudy, persistStudy, updateStudy, type Study } from "./study.ts";
 import { normalizeWordSearch } from "../../../packages/language/search.ts";
 import { useReleasedLanguage } from "./released-language.ts";
+import { loadSavedWords, saveWords } from "./saved-words.ts";
 import { useOfflineSupport } from "./use-offline-support.ts";
 import { TripMap } from "./TripMap.tsx";
 import { MarketMiniMap, marketMarkerTransform } from "./MarketMiniMap.tsx";
@@ -305,7 +306,26 @@ function App({
     staticDialog?.id,
     viewingCatalog,
   );
-  const wordsById = learning.words;
+  // Without a network, review the words already met. Lessons still need checking.
+  const savedWords = useMemo(
+    () =>
+      viewingCatalog && learning.offline
+        ? loadSavedWords(experience.id)
+        : undefined,
+    [viewingCatalog, learning.offline, experience.id],
+  );
+  const usingSavedWords = !!savedWords?.size;
+  const wordsById = usingSavedWords ? savedWords : learning.words;
+  useEffect(() => {
+    if (!viewingCatalog || learning.state !== "loaded") return;
+    // Replace the whole copy, so a withdrawn word disappears offline as well.
+    saveWords(
+      experience.id,
+      Object.keys(studyRef.current).flatMap(
+        (id) => learning.words.get(id) ?? [],
+      ),
+    );
+  }, [viewingCatalog, learning.state, learning.words, experience.id]);
 
   function studyChange(
     id: string,
@@ -883,6 +903,15 @@ function App({
     ) {
       seenInteraction.current = key;
       studyChange(selectedSceneWord, "seen");
+      const met = wordsById.get(selectedSceneWord);
+      if (met)
+        saveWords(
+          experience.id,
+          new Map([
+            ...loadSavedWords(experience.id),
+            [met.id, met] as const,
+          ]).values(),
+        );
     }
     // Record only the card rendered for this interaction.
   }, [selectedSceneWord, wordsById, attempt]);
@@ -3043,7 +3072,8 @@ function App({
                 experience={experience}
                 study={study}
                 words={wordsById}
-                state={learning.state}
+                state={usingSavedWords ? "loaded" : learning.state}
+                offline={learning.offline}
                 onBack={() => setPanel("vocabulary")}
               />
             )}
@@ -3105,6 +3135,12 @@ function App({
                         onChange={(e) => setStudyQuery(e.target.value)}
                       />
                     </label>
+                    {usingSavedWords && (
+                      <p role="status">
+                        Bạn đang ngoại tuyến. Sổ từ đang dùng những từ đã lưu
+                        trên thiết bị.
+                      </p>
+                    )}
                     {!Object.keys(study).length && (
                       <p>Từ bạn gặp trong chuyến đi sẽ xuất hiện ở đây.</p>
                     )}
@@ -3113,7 +3149,9 @@ function App({
                         {learning.state === "loading"
                           ? "Đang kiểm tra học liệu…"
                           : !wordsById.size
-                            ? "Chưa mở được từ đã gặp. Tiến độ cũ vẫn được lưu."
+                            ? learning.offline
+                              ? "Bạn đang ngoại tuyến. Hãy kết nối mạng rồi mở Sổ từ một lần để lưu từ về thiết bị. Tiến độ cũ vẫn được lưu."
+                              : "Chưa mở được từ đã gặp. Tiến độ cũ vẫn được lưu."
                             : "Không có từ khớp với tìm kiếm hoặc bộ lọc."}
                       </p>
                     )}

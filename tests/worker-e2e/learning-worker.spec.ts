@@ -52,7 +52,7 @@ test("real Worker provides the 500 P2 terms across the 12 playable scenes", asyn
 test("real Worker shows airport vocabulary, keeps a saved word, and explains alternate answers", async ({
   page,
 }, info) => {
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await openPoint(page, "Biển nhận hành lý");
   const word = page.getByRole("region", { name: "Thẻ từ đã xuất bản" });
   await expect(word.getByText("xíngli", { exact: true })).toBeVisible();
@@ -118,7 +118,7 @@ test("real Worker scopes to a hotspot and pages the cross-world public catalog",
 test("a word saved at the airport is available in the notebook after going to the metro", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await openPoint(page, "Biển nhận hành lý");
   await page.getByRole("button", { name: "Lưu từ", exact: true }).click();
   await page.getByRole("button", { name: "Tiếp tục chuyến đi" }).click();
@@ -140,7 +140,7 @@ test("a word saved at the airport is available in the notebook after going to th
 test("the airport quest accepts a verified alternate answer, never an ungraded one", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(page.locator("canvas")).toBeVisible();
   const quests = page.getByRole("button", { name: "Nhiệm vụ", exact: true });
   const close = () =>

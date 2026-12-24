@@ -6,6 +6,7 @@ import { londonTubePlatform } from "../../apps/web/src/london-tube-platform.ts";
 import { worldById } from "../../packages/core/content.ts";
 import { fresh } from "../../packages/core/profile.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const life = (page: Page) =>
   page.getByRole("region", { name: "Khu đi thử Life" });
@@ -63,6 +64,7 @@ async function tap(
     view.y +
     view.height / 2 +
     (projected.y + offset.y - camera.y) * camera.zoom;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
@@ -147,7 +149,11 @@ for (const route of cases) {
       .click();
 
     const appearance = `${route.sex}-${route.hair}-${route.outfit}`;
-    await expect(page.getByRole("heading", { name: route.name })).toBeVisible();
+    // Phones give the header's space to the map.
+    if (!isMobile)
+      await expect(
+        page.getByRole("heading", { name: route.name }),
+      ).toBeVisible();
     await expect(life(page)).toHaveAttribute("data-world", route.start);
     await expect(canvas(page)).toHaveAttribute("data-scene", route.start);
     await expect(canvas(page)).toHaveAttribute("data-camera-zoom", /\d/);

@@ -18,7 +18,7 @@ test("London café threshold takes the guest back to the Tube and can be entered
 }) => {
   test.setTimeout(50_000);
   await seed(page, "london-cafe", { x: 3.4, y: 8.9 });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const canvas = stage(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await tap(page, isMobile, fixture("back-tube"), 46, -22);
@@ -51,7 +51,7 @@ test("London café restores old and layered saves offline without mixing journey
     },
     { ...fresh("pek-arrivals"), name: "Bắc Kinh" },
   );
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const canvas = stage(page).locator("canvas");
   await expect(stage(page)).toHaveAttribute("data-position", "5.75,3.25");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
