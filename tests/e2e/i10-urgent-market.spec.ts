@@ -56,16 +56,12 @@ async function tap(page: Page, mobile: boolean, to: Point | string) {
   if (mobile) await page.touchscreen.tap(at.x, at.y);
   else await page.mouse.click(at.x, at.y);
 }
-async function openBadge(page: Page, mobile: boolean, badge: string) {
-  await tap(page, mobile, badge);
-  // On a phone the regular work panel opens over the offer. Close it first.
-  if (mobile)
-    await page
-      .locator(".life-action-dock")
-      .getByRole("button", { name: "Đóng", exact: true })
-      .click();
-}
 async function walk(page: Page, mobile: boolean, points: Point[]) {
+  // On a phone the work panel fills the lower half. Close it before walking.
+  const done = page
+    .locator(".life-action-dock")
+    .getByRole("button", { name: "Đóng", exact: true });
+  if (mobile && (await done.isVisible())) await done.click();
   for (const p of points) {
     await tap(page, mobile, p);
     await expect
@@ -253,12 +249,12 @@ test("an authentic prior dispatch enables the physically checked second package,
     panel.getByRole("button", { name, exact: typeof name === "string" });
   const close = () => button("Quay lại chợ").click();
 
-  await openBadge(page, isMobile, sunBadge);
+  await tap(page, isMobile, sunBadge);
   await button("Nhận đơn gấp").click();
   await expect(view).toHaveAttribute(tag, /active|ready/);
   if (await panel.isVisible()) await close();
   await walk(page, isMobile, path);
-  await openBadge(page, isMobile, packingBadge);
+  await tap(page, isMobile, packingBadge);
   await button("Kiểm tra kiện hàng").click();
   await expect(panel).toContainText("这个包裹要贴蓝色标签，不要贴黄色标签。");
   await panel.screenshot({
@@ -281,7 +277,7 @@ test("an authentic prior dispatch enables the physically checked second package,
   await expect(view).toHaveAttribute(tag, "ready");
 
   await walk(page, isMobile, [...path].reverse());
-  await openBadge(page, isMobile, sunBadge);
+  await tap(page, isMobile, sunBadge);
   await button("Bàn giao kiện thứ hai").click();
   await expect(panel).toContainText(/đã bàn giao|Tôn Mỹ đã nhận/i);
   await expect(button("Bàn giao kiện thứ hai")).toHaveCount(0);
@@ -305,7 +301,7 @@ test("declining the optional offer never spawns a second parcel and stays declin
     name: "Kiện hàng gấp ở chợ",
     exact: true,
   });
-  await openBadge(page, isMobile, sunBadge);
+  await tap(page, isMobile, sunBadge);
   await panel
     .getByRole("button", { name: "Không nhận việc", exact: true })
     .click();
@@ -314,7 +310,7 @@ test("declining the optional offer never spawns a second parcel and stays declin
   );
   await expect(view).not.toHaveAttribute(tag, /.+/);
   await page.reload();
-  await openBadge(page, isMobile, sunBadge);
+  await tap(page, isMobile, sunBadge);
   await expect(panel.getByRole("status")).toContainText(
     "Bạn không nhận việc lần này",
   );

@@ -14,7 +14,8 @@
   box-shadow: 0 8px 30px #102e3545;
   text-align: start;
 }
-.life-action-dock > .life-walk-clock {
+.life-action-dock > .life-walk-clock,
+.life-action-dock > div > .life-walk-clock {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -24,7 +25,8 @@
   font-size: 0.95rem;
   line-height: 1.45;
 }
-.life-action-dock > .life-walk-clock > :is(p, h2, h3, div) {
+.life-action-dock > .life-walk-clock > :is(p, h2, h3, div),
+.life-action-dock > div > .life-walk-clock > :is(p, h2, h3, div) {
   margin: 0;
 }
 .life-action-dock h2 {

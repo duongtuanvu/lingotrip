@@ -5106,6 +5106,36 @@ export function LifeWalk({
       dining,
   );
   const hudLocation = lifeWorldById(destination, zone)?.title ?? start.title;
+  const docked = !!logisticsPanel && !destinationPanel;
+  // Sun Mei can offer something extra while her work panel is open. The offer
+  // goes inside that floating panel, which would cover it on a phone.
+  const offers = (
+    <>
+      {zone === marketUrgent.world && urgentPanel && (
+        <div ref={urgentRegion} tabIndex={-1}>
+          <LifeMarketUrgentPanel
+            at={urgentPanel.at}
+            view={urgentPanel.view}
+            pending={urgentPending}
+            wrong={urgentWrong}
+            error={urgentError}
+            onIntent={(intent) => urgentAction.current?.(intent)}
+            onClose={() => closeUrgentPanel.current?.()}
+          />
+        </div>
+      )}
+      {zone === lifeSunBirthday.world && birthdayPanel && (
+        <LifeSunBirthdayPanel
+          at={birthdayPanel.at}
+          stage={birthdayPanel.stage}
+          busy={birthdayPanel.busy === true}
+          hint={birthdayPanel.hint}
+          onAct={(type) => birthdayAction.current?.(type)}
+          onClose={() => birthdayAction.current?.("close")}
+        />
+      )}
+    </>
+  );
   return (
     <main className="life-walk life-game-hud">
       <header className="life-walk-header">
@@ -5690,19 +5720,7 @@ export function LifeWalk({
           />
         </div>
       )}
-      {zone === marketUrgent.world && urgentPanel && (
-        <div ref={urgentRegion} tabIndex={-1}>
-          <LifeMarketUrgentPanel
-            at={urgentPanel.at}
-            view={urgentPanel.view}
-            pending={urgentPending}
-            wrong={urgentWrong}
-            error={urgentError}
-            onIntent={(intent) => urgentAction.current?.(intent)}
-            onClose={() => closeUrgentPanel.current?.()}
-          />
-        </div>
-      )}
+      {!docked && offers}
       {zone === "market" && foodPanel && (
         <div ref={foodRegion} tabIndex={-1}>
           {foodPanel.mixed ? (
@@ -5764,16 +5782,6 @@ export function LifeWalk({
             />
           )}
         </div>
-      )}
-      {zone === lifeSunBirthday.world && birthdayPanel && (
-        <LifeSunBirthdayPanel
-          at={birthdayPanel.at}
-          stage={birthdayPanel.stage}
-          busy={birthdayPanel.busy === true}
-          hint={birthdayPanel.hint}
-          onAct={(type) => birthdayAction.current?.(type)}
-          onClose={() => birthdayAction.current?.("close")}
-        />
       )}
       {zone === lifeBadmintonCourt.world && badmintonPanel && (
         <LifeBadmintonPanel
@@ -6036,11 +6044,12 @@ export function LifeWalk({
           }}
         />
       )}
-      {logisticsPanel && !destinationPanel && (
+      {docked && logisticsPanel && (
         <LifeActionDock
           returnTo={returnDockFocus}
           dismiss={() => setLogisticsPanel(undefined)}
         >
+          {offers}
           <LifeLogisticsPanel
             memoryPreview={previewClock}
             weeklyPayPreview={weeklyPayPreview}
