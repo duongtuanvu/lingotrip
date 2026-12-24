@@ -1,5 +1,6 @@
 import type { Stage3D } from "./world3d/view.js";
 import { attachMapActor } from "./avatar/map-actor.ts";
+import { usesClassicView } from "./world-view.ts";
 import type { ActorStyle } from "./avatar/actor.js";
 import {
   lifeHomePlant,
@@ -6062,8 +6063,7 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         }
       };
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
-      if (new URLSearchParams(location.search).get("view") === "classic")
-        fallbackActor();
+      if (usesClassicView(location.search, () => localStorage)) fallbackActor();
       else
         void import("./world3d/view.js")
           .then(({ openWorld }) =>

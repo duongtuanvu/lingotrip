@@ -15,6 +15,8 @@ const empty = {
   messages: new Map<string, Revision<"dialogue">>(),
   exercises: new Map<string, Revision<"exercise">[]>(),
   state: "empty" as "empty" | "loading" | "loaded" | "unavailable",
+  // True only when the network failed, never when the server refused content.
+  offline: false,
 };
 const refKey = (r: Link) => r.id + "@" + r.version;
 function project(
@@ -125,7 +127,14 @@ function project(
       byPoint.set(point.entityId, ids);
     }
   }
-  return { words, byPoint, messages, exercises, state: "loaded" };
+  return {
+    words,
+    byPoint,
+    messages,
+    exercises,
+    state: "loaded",
+    offline: false,
+  };
 }
 export function useReleasedLanguage(
   locale: string,
@@ -140,19 +149,23 @@ export function useReleasedLanguage(
   useEffect(() => {
     if (!active) return;
     let abort: AbortController | undefined;
-    const clear = () => {
+    let loaded = false;
+    const clear = (offline = !navigator.onLine) => {
       abort?.abort();
-      setData({ key, value: { ...empty, state: "unavailable" } });
+      loaded = false;
+      setData({ key, value: { ...empty, state: "unavailable", offline } });
     };
+    const disconnected = () => clear(true);
     const fetchCurrent = () => {
       abort?.abort();
       if (!navigator.onLine) {
-        clear();
+        disconnected();
         return;
       }
       const current = new AbortController();
       abort = current;
-      setData({ key, value: { ...empty, state: "loading" } });
+      // Recheck an open notebook in place, so a round survives switching apps.
+      if (!loaded) setData({ key, value: { ...empty, state: "loading" } });
       const url =
         "/api/v1/language/" +
         encodeURIComponent(locale) +
@@ -171,7 +184,12 @@ export function useReleasedLanguage(
           const response = await fetch(url + query, {
             signal: current.signal,
             cache: "no-store",
-          });
+          }).catch(() => undefined);
+          if (current.signal.aborted) return;
+          if (!response) {
+            disconnected();
+            return;
+          }
           if (!response.ok) throw new Error("Language load failed");
           const raw = (await response.json()) as {
             data?: { next?: unknown; version?: unknown };
@@ -193,6 +211,7 @@ export function useReleasedLanguage(
           for (const [id, word] of value.words) words.set(id, word);
           const next = raw?.data?.next;
           if (next === null || next === undefined) {
+            loaded = true;
             setData({ key, value: { ...empty, words, state: "loaded" } });
             return;
           }
@@ -206,15 +225,15 @@ export function useReleasedLanguage(
     };
     const visibility = () => {
       if (document.visibilityState === "visible") fetchCurrent();
-      else clear();
+      else if (!catalog) clear();
     };
     fetchCurrent();
-    window.addEventListener("offline", clear);
+    window.addEventListener("offline", disconnected);
     window.addEventListener("online", fetchCurrent);
     document.addEventListener("visibilitychange", visibility);
     return () => {
       abort?.abort();
-      window.removeEventListener("offline", clear);
+      window.removeEventListener("offline", disconnected);
       window.removeEventListener("online", fetchCurrent);
       document.removeEventListener("visibilitychange", visibility);
     };
