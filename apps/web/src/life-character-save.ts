@@ -77,6 +77,21 @@ export function saveLifeCharacter(
   return { state: "saved", value };
 }
 
+/**
+ * Chromium hands localStorage writes to other tabs a moment after a Web Lock is
+ * released. Keep the lock briefly after a write, so the next tab in the queue
+ * reads the new revision instead of overwriting it.
+ */
+async function settled<T extends { state: string }>(
+  result: T,
+  previous: number,
+) {
+  const saved = result as { state: string; value?: { revision: number } };
+  if (saved.state === "saved" && saved.value!.revision !== previous)
+    await new Promise((done) => setTimeout(done, 60));
+  return result;
+}
+
 /** Keep the revision check and localStorage write in the same origin-wide lock. */
 export async function saveLifeCharacterAcrossTabs(
   candidate: LifeCharacter,
@@ -90,7 +105,7 @@ export async function saveLifeCharacterAcrossTabs(
   try {
     return await locks.request(
       lifeCharacterStorageKey(character.destination),
-      () => saveLifeCharacter(character, revision, storage),
+      () => settled(saveLifeCharacter(character, revision, storage), revision),
     );
   } catch {
     return { state: "unavailable" };
@@ -125,10 +140,9 @@ export async function saveLifeOutfitAcrossTabs(
           .outfit === outfit
       )
         return newest;
-      return saveLifeCharacter(
-        { ...character, outfit },
+      return settled(
+        saveLifeCharacter({ ...character, outfit }, expectedRevision, storage),
         expectedRevision,
-        storage,
       );
     });
   } catch {
@@ -162,10 +176,13 @@ export async function saveLifeGoalAcrossTabs(
         return { state: "changed" } as const;
       const { character } = newest.value;
       if (character.goal === goal) return newest;
-      return saveLifeCharacter(
-        { ...character, goal: goal as LifeCharacter["goal"] },
+      return settled(
+        saveLifeCharacter(
+          { ...character, goal: goal as LifeCharacter["goal"] },
+          expectedRevision,
+          storage,
+        ),
         expectedRevision,
-        storage,
       );
     });
   } catch {

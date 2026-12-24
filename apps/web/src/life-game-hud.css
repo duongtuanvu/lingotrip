@@ -214,6 +214,11 @@
     margin: 0 0 8px;
   }
 
+  /* The tool bar covers the bottom of the map; keep the conversation above it. */
+  .life-game-hud .life-overheard-dock {
+    bottom: 72px;
+  }
+
   .life-game-hud .life-walk-stage > .life-place-hours {
     inset-block: auto 68px;
     inset-inline: 8px auto;
