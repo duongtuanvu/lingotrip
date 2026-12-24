@@ -6,6 +6,7 @@ import { londonTubePlatform } from "../../apps/web/src/london-tube-platform.ts";
 import { worldById } from "../../packages/core/content.ts";
 import { fresh } from "../../packages/core/profile.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const life = (page: Page) =>
   page.getByRole("region", { name: "Khu đi thử Life" });
@@ -63,6 +64,7 @@ async function tap(
     view.y +
     view.height / 2 +
     (projected.y + offset.y - camera.y) * camera.zoom;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
@@ -139,7 +141,9 @@ for (const route of cases) {
     await studio.getByLabel("Hoàn cảnh khởi đầu").selectOption(route.beginning);
     await studio.getByRole("radio", { name: route.look }).check();
     await studio.getByLabel("Kiểu tóc").selectOption(route.hair);
-    await studio.getByLabel("Trang phục").selectOption(route.outfit);
+    await studio
+      .getByRole("combobox", { name: "Trang phục" })
+      .selectOption(route.outfit);
     await studio.getByRole("button", { name: "Lưu nhân vật mới" }).click();
     await expect(studio.getByRole("status")).toContainText("Đã lưu");
     await studio
@@ -147,7 +151,11 @@ for (const route of cases) {
       .click();
 
     const appearance = `${route.sex}-${route.hair}-${route.outfit}`;
-    await expect(page.getByRole("heading", { name: route.name })).toBeVisible();
+    // Phones give the header's space to the map.
+    if (!isMobile)
+      await expect(
+        page.getByRole("heading", { name: route.name }),
+      ).toBeVisible();
     await expect(life(page)).toHaveAttribute("data-world", route.start);
     await expect(canvas(page)).toHaveAttribute("data-scene", route.start);
     await expect(canvas(page)).toHaveAttribute("data-camera-zoom", /\d/);
@@ -221,7 +229,9 @@ for (const route of cases) {
     }
     await page.getByRole("link", { name: "Chỉnh nhân vật" }).click();
     await expect(studio.getByLabel("Kiểu tóc")).toHaveValue(route.hair);
-    await expect(studio.getByLabel("Trang phục")).toHaveValue(route.outfit);
+    await expect(
+      studio.getByRole("combobox", { name: "Trang phục" }),
+    ).toHaveValue(route.outfit);
     const actual = await page.evaluate(
       (keys) =>
         Object.fromEntries(keys.map((key) => [key, localStorage.getItem(key)])),

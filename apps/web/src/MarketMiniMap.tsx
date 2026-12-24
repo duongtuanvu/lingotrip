@@ -68,14 +68,14 @@ export function MarketMiniMap({
         width={world.width}
         height={world.height}
         rx="1.25"
-        fill="#213644"
-        stroke="#8db9ae"
+        fill="#a9d8ef"
+        stroke="#ffffff"
         strokeWidth=".27"
       />
       <rect
         {...rect(walkable)}
         rx=".48"
-        fill="#324b52"
+        fill="#cfeaf6"
         data-market-walkable=""
       />
       {regions.map(([name, bounds]) => (
@@ -84,7 +84,7 @@ export function MarketMiniMap({
           {...rect(bounds)}
           data-market-region={name}
           rx=".16"
-          fill={name === "service" ? "#80695c" : "#668077"}
+          fill={name === "service" ? "#f1d9b4" : "#fff6df"}
         />
       ))}
       {footprints.map(([id, bounds]) => (
@@ -93,8 +93,8 @@ export function MarketMiniMap({
           {...rect(bounds)}
           data-market-building={id}
           rx=".12"
-          fill="#161f2c"
-          stroke="#ad9580"
+          fill="#d3bfa0"
+          stroke="#a98c66"
           strokeWidth=".12"
         />
       ))}
@@ -104,14 +104,14 @@ export function MarketMiniMap({
         width=".9"
         height=".9"
         rx=".13"
-        fill="#8cddf0"
+        fill="#2484cf"
         data-market-portal={gate.id}
       />
       <circle
         cx={seller.x}
         cy={seller.y}
         r=".38"
-        fill="#ffcf78"
+        fill="#ff7f50"
         data-market-npc={seller.id}
       />
       {goal && (
@@ -120,7 +120,7 @@ export function MarketMiniMap({
           cy={goal.y}
           r=".68"
           fill="none"
-          stroke="#ffad68"
+          stroke="#e2930f"
           strokeWidth=".35"
           data-market-objective={goal.id}
         />
@@ -131,8 +131,8 @@ export function MarketMiniMap({
         visibility={position ? "visible" : "hidden"}
         data-market-player=""
       >
-        <circle r="1.02" fill="#f6c478" opacity=".23" />
-        <circle r=".62" fill="#fff8e8" stroke="#164f48" strokeWidth=".24" />
+        <circle r="1.02" fill="#6b4bd0" opacity=".23" />
+        <circle r=".62" fill="#6b4bd0" stroke="#ffffff" strokeWidth=".24" />
       </g>
     </svg>
   );

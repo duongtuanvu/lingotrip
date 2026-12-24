@@ -20,7 +20,7 @@ async function boot(page: Page) {
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(data));
   }, p);
   const polished = process.env.LINGOTRIP_MARKET_POLISH !== "0";
-  await page.goto(polished ? "/" : "/?layered=market");
+  await page.goto(polished ? "/?mode=travel" : "/?layered=market");
   if (polished)
     await expect(stage(page).locator("canvas")).toHaveAttribute(
       "data-market-layout",

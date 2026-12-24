@@ -5,6 +5,7 @@ import {
   lifeFactoryWorld,
 } from "../../packages/core/life-factory-world.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const area = (page: Page) =>
   page.getByRole("region", { name: "Khu đi thử Life" });
@@ -34,6 +35,7 @@ async function tapWorld(page: Page, mobile: boolean, p: Point, lift = 0) {
   const frame = layerProject(p);
   const x = box.x + box.width / 2 + (frame.x - camera.x) * camera.zoom;
   const y = box.y + box.height / 2 + (frame.y - camera.y - lift) * camera.zoom;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

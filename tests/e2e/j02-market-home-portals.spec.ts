@@ -4,6 +4,7 @@ import { readLifeFoodReceiptV4 } from "../../packages/core/life-food-purchase-v4
 import { designMarketFloor } from "../../apps/web/src/market-floor-plan.ts";
 import { worldById } from "../../packages/core/content.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const walletKey = "lingotrip:life:wallet:v1:china";
 const walkKey = "lingotrip:life:walk:v1:china";
@@ -52,6 +53,7 @@ async function clickAt(
     x: box.x + box.width / 2 + (p.x - camera.x) * camera.z,
     y: box.y + box.height / 2 + (p.y - camera.y - lift) * camera.z,
   };
+  await clearWordCard(page, coords);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

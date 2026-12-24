@@ -12,7 +12,7 @@ test("the cached market remains playable offline without showing an unverified p
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(profile));
   }, profile);
-  await page.goto("/?layered=market&marketLayout=polish");
+  await page.goto("/?layered=market&marketLayout=polish&visual-style=classic");
   const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
   const canvas = stage.locator("canvas");
   const approach = async (name: string) => {

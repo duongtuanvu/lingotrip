@@ -9,7 +9,7 @@ test("keeps both market replies in reach while ordinary dialogue stays compact",
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(profile)),
     fresh("market"),
   );
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const touch = info.project.name === "mobile";
   const nearby = page.getByRole("button", { name: "Tương tác quanh đây" });
   await (touch ? nearby.tap() : nearby.click());
@@ -96,7 +96,7 @@ test("shows the start action without scrolling at 320px", async ({
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(profile)),
     fresh("market"),
   );
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await page.getByRole("button", { name: "Tương tác quanh đây" }).tap();
   await page.getByRole("button", { name: "Tôn Mỹ", exact: true }).tap();
   const dialog = page.getByRole("dialog");

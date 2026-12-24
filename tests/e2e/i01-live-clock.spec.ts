@@ -4,6 +4,7 @@ import {
   lifeOffice,
   lifeOfficeWorld,
 } from "../../packages/core/life-office-world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const clockKey = "lingotrip:life:clock:v1:china";
 const travelKey = "lingotrip:rpg:inventory:beijing:v1";
@@ -85,6 +86,7 @@ async function tapCoworker(page: Page, mobile: boolean) {
   const x = box.x + box.width / 2 + (projected.x - (await camera("x"))) * zoom;
   const y =
     box.y + box.height / 2 + (projected.y - 12 - (await camera("y"))) * zoom;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

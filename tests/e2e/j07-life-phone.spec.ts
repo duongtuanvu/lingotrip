@@ -21,6 +21,7 @@ import {
 } from "../../apps/web/src/life-restaurant-invitation-storage.ts";
 import { marketAppointment } from "../../packages/core/life-market-appointment.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const profileKey = "lingotrip:life:character:v1:china";
 const clockKey = "lingotrip:life:clock:v1:china";
@@ -143,6 +144,7 @@ async function tapScene(page: Page, mobile: boolean, target: Point, lift = 0) {
     },
     { projected, lift },
   );
+  await clearWordCard(page, position);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

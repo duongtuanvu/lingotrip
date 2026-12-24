@@ -4,6 +4,7 @@ import { designMarketFloor } from "../../../apps/web/src/market-floor-plan.ts";
 import { worldById } from "../../../packages/core/content.ts";
 import type { Point } from "../../../packages/core/world.ts";
 import { travelFromHotelToFreshMarket } from "./j11-logistics-route.ts";
+import { clearWordCard } from "./life-object.ts";
 
 const preview =
   "/?life=walk&destination=china&life-clock=preview&life-story=preview&life-weekly-pay=preview";
@@ -91,6 +92,7 @@ async function tap(page: Page, mobile: boolean, to: Point, lift = 0) {
     },
     { projected, lift },
   );
+  await clearWordCard(page, at);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

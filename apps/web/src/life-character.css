@@ -13,15 +13,22 @@
 }
 .life-creator-body {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+.life-creator-details {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.life-creator label {
+  align-content: start;
+  font-weight: 600;
 }
 .life-creator fieldset {
   min-width: 0;
   margin: 0;
   padding: 0.55rem;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
 }
 .life-looks {
   display: grid;
@@ -31,14 +38,17 @@
 .life-looks label {
   justify-items: center;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
   padding: 0.35rem;
+  cursor: pointer;
 }
 .life-looks img {
   display: block;
   object-fit: contain;
+  width: 118px;
   max-width: 100%;
+  height: auto;
 }
 .life-looks label span {
   display: flex;
@@ -63,9 +73,34 @@
   min-height: 44px;
   padding: 0.5rem 0.7rem;
 }
+.life-creator-actions {
+  gap: 0.8rem;
+}
+.life-creator-actions > * {
+  flex: 1 1 11rem;
+  margin: 0;
+}
 @media (max-width: 530px) {
-  .life-creator-body {
-    grid-template-columns: 1fr;
+  .life-creator-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The character stands on the left while the story is filled in on the right. */
+@media (min-width: 860px) {
+  .life-studio .life-creator-fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    grid-template-rows: auto auto auto 1fr;
+    gap: 0.9rem 1.6rem;
+  }
+  .life-studio .life-creator-fields > * {
+    grid-column: 2;
+  }
+  .life-studio .life-creator-fields > .life-wardrobe {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+  .life-studio .life-creator-actions {
+    align-content: end;
   }
 }
 .life-backup {

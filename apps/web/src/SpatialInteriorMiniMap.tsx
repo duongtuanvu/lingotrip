@@ -58,20 +58,20 @@ export function SpatialInteriorMiniMap({
       overflow="hidden"
       data-spatial-interior-minimap={plan.id}
     >
-      {/* The dark canvas is not a path. Only actual navigation regions light up. */}
+      {/* The sky-blue canvas is not a path. Only actual navigation regions are light. */}
       <rect
         width={plan.width}
         height={plan.height}
         rx=".34"
-        fill="#172b34"
-        stroke="#8db9ae"
+        fill="#a9d8ef"
+        stroke="#ffffff"
         strokeWidth=".18"
       />
       {plan.walkable.map((region, index) => (
         <rect
           key={index}
           {...rect(region)}
-          fill="#628c81"
+          fill="#fff6df"
           data-spatial-interior-walkable={index}
         />
       ))}
@@ -79,8 +79,8 @@ export function SpatialInteriorMiniMap({
         <rect
           key={id}
           {...rect(bounds)}
-          fill="#172532"
-          stroke="#9cafac"
+          fill="#d3bfa0"
+          stroke="#a98c66"
           strokeWidth=".1"
           data-spatial-interior-footprint={id}
         />
@@ -93,8 +93,8 @@ export function SpatialInteriorMiniMap({
           width={radius * 2}
           height={radius * 2}
           rx={radius * 0.25}
-          fill="#a5e9ff"
-          stroke="#132733"
+          fill="#2484cf"
+          stroke="#ffffff"
           strokeWidth=".12"
           data-spatial-interior-portal={id}
         />
@@ -105,8 +105,8 @@ export function SpatialInteriorMiniMap({
           cx={x}
           cy={y}
           r={radius * 0.72}
-          fill="#ffd087"
-          stroke="#432e16"
+          fill="#ff7f50"
+          stroke="#ffffff"
           strokeWidth=".1"
           data-spatial-interior-npc={id}
         />
@@ -117,7 +117,7 @@ export function SpatialInteriorMiniMap({
           cy={plan.objective.y}
           r={radius * 1.65}
           fill="none"
-          stroke="#fff0b7"
+          stroke="#e2930f"
           strokeWidth=".23"
           data-spatial-interior-objective={plan.objective.id}
         />
@@ -128,11 +128,11 @@ export function SpatialInteriorMiniMap({
         visibility={origin ? "visible" : "hidden"}
         data-spatial-interior-player=""
       >
-        <circle r={radius * 1.4} fill="#fff8e8" opacity=".22" />
+        <circle r={radius * 1.4} fill="#6b4bd0" opacity=".25" />
         <circle
           r={radius * 0.93}
-          fill="#fff8e8"
-          stroke="#164f48"
+          fill="#6b4bd0"
+          stroke="#ffffff"
           strokeWidth=".16"
         />
       </g>

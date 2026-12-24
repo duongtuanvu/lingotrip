@@ -1,11 +1,14 @@
 import { test, expect } from "@playwright/test";
-import { card, enter, touch } from "../e2e/helpers/life-object.ts";
+import { card, enter } from "../e2e/helpers/life-object.ts";
+import { tapObject, world3d } from "../e2e/helpers/world-view.ts";
 
-for (const [world, position, at, term, example, next] of [
+test.use({ storageState: world3d });
+
+for (const [world, position, id, term, example, next] of [
   [
     "pek-arrivals",
     { x: 9.55, y: 4.99 },
-    { x: 9.55, y: 4.04 },
+    "bags-info",
     "行李",
     "我的行李在这里。",
     "这个行李箱是我的。",
@@ -13,7 +16,7 @@ for (const [world, position, at, term, example, next] of [
   [
     "london-tube",
     { x: 0.78, y: 6.4 },
-    { x: 0.78, y: 5.45 },
+    "ticket-kiosk",
     "single ticket",
     "I need a single ticket for this journey.",
     "We need two return tickets for our trip.",
@@ -23,7 +26,7 @@ for (const [world, position, at, term, example, next] of [
     "Life reads the published object lesson in " + world,
     async ({ page, isMobile }) => {
       await enter(page, world, position);
-      await touch(page, isMobile, at, 24);
+      await tapObject(page, isMobile, id);
       await expect(card(page)).toContainText(term, { timeout: 12000 });
       await expect(card(page)).toContainText(example);
       await card(page).getByRole("button", { name: "Từ tiếp theo" }).click();

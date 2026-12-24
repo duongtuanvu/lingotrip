@@ -27,7 +27,7 @@ async function seedLobby(page: Page) {
     },
     { key: storageKey, guest },
   );
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await ready(page, "hotel");
 }
 

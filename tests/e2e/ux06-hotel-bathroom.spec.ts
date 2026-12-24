@@ -40,7 +40,7 @@ test("the real shower and toilet are tappable and the guest-room exit stays reac
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
   }, p);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(canvas(page)).toHaveAttribute("data-scene", room.id);
   await expect(canvas(page)).toHaveAttribute("data-camera-zoom", /\d/);
   for (const fixture of [

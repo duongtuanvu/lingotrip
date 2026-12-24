@@ -3,11 +3,11 @@
   align-self: start;
   inline-size: min(100%, 22rem);
   min-inline-size: 0;
-  border: 1px solid #395248;
-  border-inline-start: 3px solid #cedd9d;
-  border-radius: 0.8rem;
-  background: #172e27;
-  color: #f5f7e9;
+  border: 3px solid var(--hud-border);
+  border-radius: 20px;
+  background: var(--hud-bg-strong);
+  color: var(--hud-ink);
+  box-shadow: var(--shadow-panel);
 }
 
 .life-hud-quest summary {
@@ -33,8 +33,8 @@
   margin-inline-end: 0.2rem;
   inline-size: 0.38rem;
   block-size: 0.38rem;
-  border-inline-end: 2px solid #d7e5a6;
-  border-block-end: 2px solid #d7e5a6;
+  border-inline-end: 3px solid var(--quest);
+  border-block-end: 3px solid var(--quest);
   transform: rotate(45deg);
 }
 
@@ -43,15 +43,15 @@
 }
 
 .life-hud-quest summary:focus-visible {
-  outline: 2px solid #e0efaa;
+  outline: 3px solid var(--brand);
   outline-offset: -4px;
   border-radius: 0.65rem;
 }
 
 .life-hud-quest-label {
-  color: #d7e5a6;
-  font-size: 0.68rem;
-  font-weight: 750;
+  color: var(--quest);
+  font-size: 0.72rem;
+  font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -59,14 +59,15 @@
 .life-hud-quest strong {
   grid-column: 1;
   overflow-wrap: anywhere;
-  font-size: clamp(0.76rem, 2.9vw, 0.95rem);
+  font-family: var(--font-toy);
+  font-size: clamp(0.86rem, 2.9vw, 1.05rem);
   line-height: 1.18;
 }
 
 .life-hud-quest p {
   margin: 0;
   padding: 0 0.65rem 0.6rem;
-  color: #e0eadc;
+  color: var(--hud-muted);
   overflow-wrap: anywhere;
   font-size: 0.8rem;
   line-height: 1.35;

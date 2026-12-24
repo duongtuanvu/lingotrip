@@ -7,6 +7,7 @@ import {
 import type { InventoryState } from "../../packages/core/inventory.ts";
 import { postLifeWalletEntry } from "../../packages/core/life-wallet.ts";
 import { lifeHome } from "../../packages/core/life-worlds.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const phonePreview =
   "/?life=walk&destination=china&life-clock=preview&life-phone=preview&life-home-meal=preview";
@@ -133,6 +134,7 @@ async function enterHome(page: Page, mobile: boolean) {
       y: box.y + box.height / 2 + (y - Number(el.dataset.cameraY)) * zoom,
     };
   }, marker);
+  await clearWordCard(page, point);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

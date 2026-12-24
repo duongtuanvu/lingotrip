@@ -9,6 +9,7 @@ import {
   lifeOfficeWorld,
 } from "../../packages/core/life-office-world.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const base = "/?life=walk&destination=china&life-clock=preview";
 const preview = base + "&life-office-friendship=preview";
@@ -196,6 +197,7 @@ async function tap(page: Page, target: string | Point, mobile = false) {
       y: rect.y + rect.height / 2 + (y - Number(el.dataset.cameraY)) * zoom,
     };
   }, target);
+  await clearWordCard(page, at);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

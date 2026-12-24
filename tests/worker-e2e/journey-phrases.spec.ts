@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { fresh } from "../../packages/core/profile.ts";
 
 for (const [world, label, id, sentence, clip] of [
-  ["pek-arrivals", "Biển khu chờ", "journey-wait", "chờ 30 phút", ""],
+  ["pek-arrivals", "Ghế khu chờ", "journey-wait", "chờ 30 phút", ""],
   [
     "dongzhimen",
     "Sơ đồ tuyến metro",
@@ -24,7 +24,7 @@ for (const [world, label, id, sentence, clip] of [
       (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
       fresh(world),
     );
-    await page.goto("/");
+    await page.goto("/?mode=travel");
     await expect(page.locator("canvas")).toHaveAttribute(
       "data-renderer",
       "layered",

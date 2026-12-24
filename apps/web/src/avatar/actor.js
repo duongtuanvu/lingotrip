@@ -2,7 +2,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Soft } from "./soft.js";
 import { shade } from "./material.js";
-import { dress, rig } from "./tailor.js";
+import { chibiHip, dress, rig } from "./tailor.js";
 
 // Keep a single renderer for the studio and the active map. No new WebGL
 // contexts when a portal restarts Phaser or the player changes clothes.
@@ -75,13 +75,13 @@ async function load() {
       const seated = action === "sit" || action === "eat",
         jump = action === "jump";
       p.Pack.visible = role === "student" && !seated;
-      p.Apron.rotation.x = seated ? -0.35 : 0;
+      p.Apron.rotation.x = seated ? -0.2 : 0;
       const phase = (step * Math.PI) / 4;
       const walk = step >= 0 && !seated && !jump;
       const swing = walk ? Math.sin(phase) * 0.51 : 0;
       body.rotation.y = angle;
       body.position.y = seated
-        ? -0.455
+        ? 0.505 - chibiHip
         : walk
           ? 0.035 * Math.sin(phase) ** 2
           : 0;
@@ -110,10 +110,16 @@ async function load() {
         p.ArmR.rotation.set(-0.81, -0.29, 0);
         p.ForeR.rotation.set(-1.68, 0, -0.37);
       }
+      if (action === "hello") {
+        p.ArmR.rotation.set(-0.2, 0, 1.78);
+        p.ForeR.rotation.set(-0.1, 0, 1.12);
+      } else if (action !== "eat")
+        p.ForeR.rotation.set(p.ForeR.rotation.x, 0, 0);
+      p.Head.rotation.z = action === "hello" ? 0.07 : 0;
       const close = action === "portrait",
-        studio = action === "studio" || close;
-      const half = close ? 0.805 : 1.35;
-      const center = close ? 1.67 : 1.21;
+        studio = action === "studio" || action === "hello" || close;
+      const half = close ? 0.76 : 1.26;
+      const center = close ? 1.44 : 1.13;
       camera.aspect = w / h;
       camera.fov = T.MathUtils.radToDeg(2 * Math.atan(half / 8));
       camera.updateProjectionMatrix();

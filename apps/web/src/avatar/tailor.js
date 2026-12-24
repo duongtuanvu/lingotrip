@@ -1,4 +1,4 @@
-import { Color } from "three";
+import { Color, Group } from "three";
 
 // Palette, second cut, shirt and the actual 3D pieces worn with that uniform.
 export const uniforms = {
@@ -40,9 +40,39 @@ function tint(mesh, hex) {
     );
   color.needsUpdate = true;
 }
+// Chibi proportions: a short, rounder trunk under a large head. The model keeps
+// its own scale, so uniforms and wardrobe pieces still line up.
+export const chibi = { trunk: [0.99, 0.585, 0.96], neck: 1.75, head: 1.46 };
+/** Hip height after the trunk is shortened, for seats and falling poses. */
+export const chibiHip = 0.96 * chibi.trunk[1];
+
+// Fuller cheeks and a shorter chin. Hair, glasses and eyes sit above this area.
+const puffed = new WeakSet();
+function puff(mesh) {
+  const at = mesh.geometry.attributes.position;
+  if (puffed.has(at)) return;
+  puffed.add(at);
+  for (let i = 0; i < at.count; i++) {
+    const y = at.getY(i);
+    const t = Math.min(1, Math.max(0, (0.2 - y) / 0.19));
+    const soft = t * t * (3 - 2 * t);
+    at.setXYZ(
+      i,
+      at.getX(i) * (1 + 0.3 * soft),
+      y + 0.034 * soft,
+      at.getZ(i) * (1 + 0.05 * soft),
+    );
+  }
+  at.needsUpdate = true;
+  mesh.geometry.computeVertexNormals();
+}
 export function rig(parts, body) {
-  for (const name of ["Torso", "Pack", "Head", "ArmL", "ArmR", "LegL", "LegR"])
-    body.add(parts[name]);
+  const trunk = new Group();
+  body.add(trunk);
+  for (const name of ["Torso", "Pack", "ArmL", "ArmR", "LegL", "LegR"])
+    trunk.add(parts[name]);
+  body.add(parts.Head);
+  puff(parts.Head);
   for (const name of [
     "Eyes",
     "Frames",
@@ -64,7 +94,10 @@ export function rig(parts, body) {
     parts["Fore" + side].attach(parts["JacketFore" + side]);
     parts["Leg" + side].attach(parts["Shin" + side]);
   }
-  parts.Head.position.y -= 0.036;
+  // Scale last: attach() above keeps each piece where the model placed it.
+  trunk.scale.set(...chibi.trunk);
+  parts.Eyes.scale.set(1.2, 1.42, 1);
+  parts.Head.position.y = (chibi.neck - 0.045) * chibi.trunk[1];
 }
 export function dress(p, role, female, hair, formal = false) {
   const [, primary, secondary, shirt, items] = uniforms[role];
@@ -79,7 +112,9 @@ export function dress(p, role, female, hair, formal = false) {
   ])
     tint(p[key], jacket);
   tint(p.ShirtTorso, shirt);
-  p.Head.scale.set(female ? 1.19 : 1.235, 1.225, 1.215);
+  p.Head.scale
+    .set(female ? 1.19 : 1.235, 1.225, 1.215)
+    .multiplyScalar(chibi.head);
   p.Frames.visible = !female;
   p.Fringe.visible = female && !p.Helmet.visible;
   p.Bob.visible = female && hair === "loose";

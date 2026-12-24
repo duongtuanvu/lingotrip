@@ -8,6 +8,7 @@ import { hutongLane } from "../../../apps/web/src/hutong-lane.ts";
 import { layerProject } from "../../../apps/web/src/layered-market.ts";
 import { worldById } from "../../../packages/core/content.ts";
 import type { Point, World } from "../../../packages/core/world.ts";
+import { clearWordCard } from "./life-object.ts";
 
 const region = (page: Page) =>
   page.getByRole("region", { name: "Khu đi thử Life" });
@@ -66,14 +67,18 @@ async function tap(
       const zoom = Number(el.dataset.cameraZoom);
       const x = bounds.x + bounds.width / 2 + (point.x - cx) * zoom;
       const y = bounds.y + bounds.height / 2 + (point.y - lift - cy) * zoom;
-      return { x, y, hitsCanvas: document.elementFromPoint(x, y) === el };
+      return { x, y };
     },
     { point: layerProject(point), lift },
   );
+  await clearWordCard(page, pointOnScreen);
   expect(
-    pointOnScreen.hitsCanvas,
+    await page.evaluate(
+      ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
+      pointOnScreen,
+    ),
     `${world} tap ${point.x},${point.y} at ${JSON.stringify(pointOnScreen)}`,
-  ).toBe(true);
+  ).toBe("CANVAS");
   if (mobile) await page.touchscreen.tap(pointOnScreen.x, pointOnScreen.y);
   else await page.mouse.click(pointOnScreen.x, pointOnScreen.y);
 }

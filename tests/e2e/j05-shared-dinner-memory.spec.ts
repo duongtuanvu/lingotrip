@@ -10,6 +10,7 @@ import {
 } from "../../apps/web/src/life-wallet-storage.ts";
 import { restaurantCompanionMemoryKey } from "../../apps/web/src/life-restaurant-companion-memory.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const world = "restaurant";
 const seat = "restaurant-seat-1";
@@ -187,6 +188,7 @@ async function clickAt(
     x: box.x + box.width / 2 + (p.x - camera.x) * camera.z,
     y: box.y + box.height / 2 + (p.y - camera.y - lift) * camera.z,
   };
+  await clearWordCard(page, coords);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

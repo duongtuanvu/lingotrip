@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fresh } from "../../packages/core/profile.ts";
+import { worldById } from "../../packages/core/content.ts";
+import {
+  surfaceCamera,
+  surfaceProject,
+  worldSurface,
+} from "../../apps/web/src/world-perspective.ts";
 
 const region = (page: Page) =>
   page.getByRole("region", { name: "Thế giới trò chơi" });
@@ -8,11 +14,13 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
   page,
   isMobile,
 }, info) => {
+  const initial = fresh("palace");
+  initial.settings.reducedMotion = true;
   await page.addInitScript((p) => {
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
-  }, fresh("palace"));
-  await page.goto("/?mode=travel");
+  }, initial);
+  await page.goto("/?palace=legacy");
   const stage = region(page);
   const canvas = stage.locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
@@ -23,26 +31,41 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
     await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
     await expect(profile.locator("img")).toHaveAttribute("src", sprite);
   }
-  await select("Nam", "/art/chibi/male-front.webp");
+  await select("Nam", "/art/career/student-male.webp");
   await expect(canvas).toHaveAttribute("data-facing", "back");
   await stage.screenshot({ path: info.outputPath("palace-nam.png") });
-  await select("Nữ", "/art/chibi/female-front.webp");
+  await select("Nữ", "/art/career/student-female.webp");
   await page.reload();
   await expect(profile.locator("img")).toHaveAttribute(
     "src",
-    /female-front\.webp$/,
+    /student-female\.webp$/,
   );
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   await stage.screenshot({ path: info.outputPath("palace-nu.png") });
   const before = await stage.getAttribute("data-position");
   if (isMobile) {
-    // Tap clear paving, outside the object badges and the on-screen controls.
+    // Project a clear map tile instead of guessing a viewport percentage.
+    const world = worldById.get("palace")!;
+    const surface = worldSurface(world.id)!;
+    const [x, y] = before!.split(",").map(Number);
+    const anchor = surfaceProject({ x, y }, world, surface);
+    const destination = { x: 9.75, y: 13.5 };
+    const tile = surfaceProject(destination, world, surface);
     const box = await canvas.boundingBox();
     if (!box) throw new Error("Courtyard canvas missing");
+    const view = surfaceCamera(box.width, box.height, surface, anchor.x);
     await page.touchscreen.tap(
-      box.x + box.width * 0.45,
-      box.y + box.height * 0.86,
+      box.x + box.width / 2 + (tile.x - view.x) * view.zoom,
+      box.y + box.height / 2 + (tile.y - view.y) * view.zoom,
     );
+    await expect
+      .poll(async () => {
+        const [actualX, actualY] = (await stage.getAttribute("data-position"))!
+          .split(",")
+          .map(Number);
+        return Math.hypot(actualX - destination.x, actualY - destination.y);
+      })
+      .toBeLessThan(0.4);
   } else {
     await page.keyboard.down("ArrowDown");
     try {
@@ -53,6 +76,7 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
     }
   }
   await expect(stage).not.toHaveAttribute("data-position", before!);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   await page.getByRole("button", { name: "Hứa Lan", exact: true }).click();
@@ -67,7 +91,7 @@ test("the playable courtyard uses the Nam/Nữ cast and real world interactions"
     .click();
   await expect(stage).toHaveAttribute("data-world", "beihai");
   await expect(canvas).toHaveAttribute("data-scene", "beihai");
-  await expect(canvas).toHaveAttribute("data-renderer", "perspective");
+  await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await map.click();
   await page
     .getByRole("button", { name: "Đến khu Cố Cung", exact: true })
@@ -88,7 +112,7 @@ test("Cố Cung still plays if its courtyard image is unavailable", async ({
     fresh("palace"),
   );
   await page.route("**/art/chibi/palace.webp", (route) => route.abort());
-  await page.goto("/?mode=travel");
+  await page.goto("/?palace=legacy");
   await expect(region(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
     "isometric",
@@ -106,7 +130,7 @@ test("selecting the guide on the visible paving opens the existing interaction",
     (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
     fresh("palace"),
   );
-  await page.goto("/?mode=travel");
+  await page.goto("/?palace=legacy");
   const canvas = region(page).locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
   const box = await canvas.boundingBox();
@@ -125,7 +149,7 @@ test("a second nearby-menu selection replaces an in-flight interaction", async (
     (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
     fresh("palace"),
   );
-  await page.goto("/?mode=travel");
+  await page.goto("/?palace=legacy");
   await expect(region(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
     "perspective",

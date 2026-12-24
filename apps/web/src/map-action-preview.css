@@ -1,8 +1,8 @@
 .map-action-preview {
-  border: 1px solid #bbd2cb;
+  border: 2px solid var(--border);
   border-radius: 0.75rem;
-  background: #edf6f3;
-  color: #173c34;
+  background: var(--surface-soft);
+  color: var(--ink);
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
@@ -30,7 +30,7 @@
   padding-inline-start: 1.6rem;
 }
 .map-action-steps [data-step-state="done"] {
-  color: #235446;
+  color: var(--ink);
   text-decoration: line-through;
 }
 .map-action-steps [aria-current="step"] {

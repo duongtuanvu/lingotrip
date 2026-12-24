@@ -25,7 +25,7 @@ test("F01 creates a separate character, reloads it and keeps the old journey", a
     await expect(dialog).toBeVisible();
     return dialog;
   }
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   let dialog = await creator();
   await dialog.getByLabel("Tên hiển thị").fill("Minh An");
   await dialog.getByRole("radio", { name: "Chibi nam" }).check();

@@ -4,6 +4,7 @@ import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { worldById } from "../../packages/core/content.ts";
 import { retailTargets } from "../../packages/core/life-retail.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const shop = convenienceInterior(worldById.get("convenience")!);
 const spot = (id: string) => shop.entities.find((e) => e.id === id)!;
@@ -27,6 +28,7 @@ async function tap(page: Page, mobile: boolean, p: Point, raise = 0) {
   const projected = layerProject(p);
   const x = b.x + b.width / 2 + (projected.x - cam.x) * cam.z;
   const y = b.y + b.height / 2 + (projected.y - raise - cam.y) * cam.z;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

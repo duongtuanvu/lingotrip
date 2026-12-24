@@ -10,6 +10,7 @@ import {
   newLogisticsProduct,
   type LogisticsAction,
 } from "../../packages/core/life-logistics-shift.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const query = "/?life=walk&destination=china&life-clock=preview";
 const request = "Nhận công theo tuần";
@@ -133,6 +134,7 @@ async function clickSun(page: Page, mobile: boolean) {
       y: y + height / 2 + (target.y - Number(node.dataset.cameraY) - 34) * zoom,
     };
   }, anchor);
+  await clearWordCard(page, point);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

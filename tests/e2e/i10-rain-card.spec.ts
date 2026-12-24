@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { streetRainActor } from "../../apps/web/src/life-street-rain-actor.ts";
 import { lifeRainRouteReading } from "../../packages/language/life-rain-route-card.ts";
 import { lifeOffice } from "../../packages/core/life-office-world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const normal = "/?life=walk&destination=china";
 const preview = normal + "&life-clock=preview";
@@ -102,6 +103,7 @@ async function tap(
       y: box.y + box.height / 2 + (py - Number(element.dataset.cameraY)) * zoom,
     };
   }, badge);
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

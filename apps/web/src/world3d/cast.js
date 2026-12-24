@@ -1,6 +1,6 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { rig, dress } from "../avatar/tailor.js";
+import { chibiHip, rig, dress } from "../avatar/tailor.js";
 import { shade } from "../avatar/material.js";
 
 const catalog = new Map();
@@ -48,8 +48,10 @@ export function person(source, style, hero = false) {
     root.rotation.y = angle;
     p.Pack.visible = style.role === "student" && !seat;
     const swing = walk ? Math.sin(phase) * 0.52 : 0;
-    body.position.y = seat ? -0.247 : jump + Math.abs(swing) * 0.073;
-    p.Apron.rotation.x = seat ? -0.52 : 0;
+    body.position.y = seat
+      ? 0.627 - chibiHip * body.scale.y
+      : jump + Math.abs(swing) * 0.1;
+    p.Apron.rotation.x = seat ? -0.3 : 0;
     for (const side of ["L", "R"]) {
       const d = side === "L" ? 1 : -1;
       p["Leg" + side].rotation.set(
@@ -82,31 +84,4 @@ export function person(source, style, hero = false) {
   }
   pose(0, 0, false, false, 0, false);
   return { root, pose };
-}
-
-export function uniform(id, map) {
-  const hash = [...id].reduce((n, c) => n + c.charCodeAt(0), 0);
-  const role =
-    {
-      market: "retail",
-      convenience: "retail",
-      restaurant: "restaurant",
-      hotel: "hospitality",
-      "factory-quality-lab": "factory",
-      "beijing-life-office": "office",
-      "beijing-life-bistro": "restaurant",
-      "beijing-life-cafe": "restaurant",
-      "london-cafe": "restaurant",
-      dongzhimen: "office",
-      "london-tube": "office",
-      "pek-arrivals": "hospitality",
-    }[map] || "student";
-  return {
-    role,
-    female:
-      ["mei", "ellie", "lan", "marta"].includes(id) ||
-      (!["wang", "he", "zhang", "sun", "gao"].includes(id) && hash % 2 === 0),
-    hair: hash % 3 ? "loose" : "cropped",
-    outfit: hash % 3 ? "casual" : "office",
-  };
 }

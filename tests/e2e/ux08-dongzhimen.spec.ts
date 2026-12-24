@@ -73,7 +73,7 @@ test("default station makes the physical ticket kiosk and airport exit tappable"
     canvas = stage.locator("canvas");
   await page.goto("/?station=legacy");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await tap(page, isMobile, stationPoint("ticket-machine"), 28);
   await expect(
@@ -92,7 +92,7 @@ test("station platform keeps the correct save and connects to the city street", 
 }) => {
   test.setTimeout(48_000);
   await seed(page, { x: 7.5, y: 4.45 });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const stage = await scene(page),
     canvas = stage.locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");

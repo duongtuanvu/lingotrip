@@ -444,7 +444,9 @@ test("Life keeps its saved wardrobe when the generated worker reloads without or
     const studio = page.getByRole("region", { name: "Tạo nhân vật" });
     await studio.getByLabel("Tên hiển thị").fill("Châu An");
     await studio.getByLabel("Kiểu tóc").selectOption("loose");
-    await studio.getByLabel("Trang phục").selectOption("office");
+    await studio
+      .getByRole("combobox", { name: "Trang phục" })
+      .selectOption("office");
     await studio.getByRole("button", { name: "Lưu nhân vật mới" }).click();
     await expect(studio.getByRole("status")).toHaveText(
       "Đã lưu nhân vật trên thiết bị này.",

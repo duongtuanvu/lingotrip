@@ -7,6 +7,7 @@ import {
   lifeOfficeWorld,
 } from "../../packages/core/life-office-world.ts";
 import type { Point, World } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const flags = "&life-clock=preview&life-story=preview";
 const base = "/?life=walk&destination=china";
@@ -150,6 +151,7 @@ async function tapScene(
     },
     { point: layerProject(point), lift },
   );
+  await clearWordCard(page, target);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

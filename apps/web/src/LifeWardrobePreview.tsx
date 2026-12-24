@@ -61,7 +61,7 @@ export function LifeWardrobePreview({
   const [failedSources, setFailedSources] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
-  const [view, setView] = useState<PreviewView>("front");
+  const [view, setView] = useState<PreviewView>("game-front");
   const { label: angleLabel, row } = previewViews[view];
   const canvas = useRef<HTMLCanvasElement>(null);
   const [loaded, setLoaded] = useState("");
@@ -82,7 +82,7 @@ export function LifeWardrobePreview({
           choice.outfit,
           row < 0 ? -0.32 : (row * Math.PI) / 4,
           -1,
-          row < 0 ? "portrait" : "studio",
+          row < 0 ? "portrait" : row === 0 ? "hello" : "studio",
         );
         setLoaded(selection);
       })
@@ -107,7 +107,7 @@ export function LifeWardrobePreview({
     <fieldset className="life-wardrobe">
       <legend>Tóc và trang phục</legend>
       <div className="life-wardrobe-view">
-        <div className="life-wardrobe-frame">
+        <div className="life-wardrobe-frame" data-view={view}>
           <canvas
             ref={canvas}
             hidden={loaded !== selection}

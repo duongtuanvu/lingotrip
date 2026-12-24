@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { lifeBistro } from "../../packages/core/life-bistro-world.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const route = "/?life=walk&destination=china";
 const preview =
@@ -123,6 +124,7 @@ async function clickAt(
     x: box.x + box.width / 2 + (p.x - camera.x) * camera.z,
     y: box.y + box.height / 2 + (p.y - camera.y - lift) * camera.z,
   };
+  await clearWordCard(page, coords);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

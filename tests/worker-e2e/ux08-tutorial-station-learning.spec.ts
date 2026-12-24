@@ -83,7 +83,7 @@ test("ticket counter loads its existing Mandarin content from the Worker on the 
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await ready(page, "station", "layered");
   await expect(stage(page)).toHaveAttribute("data-position", "3.70,4.50");
   const data = page.waitForResponse(

@@ -13,7 +13,7 @@ for (const [world, prop, note, theme] of [
       (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
       fresh(world),
     );
-    await page.goto("/");
+    await page.goto("/?mode=travel");
     const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
     await expect(stage).toHaveAttribute("data-atmosphere", theme);
     await expect(stage.locator("canvas")).toHaveAttribute(
@@ -41,7 +41,7 @@ test("street ambience stays off on load, then plays locally and pauses in a dial
     if (request.url().includes("/audio/ambience/"))
       ambientRequests.push(request.url());
   });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
   await expect(stage.locator("canvas")).toHaveAttribute(
     "data-renderer",

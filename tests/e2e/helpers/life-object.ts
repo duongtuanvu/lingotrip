@@ -1,10 +1,22 @@
 import { expect, type Page } from "@playwright/test";
-import { layerProject } from "../../../apps/web/src/layered-market.ts";
 import type { Point } from "../../../packages/core/world.ts";
 
 export const board = (p: Page) => p.locator(".life-walk-stage canvas");
 export const card = (p: Page) =>
   p.getByRole("complementary", { name: "Học qua đồ vật" });
+
+/** On a phone the word card can cover the next tap. Close it, as a player would. */
+export async function clearWordCard(page: Page, at: Point) {
+  const covered = await page.evaluate(
+    ({ x, y }) =>
+      !!document.elementFromPoint(x, y)?.closest(".life-object-card"),
+    at,
+  );
+  if (covered)
+    await card(page)
+      .getByRole("button", { name: /^(Đóng|Thu gọn) thẻ học$/ })
+      .click();
+}
 
 export async function enter(page: Page, world: string, position: Point) {
   const destination = world.startsWith("london-") ? "uk" : "china";
@@ -36,31 +48,4 @@ export async function enter(page: Page, world: string, position: Point) {
   await expect(board(page)).toHaveAttribute("data-scene", world);
   await expect(board(page)).toHaveAttribute("data-camera-zoom", /\d/);
   await board(page).scrollIntoViewIfNeeded();
-}
-
-export async function touch(
-  page: Page,
-  mobile: boolean,
-  at: Point,
-  lift: number,
-) {
-  const point = await board(page).evaluate(
-    (canvas, { at, lift }) => {
-      const d = canvas.dataset,
-        r = canvas.getBoundingClientRect();
-      return {
-        x:
-          r.left +
-          r.width / 2 +
-          (at.x - Number(d.cameraX)) * Number(d.cameraZoom),
-        y:
-          r.top +
-          r.height / 2 +
-          (at.y - lift - Number(d.cameraY)) * Number(d.cameraZoom),
-      };
-    },
-    { at: layerProject(at), lift },
-  );
-  if (mobile) await page.touchscreen.tap(point.x, point.y);
-  else await page.mouse.click(point.x, point.y);
 }

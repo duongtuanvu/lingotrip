@@ -24,7 +24,9 @@ for (const { label, hair, outfit, id } of [
     await studio.getByRole("radio", { name: label }).check();
     await studio.getByLabel("Hoàn cảnh khởi đầu").selectOption("settling");
     await studio.getByLabel("Kiểu tóc").selectOption(hair);
-    await studio.getByLabel("Trang phục").selectOption(outfit);
+    await studio
+      .getByRole("combobox", { name: "Trang phục" })
+      .selectOption(outfit);
     await studio.getByRole("button", { name: "Lưu nhân vật mới" }).click();
     await expect(studio.getByRole("status")).toHaveText(
       "Đã lưu nhân vật trên thiết bị này.",

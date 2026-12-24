@@ -15,7 +15,7 @@ test("tutorial courtyard retains Chị Lan, existing learning content and local 
 }) => {
   test.setTimeout(55_000);
   await seed(page, { x: 6.05, y: 7.35 });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(canvas(page)).toHaveAttribute("data-renderer", "layered");
   await capture(page, isMobile, "plaza");
   await tap(page, isMobile, entity("lan"), { x: 0, y: -30 });

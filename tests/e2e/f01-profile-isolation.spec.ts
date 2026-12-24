@@ -35,7 +35,7 @@ async function seedTravel(page: Page) {
     },
     { key: travelKey, profile: oldJourney, inactive: inactiveTravel },
   );
-  await page.goto("/");
+  await page.goto("/?mode=travel");
 }
 
 async function creator(page: Page) {
@@ -86,7 +86,7 @@ test("a stale tab cannot overwrite a newer Life character", async ({
   await expect(one.getByRole("status")).toContainText("Đã lưu");
 
   const other = await context.newPage();
-  await other.goto("/");
+  await other.goto("/?mode=travel");
   const two = await creator(other);
   await expect(two.getByLabel("Tên hiển thị")).toHaveValue("Minh An");
 
@@ -242,7 +242,7 @@ test("same-destination submits queued together produce only one newer revision",
   await expect(first.getByRole("status")).toContainText("Đã lưu");
 
   const other = await context.newPage();
-  await other.goto("/");
+  await other.goto("/?mode=travel");
   const second = await creator(other);
   const original = await readRaw(page, key);
   await expect(second.getByLabel("Tên hiển thị")).toHaveValue("Hồ sơ ban đầu");

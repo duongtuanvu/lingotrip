@@ -15,6 +15,7 @@ import {
 import { expect, test, type Page } from "@playwright/test";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const stage = (page: Page) =>
   page.getByRole("region", { name: "Khu đi thử Life" });
@@ -45,6 +46,7 @@ async function tap(page: Page, mobile: boolean, to: Point | string) {
     x: box.x + box.width / 2 + (p.x - cam.x) * cam.z,
     y: box.y + box.height / 2 + (p.y - cam.y) * cam.z,
   };
+  await clearWordCard(page, at);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
@@ -55,6 +57,11 @@ async function tap(page: Page, mobile: boolean, to: Point | string) {
   else await page.mouse.click(at.x, at.y);
 }
 async function walk(page: Page, mobile: boolean, points: Point[]) {
+  // On a phone the work panel fills the lower half. Close it before walking.
+  const done = page
+    .locator(".life-action-dock")
+    .getByRole("button", { name: "Đóng", exact: true });
+  if (mobile && (await done.isVisible())) await done.click();
   for (const p of points) {
     await tap(page, mobile, p);
     await expect

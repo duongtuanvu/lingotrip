@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Point } from "../../packages/core/world.ts";
 import { layerProject } from "../../apps/web/src/layered-market.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 const stage = (page: Page) =>
   page.getByRole("region", { name: "Khu đi thử Life" });
 async function tap(
@@ -24,6 +25,7 @@ async function tap(
     x: box.x + box.width / 2 + (p.x - cam.x) * cam.z,
     y: box.y + box.height / 2 + (p.y - cam.y - lift) * cam.z,
   };
+  await clearWordCard(page, at);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
