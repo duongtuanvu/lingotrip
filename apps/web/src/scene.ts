@@ -6413,7 +6413,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
         .filter(actionable)
         .sort((a, b) => distance(a, this.point) - distance(b, this.point))[0];
     }
+    // A walk chosen while this place was still loading.
+    private earlyTarget?: string;
+
     cancelNavigation() {
+      this.earlyTarget = undefined;
       this.requestedSeat = undefined;
       this.path = [];
       this.visitGreeting = false;
@@ -6442,6 +6446,10 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     interact(id: string) {
       if (hooks.paused() || this.sitting) return;
+      if (!this.scene.isActive()) {
+        this.earlyTarget = id;
+        return;
+      }
       const e = this.entity(id);
       if (!e || !actionable(e)) return;
       if (hooks.isolatedWalk) {
@@ -6693,6 +6701,11 @@ export function createGame(parent: HTMLElement, hooks: Hooks) {
     }
     update(_time: number, delta: number) {
       const current = hooks.get();
+      if (this.earlyTarget) {
+        const id = this.earlyTarget;
+        this.earlyTarget = undefined;
+        this.interact(id);
+      }
       this.paintRain(delta, current.settings.reducedMotion);
       this.stepRainActor(delta, current.settings.reducedMotion);
       this.stepBeihaiWalker(delta, current.settings.reducedMotion);
