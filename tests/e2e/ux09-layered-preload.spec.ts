@@ -54,7 +54,7 @@ for (const [id, legacyUrl, design, npcId] of suites) {
     async ({ page, isMobile }, info) => {
       const requests = observeRequests(page);
       await seed(page, id, prompt.x, prompt.y);
-      await page.goto("/");
+      await page.goto("/?mode=travel");
       const canvas = stage(page).locator("canvas");
       await expect(canvas).toHaveAttribute("data-renderer", "layered");
       await expect(canvas).toHaveAttribute("data-scene", id);
@@ -122,7 +122,7 @@ test("market keeps its walk, greeting and character art", async ({ page }) => {
   const requests = observeRequests(page);
   const world = worldById.get("market")!;
   await seed(page, world.id, world.spawn.x, world.spawn.y);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(stage(page).locator("canvas")).toHaveAttribute(
     "data-renderer",
     "layered",

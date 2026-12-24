@@ -8,7 +8,11 @@ import { fresh } from "../../packages/core/profile.ts";
 const navigationTimeout = () =>
   test.info().project.use.browserName === "webkit" ? 15_000 : 5_000;
 
-async function openAirport(page: Page, isMobile: boolean, query = "/") {
+async function openAirport(
+  page: Page,
+  isMobile: boolean,
+  query = "/?mode=travel",
+) {
   const base = worldById.get("pek-arrivals")!;
   const world = airportArrivals(base);
   const seed = fresh("pek-arrivals");

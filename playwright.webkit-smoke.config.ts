@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { classicWorld } from "./tests/e2e/helpers/world-view.ts";
 
 // Independent of the default Chromium config: this entry point always uses
 // the Playwright WebKit binary and never inherits CHROMIUM_BIN setup.
@@ -15,6 +16,7 @@ export default defineConfig({
   outputDir: "test-results/webkit-smoke",
   use: {
     baseURL: address,
+    storageState: classicWorld(address),
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

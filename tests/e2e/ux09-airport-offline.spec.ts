@@ -140,7 +140,7 @@ for (const route of [
       await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
     }
 
-    await page.goto("/");
+    await page.goto("/?mode=travel");
     await ready(page, "pek-arrivals");
     await expect
       .poll(
@@ -210,5 +210,7 @@ test("first PEK visit with no installed cache is not an offline-play promise", a
 }) => {
   test.skip(browserName !== "chromium", "Checks Chromium's network error");
   await context.setOffline(true);
-  await expect(page.goto("/")).rejects.toThrow("ERR_INTERNET_DISCONNECTED");
+  await expect(page.goto("/?mode=travel")).rejects.toThrow(
+    "ERR_INTERNET_DISCONNECTED",
+  );
 });

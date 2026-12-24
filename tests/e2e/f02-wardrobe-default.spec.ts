@@ -25,7 +25,7 @@ test("F02 saves real wardrobe choices, reopens offline and preserves the origina
     if (!localStorage.getItem(key))
       localStorage.setItem(key, JSON.stringify(profile));
   }, original);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect
     .poll(
       () =>

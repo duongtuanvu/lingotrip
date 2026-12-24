@@ -30,7 +30,7 @@ async function openStation(page: Page, legacy = false) {
   await page.addInitScript((p) => {
     localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
   }, profile);
-  await page.goto(legacy ? "/?station=legacy" : "/");
+  await page.goto(legacy ? "/?station=legacy" : "/?mode=travel");
   const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
   const canvas = stage.locator("canvas");
   await expect(stage).toHaveAttribute("data-world", station.id);

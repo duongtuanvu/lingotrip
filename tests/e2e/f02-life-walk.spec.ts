@@ -44,11 +44,13 @@ test("Life walk starts both regions without changing the regular journey", async
       "data-position",
       start.position.x.toFixed(2) + "," + start.position.y.toFixed(2),
     );
-    await expect(
-      page.getByRole("heading", {
-        name: country === "china" ? "Lữ khách An" : "Lữ khách Mai",
-      }),
-    ).toBeVisible();
+    // Phones give the header's space to the map.
+    if (!isMobile)
+      await expect(
+        page.getByRole("heading", {
+          name: country === "china" ? "Lữ khách An" : "Lữ khách Mai",
+        }),
+      ).toBeVisible();
     if (process.env.LINGO_LIFE_EVIDENCE) {
       await page.screenshot({
         path: `${process.env.LINGO_LIFE_EVIDENCE}/walk-${country}-${page.viewportSize()!.width}.jpg`,
@@ -123,7 +125,7 @@ test("Life walk starts both regions without changing the regular journey", async
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   }
-  await page.getByRole("link", { name: "Quay lại chuyến đi" }).click();
+  await page.getByRole("link", { name: "Chơi chế độ Du lịch" }).click();
   await expect(
     page.getByRole("button", { name: "Hồ sơ lữ khách" }),
   ).toContainText("Chuyến đi cũ");
@@ -137,7 +139,7 @@ test("Life walk starts both regions without changing the regular journey", async
 test("the normal Life profile launches its saved settling start", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await page.getByRole("button", { name: "Hồ sơ lữ khách" }).click();
   await page
     .getByRole("button", { name: "Tạo nhân vật cho hành trình mới" })

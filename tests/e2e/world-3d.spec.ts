@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { board, enter, card } from "./helpers/life-object.ts";
+import { world3d } from "./helpers/world-view.ts";
+
+test.use({ storageState: world3d });
 
 test("Three.js follows the player, picks the sofa and opens its lesson", async ({
   page,

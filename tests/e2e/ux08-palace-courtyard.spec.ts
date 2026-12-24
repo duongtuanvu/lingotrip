@@ -66,9 +66,7 @@ async function walk(page: Page, mobile: boolean, p: Point) {
 for (const art of ["original", "cartoon"] as const) {
   test.describe(art, () => {
     const style = (path: string) =>
-      art === "original"
-        ? path
-        : `${path}${path.includes("?") ? "&" : "?"}visual-style=cartoon`;
+      `${path}${path.includes("?") ? "&" : "?"}visual-style=${art === "original" ? "classic" : "cartoon"}`;
     const layered = async (page: Page) => {
       await expect(canvas(page)).toHaveAttribute("data-renderer", "layered", {
         timeout: 12000,
@@ -92,7 +90,7 @@ for (const art of ["original", "cartoon"] as const) {
     }) => {
       test.setTimeout(45_000);
       await seed(page, "palace", { x: 7.9, y: 7.55 });
-      await page.goto(style("/"));
+      await page.goto(style("/?mode=travel"));
       await layered(page);
       await walk(page, isMobile, { x: 7.9, y: 5.5 });
       const out = process.env.LINGOTRIP_PALACE_COURT_EVIDENCE;
@@ -163,7 +161,7 @@ for (const art of ["original", "cartoon"] as const) {
         (entity) => entity.id === "go-palace",
       )!;
       await seed(page, "beihai", { x: 11.11, y: 11.25 });
-      await page.goto(style("/"));
+      await page.goto(style("/?mode=travel"));
       await layered(page);
       await input(page, isMobile, parkGate, 39);
       await expect(stage(page)).toHaveAttribute("data-world", "palace", {
@@ -194,7 +192,7 @@ for (const art of ["original", "cartoon"] as const) {
       await page.evaluate(async () => {
         await navigator.serviceWorker.ready;
       });
-      await page.goto(style("/"));
+      await page.goto(style("/?mode=travel"));
       await expect
         .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
         .toBe(true);

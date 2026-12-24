@@ -52,7 +52,7 @@ test("London Tube has a physical ticket machine and a working way out to the caf
     canvas = stage.locator("canvas");
   await page.goto("/?londonTube=legacy");
   await expect(canvas).toHaveAttribute("data-renderer", "perspective");
-  const flags = "/";
+  const flags = "/?mode=travel";
   await page.goto(flags);
   await expect(canvas).toHaveAttribute("data-renderer", "layered");
   await tap(page, isMobile, e("ticket-kiosk"), { x: 0, y: -29 });
@@ -82,7 +82,7 @@ test("station retains Ellie and saves the guest in the London journey", async ({
   isMobile,
 }) => {
   await seed(page, { x: 6.75, y: 4.55 });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const stage = world(page),
     canvas = stage.locator("canvas");
   await expect(stage).toHaveAttribute("data-world", "london-tube");
@@ -114,7 +114,7 @@ test("Tube saves recover from the old rail area and reopen offline", async ({
 }) => {
   test.setTimeout(55000);
   await seed(page, { x: 3, y: 2.5 });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const stage = world(page),
     canvas = stage.locator("canvas");
   await expect(canvas).toHaveAttribute("data-renderer", "layered");

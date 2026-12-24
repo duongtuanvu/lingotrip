@@ -10,7 +10,7 @@ test("hotel guest room links the bed to live curriculum without persisting a rel
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(seed));
   }, profile);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const world = page.getByRole("region", { name: "Thế giới trò chơi" });
   await expect(world).toHaveAttribute("data-world", "hotel-guest-room");
   await world.getByRole("button", { name: "Tương tác quanh đây" }).click();

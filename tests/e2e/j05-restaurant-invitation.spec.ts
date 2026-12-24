@@ -8,6 +8,7 @@ import { designMarketFloor } from "../../apps/web/src/market-floor-plan.ts";
 import { worldById } from "../../packages/core/content.ts";
 import { decodeLifeRestaurantInvitation } from "../../packages/core/life-restaurant-invitation.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const stage = (page: Page) =>
   page.getByRole("region", { name: "Khu đi thử Life" });
@@ -33,6 +34,7 @@ async function tap(page: Page, mobile: boolean, to: Point, lift = 0) {
     x: box.x + box.width / 2 + (p.x - cam.x) * cam.z,
     y: box.y + box.height / 2 + (p.y - cam.y - lift) * cam.z,
   };
+  await clearWordCard(page, at);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
@@ -157,6 +159,7 @@ async function tapMeetingBadge(page: Page, mobile: boolean) {
   }));
   const x = bounds.x + bounds.width / 2 + (px - camera.x) * camera.zoom;
   const y = bounds.y + bounds.height / 2 + (py - camera.y) * camera.zoom;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

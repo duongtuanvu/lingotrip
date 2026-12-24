@@ -7,6 +7,7 @@ import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { designMarketFloor } from "../../apps/web/src/market-floor-plan.ts";
 import { worldById } from "../../packages/core/content.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const stage = (page: Page) =>
   page.getByRole("region", { name: "Khu đi thử Life" });
@@ -31,6 +32,7 @@ async function tap(page: Page, mobile: boolean, to: Point, lift = 0) {
     x: box.x + box.width / 2 + (p.x - cam.x) * cam.z,
     y: box.y + box.height / 2 + (p.y - cam.y - lift) * cam.z,
   };
+  await clearWordCard(page, at);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

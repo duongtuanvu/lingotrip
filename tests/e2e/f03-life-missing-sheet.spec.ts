@@ -5,6 +5,7 @@ test.use({ serviceWorkers: "block" });
 for (const failure of ["missing", "wrong-size"] as const) {
   test(`Life remains playable with a ${failure} outfit sheet and leaves the choice saved`, async ({
     page,
+    isMobile,
   }) => {
     const saveKey = "lingotrip:life:character:v1:china";
     const original = JSON.stringify({
@@ -62,7 +63,11 @@ for (const failure of ["missing", "wrong-size"] as const) {
     await expect(canvas).toHaveAttribute("data-camera-zoom", /\d/);
     await expect.poll(() => outfitRequests).toBeGreaterThan(0);
     await expect(canvas).not.toHaveAttribute("data-life-appearance", /.+/);
-    await expect(page.getByRole("heading", { name: "Minh An" })).toBeVisible();
+    // Phones give the header's space to the map.
+    if (!isMobile)
+      await expect(
+        page.getByRole("heading", { name: "Minh An" }),
+      ).toBeVisible();
 
     const location = await stage.getAttribute("data-position");
     await page.keyboard.down("ArrowRight");

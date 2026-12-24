@@ -5,6 +5,7 @@ import {
   lifeOfficeWorld,
 } from "../../packages/core/life-office-world.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const clockKey = "lingotrip:life:clock:v1:china";
 const mainUrl = "/?life=walk&destination=china";
@@ -154,6 +155,7 @@ test("actual office lighting darkens from evening to night, restores on reload a
   const at = view.project(coworker, 12);
   const x = view.box.x + at.x;
   const y = view.box.y + at.y;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

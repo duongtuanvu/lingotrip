@@ -3,6 +3,7 @@ import { layerProject } from "../../apps/web/src/layered-market.ts";
 import { designMarketFloor } from "../../apps/web/src/market-floor-plan.ts";
 import { worldById } from "../../packages/core/content.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const normal = "/?life=walk&destination=china";
 const preview = normal + "&life-clock=preview";
@@ -33,6 +34,7 @@ async function tap(page: Page, isMobile: boolean, point: Point, lift: number) {
   const p = layerProject(point);
   const x = box.x + box.width / 2 + (p.x - camera.x) * camera.zoom;
   const y = box.y + box.height / 2 + (p.y - camera.y - lift) * camera.zoom;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

@@ -149,7 +149,7 @@ for (const pilot of [false, true]) {
       if (!localStorage.getItem("lingotrip:profile:v1"))
         localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
     }, initial);
-    await page.goto(pilot ? "/?visual-pilot=restaurant-b" : "/");
+    await page.goto(pilot ? "/?visual-pilot=restaurant-b" : "/?mode=travel");
     const stage = page.getByRole("region", { name: "Thế giới trò chơi" });
     const canvas = stage.locator("canvas");
     const profile = page.getByRole("button", { name: "Hồ sơ lữ khách" });

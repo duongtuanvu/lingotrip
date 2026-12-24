@@ -5,6 +5,7 @@ import {
 } from "../../apps/web/src/layered-market.ts";
 import { beihaiWeekend } from "../../packages/core/life-beihai-weekend.ts";
 import type { Point } from "../../packages/core/world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const base = "/?life=walk&destination=china&life-clock=preview";
 const preview = base + "&life-badminton=preview";
@@ -129,6 +130,7 @@ async function tap(page: Page, mobile: boolean, at: Point | string) {
       y: box.y + box.height / 2 + (y - Number(el.dataset.cameraY)) * z,
     };
   }, target);
+  await clearWordCard(page, position);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

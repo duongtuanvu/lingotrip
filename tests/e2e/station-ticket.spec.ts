@@ -4,7 +4,7 @@ import { stationTrainBoardArt } from "../../apps/web/src/station-train-vestibule
 import { fresh } from "../../packages/core/profile.ts";
 import type { Point } from "../../packages/core/world.ts";
 
-const preview = "/";
+const preview = "/?mode=travel";
 const world = (page: Page) =>
   page.getByRole("region", { name: "Thế giới trò chơi" });
 const canvas = (page: Page) => world(page).locator("canvas");

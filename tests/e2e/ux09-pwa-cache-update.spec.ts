@@ -103,7 +103,7 @@ test("a waiting PWA update keeps existing sessions coherent, then replaces only 
       },
       { p, key },
     );
-    await page.goto(origin);
+    await page.goto(origin + "/?mode=travel");
     await ready(page);
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
@@ -136,7 +136,7 @@ test("a waiting PWA update keeps existing sessions coherent, then replaces only 
     // Keep a second old client to guarantee that a normal reload of the first
     // client does not itself release the old version.
     const held = await context.newPage();
-    await held.goto(origin);
+    await held.goto(origin + "/?mode=travel");
     await ready(held);
     await controlled(held);
     await checkVersion(held, versionPath, "one");
@@ -219,7 +219,7 @@ test("a waiting PWA update keeps existing sessions coherent, then replaces only 
       .toEqual([foreignCache, deployments.two.cache].sort());
 
     const next = await context.newPage();
-    await next.goto(origin);
+    await next.goto(origin + "/?mode=travel");
     await ready(next);
     await controlled(next);
     await checkVersion(next, versionPath, "two");

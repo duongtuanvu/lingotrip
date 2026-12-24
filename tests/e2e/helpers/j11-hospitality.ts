@@ -11,6 +11,7 @@ import {
 import { layerProject } from "../../../apps/web/src/layered-market.ts";
 import { worldById } from "../../../packages/core/content.ts";
 import type { Point } from "../../../packages/core/world.ts";
+import { clearWordCard } from "./life-object.ts";
 
 const freshUrl = "/?life=create&destination=china";
 export const walkUrl =
@@ -86,6 +87,7 @@ export async function tapPoint(
   const p = layerProject(point);
   const x = box.x + box.width / 2 + (p.x - view.x) * view.zoom;
   const y = box.y + box.height / 2 + (p.y - view.y - lift) * view.zoom;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ([x, y]) => document.elementFromPoint(x!, y!)?.tagName,

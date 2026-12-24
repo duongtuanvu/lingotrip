@@ -25,7 +25,7 @@ async function open(page: Page, p: Point = { x: 6.13, y: 5.68 }) {
       settings: { ...profile.settings, reducedMotion: false },
     },
   );
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(
     stage(page).locator('canvas[data-scene="pek-arrivals"]'),
   ).toHaveAttribute("data-renderer", "layered");

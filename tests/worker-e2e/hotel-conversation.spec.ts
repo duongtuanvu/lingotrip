@@ -8,7 +8,7 @@ test("hotel receptionist handles checkout correction and both check-in choices",
     (p) => localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p)),
     fresh("hotel"),
   );
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   await page.getByRole("button", { name: "Vương Lệ", exact: true }).click();
   const card = page.getByRole("region", { name: "Nhận phòng tại khách sạn" });

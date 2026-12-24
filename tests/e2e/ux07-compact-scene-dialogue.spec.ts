@@ -15,7 +15,7 @@ const stage = (page: Page) =>
   page.getByRole("region", { name: "Thế giới trò chơi" });
 const canvas = (page: Page) => stage(page).locator("canvas");
 
-async function openSign(page: Page, touch: boolean, flag = "") {
+async function openSign(page: Page, touch: boolean, flag = "?mode=travel") {
   const guest = fresh(room.id);
   guest.settings.reducedMotion = true;
   await page.addInitScript(

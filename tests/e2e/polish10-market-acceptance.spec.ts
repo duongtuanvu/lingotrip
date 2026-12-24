@@ -18,7 +18,7 @@ for (const lighting of ["standard", "lit", "cartoon"] as const) {
         ? "/?layered=market&marketLayout=polish&marketLight=aisle"
         : lighting === "cartoon"
           ? "/?visual-style=cartoon"
-          : "/",
+          : "/?mode=travel",
     );
     const canvas = page
       .getByRole("region", { name: "Thế giới trò chơi" })

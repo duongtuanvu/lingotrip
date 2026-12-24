@@ -17,6 +17,7 @@ import type {
   OfficeStoryRoute,
 } from "../../packages/core/life-office-story-review.ts";
 import { lifeOffice } from "../../packages/core/life-office-world.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 
 const preview =
   "/?life=walk&destination=china&life-story=preview&life-clock=preview";
@@ -233,6 +234,7 @@ async function tapBadge(page: Page, mobile: boolean, attribute: string) {
       y: rect.y + rect.height / 2 + (y - Number(el.dataset.cameraY)) * zoom,
     };
   }, attribute);
+  await clearWordCard(page, at);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

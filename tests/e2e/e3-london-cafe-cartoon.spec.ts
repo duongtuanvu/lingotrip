@@ -145,7 +145,7 @@ test("Café comparison loads all three opt-in textures and no textures in the or
   const out = process.env.LINGOTRIP_LONDON_CAFE_CARTOON_EVIDENCE;
   for (const current of [true, false]) {
     assets.clear();
-    await page.goto(current ? "/" : "/?visual-style=classic");
+    await page.goto(current ? "/?mode=travel" : "/?visual-style=classic");
     await expect(stage(page)).toHaveAttribute("data-world", "london-cafe");
     await expect(canvas).toHaveAttribute("data-renderer", "layered");
     if (current) {

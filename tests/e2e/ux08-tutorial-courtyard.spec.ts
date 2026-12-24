@@ -12,9 +12,7 @@ import {
 for (const art of ["original", "cartoon"] as const) {
   test.describe(art, () => {
     const url = (path: string) =>
-      art === "original"
-        ? path
-        : `${path}${path.includes("?") ? "&" : "?"}visual-style=cartoon`;
+      `${path}${path.includes("?") ? "&" : "?"}visual-style=${art === "original" ? "classic" : "cartoon"}`;
     const ready = async (page: Page) => {
       await expect(stage(page)).toHaveAttribute("data-world", "courtyard");
       await expect(canvas(page)).toHaveAttribute("data-renderer", "layered", {
@@ -85,7 +83,7 @@ for (const art of ["original", "cartoon"] as const) {
     }) => {
       test.setTimeout(55_000);
       await seed(page, { x: 9.43, y: 8.39 });
-      await page.goto(url("/"));
+      await page.goto(url("/?mode=travel"));
       await ready(page);
       await tap(page, isMobile, entity("primary-colors"), { x: 0, y: -18 });
       await expect(
@@ -135,7 +133,7 @@ for (const art of ["original", "cartoon"] as const) {
   });
 }
 test("a new guest still begins at the Beijing airport", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(stage(page)).toHaveAttribute("data-world", "pek-arrivals");
   await expect(canvas(page)).toHaveAttribute("data-scene", "pek-arrivals");
 });

@@ -16,7 +16,7 @@ test("airport default floor preserves an airport-only local save, offline and on
     if (!localStorage.getItem("lingotrip:profile:v1"))
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(p));
   }, profile);
-  const mode = "/",
+  const mode = "/?mode=travel",
     stage = page.getByRole("region", { name: "Thế giới trò chơi" }),
     canvas = stage.locator("canvas");
   await page.goto(mode);
@@ -70,7 +70,7 @@ test("airport default safely relocates a blocked legacy save without losing lear
     "perspective",
   );
   await expect(stage).toHaveAttribute("data-position", "4.13,2.60");
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await expect(stage.locator("canvas")).toHaveAttribute(
     "data-renderer",
     "layered",

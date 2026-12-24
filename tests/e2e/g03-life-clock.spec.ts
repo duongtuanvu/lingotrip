@@ -75,7 +75,7 @@ test("an explicit wait rolls the week and survives reload without changing Trave
   ).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   await page.goto("/?life=walk&destination=uk");
   await expect(time).toHaveText("Tuần 1 · Ngày 1 · Thứ hai · 08:00");
-  await page.getByRole("link", { name: "Quay lại chuyến đi" }).click();
+  await page.getByRole("link", { name: "Chơi chế độ Du lịch" }).click();
   await expect(time).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Hồ sơ lữ khách" }),

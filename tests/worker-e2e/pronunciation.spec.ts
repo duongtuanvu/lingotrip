@@ -59,7 +59,7 @@ async function openApple(page: Page) {
       localStorage.setItem("lingotrip:profile:v1", JSON.stringify(profile)),
     fresh("market"),
   );
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   await page
     .getByRole("button", { name: "Biển khu rau quả", exact: true })
@@ -108,7 +108,7 @@ test("the real airport sample and branching lines use the same local locale and 
   page,
 }) => {
   await voices(page, true);
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
   await page.getByRole("button", { name: "Lý Mai", exact: true }).click();
   const dialog = page.getByRole("dialog");

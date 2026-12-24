@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { clearWordCard } from "./helpers/life-object.ts";
 const normal = "/?life=walk&destination=china";
 const preview = normal + "&life-clock=preview";
 const world = "dongzhimen";
@@ -36,6 +37,7 @@ async function tap(page: Page, mobile: boolean, target: string) {
   const p = { x: x0, y: y0 };
   const x = box.x + box.width / 2 + (p.x - current.x) * current.zoom;
   const y = box.y + box.height / 2 + (p.y - current.y) * current.zoom;
+  await clearWordCard(page, { x, y });
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,

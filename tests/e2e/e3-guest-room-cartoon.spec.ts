@@ -116,7 +116,7 @@ test("Cartoon guest room keeps its door, bed lesson, save and original fallback"
   await expect(stage(page)).toHaveAttribute("data-position", location!);
   await expect(canvas(page)).toHaveAttribute("data-guest-room-art", "cartoon");
   assets.clear();
-  await page.goto("/");
+  await page.goto("/?visual-style=classic");
   await ready(page, roomId);
   await expect(stage(page)).toHaveAttribute("data-position", location!);
   await expect(canvas(page)).not.toHaveAttribute(

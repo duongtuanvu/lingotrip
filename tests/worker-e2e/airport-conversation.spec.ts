@@ -5,7 +5,7 @@ test("airport conversation handles misunderstanding, two endings and reopening",
 }, info) => {
   if (info.project.name.includes("mobile"))
     await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/");
+  await page.goto("/?mode=travel");
   const openNpc = async () => {
     await page.getByRole("button", { name: "Tương tác quanh đây" }).click();
     await page.getByRole("button", { name: "Lý Mai", exact: true }).click();

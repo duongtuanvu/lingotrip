@@ -58,7 +58,7 @@ export async function expectWorldDensity(
         ? "?life=walk&destination=china" + (query ? "&" + query : "")
         : query
           ? "?" + query
-          : ""),
+          : "?mode=travel"),
   );
   const stage = page.getByRole("region", {
     name: mode === "life" ? "Khu đi thử Life" : "Thế giới trò chơi",

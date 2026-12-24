@@ -17,6 +17,7 @@ import {
   readLifeFoodReceiptV2,
 } from "../../packages/core/life-food-purchase-v2.ts";
 import { readLifeWaterReceipt } from "../../packages/core/life-water-purchase.ts";
+import { clearWordCard } from "./helpers/life-object.ts";
 const fixture = createRequire(import.meta.url)(
   "../fixtures/j01-mixed-quote.json",
 ) as typeof import("../fixtures/j01-mixed-quote.json");
@@ -39,6 +40,7 @@ async function tap(page: Page, mobile: boolean, to: Point, lift = 0) {
     x: box.x + box.width / 2 + (p.x - cam.x) * cam.z,
     y: box.y + box.height / 2 + (p.y - cam.y - lift) * cam.z,
   };
+  await clearWordCard(page, at);
   expect(
     await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
