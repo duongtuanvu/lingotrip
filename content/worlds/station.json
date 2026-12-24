@@ -80,6 +80,11 @@
               "name": "label",
               "type": "string",
               "value": "Anh Minh"
+            },
+            {
+              "name": "look",
+              "type": "string",
+              "value": "player-moss"
             }
           ],
           "point": true

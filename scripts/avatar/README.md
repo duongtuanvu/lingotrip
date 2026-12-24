@@ -26,3 +26,7 @@ blender -b -t 4 -P scripts/avatar/scenery.py -- public/studio.glb
 ```
 
 The runtime in `apps/web/src/world3d` builds a separate Three.js scene for each of the 21 destinations. One navigation unit equals 1.56 scene units. Use the same entity IDs and footprints as the gameplay layout when adding fixtures. Camera cutaways and projected interaction points follow the live player. Drag to rotate, pinch or scroll to zoom, and tap a mesh or the ground. Phaser continues to own routes, scene transitions and lessons. The 3D view uses WebGL 2 with a software depth buffer fallback. To compare against the original projection use `?view=classic`.
+
+Characters are listed in `apps/web/src/world3d/npc-look.ts`. Add every new NPC there; `tests/npc-look.test.ts` checks that none is missing and that the model matches its portrait.
+
+Most Playwright specs locate targets with the 2D projection. Their configs save `lingotrip:view:v1` as `classic` to open that view. Specs for the default 3D view use `test.use({ storageState: world3d })` and `tapObject` from `tests/e2e/helpers/world-view.ts`.

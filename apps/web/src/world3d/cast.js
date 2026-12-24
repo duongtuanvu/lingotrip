@@ -2,6 +2,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { rig, dress } from "../avatar/tailor.js";
 import { shade } from "../avatar/material.js";
+import { isFemaleNpc } from "./npc-look.ts";
 
 const catalog = new Map();
 export function models(key) {
@@ -103,9 +104,7 @@ export function uniform(id, map) {
     }[map] || "student";
   return {
     role,
-    female:
-      ["mei", "ellie", "lan", "marta"].includes(id) ||
-      (!["wang", "he", "zhang", "sun", "gao"].includes(id) && hash % 2 === 0),
+    female: isFemaleNpc(id),
     hair: hash % 3 ? "loose" : "cropped",
     outfit: hash % 3 ? "casual" : "office",
   };
