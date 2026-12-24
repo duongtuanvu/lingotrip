@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { worlds } from "../packages/core/content.ts";
 import { lifeBistroWorld } from "../packages/core/life-bistro-world.ts";
@@ -13,6 +14,7 @@ import { marketCounterAttendants } from "../apps/web/src/market-staffed-stalls.t
 import {
   hasNpcLook,
   isFemaleNpc,
+  npcPortrait,
   npcSpot,
   staffedCounterDepth,
 } from "../apps/web/src/world3d/npc-look.ts";
@@ -49,6 +51,16 @@ test("3D characters match the portrait shown in their dialogue", () => {
   assert.equal(isFemaleNpc("sun"), true);
   assert.equal(isFemaleNpc("li"), false);
   assert.equal(isFemaleNpc("host"), false);
+});
+
+test("every NPC has a rendered portrait of the same 3D model", () => {
+  for (const world of worlds)
+    for (const { id, kind } of world.entities)
+      if (kind === "npc")
+        assert.ok(
+          existsSync("apps/web/public" + npcPortrait(id, world.id)),
+          `${world.id}/${id}`,
+        );
 });
 
 test("the hotel receptionist has room between the wall and a counter inside its footprint", () => {

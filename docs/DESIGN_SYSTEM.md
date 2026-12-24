@@ -1,9 +1,11 @@
-# Hệ thiết kế · Warm Daylight Travel Journal
+# Hệ thiết kế · Đồ chơi 3D chibi
 
 RPG tiếp tục phong cách chibi hiện đại. Mỗi cơ chế mới cần giữ tương phản, điều khiển chạm và giảm chuyển động; xem [chuẩn nội dung/hình ảnh](rpg/CONTENT_GUIDELINES.md).
 
-- **Nền tổng thể**: `--bg-page: #f6f2e9` (giấy kem ấm), thẻ & hộp thoại `--surface: #ffffff`, nền phụ `--surface-soft: #f2ece0`.
-- **Màu chữ & viền**: chữ chính `--ink: #1c2a36`, chữ phụ `--ink-muted: #536574`, viền mảnh `--border: #dfd6c5`.
-- **Màu nhấn**: ngọc bích la bàn `--brand: #1c6e63` (hành động chính, trạng thái đang mở), đất nung `--quest: #d46b3e` (nhiệm vụ, dấu `!`), xanh transit `--sky: #2b6cb0` (cổng và liên kết).
-- **HUD trong khung game**: kính mờ tối `--hud-bg: rgba(20, 34, 48, 0.86)` chữ sáng `#f8f5ee` để nổi bật rõ ràng trên mọi bức tranh chibi 2.5D sáng nắng.
-- **Kích thước & khả năng tiếp cận**: mọi nút chạm tối thiểu `44px × 44px`, viền focus `3px` tương phản cao, chữ số tiến độ dùng `tabular-nums`, dùng font hệ thống offline hoàn toàn.
+- **Phong cách**: đồ chơi 3D chibi. Nền trời có mây, thẻ bo tròn viền trắng, nút có đáy dày và lún xuống khi bấm. Các màu nằm ở `:root` trong `apps/web/src/styles.css`; HUD, Life và quán ăn đều lấy màu từ đó, không đặt bảng màu riêng.
+- **Nền**: trời `--bg-page: #cfefff`, thẻ và hộp thoại `--surface: #fffdf8`, nền phụ `--surface-soft: #fff1dc`.
+- **Màu chữ & viền**: chữ chính tím mận `--ink: #3d2c5c`, chữ phụ `--ink-muted: #665580`, viền `--border: #f0dcc3`, đáy nút `--lip: #ecd3b3`.
+- **Màu nhấn**: vàng nắng `--cta: #ffc93f` cho hành động chính (chữ `--cta-ink`), tím nho `--brand: #6b4bd0` cho mục đang chọn và viền focus, cam `--quest: #c4431d` cho nhiệm vụ. Mỗi công cụ có một màu biểu tượng riêng để trẻ tìm nút mà không cần đọc chữ.
+- **HUD trong khung game**: thẻ kem `--hud-bg` viền trắng, chữ `--hud-ink`. Nhãn trong thế giới 3D là bong bóng trắng: tím cho nhân vật, xanh lá cho cổng, cam cho mục tiêu nhiệm vụ.
+- **Kích thước & khả năng tiếp cận**: mọi nút chạm tối thiểu `44px × 44px`, viền focus `3px` tương phản cao, chữ số tiến độ dùng `tabular-nums`. Chuyển động (thẻ lật, nhân vật nảy khi đổi đồ) tắt khi người chơi chọn giảm chuyển động.
+- **Chữ**: tiêu đề, nút và nhãn dùng Baloo 2 (`--font-toy`), đóng gói trong `apps/web/public/fonts` nên chạy offline. Đoạn văn và chữ Hán dùng font hệ thống.

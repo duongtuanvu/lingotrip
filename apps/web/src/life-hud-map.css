@@ -12,14 +12,12 @@
   width: 100%;
   min-height: 44px;
   padding: 6px 8px;
-  border: 1px solid #799282;
-  border-radius: 12px;
-  background: #20372f;
-  color: #f1f6df;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 650;
-  line-height: 1.2;
+  border: 3px solid var(--hud-border);
+  border-radius: 20px;
+  background: var(--hud-bg-strong);
+  color: var(--hud-ink);
+  box-shadow: var(--shadow-panel);
+  font: 700 0.86rem/1.2 var(--font-toy);
   text-align: center;
 }
 .life-hud-map-button > span {
@@ -40,10 +38,10 @@
   width: min(480px, calc(100vw - 24px));
   max-height: calc(100dvh - 32px);
   padding: 0;
-  border: 1px solid #799282;
+  border: 2px solid var(--border);
   border-radius: 16px;
-  background: #f3f7ef;
-  color: #18342a;
+  background: var(--surface);
+  color: var(--ink);
 }
 .life-hud-map-dialog:not([open]) {
   display: none;
@@ -88,14 +86,14 @@
   width: 0.72em;
   height: 0.72em;
   margin-inline-end: 0.15em;
-  border: 1px solid #325043;
-  background: #a5e9ff;
+  border: 2px solid var(--border);
+  background: #2484cf;
 }
 .life-hud-map-legend i[data-key="player"] {
   border-radius: 50%;
-  background: #fff8e8;
+  background: #6b4bd0;
 }
 .life-hud-map-legend i[data-key="npc"] {
   border-radius: 50%;
-  background: #ffd087;
+  background: #ff7f50;
 }

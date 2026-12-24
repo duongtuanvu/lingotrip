@@ -11,7 +11,9 @@ test("Life walk animates a saved outfit and redraws it offline", async ({
   await studio.getByLabel("Tên hiển thị").fill("Châu An");
   await studio.getByLabel("Hoàn cảnh khởi đầu").selectOption("settling");
   await studio.getByLabel("Kiểu tóc").selectOption("loose");
-  await studio.getByLabel("Trang phục").selectOption("office");
+  await studio
+    .getByRole("combobox", { name: "Trang phục" })
+    .selectOption("office");
   await studio.getByRole("button", { name: "Lưu nhân vật mới" }).click();
   await expect(studio.getByRole("status")).toHaveText(
     "Đã lưu nhân vật trên thiết bị này.",

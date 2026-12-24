@@ -8,6 +8,6 @@ export type DrawActor = (
   outfit: LifeCharacter["outfit"],
   angle: number,
   step?: number,
-  action?: "idle" | "sit" | "eat" | "jump" | "studio" | "portrait",
+  action?: "idle" | "sit" | "eat" | "jump" | "studio" | "hello" | "portrait",
 ) => void;
 export function loadActor(): Promise<DrawActor>;

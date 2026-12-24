@@ -7,11 +7,11 @@
   max-height: min(61dvh, 540px);
   overflow: auto;
   overscroll-behavior: contain;
-  border: 1px solid #c9d6d1;
+  border: 2px solid var(--border);
   border-radius: 18px;
-  background: #fcfdf9;
-  color: #18343a;
-  box-shadow: 0 8px 30px #102e3545;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-panel);
   text-align: start;
 }
 .life-action-dock > .life-walk-clock,
@@ -39,7 +39,7 @@
 }
 .life-action-dock:focus-visible,
 .life-action-dock :focus-visible {
-  outline: 2px solid #236b63;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 @media (max-width: 600px) {

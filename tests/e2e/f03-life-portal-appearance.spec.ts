@@ -141,7 +141,9 @@ for (const route of cases) {
     await studio.getByLabel("Hoàn cảnh khởi đầu").selectOption(route.beginning);
     await studio.getByRole("radio", { name: route.look }).check();
     await studio.getByLabel("Kiểu tóc").selectOption(route.hair);
-    await studio.getByLabel("Trang phục").selectOption(route.outfit);
+    await studio
+      .getByRole("combobox", { name: "Trang phục" })
+      .selectOption(route.outfit);
     await studio.getByRole("button", { name: "Lưu nhân vật mới" }).click();
     await expect(studio.getByRole("status")).toContainText("Đã lưu");
     await studio
@@ -227,7 +229,9 @@ for (const route of cases) {
     }
     await page.getByRole("link", { name: "Chỉnh nhân vật" }).click();
     await expect(studio.getByLabel("Kiểu tóc")).toHaveValue(route.hair);
-    await expect(studio.getByLabel("Trang phục")).toHaveValue(route.outfit);
+    await expect(
+      studio.getByRole("combobox", { name: "Trang phục" }),
+    ).toHaveValue(route.outfit);
     const actual = await page.evaluate(
       (keys) =>
         Object.fromEntries(keys.map((key) => [key, localStorage.getItem(key)])),

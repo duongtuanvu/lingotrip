@@ -103,8 +103,8 @@ export function MiniMap({ profile }: { profile: Profile }) {
         width="100"
         height="62"
         rx="8"
-        fill="#223846"
-        stroke="#7fb5ac"
+        fill="#fff6df"
+        stroke="#e2c79c"
         strokeWidth="1.5"
       />
       {w.entities
@@ -113,19 +113,19 @@ export function MiniMap({ profile }: { profile: Profile }) {
           const p = dot(e);
           const fill =
             e.kind === "npc"
-              ? "#ffcf78"
+              ? "#ff7f50"
               : e.kind === "portal"
-                ? "#7cc4ff"
-                : "#5eead4";
+                ? "#2484cf"
+                : "#35b58a";
           return <circle key={e.id} cx={p.x} cy={p.y} r="2.5" fill={fill} />;
         })}
-      <circle cx={here.x} cy={here.y} r="6" fill="#f6c478" opacity=".28" />
+      <circle cx={here.x} cy={here.y} r="6" fill="#6b4bd0" opacity=".28" />
       <circle
         cx={here.x}
         cy={here.y}
         r="3.5"
-        fill="#fff8e8"
-        stroke="#1c6e63"
+        fill="#6b4bd0"
+        stroke="#ffffff"
         strokeWidth="1.2"
       />
     </svg>

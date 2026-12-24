@@ -8,11 +8,11 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: 0 14px 10px;
-  border: 1px solid #b8cbbb;
+  border: 2px solid var(--border);
   border-radius: 18px;
-  background: #fffdf5;
-  box-shadow: 0 6px 24px #132e2440;
-  color: #193e34;
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+  color: var(--ink);
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -26,9 +26,9 @@
 .life-object-card header {
   position: sticky;
   top: 0;
-  background: #fffdf5;
+  background: var(--surface);
   padding: 8px 0;
-  border-bottom: 1px solid #dbe3d6;
+  border-bottom: 1px solid var(--border);
   font-size: 0.88rem;
 }
 .life-object-card header strong {
@@ -47,7 +47,7 @@
 }
 .life-object-term b {
   font-size: 1.45rem;
-  color: #126650;
+  color: var(--brand);
 }
 .life-object-term i {
   font-size: 0.95rem;

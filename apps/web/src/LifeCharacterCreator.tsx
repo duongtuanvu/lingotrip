@@ -135,6 +135,14 @@ export function LifeCharacterCreator({
           Chọn nhân vật và câu chuyện khởi đầu. Hồ sơ này được lưu riêng, không
           đổi nhân vật hay tiến độ chuyến đi hiện tại.
         </p>
+        <LifeWardrobePreview
+          role={c.role}
+          look={c.look}
+          hair={c.hair}
+          outfit={c.outfit}
+          onHairChange={(hair) => update("hair", hair)}
+          onOutfitChange={(outfit) => update("outfit", outfit)}
+        />
         <label>
           Nơi sinh sống
           <select
@@ -244,14 +252,6 @@ export function LifeCharacterCreator({
             </label>
           </div>
         </div>
-        <LifeWardrobePreview
-          role={c.role}
-          look={c.look}
-          hair={c.hair}
-          outfit={c.outfit}
-          onHairChange={(hair) => update("hair", hair)}
-          onOutfitChange={(outfit) => update("outfit", outfit)}
-        />
         <div className="life-creator-actions">
           {draft.revision > 0 && (
             <a

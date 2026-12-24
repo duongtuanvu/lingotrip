@@ -123,6 +123,8 @@ import { selectSpatialBeijingInteriorMiniMapWorld } from "./spatial-minimap-beij
 import { WorldAmbience } from "./WorldAmbience.tsx";
 import { atmosphereFor, worldNote } from "./world-atmosphere.ts";
 import { ClayPortrait, DialogPortrait, Icon, MiniMap } from "./TravelHud.tsx";
+import { npcPortrait } from "./world3d/npc-look.ts";
+import { usesClassicView } from "./world-view.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { isBeijingWorld, worldById } from "../../../packages/core/content.ts";
@@ -1104,11 +1106,16 @@ function App({
     !orderLabel &&
     !marketEventQuestion &&
     activeDialogTab !== "exercise";
-  const dialoguePortraitUrl = vendorDock
-    ? marketFloorRaster.sun.url
-    : dialog && usesLayeredMarket(w.id, window.location.search)
-      ? getMarketCastArt(dialog.id)?.url
-      : undefined;
+  // In 3D, the dialogue shows the same character that stands on the map.
+  const dialoguePortraitUrl =
+    dialog?.kind === "npc" &&
+    !usesClassicView(window.location.search, () => window.localStorage)
+      ? npcPortrait(dialog.id, w.id)
+      : vendorDock
+        ? marketFloorRaster.sun.url
+        : dialog && usesLayeredMarket(w.id, window.location.search)
+          ? getMarketCastArt(dialog.id)?.url
+          : undefined;
   const isWideDialog = !!dialog || (panel !== null && widePanels.has(panel));
   const modernHud =
     new URLSearchParams(window.location.search).get("hud") !== "legacy";

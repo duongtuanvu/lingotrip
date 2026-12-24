@@ -1,9 +1,22 @@
 import { expect, test, type Page } from "@playwright/test";
 
-async function openPractice(page: Page, mode: string) {
+const modes = {
+  flash: "Thẻ ghi nhớ",
+  read: "Đọc và chọn nghĩa",
+  listen: "Nghe và chọn nghĩa",
+  translate: "Dịch sang tiếng Trung",
+  assemble: "Xếp câu tiếng Trung",
+  story: "Luyện theo tình huống",
+};
+
+async function openPractice(page: Page, mode: keyof typeof modes) {
   await page.getByRole("button", { name: "Sổ từ", exact: true }).click();
   await page.getByRole("button", { name: "Mở buổi ôn" }).click();
-  await page.getByRole("combobox", { name: "Cách ôn" }).selectOption(mode);
+  const choice = page
+    .getByRole("group", { name: "Cách ôn" })
+    .getByRole("button", { name: modes[mode], exact: true });
+  await choice.click();
+  await expect(choice).toHaveAttribute("aria-pressed", "true");
 }
 
 async function seedWords(page: Page, ids: string[]) {

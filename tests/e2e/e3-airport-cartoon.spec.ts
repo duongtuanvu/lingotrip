@@ -43,6 +43,7 @@ async function openAirport(
       });
   };
   const tap = async (p: { x: number; y: number }) => {
+    await canvas.scrollIntoViewIfNeeded();
     const b = (await canvas.boundingBox())!;
     const z = await center("zoom");
     const x = b.x + b.width / 2 + (p.x - (await center("x"))) * z;

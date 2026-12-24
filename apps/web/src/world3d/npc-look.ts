@@ -55,3 +55,34 @@ const staffedCounters: Readonly<Record<string, number>> = {
 };
 export const staffedCounterDepth = (world: string, id: string) =>
   staffedCounters[world + "/" + id];
+
+/** Clothes and hair for an NPC, shared by the 3D model and the dialogue portrait. */
+const uniforms: Readonly<Record<string, string>> = {
+  market: "retail",
+  convenience: "retail",
+  restaurant: "restaurant",
+  hotel: "hospitality",
+  "factory-quality-lab": "factory",
+  "beijing-life-office": "office",
+  "beijing-life-bistro": "restaurant",
+  "beijing-life-cafe": "restaurant",
+  "london-cafe": "restaurant",
+  dongzhimen: "office",
+  "london-tube": "office",
+  "pek-arrivals": "hospitality",
+};
+export function uniform(id: string, map: string) {
+  const hash = [...id].reduce((n, c) => n + c.charCodeAt(0), 0);
+  return {
+    role: uniforms[map] ?? "student",
+    female: isFemaleNpc(id),
+    hair: hash % 3 ? "loose" : "cropped",
+    outfit: hash % 3 ? "casual" : "office",
+  };
+}
+
+/** Rendered from the same model by scripts/avatar/portraits.mjs. */
+export function npcPortrait(id: string, map: string) {
+  const { role, female, outfit } = uniform(id, map);
+  return `/art/career/${role}-${female ? "female" : "male"}${outfit === "office" ? "-office" : ""}.webp`;
+}

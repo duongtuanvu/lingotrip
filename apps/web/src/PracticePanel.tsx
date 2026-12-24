@@ -86,6 +86,7 @@ function WordRound({
       ? practiceOptions(word, words.values(), kind)
       : [];
   const flash = mode === "flash" || (mode !== "assemble" && options.length < 2);
+  const turned = revealed || !!result;
   // The panel keeps the result. A round that remounts still offers the next word.
   function grade(pass: boolean, picked?: LessonWord) {
     if (!result) onGrade({ pass, picked, order: selected });
@@ -95,18 +96,33 @@ function WordRound({
       <h3>Luyện từ trong chuyến đi</h3>
       {flash ? (
         <>
-          <p>Bạn hãy nhớ nghĩa tiếng Việt của từ {language} dưới đây.</p>
-          <div className="flash-card">
-            <strong
-              className={
-                word.locale.startsWith("en-") ? "hanzi english-lemma" : "hanzi"
-              }
-              lang={word.locale}
-            >
-              {word.zh}
-            </strong>
+          {!turned && (
+            <p>Bạn hãy nhớ nghĩa tiếng Việt của từ {language} dưới đây.</p>
+          )}
+          <div className="flash-turn" data-turned={turned}>
+            <div className="flash-card flash-front">
+              <strong
+                className={
+                  word.locale.startsWith("en-")
+                    ? "hanzi english-lemma"
+                    : "hanzi"
+                }
+                lang={word.locale}
+              >
+                {word.zh}
+              </strong>
+            </div>
+            {turned && (
+              <div className="flash-card flash-back">
+                <span className="flash-term" lang={word.locale}>
+                  {word.zh}
+                </span>
+                {word.pinyin && <p className="pinyin">{word.pinyin}</p>}
+                <p className="word-meaning">{word.vi}</p>
+              </div>
+            )}
           </div>
-          {!revealed && !result && (
+          {!turned && (
             <button
               type="button"
               className="primary"
@@ -117,12 +133,8 @@ function WordRound({
           )}
           {revealed && !result && (
             <>
-              <div className="flash-card">
-                <p className="word-meaning">{word.vi}</p>
-                {word.pinyin && <p className="pinyin">{word.pinyin}</p>}
-              </div>
               <p>Bạn có nhớ đúng nghĩa trước khi lật thẻ không?</p>
-              <div className="practice-actions">
+              <div className="flash-answer">
                 <button type="button" onClick={() => grade(false)}>
                   Tôi cần ôn lại
                 </button>
@@ -376,11 +388,7 @@ export function PracticePanel({
           Về sổ từ
         </button>
       </div>
-      <div
-        className="practice-mode-chips"
-        role="group"
-        aria-label="Chọn nhanh chế độ ôn"
-      >
+      <div className="practice-mode-chips" role="group" aria-label="Cách ôn">
         {visibleModes.map(([id, label]) => (
           <button
             key={id}
@@ -392,19 +400,6 @@ export function PracticePanel({
           </button>
         ))}
       </div>
-      <label className="filter-word">
-        Cách ôn
-        <select
-          value={mode}
-          onChange={(e) => chooseMode(e.target.value as Mode)}
-        >
-          {visibleModes.map(([id, label]) => (
-            <option key={id} value={id}>
-              {id === "translate" ? "Dịch sang " + experience.language : label}
-            </option>
-          ))}
-        </select>
-      </label>
       {mode === "story" ? (
         <>
           <p>

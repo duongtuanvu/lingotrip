@@ -52,8 +52,9 @@ test("London has real independent scenes, English lessons and separate progress"
   );
   await page.getByRole("button", { name: "Mở buổi ôn" }).click();
   await page
-    .getByRole("combobox", { name: "Cách ôn" })
-    .selectOption("translate");
+    .getByRole("group", { name: "Cách ôn" })
+    .getByRole("button", { name: /^Dịch sang/ })
+    .click();
   await page.getByRole("button", { name: "Ôn từ tới hạn" }).click();
   const round = page.getByRole("region", { name: "Bài ôn đang làm" });
   await expect(round).toContainText("từ tiếng Anh");

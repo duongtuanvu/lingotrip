@@ -3,8 +3,8 @@
   "short_name": "LingoTrip",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f2e9",
-  "theme_color": "#f6f2e9",
+  "background_color": "#cfefff",
+  "theme_color": "#a9dfff",
   "lang": "vi",
   "icons": [
     {

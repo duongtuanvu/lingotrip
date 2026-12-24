@@ -3,8 +3,8 @@ import { Soft } from "../avatar/soft.js";
 import { kit } from "./kit.js";
 import { buildShell } from "./architecture.js";
 import { fixture } from "./fixtures.js";
-import { person, models, copy, uniform } from "./cast.js";
-import { npcSpot } from "./npc-look.ts";
+import { person, models, copy } from "./cast.js";
+import { npcSpot, uniform } from "./npc-look.ts";
 
 const U = 1.56,
   clamp = T.MathUtils.clamp;
@@ -151,7 +151,7 @@ export async function openWorld(canvas, world, style, controls) {
     labels = [];
     snapshot.save();
     snapshot.scale(frame.width / w, frame.height / h);
-    snapshot.font = "bold 13px system-ui,sans-serif";
+    snapshot.font = '700 14px "Baloo 2",system-ui,sans-serif';
     snapshot.textAlign = "center";
     snapshot.textBaseline = "middle";
     const order = [];
@@ -192,7 +192,7 @@ export async function openWorld(canvas, world, style, controls) {
       const r = title
         ? Math.min(
             w * 0.38,
-            Math.max(12, snapshot.measureText(title).width / 2 + 12),
+            Math.max(14, snapshot.measureText(title).width / 2 + 13),
           )
         : 6;
       x = clamp(x, r + 4, w - r - 4);
@@ -204,16 +204,18 @@ export async function openWorld(canvas, world, style, controls) {
       )
         continue;
       const ink = target
-        ? "#b74d21"
+        ? "#c2411c"
         : exit
-          ? "#136b66"
+          ? "#0f6f58"
           : npc
-            ? "#34496c"
-            : "#805022";
-      snapshot.shadowColor = "#39211342";
-      snapshot.shadowBlur = 6;
+            ? "#5538b5"
+            : "#8a5208";
+      // White bubbles; the quest target and the item in focus are filled in.
+      const solid = target || chosen;
+      snapshot.shadowColor = "#3d2c5c4d";
+      snapshot.shadowBlur = 5;
       snapshot.shadowOffsetY = 2;
-      snapshot.fillStyle = full ? ink : "#fffaf1";
+      snapshot.fillStyle = solid ? ink : "#fffdf8";
       snapshot.beginPath();
       snapshot.roundRect(
         x - r,
@@ -225,7 +227,10 @@ export async function openWorld(canvas, world, style, controls) {
       snapshot.fill();
       snapshot.shadowBlur = 0;
       snapshot.shadowOffsetY = 0;
-      snapshot.fillStyle = full ? "#fffaf0" : ink;
+      snapshot.lineWidth = title ? 2.5 : 2;
+      snapshot.strokeStyle = solid ? "#fffdf8" : ink;
+      if (title) snapshot.stroke();
+      snapshot.fillStyle = solid ? "#fffdf8" : ink;
       if (title) snapshot.fillText(title, x, y, 2 * r - 9);
       else {
         snapshot.beginPath();

@@ -8,15 +8,15 @@
   padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  border: 1px solid #b9d1c6;
+  border: 2px solid var(--border);
   border-radius: 18px;
-  background: #fcfdf9;
-  color: #18343a;
-  box-shadow: 0 12px 36px #102e3559;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-dialog);
 }
 
 .life-hud-tools::backdrop {
-  background: #10231f70;
+  background: #3d2c5c80;
 }
 
 .life-hud-tools-header {
@@ -28,7 +28,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 16px;
-  background: #e6f0e6;
+  background: var(--surface-soft);
 }
 
 .life-hud-tools-header h2,
@@ -43,14 +43,14 @@
 .life-hud-tools-header button {
   min-height: 44px;
   min-width: 58px;
-  border: 1px solid #77978a;
-  border-radius: 9px;
-  background: #fff;
-  color: #18343a;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .life-hud-tools :focus-visible {
-  outline: 2px solid #236b63;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 
@@ -76,8 +76,8 @@
   justify-content: space-between;
   gap: 4px 12px;
   padding: 8px 10px;
-  border-radius: 9px;
-  background: #eff5ee;
+  border-radius: 14px;
+  background: var(--surface-soft);
 }
 
 .life-hud-word-list li span {
@@ -85,5 +85,5 @@
 }
 
 .life-hud-word-list li small {
-  color: #435d54;
+  color: var(--ink-muted);
 }

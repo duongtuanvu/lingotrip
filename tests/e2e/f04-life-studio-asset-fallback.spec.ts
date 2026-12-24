@@ -42,7 +42,7 @@ test("a failed angle keeps portrait, selection and save usable", async ({
   );
   await expect(
     studio.getByRole("combobox", { name: "Góc xem nhân vật" }),
-  ).toHaveValue("front");
+  ).toHaveValue("game-front");
 });
 
 test("a decodable but wrongly sized walk sheet cannot replace the portrait", async ({

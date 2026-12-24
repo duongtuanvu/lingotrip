@@ -1,26 +1,29 @@
 .life-walk.life-game-hud {
-  --life-hud-ink: #f6f5df;
-  --life-hud-panel: #172d25;
-  --life-hud-accent: #deedac;
-  --life-hud-border: #ccdca34a;
+  --life-hud-ink: var(--hud-ink);
+  --life-hud-panel: var(--hud-bg-strong);
+  --life-hud-border: #fff;
   padding-block-end: max(88px, calc(env(safe-area-inset-bottom) + 80px));
 }
 
 .life-game-hud .life-walk-header {
   background: var(--life-hud-panel);
   color: var(--life-hud-ink);
-  border-radius: 15px;
-  padding: 10px 14px;
+  border: 3px solid var(--life-hud-border);
+  border-radius: 22px;
+  padding: 7px 18px;
+  box-shadow: var(--shadow-panel);
 }
 
 .life-game-hud .life-walk-header h1 {
   color: inherit;
-  font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+  font-weight: 800;
+  font-size: clamp(1.1rem, 2.4vw, 1.6rem);
   line-height: 1.2;
 }
 
 .life-game-hud .life-walk-header p {
-  font-size: 0.82rem;
+  color: var(--hud-muted);
+  font-size: 0.86rem;
 }
 
 .life-game-hud-rail {
@@ -46,10 +49,10 @@
   gap: 4px;
   align-items: center;
   padding: 5px;
-  border: 1px solid var(--life-hud-border);
-  border-radius: 17px;
+  border: 3px solid var(--life-hud-border);
+  border-radius: 24px;
   background: var(--life-hud-panel);
-  box-shadow: 0 6px 24px #131e1b4f;
+  box-shadow: var(--shadow-panel);
 }
 
 .life-game-hud-bar button {
@@ -61,22 +64,42 @@
   min-block-size: 44px;
   min-inline-size: clamp(48px, 15vw, 72px);
   padding: 3px 6px;
-  border: 1px solid transparent;
-  border-radius: 11px;
+  border: 2px solid transparent;
+  border-radius: 18px;
   background: transparent;
+  box-shadow: none;
   color: var(--life-hud-ink);
-  font: inherit;
-  font-size: 0.73rem;
+  font: 700 0.8rem/1.15 var(--font-toy);
   white-space: nowrap;
 }
 
+/* One colour per tool, so children can find a button without reading it. */
 .life-game-hud-bar button svg {
-  color: var(--life-hud-accent);
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 12px;
+  background: #ffd9d2;
+}
+
+.life-game-hud-bar button:nth-of-type(2) svg {
+  background: #ffe6a3;
+}
+
+.life-game-hud-bar button:nth-of-type(3) svg {
+  background: #c5f1df;
+}
+
+.life-game-hud-bar button:nth-of-type(4) svg {
+  background: #cfe9ff;
+}
+
+.life-game-hud-bar button:nth-of-type(5) svg {
+  background: #e2d8ff;
 }
 
 .life-game-hud-bar button:not(:disabled):is(:hover, :focus-visible) {
-  border-color: var(--life-hud-accent);
-  background: #354739;
+  border-color: var(--border);
+  background: var(--surface-soft);
 }
 
 .life-game-hud-bar button:disabled {
@@ -97,18 +120,18 @@
 .life-game-hud-menu > button {
   min-height: 44px;
   padding: 0.45rem 0.7rem;
-  border: 1px solid #77978a;
-  border-radius: 9px;
-  background: #eff5ee;
-  color: #18343a;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  color: var(--ink);
   font: inherit;
   text-align: start;
 }
 
 #life-menu-clock:not([hidden]) {
   padding: 0.65rem;
-  border: 1px solid #c3d4cd;
-  border-radius: 9px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
 }
 
 #life-menu-clock .life-walk-clock {

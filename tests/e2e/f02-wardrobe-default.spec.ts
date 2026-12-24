@@ -41,7 +41,9 @@ test("F02 saves real wardrobe choices, reopens offline and preserves the origina
   await dialog.getByRole("radio", { name: "Chibi nữ" }).check();
   await dialog.getByLabel("Tên hiển thị").fill("Lữ khách An");
   await dialog.getByLabel("Kiểu tóc").selectOption("loose");
-  await dialog.getByLabel("Trang phục").selectOption("office");
+  await dialog
+    .getByRole("combobox", { name: "Trang phục" })
+    .selectOption("office");
   let portrait = dialog.locator('img[src$="/female-loose-office.webp"]');
   await expect
     .poll(() =>
@@ -58,7 +60,9 @@ test("F02 saves real wardrobe choices, reopens offline and preserves the origina
   expect(response?.fromServiceWorker()).toBe(true);
   dialog = await wardrobe(page);
   await expect(dialog.getByLabel("Kiểu tóc")).toHaveValue("loose");
-  await expect(dialog.getByLabel("Trang phục")).toHaveValue("office");
+  await expect(
+    dialog.getByRole("combobox", { name: "Trang phục" }),
+  ).toHaveValue("office");
   portrait = dialog.locator('img[src$="/female-loose-office.webp"]');
   await expect
     .poll(() =>
